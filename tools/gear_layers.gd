@@ -8,6 +8,10 @@ extends SceneTree
 ##             dressed_<sheet>.png (the same peoples in their own clothes, the game's style to copy)
 ##   prompts   writes art_source/gemini/gear_layers_prompts.md from gear_layers/pieces.md (each piece's description) and
 ##             the gear still without art of its own (Paperdoll.missing_layers()), for the paint queue
+##   fit [ID ...]   measures the women's painted chest pieces against each woman's body, without cutting: how many art pixels stand
+##             outside it, and how many in the widest row; "TOO WIDE" past FIT_ROW or FIT_ALL (the owner, 2026-12-22: four repaints
+##             were still the men's shape). Do this before a cut; what is too wide goes back to the queue. A straight box can
+##             pass, and a winged woman's wings hide her sides: look at the picture as well
 ##   cut [ID ...]   cuts every painted picture (all, or those pieces) into each missing set's layer, named as
 ##             Paperdoll.set_layers looks for it (top-, bottoms-, shoes- or head-<item>), fitted to the idle, walk and hit
 ##             (tools/still_layer.gd), and writes <picture>_check.png; the sets cut are kept in gear_layers/cut.json, so a
@@ -30,6 +34,10 @@ const GROUND := 5
 const BODY := Color8(0, 230, 0)
 const LINE := Color8(0, 100, 0)
 const DARK := 0.33
+## A chest piece is too wide on somebody past so many pixels outside the body in one row, both sides together, or in all (the
+## tunic and the leather armor the owner approved: 3 and 14; pauldrons and a long skirt need a little more).
+const FIT_ROW := 5
+const FIT_ALL := 40
 ## The sheets: who is on them, in order (top row left to right, then the bottom row), and how they read in the prompt.
 const SHEETS := {
 	"men": {"cols": 3, "sets": ["human_male", "dwarf_male", "elf_male", "winged_male", "orc_male", "goblin_male"]},
@@ -49,10 +57,32 @@ const WHO := {
 	"dwarf_female": "a dwarf woman, short, broad and sturdy",
 	"elf_female": "an elf woman, tall and slender, with long pointed ears swept back",
 	"winged_female": "a winged woman, of an owl-like, bird-headed folk with a small beak, her two great feathered wings folded at her sides",
-	"orc_female": "an orc woman, tall and strong, with heavy shoulders and tusks",
+	"orc_female": "an orc woman, with tusks, her build here as slim as the human woman's",
 	"goblin_female": "a goblin woman, small and wiry, with big ears and long thin arms",
 }
 const STYLE_NAME := {"men": "men sheet", "men_dead": "men and dead sheet", "women": "women sheet"}
+## The women's chest pieces attach one already painted that follows each woman's body, for the fit alone (the owner, 2026-12-22: the
+## men's picture as the only example still pulled four of the repaints broad and boxy): plate for plate, mail for the rest.
+const FIT_PLATE := "full_plate"
+const FIT_SOFT := "chainmail"
+## What each of those four, and the orc pot plates, went wrong at, said again in its own prompt.
+const REPAINT := {
+	"old_breastplate": "On the last try the breastplate was a straight box from the armpits to the belt, and too wide on the winged " +
+		"woman. Here its iron is **beaten round to her**: it curves out over the bust, then draws in to a waist clearly narrower than " +
+		"her chest, and the gambeson's skirt flares again over the hips.",
+	"plate_armor": "On the last try the round shoulder plates were as big as the men's and the orc woman's stood up beside her cheeks. " +
+		"Here each pauldron is a **small smooth cap, no bigger than her own shoulder**, its top level with the base of her neck, and " +
+		"the breastplate rises over the bust and draws in at the waist above its two lames.",
+	"duellists_brigandine": "On the last try the sleeves were as thick as a man's and the orc woman wore a man's coat, twice her width. " +
+		"Here the coat is **the closest-fitting of them all**, a fencer's doublet cut to her: slim sleeves no thicker than her own " +
+		"arms, a narrow waist under the sword belt, a short skirt over the hips; its collar is low and leaves her neck and head free.",
+	"orc_pot_plates": "On the last try it was the orc man's armor on every woman, half again as wide as she is. Here the pots are " +
+		"**smaller and fewer**, beaten to her: one curved plate over the bust, small ones overlapping down a narrow waist, a little pot " +
+		"bottom for a cap on each shoulder, a short fringe of plates over the hips. As crude as the men's, and as close as mail.",
+	"the_iron_saint": "On the last try the shoulder plates bulged past her on both sides and the harness hid her waist. Here it is " +
+		"**massive by its thick dark iron and its deep-cut robe folds, not by its width**: the pauldrons are layered but small and " +
+		"close to her shoulders, the folds of the robe run in toward a clear waist and out again, the edges clean and whole.",
+}
 const SLOT_PREFIX := {"chest": "top", "legs": "bottoms", "feet": "shoes", "head": "head"}
 
 
@@ -64,10 +94,12 @@ func _init() -> void:
 				_make(sheet)
 		"prompts":
 			_prompts()
+		"fit":
+			_fit(args.slice(1))
 		"cut":
 			_cut(args.slice(1))
 		_:
-			push_error("give make, prompts or cut [ID ...]")
+			push_error("give make, prompts, fit [ID ...] or cut [ID ...]")
 			quit(1)
 			return
 	quit(0)
@@ -212,6 +244,11 @@ func _prompts() -> void:
 			var attach := ["art_source/gemini/gear_layers/mannequins_%s.png" % sheet, "art_source/gemini/gear_layers/dressed_%s.png" % sheet]
 			if lead != "":
 				attach.append(lead)
+			var fit := (FIT_PLATE if str(item.get("type", "")) == "heavy" or id == "old_breastplate" else FIT_SOFT) if sheet == "women" and GameData.item_slot(id) == "chest" else ""
+			if fit == id:
+				fit = ""
+			if fit != "":
+				attach.append("art_source/gemini/gear_layers/%s_women.png" % fit)
 			text.append("<!-- paint: %s | attach: %s | prefix: Create an image, 16:9. | note: %s, %s -->" % [
 				target, "; ".join(attach), name, sheet.replace("_", " and the ")])
 			text.append("")
@@ -230,6 +267,16 @@ func _prompts() -> void:
 					"the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her " +
 					"body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc " +
 					"strong, the goblin small): fit each one.")
+				if fit != "":
+					body += ("\n\nThe fourth attached picture is another armor of this game, **already right on these same six women**: take " +
+						"from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it " +
+						"draws in at the waist. Yours sits exactly as close.")
+				body += ("\n\n**Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at " +
+					"most one square** outside her green outline on either side; the **small white gap between her near arm and her waist " +
+					"stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's " +
+					"mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.") if GameData.item_slot(id) == "chest" else ""
+				if REPAINT.has(id):
+					body += "\n\n" + str(REPAINT[id])
 			text.append(_quote(body))
 			text.append("")
 			pictures += 1
@@ -324,6 +371,52 @@ func _cut(only: Array) -> void:
 			_save_record(record)  # after every picture, so a run stopped halfway keeps who was cut
 	_save_record(record)
 	print("%d layers cut" % done)
+
+
+func _fit(only: Array) -> void:
+	var places := layout("women")
+	for id in pieces():
+		if (not only.is_empty() and not id in only) or GameData.item_slot(id) != "chest":
+			continue
+		var path := _painted("%s_women" % id)
+		if path == "":
+			continue
+		var painted := StillLayer.load_image(path)
+		var step := Vector2(painted.get_size()) / Vector2(SHEET)
+		var parts := PackedStringArray()
+		var wide := PackedStringArray()
+		for set_id in places:
+			var bare := _bare(set_id)
+			var body := bare.get_used_rect()
+			var all := 0
+			var most := 0
+			for y in range(body.position.y, body.end.y):
+				var first := -1
+				var last := -1
+				for x in bare.get_width():
+					if bare.get_pixel(x, y).a >= 0.5:
+						first = x if first < 0 else first
+						last = x
+				if first < 0:
+					continue
+				var row := 0
+				for x in range(first - 12, last + 13):
+					if x >= first and x <= last:
+						continue
+					var at := (Vector2(Vector2i(x, y) + places[set_id]) + Vector2(0.5, 0.5)) * step
+					if at.x < 0 or at.y < 0 or at.x >= painted.get_width() or at.y >= painted.get_height():
+						continue
+					var c := painted.get_pixelv(Vector2i(at))
+					var white := minf(c.r, minf(c.g, c.b)) > 0.84
+					var green := c.g > c.r + 0.18 and c.g > c.b + 0.18
+					if not white and not green:
+						row += 1
+				all += row
+				most = maxi(most, row)
+			parts.append("%s %d (%d)" % [str(set_id).trim_suffix("_female"), all, most])
+			if most > FIT_ROW or all > FIT_ALL:
+				wide.append(str(set_id).trim_suffix("_female"))
+		print("%s: %s%s" % [id, ", ".join(parts), "  TOO WIDE on the " + ", ".join(wide) if not wide.is_empty() else ""])
 
 
 static func _save_record(record: Dictionary) -> void:

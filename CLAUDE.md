@@ -117,7 +117,9 @@ started, prints the script errors and failed checks, and ends with one line per 
   - **Paper-doll gear**: each piece's still layer is painted over the peoples' mannequins, **seven peoples a picture**
     (the owner, 2026-12-20): one piece worn by the six men (with the skeleton and the draugr when they wear it), then by
     the six women with the men's picture attached, so it looks the same on everyone; the same peoples in their own
-    clothes are attached for the style. `tools/gear_layers.gd` makes the sheets, writes the prompts from
+    clothes are attached for the style. **The women's must follow each woman's body** (the owner, twice: 2026-12-21 and 22): run
+    `gear_layers.gd -- fit` and look at the picture before cutting; what is too wide or boxy goes to `first_women/` and back in the
+    queue with its fault said in `REPAINT`. `tools/gear_layers.gd` makes the sheets, writes the prompts from
     `art_source/gemini/gear_layers/pieces.md` (a new piece gets its description there) and cuts each picture into
     `top-<item>`, `bottoms-`, `shoes-` or `head-<item>`, fitted to the idle, walk and hit. One figure alone is cut by
     `tools/cut_still_layer.gd` (the pilot's way). Then the piece goes on the set's action sheets (below); until it

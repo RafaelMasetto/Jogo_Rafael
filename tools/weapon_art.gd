@@ -17,9 +17,9 @@ const LENGTHS := {
 	# Two-handed.
 	"greatsword": 44, "war_axe": 40, "woodcutter_axe": 38,
 	# Orcs: their weapons are bigger, as they are.
-	"orc_cleaver": 28, "orc_axe": 28, "orc_spiked_club": 28, "orc_horn_bow": 36, "orc_great_cleaver": 42,
+	"orc_cleaver": 21, "orc_axe": 22, "orc_spiked_club": 28, "orc_horn_bow": 36, "orc_great_cleaver": 42,
 	# Goblins: small.
-	"goblin_shiv": 14, "goblin_spear": 38, "goblin_sickle": 18, "goblin_bow": 30,
+	"goblin_shiv": 13, "goblin_spear": 40, "goblin_sickle": 15, "goblin_bow": 30,
 	# The undead.
 	"undead_rusted_sword": 30, "undead_bearded_axe": 26, "undead_old_spear": 48, "undead_flanged_mace": 24,
 	"legion_bow": 38,

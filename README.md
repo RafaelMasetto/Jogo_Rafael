@@ -1955,7 +1955,8 @@ tools/import_figure_actions.gd  bakes a paper-doll set's Gemini action sheets (b
 tools/cut_still_layer.gd      cuts a paper-doll layer Gemini painted over a set's still mannequin onto the set's canvas,
                               fitted to its idle, walk and hit (the figures pilot, 2026-12-20; see *Figures*)
 tools/gear_layers.gd          step 33f-2's gear layers from Gemini, seven peoples a picture: make (the mannequin and
-                              dressed sheets), prompts (gear_layers_prompts.md from gear_layers/pieces.md), cut [ID...]
+                              dressed sheets), prompts (gear_layers_prompts.md from gear_layers/pieces.md), fit
+                              [ID...] (how far a women's piece stands outside each body), cut [ID...]
 tools/still_layer.gd          the cutting both share: the stretch checked by the greens, each art pixel read from the
                               middle of its block, the layer fitted to the idle, walk and hit
 tools/make_mannequin.gd       turns a 12-frame bare sheet into a flat green mannequin sheet (actions_mannequin.png); from
@@ -2317,7 +2318,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script r
 skeleton and the draugr too, for what the dead wear) on `art_source/gemini/gear_layers/mannequins_men.png` (or
 `_men_dead`), then by the six women, the men's picture attached so the piece is the same on everyone
 (`art_source/gemini/gear_layers_prompts.md`, written by `tools/gear_layers.gd -- prompts` from `gear_layers/pieces.md`:
-edit the descriptions there). `tools/gear_layers.gd -- cut ID` cuts each painted picture into the layer of every people
+edit the descriptions there). `-- fit` first measures how far each women's chest piece stands outside each woman's body ("TOO WIDE"
+goes back to the queue). `tools/gear_layers.gd -- cut ID` cuts each painted picture into the layer of every people
 still without art for the piece, fitted, and writes a `_check.png` beside it (`gear_layers/cut.json` keeps who was cut, so
 a repainted picture cuts them again); `cut` alone cuts every picture not cut yet (one whose check picture is older than
 it), `--again` every one. **A helmet's own layer** is `head-<item>` (`head-sallet`); without one, it wears its

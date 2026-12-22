@@ -52,6 +52,10 @@ static func cut(painted: Image, set_id: String, layer_name: String, origin: Vect
 			if c.a > 0.0:
 				layer.set_pixel(cx, cy, c)
 				pixels += 1
+	var bright := _highlights(painted, bare, layer, origin, fit)
+	pixels += bright
+	if bright > 0:
+		print("%s %s: %d white highlights kept" % [set_id, layer_name, bright])
 	print("%s %s: block %.2f x %.2f, offset %s, %d%% of the body green or covered, %d pixels" % [set_id, layer_name,
 		fit["scale"].x * ZOOM, fit["scale"].y * ZOOM, fit["offset"], fit["match"], pixels])
 	if pixels == 0:
@@ -61,6 +65,34 @@ static func cut(painted: Image, set_id: String, layer_name: String, origin: Vect
 		_check(bare, layer, check_path)
 	_fit_animations(set_id, set_dir, bare, layer, layer_name)
 	return pixels
+
+
+## White on the mannequin's own body cannot be the background (the body is green): it is the piece's brightest highlight, on polished
+## steel or a pale sash. Taken as clear, the skin showed through as pink dots (2026-12-22). Kept where the piece is all round it (three
+## sides of four), so a body's edge read a little off stays clear. Returns how many.
+static func _highlights(painted: Image, bare: Image, layer: Image, origin: Vector2, fit: Dictionary) -> int:
+	var open: Array[Vector2i] = []
+	for cy in range(1, bare.get_height() - 1):
+		for cx in range(1, bare.get_width() - 1):
+			if bare.get_pixel(cx, cy).a > 0.5 and layer.get_pixel(cx, cy).a < 0.5 \
+					and _class_at(painted, _centre(Vector2i(cx, cy), origin, fit)) == NOTHING:
+				open.append(Vector2i(cx, cy))
+	var kept := 0
+	var more := true
+	while more:  # a patch of several closes from its edge inward
+		more = false
+		for p in open.duplicate():
+			var round := 0
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				if layer.get_pixelv(p + d).a > 0.5:
+					round += 1
+			if round >= 3:
+				var c := _pixel(painted, _centre(p, origin, fit))
+				layer.set_pixelv(p, Color(c.r, c.g, c.b, 1.0))
+				open.erase(p)
+				kept += 1
+				more = true
+	return kept
 
 
 ## The last few pixels of the offset, settled on the painting's own grid: the offset whose blocks are the most even

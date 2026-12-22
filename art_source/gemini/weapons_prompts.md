@@ -569,6 +569,12 @@ weapons of the start (the plain sword, spear, axe and the rest) are not here: re
   never new, never glowing: their age and the grave are what they show. The bronze's green would sit on a green background:
   their sheets are on **magenta** too.
 
+**All eight are painted and in the game** (2026-12-22, 94 weapons; the commands as written under each sheet, with these changes for
+the smallest): `goblin_wyrmtooth:15:1.7 goblin_nightblade:17:2` on K; on M the darts `:14:1.1` with `--keep-tilt`, the knives
+`goblin_throwing_knives:13:1.8 goblin_balanced_knives:13:1.7 goblin_whisper_knives:14:1.9 goblin_nightfall_knives:15:2.1` (at 1.4 a
+black knife was a line), and the Widow's kiss from a crop of the sheet with its needles thickened first (`:15:1.1`; as painted they
+vanished). **For a weapon this small, ask for thicker parts**: nothing thinner than a tenth of the picture's height survives.
+
 **When a sheet is cut**: Claude gives each weapon `"picture": "<id>"` in `GameData.WEAPONS` (taking off its borrowed
 `"picture"` and `"picture_tint"`; the `"art"` and `"art_tint"` the figures swing stay), imports, and runs the tests.
 
@@ -970,6 +976,37 @@ deathless_pilum:39:2 orc_heavy_javelin:36:2 orc_barbed_javelin:37:2 orc_iron_spi
 > 10. A chief's skewer: a **black steel javelin**, slim and straight, its head a long narrow spike with a bright edge, the
 >     shaft of black wood bound with **iron rings** every hand's width; a **knot of red horsehair** below the head. The
 >     orcs' finest missile.
+
+### Sheet Q: the four left over (four, written 2026-12-22)
+
+The orcs' three finest great cleavers and the wraith bow, which borrowed a picture with no prompt of their own (found by the test when
+I to P went in). One row of four. On magenta. Cut with `--rows=1 --key=magenta --keep-tilt=orc_headtaker,orc_bonesplitter,orc_gutripper
+... orc_headtaker:42 orc_bonesplitter:43 orc_gutripper:44 wraith_bow:41`, give each its `"picture"`, and take the four out of the
+test's list (`progression_test`, *every enemy weapon has its own picture*).
+
+<!-- paint: art_source/gemini/weapons/sheet_q.png | attach: art_source/gemini/weapons/sheet_i.jpeg; art_source/gemini/weapons/sheet_p.jpeg; art_source/pixellab/previews/weapons.png | prefix: Create an image, 16:9, on a flat pure magenta background, #FF00FF, the same magenta everywhere. | note: the last four enemy weapons: three orc great cleavers and the wraith bow -->
+> [the weapon sheet above]
+>
+> **Four** weapons in **one row**, each as tall as the picture allows, with wide clear magenta between them. The first three are
+> **orc** two-handed great cleavers: **black iron** hammered thick, the hammer marks showing, the edge on the LEFT ground to a bright
+> band, on hafts as long as the blade and as thick as a wrist, made for two huge hands. They must be told apart by their outline
+> alone. The fourth is a dead archer's bow. Nothing on any of them is thinner than a finger: they are shrunk very small.
+>
+> Left to right:
+> 1. **The Headtaker**, a warchief's: a **long, straight, square-ended blade** of black iron like a door plank with an edge, its top
+>    cut off flat; along its thick back on the RIGHT a row of **seven deep square notches**, one for every chief it has beheaded; a
+>    band of **ochre-red war paint** across the middle of the blade; the haft dark oak wound with rawhide, a big iron ring at the butt.
+> 2. **The Bonesplitter**, heavier: a **broad blade that swells toward the top** like a paddle or a butcher's chopper, widest at its
+>    upper end, the edge on the LEFT one long bulging curve with a single great chip out of it; two round holes pierced near the
+>    back; the blade riveted between two halves of a **split thighbone** that make the haft, bound with rusty wire.
+> 3. **The Gutripper**, an orc smith's masterpiece: a blade whose top sweeps forward to the LEFT into a **long hooked beak**, the edge
+>    under it a deep bright hollow curve like a bird's throat, the back on the RIGHT set with **three short curved iron teeth**
+>    pointing up; the steel blackened, its edge mirror-bright; the haft of black bog oak with a grip of **red-dyed rawhide** and a
+>    tuft of black horsehair at the butt.
+> 4. **The wraith bow**, of the barrows: a tall war bow of **grey, dead, driftwood-pale yew**, split along the grain, belly to the LEFT, its
+>    string on the RIGHT a twist of **white hair**; both tips are **antler points** gone green-black, and rags of a **grey burial
+>    shroud** are wound round the grip and hang from it in two short torn strips. Cold and faded, never glowing, no ghost, no mist.
+>    It must not look like the bone bow of joined bones or the dark barrow bow of the second attached sheet.
 
 ## Later sheets
 

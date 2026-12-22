@@ -809,6 +809,12 @@ func _test_icons_and_missing_art() -> void:
 		held[id] = Paperdoll._held(archer, set_id, Paperdoll._sets()[set_id]).get_used_rect().size
 	_check(held["arbalest"].x > held["arbalest"].y and held["war_bow"].x < held["war_bow"].y,
 		"the arbalest is held level and the war bow upright (%s, %s)" % [held["arbalest"], held["war_bow"]])
+	# The enemies' weapons (sheets I to P, 2026-12-22): every one its own picture.
+	var foreign: Array = GameData.WEAPONS.keys().filter(func(id): return ["orc", "goblin", "undead"].has(str(GameData.WEAPONS[id].get("faction", ""))))
+	var borrowed: Array = foreign.filter(func(id): return Paperdoll.still_art(GameData.WEAPONS[id]) != id or Paperdoll.still_tint(GameData.WEAPONS[id]) != "" \
+		or not ResourceLoader.exists(Paperdoll.WEAPON_DIR + str(id) + ".png"))
+	borrowed = borrowed.filter(func(id): return not ["orc_headtaker", "orc_bonesplitter", "orc_gutripper", "wraith_bow"].has(id))  # sheet Q, to paint
+	_check(foreign.size() >= 94 and borrowed.is_empty(), "every enemy weapon has its own picture (%d, borrowed: %s)" % [foreign.size(), borrowed])
 	# The PixelLab weapons shrunk to the figures' scale (2026-12-17, tools/weapon_art.gd): each picture is its length tall.
 	var lengths: Dictionary = preload("res://tools/weapon_art.gd").LENGTHS
 	var wrong := []

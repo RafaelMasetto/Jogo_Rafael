@@ -60,7 +60,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   worth a look in play. **The women's pieces are to repaint** (2026-12-21, the owner: they came out as the men's, broad
   and boxy, sitting wrong on the women's narrower bodies): the generator now says the men's picture is for the design only,
   each piece made for each woman (narrower shoulders, shaped over the chest, taken in at the waist, wider at the hips,
-  within her outline). **The tunic and the leather armor are repainted and cut** (2026-12-21: they follow each woman's shape). The 26 women's pictures painted at first are kept in `gear_layers/first_women/` and back in the
+  within her outline). **The tunic and the leather armor are repainted and cut** (2026-12-21: they follow each woman's shape), and 14 more
+  (2026-12-22: ring jerkin, scale coat, chainmail, boiled jack, coat of plates, riveted mail, full plate, gilded hauberk, the Red Jack, hood,
+  helmet, kettle hat, spangenhelm, closed helmet). **Five are to repaint again** (the owner, 2026-12-22: "armor does not follow the women
+  body"): the old breastplate, the plate cuirass, the duellist's brigandine, the Iron Saint and the orc pot plates; their prompts say what
+  went wrong and attach an armor that fits; the old layers stay in the game until then. `gear_layers.gd -- fit` measures it. The 26 women's pictures painted at first are kept in `gear_layers/first_women/` and back in the
   queue; their old layers stay in the game until each repaint is cut. **The orc scrap mail is cut on the men** (2026-12-21). **The orc pot plates are cut** (2026-12-21, the men's
   and the first women's picture made for women: 24 layers). **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
   a picture). **The ants' other figures are written** (2026-12-21, `art_source/gemini/ant_brood_prompts.md`, in the
@@ -185,8 +189,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and late market weapons hold and show their own picture. **Every weapon is now at the figures' scale** (the owner): the
   27 PixelLab ones shrunk too (`tools/weapon_art.gd`, `tools/shrink_weapons.gd`), as long as in their painted swings. **Next: the owner looks at them in play** (a market in a city
   from Hard times on, or a deadly warband); once approved, sheet B (the named weapons, its prompt ready), then the faction
-  sheets: **all painted and in but the enemies' own** (sheets A to H, 2026-12-19); **sheets I to P are written**
-  (2026-12-21, `weapons_prompts.md`, in the queue): the 94 orc, goblin and undead weapons and the enemies' thrown ones. The plain sword keeps its PixelLab picture unless the owner prefers sheet A's.
+  sheets: **all painted and in** (sheets A to H, 2026-12-19; sheets I to P, the 94 orc, goblin and undead weapons and the enemies'
+  thrown ones, 2026-12-22). The plain sword keeps its PixelLab picture unless the owner prefers sheet A's.
 - **Now: steps 23 and 24** (2026-12-14, the owner's ask before play-testing: more content from early to late game, and
   an interface of our own), at the end of this list, under *Content and look*. **23a is done** (no new save version): the
   campaign's three stages, Deadly and Legendary warbands, lairs that grow, fourteen new enemy kits. **23b is done too** (no
@@ -480,6 +484,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33f-2 (part): fourteen women's pieces, and the enemies' 94 weapons** (2026-12-22, no new save version). The weapon sheets I to P
+  are cut: each has its own picture (`"picture"` in `GameData.WEAPONS`); four enemy
+  weapons still borrow, and have a prompt now (**sheet Q**, in the queue: the Headtaker, the Bonesplitter, the Gutripper, the wraith bow). Fourteen
+  of the women's repaints cut (the orc woman keeps her closed helmet and spangenhelm, the goblin her kettle hat, which fitted better);
+  five that do not follow the body are back in the queue. New `gear_layers.gd -- fit`: how far each women's piece stands outside
+  each body. The cutter keeps a piece's white highlights (`StillLayer._highlights`): the skin showed through polished steel as pink
+  dots, on the men too; the 13 pieces that lost most are cut again.
 - **Step 38h: the goblins' kits, and so every monster's** (2026-12-22, no new save version; `docs/monster_kits.md`, its last section;
   the README's *The goblins' own*). **Sneak** Stab and scurry, Greased; **archer** Shoot from behind, Small target; **cutthroat** Dirt in
   the eyes, Knife in the back; **sharpshooter** Eye shot, Patient aim; **netter** Cast the net, Biggest first; **snarer** Set a snare,

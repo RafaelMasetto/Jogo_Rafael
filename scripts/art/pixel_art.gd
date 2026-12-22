@@ -1415,6 +1415,42 @@ const CART_DRAWING := [
 ]
 
 
+## Step 32c: over an attachment in trouble: smoke, or the red flag of those who hold it.
+const TROUBLE_DRAWINGS := {
+	"smoke": [
+		"....ss....",
+		"..sSSs....",
+		"...sSSSs..",
+		"....sSSs..",
+		"..sSSs....",
+		"...sSs....",
+		"....rR....",
+	],
+	"flag": [
+		"wrrrrr..",
+		"wrRrRrr.",
+		"wrrrrr..",
+		"wRR.....",
+		"w.......",
+		"w.......",
+		"w.......",
+	],
+}
+
+
+static func trouble_texture(what: String) -> Texture2D:
+	var key := "trouble|" + what
+	if _cache.has(key):
+		return _cache[key]
+	var rows: Array = TROUBLE_DRAWINGS[what]
+	var palette := {"s": Color("8d8780"), "S": Color("5d5853"), "r": Color("c2412e"), "R": Color("e08a35") if what == "smoke" else Color("8a2a20"), "w": Color("8a5a32")}
+	var img := _draw_layers([rows], palette, Vector2i(rows[0].length(), rows.size() + 1))
+	_add_outline(img)
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
 static func cart_texture() -> Texture2D:
 	if _cache.has("trade_cart"):
 		return _cache["trade_cart"]

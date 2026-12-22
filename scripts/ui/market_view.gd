@@ -211,7 +211,7 @@ static func wares_row(town: Town) -> Control:
 		var l := UIStyle.label("%s: %s" % [Trade.ware_name(ware), Trade.level_name(Trade.level(town, ware)).to_lower()], 13,
 			Trade.LEVEL_COLORS[Trade.level(town, ware)])
 		l.name = "Ware_" + str(ware)
-		l.tooltip_text = Trade.ware_tip(town, ware)
+		l.tooltip_text = Trade.ware_tip(town, ware, Game.world, Game.day())
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(l)
 	return row

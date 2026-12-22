@@ -17580,3 +17580,143 @@ msgstr "Levam o que roubaram de uma carroça: %s."
 
 msgid "Under attack!"
 msgstr "Sob ataque!"
+
+# ---- Step 32c: trouble at the attachments, the news, two contracts
+
+msgid "The company is already bringing %s here."
+msgstr "A companhia já está trazendo %s para cá."
+
+msgid "They have enough of it again."
+msgstr "Eles já têm o bastante de novo."
+
+msgid "%d units of %s"
+msgstr "%d unidades de %s"
+
+msgid "Time ran out: %s waited for %s in vain. No pay."
+msgstr "O prazo acabou: %s esperou em vão por %s. Sem pagamento."
+
+msgid "%s is free of them! Return to %s to collect %d gold."
+msgstr "%s: livre deles! Volte a %s para receber %d de ouro."
+
+msgid "Handed over in %s: %s."
+msgstr "Entregue em %s: %s."
+
+msgid "They say in %s: %s"
+msgstr "Dizem em %s: %s"
+
+msgid "%s of %s pays %d gold to drive %s (%s) out of %s, close by."
+msgstr "%s de %s paga %d de ouro para expulsar %s (%s) daqui de perto: %s."
+
+msgid "%s of %s pays %d gold for %s: the settlement has hardly any left."
+msgstr "%s de %s paga %d de ouro por %s: o povoado quase não tem mais."
+
+msgid "bring it here; the company carries %d"
+msgstr "traga até aqui; a companhia leva %d"
+
+msgid "%s: %s"
+msgstr "%s: %s"
+
+msgid "The fire is out: %s, by %s, is saved."
+msgstr "O fogo foi apagado: %s, perto de %s, está a salvo."
+
+msgid "%s, by %s, is free: its people go back to work."
+msgstr "%s, perto de %s: livre, e a gente de lá volta ao trabalho."
+
+msgid "Smoke over %s, by %s, to the %s: %s set fire to it! Hurry, and it can be saved."
+msgstr "Fumaça sobre %s, perto de %s, ao %s: fogo posto por %s! Depressa, ainda dá para salvar."
+
+msgid "%s, by %s, has burnt down."
+msgstr "%s, perto de %s: o fogo destruiu tudo."
+
+msgid "%s, by %s, to the %s, has fallen into the hands of %s."
+msgstr "%s, perto de %s, ao %s, caiu nas mãos de %s."
+
+msgid "robbers driven from what feeds or arms them"
+msgstr "ladrões expulsos do que lhes dá sustento"
+
+msgid "%s is free, and works again. Return to %s to collect the pay."
+msgstr "%s: livre, e trabalhando de novo. Volte a %s para receber o pagamento."
+
+msgid "The goods are handed over in %s: collect the pay there."
+msgstr "A mercadoria foi entregue em %s: receba o pagamento lá."
+
+msgid "Drive %s out of %s, marked on the map, then return to %s for the pay. While they sit there it makes nothing."
+msgstr "Expulse %s deste lugar, marcado no mapa: %s. Depois volte a %s para receber. Enquanto estiverem lá, nada se produz."
+
+msgid "Bring %s to %s and hand them over in its window. Any supplies made of it will do; buy them where there is plenty, or find them on the way."
+msgstr "Traga %s a %s e entregue na janela do povoado. Servem quaisquer suprimentos feitos disso; compre onde há fartura, ou ache pelo caminho."
+
+msgid "Goods"
+msgstr "Mercadoria"
+
+msgid "The company carries %d of %d."
+msgstr "A companhia leva %d de %d."
+
+msgid "Any of these: %s."
+msgstr "Qualquer um destes: %s."
+
+msgid "Drive %s out of %s"
+msgstr "Expulsar %s daqui: %s"
+
+msgid "Hand over %s in %s"
+msgstr "Entregar %s em %s"
+
+msgid "News of the road: what is said here about other settlements. It travels about a day for every %d tiles."
+msgstr "Notícias da estrada: o que se diz aqui sobre outros povoados. Elas levam cerca de um dia a cada %d casas do mapa."
+
+msgid "They wait for %s. The company carries %d."
+msgstr "Esperam por %s. A companhia leva %d."
+
+msgid "Hand over"
+msgstr "Entregar"
+
+msgid "Gives %s from the company's supplies, what spoils soonest first; then collect the pay."
+msgstr "Entrega %s dos suprimentos da companhia, começando pelo que estraga antes; depois receba o pagamento."
+
+msgid "Not enough yet: %d more."
+msgstr "Ainda não basta: faltam %d."
+
+msgid "They are setting fire to %s, by %s: beat them and it is saved."
+msgstr "Estão pondo fogo aqui: %s, perto de %s. Vença-os e tudo se salva."
+
+msgid "They sit in %s, by %s, and nobody can work: beat them and it is free."
+msgstr "Ocupam este lugar: %s, perto de %s, e ninguém pode trabalhar. Vença-os e tudo volta a funcionar."
+
+msgid "%s, by %s, is in the hands of %s: there is hardly any %s to be had there."
+msgstr "%s, perto de %s, está nas mãos de %s: quase não se acha %s por lá."
+
+msgid "%s, by %s, is burnt to the ground: there is hardly any %s to be had there."
+msgstr "%s, perto de %s: só restaram cinzas, e quase não se acha %s por lá."
+
+msgid "Burnt: it makes nothing until day %d."
+msgstr "Destruição pelo fogo: não produz nada até o dia %d."
+
+msgid "In the hands of %s: it makes nothing until somebody drives them out."
+msgstr "Nas mãos de %s: não produz nada até que alguém os expulse."
+
+msgid "%s: they are setting fire to it! Beat them before it burns down."
+msgstr "%s: estão pondo fogo em tudo! Vença-os antes que só restem cinzas."
+
+msgid "Drive them out"
+msgstr "Expulsão"
+
+msgid "A band sits in what makes one of the settlement's wares, and nobody can work: drive it out."
+msgstr "Um bando ocupa o lugar que produz uma das mercadorias do povoado, e ninguém pode trabalhar: expulse-o."
+
+msgid "Bring goods"
+msgstr "Entrega"
+
+msgid "The settlement lacks something and pays well over the price: bring it from where there is plenty."
+msgstr "Falta algo ao povoado, que paga bem acima do preço: traga de onde há fartura."
+
+msgid "\"They walked in and sat down as if it were theirs: {target}. {deed}, that half of us live by, and nobody dares go near. Every day they stay we grow poorer. Drive them out. {reward} gold, and {days} days.\""
+msgstr "\"Entraram e se instalaram como se fosse deles: {target}. {deed}: metade de nós vive disso, e ninguém ousa chegar perto. A cada dia que ficam, ficamos mais pobres. Expulse-os. {reward} de ouro, e {days} dias.\""
+
+msgid "\"Our stores are empty and the carts don't come. I need {deed}, and I don't ask what you pay for it or where. Put it on my scales within {days} days and there are {reward} gold for you.\""
+msgstr "\"Nossos depósitos estão vazios e as carroças não chegam. Preciso de {deed}, e não pergunto quanto você paga nem onde. Ponha na minha balança em {days} dias e há {reward} de ouro para você.\""
+
+msgid "\"{deed}: they were back at work before your dust had settled. You can hear it from here, if the wind is right.\""
+msgstr "\"{deed}: voltaram ao trabalho antes que a poeira de vocês baixasse. Dá para ouvir daqui, se o vento ajudar.\""
+
+msgid "\"{deed}, weighed and stored.\" Outside, a queue has formed already, and for once nobody in it is shouting."
+msgstr "\"{deed}, tudo pesado e guardado.\" Lá fora já se formou uma fila, e desta vez ninguém nela está gritando."

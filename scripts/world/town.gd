@@ -239,7 +239,7 @@ func to_dict() -> Dictionary:
 		"market": market.duplicate(),
 		"market_day": market_day,
 		"giver": Givers.of(self).duplicate(),
-		"attachments": attachments.map(func(a): return {"id": a["id"], "cell": SaveSystem.cell_to_array(a["cell"])}),
+		"attachments": attachments.map(func(a): return a.merged({"cell": SaveSystem.cell_to_array(a["cell"])}, true)),
 		"stores": stores.duplicate(),
 		"seen": seen.duplicate(),
 		"seen_day": seen_day,

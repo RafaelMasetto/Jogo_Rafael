@@ -105,7 +105,7 @@ func _list_entry(c: Dictionary, is_shown: bool) -> Control:
 	name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(name_row)
 	name_row.add_child(ContractTypes.marker_icon(ContractTypes.type_of(c), 16.0, not is_shown))
-	var name_label := UIStyle.trimmed_label(str(c.get("party_name", "")), 15, UIStyle.TEXT if is_shown else UIStyle.MUTED)
+	var name_label := UIStyle.trimmed_label(Game.contract_deed(c) if ContractTypes.is_bring(c) else str(c.get("party_name", "")), 15, UIStyle.TEXT if is_shown else UIStyle.MUTED)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_row.add_child(name_label)
@@ -173,6 +173,9 @@ func _build_contract(into: VBoxContainer, c: Dictionary) -> void:
 		# An escort: the client the company walks with, and where they are going.
 		cards.add_child(_client_card(c))
 		cards.add_child(_giver_card(Game.escort_dest(c), str(c.get("party_name", "")), tr("Destination"), false))
+	elif ContractTypes.is_bring(c):  # step 32c
+		cards.add_child(_goods_card(c))
+		cards.add_child(_giver_card(giver, town_name, tr("Given by"), true, c.get("signature", [])))
 	else:
 		cards.add_child(_target_card(c))
 		cards.add_child(_giver_card(giver, town_name, tr("Given by"), true, c.get("signature", [])))
@@ -192,6 +195,10 @@ func _task_text(c: Dictionary, town_name: String) -> String:
 				return tr("%s is dead. Return to %s to collect the bounty.") % [deed, town_name]
 			"lair":
 				return tr("The %s is destroyed. Return to %s to collect the pay.") % [name.to_lower(), town_name]
+			"clear":  # step 32c
+				return tr("%s is free, and works again. Return to %s to collect the pay.") % [deed, town_name]
+			"bring":
+				return tr("The goods are handed over in %s: collect the pay there.") % town_name
 			"stolen":
 				return tr("The company carries %s. Bring it to %s to collect the pay, or sell it elsewhere for more; %s would never forget it.") % [
 					deed, town_name, town_name]
@@ -199,6 +206,10 @@ func _task_text(c: Dictionary, town_name: String) -> String:
 				return tr("The captives walk with the company, slowing it a little. Bring them home to %s to collect the pay.") % town_name
 		return tr("The warband is beaten. Return to %s to collect the pay.") % town_name
 	match ContractTypes.type_of(c):
+		"clear":  # step 32c
+			return tr("Drive %s out of %s, marked on the map, then return to %s for the pay. While they sit there it makes nothing.") % [name, deed, town_name]
+		"bring":
+			return tr("Bring %s to %s and hand them over in its window. Any supplies made of it will do; buy them where there is plenty, or find them on the way.") % [deed, town_name]
 		"caravan":
 			var caravan := tr("Guard the caravan of %s on the road to %s, marked on the map. In every fight on the way %s must live; the pay comes on arrival.") % [
 				str(c.get("client_name", "")), name, str(c.get("client_name", ""))]
@@ -305,6 +316,30 @@ func _target_card(c: Dictionary) -> Control:
 	return card
 
 
+## Step 32c: what a settlement asked for: the ware, how much of it the company carries, and which supplies are made of it.
+func _goods_card(c: Dictionary) -> Control:
+	var card := _card()
+	var col := _card_column(card, tr("Goods"))
+	var ware := str(c.get("ware", ""))
+	var kinds: Array = Supplies.KINDS.keys().filter(func(id): return Supplies.ware_of(id) == ware)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	col.add_child(row)
+	row.add_child(Supplies.icon(str(Trade.BOOTY.get(ware, "grain")), 44))
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 1)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(info)
+	info.add_child(UIStyle.wrapped_label(Game._capitalized(Game.contract_deed(c)), 17, UIStyle.TEXT))
+	if not c.get("done", false):
+		var have := Game.ware_units(ware)
+		info.add_child(UIStyle.wrapped_label(tr("The company carries %d of %d.") % [have, int(c.get("units", 0))], 14,
+			UIStyle.GOOD if have >= int(c.get("units", 0)) else UIStyle.MUTED))
+	info.add_child(UIStyle.wrapped_label(tr("Any of these: %s.") % ", ".join(kinds.map(func(id): return Supplies.kind_name(id).to_lower())), 13, UIStyle.MUTED))
+	_fill(col)
+	return card
+
+
 ## An escort's client: their figure, name and trade, their health and guards, and what the rumours say
 ## about the road (who watches it, never how many).
 func _client_card(c: Dictionary) -> Control:
@@ -407,6 +442,10 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 	var fight := tr("Beat the warband")
 	var finish := tr("Collect %d gold in %s") % [reward, town_name]
 	match ContractTypes.type_of(c):
+		"clear":  # step 32c
+			fight = tr("Drive %s out of %s") % [name, deed]
+		"bring":
+			fight = tr("Hand over %s in %s") % [deed, town_name]
 		"hunt":
 			fight = tr("Hunt down %s") % name.to_lower()
 		"bounty":

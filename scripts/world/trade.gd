@@ -79,6 +79,32 @@ const RESCUE_STANDING_OTHER := 2
 ## A band's robbed wares, as supplies for the company that beats it: the kind, for each full share of a cart (CART_LOAD / 3).
 ## Hides and timber are of no use on the road (step 32f makes them goods).
 const BOOTY := {"grain": "grain", "meat": "salt_pork", "fish": "dried_fish", "herbs": "herbs", "cloth": "bandages", "iron": "tool_roll"}
+## Trouble at the attachments (step 32c): from which day; how many at once, one for so many settlements; the chance a day, in a
+## hundred, that a band of robbers near one goes for it, and from how many tiles; how long it takes to burn one, how long it
+## makes nothing, how long a band holds one if nobody comes; from what strength a band holds rather than burns (half the
+## time); what is left in the settlement's store at once, in days; the standing for freeing or saving one unasked.
+const TROUBLE_FROM := 8
+const TROUBLE_PER_TOWNS := 9.0
+const TROUBLE_CHANCE := 14
+const TROUBLE_REACH := 9.0
+const BURN_DAYS := 0.5
+const BURNT_DAYS := 10
+const HOLD_DAYS := 20.0
+const HOLD_TIER := 1
+const BURNT_LEAVES := 1.0
+const HELD_LEAVES := 3.0
+const SAVED_STANDING := 3
+## How long news of it is worth telling, in days, and how many tiles a day it travels.
+const NEWS_DAYS := 15
+const NEWS_SPEED := 15.0
+## "Bring us grain" (step 32c): the units a village asks for, by ware (hides and timber are no supplies yet), and how many
+## times as much by the kind of settlement; what it pays, by its level there, as a multiple of what the goods are worth, and
+## on top; the chance in a hundred, for each OFFER_DAYS, that a ware only Short is asked for.
+const BRING_UNITS := {"grain": 30, "meat": 20, "fish": 20, "herbs": 15, "cloth": 20, "iron": 20}
+const BRING_TIMES := {"village": 1.0, "castle": 1.0, "town": 1.5, "city": 2.0}
+const BRING_PAY := [2.5, 2.0]
+const BRING_BONUS := [90, 60]
+const BRING_SHORT_CHANCE := 6
 ## The days a new world's trade runs before the campaign begins, so its markets look lived in.
 const RUN_IN_DAYS := 30
 
@@ -294,7 +320,8 @@ static func price_factor(t: Town, ware: String) -> float:
 ## A day passes: every settlement makes and uses its wares, and the carts that rest at home look for a trip.
 static func daily(w: WorldState, day: int) -> void:
 	for t in w.towns:
-		_make_and_use(t)
+		_make_and_use(t, w, day)
+	trouble(w, day)
 	send_out(w, day)
 	for t in w.towns:
 		for ware in WARES:
@@ -306,17 +333,29 @@ static func _tidy(x: float) -> float:
 	return roundf(x * 100.0) / 100.0
 
 
-static func _make_and_use(t: Town) -> void:
+## A settlement's day. With a world, a burnt or held attachment (step 32c) makes nothing: what is left of its ware is used up
+## or taken by those who sit in it, and does not come back by itself.
+static func _make_and_use(t: Town, w: WorldState = null, day := 0) -> void:
 	if t.stores.is_empty():
 		first_stores(t)
+	var idle := {}
+	for a in t.attachments:
+		var state := place_state(w, a, day) if w != null else ""
+		if state == "burnt" or state == "held":
+			idle[Attachments.ware_of(str(a["id"]))] = state
 	for ware in WARES:
 		var s: float = t.stores[ware]
+		if idle.has(ware) and s < MAKE_DO_DAYS:
+			t.stores[ware] = _tidy(maxf(0.0, s - (1.0 if idle[ware] == "held" else 0.0)))
+			continue
 		if s >= MAKE_DO_DAYS:
 			s -= 1.0 - BY_ITSELF
 		elif s < RECOVER_DAYS:
 			s = minf(RECOVER_DAYS, s + RECOVER)
 		t.stores[ware] = _tidy(s)
 	for a in t.attachments:
+		if idle.has(Attachments.ware_of(str(a["id"]))):
+			continue
 		t.stores[Attachments.ware_of(str(a["id"]))] += MADE / float(USES.get(t.kind, 1.0))
 
 
@@ -332,6 +371,175 @@ static func run_in(w: WorldState, last_day: int) -> void:
 		daily(w, last_day - RUN_IN_DAYS + i)
 		for step in 4:
 			move_carts(w, 0.25, last_day - RUN_IN_DAYS + i)
+
+
+# ------------------------------------------------------------------ trouble at the attachments (step 32c)
+
+## How an attachment fares: "" (it works), "burning" (a band is setting fire to it), "burnt" or "held". An attachment is
+## {"id", "cell"} and, once troubled, "burnt_until" (the day it works again) and "held_by" (EnemyParty.id).
+static func place_state(w: WorldState, a: Dictionary, day: int) -> String:
+	if int(a.get("burnt_until", -1)) > day:
+		return "burnt"
+	var band := place_band(w, a)
+	if band == null or not band.at_place:
+		return ""
+	return "held" if band.place_deed == "hold" else "burning"
+
+
+## The band upon an attachment or on its way to it, or null.
+static func place_band(w: WorldState, a: Dictionary) -> EnemyParty:
+	var band := w.party_by_id(int(a.get("held_by", -1)))
+	return band if band != null and band.place_town >= 0 else null
+
+
+## The attachment a band is upon or goes for, or {}.
+static func place_of(w: WorldState, band: EnemyParty) -> Dictionary:
+	if band == null or band.place_town < 0 or band.place_town >= w.towns.size():
+		return {}
+	var list: Array = w.towns[band.place_town].attachments
+	return list[band.place_index] if band.place_index >= 0 and band.place_index < list.size() else {}
+
+
+## Now and then a band of robbers goes for an attachment near it: at most one trouble for each TROUBLE_PER_TOWNS settlements
+## at a time, one new a day.
+static func trouble(w: WorldState, day: int) -> void:
+	if day < TROUBLE_FROM:
+		return
+	var troubled := 0
+	for t in w.towns:
+		for a in t.attachments:
+			if place_state(w, a, day) != "" or place_band(w, a) != null:
+				troubled += 1
+	if troubled >= maxi(1, roundi(w.towns.size() / TROUBLE_PER_TOWNS)):
+		return
+	for band in w.parties:
+		if absi(hash([day, band.id, "place"])) % 100 >= TROUBLE_CHANCE or not ROBBERS.has(band.faction) or not band.is_free(day):
+			continue
+		var best := {}
+		var best_d := TROUBLE_REACH * WorldState.TILE
+		for t in w.towns:
+			if t.is_sacked(day):
+				continue
+			for i in t.attachments.size():
+				var a: Dictionary = t.attachments[i]
+				var d: float = band.pos.distance_to(w.cell_center(a["cell"]))
+				if d < best_d and place_state(w, a, day) == "" and w.is_walkable(a["cell"]):
+					best_d = d
+					best = {"town": t.id, "index": i}
+		if best.is_empty():
+			continue
+		var holds: bool = band.tier >= HOLD_TIER and absi(hash([day, band.id, "hold"])) % 2 == 0
+		send_to_place(w, band, best["town"], best["index"], "hold" if holds else "burn")
+		return
+
+
+static func send_to_place(w: WorldState, band: EnemyParty, town_id: int, index: int, deed: String) -> void:
+	band.place_town = town_id
+	band.place_index = index
+	band.place_deed = deed
+	band.at_place = false
+	band.path = []
+	w.towns[town_id].attachments[index]["held_by"] = band.id
+
+
+## The band is there: it starts its fire, or settles in and shuts the place.
+static func begin_at_place(w: WorldState, band: EnemyParty, day: int) -> void:
+	band.at_place = true
+	band.place_left = BURN_DAYS if band.place_deed == "burn" else HOLD_DAYS
+	if band.place_deed == "hold":
+		_empty_store(w, band, HELD_LEAVES)
+		_tell(w, "held", band, day)
+	else:
+		w.cart_news.append({"what": "burning", "town": band.place_town, "place": place_of(w, band)["id"], "party": band.display_name, "pos": band.pos})
+
+
+## Its time there is up: the fire has done its work, or those who held it move on by themselves.
+static func finish_at_place(w: WorldState, band: EnemyParty, day: int) -> void:
+	var a := place_of(w, band)
+	if a.is_empty():
+		return
+	a.erase("held_by")
+	if band.place_deed == "burn":
+		a["burnt_until"] = day + BURNT_DAYS
+		_empty_store(w, band, BURNT_LEAVES)
+		_tell(w, "burnt", band, day)
+
+
+static func _empty_store(w: WorldState, band: EnemyParty, leaves: float) -> void:
+	var t: Town = w.towns[band.place_town]
+	var ware := Attachments.ware_of(str(place_of(w, band)["id"]))
+	if t.stores.is_empty():
+		first_stores(t)
+	t.stores[ware] = minf(float(t.stores[ware]), leaves)
+
+
+## Something to tell: at once to a company that sees it (WorldState.cart_news), and as news that travels (WorldState.news).
+static func _tell(w: WorldState, what: String, band: EnemyParty, day: int) -> void:
+	var place := str(place_of(w, band)["id"])
+	w.cart_news.append({"what": what, "town": band.place_town, "place": place, "party": band.display_name, "pos": band.pos})
+	w.news = w.news.filter(func(n): return int(n["town"]) != band.place_town or n["place"] != place)
+	w.news.append({"what": what, "town": band.place_town, "place": place, "party": band.display_name, "day": day, "told": false})
+
+
+## The news that has reached a settlement by this day and still holds, the nearest first.
+static func news_at(w: WorldState, t: Town, day: int) -> Array:
+	var out: Array = []
+	for n in w.news:
+		if int(n["town"]) >= w.towns.size() or day - int(n["day"]) > NEWS_DAYS:
+			continue
+		var where: Town = w.towns[int(n["town"])]
+		var tiles := Vector2(where.cell).distance_to(Vector2(t.cell))
+		if day - int(n["day"]) < floori(tiles / NEWS_SPEED):
+			continue
+		if where.attachments.any(func(a): return a["id"] == n["place"] and place_state(w, a, day) == n["what"]):
+			out.append([tiles, n])
+	out.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and int(a[1]["day"]) > int(b[1]["day"])))
+	return out.map(func(x): return x[1])
+
+
+static func news_text(w: WorldState, n: Dictionary) -> String:
+	var place := Attachments.place_name(str(n["place"]))
+	var ware := ware_name(Attachments.ware_of(str(n["place"]))).to_lower()
+	var town: String = w.towns[int(n["town"])].display_name
+	if n["what"] == "held":
+		return Loc.t("%s, by %s, is in the hands of %s: there is hardly any %s to be had there.") % [place, town, str(n["party"]), ware]
+	return Loc.t("%s, by %s, is burnt to the ground: there is hardly any %s to be had there.") % [place, town, ware]
+
+
+## What a tooltip adds about an attachment in trouble ("" when it works).
+static func place_state_text(w: WorldState, a: Dictionary, day: int) -> String:
+	var band := place_band(w, a)
+	match place_state(w, a, day):
+		"burnt":
+			return Loc.t("Burnt: it makes nothing until day %d.") % int(a["burnt_until"])
+		"held":
+			return Loc.t("In the hands of %s: it makes nothing until somebody drives them out.") % band.display_name
+		"burning":
+			return Loc.t("%s: they are setting fire to it! Beat them before it burns down.") % band.display_name
+	return ""
+
+
+## The wares of a settlement it asks a company to bring, worst first: [{"ware", "level", "units", "reward"}] (the reward before
+## the standing and the fame).
+static func wanted(t: Town, day: int) -> Array:
+	var out: Array = []
+	for ware in BRING_UNITS:
+		var l := level(t, ware)
+		if l > Level.SHORT:
+			continue
+		if l == Level.SHORT and absi(hash([t.id, ware, day / 5, "bring"])) % 100 >= BRING_SHORT_CHANCE:
+			continue
+		var units := roundi(int(BRING_UNITS[ware]) * float(BRING_TIMES.get(t.kind, 1.0)))
+		var kind := Supplies.kind(str(BOOTY[ware]))
+		var worth := float(units) / int(kind["units"]) * int(kind["price"])
+		out.append({"ware": ware, "level": l, "units": units, "reward": roundi(worth * float(BRING_PAY[l]) + int(BRING_BONUS[l]))})
+	out.sort_custom(func(a, b): return a["level"] < b["level"])
+	return out
+
+
+## A company's delivery goes into the settlement's store: so many units of supplies of a ware.
+static func receive(t: Town, ware: String, units: int) -> void:
+	_unload(t, {ware: float(units) / int(Supplies.kind(str(BOOTY[ware]))["units"]) * (CART_LOAD / CART_WARES)})
 
 
 # ------------------------------------------------------------------ the carts (step 32b)
@@ -569,8 +777,9 @@ static func cart_days(w: WorldState, a: Town, b: Town) -> float:
 
 # ------------------------------------------------------------------ texts
 
-## "Iron: Plenty" and what it means here, for the market and the settlement's window.
-static func ware_tip(t: Town, ware: String) -> String:
+## "Iron: Plenty" and what it means here, for the market and the settlement's window; with a world, also what befell those who
+## make it (step 32c).
+static func ware_tip(t: Town, ware: String, w: WorldState = null, day := 0) -> String:
 	var l := level(t, ware)
 	var lines: Array = ["%s: %s  (×%.2f)" % [ware_name(ware), level_name(l), float(PRICE[l])]]
 	lines.append(Loc.t("Goes into %s.") % Loc.t(str(WARE_USES[ware])))
@@ -579,6 +788,10 @@ static func ware_tip(t: Town, ware: String) -> String:
 		"There is plenty of it here: what is made of it is cheap."][l]))
 	var makers: Array = t.attachments.filter(func(a): return Attachments.ware_of(str(a["id"])) == ware).map(func(a): return Attachments.place_name(str(a["id"])))
 	lines.append(Loc.t("Made here: %s.") % ", ".join(makers) if not makers.is_empty() else Loc.t("Nobody here makes it: it comes with the merchants' carts, or not at all."))
+	if w != null:
+		for a in t.attachments:
+			if Attachments.ware_of(str(a["id"])) == ware and place_state_text(w, a, day) != "":
+				lines.append("%s. %s" % [Attachments.place_name(str(a["id"])), place_state_text(w, a, day)])
 	return "\n".join(lines)
 
 
@@ -634,7 +847,11 @@ static func clean_attachments(list) -> Array:
 	if list is Array:
 		for a in list:
 			if a is Dictionary and Attachments.is_place(str(a.get("id", ""))):
-				out.append({"id": str(a["id"]), "cell": SaveSystem.array_to_cell(a.get("cell"))})
+				var place := {"id": str(a["id"]), "cell": SaveSystem.array_to_cell(a.get("cell"))}
+				for key in ["burnt_until", "held_by"]:  # step 32c (version 60)
+					if a.has(key):
+						place[key] = int(a[key])
+				out.append(place)
 	return out
 
 
@@ -659,4 +876,15 @@ static func clean_carts(w: WorldState, list) -> Array:
 	for c in out:
 		if c.merchant == "" or c.dest < 0:
 			_ready_at_home(w, c, c.rest_until)
+	return out
+
+
+## The news read back: known places of settlements that exist.
+static func clean_news(list, towns: int) -> Array:
+	var out: Array = []
+	for n in list if list is Array else []:
+		if n is Dictionary and ["held", "burnt"].has(str(n.get("what", ""))) and Attachments.is_place(str(n.get("place", ""))) \
+				and int(n.get("town", -1)) >= 0 and int(n["town"]) < towns:
+			out.append({"what": str(n["what"]), "town": int(n["town"]), "place": str(n["place"]), "party": str(n.get("party", "")),
+				"day": int(n.get("day", 0)), "told": bool(n.get("told", false))})
 	return out

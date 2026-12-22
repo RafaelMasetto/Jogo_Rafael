@@ -19,6 +19,9 @@ extends RefCounted
 ##   defense: a raid is coming: a warband marches on the settlement and arrives on a known day; beat it on
 ##     the road or at the walls (with the militia), villages and towns. If it finds the settlement
 ##     undefended, it sacks it: no recruits or market for SACK_DAYS days, and the contract fails.
+##   clear: a band sits in one of the settlement's attachments ("place", Attachments; step 32c): drive it out;
+##   bring: the settlement lacks a ware ("ware", Trade.WARES): bring "units" of supplies made of it (step 32c). No enemy; the
+##     goods are handed over in its window (Game.hand_over).
 ## Escorts (caravan, escort, cargo) have no warband or lair as their target but a destination ("dest_id"):
 ## the client and their guards walk with the company and fight beside it (Allies); the client must
 ## live (a VIP in battle). The pay comes on arrival; a fallen client loses the contract at once.
@@ -36,8 +39,14 @@ const TYPES := {
 	"escort": {"desc": "Bring an important person safely to another settlement; if they fall, the contract is lost.", "name": "Bodyguard", "pay": 1.15, "bonus": 50, "extra_days": 1, "color": Color(0.78, 0.62, 0.86)},
 	"cargo": {"desc": "Carry a valuable cargo to another settlement; its wagon stands among the company in battle, and thieves give chase from farther away.", "name": "Valuable cargo", "pay": 1.25, "bonus": 60, "extra_days": 0, "color": Color(0.72, 0.76, 0.8)},
 	"defense": {"desc": "A raid is coming on a known day: beat it on the road or at the walls, or the settlement is sacked.", "name": "Defense", "pay": 1.2, "bonus": 40, "extra_days": 0, "color": Color(0.84, 0.46, 0.36)},
+	"clear": {"desc": "A band sits in what makes one of the settlement's wares, and nobody can work: drive it out.", "name": "Drive them out", "pay": 1.15, "bonus": 40, "extra_days": 2, "color": Color(0.93, 0.62, 0.3)},
+	"bring": {"desc": "The settlement lacks something and pays well over the price: bring it from where there is plenty.", "name": "Bring goods", "pay": 1.0, "bonus": 0, "extra_days": 0, "color": Color(0.66, 0.78, 0.5)},
 }
-const ORDER := ["warband", "hunt", "bounty", "lair", "stolen", "rescue", "caravan", "escort", "cargo", "defense"]
+## Step 32c: a settlement's own trouble (Game._offer_help): posted on top of the work a board usually has.
+const HELP := ["clear", "bring"]
+## Step 32c: the days to bring what a settlement asks for.
+const BRING_DAYS := 8
+const ORDER := ["warband", "hunt", "bounty", "lair", "stolen", "rescue", "caravan", "escort", "cargo", "defense", "clear", "bring"]
 
 ## Which kinds of contract each kind of settlement posts.
 const BY_SETTLEMENT := {
@@ -119,6 +128,11 @@ static func targets_lair(d: Dictionary) -> bool:
 	return int(d.get("lair_id", -1)) >= 0
 
 
+## Goods to bring to the settlement that asks for them (step 32c)?
+static func is_bring(d: Dictionary) -> bool:
+	return type_of(d) == "bring"
+
+
 ## Is it an escort (a caravan or a bodyguard), whose target is a destination?
 static func is_escort(d: Dictionary) -> bool:
 	return ESCORTS.has(type_of(d))
@@ -157,7 +171,7 @@ static func lair_types(faction: String) -> Array:
 
 ## Draws a contract's marker centred on "c": a diamond (warband), a claw-like triangle pointing down
 ## (hunt), a ringed cross (bounty), a square (lair), a coin (stolen goods), a ring (rescue), a cart wheel
-## (caravan), a crown (escort), a strongbox (cargo) or a shield (defense).
+## (caravan), a crown (escort), a strongbox (cargo), a shield (defense), a flame (clear) or a sack (bring).
 ## "r" is about half its width.
 static func draw_marker(ci: CanvasItem, type: String, c: Vector2, r := 7.0) -> void:
 	var col := color(type)
@@ -195,6 +209,19 @@ static func draw_marker(ci: CanvasItem, type: String, c: Vector2, r := 7.0) -> v
 			ci.draw_rect(box, dark, false, 1.0)
 			ci.draw_line(c + Vector2(-r, -r * 0.1), c + Vector2(r, -r * 0.1), dark, 1.0)
 			ci.draw_rect(Rect2(c + Vector2(-1.5, -r * 0.25), Vector2(3, 4)), dark)
+		"clear":
+			# A flame.
+			var flame := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * 0.45, -r * 0.2), c + Vector2(r * 0.8, r * 0.3), c + Vector2(r * 0.4, r),
+				c + Vector2(-r * 0.4, r), c + Vector2(-r * 0.8, r * 0.3), c + Vector2(-r * 0.35, 0)])
+			ci.draw_colored_polygon(flame, col)
+			flame.append(flame[0])
+			ci.draw_polyline(flame, dark, 1.0, true)
+		"bring":
+			# A sack, tied at the neck.
+			ci.draw_circle(c + Vector2(0, r * 0.25), r * 0.75, col)
+			ci.draw_arc(c + Vector2(0, r * 0.25), r * 0.75, 0.0, TAU, 18, dark, 1.0, true)
+			ci.draw_rect(Rect2(c + Vector2(-r * 0.35, -r), Vector2(r * 0.7, r * 0.5)), col)
+			ci.draw_line(c + Vector2(-r * 0.45, -r * 0.45), c + Vector2(r * 0.45, -r * 0.45), dark, 1.5)
 		"defense":
 			# A shield.
 			var shield := PackedVector2Array([c + Vector2(-r * 0.85, -r * 0.8), c + Vector2(r * 0.85, -r * 0.8),

@@ -311,8 +311,10 @@ static func attachments_row(town: Town) -> Control:
 	row.add_child(head)
 	for a in town.attachments:
 		var id := str(a["id"])
-		var l := UIStyle.label("%s (%s)" % [Attachments.place_name(id), Trade.ware_name(Attachments.ware_of(id)).to_lower()], 14, UIStyle.TEXT)
-		l.tooltip_text = Attachments.tip(id)
+		var trouble := Trade.place_state_text(Game.world, a, Game.day()) if Game.world != null else ""  # step 32c
+		var l := UIStyle.label("%s (%s)" % [Attachments.place_name(id), Trade.ware_name(Attachments.ware_of(id)).to_lower()], 14,
+			UIStyle.TEXT if trouble == "" else UIStyle.BAD)
+		l.tooltip_text = Attachments.tip(id) + ("\n" + trouble if trouble != "" else "")
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(l)
 	return row
@@ -357,6 +359,12 @@ func show_town(town: Town) -> void:
 	_modal_box.add_child(_standing_row(town))
 	if not town.attachments.is_empty():
 		_modal_box.add_child(attachments_row(town))  # step 32a
+	for a in town.attachments:  # step 32c
+		var trouble := Trade.place_state_text(Game.world, a, Game.day())
+		if trouble != "":
+			var line := UIStyle.wrapped_label("%s. %s" % [Attachments.place_name(str(a["id"])), trouble], 14, UIStyle.BAD)
+			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			_modal_box.add_child(line)
 	if town.is_sacked(Game.day()):
 		var sacked := UIStyle.wrapped_label(tr("Raiders sacked %s: nobody to hire and nothing to buy until day %d.") % [town.display_name, town.sacked_until], 14, UIStyle.BAD)
 		sacked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -374,6 +382,12 @@ func show_town(town: Town) -> void:
 	else:
 		_modal_box.add_child(UIStyle.header(tr("Tavern — mercenaries looking for work"), 17))
 		_add_picture("tavern", TAVERN_PICTURE)
+	for said in Game.road_talk(town):  # step 32c: the news of the road
+		var talk := UIStyle.wrapped_label("“%s”" % said, 14, UIStyle.MUTED)
+		talk.name = "RoadTalk"
+		talk.tooltip_text = tr("News of the road: what is said here about other settlements. It travels about a day for every %d tiles.") % int(Trade.NEWS_SPEED)
+		talk.mouse_filter = Control.MOUSE_FILTER_PASS
+		_modal_box.add_child(talk)
 	if town.recruits.is_empty() and town.has_tavern():
 		_modal_box.add_child(UIStyle.label(tr("Nobody is looking for work. Come back in a few days."), 14, UIStyle.MUTED))
 	for i in town.recruits.size():
@@ -470,6 +484,26 @@ func show_town(town: Town) -> void:
 		claim.pressed.connect(show_contract_paid.bind(town))  # step 28a: the closing talk
 		claim_row.add_child(claim)
 		_modal_box.add_child(claim_row)
+	# Step 32c: goods this settlement asked for, handed over here.
+	for c in Game.contracts:
+		if not ContractTypes.is_bring(c) or c.get("done", false) or Game.contract_town(c) != town:
+			continue
+		var have := Game.ware_units(str(c["ware"]))
+		var bring_row := HBoxContainer.new()
+		bring_row.add_theme_constant_override("separation", 10)
+		bring_row.add_child(ContractTypes.marker_icon("bring"))
+		bring_row.add_child(UIStyle.wrapped_label(tr("They wait for %s. The company carries %d.") % [Game.contract_deed(c), have], 14, UIStyle.TEXT))
+		var give := UIStyle.button(tr("Hand over"), 220)
+		give.name = "HandOver_" + str(c["ware"])
+		give.disabled = have < int(c["units"])
+		give.tooltip_text = tr("Gives %s from the company's supplies, what spoils soonest first; then collect the pay.") % Game.contract_deed(c) if have >= int(c["units"]) \
+			else tr("Not enough yet: %d more.") % (int(c["units"]) - have)
+		var id := int(c.get("id", -1))
+		give.pressed.connect(func():
+			Game.hand_over(town, id)
+			show_town(town))
+		bring_row.add_child(give)
+		_modal_box.add_child(bring_row)
 	# Stolen treasures owed to another settlement: a buyer here pays more, and the owner never forgets.
 	for c in Game.treasures_to_sell(town):
 		var sell_row := HBoxContainer.new()
@@ -587,7 +621,7 @@ func _offer_row(town: Town, index: int) -> Control:
 		row.add_child(ContractTypes.marker_icon(type))
 		var days := int(offer.get("days", Game.contract_days(int(offer["leagues"]))))
 		var what := str(offer.get("chief", offer["party_name"])) if type == "bounty" else str(offer["party_name"])
-		if ContractTypes.is_escort(offer):
+		if ContractTypes.is_escort(offer) or ["clear", "bring"].has(type):
 			what = Game.contract_deed(offer)
 		text.add_child(UIStyle.trimmed_label("%s: %s  ·  %s  ·  %s" % [ContractTypes.type_name(type), what,
 			tr("%d gold") % int(offer["reward"]), tr("%d days") % days], 15, UIStyle.TEXT))
@@ -1103,6 +1137,15 @@ func show_encounter(party: EnemyParty, initiated: bool) -> void:
 ## "The militia of Ashford will fight beside the company." when a settlement nearby that likes the
 ## company would send them (Game.militia_town).
 func _add_militia_line(party: EnemyParty = null) -> void:
+	if party != null and party.at_place:  # step 32c
+		var place := Trade.place_of(Game.world, party)
+		var by: String = Game.world.towns[party.place_town].display_name
+		var name := Attachments.place_name(str(place["id"]))
+		var fire := UIStyle.wrapped_label((tr("They are setting fire to %s, by %s: beat them and it is saved.") if party.place_deed == "burn" \
+			else tr("They sit in %s, by %s, and nobody can work: beat them and it is free.")) % [name, by], 15, ALLY_TEXT)
+		fire.name = "PlaceLine"
+		fire.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_modal_box.add_child(fire)
 	var cart := Game.cart_under(party)  # step 32b
 	if cart != null:
 		var saving := UIStyle.wrapped_label(tr("They are robbing %s's cart, of %s. The merchant and %d guards fight beside the company; beat the robbers and the merchant pays.") % [

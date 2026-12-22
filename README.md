@@ -278,6 +278,8 @@ or just open `project.godot` in an installed Godot 4.7.
   halfway. The pay comes on arrival, at once; a fallen client loses the contract at once (as a failed one), and
   so does running out of time. The destination carries the contract's marker on the map, and the journal shows
   the client, their health and guards, and the destination.
+- **A settlement's own trouble** (step 32c) comes on top of a board's usual work, in any settlement: **drive them out** (a flame) and
+  **bring goods** (a sack); see *Trouble at the attachments*.
 - **Valuable cargo** (a strongbox: towns, cities and castles; one escort kind on a board at a time, by turns): carry
   a sealed strongbox, a load of silver, a relic and the like to another settlement 3 to 9 leagues away. It rides
   in a **wagon** that slows the company a little and stands among it in every battle, at the back: it cannot
@@ -545,6 +547,20 @@ or just open `project.godot` in an installed Godot 4.7.
     carries what it took: beat it later and its food, medicine and tools are yours (hides and timber wait for step 32f).
   - **The caravan contract's caravan** is one of the settlement's own carts (when one is at home): the journal says what it carries,
     which reaches the other market with it. If the contract is lost, so is the cart, and another is built in 10 days.
+- **Trouble at the attachments** (step 32c, `Trade.trouble`): from day 8 on, bandits, orcs and goblins now and then go for what
+  stands around a settlement (at most one trouble for each nine settlements at a time). On the map: smoke while it burns, charred
+  when burnt, a red flag over the band that holds it; the tooltips and the settlement's window say it in words.
+  - **Burnt**: they set fire to it for half a day; beat them in that time and it is saved. If not, it makes nothing for **10 days** and
+    the settlement has hardly any of its ware left.
+  - **Held**: a band of Medium strength or more may settle in for up to 20 days; it makes nothing, and what was in store is gone in days.
+    Beat them and it works again at once. Saving or freeing one unasked is worth 3 standing with its settlement.
+  - **Two contracts**, on the board on top of its usual work: **Drive them out** (the band that holds one, paid like a warband and a
+    little more) and **Bring goods** (a load of what the settlement has none of, or now and then is short of: 30 units of grain, 20 of
+    meat, fish, cloth or iron, 15 of herbs for a village, half as much again for a town, twice for a city; about two and a half times
+    their worth and 90 gold, within 8 days). Any supplies made of the ware will do; they are handed over in the settlement's window,
+    and its market has them at once.
+  - **The news travels** (`Trade.news_at`): what happens within 9 tiles the journal tells at once; the rest is heard in settlements, a
+    day later for every 15 tiles, for 15 days: told once in the journal, and repeated in the settlement's window while it holds.
 - **Tools** (step 30c): the daily mending on the road and in camp (*Armor* below) spends them, a unit for every 10
   points mended (twice as many with a **Blacksmith** in the company), the smallest entries first (scrap iron before a
   tool roll). When they do not reach, each piece mends less; with none, nothing mends until the company buys more or
@@ -2058,7 +2074,8 @@ tools/march_sim.tscn          step 30g: a month's march of a new company through
                               in user://saves_march)
 tools/trade_sim.tscn          step 32: settlements' attachments and trade (the game's own Trade) on generated worlds: how many
                               places make each ware, how scarce each is with the carts and without, the carts on the road, how
-                              often a level changes, how many carts the world's warbands attack and rob (32b); `-- --worlds=8 --presets=medium`, or `--one=medium:1` for one world
+                              often a level changes, how many carts the world's warbands attack and rob (32b), how often they
+                              burn or take an attachment and how many settlements ask for goods (32c); `-- --worlds=8 --presets=medium`, or `--one=medium:1` for one world
                               settlement by settlement (about ten seconds a preset; saves nothing)
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue
@@ -2639,6 +2656,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--autoplay-rounds=N`: the AI plays for the company only in the first N rounds (to capture the middle of a fight)
 - `--mouse=X,Y`: in battle and on the map, pretends the mouse is at that point of the screen (to capture the tooltips)
 - `--map-zoom=Z`: the world map starts at zoom Z (`0.5`, `1` or `2`; `0.5` shows much more of the map)
+- `--trouble`: a band in the start settlement's first attachment, the second burnt, and the contract to bring what it lacks
+  taken (with `--open-town`, `--open-menu=quest` or `--open-menu=encounter`)
 - `--cart-attack`: bandits upon a merchant's cart near the company, and another cart passing (with `--open-menu=encounter`, the
   robbers' window)
 - `--map-focus=X,Y`: the world map camera starts on that cell and stays there (to capture the far north or south)

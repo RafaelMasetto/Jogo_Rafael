@@ -36,6 +36,13 @@ var raid_day := 0.0
 var prey := -1
 var sated_until := 0.0
 var booty: Dictionary = {}
+## Step 32c: the attachment it goes for or is upon (Trade.place_of): the settlement and the place in its list, or -1; what it
+## means to do there ("burn" or "hold"), whether it has come, and how long it stays, in days.
+var place_town := -1
+var place_index := -1
+var place_deed := ""
+var place_left := 0.0
+var at_place := false
 
 
 static func create(new_id: int, new_tier: int, rng: RandomNumberGenerator, new_faction := "bandits") -> EnemyParty:
@@ -122,7 +129,7 @@ static func summarize(classes: Array) -> String:
 ## "detect": how much farther than usual thieves (ContractTypes.THIEVES) notice the company: more while it
 ## carries a valuable cargo (Game.detect_factor). "now": the day (Game.time_days), for a raid's march.
 func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool, rng: RandomNumberGenerator, detect := 1.0, now := 0.0) -> void:
-	if _robbing(dd, world, now):  # step 32b: busy with a cart, it sees nothing else
+	if _robbing(dd, world, now) or _at_work(dd, world, now):  # step 32b: busy with a cart (or an attachment, 32c), it sees nothing else
 		return
 	var dist := pos.distance_to(player_pos) / WorldState.TILE
 	var keen := detect if ContractTypes.THIEVES.has(faction) else 1.0
@@ -145,7 +152,7 @@ func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool,
 	if is_raiding() and mode != Mode.CHASE:
 		_march(dd, world, now)
 		return
-	if _hunt(dd, world, now):  # step 32b
+	if _go_to_place(dd, world, now) or _hunt(dd, world, now):  # steps 32c and 32b
 		return
 	if mode == Mode.IDLE:
 		idle_left -= dd
@@ -209,6 +216,55 @@ func _hunt(dd: float, world: WorldState, now: float) -> bool:
 	return true
 
 
+## Step 32c: nothing on its hands: not marching on a settlement, chasing, robbing, bound for an attachment nor resting from
+## its last deed.
+func is_free(now: float) -> bool:
+	return not is_raiding() and mode != Mode.CHASE and prey < 0 and place_town < 0 and now >= sated_until
+
+
+## Step 32c: upon an attachment it stays until its time is up (Trade.finish_at_place). True while it does.
+func _at_work(dd: float, world: WorldState, now: float) -> bool:
+	if not at_place:
+		return false
+	place_left -= dd
+	if place_left > 0.0:
+		return true
+	Trade.finish_at_place(world, self, floori(now))
+	leave_place(now)
+	return true
+
+
+## Step 32c: on its way to the attachment. True while it goes.
+func _go_to_place(dd: float, world: WorldState, now: float) -> bool:
+	if place_town < 0 or mode == Mode.CHASE:
+		return false
+	var place := Trade.place_of(world, self)
+	if place.is_empty() or Trade.place_state(world, place, floori(now)) == "burnt":
+		leave_place(now)
+		return false
+	var goal := world.cell_center(place["cell"])
+	if path.is_empty() or path[-1] != goal:
+		path = world.find_path(pos, place["cell"])
+		path.append(goal)
+	mode = Mode.WANDER
+	pos = world.travel(pos, path, WANDER_SPEED * dd)
+	if pos.distance_to(goal) < 2.0:
+		path = []
+		mode = Mode.IDLE
+		Trade.begin_at_place(world, self, floori(now))
+	return true
+
+
+## Step 32c: done with the attachment, and at rest for a while.
+func leave_place(now: float) -> void:
+	place_town = -1
+	place_index = -1
+	place_deed = ""
+	place_left = 0.0
+	at_place = false
+	leave_carts(now)
+
+
 ## Step 32b: done with the carts for a while.
 func leave_carts(now: float) -> void:
 	prey = -1
@@ -266,6 +322,11 @@ func to_dict() -> Dictionary:
 		"prey": prey,
 		"sated_until": sated_until,
 		"booty": booty.duplicate(),
+		"place_town": place_town,
+		"place_index": place_index,
+		"place_deed": place_deed,
+		"place_left": place_left,
+		"at_place": at_place,
 	}
 
 
@@ -298,6 +359,11 @@ static func from_dict(d: Dictionary) -> EnemyParty:
 		p.raid_day = float(d.get("raid_day", 0.0))
 	p.prey = int(d.get("prey", -1))  # step 32b (version 59)
 	p.sated_until = float(d.get("sated_until", 0.0))
+	p.place_town = int(d.get("place_town", -1))  # step 32c (version 60)
+	p.place_index = int(d.get("place_index", -1))
+	p.place_deed = str(d.get("place_deed", ""))
+	p.place_left = float(d.get("place_left", 0.0))
+	p.at_place = bool(d.get("at_place", false))
 	if d.get("booty") is Dictionary:
 		for ware in d["booty"]:
 			if Trade.WARES.has(str(ware)):

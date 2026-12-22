@@ -44,6 +44,7 @@ func _ready() -> void:
 	_test_supplies()  # step 30a
 	_test_trade()  # step 32a
 	_test_carts()  # step 32b
+	_test_place_trouble()  # step 32c
 	_test_hunger()  # step 30b
 	_test_tools()  # step 30c
 	_test_medicine()  # step 30d
@@ -210,6 +211,173 @@ func _test_supplies() -> void:
 	Game.town_rep = kept_town
 	Game.company = kept_company
 	Game.contracts = kept_contracts
+
+
+## Step 32c (docs/trade.md): bands that burn or hold what stands around the settlements: they go there, their time, what it
+## does to the ware; saved or freed by the company; the news, as it travels; the two contracts, from the board to the pay; the save.
+func _test_place_trouble() -> void:
+	var w := _generate(WorldSettings.from_preset("medium"), SEEDS[0])
+	var kept := {"world": Game.world, "gold": Game.gold, "rep": Game.town_rep.duplicate(), "house": Game.house_rep.duplicate(),
+		"supplies": Game.supplies.duplicate(true), "company": Game.company.duplicate(), "contracts": Game.contracts.duplicate(),
+		"events": Game.reputation_events.duplicate(true), "battle": Game.pending_battle.duplicate(), "over": Game.game_over, "glory": Game.glory,
+		"days": Game.time_days, "log": Game.log_lines.duplicate()}
+	Game.world = w
+	Game.contracts = []
+	Game.supplies = []
+	Game.glory = 0
+	Game.time_days = 100.5
+	Game.company = [_plain_recruit("farmer")]
+	w.parties.clear()
+	for t in w.towns:
+		_stock(t, Trade.Level.PLENTY)
+	var town: Town = null
+	for t in w.towns:
+		if t.kind == "village" and Trade.BRING_UNITS.has(Attachments.ware_of(t.attachments[0]["id"])):
+			town = t
+			break
+	var a: Dictionary = town.attachments[0]
+	var ware := Attachments.ware_of(a["id"])
+	Game.town_rep[town.id] = 0
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 3
+	var far := Vector2(-99999, -99999)
+	var new_band := func(id: int, deed: String, tier := 1) -> EnemyParty:
+		var b := EnemyParty.create(id, tier, dice, "bandits")
+		b.pos = w.cell_center(a["cell"]) + Vector2(70, 0)
+		w.parties.append(b)
+		Trade.send_to_place(w, b, town.id, 0, deed)
+		return b
+	var arrive := func(b: EnemyParty) -> void:
+		for i in 200:
+			if b.at_place:
+				return
+			b.update(0.05, w, far, false, dice, 1.0, 100.5)
+	# Burning: on its way nothing has happened; there, half a day of fire; then nothing is made for ten days.
+	var band: EnemyParty = new_band.call(801, "burn")
+	_check(Trade.place_state(w, a, 100) == "" and Trade.place_band(w, a) == band, "a band on its way: the place still works")
+	arrive.call(band)
+	_check(band.at_place and Trade.place_state(w, a, 100) == "burning" and w.cart_news[-1]["what"] == "burning" and w.news.is_empty(), "there, it sets fire to it; no news yet")
+	_check(Trade.place_state_text(w, a, 100).contains(band.display_name), "the tooltip says who")
+	band.update(0.1, w, band.pos, true, dice, 1.0, 100.6)
+	_check(band.mode != EnemyParty.Mode.CHASE and band.at_place, "busy, it does not turn on the company")
+	band.update(Trade.BURN_DAYS, w, far, false, dice, 1.0, 101.1)
+	_check(Trade.place_state(w, a, 101) == "burnt" and int(a["burnt_until"]) == 101 + Trade.BURNT_DAYS and band.place_town < 0 and not band.is_free(101.2), "burnt, for ten days; the band rests")
+	_check(Trade.level(town, ware) == Trade.Level.NONE and Trade.price_factor(town, ware) == Trade.PRICE[0], "the settlement has hardly any left")
+	for d in 5:
+		Trade._make_and_use(town, w, 102 + d)
+	_check(Trade.level(town, ware) == Trade.Level.NONE, "and it does not come back by itself while it is burnt")
+	Trade._make_and_use(town, w, 111)
+	_check(Trade.place_state(w, a, 111) == "" and Trade.level(town, ware) >= Trade.Level.ENOUGH, "built again, it works")
+	# The news: it travels, is told once, and is forgotten when it no longer holds.
+	_check(w.news.size() == 1 and Trade.news_at(w, town, 101).size() == 1, "at home it is known at once")
+	var distant: Town = town
+	for t in w.towns:
+		if Vector2(t.cell).distance_to(Vector2(town.cell)) > Vector2(distant.cell).distance_to(Vector2(town.cell)):
+			distant = t
+	var tiles := Vector2(distant.cell).distance_to(Vector2(town.cell))
+	_check(tiles > Trade.NEWS_SPEED and Trade.news_at(w, distant, 101).is_empty() and Trade.news_at(w, distant, 101 + ceili(tiles / Trade.NEWS_SPEED)).size() == 1,
+		"far away it is heard some days later (%d tiles)" % tiles)
+	Game.time_days = 105.5
+	Game._hear_news(town)
+	var told: String = Game.log_lines[-1]
+	Game._hear_news(town)
+	_check(told.contains(town.display_name) and w.news[0]["told"] and Game.log_lines.count(told) == 1, "the journal tells it once")
+	Game.time_days = 110.5
+	_check(Game.road_talk(town).is_empty() and Game.road_talk(distant).size() == 1 and Trade.news_at(w, town, 112).is_empty(), "other settlements' windows repeat it while it holds")
+	Game.time_days = 105.5
+	# Beaten while it burns: saved, and the settlement thinks better of the company.
+	w.parties.clear()
+	a.erase("burnt_until")
+	band = new_band.call(802, "burn")
+	arrive.call(band)
+	Game.pending_battle = {"party_id": band.id, "tier": 1, "faction": "bandits", "enemies": [], "party_name": band.display_name, "loot": 0,
+		"place": [band.place_town, band.place_index, band.place_deed]}
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(Trade.place_state(w, a, 105) == "" and not a.has("held_by") and int(Game.town_rep[town.id]) == Trade.SAVED_STANDING, "beaten in time: it is saved")
+	# Held: it makes nothing, the store runs dry; the board asks for help on top of its usual work.
+	_stock(town, Trade.Level.PLENTY)
+	band = new_band.call(803, "hold")
+	arrive.call(band)
+	_check(Trade.place_state(w, a, 105) == "held" and w.news.any(func(n): return n["what"] == "held"), "held, and it is news")
+	for d in 4:
+		Trade._make_and_use(town, w, 106 + d)
+	_check(Trade.level(town, ware) == Trade.Level.NONE, "what was left is gone in days")
+	town.contract_offers = []
+	Game._refresh_contract_offers(town)
+	var clears: Array = town.contract_offers.filter(func(o): return o["type"] == "clear")
+	var brings: Array = town.contract_offers.filter(func(o): return o["type"] == "bring")
+	_check(clears.size() == 1 and int(clears[0]["party_id"]) == band.id and clears[0]["place"] == a["id"], "the board asks to drive them out")
+	_check(brings.size() == 1 and brings[0]["ware"] == ware and int(brings[0]["units"]) == int(Trade.BRING_UNITS[ware]), "and to bring what it lacks")
+	_check(int(brings[0]["reward"]) > int(brings[0]["units"]) / float(Supplies.kind(Trade.BOOTY[ware])["units"]) * int(Supplies.kind(Trade.BOOTY[ware])["price"]) * 2,
+		"for well over the price (%d gold)" % int(brings[0]["reward"]))
+	for o in clears + brings:
+		_check(Game.accept_refusal(o) == "" and not Game.contract_offer_text(town, o).contains("%") and not Game.offer_where_text(o).contains("%")
+			and Game.contract_deed(o) != "", "%s: the offer reads whole" % o["type"])
+	var before: int = town.contract_offers.size()
+	Game._refresh_contract_offers(town)
+	_check(town.contract_offers.size() == before, "not twice on the same board")
+	# Driven out under contract: it works again, and the pay waits.
+	_check(Game.accept_contract(town, town.contract_offers.find(clears[0])), "taken")
+	var c: Dictionary = Game.contracts[0]
+	var rep := Game.town_reputation(town)
+	Game.pending_battle = {"party_id": band.id, "tier": 1, "faction": "bandits", "enemies": [], "party_name": band.display_name, "loot": 0,
+		"place": [band.place_town, band.place_index, band.place_deed]}
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(c.get("done", false) and Trade.place_state(w, a, 105) == "" and Game.town_reputation(town) == rep, "driven out: the contract is done, its standing comes with the pay")
+	_check(Game.claim_contract(town, int(c["id"])) == int(c["reward"]), "and is paid")
+	# Goods brought: not before the company has them all; then the settlement has them.
+	_check(Game.accept_contract(town, town.contract_offers.find(brings[0])), "the goods' contract is taken")
+	c = Game.contracts[0]
+	var kind := str(Trade.BOOTY[ware])
+	Game.gain_supply(kind, int(c["units"]) - 1)
+	_check(not Game.hand_over(town, int(c["id"])) and Game.ware_units(ware) == int(c["units"]) - 1, "one short: nothing is handed over")
+	_check(not c.get("done", false) and Game.contract_target_pos(c) == w.cell_center(town.cell), "its marker is on the settlement")
+	Game.gain_supply(kind, 6)
+	_check(Game.hand_over(town, int(c["id"])) and Game.ware_units(ware) == 5 and c["done"], "handed over, the rest kept")
+	_check(Trade.level(town, ware) == Trade.Level.PLENTY, "the settlement has plenty of it now")
+	_check(Game.claim_contract(town, int(c["id"])) == int(c["reward"]) and Game.contracts.is_empty(), "and pays")
+	# The world does it by itself, never more than its share at a time, never in the first days.
+	var free := _generate(WorldSettings.from_preset("medium"), SEEDS[0])
+	free.parties.clear()
+	for i in 12:
+		var b := EnemyParty.create(900 + i, 1, dice, "bandits")
+		var t: Town = free.towns[i % free.towns.size()]
+		b.pos = free.cell_center(t.cell) + Vector2(60, 0)
+		free.parties.append(b)
+	for d in range(1, Trade.TROUBLE_FROM):
+		Trade.trouble(free, d)
+	_check(free.parties.all(func(p): return p.place_town < 0), "no trouble in the first days")
+	var most := maxi(1, roundi(free.towns.size() / Trade.TROUBLE_PER_TOWNS))
+	for d in range(20, 60):
+		Trade.trouble(free, d)
+	var bound := free.parties.filter(func(p): return p.place_town >= 0).size()
+	_check(bound == most, "then a few at a time (%d of %d)" % [bound, most])
+	# The save, with a place burnt, another held, and the news.
+	w.parties.clear()
+	var other: Town = w.towns.filter(func(t): return t != town)[0]
+	other.attachments[0]["burnt_until"] = 120
+	band = new_band.call(804, "hold", 2)
+	arrive.call(band)
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(w.to_dict(), "", false, true)))
+	_check(Trade.place_state(back, back.towns[town.id].attachments[0], 106) == "held" and Trade.place_state(back, back.towns[other.id].attachments[0], 106) == "burnt"
+		and back.news == w.news and back.parties[0].to_dict() == band.to_dict(), "it all comes back from the save")
+	var row := WorldHUD.attachments_row(town)
+	_check((row.get_child(1) as Label).tooltip_text.contains(band.display_name), "the settlement's window says who holds it")
+	row.free()
+	_check(MarketView.wares_row(town).find_child("Ware_" + ware, true, false).tooltip_text.contains(band.display_name), "and the market why there is so little")
+	Game.world = kept["world"]
+	Game.gold = kept["gold"]
+	Game.town_rep = kept["rep"]
+	Game.house_rep = kept["house"]
+	Game.supplies = kept["supplies"]
+	Game.company = kept["company"]
+	Game.contracts = kept["contracts"]
+	Game.reputation_events = kept["events"]
+	Game.pending_battle = kept["battle"]
+	Game.game_over = kept["over"]
+	Game.glory = kept["glory"]
+	Game.time_days = kept["days"]
+	Game.log_lines = kept["log"]
 
 
 ## Step 32b (docs/trade.md): the carts cross the map and trade on arrival; robbers see one, fall on it, and take its load or are

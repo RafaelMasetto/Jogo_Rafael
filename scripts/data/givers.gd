@@ -75,6 +75,8 @@ const OPENINGS := {
 	"escort": "\"Someone important must travel: {deed}. If anything happens on the road, it'll be my head as well. Keep them alive. {reward} gold on arrival, and {days} days.\"",
 	"cargo": "\"This goes out under your guard: {deed}. If thieves hear of it, and they will, they'll come for it. Don't let them break it open. {reward} gold on arrival, and {days} days.\"",
 	"defense": "\"Riders came in at dawn: a raid is coming, {target}, in {days} days. We have walls of a sort and a militia of a sort. We need swords that know their work. {reward} gold.\"",
+	"clear": "\"They walked in and sat down as if it were theirs: {target}. {deed}, that half of us live by, and nobody dares go near. Every day they stay we grow poorer. Drive them out. {reward} gold, and {days} days.\"",
+	"bring": "\"Our stores are empty and the carts don't come. I need {deed}, and I don't ask what you pay for it or where. Put it on my scales within {days} days and there are {reward} gold for you.\"",
 }
 
 ## What the giver says when the pay is collected, by the kind of contract (before the pay goes on the table).
@@ -89,6 +91,8 @@ const CLOSINGS := {
 	"escort": "\"They arrived whole, and spoke well of the company. That will be remembered.\"",
 	"cargo": "\"It arrived sealed and untouched. Not one coin short, they wrote me. Well done.\"",
 	"defense": "\"The raiders are broken and {settlement} still stands. The militia are drinking to you already.\"",
+	"clear": "\"{deed}: they were back at work before your dust had settled. You can hear it from here, if the wind is right.\"",
+	"bring": "\"{deed}, weighed and stored.\" Outside, a queue has formed already, and for once nobody in it is shouting.",
 }
 
 ## The portraits (painted by the owner in Gemini from art_source/gemini/contract_givers_prompts.md), one for each role

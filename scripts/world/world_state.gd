@@ -99,6 +99,9 @@ var next_lair_day := 12.0
 var carts: Array = []
 var cart_ways := {}
 var cart_news: Array = []
+## Step 32c: attachments burnt or held, as news that travels from settlement to settlement ({"what", "town", "place", "party",
+## "day", "told"}: told, already in the company's journal).
+var news: Array = []
 
 # Generation scratch data (not saved).
 var _elev := PackedFloat32Array()
@@ -755,6 +758,7 @@ func to_dict() -> Dictionary:
 		"next_lair_id": next_lair_id,
 		"next_lair_day": next_lair_day,
 		"carts": carts.map(func(c): return c.to_dict()),
+		"news": news.duplicate(true),
 	}
 
 
@@ -837,6 +841,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 		lair_rng.seed = hash(str(d.get("terrain", "")))
 		w._place_lairs(lair_rng)
 	w.carts = Trade.clean_carts(w, d.get("carts"))
+	w.news = Trade.clean_news(d.get("news"), w.towns.size())
 	# Step 32a (save version 58): an older save's settlements get their attachments from the map, and a month of trade.
 	if w.towns.any(func(t): return t.stores.is_empty()):
 		w.carts = []

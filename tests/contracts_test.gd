@@ -1625,7 +1625,7 @@ func _test_boards() -> void:
 	var all_good := true
 	for t in _visited_towns():
 		var town: Town = t
-		var wanted := town.offer_count(Game.day())
+		var wanted := town.offer_count(Game.day()) + town.contract_offers.filter(func(o): return ContractTypes.HELP.has(ContractTypes.type_of(o))).size()  # step 32c: on top
 		var parties := {}
 		for o in town.contract_offers:
 			ids[int(o["id"])] = true
@@ -1825,6 +1825,8 @@ func _test_type_boards() -> void:
 			var types := {}
 			for o in town.contract_offers:
 				var type := ContractTypes.type_of(o)
+				if ContractTypes.HELP.has(type):
+					continue  # step 32c: a settlement's own trouble, on top of the usual work: see world_test
 				seen[type] = true
 				types[type] = true
 				if not ContractTypes.BY_SETTLEMENT[town.kind].has(type):
@@ -1865,7 +1867,7 @@ func _test_type_boards() -> void:
 				if text == "" or not text.contains(town.display_name) or not text.contains("%d gold" % int(o["reward"])):
 					texts_ok = false
 			# A kind not on the board yet comes first: a board repeats a kind only if it must.
-			if types.size() < mini(town.contract_offers.size(), 2):
+			if types.size() < mini(town.contract_offers.filter(func(o): return not ContractTypes.HELP.has(ContractTypes.type_of(o))).size(), 2):  # (32c: help comes on top)
 				variety_ok = false
 	_check(kinds_ok, "each settlement posts only its kinds of contract")
 	_check(fits_ok, "each kind fits its target (beasts are hunted, lairs cleared, thieves and slavers...)")

@@ -136,7 +136,7 @@ Each settlement has each ware at one of four levels, shown as a word in the mark
 - **The journal tells it**: "The herb garden of Dunmore is burnt: herbs will be dear in the West." The news reaches the company
   in a settlement, by the talk of the tavern, and not from the other end of the map at once.
 
-- **Events in settlements** (the owner: trade "adds a lot of possibilities for events in settlements"), with 32c and 32f: a
+- **Events in settlements** (the owner: trade "adds a lot of possibilities for events in settlements"), with 32f: a
   merchant who must be rid of a load before nightfall; a short village hiding its grain from its lord; two weavers' guilds
   and one contract; false amber; a cart come home with nobody on it.
 
@@ -200,7 +200,9 @@ carts robbed:
   from the villages too (12 on the road in a medium world, too crowded beside its warbands).
 - **With real warbands** (32b, 3 worlds a preset, nobody fighting them): of a hundred trips 10 to 24 are attacked and 6 to 13 robbed
   (medium 16 and 8), so the 15% above was a little dark. In a medium world 33% of the wares are Short, 24% Enough, 43% Plenty.
-- **Not tried yet**: seasons and burnt attachments.
+- **With burnt and held attachments** (32c, a band falling every third day): in a medium world a fire every 15 days and a place taken
+  every 21, 1.4 in trouble at a time; None stays about 1% of all wares, and 11% of the settlements ask for goods at a time.
+- **Not tried yet**: seasons.
 
 ## The parts (a draft)
 
@@ -208,7 +210,7 @@ carts robbed:
   the stores and the four levels; `Supplies.price` and what is on sale from them; the market says each ware's level and
   why. The carts still work out of sight. A new save version.
 - **32b. The carts on the map** (done 2026-12-22, save version 59; what was built is in the README, *The merchants' carts*): they travel, trade and are robbed; the caravan contract's caravan is one of them.
-- **32c. Trouble**: attachments burnt and held, the news, the two new contracts.
+- **32c. Trouble** (done 2026-12-22, save version 60; what was built is in the README, *Trouble at the attachments*): attachments burnt and held, the news, the two new contracts.
 - **32d. Gear by the wares**, and the 32 gifts of the peoples' own attachments.
 - **32e. Seasons and balance**: what is made by season, carts by season, `tools/march_sim.tscn` through a year against today's
   costs of supplies.

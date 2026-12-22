@@ -37,6 +37,7 @@ extends Node
 ##   --world=PRESET       world preset for new campaigns: small, medium (default), large,
 ##                        frozen_north, civilized, wild_lands
 ##   --cart-attack        a merchant's cart near the company, bandits upon it (for screenshots, step 32b)
+##   --trouble            the start settlement's first attachments held by a band and burnt (for screenshots, step 32c)
 ##   --world-seed=N       generates the same world every time (like --seed, for the map only)
 ##   --houses=N           number of noble houses in new worlds
 ##   --enemies=FACTION[:TIER]  (standalone battle) fights that faction (bandits, orcs, goblins,
@@ -218,6 +219,7 @@ var debug_map_zoom := 0.0
 ## --map-focus=X,Y: the world map camera starts on this cell instead of following the company.
 var debug_map_focus := Vector2i(-1, -1)
 var debug_cart_attack := false
+var debug_trouble := false
 ## --battle-climate=C, --battle-terrain=K: the standalone battle's battlefield (for screenshots).
 var debug_battle_climate := "temperate"
 var debug_battle_terrain := "field"
@@ -356,6 +358,8 @@ func _ready() -> void:
 			debug_company_gear = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--company-armor="):
 			debug_company_armor = arg.get_slice("=", 1)
+		elif arg == "--trouble":
+			debug_trouble = true
 		elif arg == "--cart-attack":
 			debug_cart_attack = true
 		elif arg.begins_with("--map-zoom="):
@@ -1001,6 +1005,7 @@ func visit_town(town: Town) -> void:
 		town.refresh_market(rng, day(), WorldState.stage(time_days, glory))
 	_refresh_contract_offers(town)
 	town.remember_wares(day())  # step 32a
+	_hear_news(town)  # step 32c
 	autosave()
 
 
@@ -1829,6 +1834,10 @@ func accept_refusal(offer: Dictionary) -> String:
 		if not _target_exists(offer):
 			return tr("%s is no more.") % name
 		return ""
+	if ContractTypes.is_bring(offer):  # step 32c
+		if not open_contract_for(offer).is_empty():
+			return tr("The company is already bringing %s here.") % name
+		return "" if _target_exists(offer) else tr("They have enough of it again.")
 	if not open_contract_for(offer).is_empty():
 		return tr("The company is already under contract against %s.") % name
 	if not _target_exists(offer):
@@ -1865,6 +1874,8 @@ func accept_contract(town: Town, index := 0, signature: Array = []) -> bool:
 		_start_escort(c, town)
 	elif ContractTypes.is_defense(c):
 		_start_raid(c, town)
+	elif ContractTypes.is_bring(c):
+		c["army_size"] = 0
 	elif lair != null:
 		c["army_size"] = lair.garrison.size()
 		c["faction"] = lair.faction()
@@ -2493,6 +2504,10 @@ func contract_deed(c: Dictionary) -> String:
 			return tr("the captives held by %s") % target_phrase(c)
 		"lair":
 			return tr("the %s") % str(c.get("party_name", "")).to_lower()
+		"clear":  # step 32c
+			return Attachments.place_name(str(c.get("place", "")))
+		"bring":
+			return tr("%d units of %s") % [int(c.get("units", 0)), Trade.ware_name(str(c.get("ware", ""))).to_lower()]
 	return str(c.get("party_name", ""))
 
 
@@ -2565,6 +2580,11 @@ func open_contract_at(lair_id: int) -> Dictionary:
 
 ## The open contract against an offer's or contract's target (its warband or its lair), or {}.
 func open_contract_for(d: Dictionary) -> Dictionary:
+	if ContractTypes.is_bring(d):  # step 32c: the same ware for the same settlement
+		for c in contracts:
+			if ContractTypes.is_bring(c) and c.get("ware") == d.get("ware") and int(c.get("town_id", -1)) == int(d.get("dest_id", -2)):
+				return c
+		return {}
 	if ContractTypes.targets_lair(d):
 		return open_contract_at(int(d.get("lair_id", -1)))
 	return open_contract_against(int(d.get("party_id", -1)))
@@ -2573,6 +2593,9 @@ func open_contract_for(d: Dictionary) -> Dictionary:
 func _target_exists(d: Dictionary) -> bool:
 	if world == null:
 		return false
+	if ContractTypes.is_bring(d):  # step 32c: an offer stands while they lack it; once taken, a deal is a deal
+		var asks := escort_dest(d)
+		return asks != null and (d.has("accepted_day") or Trade.level(asks, str(d.get("ware", ""))) <= Trade.Level.SHORT)
 	if ContractTypes.is_defense(d):
 		# The offer: the settlement; the contract: the raiders marching on it.
 		if int(d.get("party_id", -1)) >= 0:
@@ -2656,7 +2679,7 @@ func contract_lair(c: Dictionary) -> Lair:
 
 ## Where a contract's target is on the map, or Vector2.INF once it is gone.
 func contract_target_pos(c: Dictionary) -> Vector2:
-	if ContractTypes.is_escort(c):
+	if ContractTypes.is_escort(c) or ContractTypes.is_bring(c):
 		var dest := escort_dest(c)
 		return world.cell_center(dest.cell) if dest != null and contracts.has(c) else Vector2.INF
 	var lair := contract_lair(c)
@@ -2721,7 +2744,9 @@ func _check_contracts() -> void:
 		elif ContractTypes.is_defense(c):
 			continue  # it ends when the raiders are beaten or sack the settlement (check_raids)
 		elif day() > int(c.get("due_day", day())):
-			if ContractTypes.is_escort(c):
+			if ContractTypes.is_bring(c):  # step 32c
+				add_log("[color=#ff8a70]%s[/color]" % tr("Time ran out: %s waited for %s in vain. No pay.") % [c["town"], contract_deed(c)])
+			elif ContractTypes.is_escort(c):
 				add_log("[color=#ff8a70]%s[/color]" % tr("Time ran out on the contract from %s: %s hires other blades for the road. No pay.") % [
 					c["town"], str(c.get("client_name", ""))])
 			else:
@@ -2757,6 +2782,8 @@ func _fulfil_contract(c: Dictionary) -> void:
 			text = tr("The captives are free! Bring them home to %s to collect %d gold; they slow the company a little.") % [town, reward]
 		"defense":
 			text = tr("The raid is broken! %s is safe: collect %d gold there.") % [town, reward]
+		"clear":  # step 32c
+			text = tr("%s is free of them! Return to %s to collect %d gold.") % [contract_deed(c), town, reward]
 		_:
 			text = tr("Contract fulfilled! Return to %s to collect %d gold.") % [town, reward]
 	add_log("[color=#e0b060]%s[/color]" % text)
@@ -2820,6 +2847,9 @@ func _refresh_contract_offers(town: Town) -> void:
 	if want <= 0:
 		town.contract_offers = []
 		return
+	_offer_help(town, kept)  # step 32c: trouble goes up on top of the rest
+	kept = town.contract_offers.duplicate()
+	want += kept.filter(func(o): return ContractTypes.HELP.has(ContractTypes.type_of(o))).size()
 	if kept.size() >= want:
 		return
 	var town_pos := world.cell_center(town.cell)
@@ -2909,6 +2939,103 @@ func _refresh_contract_offers(town: Town) -> void:
 		pay_in_kind(town, town.contract_offers[-1], rng.randf())  # step 30f-3
 
 
+## Step 32c: what troubles the settlement itself goes on its board besides the usual work, one of each kind at a time: a band
+## that holds one of its attachments, and a ware it lacks (Trade.wanted).
+func _offer_help(town: Town, kept: Array) -> void:
+	var on_board := {}
+	for o in kept:
+		on_board[ContractTypes.type_of(o)] = true
+	var max_tier := Glory.max_target_tier(glory, town.kind)
+	if not on_board.has("clear"):
+		for a in town.attachments:
+			var band := Trade.place_band(world, a)
+			if Trade.place_state(world, a, day()) != "held" or band.tier > max_tier or not open_contract_against(band.id).is_empty():
+				continue
+			if kept.any(func(o): return int(o.get("party_id", -1)) == band.id):
+				continue
+			var offer := _make_offer(town, band, "clear")
+			offer["place"] = str(a["id"])
+			town.contract_offers.append(offer)
+			break
+	if on_board.has("bring"):
+		return
+	for want in Trade.wanted(town, day()):
+		var offer := _make_bring_offer(town, want)
+		if open_contract_for(offer).is_empty():
+			town.contract_offers.append(offer)
+			return
+
+
+## Step 32c: "Bring us grain": a load of what the settlement lacks ("ware", "units"), for well over its price.
+func _make_bring_offer(town: Town, want: Dictionary) -> Dictionary:
+	return {
+		"id": _new_contract_id(),
+		"type": "bring",
+		"party_id": -1,
+		"lair_id": -1,
+		"dest_id": town.id,
+		"ware": str(want["ware"]),
+		"units": int(want["units"]),
+		"party_name": Trade.ware_name(str(want["ware"])).to_lower(),
+		"reward": roundi(int(want["reward"]) * price_factor(town) * Glory.pay_factor(glory)),
+		"tier": 0,
+		"leagues": 0,
+		"direction": 0,
+		"days": ContractTypes.BRING_DAYS,
+		"faction": "",
+		"est_tier": 0,
+		"est_size": 0,
+		"posted_day": day(),
+		"expires_day": day() + OFFER_DAYS,
+	}
+
+
+## Step 32c: the units of supplies made of a ware the company carries.
+func ware_units(ware: String) -> int:
+	return supplies.reduce(func(n, e): return n + (int(e["units"]) if Supplies.ware_of(str(e["kind"])) == ware else 0), 0)
+
+
+## Step 32c: hands over what a "bring" contract asks for (what spoils soonest first); the settlement has it at once, and the
+## contract is done. False if the company does not carry enough.
+func hand_over(town: Town, contract_id: int) -> bool:
+	var c := contract_by_id(contract_id)
+	if c.is_empty() or c.get("done", false) or not ContractTypes.is_bring(c) or contract_town(c) != town:
+		return false
+	var ware := str(c["ware"])
+	var left := int(c["units"])
+	if ware_units(ware) < left:
+		return false
+	var mine := supplies.filter(func(e): return Supplies.ware_of(str(e["kind"])) == ware)
+	mine.sort_custom(func(a, b): return (int(a["spoils"]) if int(a["spoils"]) >= 0 else 999999) < (int(b["spoils"]) if int(b["spoils"]) >= 0 else 999999))
+	for e in mine:
+		var take := mini(left, int(e["units"]))
+		e["units"] = int(e["units"]) - take
+		left -= take
+		if left <= 0:
+			break
+	supplies = supplies.filter(func(e): return int(e["units"]) > 0)
+	Trade.receive(town, ware, int(c["units"]))
+	town.remember_wares(day())
+	c["done"] = true
+	c["done_day"] = day()
+	add_log("[color=#e0b060]%s[/color]" % tr("Handed over in %s: %s.") % [town.display_name, contract_deed(c)])
+	return true
+
+
+## Step 32c: the news of the road about other settlements that has reached this one (Trade.news_at), as lines for its window, at
+## most three (what befell its own, the window says itself).
+func road_talk(town: Town) -> Array:
+	return Trade.news_at(world, town, day()).filter(func(n): return int(n["town"]) != town.id).slice(0, 3).map(func(n): return Trade.news_text(world, n))
+
+
+## Step 32c: what the company had not heard yet goes into the journal.
+func _hear_news(town: Town) -> void:
+	for n in Trade.news_at(world, town, day()).slice(0, 3):
+		if not n["told"]:
+			n["told"] = true
+			add_log(tr("They say in %s: %s") % [town.display_name, Trade.news_text(world, n)])
+
+
 ## How many offers a board wants: Town.offer_count(), one more where the company is Trusted or better,
 ## none where it is Hostile or Hated (Reputation).
 func offers_wanted(town: Town) -> int:
@@ -2924,6 +3051,8 @@ func offers_wanted(town: Town) -> int:
 func _target_key(d: Dictionary) -> String:
 	if d.get("raid") is Town:
 		return "r%d" % d["raid"].id
+	if ContractTypes.is_bring(d):
+		return "w" + str(d.get("ware", ""))
 	if ContractTypes.is_defense(d):
 		return "r%d" % int(d.get("dest_id", -1))
 	if d.get("dest") is Town:
@@ -3036,6 +3165,11 @@ func contract_offer_text(town: Town, offer: Dictionary) -> String:
 			text = tr("%s of %s pays %d gold to defend it: raiders (%s, %s) will fall on it in %d days. Meet them on the road, or wait at the walls with the militia.") % [
 				giver, town.display_name, reward, GameData.faction_name(str(offer.get("faction", "bandits"))).to_lower(), est,
 				int(offer.get("days", 3))]
+		"clear":  # step 32c
+			text = tr("%s of %s pays %d gold to drive %s (%s) out of %s, close by.") % [
+				giver, town.display_name, reward, name, est, contract_deed(offer)]
+		"bring":
+			text = tr("%s of %s pays %d gold for %s: the settlement has hardly any left.") % [giver, town.display_name, reward, contract_deed(offer)]
 		"caravan":
 			text = tr("%s of %s pays %d gold to guard the caravan of %s to %s, some %d leagues to the %s. The road is watched: %s (%s).") % [
 				giver, town.display_name, reward, escort_client_text(offer), name, leagues, where,
@@ -3059,6 +3193,10 @@ func contract_offer_text(town: Town, offer: Dictionary) -> String:
 
 ## The short line under an offer on the board: the rumours and where the target is.
 func offer_where_text(offer: Dictionary) -> String:
+	if ContractTypes.is_bring(offer):  # step 32c
+		return tr("bring it here; the company carries %d") % ware_units(str(offer.get("ware", "")))
+	if ContractTypes.type_of(offer) == "clear":
+		return tr("%s: %s") % [str(offer["party_name"]), estimate_text(offer_estimate(offer))]
 	if ContractTypes.is_defense(offer):
 		return tr("%s: %s; they arrive in %d days") % [GameData.faction_name(str(offer.get("faction", "bandits"))),
 			estimate_text(offer_estimate(offer)), int(offer.get("days", 3))]
@@ -3121,6 +3259,8 @@ func start_battle(party: EnemyParty) -> void:
 	_raid_at_walls(pending_battle, party)
 	_add_escort(pending_battle)
 	_add_cart(pending_battle, party)  # step 32b
+	if party.at_place:  # step 32c
+		pending_battle["place"] = [party.place_town, party.place_index, party.place_deed]
 	_add_militia(pending_battle)
 	print("BATTLE: day=%.2f | %s (%s) | enemies=%d | company=%d | allies=%d" % [
 		time_days, party.display_name, party.strength_name(), party.army.size(), company.size(),
@@ -3228,6 +3368,24 @@ func _cart_after_battle(battle: Dictionary, outcome: int) -> void:
 	change_reputation(other, Trade.RESCUE_STANDING_OTHER, 0, "cart_saved")
 
 
+## Step 32c, after a battle with a band upon an attachment: if it is gone, the place is saved or free, and its settlement thinks
+## better of the company (a contract for it brings its own standing).
+func _place_after_battle(battle: Dictionary) -> void:
+	var at: Array = battle.get("place", [])
+	if at.size() < 3 or world.party_by_id(int(battle.get("party_id", -1))) != null:
+		return
+	var town: Town = world.towns[int(at[0])]
+	var a: Dictionary = town.attachments[int(at[1])]
+	a.erase("held_by")
+	var place := Attachments.place_name(str(a["id"]))
+	if str(at[2]) == "burn":
+		add_log("[color=#e0b060]%s[/color]" % tr("The fire is out: %s, by %s, is saved.") % [place, town.display_name])
+	else:
+		add_log("[color=#e0b060]%s[/color]" % tr("%s, by %s, is free: its people go back to work.") % [place, town.display_name])
+	if open_contract_against(int(battle.get("party_id", -1))).is_empty():
+		change_reputation(town, Trade.SAVED_STANDING, 0, "place_saved")
+
+
 ## Step 32b: the merchants' carts go on, and those of a caravan contract that came to nothing are lost.
 func _move_carts(dd: float) -> void:
 	for c in world.carts:
@@ -3247,8 +3405,23 @@ func tell_cart_news() -> String:
 	for n in world.cart_news:
 		if world.player_pos.distance_to(n["pos"]) > CART_NEWS_TILES * WorldState.TILE:
 			continue
-		var cart: TradeCart = world.carts[int(n["cart"])]
 		var from := world.player_pos.direction_to(n["pos"])
+		if n.has("place"):  # step 32c
+			var place := Attachments.place_name(str(n["place"]))
+			var town: String = world.towns[int(n["town"])].display_name
+			match str(n["what"]):
+				"burning":
+					said = tr("Smoke over %s, by %s, to the %s: %s set fire to it! Hurry, and it can be saved.") % [place, town, direction_name(_direction_index(from)), n["party"]]
+				"burnt":
+					said = tr("%s, by %s, has burnt down.") % [place, town]
+				"held":
+					said = tr("%s, by %s, to the %s, has fallen into the hands of %s.") % [place, town, direction_name(_direction_index(from)), n["party"]]
+			for told in world.news:
+				if told["place"] == n["place"] and int(told["town"]) == int(n["town"]):
+					told["told"] = true
+			add_log("[color=#e0b060]%s[/color]" % said)
+			continue
+		var cart: TradeCart = world.carts[int(n["cart"])]
 		match str(n["what"]):
 			"attacked":
 				said = tr("%s fell upon %s's cart, to the %s! Hurry, and it can be saved.") % [n["party"], cart.merchant, direction_name(_direction_index(from))]
@@ -3381,6 +3554,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			encounter_grace = RETREAT_GRACE
 			lose_beasts_in_retreat()
 	_cart_after_battle(pending_battle, outcome)  # step 32b
+	_place_after_battle(pending_battle)  # step 32c
 	# A contract's target is gone: the warband beaten, or every one of it fell before the company
 	# withdrew; the lair destroyed. A bounty only needs its chief dead, even if the rest got away.
 	if outcome != GameData.Outcome.DEFEAT:

@@ -14,8 +14,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   version 59): the merchants' carts on the map, robbed by warbands and saved by the company. **Worth a look in play**: the
   attachments' and the cart's drawings on the map (in code until PixelLab's allowance is back, 2027-01-07), whether the levels are
   easy to read, whether prices move enough to plan a march by, how often a robbery is near enough to reach in half a day, whether
-  the merchant's pay (40 gold and up) is worth the fight. **Next: 32c**, attachments burnt and held, the news, two new contracts.
-  Also open and free of painting:
+  the merchant's pay (40 gold and up) is worth the fight. **32c is done** (2026-12-22, save version 60): attachments
+  burnt and held, the news of the road, the contracts *Drive them out* and *Bring goods*. **Worth a look in play**: whether a new
+  company finds a Medium band in an attachment too hard (1 of 2 won in the runs), whether *Bring goods* pays enough for the trip,
+  how often trouble comes. The events about trade moved to 32f, with the trade goods. **Next: 32d**, gear by the wares and the 32
+  gifts of the peoples' own attachments. Also open and free of painting:
   the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
   break their nerve), step 36's design.
 - **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
@@ -495,6 +498,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 32c: attachments burnt and held, the news, two contracts** (2026-12-22, save version 60). `Trade.trouble`: now and then a free
+  band of robbers near an attachment goes for it (`EnemyParty.place_town`, `at_place`), to burn it (half a day of fire, then ten days
+  of nothing) or, from Medium strength, to hold it (up to twenty days); meanwhile its ware is not made and the settlement's store runs
+  out, which is now what **None** comes from. The company saves it or frees it by beating the band (`Game._place_after_battle`). The
+  settlement's board asks for help on top of its usual work (`ContractTypes.HELP`, `Game._offer_help`): **Drive them out** and
+  **Bring goods** (`Trade.wanted`, handed over in its window, `Game.hand_over`), each with the givers' words and a marker of its own.
+  News travels a day for every 15 tiles (`WorldState.news`, `Trade.news_at`). Smoke, charred ruins and a red flag on the map; tooltips,
+  the settlement's window, the market's reasons, the journal; `--trouble` for pictures. In the simulator, with a band falling every third
+  day, a medium world sees a fire every 15 days and a place taken every 21, 1.4 in trouble at a time, and 11% of its settlements ask for
+  goods.
 - **Step 32b: the merchants' carts on the map** (2026-12-22, save version 59). `TradeCart` (`WorldState.carts`): a town has one cart, a
   city two, each with a merchant and guards who are always the same people. `Trade.send_out` picks the trip that does the most good,
   `move_carts` walks them (from `Game.advance_time`, so nights at the inn count too), and the stores change on arrival. Bandits, orcs
@@ -4018,7 +4031,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
       (see *Done*);
     - ~~**32b.** The carts on the map: they travel, trade and are robbed; the caravan contract's caravan is one of them~~ Done
       (see *Done*);
-    - **32c.** Trouble: attachments burnt and held, the news, the contracts to clear one and to bring a ware.
+    - ~~**32c.** Trouble: attachments burnt and held, the news, the contracts to clear one and to bring a ware~~ Done (see *Done*);
     - **32d.** Gear by the wares, and the 32 gifts of the peoples' own attachments.
     - **32e.** Seasons and balance.
     - **32f.** Trade goods and valuables: their markets, the loot of every enemy, the events about trade.

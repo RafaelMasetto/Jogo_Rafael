@@ -24,6 +24,9 @@ var terrain_layer: Node2D
 var domain_layer: Node2D
 var town_layer: Node2D
 var lair_layer: Node2D
+## Step 32c: the attachments, rebuilt when one burns, is taken or works again (what _place_signature was drawn from).
+var place_layer: Node2D
+var _place_signature := ""
 ## Step 32b: the carts' tokens, by TradeCart.id, and their ring.
 var cart_tokens := {}
 const CART_RING := Color(0.85, 0.72, 0.42)
@@ -73,6 +76,9 @@ func _ready() -> void:
 	domain_layer.visible = show_domains
 	add_child(domain_layer)
 
+	place_layer = Node2D.new()
+	add_child(place_layer)
+	_build_places()
 	town_layer = Node2D.new()
 	add_child(town_layer)
 	_build_towns()
@@ -114,6 +120,8 @@ func _ready() -> void:
 	hud.map = self
 	add_child(hud)
 
+	if Game.debug_trouble:  # --trouble
+		_stage_trouble()
 	if Game.debug_cart_attack:  # --cart-attack
 		_stage_cart_attack()
 	_sync_tokens()
@@ -203,6 +211,7 @@ func _process(delta: float) -> void:
 			_advance(delta / SECONDS_PER_DAY)
 	_sync_tokens()
 	_build_lairs()
+	_build_places()  # step 32c
 	if follow_camera:
 		camera.position = camera.position.lerp(world.player_pos + _view_offset(), minf(1.0, delta * 6.0))
 		_clamp_camera()
@@ -299,6 +308,31 @@ func confirm_lair_attack(lair: Lair) -> void:
 func leave_lair() -> void:
 	modal_open = false
 	hud.close_modal()
+
+
+## --trouble (screenshots, step 32c): a band in the start settlement's first attachment, the second burnt, the news of it, and a
+## contract to bring what it lacks taken.
+func _stage_trouble() -> void:
+	Game.debug_trouble = false
+	var town: Town = world.towns[0]
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 1
+	var band := EnemyParty.create(world.next_party_id, 1, dice)
+	world.next_party_id += 1
+	band.pos = world.cell_center(town.attachments[0]["cell"])
+	world.parties.push_front(band)
+	Trade.send_to_place(world, band, town.id, 0, "hold")
+	Trade.begin_at_place(world, band, Game.day())
+	if town.attachments.size() > 1:
+		town.attachments[1]["burnt_until"] = Game.day() + Trade.BURNT_DAYS
+	world.cart_news.clear()
+	for a in town.attachments.slice(0, 2):
+		town.stores[Attachments.ware_of(str(a["id"]))] = 0.5
+	Game._refresh_contract_offers(town)
+	for i in town.contract_offers.size():
+		if ContractTypes.is_bring(town.contract_offers[i]):
+			Game.accept_contract(town, i)
+			break
 
 
 ## --cart-attack (screenshots, step 32b): the first settlement's cart a few tiles from the company with bandits upon it, and
@@ -744,6 +778,9 @@ func _update_hover() -> void:
 		var robbed := Game.cart_under(party)  # step 32b
 		if robbed != null:
 			lines.append(tr("They are robbing %s's cart: its guards fight beside you if you come in time.") % robbed.merchant)
+		elif party.at_place:  # step 32c
+			var place := Trade.place_of(world, party)
+			lines.append("%s. %s" % [Attachments.place_name(str(place["id"])), Trade.place_state_text(world, place, Game.day())])
 		elif not party.booty.is_empty():
 			lines.append(tr("They carry what they robbed off a cart: %s.") % Trade.load_text(party.booty))
 		lines.append(tr("Click to attack"))
@@ -768,7 +805,8 @@ func _update_hover() -> void:
 	for t in world.towns:  # step 32a
 		for a in t.attachments:
 			if a["cell"] == cell:
-				hud.set_tooltip(Attachments.tip(str(a["id"]), t))
+				var trouble := Trade.place_state_text(world, a, Game.day())  # step 32c
+				hud.set_tooltip(Attachments.tip(str(a["id"]), t) + ("\n" + trouble if trouble != "" else ""))
 				return
 	var text := world.terrain_description(cell)
 	if world.is_walkable(cell) or world.fords.has(cell) or world.bridges.has(cell):  # step 21c: the number behind "slow"
@@ -1139,7 +1177,7 @@ func _draw_markers() -> void:
 		if lair != null:
 			ContractTypes.draw_marker(marker_layer, ContractTypes.type_of(c), world.cell_center(lair.cell) + Vector2(0, -38), 7.0)
 		# An escort's destination: its marker over the settlement.
-		var dest := Game.escort_dest(c) if ContractTypes.is_escort(c) else null
+		var dest := Game.escort_dest(c) if ContractTypes.is_escort(c) or ContractTypes.is_bring(c) else null
 		if dest != null:
 			ContractTypes.draw_marker(marker_layer, ContractTypes.type_of(c), world.cell_center(dest.cell) + Vector2(0, -44), 7.0)
 	if world.player_path.is_empty():
@@ -1192,16 +1230,41 @@ static func settlement_icon(w: WorldState, town: Town) -> Texture2D:
 	return WorldArt.settlement_icon(town.kind, town.region, Color("55565a"), Color("aba79c"))
 
 
-func _build_towns() -> void:
-	for t in world.towns:  # step 32a: the attachments first, under every settlement and its name
+## Step 32a: what stands around the settlements; step 32c: charred with smoke over it when burnt, smoke while it burns, a red
+## flag when a band holds it.
+func _build_places() -> void:
+	var signature := ""
+	for t in world.towns:
 		for a in t.attachments:
-			var spot := Sprite2D.new()
+			signature += Trade.place_state(world, a, Game.day()).left(5) + "|"
+	if signature == _place_signature:
+		return
+	_place_signature = signature
+	for child in place_layer.get_children():
+		child.queue_free()
+	for t in world.towns:
+		for a in t.attachments:
+			var at := world.cell_center(a["cell"]) + Vector2(0, -2)
 			var ware := Attachments.ware_of(str(a["id"]))
 			var painted := WorldArt.icon("attachment_" + ware)
+			var spot := Sprite2D.new()
 			spot.texture = painted if painted != null else PixelArt.attachment_texture(ware)
 			spot.scale = Vector2.ONE if painted != null else Vector2(2, 2)
-			spot.position = world.cell_center(a["cell"]) + Vector2(0, -2)
-			town_layer.add_child(spot)
+			spot.position = at
+			place_layer.add_child(spot)
+			var state := Trade.place_state(world, a, Game.day())
+			if state == "":
+				continue
+			if state == "burnt":
+				spot.modulate = Color(0.36, 0.31, 0.3)
+			var sign := Sprite2D.new()
+			sign.texture = PixelArt.trouble_texture("flag" if state == "held" else "smoke")
+			sign.scale = Vector2(2, 2)
+			sign.position = at + (Vector2(0, -52) if state == "held" else Vector2(2, -18))  # the flag over the heads of the band
+			place_layer.add_child(sign)
+
+
+func _build_towns() -> void:
 	for t in world.towns:
 		var town: Town = t
 		var center := world.cell_center(town.cell)

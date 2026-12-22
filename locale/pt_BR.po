@@ -18792,3 +18792,164 @@ msgstr "Todas as dicas voltam, como se nenhuma tivesse sido lida, e ficam ligada
 
 msgid "Small windows that explain a thing the first time it matters. Each comes once; the map waits while one is up."
 msgstr "Janelinhas que explicam uma coisa na primeira vez em que ela importa. Cada uma vem uma vez; o mapa espera enquanto uma está aberta."
+
+# Step 36d: the camp at night, the watch, sleeping lairs.
+
+msgid "somebody on watch"
+msgstr "alguém de vigia"
+
+msgid "fewer than one in four on watch"
+msgstr "menos de um em cada quatro de vigia"
+
+msgid "Nobody falls on a sleeping company in its first ten days, within five days of another surprise, or beside a settlement that sends its militia."
+msgstr "Ninguém ataca a companhia dormindo nos primeiros dez dias, a menos de cinco dias de outra surpresa, nem ao lado de um povoado que mande sua milícia."
+
+msgid "Nobody on watch: a band that comes at night finds the company asleep."
+msgstr "Ninguém de vigia: um bando que venha à noite encontra a companhia dormindo."
+
+msgid "The chance that the watch sees them coming:"
+msgstr "A chance de a vigia ver o bando chegando:"
+
+msgid "Nobody was on watch. The company wakes to shouting, with the band already among the tents."
+msgstr "Ninguém estava de vigia. A companhia acorda aos gritos, com o bando já entre as barracas."
+
+msgid "%s kept watch, and saw them too late: the company wakes with the band already among the tents."
+msgstr "De vigia: %s. Viu tarde demais: a companhia acorda com o bando já entre as barracas."
+
+msgid "A dog barks somewhere, and the company is on its feet before they come."
+msgstr "Um cão late em algum lugar, e a companhia está de pé antes que cheguem."
+
+msgid "%s smells the cold earth before seeing them, and kicks everybody awake. The company stands ready round its fire."
+msgstr "%s sente o cheiro de terra fria antes de ver qualquer coisa, e acorda todos aos pontapés. A companhia espera pronta em volta da fogueira."
+
+msgid "%s hears a twig where nobody should be walking, and kicks everybody awake. The company stands ready round its fire."
+msgstr "%s ouve um graveto onde ninguém deveria andar, e acorda todos aos pontapés. A companhia espera pronta em volta da fogueira."
+
+msgid "The camp wakes: they scramble for their weapons."
+msgstr "O acampamento acorda: todos correm para as armas."
+
+msgid "beside a fire"
+msgstr "ao lado de uma fogueira"
+
+msgid "(asleep: their defense counts for nothing)"
+msgstr "(dormindo: a defesa não conta)"
+
+msgid "Nobody asleep next to them."
+msgstr "Ninguém dormindo ao lado."
+
+msgid "On their feet at once: they act next."
+msgstr "De pé na hora: age em seguida."
+
+msgid "Shake awake"
+msgstr "Acordar"
+
+msgid "Wakes one of their own beside them, who gets up and acts next. The others are up by the second round."
+msgstr "Acorda alguém do próprio lado ao lado, que se levanta e age em seguida. Os outros estarão de pé na segunda rodada."
+
+msgid "Up!"
+msgstr "De pé!"
+
+msgid "%s shakes %s awake."
+msgstr "%s acorda %s."
+
+msgid "The camp's fire: nobody stands on it, and shots pass over it. It lights %d tiles round it: whoever stands there is seen as by day, by both sides."
+msgstr "A fogueira do acampamento: ninguém pisa nela, e os disparos passam por cima. Ilumina %d casas em volta: quem está ali é visto como de dia, pelos dois lados."
+
+msgid "In the light of the fire: whoever stands here is seen as by day."
+msgstr "À luz da fogueira: quem está aqui é visto como de dia."
+
+msgid "The company is caught asleep round its fire."
+msgstr "A companhia é pega dormindo em volta da fogueira."
+
+msgid "The garrison is asleep round its fire."
+msgstr "A guarnição dorme em volta da fogueira."
+
+msgid "The watch saw them coming: the company stands ready round its fire."
+msgstr "A vigia viu o bando chegando: a companhia espera pronta em volta da fogueira."
+
+msgid "Short of sleep after the night's watch, and already tired: %s."
+msgstr "Com sono depois da noite de vigia, e já com fadiga: %s."
+
+msgid "Asleep: no defense at all; the first blow wakes the camp"
+msgstr "Dormindo: sem defesa nenhuma; o primeiro golpe acorda o acampamento"
+
+msgid "Getting up: acts from the second round, or at once if somebody beside them shakes them awake"
+msgstr "Levantando: age a partir da segunda rodada, ou na hora se alguém ao lado acordar"
+
+msgid "Slept in their armor, half buckled: %d of its points do not count"
+msgstr "Dormiu de armadura, meio afivelada: %d dos pontos não contam"
+
+msgid "The night watch"
+msgstr "A vigia da noite"
+
+msgid "A band that reaches the camp between 21:00 and 5:00 is seen by the watch, or finds the company asleep. Whoever watches heals nothing that night, and until the next evening begins battles with a tenth of their fatigue spent. An inn needs no watch."
+msgstr "Um bando que chega ao acampamento entre 21:00 e 5:00 é visto pela vigia, ou encontra a companhia dormindo. Quem vigia não se cura naquela noite e, até a noite seguinte, começa as batalhas com um décimo da fadiga já gasto. Uma estalagem não precisa de vigia."
+
+msgid "The company chooses: the freshest keep watch, %d of %d."
+msgstr "A companhia escolhe: vigia quem está mais descansado, %d de %d."
+
+msgid "You chose who keeps watch. One in four is enough: %d of %d."
+msgstr "Você escolheu quem vigia. Um em cada quatro basta: %d de %d."
+
+msgid "%s %d%%"
+msgstr "%s %d%%"
+
+msgid "The chance to see a band coming, camped here: %s."
+msgstr "A chance de ver um bando chegando, acampando aqui: %s."
+
+msgid "The freshest, every night"
+msgstr "Os mais descansados, toda noite"
+
+msgid "Leaves it to the company again: each night whoever watched longest ago, then the healthiest, never the injured if it can be helped."
+msgstr "Deixa de novo a cargo da companhia: a cada noite quem vigiou há mais tempo, depois quem tem mais vida, nunca os feridos se der para evitar."
+
+msgid "on watch"
+msgstr "de vigia"
+
+msgid "sleeps"
+msgstr "dorme"
+
+msgid "Injured: a night on watch heals nothing."
+msgstr "Com ferimento: uma noite de vigia não cura nada."
+
+msgid "Good eyes (%s): +%d%% to see a band coming."
+msgstr "Bom olho (%s): +%d%% para ver um bando chegando."
+
+msgid "Kept watch last night: begins battles with a tenth of their fatigue spent until 21:00."
+msgstr "Vigiou na noite passada: começa as batalhas com um décimo da fadiga gasto até as 21:00."
+
+msgid "Click: they sleep tonight."
+msgstr "Clique: dorme esta noite."
+
+msgid "Click: they keep watch."
+msgstr "Clique: fica de vigia."
+
+msgid "Watch  [T]"
+msgstr "Vigia  [T]"
+
+msgid "On watch tonight, in camp: %s."
+msgstr "De vigia esta noite, no acampamento: %s."
+
+msgid "Nobody keeps watch in camp at night."
+msgstr "Ninguém vigia o acampamento à noite."
+
+msgid "Click to choose who watches  [T]"
+msgstr "Clique para escolher quem vigia  [T]"
+
+msgid "Caught asleep!"
+msgstr "Pegos dormindo!"
+
+msgid "The watch is on its feet; everybody else wakes at the first blow and acts from the second round, or at once if somebody beside them shakes them awake. Body armor of the medium and heavy kinds counts for half: it is buckled on in the dark."
+msgstr "A vigia está de pé; os outros acordam no primeiro golpe e agem a partir da segunda rodada, ou na hora se alguém ao lado acordar. Armadura de corpo média e pesada conta pela metade: é afivelada no escuro."
+
+msgid "It is night: %d%% to find the garrison asleep."
+msgstr "É noite: %d%% de chance de encontrar a guarnição dormindo."
+
+msgid "The garrison is on its guard since the last attack."
+msgstr "A guarnição está de guarda desde o último ataque."
+
+msgid "By day the garrison is awake. At night it may be asleep."
+msgstr "De dia a guarnição está acordada. À noite pode estar dormindo."
+
+msgid "Between 21:00 and 5:00 one in four of a garrison of people keeps watch: bandits see the company come %d times in 100, goblins %d, orcs %d. Asleep, they wake at the first blow and act from the second round, with half of their heavier body armor. After an attack they are on their guard for %d days. Beasts and the undead are always awake."
+msgstr "Entre 21:00 e 5:00, um em cada quatro de uma guarnição de gente fica de vigia: bandidos veem a companhia chegar %d vezes em 100, goblins %d, orcs %d. Dormindo, acordam no primeiro golpe e agem a partir da segunda rodada, com metade da armadura de corpo mais pesada. Depois de um ataque ficam de guarda por %d dias. Feras e mortos-vivos estão sempre acordados."

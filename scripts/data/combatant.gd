@@ -88,6 +88,9 @@ var wage := 0
 var mood := Mood.START
 ## Step 30b: the days in a row they went to bed without eating (0: fed). Only the company's; saved from version 52.
 var hungry_days := 0
+## Step 36d: the last night they kept watch (NightWatch.night_of), and until when they are short of sleep for it (Game.time_days).
+var last_watch := 0
+var tired_until := 0.0
 ## The day they joined the company (step 15c: "Harvest home" waits until they have been with it a while). Saves before
 ## version 27: 1, with the company from the start.
 var joined_day := 1
@@ -2118,6 +2121,7 @@ const SAVE_FIELDS := [
 	"melee_skill", "ranged_skill", "melee_defense", "ranged_defense", "initiative", "resolve", "endurance", "max_ap",
 	"level", "xp", "level_ups", "skill_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
 	"mood", "joined_day", "grudge", "home_region", "days_from_home", "hungry_days",
+	"last_watch", "tired_until",  # step 36d (save version 64)
 ]
 
 

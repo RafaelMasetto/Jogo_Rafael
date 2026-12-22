@@ -67,6 +67,7 @@ func _ready() -> void:
 	_test_trade_events()  # step 32f-2
 	_test_supply_contracts()  # step 30f-3
 	_test_ambush()  # step 36c
+	_test_night_watch()  # step 36d
 	_test_tooltip_audit()
 	_test_tips()  # step 39a
 	_test_look()
@@ -1893,6 +1894,102 @@ func _test_ambush() -> void:
 	_check(Game.glory == fame + roundi(3 * 4 / 3.0), "ambush: beaten, a third more Glory (%d)" % (Game.glory - fame))
 
 
+## Step 36d: the night watch: how many, who by themselves and whom the captain picks, what it costs them, the chance to see a band, the two
+## rolls (a camp, a lair), the days without surprises, the save.
+func _test_night_watch() -> void:
+	_start(63)
+	_check(NightWatch.quarter(4) == 1 and NightWatch.quarter(5) == 2 and NightWatch.quarter(8) == 2 and NightWatch.quarter(10) == 3, "watch: one in four, rounded up")
+	_check(is_equal_approx(NightWatch.night_share(3.5, 4.5), 1.0 / 3.0) and is_equal_approx(NightWatch.night_share(3.9, 4.0), 1.0) and NightWatch.night_share(3.3, 3.8) == 0.0
+		and is_equal_approx(NightWatch.night_share(4.0, 4.25), 5.0 / 6.0), "watch: the share of a stretch of time that is night")
+	_check(NightWatch.night_of(5.9) == 6 and NightWatch.night_of(6.1) == 6 and NightWatch.night_of(5.8) == 5, "watch: a night from 21:00 to the next")
+	var team: Array = []
+	for i in 5:
+		var c := Combatant.create_recruit("farmer", Game.rng)
+		c.traits = []
+		c.set_gear("head", "")
+		c.hp = c.max_hp
+		team.append(c)
+	Game.company = team
+	Game.leave_watch_to_company()
+	Game.time_days = 20.95  # 22:48
+	team[0].hp = 5
+	team[1].last_watch = 20
+	team[2].injuries.append({"id": "broken_arm", "days_left": 3.0})
+	_check(Game.watchers() == [team[3], team[4]], "watch: the freshest: not the hurt, nor who watched last")
+	team[2].injuries.clear()
+	team[2].last_watch = 20
+	for m in [team[3], team[4]]:
+		m.hp = m.max_hp - 10
+	team[0].hp = 5
+	Game.advance_time(0.1, true)
+	_check(team[3].last_watch == 21 and is_equal_approx(team[3].tired_until, 21.875) and team[0].tired_until == 0.0, "watch: a night on it, short of sleep until 21:00 the next day")
+	var hurt: int = team[3].hp
+	var kept: Array = Game.watchers()
+	_check(kept.has(team[3]) and kept.has(team[4]), "watch: the same all night")
+	for i in 4:
+		Game.advance_time(0.02, true)
+	_check(team[3].hp == hurt and team[0].hp > 5, "watch: on watch nobody heals, the others do")
+	Game.time_days = 21.95
+	_check(not Game.watchers().has(team[3]) and not Game.watchers().has(team[4]), "watch: the next night, others")
+	# The captain's pick.
+	Game.set_on_watch(team[3], true)
+	_check(not Game.watch_auto and Game.watchers().has(team[3]) and Game.watchers().size() == 3, "watch: whom the captain picks watches too")
+	for m in Game.watchers().duplicate():
+		Game.set_on_watch(m, false)
+	_check(Game.watchers().is_empty(), "watch: or nobody")
+	Game.set_on_watch(team[1], true)
+	var data: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	_check(Game.apply_save_dict(data) and not Game.watch_auto and Game.watchers().size() == 1 and Game.watchers()[0] == Game.company[1]
+		and is_equal_approx(Game.company[3].tired_until, 21.875), "watch: saved")
+	for key in ["watch", "watch_auto", "watch_night"]:
+		data.erase(key)
+	_check(Game.apply_save_dict(data) and Game.watch_auto and Game.watchers().size() == 2, "watch: an older save leaves it to the company")
+	team = Game.company
+	for m in team:
+		m.traits = []
+
+	# The chance.
+	var forest := {"ground": "forest"}
+	var two: Array = team.slice(0, 2)
+	_check(NightWatch.odds(forest, "bandits", two, 5)["chance"] == 60 and NightWatch.odds({"ground": "field"}, "bandits", two, 5)["chance"] == 70, "watch: 60%, 70% in the open")
+	_check(NightWatch.odds(forest, "goblins", two, 5)["chance"] == 45 and NightWatch.odds(forest, "orcs", two, 5)["chance"] == 80, "watch: goblins harder, orcs easier to see")
+	_check(NightWatch.odds(forest, "bandits", two.slice(0, 1), 5)["chance"] == 40 and NightWatch.odds(forest, "bandits", [], 5)["chance"] == 0, "watch: too few, less; nobody, none")
+	var hunter := Combatant.create_recruit("hunter", Game.rng)
+	var o := NightWatch.odds(forest, "bandits", [team[0], hunter], 5)
+	_check(o["chance"] == 70 and NightWatch.tip(o).contains(hunter.display_name) and NightWatch.tip(o).contains("In all: 70%"), "watch: good eyes 10% more, and the tooltip adds it up")
+
+	# The rolls.
+	var band := EnemyParty.create(99999, 0, Game.rng, "bandits")
+	Game.last_ambush = -100.0
+	Game.leave_watch_to_company()
+	Game.time_days = 5.95
+	var spared := Game.roll_camp(band)
+	_check(spared["state"] == "up" and NightWatch.tip(spared["odds"]).contains("first ten days"), "watch: nobody is caught asleep in the first ten days")
+	Game.time_days = 25.95
+	var far := Vector2i(-1, -1)
+	for x in Game.world.width:
+		for y in Game.world.height:
+			var c := Vector2i(x, y)
+			if far.x < 0 and Game.world.terrain_at(c) == WorldState.Terrain.FOREST and Game.militia_town(Game.world.cell_center(c)) == null:
+				far = c
+	Game.world.player_pos = Game.world.cell_center(far)
+	var asleep := 0
+	for i in 400:
+		if Game.roll_camp(band)["state"] == "asleep":
+			asleep += 1
+	_check(asleep > 115 and asleep < 210, "watch: about four in ten catch the company asleep in a forest (%d of 400)" % asleep)
+
+	# The lairs.
+	_check(NightWatch.lair_sees("bandits", 23, false) == 60 and NightWatch.lair_sees("goblins", 2, false) == 75 and NightWatch.lair_sees("orcs", 23, false) == 40, "lair: a people's garrison may sleep")
+	_check(NightWatch.lair_sees("bandits", 12, false) == 100 and NightWatch.lair_sees("undead", 23, false) == 100 and NightWatch.lair_sees("spiders", 23, false) == 100
+		and NightWatch.lair_sees("bandits", 23, true) == 100, "lair: not by day, nor the undead, nor beasts, nor on its guard")
+	var lair := Lair.create(7, "bandit_camp", Game.world.player_pos, Game.rng)
+	lair.on_guard_until = 27.0
+	_check(Game.lair_sees(lair) == 100 and is_equal_approx(Lair.from_dict(JSON.parse_string(JSON.stringify(lair.to_dict()))).on_guard_until, 27.0), "lair: on its guard after an attack, saved")
+	lair.on_guard_until = 0.0
+	_check(Game.lair_sees(lair) == 60, "lair: then it sleeps again")
+
+
 func _test_several_saves() -> void:
 	_start(53)
 	_take(3)
@@ -3243,6 +3340,9 @@ func _test_tooltip_audit() -> void:
 		opened["encounter"] = func(): hud.show_encounter(Game.world.parties[0], false)
 		var lurking := Ambush.odds({"ground": "forest"}, "goblins", 1, Game.company)  # step 36c
 		opened["ambush"] = func(): hud.show_encounter(Game.world.parties[0], false, {"state": "caught", "odds": lurking})
+		opened["watch"] = func(): hud.show_watch(hud.close_modal)  # step 36d
+		for state in ["asleep", "up"]:
+			opened["night " + state] = func(): hud.show_encounter(Game.world.parties[0], false, {}, {"state": state, "odds": NightWatch.odds({"ground": "forest"}, "goblins", Game.watchers(), Game.company.size())})
 		opened["ambush seen"] = func(): hud.show_encounter(Game.world.parties[0], false, {"state": "seen", "odds": lurking})
 	if not Game.world.lairs.is_empty():
 		opened["lair"] = func(): hud.show_lair_encounter(Game.world.lairs[0], 0)

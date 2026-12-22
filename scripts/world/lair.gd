@@ -49,6 +49,8 @@ var tier := 2
 var garrison: Array = []
 ## Day when it may send out its next warband.
 var next_band_day := 0.0
+## Step 36d: until when it sleeps with one eye open, after an attack (NightWatch.ALERT_DAYS).
+var on_guard_until := 0.0
 
 
 static func create(new_id: int, new_kind: String, at: Vector2i, rng: RandomNumberGenerator) -> Lair:
@@ -101,6 +103,7 @@ func to_dict() -> Dictionary:
 		"tier": tier,
 		"garrison": garrison.duplicate(),
 		"next_band_day": next_band_day,
+		"on_guard_until": on_guard_until,  # step 36d (save version 64)
 	}
 
 
@@ -120,4 +123,5 @@ static func from_dict(d: Dictionary) -> Lair:
 	if l.garrison.is_empty():
 		return null
 	l.next_band_day = float(d.get("next_band_day", 0.0))
+	l.on_guard_until = float(d.get("on_guard_until", 0.0))
 	return l

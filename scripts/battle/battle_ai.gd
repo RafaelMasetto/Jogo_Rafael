@@ -93,6 +93,8 @@ func take_turn(unit: BattleUnit) -> void:
 func _help_out(unit: BattleUnit) -> void:
 	if unit.is_fleeing() or unit.vip:
 		return
+	while battle.can_use_ability(unit, "shake_awake"):  # step 36d: one more to fight at once
+		await battle.use_ability(unit, "shake_awake", battle.ability_targets(unit, "shake_awake")[0])
 	if battle.can_use_ability(unit, "cut_free"):
 		await battle.use_ability(unit, "cut_free", battle.ability_targets(unit, "cut_free")[0])
 	if battle.can_use_ability(unit, "scatter_bones"):

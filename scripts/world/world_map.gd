@@ -186,6 +186,9 @@ func _ready() -> void:
 	elif Game.open_menu == "quest":
 		Game.open_menu = ""
 		open_quest()
+	elif Game.open_menu == "watch":  # step 36d
+		Game.open_menu = ""
+		toggle_watch()
 	elif Game.open_menu == "relations":
 		Game.open_menu = ""
 		open_relations()
@@ -285,13 +288,19 @@ func _check_encounter() -> bool:
 
 ## Step 36c: what the band that just caught the company had laid for it (Game.roll_ambush).
 var _ambush := {}
+var _night := {}  # step 36d: Game.roll_camp
 var _show_ambush := ""  # (--open-menu=encounter:FACTION:STATE, for the screenshots)
 
 
 func _begin_encounter(party: EnemyParty) -> void:
 	var initiated := target_party == party
-	_ambush = {} if initiated else Game.roll_ambush(party)  # step 36c
-	if _show_ambush != "":
+	# Step 36c: on the march; step 36d: in camp, by night the watch, by day nothing.
+	_night = Game.roll_camp(party) if camping and not initiated and NightWatch.is_night(Game.hour()) else {}
+	_ambush = {} if initiated or camping else Game.roll_ambush(party)
+	if ["up", "asleep"].has(_show_ambush):
+		_ambush = {}
+		_night = {"state": _show_ambush, "odds": NightWatch.odds({"ground": "forest"}, party.faction, Game.watchers(), Game.company.size())}
+	elif _show_ambush != "":
 		_ambush = {"state": _show_ambush, "odds": Ambush.odds({"ground": "forest", "road": true, "night": false}, party.faction, maxi(1, party.tier), Game.company)}
 	paused = true
 	camping = false
@@ -299,13 +308,13 @@ func _begin_encounter(party: EnemyParty) -> void:
 	target_party = null
 	target_town = null
 	world.player_path = []
-	hud.show_encounter(party, initiated, _ambush)
+	hud.show_encounter(party, initiated, _ambush, _night)
 
 
 # ------------------------------------------------------------------ actions (called by the interface)
 
 func confirm_fight(party: EnemyParty) -> void:
-	Game.start_battle(party, _ambush.get("state", "") == "caught")
+	Game.start_battle(party, _ambush.get("state", "") == "caught", str(_night.get("state", "")))
 
 
 func confirm_lair_attack(lair: Lair) -> void:
@@ -511,7 +520,7 @@ func _on_escape() -> void:
 			open_pause_menu()
 		"pause":
 			close_pause_menu()
-		"slots", "company", "market", "options", "quest", "relations":
+		"slots", "company", "market", "options", "quest", "relations", "watch":
 			hud.modal_back()
 		"town":
 			leave_town()
@@ -548,6 +557,23 @@ func open_quest() -> void:
 func close_quest() -> void:
 	modal_open = false
 	hud.close_modal()
+
+
+## Step 36d: the night watch's window (T, or the button beside Camp).
+func toggle_watch() -> void:
+	if hud.modal_kind == "watch":
+		close_watch()
+		return
+	if modal_open or Game.game_over:
+		return
+	modal_open = true
+	hud.show_watch(close_watch)
+
+
+func close_watch() -> void:
+	modal_open = false
+	hud.close_modal()
+	hud.update_status()
 
 
 func toggle_quest() -> void:
@@ -718,6 +744,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				open_company()
 		elif event.keycode == KEY_J:
 			toggle_quest()
+		elif event.keycode == KEY_T:
+			toggle_watch()  # step 36d
 		elif event.keycode == KEY_H:
 			toggle_relations()
 

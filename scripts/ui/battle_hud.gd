@@ -643,6 +643,12 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Answering steel: strikes back at a miss"))
 	if u.song > 0:
 		parts.append(tr("Sword song (+%d against blows)") % u.song)
+	if u.asleep:  # step 36d
+		parts.append(tr("Asleep: no defense at all; the first blow wakes the camp"))
+	elif u.groggy:
+		parts.append(tr("Getting up: acts from the second round, or at once if somebody beside them shakes them awake"))
+	if u.unbuckled > 0:
+		parts.append(tr("Slept in their armor, half buckled: %d of its points do not count") % u.unbuckled)
 	if u.off_guard:  # step 36c
 		parts.append(tr("Caught off guard: acts last this round"))
 	if u.low:  # step 36a

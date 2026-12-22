@@ -28,6 +28,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Visit a settlement | Click the village, town, city or castle |
 | Pause / resume travel (or close the tip shown) | `Space` |
 | Camp (time passes and the wounded heal faster) | `R` |
+| The night watch (who watches the camp at night) | `T` or the *Watch* button |
 | Move the camera | `WASD`, arrow keys or drag with the right button |
 | Zoom / center | Mouse wheel (3 steps; with a window open the wheel scrolls the window only) / `C` |
 | Show or hide the lands of the noble houses | `B` |
@@ -202,6 +203,22 @@ or just open `project.godot` in an installed Godot 4.7.
     less 50, in %, from 10 to 90): whoever fails is **caught off guard** and acts last in the first round. The ambushers' shooters shoot
     from hiding, the others wait a turn and rush.
   - A beaten ambush is worth **a third more Glory**.
+- **The night watch** (step 36d, `NightWatch`; **T**, or the *Watch* button beside *Camp*): in camp from 21:00 to 5:00 **one in four of the
+  company keeps watch** (rounded up). The company picks the freshest by itself (who watched longest ago, then the healthiest, not the injured), or
+  you choose who, and how many. Whoever watches heals nothing that night and **until 21:00 the next evening begins battles with a tenth of
+  their fatigue spent**. An inn needs no watch.
+  - **A band that reaches the camp at night is seen coming** 60% of the time: +10% for each good pair of eyes on watch (the same as
+    against ambushes), +10% on open ground, goblins and spiders -15%, orcs +20%, -20% for each watcher short of one in four; with nobody on
+    watch, never. Never caught asleep in the first ten days, within five days of another surprise, or where no ambush could be.
+  - **Seen** ("To arms!"): the usual lines, the camp's **fire** among the company. It lights 3 tiles round it: whoever stands there is seen as by
+    day, by both sides; nobody stands on it, shots pass over it, and beside it one hides worse by a tile.
+  - **Caught asleep** (`BattleCamp`): the company lies round its fire, the watch on its feet at the edge of the light, the band 4 tiles off and more, from
+    one side. Asleep they have no defense, see nothing and take no turn; **the first blow wakes them all**, and they act **from the second
+    round**, or at once when a friend beside them spends 2 AP to **Shake** them **awake**. Whoever slept in a body armor of the medium or
+    heavy kinds has half of its points in that battle; light armor counts whole.
+  - **A sleeping lair**: the garrison of a bandit camp, a goblin den or an orc warcamp attacked at night may be asleep by the same rules (the company creeps up to 3 tiles; its
+    watch sees the company 60%, 75% and 40% of the time); the lair's window says the chance. After an attack it is on its guard for 3
+    days. The undead and beasts never sleep.
 - **Lairs**: bandit camps, orc warcamps, goblin dens, undead barrows, wolf dens, spider nests, boar wallows and gold-ant hills. Each one holds
   a **garrison** and sends out warbands of its faction, 1 or 2 at a time. Click a lair to attack it:
   - the battle is against the garrison, on a cramped battlefield full of rocks and trees;
@@ -1996,6 +2013,7 @@ scripts/
   world/enemy_party.gd        enemy warbands of every faction (roaming, chasing)
   world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
                               levels, the merchants' carts, the texts
+  world/night_watch.gd        the night watch (36d): who watches, what they see, the sleeping lairs
   world/ambush.gd             ambushes by bands (36c): the chance, the company's eyes, the texts and tooltips
   world/lair.gd               lairs: kinds, where they show up, garrison, how many warbands they send out
   world/town.gd               settlements: villages, towns, cities and castles (recruits, market and contracts)
@@ -2006,6 +2024,7 @@ scripts/
   battle/battle_grid.gd       grid, terrain, paths (going around zones of control), line of sight, highlights
   battle/battle_unit.gd       visuals and animations of each combatant (including the morale and wall icons)
   battle/battle_mechanics.gd  the monsters' shared mechanics (step 38a, *The monsters' mechanics*; Battle.mech)
+  battle/battle_camp.gd       a battle at a camp by night (36d): the fire, the sleepers, the attackers, waking
   battle/battle_ambush.gd     a battle that begins with an ambush (36c): the column, the hidden enemy, caught off guard
   battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing, the actions weighed per AP, stances)
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
@@ -2261,7 +2280,8 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               real battle (34a: the veil, the hidden not drawn, the hooded ? in the turn order; 34b: a
                               walk stopped where an enemy comes into sight, its AP kept, the log's Spotted; 36a: Lie low's
                               button, cost and mark, found from near, what gives them away; 36b: the first blow spent, the
-                              nerve it tests), the start of an ambushed battle (36c),
+                              nerve it tests), the start of an ambushed battle (36c), a camp by night
+                              (36d: the fire's light, the sleepers, shaking them awake, their armor, a garrison asleep),
                               the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
                               a real shot spending an arrow and the side panel's count (23h-2), real throws emptying
                               the hand, the spare from the bag and the weapons given back (23h-3),
@@ -2321,7 +2341,7 @@ tests/factions_test.tscn      automated test of the enemy factions and lairs (wa
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
                               glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
 tests/contracts_test.tscn     automated test of ambushes (36c: the chance, the eyes, when there is none, the roll, the save, the
-                              Glory) and of contracts (the days allowed, the rumours, retreats, victory, pay, time
+                              Glory), the night watch (36d: who, what it costs, the chances, the lairs, the save) and of contracts (the days allowed, the rumours, retreats, victory, pay, time
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
                               and the events (conditions, cooldowns, the clock, choices, pages, effects, saves, never a scar, the second scenes' pictures,
@@ -2725,6 +2745,10 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
 - `--open-menu=encounter:FACTION:caught` (or `:seen`): the encounter window of an ambush (step 36c)
+- `--open-menu=encounter:FACTION:asleep` (or `:up`): the encounter window of a night attack on the camp; `--open-menu=watch`, the night
+  watch's window (step 36d)
+- `--camp=asleep`, `up` or `lair`: (standalone battle, with `--battle-hour=23`) the company caught asleep, ready round its fire, or
+  falling on a sleeping garrison (step 36d: the `battle_asleep` window shot, the balance runs)
 - `--ambush`: (standalone battle) the company starts ambushed (step 36c: the `battle_ambush` window shot, the balance runs)
 - `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first
   warband (of that faction: `bandits`, `orcs`, `goblins`, `undead`, `wolves`, `spiders`, `boars`, `ants`) or lair (of that kind:

@@ -3,7 +3,7 @@
 The owner (2026-12-19), a step of its own after the fog of war: a fighter standing still by trees seen only from nearer; a band
 that ambushes the company starting unseen in cover; a camp caught asleep.
 
-**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, 36b, the first blow, and 36c, the bands' ambushes, are in the game.** The numbers about the ground come
+**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, 36b, the first blow, 36c, the bands' ambushes, and 36d, the camp at night, are in the game.** The numbers about the ground come
 from 300 battlefields made by the game's own generator (60 of each kind).
 
 ## In short
@@ -122,6 +122,11 @@ days: a young company's month stays gentle.
 - **Not seen**: the company starts scattered round the fire, the watch on their feet at its edge, everyone else **asleep**: they wake on the
   first noise and act from the second round (at once if somebody beside them spends 2 action points to shake them). Whoever slept fights
   in what they slept in (question 4).
+- **As built** (36d): the watch has a window of its own (T), the camp having had none. The first blow of the night wakes everybody (they had no
+  defense until then); they are up by the second round. Fewer watchers than one in four see 20% less for each one missing. The company is
+  never caught asleep when no ambush could be (the first ten days, five days after another surprise, near a militia's walls), but Weak
+  bands may do it. A lair attacked is on its guard for 3 days, so that nobody kills a garrison in its sleep three at a time. The company creeps up to 3 tiles of a sleeping garrison; a band
+  is 4 off at the nearest.
 - At an inn nobody is caught. The Felt tent (step 32d) keeps the cold out, not the goblins.
 
 ## The company's own

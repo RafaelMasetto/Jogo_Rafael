@@ -8,8 +8,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
 - **Now: step 36, hiding and surprise in battle** (`docs/hiding_and_surprise.md`, settled with the owner 2026-12-22: every suggested answer
-  accepted). **36a, lying low, 36b, the first blow from hiding, and 36c, the bands' ambushes, are done** (2026-12-22, save version 63). **Next:
-  36d**, the camp at night; then 36e the company's own ambush, 36f the balance. **To paint**: one icon,
+  accepted). **36a, lying low, 36b, the first blow from hiding, 36c, the bands' ambushes, and 36d, the camp at night, are done** (2026-12-22, save
+  version 64). **Next: 36e**, the company's own ambush; then 36f the balance. **To paint**: one icon,
   `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Worth a look in play**: whether a turn spent lying low is
   worth the first shot, whether finding a hidden shooter is tense or only slow.
 - **Step 39, a tutorial** (`docs/tutorial.md`): small windows that explain a thing the first time it matters, and a Help window; **no
@@ -534,6 +534,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 36d, the camp at night** (2026-12-22, save version 64: the watch, who is short of sleep, a lair on its guard). One in four of the company keeps
+  watch in camp, the freshest or whom the captain picks (T, a new window): they heal nothing and are a tenth tired the next day. A band that
+  comes at night is seen (the lines round the fire) or finds them asleep: no defense until the first blow, up in the second round or shaken
+  awake for 2 AP, heavier body armor half buckled. Bandits, goblins and orcs in their lairs sleep by the same rules.
+  - Code: `scripts/world/night_watch.gd`, `scripts/battle/battle_camp.gd`, `scripts/ui/watch_view.gd`, `Game.watchers`, `roll_camp`, `lair_sees`,
+    `Battle.sight_to` (the fire's light). The bottom bar's buttons are narrower, to leave the map's keys their three lines.
+  - Tests: contracts (who, the cost, the chances, the rolls, the lairs, the save), battle input (the three starts, the light, waking, shaking, the
+    armor). `--camp=`, `--open-menu=watch`, `encounter:FACTION:asleep`; window shots `watch`, `encounter_asleep`, `battle_asleep`.
+  - Balance (Strong bandits and goblins against six at level 2, at night, the AI playing both sides). In a forest, 12 battles each: a plain fight 11 won and
+    4.5 left standing, ready round the fire 9 and 3.7, **caught asleep 8 and 2.1**. At a lair, 16 each: the garrison awake 10 won and 2.9
+    left, **asleep 14 and 3.4**. Few battles: a rough measure, for 36f to refine (why the fire among the company costs it a little, too).
 - **Step 36c, ambushes by bands** (2026-12-22, save version 63: the day of the last one). A band of Medium strength or more that catches the company
   may have lain in wait: by the ground, the hour and who they are, less what the company's eyes take away (a Drover, a Hunter, a Watchman...).
   One roll: caught, seen in time, or none laid.

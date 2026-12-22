@@ -4144,6 +4144,8 @@ const ACTIONS := {
 	# Step 38a: what the moment opens to anyone (Battle.actions_of): a friend in a cocoon beside them, an enemy's bones underfoot.
 	# Their icons are borrowed. ("reach" "sight", for the kits: an enemy in sight, no farther than "range".)
 	"cut_free": {"name": "Cut them free", "short": "Free", "kind": "ally", "ap": 4, "fatigue": 6, "icon": "cut_free"},
+	# Step 36d: a friend asleep beside them, or getting up, when a camp is caught at night (BattleCamp).
+	"shake_awake": {"name": "Shake awake", "short": "Shake", "kind": "ally", "ap": 2, "fatigue": 0, "icon": "shake_awake"},
 	"scatter_bones": {"name": "Scatter the bones", "short": "Scatter", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "scatter_bones"},
 	"catch_breath": {"name": "Catch breath", "short": "Breathe", "kind": "rest", "ap": 0, "fatigue": 0, "icon": "catch_breath"},
 	# Step 36a: offered beside cover, while the fog of war counts (Battle.actions_of, Battle.hide_distance).

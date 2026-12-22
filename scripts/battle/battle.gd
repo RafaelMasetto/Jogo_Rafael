@@ -171,18 +171,21 @@ func _ready() -> void:
 		if Game.pending_battle.get("ambush", false):
 			ambush = BattleAmbush.new(self)  # step 36c
 		var ours: Array = Game.company.filter(func(m): return m.hp > 0)
-		if ambush == null:
+		var night := str(Game.pending_battle.get("camp", ""))  # step 36d
+		if ambush == null and night == "":
 			_spawn_army(ours, GameData.TEAM_PLAYER)
 		_ally_roster = _create_allies(Game.pending_battle.get("allies", []))
 		if ambush != null:
 			ambush.march([[ours, false], [_ally_roster, true]])
-		else:
+		elif night == "":
 			_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		_mark_vip(Game.pending_battle.get("vip"))
 		enemy_tier = int(Game.pending_battle.get("tier", 0))
 		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, enemy_tier)
 		if ambush != null:
 			ambush.hide(_enemy_roster)
+		elif night != "":
+			_spawn_camp(night, ours, _ally_roster, Game.watchers())
 		else:
 			_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Battle against %s!") % Game.pending_battle["party_name"])
@@ -227,7 +230,7 @@ func _ready() -> void:
 		if Game.debug_ambush:
 			ambush = BattleAmbush.new(self)  # step 36c: --ambush
 			ambush.march([[company, false]])
-		else:
+		elif Game.debug_camp == "":  # (step 36d: --camp)
 			_spawn_army(company, GameData.TEAM_PLAYER)
 		if Game.print_battle_log:  # step 35b: each fighter's Load, for the balance runs
 			for c in company:
@@ -235,7 +238,8 @@ func _ready() -> void:
 					c.endurance, c.load_room(), c.band_strength("light"), c.band_strength("medium"), c.band_strength("heavy"),
 					",".join(c.skills.filter(func(id): return GameData.skill_branch(id).ends_with("_armor")))])
 		_ally_roster = _create_allies(Game.debug_allies)  # --allies=CLASS,CLASS...
-		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
+		if Game.debug_camp == "":
+			_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		if Game.debug_vip and not _ally_roster.is_empty():  # --vip: the first ally must survive
 			_mark_vip(_ally_roster[0])
 		var enemies: Array = ENEMY_ARMY
@@ -249,9 +253,11 @@ func _ready() -> void:
 		_enemy_roster = _create_army(enemies, true, tier)
 		if ambush != null:
 			ambush.hide(_enemy_roster)
+		elif Game.debug_camp != "":
+			_spawn_camp(Game.debug_camp, company, _ally_roster, company.slice(0, NightWatch.quarter(company.size())))
 		else:
 			_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
-		if ambush == null:
+		if ambush == null and camp == null:
 			hud.log_message("[color=#e0b060]%s[/color]" % tr("Ambush on the road! %s block the company's path.") % foes)
 		if not _ally_roster.is_empty():
 			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text("", "")])
@@ -260,12 +266,28 @@ func _ready() -> void:
 		if u.is_company():
 			_player_roster.append(u.data)
 	_player_start = _player_roster.size()
+	if camp != null:  # step 36d
+		hud.log_message("[color=#e0b060]%s[/color]" % (tr("The company is caught asleep round its fire.") if camp.down().any(func(u): return u.team == GameData.TEAM_PLAYER) \
+			else tr("The garrison is asleep round its fire.") if not camp.down().is_empty() else tr("The watch saw them coming: the company stands ready round its fire.")))
+	elif campaign:
+		_short_of_sleep()
 	if ambush != null:
 		var caught := ambush.catch_off_guard()
 		hud.log_message("[color=#ff8a70]%s[/color]" % tr("Ambush! They were lying in wait on both sides."))
 		if not caught.is_empty():
 			hud.log_message(tr("Caught off guard, last to act this round: %s.") % ", ".join(caught.map(func(u): return _name_bb(u))))
 	_start_round()
+
+
+## Step 36d: whoever kept watch last night begins with a share of their fatigue spent (NightWatch.TIRED).
+func _short_of_sleep() -> void:
+	var tired: Array = []
+	for u in units:
+		if u.is_company() and u.data.tired_until > Game.time_days and not u.data.never_tires():
+			u.add_fatigue(ceili(u.max_fatigue * NightWatch.TIRED))
+			tired.append(_name_bb(u))
+	if not tired.is_empty():
+		hud.log_message(tr("Short of sleep after the night's watch, and already tired: %s.") % ", ".join(tired))
 
 
 ## Step 35b, --company-armor: dresses a company fighter in one armor build at a grade: the body on that build's path, the
@@ -521,6 +543,28 @@ func _spawn_army(combatants: Array, team: int, allies := false) -> void:
 
 ## Step 36c: how the battle began, when the company was ambushed (null otherwise).
 var ambush: BattleAmbush = null
+## Step 36d: the camp it is fought at by night (null otherwise).
+var camp: BattleCamp = null
+
+
+## Step 36d: lays out a battle at a camp by night. "state": "up" (the watch saw the band: the usual lines, the fire among the company), "asleep"
+## (the company caught) or "lair" (the garrison caught by the company). "watch": who of the company is on it.
+func _spawn_camp(state: String, ours: Array, allies: Array, watch: Array) -> void:
+	camp = BattleCamp.new(self)
+	match state:
+		"asleep":
+			camp.lay_down([[ours, false], [allies, true]], GameData.TEAM_PLAYER, watch)
+			camp.come_upon([[_enemy_roster, false]], GameData.TEAM_ENEMY)
+		"lair":
+			garrison = false
+			var up := _enemy_roster.filter(func(c): return not GameData.KITS.get(c.kit_id, {}).get("leader", false))
+			camp.lay_down([[_enemy_roster, false]], GameData.TEAM_ENEMY, up.slice(0, NightWatch.quarter(_enemy_roster.size())))
+			camp.come_upon([[ours, false], [allies, true]], GameData.TEAM_PLAYER)
+		_:
+			_spawn_army(ours, GameData.TEAM_PLAYER)
+			_spawn_army(allies, GameData.TEAM_PLAYER, true)
+			_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
+			camp.light_among(GameData.TEAM_PLAYER)
 
 
 ## Puts a fighter on the board.
@@ -748,6 +792,11 @@ func sight_of(u: BattleUnit) -> int:
 	return GameData.battle_sight(u.data, light())
 
 
+## Step 36d: how many tiles away "u" sees "cell": by day's sight what the camp's fire lights.
+func sight_to(u: BattleUnit, cell: Vector2i) -> int:
+	return GameData.battle_sight(u.data, 0) if light() < 0 and grid.lit(cell) else sight_of(u)
+
+
 ## Do they see through trees? The Forest-born (they shoot through them too) and whoever flies (from above).
 func sees_through_trees(u: BattleUnit) -> bool:
 	return u.data.has_trait("forest_born") or u.data.can_fly()
@@ -760,7 +809,7 @@ func sees(u: BattleUnit, cell: Vector2i, from := NO_CELL) -> bool:
 	var d := BattleGrid.manhattan(at, cell)
 	if d <= 1:
 		return true
-	return d <= sight_of(u) and grid.clear_line(at, cell, sees_through_trees(u))
+	return d <= sight_to(u, cell) and grid.clear_line(at, cell, sees_through_trees(u))
 
 
 # ------------------------------------------------------------------ lying low (step 36a, docs/hiding_and_surprise.md)
@@ -783,8 +832,10 @@ func hide_parts(u: BattleUnit, at := NO_CELL) -> Array:
 		knack = u.data.title()
 	if knack != "":
 		parts.append([knack, -1])
+	if grid.fire.x >= 0 and BattleGrid.manhattan(cell, grid.fire) <= 1:
+		parts.append([tr("beside a fire"), 1])  # step 36d
 	# The undead see in the dark (step 34d).
-	if GameData.light_kind(battle_hour) == "night" and not (u.team == GameData.TEAM_PLAYER and Combatant.battle_faction == "undead"):
+	if GameData.light_kind(battle_hour) == "night" and not grid.lit(cell) and not (u.team == GameData.TEAM_PLAYER and Combatant.battle_faction == "undead"):
 		parts.append([tr("the dark"), -1])
 	return parts
 
@@ -814,7 +865,7 @@ func sees_unit(u: BattleUnit, e: BattleUnit, from := NO_CELL) -> bool:
 
 ## Step 36a: does anyone of the side "team" see "u" by themselves? For whoever lies low (for the rest, the side's tiles are enough).
 func _found_by(team: int, u: BattleUnit) -> bool:
-	return units.any(func(o): return o.team == team and o.is_alive() and not o.data.is_object() and not o.buried and sees_unit(o, u))
+	return units.any(func(o): return o.team == team and o.is_alive() and not o.data.is_object() and not o.buried and not o.asleep and sees_unit(o, u))
 
 
 ## Step 36b: is a blow of "u" at "target" (from "from") a surprise: struck lying low, unseen by the target's side, nor smelled or felt by
@@ -936,8 +987,9 @@ func view_of(u: BattleUnit) -> Dictionary:
 	if not v.is_empty() and v["cell"] == u.cell and int(v["sight"]) == s:
 		return v["cells"]
 	var cells := {}
-	for dy in range(-s, s + 1):
-		var w := s - absi(dy)
+	var far := maxi(s, GameData.battle_sight(u.data, 0)) if grid.fire.x >= 0 else s  # step 36d: the fire's light, from farther
+	for dy in range(-far, far + 1):
+		var w := far - absi(dy)
 		for dx in range(-w, w + 1):
 			var c := u.cell + Vector2i(dx, dy)
 			if grid.in_bounds(c) and sees(u, c):
@@ -1103,7 +1155,7 @@ func refresh_fog() -> void:
 	for u in units:
 		if u.low and u.cell != u.low_cell:
 			u.low = false  # step 36a: on their feet, or pushed out of their cover
-		if u.is_alive() and not u.data.is_object():
+		if u.is_alive() and not u.data.is_object() and not u.asleep:
 			(seen_cells if u.team == GameData.TEAM_PLAYER else enemy_seen_cells).merge(view_of(u))
 			for d in [Vector2i.ZERO] + BattleGrid.DIRS:
 				_combed[u.team][u.cell + d] = round_number  # step 36a
@@ -1148,6 +1200,7 @@ func _fog_signature() -> Array:
 		key.append(u.cell)
 		key.append(u.team)
 		key.append(u.low)
+		key.append(u.asleep)
 		key.append(sight_of(u) if u.team == GameData.TEAM_PLAYER else 0)
 	return key
 
@@ -1207,9 +1260,13 @@ func _start_round() -> void:
 		if hud != null:
 			await get_tree().create_timer(0.4).timeout
 	turn_queue.clear()
+	if camp != null and round_number > 1:
+		camp.all_up()  # step 36d
 	for u in units:
 		if u.data.is_object():
 			continue  # a cargo wagon takes no turn
+		if u.asleep or u.groggy:
+			continue  # step 36d: until the second round, or shaken awake
 		u.has_waited = false
 		# Step 19c: the fatigue built up slows them (a share of it off their Initiative, see round_initiative_of).
 		u.round_initiative = round_initiative_of(u) + rng.randi_range(0, 10) - (1000 if u.off_guard else 0)  # (step 36c)
@@ -2061,6 +2118,10 @@ func tile_tip(cell: Vector2i, team: int) -> String:
 	if grid.snares.has(cell) and int(grid.snares[cell]) == team:
 		lines.append(tr("Your snare: the first enemy to step here is caught."))
 	lines.append_array(mech.tile_lines(cell, team))  # step 38a
+	if cell == grid.fire:  # step 36d
+		lines.append(tr("The camp's fire: nobody stands on it, and shots pass over it. It lights %d tiles round it: whoever stands there is seen as by day, by both sides.") % BattleCamp.LIGHT)
+	elif light() < 0 and grid.lit(cell):
+		lines.append(tr("In the light of the fire: whoever stands here is seen as by day."))
 	if team == GameData.TEAM_PLAYER and grid.veiled(cell):  # step 34a
 		lines.append(tr("Out of sight: no one of the company sees this tile (too far, or trees and rocks in the way). An enemy may stand here unseen."))
 	return "\n".join(lines)
@@ -2085,6 +2146,8 @@ func _friend_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 			lines.append(tr("Stops the bleeding (%d Health a turn)") % target.bleed)
 	elif id == "bitter_draught":  # step 18g-2
 		lines.append(tr("%d fatigue back (%d of %d now)") % [mini(GameData.DRAUGHT_FATIGUE, target.fatigue), target.fatigue, target.max_fatigue])
+	elif id == "shake_awake":  # step 36d
+		lines.append(tr("On their feet at once: they act next."))
 	elif id == "cut_free":  # step 38a
 		lines.append(tr("Out of the cocoon: they can act again on their next turn."))
 	else:
@@ -2304,7 +2367,9 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		var guard := guard_bonus(target)
 		if guard > 0:
 			lines.append("   " + tr("(shieldmate next to the target: −%d%%)") % guard)
-	if target.opened:
+	if target.asleep:
+		lines.append("   " + tr("(asleep: their defense counts for nothing)"))  # step 36d
+	elif target.opened:
 		lines.append("   " + tr("(guard open: their defense counts for nothing)"))
 	elif wall_cover(target) > 0:
 		lines.append("   " + tr("(behind an ally's shield wall: −%d%%)") % wall_cover(target))
@@ -2650,7 +2715,7 @@ func reaches(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) -
 	var d := BattleGrid.manhattan(from_cell, target_cell)
 	if d <= 1:
 		return true
-	if fog and d > sight_of(attacker):
+	if fog and d > sight_to(attacker, target_cell):
 		return false  # step 34a: a shot needs the shooter's own sight of the target
 	if fog and anyone_low and units.any(func(o): return o.low and o.cell == target_cell and o.team != attacker.team and d > hide_distance(o)):
 		return false  # step 36a: somebody lying low, seen only from nearer
@@ -2882,6 +2947,8 @@ func breaks_shield(attacker: BattleUnit, action := "") -> bool:
 ## next to it, + a Parry against blows. "at_cell": where the target is (or would be); by default, its own tile.
 ## A shield hooked aside (17b) counts for nothing.
 func target_defense(attacker: BattleUnit, target: BattleUnit, ranged: bool, at_cell := NO_CELL, action := "") -> int:
+	if target.asleep:
+		return 0  # step 36d
 	if target.opened:
 		return 0  # step 18c: a False blow opened its guard
 	var value := target.data.defense(ranged) + trait_position_defense(target, at_cell)  # step 22a
@@ -3979,7 +4046,7 @@ func expected_damage(attacker: BattleUnit, target: BattleUnit) -> float:
 
 ## Exerts a zone of control: alive, with a melee weapon and not fleeing.
 func exerts_zoc(u: BattleUnit) -> bool:
-	return u.is_alive() and not u.is_fleeing() and not u.playing_dead and not u.data.weapon()["ranged"] and not u.data.is_object() and not u.out_of_it() and not u.heaped and not u.frozen
+	return u.is_alive() and not u.is_fleeing() and not u.playing_dead and not u.asleep and not u.groggy and not u.data.weapon()["ranged"] and not u.data.is_object() and not u.out_of_it() and not u.heaped and not u.frozen
 
 
 ## Enemies that get a free attack if "unit" leaves "cell".
@@ -4119,7 +4186,7 @@ func pull_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
 		return NO_CELL
 	var step := Vector2i(signi(diff.x), 0) if absi(diff.x) >= absi(diff.y) else Vector2i(0, signi(diff.y))
 	var dest := target.cell + step
-	if dest == u.cell or not grid.in_bounds(dest) or grid.blocked.has(dest) or unit_at(dest) != null:
+	if dest == u.cell or not grid.is_walkable(dest) or unit_at(dest) != null:
 		return NO_CELL
 	return dest
 
@@ -4617,6 +4684,8 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 	var surprised := not free and from_hiding(attacker, target)  # step 36b
 	var chance := hit_chance(attacker, target, attacker.cell, NO_CELL, free, action)
 	attacker.from_hiding = false  # one blow: whatever follows it is seen coming
+	if camp != null:
+		camp.noise()  # step 36d: the first blow wakes the camp (its odds were a sleeper's)
 	if surprised:
 		tally(attacker, "from_hiding")
 		_float_text(attacker, tr("From hiding!"), Color(0.72, 0.86, 0.78), 26.0)
@@ -5272,6 +5341,8 @@ func actions_of(u: BattleUnit) -> Array:
 		ids.append("wrench_free")  # step 38f
 	if mech.enemy_banner(u) != NO_CELL:
 		ids.append("tear_it_down")  # step 38g
+	if camp != null and camp.down().any(func(o): return o.team == u.team and BattleGrid.manhattan(o.cell, u.cell) == 1):
+		ids.append("shake_awake")  # step 36d
 	if can_hide_here(u):
 		ids.append("lie_low")  # step 36a
 	return ids
@@ -5389,6 +5460,8 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Locks shields with a legionary next to it, until each one's next turn: +%d Defense for both, and shots from the side they face do nothing. Shoot from beside or behind, or push one out of the rank.") % GameData.LOCK_DEFENSE
 		"pilum_in_the_shield":
 			text = tr("A throw at a shield, for %d%% of the damage: a hit leaves the pilum hanging in it, and the shield counts for nothing until its bearer wrenches it free (%d AP).") % [roundi(action_damage_share(u, id) * 100.0), int(GameData.ACTIONS["wrench_free"]["ap"])]
+		"shake_awake":  # step 36d
+			text = tr("Wakes one of their own beside them, who gets up and acts next. The others are up by the second round.")
 		"lie_low":  # step 36a
 			text = tr("Beside a tree, a rock, a hut or crates: seen only from %d tile(s) away here (%s), until they move, strike, are hit or do anything but catch their breath, use the bag or bind a wound. Wolves and boars still smell them, spiders feel those who move.") % [hide_distance(u), hide_text(u)]
 			text += "\n" + tr("Their first blow or shot from there, at someone whose side does not see them, is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve. A blow by hand may end a rush of up to %d tiles; a longer walk, or walking before a shot, spoils it.") \
@@ -5783,7 +5856,7 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 			return units.filter(func(o): return o.team == u.team and o.is_alive() and not o.data.is_object() \
 				and ((o != u and BattleGrid.manhattan(o.cell, u.cell) <= int(a.get("range", 1))) or (o == u and a.get("self", false))) \
 				and (mech.can_whip(o) if id == "whip_them_on" else mech.order_prey(o) != null if id == "bellowed_order" else GameData.kin_of(o.data.kit_id) == "undead" and o.gift_ap == 0 if id == "command_of_the_dead" else \
-				GameData.kin_of(o.data.kit_id) == "undead" and can_trade(u, o) if id == "sworn_swap" else o.cocooned if id == "cut_free" else can_trade(u, o) if id == "trade_places" else can_drink(o) if id == "bitter_draught" else can_bind(o)))
+				GameData.kin_of(o.data.kit_id) == "undead" and can_trade(u, o) if id == "sworn_swap" else o.asleep or o.groggy if id == "shake_awake" else o.cocooned if id == "cut_free" else can_trade(u, o) if id == "trade_places" else can_drink(o) if id == "bitter_draught" else can_bind(o)))
 		"attack":
 			if str(a.get("reach", "weapon")) == "adjacent":
 				return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
@@ -5813,7 +5886,7 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 ## open and empty; NO_CELL if it cannot go.
 func push_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
 	var dest := target.cell + (target.cell - u.cell).sign()  # (one tile, also from two tiles away)
-	if not grid.in_bounds(dest) or grid.blocked.has(dest) or unit_at(dest) != null:
+	if not grid.is_walkable(dest) or unit_at(dest) != null:
 		return NO_CELL
 	return dest
 
@@ -5885,7 +5958,7 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 				return tr("Nobody to run through that way.") if id == "trample" or id == "gouging_run" else tr("Staked to the ground.") if u.rooted and id == "slip_past" else tr("No free tile next to them.")
 		"ally":
 			if ability_targets(u, id).is_empty():
-				return tr("No goblin near enough.") if id == "whip_them_on" else tr("No orc near enough with somebody to strike.") if id == "bellowed_order" else tr("No friend in a cocoon next to them.") if id == "cut_free" \
+				return tr("No goblin near enough.") if id == "whip_them_on" else tr("No orc near enough with somebody to strike.") if id == "bellowed_order" else tr("Nobody asleep next to them.") if id == "shake_awake" else tr("No friend in a cocoon next to them.") if id == "cut_free" \
 					else tr("Nobody next to them has a wound to bind.") if id == "bind_the_wound" \
 					else tr("Nobody next to them is tired.") if id == "bitter_draught" else tr("Nobody next to them can trade places.")
 		"shout":
@@ -6397,6 +6470,11 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			target.brood_marked_until = round_number + 1
 			_float_text(target, tr("Marked!"), Color(1.0, 0.75, 0.3), 26.0)
 			hud.log_message(tr("%s marks %s for the brood: every ant goes for them.") % [_name_bb(u), _name_bb(target)])
+		"shake_awake":  # step 36d
+			camp.shake(target)
+			_float_text(target, tr("Up!"), Color(0.95, 0.76, 0.3), 26.0)
+			hud.log_message(tr("%s shakes %s awake.") % [_name_bb(u), _name_bb(target)])
+			hud.update_queue(current, turn_queue)
 		"cut_free":  # step 38a
 			mech.unwrap(target)
 			_float_text(target, tr("Cut free!"), Color(0.6, 0.9, 0.55), 26.0)

@@ -185,6 +185,15 @@ var low_rounds := 0
 var from_hiding := false
 ## Step 36c: caught off guard by an ambush: acts last in the first round (BattleAmbush.catch_off_guard).
 var off_guard := false
+## Step 36d: asleep by the fire of a camp caught at night (until the first blow), then getting up (until the second round, or shaken awake):
+## BattleCamp. "unbuckled": the points of body armor that do not count this battle, for who slept in it.
+var asleep := false
+var groggy := false:
+	set(value):
+		if groggy != value:
+			groggy = value
+			queue_redraw()
+var unbuckled := 0
 ## The tiles walked this turn since it came out of hiding unseen (-1: it did not), and whether the blow under way ends such a rush.
 var rush := -1
 var rushing := false
@@ -508,7 +517,7 @@ func armor_now() -> int:
 
 ## Step 20b: the body's layer now (armor_lost is the body's; Scar tissue gives back to it).
 func body_now() -> int:
-	return maxi(0, data.body_left() - armor_worn())
+	return maxi(0, data.body_left() - unbuckled - armor_worn())
 
 
 ## Step 20b: the head's layer now (the helmet's points less head_lost).
@@ -795,6 +804,13 @@ func _draw() -> void:
 			for x in [-3.4, 0.0, 3.4]:
 				var lid: float = 2.3 - absf(x) * 0.27
 				draw_line(c + Vector2(x, lid), c + Vector2(x * 1.35, lid + 3.0), Color(0.72, 0.86, 0.78), 1.4)
+
+	# Step 36d: asleep, or getting up.
+	if asleep or groggy:
+		var c := Vector2(bar_w / 2.0 + 11.0, top + 2.0)
+		draw_circle(c, 8.0, Color(0.07, 0.05, 0.05))
+		var ink := Color(0.62, 0.72, 0.95) if asleep else Color(0.95, 0.76, 0.3)
+		draw_polyline(PackedVector2Array([c + Vector2(-3.5, -4), c + Vector2(3.5, -4), c + Vector2(-3.5, 4), c + Vector2(3.5, 4)]), ink, 1.8)
 
 	# Little golden arrow bobbing over whoever is acting.
 	if active:
@@ -1089,6 +1105,23 @@ func play_death() -> void:
 	if bleeds():
 		t.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
 	await t.finished
+
+
+## Step 36d: lies down to sleep, or gets up.
+func set_asleep(value: bool) -> void:
+	if asleep == value:
+		return
+	asleep = value
+	if sprite != null:
+		sprite.rotation = fall_angle() if value else 0.0
+		sprite.position = Vector2(-signf(fall_angle()) * 20.0, 0.0) if value else _rest()
+	queue_redraw()
+
+
+## Step 36d: slept in a body armor of the medium or heavy kinds: half its points count, buckled on in the dark (light armor stays on).
+func unbuckle() -> void:
+	if ["medium_armor", "heavy_armor"].has(GameData.armor_path(data.gear("chest"))):
+		unbuckled = ceili(data.body_left() / 2.0)
 
 
 ## Step 38f: a heap of bones on the ground, or on its feet again.

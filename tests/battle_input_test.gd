@@ -44,6 +44,7 @@ func _ready() -> void:
 	await _test_fighting_styles()
 	await _test_shared_mechanics()
 	await _test_ambushed()
+	await _test_camp_at_night()
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
 		"the battle over, the speed it began with comes back (%.1f)" % Engine.time_scale)
 	if _failures.is_empty():
@@ -240,6 +241,74 @@ func _test_ambushed() -> void:
 	Game.debug_enemy_tier = kept[1]
 	Game.debug_battle_terrain = kept[2]
 	Game.debug_seed = kept[3]
+
+
+## Step 36d: a camp by night: the fire and its light, the company up in its lines round it; the company caught asleep, its sleepers down until the
+## first blow, out of the first round, shaken awake, their heavier armor half buckled; a garrison asleep.
+func _test_camp_at_night() -> void:
+	var kept := [Game.debug_enemy_faction, Game.debug_enemy_tier, Game.debug_battle_terrain, Game.debug_seed, Game.debug_battle_hour]
+	Game.debug_enemy_faction = "bandits"
+	Game.debug_enemy_tier = 1
+	Game.debug_battle_terrain = "forest"
+	Game.debug_battle_hour = 23
+	Game.debug_seed = 6
+	Game.autoplay_rounds = 0
+	for state in ["up", "asleep", "lair"]:
+		Game.debug_camp = state
+		_battle = BATTLE_SCENE.instantiate()
+		add_child(_battle)
+		var b := _battle
+		var ours := b.units.filter(func(u): return u.team == GameData.TEAM_PLAYER)
+		var theirs := b.units.filter(func(u): return u.team == GameData.TEAM_ENEMY)
+		var fire := b.grid.fire
+		_check(fire.x >= 0 and not b.grid.is_walkable(fire) and b.unit_at(fire) == null and b.grid.lit(fire + Vector2i(2, 1)) and not b.grid.lit(fire + Vector2i(3, 1)),
+			"camp: a fire nobody stands on, its light three tiles round (%s)" % state)
+		_check(ours.size() == b._player_start and theirs.size() == b._enemy_roster.size(), "camp: everybody has a tile (%s)" % state)
+		_check(b.tile_tip(fire, GameData.TEAM_PLAYER).contains("camp's fire"), "camp: the fire's tooltip")
+		var watcher: BattleUnit = ours[0]
+		_check(b.sight_to(watcher, fire) == watcher.data.sight() and b.sight_of(watcher) == watcher.data.sight() - 3, "camp: what the fire lights is seen as by day")
+		if state == "up":
+			_check(b.camp.down().is_empty() and ours.any(func(u): return b.grid.lit(u.cell)), "camp: the watch saw them: everybody up, the fire among them")
+			_check(b.hud._log.get_parsed_text().contains("The watch saw them"), "camp: said in the log")
+			b.queue_free()
+			await get_tree().process_frame
+			continue
+		var side: Array = ours if state == "asleep" else theirs
+		var other: Array = theirs if state == "asleep" else ours
+		var down: Array = side.filter(func(u): return u.asleep)
+		_check(down.size() == side.size() - NightWatch.quarter(side.size()), "camp: one in four on their feet (%s: %d of %d down)" % [state, down.size(), side.size()])
+		_check(down.all(func(u): return BattleGrid.manhattan(u.cell, fire) <= BattleCamp.SLEEP_FAR + 1 and u.sprite.rotation != 0.0), "camp: the others lie round the fire")
+		_check(other.all(func(u): return u == b.current or side.all(func(o): return BattleGrid.manhattan(o.cell, u.cell) >= (BattleCamp.NEAR if state == "asleep" else BattleCamp.CREEP))), "camp: the attackers four tiles off at least, the company three")
+		_check(down.all(func(u): return not b.turn_queue.has(u) and b.current != u and not b.exerts_zoc(u)), "camp: the sleepers are out of the first round")
+		var sleeper: BattleUnit = down[0]
+		_check(b.target_defense(other[0], sleeper, false) == 0 and b.hud._stance_text(sleeper).contains("Asleep"), "camp: asleep, no defense")
+		_check(down.all(func(u): return (u.unbuckled > 0) == ["medium_armor", "heavy_armor"].has(GameData.armor_path(u.data.gear("chest")))), "camp: medium and heavy body armor half buckled")
+		sleeper.data.set_gear("chest", "chainmail")
+		sleeper.unbuckled = 0
+		var whole := sleeper.body_now()
+		sleeper.unbuckle()
+		_check(sleeper.body_now() == floori(whole / 2.0), "camp: half of the points (%d of %d)" % [sleeper.body_now(), whole])
+		var mate: BattleUnit = side.filter(func(u): return not u.asleep)[0]
+		for d in BattleGrid.DIRS:
+			if b.grid.is_walkable(sleeper.cell + d) and b.unit_at(sleeper.cell + d) == null:
+				_place(mate, sleeper.cell + d)
+				break
+		mate.ap = mate.data.max_ap
+		_check(b.can_use_ability(mate, "shake_awake") and b.ability_targets(mate, "shake_awake").has(sleeper), "camp: a friend beside a sleeper can shake them awake")
+		await b.use_ability(mate, "shake_awake", sleeper)
+		_check(not sleeper.asleep and b.turn_queue[0] == sleeper and mate.ap == mate.data.max_ap - 2 and sleeper.sprite.rotation == 0.0, "camp: awake, and next to act, for 2 AP")
+		b.camp.noise()
+		_check(side.all(func(u): return not u.asleep) and down[1].groggy and b.hud._stance_text(down[1]).contains("Getting up"), "camp: the first blow wakes them all; they are getting up")
+		b.camp.all_up()
+		_check(b.camp.down().is_empty(), "camp: up by the second round")
+		b.queue_free()
+		await get_tree().process_frame
+	Game.debug_camp = ""
+	Game.debug_enemy_faction = kept[0]
+	Game.debug_enemy_tier = kept[1]
+	Game.debug_battle_terrain = kept[2]
+	Game.debug_seed = kept[3]
+	Game.debug_battle_hour = kept[4]
 
 
 ## Step 36a: lying low in a real battle: the button only beside cover, its cost, the half-clear figure and the mark's tooltip, the enemy

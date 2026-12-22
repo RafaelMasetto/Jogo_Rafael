@@ -1239,6 +1239,8 @@ func _test_medicine() -> void:
 	var a := _plain_recruit("farmer")
 	var b := _plain_recruit("miller")
 	Game.company = [a, b]
+	Game.watch_auto = false  # step 36d: nobody on watch, who would heal only by day
+	Game.watch = []
 	Game.contracts = []
 	Game.flags.erase("no_medicine_told")
 	var hurt := func():
@@ -1276,6 +1278,7 @@ func _test_medicine() -> void:
 	_check(Game.medicine_health() == 2 * Supplies.MEDICINE_HEALTH and Game.medicine_injury_days() == 2 * Supplies.MEDICINE_INJURY_DAYS,
 		"twice as far with a Herbalist in the company")
 	_check(WorldHUD.supplies_tip().contains("for every %d Health" % (2 * Supplies.MEDICINE_HEALTH)), "the counter's tooltip says what a unit heals")
+	Game.leave_watch_to_company()
 	Game.company = kept["company"]
 	Game.supplies = kept["supplies"]
 	Game.contracts = kept["contracts"]

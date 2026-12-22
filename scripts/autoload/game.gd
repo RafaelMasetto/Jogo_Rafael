@@ -56,6 +56,7 @@ extends Node
 ##   --company-armor=B    (standalone battle) the company in a light, medium or heavy build (step 35b; balance runs)
 ##   --no-fog             battles without the fog of war (step 34a; tests only, not a player's option)
 ##   --ambush             the standalone battle begins with the company ambushed (step 36c)
+##   --camp=STATE         the standalone battle is at a camp by night: up, asleep or lair (step 36d; with --battle-hour=23)
 ##   --no-hiding          the AI never lies low (step 36a; tests only: the balance runs compare); --no-hiding=company: the enemy still does
 ##   --battle-hour=H      (standalone battle) the hour it is fought at, 0-23 (step 34d: 22 for a night battle; noon by default)
 ##   --window-size=WxH    opens a window of that size this time only (to test screen sizes; see
@@ -142,6 +143,11 @@ var pending_battle: Dictionary = {}
 var encounter_grace := 0.0
 ## Step 36c: when the company was last ambushed (time_days), for Ambush.GAP_DAYS.
 var last_ambush := -100.0
+## Step 36d: who keeps the night watch: whom the captain picked, or (watch_auto) the freshest each night; the night "watch" was last set for
+## (NightWatch.night_of).
+var watch: Array = []
+var watch_auto := true
+var watch_night := -1
 var game_over := false
 var battles_won := 0
 ## The last day the company was in a settlement (a long march away from one lowers the mood, see Mood).
@@ -240,6 +246,8 @@ var debug_no_fog := false
 var debug_no_hiding := false
 ## --ambush: the standalone battle begins with the company ambushed (step 36c).
 var debug_ambush := false
+## --camp=STATE: the standalone battle is at a camp by night (step 36d: "up", "asleep" or "lair").
+var debug_camp := ""
 var debug_no_company_hiding := false  # (step 36b: only the company's side does not)
 ## --battle-hour=H: the standalone battle's hour (step 34d; a campaign's battle takes the world's).
 var debug_battle_hour := 12
@@ -392,6 +400,8 @@ func _ready() -> void:
 			debug_no_fog = true
 		elif arg == "--ambush":
 			debug_ambush = true
+		elif arg.begins_with("--camp="):
+			debug_camp = arg.get_slice("=", 1)
 		elif arg == "--no-hiding=company":
 			debug_no_company_hiding = true
 		elif arg == "--no-hiding":
@@ -485,6 +495,9 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	pending_battle = {}
 	encounter_grace = 0.0
 	last_ambush = -100.0
+	watch = []
+	watch_auto = true
+	watch_night = -1
 	game_over = false
 	battles_won = 0
 	last_town_day = day()
@@ -610,6 +623,8 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 	days_since_event += dd
 	encounter_grace = maxf(0.0, encounter_grace - dd)
 	var tending := healing_pace()
+	var dark := NightWatch.night_share(time_days - dd, time_days) if camping and not at_inn else 0.0  # step 36d: the watch heals nothing at night
+	var awake: Array = _keep_watch() if dark > 0.0 else []
 	var rate := (HEAL_PER_DAY_CAMPING if camping else HEAL_PER_DAY) * tending
 	if camping and not at_inn and has_kit("felt_tent"):
 		rate *= Gifts.TENT_HEALING  # step 32d
@@ -629,7 +644,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 			continue
 		if merc.hungry_days > 0:  # step 30b: no healing while hungry
 			continue
-		merc.heal_buffer += merc.max_hp * rate * dd
+		merc.heal_buffer += merc.max_hp * rate * dd * (1.0 - dark if awake.has(merc) else 1.0)
 		var whole := floori(merc.heal_buffer)
 		if whole > 0:
 			healed += mini(whole, merc.max_hp - merc.hp)
@@ -644,9 +659,10 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 	if medicine or at_inn:
 		for m in company:
 			var merc: Combatant = m
+			var rest := dd * (1.0 - dark if awake.has(merc) else 1.0)
 			if not at_inn:
-				injury_days += merc.injuries.size() * dd
-			for recovered in merc.tick_injuries(dd * (2.0 if camping else 1.0) * tending):
+				injury_days += merc.injuries.size() * rest
+			for recovered in merc.tick_injuries(rest * (2.0 if camping else 1.0) * tending):
 				add_log(tr("%s has recovered: %s.") % [merc.display_name, recovered])
 	use_medicine(float(healed) / medicine_health() + injury_days / medicine_injury_days(), not medicine and not at_inn)
 	if day() > old_day:
@@ -3388,10 +3404,64 @@ static func _direction_name(index: int) -> String:
 
 # ------------------------------------------------------------------ battles
 
-## Step 36c: how likely "party" is to have laid an ambush if it catches the company where it stands now (Ambush.odds; no chance: "base" 0).
-## Never for a band busy with a cart or an attachment, nor near a settlement whose militia comes, nor at the walls it raids.
-func ambush_odds(party: EnemyParty) -> Dictionary:
-	var where := {"ground": "field", "road": false, "night": GameData.light_kind(hour()) == "night"}
+## Step 36d: who keeps watch tonight: whom the captain picked, still in the company; else the freshest, the same all night.
+func watchers() -> Array:
+	if not _watch_places.is_empty():  # a loaded game's, once its company is there
+		watch = _watch_places.filter(func(i): return int(i) >= 0 and int(i) < company.size()).map(func(i): return company[int(i)])
+		_watch_places = []
+	watch = watch.filter(func(m): return company.has(m) and m.hp > 0)
+	if watch_auto and (watch_night != NightWatch.night_of(time_days) or watch.is_empty()):
+		return NightWatch.freshest(company, NightWatch.quarter(company.size()))
+	return watch
+
+
+var _watch_places: Array = []
+
+
+## Step 36d: the captain picks someone for the watch, or sends them to sleep.
+func set_on_watch(m: Combatant, on: bool) -> void:
+	var now := watchers().duplicate()
+	now.erase(m)
+	if on:
+		now.append(m)
+	watch = now
+	watch_auto = false
+
+
+func leave_watch_to_company() -> void:
+	watch_auto = true
+	watch = []
+
+
+## Step 36d: the night goes by in camp: the watch is set, and whoever is on it is short of sleep until the next evening. Returns them.
+func _keep_watch() -> Array:
+	var night := NightWatch.night_of(time_days)
+	var up := watchers()
+	watch = up
+	watch_night = night
+	for m in up:
+		m.last_watch = night
+		m.tired_until = night + 21.0 / 24.0
+	return up
+
+
+## Step 36d: a band has reached the camp at night: {"state": "up" | "asleep", "odds"}. Never asleep when no ambush could be (_may_surprise).
+func roll_camp(party: EnemyParty) -> Dictionary:
+	var o := NightWatch.odds(where_now(), party.faction, watchers(), company.size())
+	if not _may_surprise(party):
+		o["spared"] = true
+		return {"state": "up", "odds": o}
+	return {"state": "up" if rng.randi_range(1, 100) <= int(o["chance"]) else "asleep", "odds": o}
+
+
+## Step 36d: the chance that "lair" sees the company come, in % (100: it is awake).
+func lair_sees(lair: Lair) -> int:
+	return NightWatch.lair_sees(lair.faction(), hour(), time_days < lair.on_guard_until)
+
+
+## Where the company stands, for the chances of an ambush and of the watch: {"ground", "road", "night"}.
+func where_now() -> Dictionary:
+	var where := {"ground": "field", "road": false, "night": NightWatch.is_night(hour())}
 	if world != null:
 		var c := world.world_to_cell(world.player_pos)
 		where["road"] = world.road.has(c) or world.track.has(c)
@@ -3400,11 +3470,21 @@ func ambush_odds(party: EnemyParty) -> Dictionary:
 				where["ground"] = "forest"
 			WorldState.Terrain.HILLS:
 				where["ground"] = "hills"
+	return where
+
+
+## Can "party" take the company by surprise at all? Not in the first days, nor soon after another surprise, nor while it is busy with a cart or
+## an attachment, nor near a settlement whose militia comes, nor at the walls it raids.
+func _may_surprise(party: EnemyParty) -> bool:
 	var walls := {}
 	_raid_at_walls(walls, party)
-	var open := time_days >= Ambush.FIRST_DAYS and time_days - last_ambush >= Ambush.GAP_DAYS and not party.at_place \
+	return time_days >= Ambush.FIRST_DAYS and time_days - last_ambush >= Ambush.GAP_DAYS and not party.at_place \
 		and cart_under(party) == null and militia_town(world.player_pos) == null and walls.is_empty()
-	return Ambush.odds(where, party.faction, party.tier if open else -1, company)
+
+
+## Step 36c: how likely "party" is to have laid an ambush if it catches the company where it stands now (Ambush.odds; no chance: "base" 0).
+func ambush_odds(party: EnemyParty) -> Dictionary:
+	return Ambush.odds(where_now(), party.faction, party.tier if _may_surprise(party) else -1, company)
 
 
 ## Step 36c: a band has caught the company: "caught" (ambushed), "seen" (an ambush somebody saw in time) or "" (none was laid), on one
@@ -3417,11 +3497,12 @@ func roll_ambush(party: EnemyParty) -> Dictionary:
 	return {"state": "caught" if roll <= int(o["chance"]) else "seen" if roll <= int(o["base"]) else "", "odds": o}
 
 
-func start_battle(party: EnemyParty, ambushed := false) -> void:
+## "night": the camp's state when it is fought at one (roll_camp).
+func start_battle(party: EnemyParty, ambushed := false, night := "") -> void:
 	if not pending_battle.is_empty():
 		return
 	autosave()  # if the game closes mid-fight, it goes back to just before it
-	if ambushed:
+	if ambushed or night == "asleep":
 		last_ambush = time_days  # step 36c
 	pending_battle = {
 		"party_id": party.id,
@@ -3435,6 +3516,7 @@ func start_battle(party: EnemyParty, ambushed := false) -> void:
 		"loot": _roll_gold_loot(party.army),
 		"battle_seed": rng.randi(),
 		"ambush": ambushed,
+		"camp": night,
 	}
 	_set_valuables(pending_battle)
 	_raid_at_walls(pending_battle, party)
@@ -3468,6 +3550,9 @@ func start_lair_battle(lair: Lair) -> void:
 		"loot": _roll_gold_loot(lair.garrison) + LAIR_HOARD * lair.tier * int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1)),  # step 29: the ant hill's gold
 		"battle_seed": rng.randi(),
 	}
+	if rng.randi_range(1, 100) > lair_sees(lair):  # step 36d
+		pending_battle["camp"] = "lair"
+	lair.on_guard_until = time_days + NightWatch.ALERT_DAYS
 	_set_valuables(pending_battle)
 	_add_escort(pending_battle)
 	_add_militia(pending_battle)
@@ -3889,6 +3974,9 @@ func to_save_dict() -> Dictionary:
 		"kit": kit.duplicate(),
 		"goods": goods.duplicate(),
 		"last_ambush": last_ambush,  # step 36c (version 63)
+		"watch": [] if watch_auto else watch.map(func(m): return company.find(m)),  # step 36d (version 64)
+		"watch_auto": watch_auto,
+		"watch_night": watch_night,
 	}
 
 
@@ -4040,6 +4128,9 @@ func apply_save_dict(d: Dictionary) -> bool:
 	medicine_owed = 0.0
 	goods = Goods.clean(d.get("goods"))  # step 32f (save version 62)
 	last_ambush = float(d.get("last_ambush", -100.0))
+	watch_auto = bool(d.get("watch_auto", true))  # step 36d (save version 64)
+	watch_night = int(d.get("watch_night", -1))
+	_watch_places = d.get("watch", [])
 	kit = []
 	for id in d.get("kit", []):  # step 32d (save version 61)
 		if Gifts.KIT.has(str(id)) and not kit.has(str(id)):

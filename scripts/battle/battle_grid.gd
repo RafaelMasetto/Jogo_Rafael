@@ -487,7 +487,40 @@ func in_bounds(c: Vector2i) -> bool:
 
 
 func is_walkable(c: Vector2i) -> bool:
-	return in_bounds(c) and not blocked.has(c)
+	return in_bounds(c) and not blocked.has(c) and c != fire
+
+
+## Step 36d: the camp's fire (BattleCamp; Battle.NO_CELL: none): nobody stands on it, shots pass over it, and it lights the tiles round it.
+var fire := Vector2i(-1, -1):
+	set(value):
+		fire = value
+		queue_redraw()
+
+
+## Is "c" in the light of the camp's fire?
+func lit(c: Vector2i) -> bool:
+	return fire.x >= 0 and manhattan(c, fire) <= BattleCamp.LIGHT
+
+
+func _draw_fire() -> void:
+	if fire.x < 0:
+		return
+	for x in width:
+		for y in height:
+			var c := Vector2i(x, y)
+			if lit(c):
+				draw_rect(cell_rect(c), Color(1.0, 0.66, 0.24, 0.42 - 0.09 * manhattan(c, fire)))
+	var at := cell_rect(fire).get_center() + Vector2(0, 8)
+	for i in 9:  # the ring of stones
+		var a := TAU * i / 9.0
+		draw_circle(at + Vector2(cos(a) * 21.0, sin(a) * 10.0), 5.0, Color(0.1, 0.09, 0.09))
+		draw_circle(at + Vector2(cos(a) * 21.0, sin(a) * 10.0 - 1.0), 3.8, Color(0.46, 0.44, 0.43))
+	for l in [[Vector2(-14, 4), Vector2(12, -5)], [Vector2(-12, -5), Vector2(14, 4)]]:
+		draw_line(at + l[0], at + l[1], Color(0.09, 0.06, 0.04), 7.0)
+		draw_line(at + l[0], at + l[1], Color(0.36, 0.22, 0.12), 4.0)
+	for f in [[13.0, 34.0, Color(0.86, 0.3, 0.1)], [9.0, 25.0, Color(1.0, 0.58, 0.16)], [5.0, 15.0, Color(1.0, 0.9, 0.5)]]:
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-f[0], 0), at + Vector2(-f[0] * 0.55, -f[1] * 0.5), at + Vector2(-f[0] * 0.2, -f[1] * 0.42),
+			at + Vector2(1.0, -f[1]), at + Vector2(f[0] * 0.45, -f[1] * 0.45), at + Vector2(f[0], 0), at + Vector2(0, 4)]), f[2])
 
 
 ## Obstacles low enough for a flyer to land on and stand over (a rock, a fence, stacked crates); trees and huts
@@ -812,6 +845,7 @@ func _draw() -> void:
 	_draw_snares()
 	_draw_banners()  # step 38g
 	_draw_veil()
+	_draw_fire()  # step 36d
 
 	var line := Color(0, 0, 0, 0.16)
 	for x in width + 1:

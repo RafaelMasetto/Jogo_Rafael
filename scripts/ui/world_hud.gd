@@ -26,6 +26,7 @@ var _log: RichTextLabel
 var _hint: Label
 var _btn_pause: Button
 var _btn_camp: Button
+var _btn_watch: Button  # step 36d
 var _btn_company: Button
 var _tooltip: PanelContainer
 var _tooltip_label: Label
@@ -180,6 +181,9 @@ func update_status() -> void:
 	_btn_pause.disabled = not moving and not map.camping
 	_btn_camp.text = tr("Break camp  [R]") if map.camping else tr("Camp  [R]")
 	_btn_camp.tooltip_text = tr("Time passes without traveling and the wounded heal faster.") + "\n" + land_tip()
+	var up := Game.watchers()
+	_btn_watch.tooltip_text = (tr("On watch tonight, in camp: %s.") % ", ".join(up.map(func(m): return m.display_name)) if not up.is_empty() else tr("Nobody keeps watch in camp at night.")) \
+		+ "\n" + tr("Click to choose who watches  [T]")
 
 
 ## The top bar's Glory and relations button: the company's tier ("★ Nameless"); the tooltip has its Glory
@@ -1176,12 +1180,14 @@ func _giver_portrait(g: Dictionary) -> Control:
 
 
 ## "ambush": Game.roll_ambush's, for a band that caught the company (step 36c).
-func show_encounter(party: EnemyParty, initiated: bool, ambush := {}) -> void:
+## "night": Game.roll_camp's, for one that reached the camp at night (step 36d).
+func show_encounter(party: EnemyParty, initiated: bool, ambush := {}, night := {}) -> void:
 	var state := str(ambush.get("state", ""))
 	_open_modal(Vector2(PLACE_WIDTH, 330), "encounter")
 	_add_picture(PlacePictures.encounter(party), PLACE_PICTURE)
-	var title := UIStyle.label(tr("Combat!") if initiated else tr("Ambush!") if state == "caught" else tr("Seen in time!") if state == "seen" else tr("Attacked!"), 32,
-		UIStyle.GOLD if state == "seen" else UIStyle.BAD)
+	var title := UIStyle.label(tr("Combat!") if initiated else tr("Ambush!") if state == "caught" else tr("Seen in time!") if state == "seen" \
+		else tr("Caught asleep!") if night.get("state") == "asleep" else tr("To arms!") if night.get("state") == "up" else tr("Attacked!"), 32,
+		UIStyle.GOLD if state == "seen" or night.get("state") == "up" else UIStyle.BAD)
 	title.name = "EncounterTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
@@ -1196,6 +1202,19 @@ func show_encounter(party: EnemyParty, initiated: bool, ambush := {}) -> void:
 		var tip := Ambush.tip(ambush["odds"])
 		if state == "caught":
 			tip = tr("The company starts in a column in the middle, the enemy hidden on both sides. Whoever fails a test of Initiative acts last in the first round. Beaten, an ambush is worth a third more Glory.") + "\n\n" + tip
+		told.tooltip_text = tip
+		title.tooltip_text = tip
+		for l in [told, title]:
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
+		_modal_box.add_child(told)
+	if not night.is_empty():  # step 36d
+		var caught: bool = night["state"] == "asleep"
+		var told := UIStyle.wrapped_label(NightWatch.text(str(night["state"]), Game.watchers(), party.faction), 15, UIStyle.BAD if caught else UIStyle.GOLD)
+		told.name = "NightLine"
+		told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var tip := NightWatch.tip(night["odds"])
+		if caught:
+			tip = tr("The watch is on its feet; everybody else wakes at the first blow and acts from the second round, or at once if somebody beside them shakes them awake. Body armor of the medium and heavy kinds counts for half: it is buckled on in the dark.") + "\n\n" + tip
 		told.tooltip_text = tip
 		title.tooltip_text = tip
 		for l in [told, title]:
@@ -1275,6 +1294,16 @@ func show_lair_encounter(lair: Lair, bands_out: int) -> void:
 		lair.kind_name().to_lower(), lair.strength_name(), lair.rough_garrison(), out_text, Game.company.size()], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(body)
+	if NightWatch.SLEEPY_LAIRS.has(lair.faction()):  # step 36d
+		var sees := Game.lair_sees(lair)
+		var dark := UIStyle.wrapped_label(tr("It is night: %d%% to find the garrison asleep.") % (100 - sees) if sees < 100 else tr("The garrison is on its guard since the last attack.") if NightWatch.is_night(Game.hour()) \
+			else tr("By day the garrison is awake. At night it may be asleep."), 15, UIStyle.GOLD if sees < 100 else UIStyle.MUTED)
+		dark.name = "LairNight"
+		dark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dark.tooltip_text = tr("Between 21:00 and 5:00 one in four of a garrison of people keeps watch: bandits see the company come %d times in 100, goblins %d, orcs %d. Asleep, they wake at the first blow and act from the second round, with half of their heavier body armor. After an attack they are on their guard for %d days. Beasts and the undead are always awake.") % [
+			NightWatch.lair_sees("bandits", 23, false), NightWatch.lair_sees("goblins", 23, false), NightWatch.lair_sees("orcs", 23, false), int(NightWatch.ALERT_DAYS)]
+		dark.mouse_filter = Control.MOUSE_FILTER_PASS
+		_modal_box.add_child(dark)
 	_add_militia_line()
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1518,6 +1547,15 @@ func show_quest(back: Callable) -> void:
 	_modal_box.add_child(view)
 
 
+## The night watch's window (step 36d; the button beside Camp, or T). "back" closes it.
+func show_watch(back: Callable) -> void:
+	_open_modal(WatchView.PANEL_SIZE, "watch")
+	_back = back
+	var view := WatchView.new()
+	view.closed.connect(back)
+	_modal_box.add_child(view)
+
+
 ## The Relations window (the top bar's button, or H). "back" closes it.
 func show_relations(back: Callable) -> void:
 	_open_modal(RelationsView.PANEL_SIZE, "relations")
@@ -1730,11 +1768,15 @@ func _build_bottom_bar() -> void:
 	# Wraps (the controls line runs long in some languages); the bar has room for three lines.
 	_hint = UIStyle.wrapped_label(_default_hint(), 12, UIStyle.MUTED)
 	row.add_child(_hint)
-	_btn_pause = UIStyle.button(tr("Pause  [Space]"), 180)
+	_btn_pause = UIStyle.button(tr("Pause  [Space]"), 150)
 	_btn_pause.custom_minimum_size.y = 36
 	_btn_pause.pressed.connect(func(): map.toggle_pause())
 	row.add_child(_btn_pause)
-	_btn_camp = UIStyle.button(tr("Camp  [R]"), 230)
+	_btn_watch = UIStyle.button(tr("Watch  [T]"), 100)  # step 36d
+	_btn_watch.custom_minimum_size.y = 36
+	_btn_watch.pressed.connect(func(): map.toggle_watch())
+	row.add_child(_btn_watch)
+	_btn_camp = UIStyle.button(tr("Camp  [R]"), 140)
 	_btn_camp.custom_minimum_size.y = 36
 	_btn_camp.tooltip_text = tr("Time passes without traveling and the wounded heal faster.")
 	_btn_camp.pressed.connect(func(): map.toggle_camp())

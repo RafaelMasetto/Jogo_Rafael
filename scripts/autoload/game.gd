@@ -55,7 +55,7 @@ extends Node
 ##   --battle-zoom=Z      a battle opens close up (1) instead of on the whole board (step 34-0; screenshots)
 ##   --company-armor=B    (standalone battle) the company in a light, medium or heavy build (step 35b; balance runs)
 ##   --no-fog             battles without the fog of war (step 34a; tests only, not a player's option)
-##   --ambush             the standalone battle begins with the company ambushed (step 36c)
+##   --ambush             the standalone battle begins with the company ambushed (step 36c); --ambush=ours: with its own ambush (36e)
 ##   --camp=STATE         the standalone battle is at a camp by night: up, asleep or lair (step 36d; with --battle-hour=23)
 ##   --no-hiding          the AI never lies low (step 36a; tests only: the balance runs compare); --no-hiding=company: the enemy still does
 ##   --battle-hour=H      (standalone battle) the hour it is fought at, 0-23 (step 34d: 22 for a night battle; noon by default)
@@ -246,6 +246,7 @@ var debug_no_fog := false
 var debug_no_hiding := false
 ## --ambush: the standalone battle begins with the company ambushed (step 36c).
 var debug_ambush := false
+var debug_laid := false  # --ambush=ours: the company's own (step 36e)
 ## --camp=STATE: the standalone battle is at a camp by night (step 36d: "up", "asleep" or "lair").
 var debug_camp := ""
 var debug_no_company_hiding := false  # (step 36b: only the company's side does not)
@@ -400,6 +401,8 @@ func _ready() -> void:
 			debug_no_fog = true
 		elif arg == "--ambush":
 			debug_ambush = true
+		elif arg == "--ambush=ours":
+			debug_laid = true
 		elif arg.begins_with("--camp="):
 			debug_camp = arg.get_slice("=", 1)
 		elif arg == "--no-hiding=company":
@@ -3497,8 +3500,25 @@ func roll_ambush(party: EnemyParty) -> Dictionary:
 	return {"state": "caught" if roll <= int(o["chance"]) else "seen" if roll <= int(o["base"]) else "", "odds": o}
 
 
-## "night": the camp's state when it is fought at one (roll_camp).
-func start_battle(party: EnemyParty, ambushed := false, night := "") -> void:
+## Step 36e: why the company cannot lie in wait where it stands ("" = it can).
+func ambush_block_reason() -> String:
+	if not ["forest", "hills"].has(str(where_now()["ground"])):
+		return tr("Only in a forest or in the hills: there has to be something to hide behind.")
+	if not escort_contract().is_empty():
+		return tr("Not with people or cargo to escort: they cannot lie in wait.")
+	if company.size() < 2:
+		return tr("One fighter alone is no ambush.")
+	return ""
+
+
+## Step 36e: a band has come near the company lying in wait: does it walk in? {"in", "odds"}.
+func roll_laid(party: EnemyParty) -> Dictionary:
+	var o := Ambush.laid_odds(where_now(), party.faction, company)
+	return {"in": rng.randi_range(1, 100) <= int(o["chance"]), "odds": o}
+
+
+## "night": the camp's state when it is fought at one (roll_camp). "laid": the company's own ambush (step 36e).
+func start_battle(party: EnemyParty, ambushed := false, night := "", laid := false) -> void:
 	if not pending_battle.is_empty():
 		return
 	autosave()  # if the game closes mid-fight, it goes back to just before it
@@ -3517,6 +3537,7 @@ func start_battle(party: EnemyParty, ambushed := false, night := "") -> void:
 		"battle_seed": rng.randi(),
 		"ambush": ambushed,
 		"camp": night,
+		"laid": laid,
 	}
 	_set_valuables(pending_battle)
 	_raid_at_walls(pending_battle, party)

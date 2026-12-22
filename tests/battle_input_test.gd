@@ -45,6 +45,7 @@ func _ready() -> void:
 	await _test_shared_mechanics()
 	await _test_ambushed()
 	await _test_camp_at_night()
+	await _test_placing()
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
 		"the battle over, the speed it began with comes back (%.1f)" % Engine.time_scale)
 	if _failures.is_empty():
@@ -309,6 +310,58 @@ func _test_camp_at_night() -> void:
 	Game.debug_battle_terrain = kept[2]
 	Game.debug_seed = kept[3]
 	Game.debug_battle_hour = kept[4]
+
+
+## Step 36e: the company's own ambush: the band in a column, the company hidden round it, each fighter placed with a click (or not, and why), Tab
+## for the next, Space to begin; then the band's slow act last and none of them sees anybody.
+func _test_placing() -> void:
+	var kept := [Game.debug_enemy_faction, Game.debug_enemy_tier, Game.debug_battle_terrain, Game.debug_seed]
+	Game.debug_enemy_faction = "bandits"
+	Game.debug_enemy_tier = 1
+	Game.debug_battle_terrain = "forest"
+	Game.debug_seed = 8
+	Game.debug_laid = true
+	Game.autoplay_rounds = 0
+	_battle = BATTLE_SCENE.instantiate()
+	add_child(_battle)
+	await get_tree().process_frame
+	var b := _battle
+	var ours := b.units.filter(func(u): return u.team == GameData.TEAM_PLAYER)
+	var theirs := b.units.filter(func(u): return u.team == GameData.TEAM_ENEMY)
+	_check(b.state == Battle.State.PLACING and b.round_number == 0 and b.current != null and b.current.is_company(), "placing: before the first round, one of the company picked")
+	_check(theirs.all(func(u): return u.cell.y == b.ambush.rows.x or u.cell.y == b.ambush.rows.y) and theirs.size() == b._enemy_roster.size(), "placing: the band in its column")
+	_check(ours.size() == b._player_start and ours.all(func(u): return b.ambush.place_block_reason(u, u.cell) == "" and u.low), "placing: the company already hidden, each where they may be (%s)" % [ours.map(func(u): return b.ambush.place_block_reason(u, u.cell))])
+	_check(ours.any(func(u): return u.cell.y < b.ambush.rows.x) and ours.any(func(u): return u.cell.y > b.ambush.rows.y), "placing: on both sides")
+	_check(not b.hud._btn_end.disabled and b.hud._btn_end.text.contains("Begin") and b.hud._btn_retreat.disabled, "placing: only Begin")
+	var us := b.current
+	var free := b.ambush.places_for(us).filter(func(c): return c != us.cell)
+	_check(not free.is_empty() and b.grid._move_cells.size() == free.size() + 1, "placing: the tiles are marked (%d)" % free.size())
+	b._on_board_click(free[-1])
+	_check(us.cell == free[-1] and us.low and us.low_cell == us.cell and b.current == us and b._place_tip(us.cell, us).contains("tiles from the band"), "placing: a click puts them there, lying low")
+	var column: Vector2i = theirs[0].cell
+	b._on_board_click(column + Vector2i(0, 0))
+	_check(us.cell == free[-1] and b.hud._hint.text != "", "placing: not on the band")
+	_check(b.ambush.place_block_reason(us, Vector2i(0, 0)) != "" and b.ambush.place_block_reason(us, ours[1].cell).contains("already"), "placing: nor too far, nor on a friend")
+	us.data.test_load = 50
+	_check(b.ambush.places_for(us).all(func(c): return b.ambush.distance(c) > 5), "placing: in heavy armor, only from 6 tiles")
+	us.data.test_load = -1
+	b._next_to_place(1)
+	_check(b.current != us and b.current.is_company(), "placing: Tab, the next")
+	b._on_board_click(us.cell)
+	_check(b.current == us, "placing: a click picks a fighter")
+	b._end_placing()
+	_check(b.round_number == 1 and b.hud._log.get_parsed_text().contains("The ambush is sprung"), "placing: Space, and the first round begins")
+	var caught := theirs.filter(func(u): return u.off_guard)
+	var order := [b.current] + b.turn_queue
+	_check(caught.all(func(u): return order.find(u) >= order.size() - caught.size()) and ours.all(func(u): return not u.off_guard), "placing: the band's slow act last")
+	_check(ours.all(func(u): return u == b.current or not b.side_sees(GameData.TEAM_ENEMY, u)), "placing: and none of them sees anybody")
+	b.queue_free()
+	await get_tree().process_frame
+	Game.debug_laid = false
+	Game.debug_enemy_faction = kept[0]
+	Game.debug_enemy_tier = kept[1]
+	Game.debug_battle_terrain = kept[2]
+	Game.debug_seed = kept[3]
 
 
 ## Step 36a: lying low in a real battle: the button only beside cover, its cost, the half-clear figure and the mark's tooltip, the enemy

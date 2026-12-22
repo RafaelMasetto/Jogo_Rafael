@@ -2,7 +2,8 @@ class_name BattleAmbush
 extends RefCounted
 ## Step 36c: a battle that begins with the company caught on the march (docs/hiding_and_surprise.md): a column two wide in the
 ## middle of the board, the enemy lying low beside cover on both sides of it, NEAR to FAR tiles off, and whoever of the company
-## fails an Initiative test caught off guard: last to act in the first round.
+## fails an Initiative test caught off guard: last to act in the first round. Step 36e: or the other way round, a band in the column and
+## the company hidden, each of its fighters placed by the player first (Battle.State.PLACING).
 
 const NEAR := 4
 const FAR := 7
@@ -14,10 +15,17 @@ const CHIEF_AT := 6
 
 var battle: Battle
 var rows := Vector2i(7, 8)
+## Whose ambush it is: the enemy's, or the company's (step 36e).
+var hiders := GameData.TEAM_ENEMY
 
 
-func _init(owner_battle: Battle) -> void:
+func _init(owner_battle: Battle, team := GameData.TEAM_ENEMY) -> void:
 	battle = owner_battle
+	hiders = team
+
+
+func marchers() -> int:
+	return GameData.TEAM_PLAYER if hiders == GameData.TEAM_ENEMY else GameData.TEAM_ENEMY
 
 
 ## The column: two rows in the middle (on the road, where there is one near it), filled from the middle out: a wagon, whoever must live
@@ -42,13 +50,13 @@ func march(groups: Array) -> void:
 				slots.append(c)
 	for i in order:
 		if not slots.is_empty():
-			battle.put(all[i][0], GameData.TEAM_PLAYER, slots.pop_front(), all[i][1])
+			battle.put(all[i][0], marchers(), slots.pop_front(), all[i][1])
 
 
-## The enemy: the shooters first, the chief last and farthest, a side each in turn; each beside cover, out of its own near sight, lying
+## Those who hide: the shooters first, the chief last and farthest, a side each in turn; each beside cover, out of its own near sight, lying
 ## low. With no such tile left, wherever it can stand at that distance.
-func hide(enemies: Array) -> void:
-	var column := battle.units.filter(func(u): return u.team == GameData.TEAM_PLAYER).map(func(u): return u.cell)
+func hide(enemies: Array, allies := false) -> void:
+	var column := battle.units.filter(func(u): return u.team == marchers()).map(func(u): return u.cell)
 	var spots: Array = [[], []]
 	for x in Battle.MAP_W:
 		for y in Battle.MAP_H:
@@ -66,7 +74,7 @@ func hide(enemies: Array) -> void:
 	var placed := [0, 0]
 	for i in order:
 		var c: Combatant = enemies[i]
-		var u := battle.put(c, GameData.TEAM_ENEMY, Battle.NO_CELL)
+		var u := battle.put(c, hiders, Battle.NO_CELL, allies)
 		var side := 0 if placed[0] < placed[1] or (placed[0] == placed[1] and battle.rng.randf() < 0.5) else 1
 		if spots[side].is_empty():
 			side = 1 - side
@@ -94,8 +102,57 @@ func hide(enemies: Array) -> void:
 		if not c.weapon()["ranged"]:
 			u.low_rounds = BattleAI.LIE_LOW_ROUNDS - 1  # one turn to let them come, then out
 	for u in battle.units:
-		if u.team == GameData.TEAM_PLAYER:
-			battle.last_seen[u] = u.cell  # they watched the company come
+		if u.team == marchers():
+			battle.last_seen[u] = u.cell  # they watched them come
+
+
+## Step 36e: how far a tile is from the nearest of the column.
+func distance(c: Vector2i) -> int:
+	var d := 999
+	for o in battle.units:
+		if o.team == marchers():
+			d = mini(d, BattleGrid.manhattan(o.cell, c))
+	return d
+
+
+## Step 36e: why "u" cannot lie in wait at "c" ("" = they can): beside cover, NEAR to FAR tiles from the column, on either side of it, out of
+## its near sight, and nobody else there.
+func place_block_reason(u: BattleUnit, c: Vector2i) -> String:
+	if not battle.grid.is_walkable(c):
+		return battle.tr("Nobody can stand here.")
+	var other := battle.unit_at(c)
+	if other != null and other != u:
+		return battle.tr("Somebody is there already.")
+	var d := distance(c)
+	if d < NEAR or d > FAR or (c.y >= rows.x and c.y <= rows.y):
+		return battle.tr("Only %d to %d tiles from the band, on either side of it.") % [NEAR, FAR]
+	if not battle.grid.cover_beside(c):
+		return battle.tr("Nothing to hide behind: only beside a tree, a rock, a hut or crates.")
+	if d <= battle.hide_distance(u, c):
+		return battle.tr("Too near for %s: they would be seen from %d tile(s) away.") % [u.data.display_name, battle.hide_distance(u, c)]
+	return ""
+
+
+## Step 36e: every tile where "u" may lie in wait.
+func places_for(u: BattleUnit) -> Array:
+	var cells: Array = []
+	for x in Battle.MAP_W:
+		for y in Battle.MAP_H:
+			if place_block_reason(u, Vector2i(x, y)) == "":
+				cells.append(Vector2i(x, y))
+	return cells
+
+
+func place(u: BattleUnit, c: Vector2i) -> bool:
+	if place_block_reason(u, c) != "":
+		return false
+	u.low = false
+	u.cell = c
+	u.position = battle.grid.cell_to_world(c)
+	u.face_towards(battle.grid.cell_to_world(Vector2i(Battle.MAP_W / 2, rows.x)))
+	u.low = battle.fog
+	battle.refresh_fog()
+	return true
 
 
 ## 0 a shooter, 1 a fighter, 2 the chief.
@@ -108,11 +165,11 @@ static func ready_chance(u: BattleUnit) -> int:
 	return clampi(u.data.current_initiative() - READY_LESS, 10, 90)
 
 
-## Who of the company is caught off guard: last to act in the first round (Battle._start_round). Returns their units.
+## Who of the column is caught off guard: last to act in the first round (Battle._start_round). Returns their units.
 func catch_off_guard() -> Array:
 	var caught: Array = []
 	for u in battle.units:
-		if u.team == GameData.TEAM_PLAYER and not u.data.is_object() and battle.rng.randi_range(1, 100) > ready_chance(u):
+		if u.team == marchers() and not u.data.is_object() and battle.rng.randi_range(1, 100) > ready_chance(u):
 			u.off_guard = true
 			caught.append(u)
 	return caught

@@ -30,7 +30,7 @@ extends Node2D
 ## - Standalone: running this scene directly (F6 in the editor), with test armies.
 ## Debug options: see scripts/autoload/game.gd.
 
-enum State { BUSY, PLAYER_INPUT, ENDED }
+enum State { BUSY, PLAYER_INPUT, ENDED, PLACING }  # (PLACING: step 36e, before the first round of the company's own ambush)
 
 ## Where the board's view's top-left corner sits on the canvas; at least this, and centered in the room left of
 ## the side panel on a wider or taller canvas (see _layout()).
@@ -170,20 +170,24 @@ func _ready() -> void:
 		_build_scene(Game.pending_battle.get("terrain", "field"))
 		if Game.pending_battle.get("ambush", false):
 			ambush = BattleAmbush.new(self)  # step 36c
+		elif Game.pending_battle.get("laid", false):
+			ambush = BattleAmbush.new(self, GameData.TEAM_PLAYER)  # step 36e
 		var ours: Array = Game.company.filter(func(m): return m.hp > 0)
 		var night := str(Game.pending_battle.get("camp", ""))  # step 36d
 		if ambush == null and night == "":
 			_spawn_army(ours, GameData.TEAM_PLAYER)
 		_ally_roster = _create_allies(Game.pending_battle.get("allies", []))
-		if ambush != null:
+		if ambush != null and ambush.hiders == GameData.TEAM_ENEMY:
 			ambush.march([[ours, false], [_ally_roster, true]])
+		elif ambush != null:
+			pass  # step 36e: once the band is on the field
 		elif night == "":
 			_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		_mark_vip(Game.pending_battle.get("vip"))
 		enemy_tier = int(Game.pending_battle.get("tier", 0))
 		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, enemy_tier)
 		if ambush != null:
-			ambush.hide(_enemy_roster)
+			_spawn_ambush(ours, _ally_roster)
 		elif night != "":
 			_spawn_camp(night, ours, _ally_roster, Game.watchers())
 		else:
@@ -227,7 +231,9 @@ func _ready() -> void:
 			for id in Game.debug_skills:
 				if GameData.SKILLS.has(str(id)) and not c.skills.has(str(id)):
 					c.skills.append(str(id))
-		if Game.debug_ambush:
+		if Game.debug_laid:
+			ambush = BattleAmbush.new(self, GameData.TEAM_PLAYER)  # step 36e: --ambush=ours
+		elif Game.debug_ambush:
 			ambush = BattleAmbush.new(self)  # step 36c: --ambush
 			ambush.march([[company, false]])
 		elif Game.debug_camp == "":  # (step 36d: --camp)
@@ -238,7 +244,7 @@ func _ready() -> void:
 					c.endurance, c.load_room(), c.band_strength("light"), c.band_strength("medium"), c.band_strength("heavy"),
 					",".join(c.skills.filter(func(id): return GameData.skill_branch(id).ends_with("_armor")))])
 		_ally_roster = _create_allies(Game.debug_allies)  # --allies=CLASS,CLASS...
-		if Game.debug_camp == "":
+		if Game.debug_camp == "" and not Game.debug_laid:
 			_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		if Game.debug_vip and not _ally_roster.is_empty():  # --vip: the first ally must survive
 			_mark_vip(_ally_roster[0])
@@ -252,7 +258,7 @@ func _ready() -> void:
 		enemy_tier = tier
 		_enemy_roster = _create_army(enemies, true, tier)
 		if ambush != null:
-			ambush.hide(_enemy_roster)
+			_spawn_ambush(company, _ally_roster)
 		elif Game.debug_camp != "":
 			_spawn_camp(Game.debug_camp, company, _ally_roster, company.slice(0, NightWatch.quarter(company.size())))
 		else:
@@ -271,12 +277,95 @@ func _ready() -> void:
 			else tr("The garrison is asleep round its fire.") if not camp.down().is_empty() else tr("The watch saw them coming: the company stands ready round its fire.")))
 	elif campaign:
 		_short_of_sleep()
+	if ambush != null and ambush.hiders == GameData.TEAM_PLAYER and not autoplay and Game.autoplay_rounds <= 0:
+		_begin_placing()
+		return
+	_begin_fight()
+
+
+## The first round, after whatever comes before it.
+func _begin_fight() -> void:
 	if ambush != null:
 		var caught := ambush.catch_off_guard()
-		hud.log_message("[color=#ff8a70]%s[/color]" % tr("Ambush! They were lying in wait on both sides."))
+		var ours := ambush.hiders == GameData.TEAM_PLAYER
+		hud.log_message("[color=%s]%s[/color]" % ["#e0b060" if ours else "#ff8a70", tr("The ambush is sprung!") if ours else tr("Ambush! They were lying in wait on both sides.")])
 		if not caught.is_empty():
 			hud.log_message(tr("Caught off guard, last to act this round: %s.") % ", ".join(caught.map(func(u): return _name_bb(u))))
 	_start_round()
+
+
+## Step 36c, step 36e: the hidden side, once the column stands: the enemy round the company, or the company (and its allies) round the band.
+func _spawn_ambush(ours: Array, allies: Array) -> void:
+	if ambush.hiders == GameData.TEAM_ENEMY:
+		ambush.hide(_enemy_roster)
+		return
+	ambush.march([[_enemy_roster, false]])
+	ambush.hide(ours)
+	if not allies.is_empty():
+		ambush.hide(allies, true)
+
+
+# ------------------------------------------------------------------ placing the company (step 36e)
+
+## The player places the company's fighters before the first round of their own ambush: a click picks one, another puts them on a marked
+## tile; Space begins. Whoever is picked is "current", so the panel shows them.
+func _begin_placing() -> void:
+	state = State.PLACING
+	refresh_fog()
+	hud.set_placing(true)
+	_pick_to_place(units.filter(func(u): return u.is_company())[0])
+
+
+func _pick_to_place(u: BattleUnit) -> void:
+	if current != null:
+		current.set_active(false)
+	current = u
+	u.set_active(true)
+	follow(u)
+	hud.show_unit(u)
+	grid.set_highlights(ambush.places_for(u), [], {})
+	grid.set_active_cell(u.cell)
+	_update_hover()
+
+
+func _place_click(cell: Vector2i) -> void:
+	var there := unit_at(cell)
+	if there != null and there.is_company():
+		_pick_to_place(there)
+		return
+	var why := ambush.place_block_reason(current, cell)
+	if why != "":
+		hud.set_hint(why)
+		return
+	ambush.place(current, cell)
+	_pick_to_place(current)
+
+
+## Tab: the next of the company.
+func _next_to_place(step: int) -> void:
+	var ours := units.filter(func(u): return u.is_company())
+	_pick_to_place(ours[posmod(ours.find(current) + step, ours.size())])
+
+
+func _end_placing() -> void:
+	state = State.BUSY
+	current.set_active(false)
+	current = null
+	grid.clear_highlights()
+	grid.set_active_cell(NO_CELL)
+	hud.set_placing(false)
+	_begin_fight()
+
+
+## What the tile under the mouse says while placing.
+func _place_tip(cell: Vector2i, hovered: BattleUnit) -> String:
+	if hovered != null and hovered.is_company():
+		return tr("%s: %d tiles from the band, seen from %d (%s).") % [hovered.data.display_name, ambush.distance(cell), hide_distance(hovered), hide_text(hovered)] \
+			+ ("" if hovered == current else "\n" + tr("Click to place them."))
+	if hovered != null:
+		return hud.marks_tip(hovered)
+	var why := ambush.place_block_reason(current, cell)
+	return why if why != "" else tr("%s here: %d tiles from the band, seen from %d. Click to place them.") % [current.data.display_name, ambush.distance(cell), hide_distance(current, cell)]
 
 
 ## Step 36d: whoever kept watch last night begins with a share of their fatigue spent (NightWatch.TIRED).
@@ -1561,6 +1650,10 @@ func trait_position_defense(u: BattleUnit, cell := NO_CELL) -> int:
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or hud == null:
 		return
+	if state == State.PLACING and (event as InputEventKey).keycode == KEY_TAB and not hud.is_dialog_open():
+		_next_to_place(-1 if event.shift_pressed else 1)  # step 36e
+		get_viewport().set_input_as_handled()
+		return
 	if state != State.PLAYER_INPUT or hud.is_dialog_open():
 		return
 	var key := (event as InputEventKey).keycode
@@ -1641,6 +1734,9 @@ func _mouse_cell() -> Vector2i:
 
 
 func _on_board_click(cell: Vector2i) -> void:
+	if state == State.PLACING and grid.in_bounds(cell) and not hud.is_dialog_open():
+		_place_click(cell)  # step 36e
+		return
 	if state != State.PLAYER_INPUT or not grid.in_bounds(cell) or hud.is_dialog_open():
 		return
 	if is_area(picked_action()) and can_use_ability(current, picked_action()):
@@ -1843,6 +1939,9 @@ func _after_player_action() -> void:
 
 
 func _on_end_turn_requested() -> void:
+	if state == State.PLACING and not hud.is_dialog_open():
+		_end_placing()  # step 36e
+		return
 	if state != State.PLAYER_INPUT or hud.is_dialog_open():
 		return
 	state = State.BUSY
@@ -2035,6 +2134,8 @@ func _update_hover() -> void:
 	var path: Array = []
 	var risky: Array = []
 	var area: Array = []  # step 18b: the tiles a picked Rain of arrows would fall on
+	if state == State.PLACING and current != null:
+		tip = _place_tip(cell, hovered)  # step 36e
 	if state == State.PLAYER_INPUT and current != null:
 		var id := picked_action()
 		if is_area(id) and can_use_ability(current, id):

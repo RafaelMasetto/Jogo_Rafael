@@ -3,7 +3,8 @@
 The owner (2026-12-19), a step of its own after the fog of war: a fighter standing still by trees seen only from nearer; a band
 that ambushes the company starting unseen in cover; a camp caught asleep.
 
-**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, 36b, the first blow, 36c, the bands' ambushes, and 36d, the camp at night, are in the game.** The numbers about the ground come
+**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, 36b, the first blow, 36c, the bands' ambushes, 36d, the camp at night, and 36e, the
+company's own ambush, are in the game; 36f, the balance, is left.** The numbers about the ground come
 from 300 battlefields made by the game's own generator (60 of each kind).
 
 ## In short
@@ -136,6 +137,9 @@ days: a young company's month stays gentle.
   sharp, orcs and the undead dull). Then **the company places its fighters itself**, on any cover tile 4 to 7 from the enemy's column, which starts
   caught off guard. This is the first time the game lets the player choose where people stand; it would be the ground for doing so before
   every battle later (README, *Later*).
+- **As built** (36e): +20% for ground of the company's choosing, or two waits in three would come to nothing; a band asked once is on its
+  guard for a day, whether it saw through the ambush or was let go by. The company is not noticed while it lies there. Not with people or cargo to
+  escort. A fighter may only be placed where the band would not see them: heavy armor 6 or 7 tiles off.
 - **A sleeping lair**: attacked between 21:00 and 5:00, a garrison of people may be asleep, by the same rule turned round (one in four on
   watch); the undead never sleep, and spiders and ants are always home and awake.
 

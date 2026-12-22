@@ -804,6 +804,17 @@ func refresh() -> void:
 		show_unit(_shown_unit)
 
 
+## Step 36e: while the player places the company, End turn begins the battle and nothing else can be done.
+func set_placing(on: bool) -> void:
+	set_player_controls(false, false)
+	_btn_end.disabled = not on
+	_btn_end.text = tr("Begin  [Space]") if on else tr("End turn  [Space]")
+	_btn_end.tooltip_text = tr("Everybody is where you want them: the ambush is sprung.") if on else tr("Key: %s") % tr("Space")
+	if on:
+		_hint.text = tr("Place your fighters: click one (or Tab), then a blue tile. Space springs the ambush.")
+		_round_label.text = tr("Ambush")
+
+
 func set_player_controls(enabled: bool, can_wait: bool) -> void:
 	_btn_end.disabled = not enabled
 	_btn_wait.disabled = not (enabled and can_wait)

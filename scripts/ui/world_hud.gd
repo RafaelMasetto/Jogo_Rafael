@@ -27,6 +27,7 @@ var _hint: Label
 var _btn_pause: Button
 var _btn_camp: Button
 var _btn_watch: Button  # step 36d
+var _btn_ambush: Button  # step 36e
 var _btn_company: Button
 var _tooltip: PanelContainer
 var _tooltip_label: Label
@@ -152,7 +153,9 @@ func update_status() -> void:
 	_time_label.text = tr("Day %d · %s, %02d:00") % [Game.day(), Seasons.season_name(Game.day()), Game.hour()]
 	var moving := not Game.world.player_path.is_empty()
 	var state := tr("Idle")
-	if map.camping:
+	if map.lying:  # step 36e
+		state = tr("Lying in wait (paused)") if map.paused else tr("Lying in wait")
+	elif map.camping:
 		state = tr("Camped (paused)") if map.paused else tr("Camped, healing")
 	elif moving:
 		state = tr("Paused") if map.paused else tr("Traveling, overloaded") if Game.overloaded() else tr("Traveling")  # step 30e
@@ -169,7 +172,9 @@ func update_status() -> void:
 		var red := Game.food_days() < Supplies.LOW_DAYS if type == "food" else Game.overloaded() if type == "load" else false
 		l.add_theme_color_override("font_color", UIStyle.BAD if red else UIStyle.TEXT)
 	_time_label.tooltip_text = tr("Day %d, %02d:00 (%s).") % [Game.day(), Game.hour(), Game.period_name()] + "\n" + tr("Time passes only while the company travels or camps: wounds heal and gear mends with it, wages fall due and contracts run out.") + "\n\n" + Seasons.tip(Game.day()) + "\n\n" + WorldState.stage_tip(Game.time_days, Game.glory)  # step 23a; 31a the season
-	if map.camping:
+	if map.lying:
+		_state_label.tooltip_text = tr("The company lies hidden and waits for a band to come by. L, or a click on the map, ends it.")
+	elif map.camping:
 		_state_label.tooltip_text = tr("In camp: time passes, the wounded heal and the gear mends faster than on the road. R breaks camp.") + "\n" + land_tip()
 	elif moving:
 		_state_label.tooltip_text = tr("On the march: time passes. Space pauses; click elsewhere on the map to change the way.")
@@ -178,7 +183,15 @@ func update_status() -> void:
 	_update_contract_button()
 	_update_relations_button()
 	_btn_pause.text = tr("Resume  [Space]") if map.paused else tr("Pause  [Space]")
-	_btn_pause.disabled = not moving and not map.camping
+	_btn_pause.disabled = not moving and not map.camping and not map.lying
+	var why := Game.ambush_block_reason()  # step 36e
+	_btn_ambush.visible = map.lying or (_btn_pause.disabled and why == "")
+	_btn_pause.visible = map.lying or not _btn_ambush.visible
+	_btn_watch.visible = not map.lying  # (room for the hints; R still makes camp)
+	_btn_camp.visible = not map.lying
+	_btn_ambush.text = tr("Get up  [L]") if map.lying else tr("Ambush  [L]")
+	_btn_ambush.tooltip_text = tr("Lies in wait here: time passes, and a band that comes within %d tiles, or was chasing the company, may walk into the ambush. Then you place your fighters, hidden on both sides of it. Whoever knows how to hide helps (a thief, a trapper, the Woods-wise, the Hill-bred), heavy armor does not; bands with sharp eyes or noses are harder to catch.") % int(Ambush.REACH) \
+		+ "\n" + tr("Bandits here: %d%%, goblins %d%%, orcs %d%%.") % ["bandits", "goblins", "orcs"].map(func(f): return int(Ambush.laid_odds(Game.where_now(), f, Game.company)["chance"]))
 	_btn_camp.text = tr("Break camp  [R]") if map.camping else tr("Camp  [R]")
 	_btn_camp.tooltip_text = tr("Time passes without traveling and the wounded heal faster.") + "\n" + land_tip()
 	var up := Game.watchers()
@@ -1230,6 +1243,39 @@ func show_encounter(party: EnemyParty, initiated: bool, ambush := {}, night := {
 		get_tree().create_timer(0.5).timeout.connect(map.confirm_fight.bind(party))
 
 
+## Step 36e: a band walks into the company's ambush: spring it, or let it go by. "odds": Ambush.laid_odds.
+func show_laid(party: EnemyParty, odds: Dictionary) -> void:
+	_open_modal(Vector2(PLACE_WIDTH, 330), "laid")
+	_back = map.let_pass.bind(party)
+	_add_picture(PlacePictures.encounter(party), PLACE_PICTURE)
+	var title := UIStyle.label(tr("They walk right into it"), 32, UIStyle.GOLD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(title)
+	var told := UIStyle.wrapped_label(tr("%s comes along the way in a column, talking, weapons on their shoulders. Nobody in the company breathes.") % party.display_name, 15, UIStyle.GOLD)
+	told.name = "LaidLine"
+	var tip := tr("The battle starts with the band in a column in the middle and the company hidden on both sides. You place each fighter first. Those of the band who fail a test of Initiative act last in the first round.") + "\n\n" + Ambush.laid_tip(odds)
+	for l in [title, told]:
+		l.tooltip_text = tip
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+	told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(told)
+	var body := UIStyle.wrapped_label(tr("Strength: %s — %s\nYour company: %d fighters (the wounded fight with the health they have).") % [
+		party.strength_name(), party.rough_army(), Game.company.size()], 15, UIStyle.TEXT)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(body)
+	_add_militia_line(party)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var spring := UIStyle.button(tr("Spring the ambush!"), 220)
+	spring.pressed.connect(map.confirm_laid.bind(party))
+	row.add_child(spring)
+	var pass_by := UIStyle.button(tr("Let them pass  [Esc]"), 220)
+	pass_by.pressed.connect(map.let_pass.bind(party))
+	row.add_child(pass_by)
+	_modal_box.add_child(row)
+
+
 ## The encounter windows' lines about allies: an escort's client (who must live) and their guards, and
 ## "The militia of Ashford will fight beside the company." when a settlement nearby that likes the
 ## company would send them (Game.militia_town).
@@ -1772,6 +1818,11 @@ func _build_bottom_bar() -> void:
 	_btn_pause.custom_minimum_size.y = 36
 	_btn_pause.pressed.connect(func(): map.toggle_pause())
 	row.add_child(_btn_pause)
+	_btn_ambush = UIStyle.button(tr("Ambush  [L]"), 150)  # step 36e: in Pause's place while the company stands still
+	_btn_ambush.custom_minimum_size.y = 36
+	_btn_ambush.visible = false
+	_btn_ambush.pressed.connect(func(): map.toggle_ambush())
+	row.add_child(_btn_ambush)
 	_btn_watch = UIStyle.button(tr("Watch  [T]"), 100)  # step 36d
 	_btn_watch.custom_minimum_size.y = 36
 	_btn_watch.pressed.connect(func(): map.toggle_watch())

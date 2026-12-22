@@ -28,6 +28,57 @@ const FIRST_DAYS := 10.0
 const GAP_DAYS := 5.0
 
 
+## Step 36e, the company's own ambush: lying in wait where there is cover, a band that comes within REACH tiles (or was chasing) walks in, by
+## the same table and LAID more (the company picks its ground), the band's own eyes, and what the company is good at. Once it has seen
+## through it, or was let go by, it is not asked again for WARY_DAYS.
+const REACH := 6.0
+const LAID := 20
+const BAND_EYES := {"bandits": -10, "goblins": -15, "spiders": -15, "wolves": -20, "boars": -20, "ants": -10, "orcs": 15, "undead": 15}
+const HIDER := 5
+const HEAVY := -5
+const MOST_COUNTED := 4
+const LAID_LEAST := 10
+const LAID_MOST := 90
+const WARY_DAYS := 1.0
+
+
+## The chance that a band of "faction" walks into the company's ambush: {"chance", "parts": [[why, %], ...]} (0: no cover to lie in).
+static func laid_odds(where: Dictionary, faction: String, company: Array) -> Dictionary:
+	var ground := str(where.get("ground", "field"))
+	if not ["forest", "hills"].has(ground):
+		return {"chance": 0, "parts": []}
+	var parts: Array = [[ground_text(ground), int(GROUND[ground])], [Loc.t("ground of the company's choosing"), LAID]]
+	if where.get("road", false):
+		parts.append([Loc.t("a road"), ROAD])
+	if where.get("night", false):
+		parts.append([Loc.t("night"), NIGHT])
+	if BAND_EYES.has(faction):
+		parts.append([GameData.faction_name(faction), int(BAND_EYES[faction])])
+	var hiders := company.filter(func(m): return hides_well(m, ground)).size()
+	if hiders > 0:
+		parts.append([Loc.t("%d who know how to hide") % hiders, HIDER * mini(MOST_COUNTED, hiders)])
+	var heavy := company.filter(func(m): return m.load_band() == "heavy").size()
+	if heavy > 0:
+		parts.append([Loc.t("%d in heavy armor") % heavy, HEAVY * mini(MOST_COUNTED, heavy)])
+	var chance := 0
+	for p in parts:
+		chance += int(p[1])
+	return {"chance": clampi(chance, LAID_LEAST, LAID_MOST), "parts": parts}
+
+
+static func hides_well(m: Combatant, ground: String) -> bool:
+	return GameData.HIDE_BACKGROUNDS.has(m.background_id) or m.background_id == "trapper" \
+		or GameData.HIDE_TRAITS.keys().any(func(t): return m.has_trait(t) and GameData.HIDE_TRAITS[t] == ground)
+
+
+static func laid_tip(o: Dictionary) -> String:
+	var lines: Array = [Loc.t("The chance that they walk into the ambush:")]
+	for p in o["parts"]:
+		lines.append("   %s: %+d%%" % [p[0], p[1]])
+	lines.append(Loc.t("In all: %d%%.") % int(o["chance"]))
+	return "\n".join(lines)
+
+
 ## {"base": the chance before the company's eyes, "chance": what is left, "parts": [[why, %], ...], "eyes": [[who, why, %], ...]}. "where":
 ## {"ground": "forest" | "hills" | "field", "road": bool, "night": bool}.
 static func odds(where: Dictionary, faction: String, tier: int, company: Array) -> Dictionary:

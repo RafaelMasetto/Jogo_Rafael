@@ -8,8 +8,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
 - **Now: step 36, hiding and surprise in battle** (`docs/hiding_and_surprise.md`, settled with the owner 2026-12-22: every suggested answer
-  accepted). **36a, lying low, 36b, the first blow from hiding, 36c, the bands' ambushes, and 36d, the camp at night, are done** (2026-12-22, save
-  version 64). **Next: 36e**, the company's own ambush; then 36f the balance. **To paint**: one icon,
+  accepted). **36a, lying low, 36b, the first blow from hiding, 36c, the bands' ambushes, 36d, the camp at night, and
+  36e, the company's own ambush, are done** (2026-12-22, save version 65). **Next: 36f**, the balance: the last part. **To paint**: one icon,
   `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Worth a look in play**: whether a turn spent lying low is
   worth the first shot, whether finding a hidden shooter is tense or only slow.
 - **Step 39, a tutorial** (`docs/tutorial.md`): small windows that explain a thing the first time it matters, and a Help window; **no
@@ -534,6 +534,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 36e, the company's own ambush** (2026-12-22, save version 65: a band on its guard). In a forest or in hills the company lies in wait (L); a band that
+  comes within 6 tiles may walk in, by the table of the bands' ambushes, its own eyes, and who in the company can hide. Then the player
+  places each fighter beside cover round its column before the first round: the first time the game lets the player choose where people stand.
+  - Code: `Ambush.laid_odds`, `WorldMap.lying` and `_check_laid`, `Game.roll_laid`; `BattleAmbush` works for either side (`hiders`),
+    `place_block_reason`, `places_for`; `Battle.State.PLACING`. It could serve for placing people before any battle later (README, *Later*).
+  - Tests: contracts (the chance, the map's own loop, the window, the save), battle input (placing by clicks, the reasons, Tab, the start).
+    `--ambush=ours`, `--open-menu=laid:orcs`, `lying`; window shots `laid`, `battle_placing`.
+  - Balance (forest, Strong bandits and goblins against six at level 2, 16 battles each on the same seeds, the AI playing both sides and placing the
+    company by itself): **the ambush loses more than it wins**: 9 won and 2.1 left standing, against 12 and 3.5 in a plain fight. As in 36c, whoever
+    splits round a column is beaten by halves. **For 36f, first of all**: at 4 tiles a light fighter is one step short of a rush in the first
+    round, so only the shooters strike from hiding while the others wait a turn; try 3 tiles for those seen from 2, and no waiting.
 - **Step 36d, the camp at night** (2026-12-22, save version 64: the watch, who is short of sleep, a lair on its guard). One in four of the company keeps
   watch in camp, the freshest or whom the captain picks (T, a new window): they heal nothing and are a tenth tired the next day. A band that
   comes at night is seen (the lines round the fire) or finds them asleep: no defense until the first blow, up in the second round or shaken

@@ -103,6 +103,8 @@ $allWindows = @(
     @("encounter", "", 3, @("--new-game", $world, "--open-menu=encounter:orcs")),
     @("encounter_ambush", "", 3, @("--new-game", $world, "--open-menu=encounter:goblins:caught")),  # step 36c
     @("encounter_seen", "", 3, @("--new-game", $world, "--open-menu=encounter:bandits:seen")),
+    @("laid", "", 3, @("--new-game", $world, "--open-menu=laid:orcs")),  # step 36e
+    @("battle_placing", "res://scenes/battle.tscn", 8, @("--seed=5", "--ambush=ours", "--battle-terrain=forest", "--enemies=bandits:1")),
     @("watch", "", 3, @("--new-game", $world, "--open-menu=watch")),  # step 36d
     @("encounter_asleep", "", 3, @("--new-game", $world, "--open-menu=encounter:goblins:asleep")),
     @("battle_asleep", "res://scenes/battle.tscn", 8, @("--seed=5", "--camp=asleep", "--battle-hour=23", "--battle-terrain=forest", "--enemies=bandits:1")),

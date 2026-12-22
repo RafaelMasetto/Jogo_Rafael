@@ -18953,3 +18953,122 @@ msgstr "De dia a guarnição está acordada. À noite pode estar dormindo."
 
 msgid "Between 21:00 and 5:00 one in four of a garrison of people keeps watch: bandits see the company come %d times in 100, goblins %d, orcs %d. Asleep, they wake at the first blow and act from the second round, with half of their heavier body armor. After an attack they are on their guard for %d days. Beasts and the undead are always awake."
 msgstr "Entre 21:00 e 5:00, um em cada quatro de uma guarnição de gente fica de vigia: bandidos veem a companhia chegar %d vezes em 100, goblins %d, orcs %d. Dormindo, acordam no primeiro golpe e agem a partir da segunda rodada, com metade da armadura de corpo mais pesada. Depois de um ataque ficam de guarda por %d dias. Feras e mortos-vivos estão sempre acordados."
+
+# Step 36e: the company's own ambush.
+
+msgid "ground of the company's choosing"
+msgstr "terreno escolhido pela companhia"
+
+msgid "%d who know how to hide"
+msgstr "%d que sabem se esconder"
+
+msgid "%d in heavy armor"
+msgstr "%d de armadura pesada"
+
+msgid "The chance that they walk into the ambush:"
+msgstr "A chance de caírem na emboscada:"
+
+msgid "Only in a forest or in the hills: there has to be something to hide behind."
+msgstr "Só numa floresta ou nas colinas: é preciso ter atrás do que se esconder."
+
+msgid "Not with people or cargo to escort: they cannot lie in wait."
+msgstr "Não com gente ou carga para escoltar: não dá para ficar à espreita com eles."
+
+msgid "One fighter alone is no ambush."
+msgstr "Um combatente só não faz emboscada."
+
+msgid "%s stopped, looked at the trees for a while, and saw through the ambush."
+msgstr "%s: o bando parou, olhou um tempo para as árvores e percebeu a emboscada."
+
+msgid "%s stopped, looked at the slopes for a while, and saw through the ambush."
+msgstr "%s: o bando parou, olhou um tempo para as encostas e percebeu a emboscada."
+
+msgid "%s went by, a few steps away, and never knew."
+msgstr "%s: o bando passou a poucos passos, e nunca soube."
+
+msgid "The company leaves the way, goes to ground and waits."
+msgstr "A companhia sai do caminho, se esconde e espera."
+
+msgid "On its guard against an ambush for now."
+msgstr "De guarda contra emboscadas por enquanto."
+
+msgid "%d%% to walk into an ambush of the company here, if it comes within %d tiles."
+msgstr "%d%% de chance de cair numa emboscada da companhia aqui, se chegar a %d casas."
+
+msgid "Ambush  [L]"
+msgstr "Emboscar  [L]"
+
+msgid "Get up  [L]"
+msgstr "Levantar  [L]"
+
+msgid "Lies in wait here: time passes, and a band that comes within %d tiles, or was chasing the company, may walk into the ambush. Then you place your fighters, hidden on both sides of it. Whoever knows how to hide helps (a thief, a trapper, the Woods-wise, the Hill-bred), heavy armor does not; bands with sharp eyes or noses are harder to catch."
+msgstr "Fica à espreita aqui: o tempo passa, e um bando que chegue a %d casas, ou que estivesse perseguindo a companhia, pode cair na emboscada. Aí você posiciona seus combatentes, escondidos dos dois lados dele. Quem sabe se esconder ajuda (um ladrão, um armadilheiro, quem conhece a mata ou as colinas), armadura pesada atrapalha; bandos de olho ou faro afiado são mais difíceis de pegar."
+
+msgid "Bandits here: %d%%, goblins %d%%, orcs %d%%."
+msgstr "Bandidos aqui: %d%%, goblins %d%%, orcs %d%%."
+
+msgid "Lying in wait (paused)"
+msgstr "À espreita (pausado)"
+
+msgid "Lying in wait"
+msgstr "À espreita"
+
+msgid "The company lies hidden and waits for a band to come by. L, or a click on the map, ends it."
+msgstr "A companhia está escondida, esperando um bando passar. L, ou um clique no mapa, encerra."
+
+msgid "They walk right into it"
+msgstr "Caíram direitinho"
+
+msgid "%s comes along the way in a column, talking, weapons on their shoulders. Nobody in the company breathes."
+msgstr "%s: o bando vem pelo caminho em coluna, conversando, armas no ombro. Ninguém na companhia respira."
+
+msgid "The battle starts with the band in a column in the middle and the company hidden on both sides. You place each fighter first. Those of the band who fail a test of Initiative act last in the first round."
+msgstr "A batalha começa com o bando em coluna no meio e a companhia escondida dos dois lados. Antes, você posiciona cada combatente. Quem do bando falhar num teste de Iniciativa age por último na primeira rodada."
+
+msgid "Strength: %s — %s\nYour company: %d fighters (the wounded fight with the health they have)."
+msgstr "Poder: %s — %s\nSua companhia: %d combatentes (os feridos lutam com a vida que têm)."
+
+msgid "Spring the ambush!"
+msgstr "Armar o bote!"
+
+msgid "Let them pass  [Esc]"
+msgstr "Deixar passar  [Esc]"
+
+msgid "Nobody can stand here."
+msgstr "Ninguém pode ficar aqui."
+
+msgid "Somebody is there already."
+msgstr "Já tem alguém ali."
+
+msgid "Only %d to %d tiles from the band, on either side of it."
+msgstr "Só de %d a %d casas do bando, de um lado ou de outro."
+
+msgid "Nothing to hide behind: only beside a tree, a rock, a hut or crates."
+msgstr "Nada atrás do que se esconder: só ao lado de uma árvore, pedra, cabana ou caixotes."
+
+msgid "Too near for %s: they would be seen from %d tile(s) away."
+msgstr "Perto demais para %s: daria para ver a %d casa(s) de distância."
+
+msgid "The ambush is sprung!"
+msgstr "O bote está armado!"
+
+msgid "%s: %d tiles from the band, seen from %d (%s)."
+msgstr "%s: a %d casas do bando, visível a %d (%s)."
+
+msgid "Click to place them."
+msgstr "Clique para posicionar."
+
+msgid "%s here: %d tiles from the band, seen from %d. Click to place them."
+msgstr "%s aqui: a %d casas do bando, visível a %d. Clique para posicionar."
+
+msgid "Begin  [Space]"
+msgstr "Começar  [Espaço]"
+
+msgid "Everybody is where you want them: the ambush is sprung."
+msgstr "Todos onde você quer: o bote está armado."
+
+msgid "Place your fighters: click one (or Tab), then a blue tile. Space springs the ambush."
+msgstr "Posicione seus combatentes: clique em um (ou Tab), depois numa casa azul. Espaço arma o bote."
+
+msgid "Ambush"
+msgstr "Emboscada"

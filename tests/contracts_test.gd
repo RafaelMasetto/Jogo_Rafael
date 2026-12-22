@@ -68,6 +68,7 @@ func _ready() -> void:
 	_test_supply_contracts()  # step 30f-3
 	_test_ambush()  # step 36c
 	_test_night_watch()  # step 36d
+	_test_laid_ambush()  # step 36e
 	_test_tooltip_audit()
 	_test_tips()  # step 39a
 	_test_look()
@@ -1990,6 +1991,110 @@ func _test_night_watch() -> void:
 	_check(Game.lair_sees(lair) == 60, "lair: then it sleeps again")
 
 
+## Step 36e: the company's own ambush: the chance that a band walks in, where it cannot be laid, on the map: a band that comes near walks in or
+## sees through it, once; who is not after the company does not notice it; the save.
+func _test_laid_ambush() -> void:
+	_start(67)
+	var plain: Array = []
+	for i in 3:
+		var c := Combatant.create_recruit("farmer", Game.rng)
+		c.traits = []
+		c.test_load = 10
+		plain.append(c)
+	var forest := {"ground": "forest"}
+	_check(Ambush.laid_odds(forest, "bandits", plain)["chance"] == 55 and Ambush.laid_odds({"ground": "hills"}, "bandits", plain)["chance"] == 45, "laid: bandits, 55% in a forest, 45% in hills")
+	_check(Ambush.laid_odds({"ground": "field"}, "bandits", plain)["chance"] == 0, "laid: nothing to hide behind in the open")
+	_check(Ambush.laid_odds(forest, "orcs", plain)["chance"] == 80 and Ambush.laid_odds(forest, "wolves", plain)["chance"] == 45, "laid: orcs are dull, wolves are not")
+	_check(Ambush.laid_odds({"ground": "forest", "road": true, "night": true}, "orcs", plain)["chance"] == Ambush.LAID_MOST, "laid: never surer than 90%")
+	plain[0].traits = ["woods_wise"]
+	plain[1].test_load = 50
+	var o := Ambush.laid_odds(forest, "bandits", plain)
+	_check(o["chance"] == 55 and o["parts"].size() == 5 and Ambush.laid_tip(o).contains("1 who know how to hide: +5%") and Ambush.laid_tip(o).contains("1 in heavy armor: -5%"),
+		"laid: who hides well helps, heavy armor does not (%s)" % Ambush.laid_tip(o))
+	for c in plain:
+		c.traits = []
+		c.test_load = 10
+	Game.company = plain
+
+	# On the map.
+	var far := Vector2i(-1, -1)
+	var open := Vector2i(-1, -1)
+	for x in Game.world.width:
+		for y in Game.world.height:
+			var c := Vector2i(x, y)
+			if far.x < 0 and Game.world.terrain_at(c) == WorldState.Terrain.FOREST:
+				far = c
+			if open.x < 0 and Game.world.terrain_at(c) == WorldState.Terrain.GRASS:
+				open = c
+	Game.world.player_pos = Game.world.cell_center(open)
+	_check(Game.ambush_block_reason().contains("Only in a forest"), "laid: not in the open")
+	Game.world.player_pos = Game.world.cell_center(far)
+	Game.contracts = []
+	_check(Game.ambush_block_reason() == "", "laid: in a forest, yes (%s)" % Game.ambush_block_reason())
+	Game.company = plain.slice(0, 1)
+	_check(Game.ambush_block_reason() != "", "laid: not alone")
+	Game.company = plain
+	var band := EnemyParty.create(99999, 1, Game.rng, "bandits")
+	var went_in := 0
+	for i in 400:
+		if Game.roll_laid(band)["in"]:
+			went_in += 1
+	_check(went_in > 185 and went_in < 255, "laid: about as often as it says (%d of 400)" % went_in)
+	band.wary_until = 12.5
+	var back := EnemyParty.from_dict(JSON.parse_string(JSON.stringify(band.to_dict())))
+	_check(back != null and is_equal_approx(back.wary_until, 12.5), "laid: a band on its guard, saved")
+	# A band wandering by does not notice who lies hidden (WorldMap passes no detection); one that does gives chase.
+	band.pos = Game.world.player_pos + Vector2(WorldState.TILE * 2.0, 0.0)
+	band.mode = EnemyParty.Mode.IDLE
+	band.idle_left = 5.0
+	band.update(0.001, Game.world, Game.world.player_pos, false, Game.rng)
+	_check(band.mode == EnemyParty.Mode.IDLE, "laid: unnoticed, nobody gives chase")
+	band.update(0.001, Game.world, Game.world.player_pos, true, Game.rng)
+	_check(band.mode == EnemyParty.Mode.CHASE, "laid: noticed, they do")
+	# The map itself: lying in wait, time passes; a band that comes near walks in (the window; let go by, it is not asked again) or sees through it.
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	map.set_process(false)
+	Game.world.parties.clear()
+	map.toggle_ambush()
+	_check(map.lying and not map.paused and not map.camping, "laid: the company lies in wait")
+	map.hud.update_status()
+	_check(map.hud._btn_ambush.visible and map.hud._btn_ambush.text.contains("Get up") and map.hud._btn_pause.visible, "laid: the button gets them up")
+	var day := Game.time_days
+	map._advance(0.01)
+	_check(Game.time_days > day and map.lying and not map.modal_open, "laid: nobody near, time passes")
+	var walked := false
+	var saw := false
+	for i in 60:
+		if walked and saw:
+			break
+		Game.world.parties.clear()
+		var near := EnemyParty.create(5000 + i, 1, Game.rng, "bandits")
+		near.pos = Game.world.player_pos + Vector2(WorldState.TILE * 4.0, 0.0)
+		near.idle_left = 9.0
+		Game.world.parties.append(near)
+		map._advance(0.0005)
+		_check(near.wary_until > Game.time_days, "laid: asked once")
+		if map.modal_open:
+			walked = true
+			_check(map.hud.modal_kind == "laid" and map.paused, "laid: they walk in, and the map asks")
+			map.let_pass(near)
+			_check(not map.modal_open and map.lying and not map.paused, "laid: let by, the company lies on")
+			map._advance(0.0005)
+			_check(not map.modal_open, "laid: and they are not asked again")
+		else:
+			saw = saw or Game.log_lines.any(func(l): return str(l).contains("saw through the ambush"))
+	_check(walked and saw, "laid: some walk in, some see through it")
+	map.toggle_ambush()
+	_check(not map.lying and map.paused, "laid: and up again")
+	map.toggle_camp()
+	map.toggle_ambush()
+	_check(map.lying and not map.camping, "laid: not in camp at the same time")
+	map.toggle_camp()
+	_check(map.camping and not map.lying, "laid: nor the other way round")
+	map.free()
+
+
 func _test_several_saves() -> void:
 	_start(53)
 	_take(3)
@@ -3340,6 +3445,7 @@ func _test_tooltip_audit() -> void:
 		opened["encounter"] = func(): hud.show_encounter(Game.world.parties[0], false)
 		var lurking := Ambush.odds({"ground": "forest"}, "goblins", 1, Game.company)  # step 36c
 		opened["ambush"] = func(): hud.show_encounter(Game.world.parties[0], false, {"state": "caught", "odds": lurking})
+		opened["laid"] = func(): hud.show_laid(Game.world.parties[0], Ambush.laid_odds({"ground": "forest"}, "orcs", Game.company))  # step 36e
 		opened["watch"] = func(): hud.show_watch(hud.close_modal)  # step 36d
 		for state in ["asleep", "up"]:
 			opened["night " + state] = func(): hud.show_encounter(Game.world.parties[0], false, {}, {"state": state, "odds": NightWatch.odds({"ground": "forest"}, "goblins", Game.watchers(), Game.company.size())})

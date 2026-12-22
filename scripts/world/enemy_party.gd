@@ -35,6 +35,8 @@ var raid_day := 0.0
 ## wares it has robbed ({ware: how much}): whoever beats it takes them.
 var prey := -1
 var sated_until := 0.0
+## Step 36e: until when it is on its guard against the company's ambush (Ambush.WARY_DAYS): it saw through one, or was let go by.
+var wary_until := 0.0
 var booty: Dictionary = {}
 ## Step 32c: the attachment it goes for or is upon (Trade.place_of): the settlement and the place in its list, or -1; what it
 ## means to do there ("burn" or "hold"), whether it has come, and how long it stays, in days.
@@ -321,6 +323,7 @@ func to_dict() -> Dictionary:
 		"raid_day": raid_day,
 		"prey": prey,
 		"sated_until": sated_until,
+		"wary_until": wary_until,  # step 36e (save version 65)
 		"booty": booty.duplicate(),
 		"place_town": place_town,
 		"place_index": place_index,
@@ -359,6 +362,7 @@ static func from_dict(d: Dictionary) -> EnemyParty:
 		p.raid_day = float(d.get("raid_day", 0.0))
 	p.prey = int(d.get("prey", -1))  # step 32b (version 59)
 	p.sated_until = float(d.get("sated_until", 0.0))
+	p.wary_until = float(d.get("wary_until", 0.0))
 	p.place_town = int(d.get("place_town", -1))  # step 32c (version 60)
 	p.place_index = int(d.get("place_index", -1))
 	p.place_deed = str(d.get("place_deed", ""))

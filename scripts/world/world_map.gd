@@ -43,6 +43,8 @@ var party_tokens := {}
 
 var paused := true
 var camping := false
+## Step 36e: the company lies in wait where it stands: time passes, and a band that comes near may walk into its ambush.
+var lying := false
 var modal_open := false
 ## The settlement whose window opens when the event shown is over (an event on entering it).
 var _event_town: Town = null
@@ -176,7 +178,7 @@ func _ready() -> void:
 			if Game.contracts_to_claim(town).is_empty() and not town.contract_offers.is_empty() and Game.accept_contract(town, 0):
 				Game.contracts[-1]["done"] = true
 			hud.show_contract_paid(town)
-	elif Game.open_menu.begins_with("encounter") or Game.open_menu.begins_with("lair") or Game.open_menu == "game_over":
+	elif Game.open_menu.begins_with("encounter") or Game.open_menu.begins_with("laid") or Game.open_menu.begins_with("lair") or Game.open_menu == "game_over":
 		_open_test_window(Game.open_menu)
 		Game.open_menu = ""
 	elif Game.open_menu == "company" or Game.open_menu == "skills":
@@ -186,6 +188,18 @@ func _ready() -> void:
 	elif Game.open_menu == "quest":
 		Game.open_menu = ""
 		open_quest()
+	elif Game.open_menu == "lying":  # step 36e, for the screenshots: lying in wait in the nearest forest
+		Game.open_menu = ""
+		var here := world.world_to_cell(world.player_pos)
+		var best := here
+		for x in world.width:
+			for y in world.height:
+				var c := Vector2i(x, y)
+				if world.terrain_at(c) == WorldState.Terrain.FOREST and (best == here or (c - here).length() < (best - here).length()):
+					best = c
+		world.player_pos = world.cell_center(best)
+		toggle_ambush()
+		paused = true
 	elif Game.open_menu == "watch":  # step 36d
 		Game.open_menu = ""
 		toggle_watch()
@@ -210,7 +224,7 @@ func _process(delta: float) -> void:
 		if Game.auto_travel:
 			_auto_travel_step()
 		var moving := not world.player_path.is_empty()
-		if not paused and (moving or camping) and not hud.tip_holds_time():
+		if not paused and (moving or camping or lying) and not hud.tip_holds_time():
 			_advance(delta / SECONDS_PER_DAY)
 	_sync_tokens()
 	_build_lairs()
@@ -249,20 +263,24 @@ func _advance(dd: float) -> void:
 	var can_detect := Game.encounter_grace <= 0.0
 	for p in world.parties:
 		var party: EnemyParty = p
-		party.update(dd, world, world.player_pos, can_detect, Game.rng, Game.detect_factor(), Game.time_days)
+		# Step 36e: a company lying in wait is not noticed, but by who was after it already or has seen through it.
+		var notices := can_detect and (not lying or party.mode == EnemyParty.Mode.CHASE or party.wary_until > Game.time_days)
+		party.update(dd, world, world.player_pos, notices, Game.rng, Game.detect_factor(), Game.time_days)
 	var cart_news := Game.tell_cart_news()  # step 32b
 	if cart_news != "":
 		hud.flash_hint(cart_news, 5.0)
 
+	if lying and _check_laid():
+		return
 	if _check_encounter():
 		return
 	# An event on the road or at camp (step 15b).
-	if Game.roll_travel_event(dd, camping):
+	if not lying and Game.roll_travel_event(dd, camping):
 		_open_event()
 		return
 	# A raid that reaches its settlement with nobody there to stop it sacks it (Game.check_raids).
 	Game.check_raids()
-	if world.player_path.is_empty() and not camping:
+	if world.player_path.is_empty() and not camping and not lying:
 		paused = true
 		var at_lair := target_lair != null and world.lair_by_id(target_lair.id) != null
 		if at_lair and world.player_pos.distance_to(world.cell_center(target_lair.cell)) < 20.0:
@@ -270,6 +288,49 @@ func _advance(dd: float) -> void:
 			return
 		if target_town != null and world.player_pos.distance_to(world.cell_center(target_town.cell)) < 4.0:
 			_open_town(target_town)
+
+
+## Step 36e: a band within Ambush.REACH tiles of the company lying in wait, not on its guard nor busy: it walks in (a window asks whether to
+## spring it), or sees through it.
+func _check_laid() -> bool:
+	for p in world.parties:
+		var party: EnemyParty = p
+		if party.wary_until > Game.time_days or party.at_place or Game.cart_under(party) != null \
+				or party.pos.distance_to(world.player_pos) > Ambush.REACH * WorldState.TILE:
+			continue
+		party.wary_until = roundf((Game.time_days + Ambush.WARY_DAYS) * 100.0) / 100.0
+		var rolled := Game.roll_laid(party)
+		if rolled["in"]:
+			_laid_now(party, rolled["odds"])
+			return true
+		var said := tr("%s stopped, looked at the trees for a while, and saw through the ambush.") % party.display_name if Game.where_now()["ground"] == "forest" \
+			else tr("%s stopped, looked at the slopes for a while, and saw through the ambush.") % party.display_name
+		Game.add_log(said)
+		hud.flash_hint(said, 5.0)
+	return false
+
+
+func _laid_now(party: EnemyParty, odds: Dictionary) -> void:
+	paused = true
+	camping = false
+	modal_open = true
+	target_party = null
+	target_town = null
+	world.player_path = []
+	hud.show_laid(party, odds)
+
+
+func confirm_laid(party: EnemyParty) -> void:
+	lying = false
+	Game.start_battle(party, false, "", true)
+
+
+## The band goes by, none the wiser; the company stays where it lies.
+func let_pass(party: EnemyParty) -> void:
+	modal_open = false
+	hud.close_modal()
+	Game.add_log(tr("%s went by, a few steps away, and never knew.") % party.display_name)
+	paused = false
 
 
 func _check_encounter() -> bool:
@@ -296,7 +357,7 @@ func _begin_encounter(party: EnemyParty) -> void:
 	var initiated := target_party == party
 	# Step 36c: on the march; step 36d: in camp, by night the watch, by day nothing.
 	_night = Game.roll_camp(party) if camping and not initiated and NightWatch.is_night(Game.hour()) else {}
-	_ambush = {} if initiated or camping else Game.roll_ambush(party)
+	_ambush = {} if initiated or camping or lying else Game.roll_ambush(party)
 	if ["up", "asleep"].has(_show_ambush):
 		_ambush = {}
 		_night = {"state": _show_ambush, "odds": NightWatch.odds({"ground": "forest"}, party.faction, Game.watchers(), Game.company.size())}
@@ -304,6 +365,7 @@ func _begin_encounter(party: EnemyParty) -> void:
 		_ambush = {"state": _show_ambush, "odds": Ambush.odds({"ground": "forest", "road": true, "night": false}, party.faction, maxi(1, party.tier), Game.company)}
 	paused = true
 	camping = false
+	lying = false
 	modal_open = true
 	target_party = null
 	target_town = null
@@ -386,7 +448,7 @@ func _open_test_window(which: String) -> void:
 	if which == "game_over":
 		modal_open = true
 		hud.show_game_over()
-	elif which.begins_with("encounter"):
+	elif which.begins_with("encounter") or which.begins_with("laid"):
 		var party: EnemyParty = null
 		for p in world.parties:
 			if wanted == "" or p.faction == wanted:
@@ -394,7 +456,10 @@ func _open_test_window(which: String) -> void:
 				break
 		if party == null:
 			party = EnemyParty.create(-1, 1, rng, wanted if wanted != "" else "bandits")
-		_begin_encounter(party)
+		if which.begins_with("laid"):  # step 36e: laid:orcs
+			_laid_now(party, Ambush.laid_odds({"ground": "forest"}, party.faction, Game.company))
+		else:
+			_begin_encounter(party)
 	else:
 		var lair: Lair = null
 		for l in world.lairs:
@@ -409,6 +474,7 @@ func _open_test_window(which: String) -> void:
 func _begin_lair_encounter(lair: Lair) -> void:
 	paused = true
 	camping = false
+	lying = false
 	modal_open = true
 	target_lair = null
 	world.player_path = []
@@ -420,7 +486,7 @@ func toggle_pause() -> void:
 		return
 	if modal_open or Game.game_over:
 		return
-	if world.player_path.is_empty() and not camping:
+	if world.player_path.is_empty() and not camping and not lying:
 		return
 	paused = not paused
 
@@ -430,12 +496,35 @@ func toggle_camp() -> void:
 		return
 	hud.tip_moved_on()
 	camping = not camping
+	lying = false
 	world.player_path = []
 	target_town = null
 	target_party = null
 	paused = not camping
 	if camping:
 		Game.add_log(tr("The company makes camp to tend to the wounded."))
+
+
+## Step 36e: lies in wait where the company stands, or gets up.
+func toggle_ambush() -> void:
+	if modal_open or Game.game_over:
+		return
+	if lying:
+		lying = false
+		paused = true
+		return
+	var why := Game.ambush_block_reason()
+	if why != "":
+		hud.flash_hint(why, 4.0)
+		return
+	hud.tip_moved_on()
+	camping = false
+	lying = true
+	world.player_path = []
+	target_town = null
+	target_party = null
+	paused = false
+	Game.add_log(tr("The company leaves the way, goes to ground and waits."))
 
 
 func leave_town() -> void:
@@ -524,6 +613,8 @@ func _on_escape() -> void:
 			hud.modal_back()
 		"town":
 			leave_town()
+		"laid":
+			hud.modal_back()
 		"lair":
 			leave_lair()
 
@@ -618,6 +709,7 @@ func show_on_map(pos: Vector2, what: String) -> void:
 func _open_town(town: Town) -> void:
 	paused = true
 	camping = false
+	lying = false
 	modal_open = true
 	target_town = null
 	world.player_path = []
@@ -744,6 +836,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				open_company()
 		elif event.keycode == KEY_J:
 			toggle_quest()
+		elif event.keycode == KEY_L:
+			toggle_ambush()  # step 36e
 		elif event.keycode == KEY_T:
 			toggle_watch()  # step 36d
 		elif event.keycode == KEY_H:
@@ -754,6 +848,7 @@ func _on_left_click(pos: Vector2) -> void:
 	if modal_open or Game.game_over:
 		return
 	camping = false
+	lying = false
 	target_lair = null
 	var party := _party_at(pos)
 	var lair := _lair_at(pos) if party == null else null
@@ -854,6 +949,9 @@ func _update_hover() -> void:
 			lines.append("%s. %s" % [Attachments.place_name(str(place["id"])), Trade.place_state_text(world, place, Game.day())])
 		elif not party.booty.is_empty():
 			lines.append(tr("They carry what they robbed off a cart: %s.") % Trade.load_text(party.booty))
+		if Game.ambush_block_reason() == "" and not party.at_place and robbed == null:  # step 36e
+			lines.append(tr("On its guard against an ambush for now.") if party.wary_until > Game.time_days \
+				else tr("%d%% to walk into an ambush of the company here, if it comes within %d tiles.") % [int(Ambush.laid_odds(Game.where_now(), party.faction, Game.company)["chance"]), int(Ambush.REACH)])
 		var lurk := Ambush.line(Game.ambush_odds(party))  # step 36c
 		if lurk != "":
 			lines.append(lurk)

@@ -29,6 +29,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Pause / resume travel (or close the tip shown) | `Space` |
 | Camp (time passes and the wounded heal faster) | `R` |
 | The night watch (who watches the camp at night) | `T` or the *Watch* button |
+| Lie in wait for a band, in a forest or hills (again: get up) | `L` or the *Ambush* button |
 | Move the camera | `WASD`, arrow keys or drag with the right button |
 | Zoom / center | Mouse wheel (3 steps; with a window open the wheel scrolls the window only) / `C` |
 | Show or hide the lands of the noble houses | `B` |
@@ -203,6 +204,19 @@ or just open `project.godot` in an installed Godot 4.7.
     less 50, in %, from 10 to 90): whoever fails is **caught off guard** and acts last in the first round. The ambushers' shooters shoot
     from hiding, the others wait a turn and rush.
   - A beaten ambush is worth **a third more Glory**.
+- **The company's own ambush** (step 36e; **L**, or the *Ambush* button, which stands in *Pause*'s place while the company is still in a
+  forest or in hills): the company lies in wait and time passes. Not in the open, not alone, not with people or cargo to escort. Bands do not notice
+  it, but those already chasing it come on.
+  - **A band that comes within 6 tiles** may walk in: the same table (a forest 45%, hills 35%, a road +5%, night +15%), +20% for ground of the
+    company's choosing, by the band's eyes (bandits and ants -10%, goblins and spiders -15%, wolves and boars -20%, orcs and the undead +15%), +5%
+    for each who knows how to hide (a thief, a trapper, the Woods-wise in a forest, the Hill-bred in hills) and -5% for each in heavy
+    armor, four of each at most; from 10 to 90% (`Ambush.laid_odds`). A band's tooltip and the button's say it. One that sees through
+    it is on its guard for a day.
+  - **They walk in**: a window asks whether to spring it or let them pass.
+  - **The battle**: the band in a column in the middle, its slow caught off guard (as the company is in theirs), the company lying low on both sides.
+    **You place your fighters first** (`Battle.State.PLACING`): click one (or Tab), then a blue tile: beside cover, 4 to 7 tiles from
+    the band and farther than they are seen from (heavy armor: 6 or 7). Any other tile says why not. Space begins. Allies
+    place themselves.
 - **The night watch** (step 36d, `NightWatch`; **T**, or the *Watch* button beside *Camp*): in camp from 21:00 to 5:00 **one in four of the
   company keeps watch** (rounded up). The company picks the freshest by itself (who watched longest ago, then the healthiest, not the injured), or
   you choose who, and how many. Whoever watches heals nothing that night and **until 21:00 the next evening begins battles with a tenth of
@@ -2014,7 +2028,7 @@ scripts/
   world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
                               levels, the merchants' carts, the texts
   world/night_watch.gd        the night watch (36d): who watches, what they see, the sleeping lairs
-  world/ambush.gd             ambushes by bands (36c): the chance, the company's eyes, the texts and tooltips
+  world/ambush.gd             ambushes by bands (36c) and the company's own (36e): the chances, the eyes, the texts and tooltips
   world/lair.gd               lairs: kinds, where they show up, garrison, how many warbands they send out
   world/town.gd               settlements: villages, towns, cities and castles (recruits, market and contracts)
   world/noble_house.gd        noble houses (name, colours, sigil, seat, rivals and allies)
@@ -2281,7 +2295,8 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               walk stopped where an enemy comes into sight, its AP kept, the log's Spotted; 36a: Lie low's
                               button, cost and mark, found from near, what gives them away; 36b: the first blow spent, the
                               nerve it tests), the start of an ambushed battle (36c), a camp by night
-                              (36d: the fire's light, the sleepers, shaking them awake, their armor, a garrison asleep),
+                              (36d: the fire's light, the sleepers, shaking them awake, their armor, a garrison asleep), placing the
+                              company (36e: where and why not, clicks, Tab, the start),
                               the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
                               a real shot spending an arrow and the side panel's count (23h-2), real throws emptying
                               the hand, the spare from the bag and the weapons given back (23h-3),
@@ -2341,7 +2356,8 @@ tests/factions_test.tscn      automated test of the enemy factions and lairs (wa
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
                               glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
 tests/contracts_test.tscn     automated test of ambushes (36c: the chance, the eyes, when there is none, the roll, the save, the
-                              Glory), the night watch (36d: who, what it costs, the chances, the lairs, the save) and of contracts (the days allowed, the rumours, retreats, victory, pay, time
+                              Glory), the night watch (36d: who, what it costs, the chances, the lairs, the save), the
+                              company's ambush (36e: the chance, where not, the map's wait, the window) and of contracts (the days allowed, the rumours, retreats, victory, pay, time
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
                               and the events (conditions, cooldowns, the clock, choices, pages, effects, saves, never a scar, the second scenes' pictures,
@@ -2749,6 +2765,10 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   watch's window (step 36d)
 - `--camp=asleep`, `up` or `lair`: (standalone battle, with `--battle-hour=23`) the company caught asleep, ready round its fire, or
   falling on a sleeping garrison (step 36d: the `battle_asleep` window shot, the balance runs)
+- `--open-menu=laid:FACTION`: the window of a band walking into the company's ambush; `--open-menu=lying`, the company lying in wait in
+  the nearest forest (step 36e)
+- `--ambush=ours`: (standalone battle) the company's own ambush, placing its fighters first (step 36e: `battle_placing`; with
+  `--autoplay` they place themselves)
 - `--ambush`: (standalone battle) the company starts ambushed (step 36c: the `battle_ambush` window shot, the balance runs)
 - `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first
   warband (of that faction: `bandits`, `orcs`, `goblins`, `undead`, `wolves`, `spiders`, `boars`, `ants`) or lair (of that kind:

@@ -123,7 +123,8 @@ extends RefCounted
 ## v63: the day of the last ambush (step 36c, Ambush.GAP_DAYS): "last_ambush"; older saves had none.
 ## v64: the night watch (step 36d): the game's "watch" (places in the company; none: the freshest by themselves) and "watch_night", each
 ## fighter's "last_watch" and "tired_until", a lair's "on_guard_until"; older saves: nobody has watched yet.
-const SAVE_VERSION := 64
+## v65: a warband's "wary_until" (step 36e: it saw through the company's ambush); older saves' bands are not.
+const SAVE_VERSION := 65
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

@@ -117,7 +117,8 @@ extends RefCounted
 ## v60: trouble at the attachments (step 32c): a town's attachments may hold "burnt_until" and "held_by", a warband
 ## "place_town", "place_index", "place_deed", "place_left" and "at_place", the world its "news", an offer or contract its
 ## "place" (clear) or "ware" and "units" (bring); older saves have none.
-const SAVE_VERSION := 60
+## v61: the company's "kit" (step 32d, Gifts.KIT) and a town's "blade_sold"; older saves have none.
+const SAVE_VERSION := 61
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

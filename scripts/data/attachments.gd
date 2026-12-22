@@ -173,6 +173,7 @@ static func tip(id: String, town: Town = null) -> String:
 	lines.append(Loc.t("Makes %s: plenty of it here, and merchants carry the rest to whoever lacks it.") % Trade.ware_name(str(p["ware"])).to_lower())
 	if p.has("race"):
 		lines.append(Loc.t("The %s have their own way of doing it.") % Loc.t(str(GameData.race(str(p["race"]))["plural"])).to_lower())
+		lines.append(Gifts.text(id))  # step 32d
 	return "\n".join(lines)
 
 

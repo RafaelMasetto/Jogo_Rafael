@@ -149,6 +149,15 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 			bb.pressed.connect(func():
 				Game.buy_beast(town, id)
 				_rebuild())
+		var piece := Game.kit_for_sale(town)  # step 32d: a piece of the company's kit
+		if piece != "":
+			var kb := _supply_row(list, piece, Gifts.kit_name(piece), Gifts.kit_tip(piece), tr("Buy  %d") % Game.kit_price(town, piece))
+			kb.name = "BuyKit_" + piece
+			kb.disabled = Game.gold < Game.kit_price(town, piece)
+			kb.tooltip_text = tr("Worth %d gold; your standing in %s divides it by %.2f.") % [int(Gifts.KIT[piece]["price"]), town.display_name, Game.price_factor(town)]
+			kb.pressed.connect(func():
+				Game.buy_kit(town, piece)
+				_rebuild())
 		for id in Supplies.sold_at(town, Game.day()):
 			var price := Game.supply_price(town, id)
 			var b := _supply_row(list, id, Supplies.kind_name(id), Supplies.kind_tip(id), tr("Buy  %d") % price)
@@ -236,7 +245,21 @@ static func supply_price_tip(town: Town, id: String, buying: bool) -> String:
 	if buying and Supplies.type_of(id) == "food" and not is_equal_approx(Seasons.food_price(Game.day()), 1.0):  # step 31b
 		text += "\n" + Loc.t("%s: food costs x%.2f (%s); counted in the factor above.") % [Seasons.season_name(Game.day()),
 			Seasons.food_price(Game.day()), Loc.t(Seasons.FOOD_PRICE_WHY[Seasons.season(Game.day())])]
-	return text
+	return text + _gift_line(town, id)
+
+
+## Step 32d: the gifts that touch a price, on lines of their own.
+static func _gift_line(town: Town, id: String) -> String:
+	var note := Gifts.price_note(town, id)
+	return "\n" + note if note != "" else ""
+
+
+## Step 32d: the ware a piece of gear is made of, and what it does to its price here ("" for what follows none).
+static func gear_line(town: Town, id: String) -> String:
+	var ware := Trade.item_ware(id)
+	if ware == "":
+		return ""
+	return "\n" + Loc.t("%s here: %s (×%.2f for gear).") % [Trade.ware_name(ware), Trade.level_name(Trade.level(town, ware)).to_lower(), Trade.gear_factor(town, id)]
 
 
 ## Step 21c: what an item changes for those of the company who wear something in its slot, grouped by what they wear:
@@ -273,12 +296,12 @@ static func price_tip(town: Town, id: String, buying: bool, lost := 0) -> String
 				% [worth, String.num(markup, 1), what, town.display_name, f]
 			if GameData.priced_by_armor(id):  # step 35c
 				text_buy += " " + Loc.t("Armor is worth what it gives: its points (%d), each dearer on a heavier piece, and more if it tires little.") % int(GameData.item(id)["armor"])
-			return text_buy
-		return Loc.t("Worth %d gold; your standing in %s divides it by %.2f.") % [worth, town.display_name, f]
+			return text_buy + gear_line(town, id) + _gift_line(town, id)
+		return Loc.t("Worth %d gold; your standing in %s divides it by %.2f.") % [worth, town.display_name, f] + gear_line(town, id) + _gift_line(town, id)
 	var text := Loc.t("The market pays half its worth (%d of %d), times %.2f for your standing in %s.") % [GameData.sell_price(id), worth, f, town.display_name]
 	if lost > 0:
 		text += " " + Loc.t("Worn: less, by what it has left.")
-	return text
+	return text + gear_line(town, id)
 
 
 func _buy(index: int) -> void:

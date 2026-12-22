@@ -43,6 +43,8 @@ var attachments: Array = []
 var stores: Dictionary = {}
 var seen: Dictionary = {}
 var seen_day := -1
+## Step 32d: the last season whose Star-iron blade was sold (Gifts.season_of), -1 for none.
+var blade_sold := -1
 
 
 ## Still recovering from a raid that sacked it?
@@ -196,9 +198,16 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 		catalog.append(id)
 		weights.append(w)
 		total += w
+	# Step 32d: more of what is made of a ware there is plenty of, less of what is short, nothing of what there is none of.
+	total = 0
+	for i in weights.size():
+		weights[i] = int(weights[i]) * int(Trade.GEAR_STOCK[Trade.level(self, Trade.item_ware(str(catalog[i])))])
+		total += int(weights[i])
 	market.clear()
 	var size: Vector2i = MARKET_SIZE.get(kind, MARKET_SIZE["town"])
 	for i in rng.randi_range(size.x, size.y):
+		if total <= 0:
+			break
 		var roll := rng.randi_range(1, total)
 		for j in catalog.size():
 			roll -= int(weights[j])
@@ -209,6 +218,7 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 	market.append_array(GameData.BASIC_AMMO.values())
 	if kind == "city" or kind == "castle":
 		market.append_array(["great_quiver", "great_bolt_case"])
+	Gifts.fill_market(self, rng, day, stage)  # step 32d
 	market_day = day
 
 
@@ -243,6 +253,7 @@ func to_dict() -> Dictionary:
 		"stores": stores.duplicate(),
 		"seen": seen.duplicate(),
 		"seen_day": seen_day,
+		"blade_sold": blade_sold,
 	}
 
 
@@ -286,4 +297,5 @@ static func from_dict(d: Dictionary) -> Town:
 			if d["seen"].has(ware):
 				t.seen[ware] = clampi(int(d["seen"][ware]), 0, 3)
 	t.seen_day = int(d.get("seen_day", -1))
+	t.blade_sold = int(d.get("blade_sold", -1))
 	return t

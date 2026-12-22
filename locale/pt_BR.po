@@ -17106,17 +17106,17 @@ msgstr "peixe seco"
 msgid "herbs and salves and the surgeon's chest"
 msgstr "ervas e unguentos e o baú do cirurgião"
 
-msgid "bandages"
-msgstr "ataduras"
+msgid "bandages, tunics, gambesons and hoods"
+msgstr "ataduras, túnicas, gibões e capuzes"
 
-msgid "straps, boots and saddles, which the merchants carry"
-msgstr "correias, botas e selas, que os mercadores levam"
+msgid "leather armor, gloves, leggings and boots"
+msgstr "armaduras, luvas, perneiras e botas de couro"
 
-msgid "carts"
-msgstr "carroças"
+msgid "carts, bows, crossbows, arrows, shields, spears and polearms"
+msgstr "carroças, arcos, bestas, flechas, escudos, lanças e armas de haste"
 
-msgid "tool rolls and smith's kits"
-msgstr "rolos de ferramentas e estojos de ferreiro"
+msgid "tools, blades, axes and maces, mail, plate and helmets"
+msgstr "ferramentas, lâminas, machados e maças, malha, placas e elmos"
 
 msgid "plenty of %s"
 msgstr "fartura de %s"
@@ -17720,3 +17720,200 @@ msgstr "\"{deed}: voltaram ao trabalho antes que a poeira de vocês baixasse. D�
 
 msgid "\"{deed}, weighed and stored.\" Outside, a queue has formed already, and for once nobody in it is shouting."
 msgstr "\"{deed}, tudo pesado e guardado.\" Lá fora já se formou uma fila, e desta vez ninguém nela está gritando."
+
+# ---- Step 32d: the gifts, the kit, gear by the wares
+
+msgid "Under the mountain there is no winter: bread, grain and hardtack never cost more here for the season."
+msgstr "Sob a montanha não há inverno: pão, grãos e biscoito de marinheiro nunca custam mais aqui por causa da estação."
+
+msgid "Bread baked from this rye keeps twice as long."
+msgstr "O pão feito deste centeio dura o dobro."
+
+msgid "Its stores hang out of everyone's reach: the settlement is never short of grain while it stands."
+msgstr "Seus estoques ficam fora do alcance de todos: o povoado nunca tem pouco grão enquanto ele estiver de pé."
+
+msgid "They sell by the double sack: bread, grain and hardtack cost a quarter less."
+msgstr "Vendem de saco dobrado: pão, grãos e biscoito de marinheiro custam um quarto a menos."
+
+msgid "Sells goat's cheese, a food found nowhere else."
+msgstr "Vende queijo de cabra, comida que não se acha em outro lugar."
+
+msgid "Sells fresh venison, which no other market has."
+msgstr "Vende carne fresca de cervo, que nenhum outro mercado tem."
+
+msgid "Sells dried hare: light to carry, and it keeps for months."
+msgstr "Vende lebre seca: leve de carregar, e dura meses."
+
+msgid "The pack mule and the cart and horse cost three tenths less."
+msgstr "A mula de carga e a carroça com cavalo custam três décimos a menos."
+
+msgid "Fish that never saw light never turns: dried fish bought here does not spoil."
+msgstr "Peixe que nunca viu luz nunca estraga: o peixe seco comprado aqui não se perde."
+
+msgid "Sells smoked trout, a supper that lifts the company's mood."
+msgstr "Vende truta defumada, um jantar que levanta o ânimo da companhia."
+
+msgid "Sells fish by the basket: half as much again for little more."
+msgstr "Vende peixe aos cestos: metade a mais por pouco a mais."
+
+msgid "They run their catch to every settlement within 14 tiles: none of them is ever short of fish."
+msgstr "Levam a pesca correndo a todo povoado a até 14 casas do mapa: em nenhum deles falta peixe."
+
+msgid "Sells bear-grease salve: medicine by the pot, cheap, and it never spoils."
+msgstr "Vende unguento de banha de urso: remédio aos potes, barato, e nunca estraga."
+
+msgid "Herbs cut here with silver never lose their strength."
+msgstr "As ervas cortadas aqui com prata nunca perdem a força."
+
+msgid "Sells the lichen flask: poison works half as long on the company."
+msgstr "Vende o frasco de líquen: o veneno age metade do tempo na companhia."
+
+msgid "Its healers do a surgeon's work, for half a surgeon's price."
+msgstr "Seus curandeiros fazem o trabalho de um cirurgião, pela metade do preço."
+
+msgid "Sells stone-wool wraps: food in the packs keeps half as long again."
+msgstr "Vende panos de lã de pedra: a comida na bagagem dura metade a mais."
+
+msgid "Tunics, gambesons and hoods cost three tenths less."
+msgstr "Túnicas, gibões e capuzes custam três décimos a menos."
+
+msgid "Its market always has a piece of light armor a grade better than a place like this would sell."
+msgstr "O mercado sempre tem uma armadura leve de um grau acima do que um lugar assim venderia."
+
+msgid "Sells the felt tent: winter nights in camp are no longer cold, and the wounded heal faster there."
+msgstr "Vende a tenda de feltro: as noites de inverno no acampamento deixam de ser frias, e os feridos saram mais rápido ali."
+
+msgid "Its armorers mend the company's worn gear, as a smith does, for half the price."
+msgstr "Seus armeiros consertam o equipamento gasto da companhia, como um ferreiro, pela metade do preço."
+
+msgid "Sells bark-tanned soles for the whole company: it marches a twentieth faster."
+msgstr "Vende solas curtidas em casca para toda a companhia: ela marcha um vigésimo mais rápido."
+
+msgid "Sells fur cloaks for the whole company: it marches faster over snow."
+msgstr "Vende capas de pele para toda a companhia: ela marcha mais rápido na neve."
+
+msgid "Sells centaur-cut harness: the mule and the cart carry half as much again."
+msgstr "Vende arreios de corte centauro: a mula e a carroça carregam metade a mais."
+
+msgid "Its market always has shields, and they cost three tenths less."
+msgstr "O mercado sempre tem escudos, e eles custam três décimos a menos."
+
+msgid "Its market always has a bow or crossbow a grade better than a place like this would sell."
+msgstr "O mercado sempre tem um arco ou besta de um grau acima do que um lugar assim venderia."
+
+msgid "Arrows and bolts cost half, and the great quivers are always on sale."
+msgstr "Flechas e virotes custam a metade, e as aljavas grandes estão sempre à venda."
+
+msgid "Its market always has three more spears, javelins or polearms."
+msgstr "O mercado sempre tem mais três lanças, dardos ou armas de haste."
+
+msgid "Its market always has a piece of mail or plate a grade better than a place like this would sell."
+msgstr "O mercado sempre tem uma peça de malha ou placas de um grau acima do que um lugar assim venderia."
+
+msgid "From Hard times on, its smiths finish one Masterwork blade a season; it waits in the market for whoever can pay."
+msgstr "A partir de Tempos difíceis, seus ferreiros terminam uma lâmina Obra-prima por estação; ela espera no mercado por quem puder pagar."
+
+msgid "Rings and chain by the basket: ring, scale and mail armor cost a quarter less."
+msgstr "Anéis e correntes aos cestos: armaduras de anéis, de escamas e de malha custam um quarto a menos."
+
+msgid "Sells nails by the barrel: the cheapest tools anywhere, and the heaviest."
+msgstr "Vende pregos aos barris: as ferramentas mais baratas que há, e as mais pesadas."
+
+msgid "Felt tent"
+msgstr "Tenda de feltro"
+
+msgid "A round tent of centaur felt, big enough for the whole company, with a hole for the smoke."
+msgstr "Uma tenda redonda de feltro centauro, grande o bastante para toda a companhia, com um furo para a fumaça."
+
+msgid "No cold nights in winter camps, and the wounded heal 15% faster in camp."
+msgstr "Sem noites frias nos acampamentos de inverno, e os feridos saram 15% mais rápido no acampamento."
+
+msgid "Stone-wool wraps"
+msgstr "Panos de lã de pedra"
+
+msgid "Grey cloths that itch, do not burn, and keep the damp and the heat out of a pack."
+msgstr "Panos cinzentos que coçam, não queimam, e mantêm a umidade e o calor fora da bagagem."
+
+msgid "Food bought, found or looted from now on keeps half as long again."
+msgstr "A comida comprada, achada ou saqueada daqui em diante dura metade a mais."
+
+msgid "Lichen flask"
+msgstr "Frasco de líquen"
+
+msgid "An orange draught that tastes of stones. A mouthful each before the fighting starts."
+msgstr "Uma beberagem laranja com gosto de pedra. Um gole para cada um antes da luta."
+
+msgid "Poison works half as long on the company's fighters."
+msgstr "O veneno age metade do tempo nos combatentes da companhia."
+
+msgid "Bark-tanned soles"
+msgstr "Solas curtidas em casca"
+
+msgid "A year in the bark pit, and they outlast the road. A pair for everybody, and spares."
+msgstr "Um ano no tanque de casca, e duram mais que a estrada. Um par para cada um, e sobras."
+
+msgid "The company marches 5% faster."
+msgstr "A companhia marcha 5% mais rápido."
+
+msgid "Fur cloaks"
+msgstr "Capas de pele"
+
+msgid "Marten and lynx, sewn by people who sleep in the wind."
+msgstr "Marta e lince, costuradas por quem dorme ao vento."
+
+msgid "The company marches 15% faster over snow."
+msgstr "A companhia marcha 15% mais rápido na neve."
+
+msgid "Centaur harness"
+msgstr "Arreios centauros"
+
+msgid "Broad straps that sit where a back is strong: cut by those who know what a load is."
+msgstr "Correias largas que assentam onde as costas são fortes: cortadas por quem sabe o que é uma carga."
+
+msgid "The mule and the cart carry half as much again."
+msgstr "A mula e a carroça carregam metade a mais."
+
+msgid "Goat's cheese"
+msgstr "Queijo de cabra"
+
+msgid "Small hard white cheeses rolled in ash, sharp enough to wake the dead."
+msgstr "Queijinhos brancos e duros rolados na cinza, fortes o bastante para acordar os mortos."
+
+msgid "Dried hare"
+msgstr "Lebre seca"
+
+msgid "Hare cut in ribbons and dried in the wind of the heights: hardly any weight, and it keeps."
+msgstr "Lebre cortada em tiras e seca no vento das alturas: quase não pesa, e dura."
+
+msgid "Smoked trout"
+msgstr "Truta defumada"
+
+msgid "Whole trout smoked over alder and juniper. The night it is eaten, nobody complains of anything."
+msgstr "Trutas inteiras defumadas em amieiro e zimbro. Na noite em que são comidas, ninguém reclama de nada."
+
+msgid "Basket of fish"
+msgstr "Cesto de peixe"
+
+msgid "A wicker basket as tall as a child, packed with salted fish. Heavy, cheap, and best eaten soon."
+msgstr "Um cesto de vime da altura de uma criança, cheio de peixe salgado. Pesado, barato, e bom de comer logo."
+
+msgid "Bear-grease salve"
+msgstr "Unguento de urso"
+
+msgid "A clay pot of grease, pine tar and ground stone. It stinks for days, and it closes a wound."
+msgstr "Um pote de barro com banha, alcatrão de pinho e pedra moída. Fede por dias, e fecha uma ferida."
+
+msgid "Barrel of nails"
+msgstr "Barril de pregos"
+
+msgid "Nails, rivets, horseshoes and a hammer to argue with them. It takes two to lift it."
+msgstr "Pregos, rebites, ferraduras e um martelo para discutir com eles. São precisos dois para erguê-lo."
+
+msgid "Sold only where it is made, by a people's own hands."
+msgstr "Vendido só onde é feito, pelas mãos do próprio povo."
+
+msgid "Kit: bought once, for the whole company, for good."
+msgstr "Equipagem: comprada uma vez, para toda a companhia, para sempre."
+
+msgid "%s here: %s (×%.2f for gear)."
+msgstr "%s aqui: %s (×%.2f para equipamento)."

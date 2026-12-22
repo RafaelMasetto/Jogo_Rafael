@@ -1,8 +1,8 @@
 # Supply icons: Gemini prompts (step 30g)
 
-19 icons for the company's supplies (step 30, `scripts/data/supplies.gd`, `docs/supplies.md`): the four counters of the
-top bar (food, tools, medicine, the load), the thirteen kinds of supply in the stash and the market, and the two beasts
-of burden. The owner paints them in Gemini by hand (`CLAUDE.md`); Claude cuts them, and the game shows them as soon as
+31 icons for the company's supplies (step 30, `scripts/data/supplies.gd`, `docs/supplies.md`): the four counters of the
+top bar (food, tools, medicine, the load), the thirteen kinds of supply in the stash and the market, the two beasts
+of burden, and since step 32d the twelve things of the peoples' own. The owner paints them in Gemini by hand (`CLAUDE.md`); Claude cuts them, and the game shows them as soon as
 they are in `assets/ui/supply_icons/` (until then it draws its own small sack, hammer, cross and pack frame).
 
 **Three sheets**, in the style of the action and skill icons, so the market, the stash and the top bar look like one set:
@@ -12,6 +12,7 @@ they are in `assets/ui/supply_icons/` (until then it draws its own small sack, h
 | A, food | 3x3 | the food counter, bread and cheese, sack of grain, salt pork, dried fish, hardtack, fresh meat, roots and berries, the load counter |
 | B, tools and medicine | 4x2 | the tools counter, tool roll, smith's kit, scrap iron, the medicine counter, bandages, herbs and salves, surgeon's chest |
 | C, the beasts | 2x1 | pack mule, cart and horse |
+| D, the peoples' own (step 32d, 2026-12-22) | 4x3 | goat's cheese, dried hare, smoked trout, basket of fish, bear-grease salve, barrel of nails; and the company's kit: felt tent, stone-wool wraps, lichen flask, bark-tanned soles, fur cloaks, centaur harness |
 
 **The counters must read at 22 pixels**, in the top bar beside a number: one bold object each, a strong silhouette and its
 type's own colour (food warm straw gold, tools cold steel grey, medicine linen white with a red mark, the load
@@ -153,11 +154,93 @@ edges."* One icon wrong: ask for that cell again by its number (left to right, t
 >    barrel showing at the open back. It must **not** look like: a merchant's caravan wagon with four wheels, a war
 >    chariot, a carriage, a farm cart heaped with hay.
 
+## Sheet D: the peoples' own supplies and the company's kit (4x3, 12 icons)
+
+What the dwarves, elves, winged and centaurs sell where they live (`Gifts`), found in no other market. The things are as worn
+and plain as the rest of the stores, but **each shows the hands it comes from**: the dwarves' is heavy, squat and stamped;
+the elves' fine-woven and bound with grass; the winged's light, bundled small and tied with down and cord; the centaurs'
+broad, long-strapped and stitched thick. The lessons of `icon_lessons.md` are in the text: nothing hangs in the air, no light
+ground fills a cell, nobody's empty clothes stand up by themselves.
+
+<!-- paint: art_source/gemini/supply_icons/sheet_d.png | attach: art_source/gemini/supply_icons/sheet_a_2.jpeg; art_source/gemini/supply_icons/sheet_b.jpeg | prefix: Create an image, 4:3, in exactly the same style as the attached sheets. | grid: 4x3 | note: the grid must fill the whole picture, edge to edge -->
+> [the shared style above]
+>
+> The grid fills the whole 4:3 picture, edge to edge: exactly 4 columns and 3 rows of equal square cells. Every object
+> lies or stands on a small dark patch of ground in the middle of its cell, with the plain dark charcoal seen all round it;
+> nothing floats, nothing is cut by the cell's edge, and no pale cloth, snow or smoke reaches the edges. No two cells may
+> share a silhouette. The 12 icons, left to right, top to bottom:
+>
+> 1. **Goat's cheese** (colour: chalk white against blue-black ash). A leaning stack of three small, squat, drum-shaped
+>    cheeses, no bigger than a fist each, rolled in ash so their rinds are a mottled blue-black grey; the top one is cut in
+>    half, and its broken face shows a dense, crumbling, chalk-white inside with a thin yellowish line under the rind. A
+>    short iron knife with a thick dwarf-made handle, square and stamped with a row of notches, lies against the stack, a
+>    white smear on its blade. A few crumbs and two bent straws at the foot. It must **not** look like: a yellow wheel of
+>    cheese with holes, bread, stones, a cake.
+> 2. **Dried hare** (colour: deep wine red with amber edges). A flat bundle of long, thin, twisted ribbons of dried meat,
+>    dark wine red and half see-through at the edges where the firelight shines amber, tied across the middle with grey
+>    cord and a tuft of white down. Two long dried hare's ears, brown with black tips, stick out of the top of the bundle
+>    like a crest, so it is known at a glance. It looks weightless: some ribbons curl upward at the ends. It must **not**
+>    look like: a whole dead rabbit, salt pork (no fat, no thick slab), a bunch of twigs, leather straps.
+> 3. **Smoked trout** (colour: burnished copper gold). Two whole trout lying side by side, head beside tail, their skins
+>    smoked to a glossy burnished copper with the dark spots still showing along the flanks, the eyes gone dull, the
+>    bellies split and pinned open with peeled hazel sticks. They lie on a mat of wet green juniper sprigs with a few
+>    blue-black berries, bound to it by two loops of plaited grass. A last thread of smoke, thin and short, over the
+>    juniper. It must **not** look like: the pale split dried fish hanging on a rack of the earlier sheet, a live fish, a
+>    plate of food.
+> 4. **Basket of fish** (colour: wet silver blue in dull brown wicker). A tall, narrow wicker basket, taller than wide and
+>    a little crushed on one side, with two rope shoulder-loops, crammed to overflowing with whole small silver-blue fish,
+>    all heads up, mouths open, glittering with coarse grey salt; three have slid out and lie on the wet ground at its
+>    foot. A single long grey-white wing feather is caught in the weave of the rim. It must **not** look like: a sack, a
+>    barrel, a fisherman's net, a basket of bread.
+> 5. **Bear-grease salve** (colour: thick tar black and yellow fat). A fat, low, wide-mouthed pot of rough brown clay with
+>    two stubby handles, a bear's paw pressed into its side as a stamp (a broad pad and five claws), filled over the brim
+>    with stiff yellowish grease streaked with black pine tar; it has run down one side and set there in a heavy tongue.
+>    A flat wooden paddle stands upright in it, held by the thickness of the stuff, and a piece of dark fur is tied round
+>    the neck with a cord. It must **not** look like: a jar of honey (no golden shine, no dipper), the small round salve
+>    pot with green herbs of the earlier sheet, a cooking pot, a beer mug.
+> 6. **Barrel of nails** (colour: cold blue iron with orange rust). A short, squat oak keg, its three iron hoops as thick as
+>    a finger, the lid stove in on one side, packed to the brim with hand-forged square nails, points every way, a few
+>    horseshoes jammed down among them and one hooked over the rim. A small heavy square-headed hammer leans on the keg,
+>    and a spill of nails and rivets has run out through a broken stave. It must **not** look like: a barrel of ale, the
+>    heap of scrap iron of the earlier sheet, a treasure keg, a bucket of arrows.
+> 7. **Felt tent** (colour: undyed cream felt with a broad band of madder red). A small, round, low-domed tent pitched and
+>    pegged on its patch of ground: thick cream-coloured felt, stained with soot round the open smoke-hole at the top, a
+>    broad band of madder red with running-horse shapes sewn along its foot, the door flap thrown back on a warm dark
+>    inside where the glow of a small fire is seen on the rugs. Heavy horsehair ropes cross over the dome. It must **not**
+>    look like: a pointed soldier's tent, a tepee, a striped circus tent, a house, a haystack.
+> 8. **Stone-wool wraps** (colour: silver grey with a cold green thread). Three folded squares of heavy, coarse, silver-grey
+>    cloth in a stack, their edges bristling with short stiff glassy fibres that catch the light, a dull green thread woven
+>    in a dwarvish pattern of steps along the hems. The top one is half wrapped round a loaf and a lump of cheese; on
+>    its corner lies **a live red ember that has burnt nothing**, the cloth round it whole and unmarked. It must **not** look
+>    like: bandages (not white, not rolls), a blanket on a bed, chainmail, a fire.
+> 9. **Lichen flask** (colour: strong orange lichen). A flat, round leather flask stoppered with a carved grey bone peg on a
+>    cord, standing propped against a small wet rock, its whole belly crusted with frilled patches of bright orange and
+>    pale grey-green lichen as if it had grown there for years; a thread of cloudy orange liquid runs from the stopper
+>    down its side. A curled dead spider lies on its back at the foot of the rock, legs folded. It must **not** look like: a
+>    glass potion bottle, a wineskin, a water canteen, anything glowing or bubbling.
+> 10. **Bark-tanned soles** (colour: deep red-brown bark). A pair of thick new leather boot-soles laid one across the other,
+>     deep red-brown, their edges stitched with pale sinew in small even stitches, the upper one seen from below with
+>     rows of round wooden pegs and a leaf shape cut in the heel; beside them a curl of the oak bark that tanned them, and
+>     an awl with a hazel-wood handle standing in it. They are soles only, flat and separate, no boots on them. It must
+>     **not** look like: a pair of boots or shoes, footprints, slices of meat, a shield.
+> 11. **Fur cloaks** (colour: warm russet marten with a spotted cream lining of lynx). A tight round bale of three heavy fur
+>     cloaks rolled together and lying on its side, bound with two broad straps and a plaited cord with a grey wing
+>     feather in the knot; the thick russet-brown marten fur stands up along the roll and ruffles in the wind, and at the
+>     open end the spiral of the roll shows the cream lynx lining with its black spots. A little snow lies melting on the
+>     top of the bale. It must **not** look like: a live animal, a bear's head or paws, a cloak standing or hanging with
+>     nobody in it, a log.
+> 12. **Centaur harness** (colour: bright saddle tan with dull bronze). A great heap of broad straps coiled on the ground:
+>     belts as wide as a hand in rich saddle-tan leather, sewn in thick double rows of white thread, with heavy bronze
+>     rings and three-tongued buckles; a padded breast-collar, far too wide for any mule, leans against the heap from
+>     behind and gives it its shape, a bronze boss in the form of a running centaur at its middle. It must **not** look
+>     like: a saddle, a bridle, a coil of rope, armour, a snake.
+
 ## Cutting them (Claude)
 
     tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=3x3 --inset=12 --trim --size=48 res://art_source/gemini/supply_icons/sheet_a.png res://assets/ui/supply_icons food bread grain salt_pork dried_fish hardtack game forage load
     tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=4x2 --inset=12 --trim --size=48 res://art_source/gemini/supply_icons/sheet_b.png res://assets/ui/supply_icons tools tool_roll smith_kit scrap_iron medicine bandages herbs surgeon_chest
     tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=2x1 --inset=12 --trim --size=48 res://art_source/gemini/supply_icons/sheet_c.png res://assets/ui/supply_icons mule cart
+    tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=4x3 --inset=12 --trim --size=48 res://art_source/gemini/supply_icons/sheet_d.png res://assets/ui/supply_icons goat_cheese dried_hare smoked_trout fish_basket bear_salve nail_barrel felt_tent stone_wool_wraps lichen_flask marching_boots fur_cloaks centaur_harness
 
-Then `--import`. The names are the game's own ids (`Supplies.KINDS`, `Supplies.TYPES`, `load`, `Supplies.BEASTS`); a
-picture missing keeps the drawn icon. Painted and cut 2026-12-19, all three (sheet A from `sheet_a_2.jpeg`; sheet B's grid filled only the middle half of a square picture, so it was cut from the band y 512 to 1536).
+Then `--import`. The names are the game's own ids (`Supplies.KINDS`, `Supplies.TYPES`, `load`, `Supplies.BEASTS`, `Gifts.KIT`); a
+picture missing keeps the drawn icon. Painted and cut 2026-12-19, the first three (sheet D is to paint; sheet A from `sheet_a_2.jpeg`; sheet B's grid filled only the middle half of a square picture, so it was cut from the band y 512 to 1536).

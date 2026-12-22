@@ -113,6 +113,8 @@ var food_warning := 0
 var medicine_owed := 0.0
 ## Step 30e: the company's beasts of burden (Supplies.BEASTS ids: "mule", "cart"; one of each at most).
 var beasts: Array = []
+## Step 32d: the company's kit (Gifts.KIT ids), bought once and for good.
+var kit: Array = []
 ## Tests only: the supplies weigh nothing (a test that feeds the company for months tests the contracts' paces, not loads).
 var debug_weightless := false
 var gold := 0
@@ -583,6 +585,8 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 	encounter_grace = maxf(0.0, encounter_grace - dd)
 	var tending := healing_pace()
 	var rate := (HEAL_PER_DAY_CAMPING if camping else HEAL_PER_DAY) * tending
+	if camping and not at_inn and has_kit("felt_tent"):
+		rate *= Gifts.TENT_HEALING  # step 32d
 	# Step 30d: healing spends medicine; without it wounds heal at half speed and injuries only at the inn.
 	var medicine := supply_total("medicine") > 0
 	if not medicine:
@@ -705,7 +709,7 @@ func healing_pace() -> float:
 
 ## Step 31d: a winter night in camp is cold: Seasons.COLD_NIGHT mood for everyone but the Winter-born (not at the inn).
 func _cold_night(on_day: int) -> void:
-	if Seasons.season(on_day) != Seasons.Season.WINTER:
+	if Seasons.season(on_day) != Seasons.Season.WINTER or has_kit("felt_tent"):  # step 32d: the tent
 		return
 	for m in company:
 		if not m.has_trait("winter_born"):
@@ -1243,8 +1247,9 @@ func _mend_all(points: int) -> void:
 	_tidy_stash_wear()
 
 
-## What a smith asks to mend everything: SMITH_SHARE of each piece's price for all of its points, by the points lost.
-func smith_cost() -> int:
+## What a smith asks to mend everything: SMITH_SHARE of each piece's price for all of its points, by the points lost; less
+## where a gift does a smith's work (step 32d).
+func smith_cost(town: Town = null) -> int:
 	var total := 0.0
 	var pieces: Array = []  # [id, lost]
 	for m in company:
@@ -1260,12 +1265,12 @@ func smith_cost() -> int:
 	for p in pieces:
 		var item := GameData.item(p[0])
 		total += float(item.get("price", 0)) * SMITH_SHARE * float(p[1]) / float(maxi(1, GameData.item_points(p[0])))
-	return 0 if pieces.is_empty() else maxi(1, roundi(total))
+	return 0 if pieces.is_empty() else maxi(1, roundi(total * (Gifts.factor(town, "smith") if town != null else 1.0)))
 
 
-## Whether a settlement has a smith: towns and cities.
+## Whether a settlement has a smith: towns and cities, and where a gift does a smith's work (step 32d).
 static func has_smith(town: Town) -> bool:
-	return town.kind == "town" or town.kind == "city"
+	return town.kind == "town" or town.kind == "city" or Gifts.has_key(town, "smith")
 
 
 # ---- step 20e: the surgeon (docs/fatigue_and_injuries.md, *The surgeon*)
@@ -1279,7 +1284,7 @@ const SURGEON_MOOD := 3
 
 ## Whether a settlement has a surgeon: towns, cities and castles (not villages).
 static func has_surgeon(town: Town) -> bool:
-	return town.kind == "town" or town.kind == "city" or town.kind == "castle"
+	return town.kind == "town" or town.kind == "city" or town.kind == "castle" or Gifts.has_key(town, "surgeon")  # step 32d
 
 
 ## Why the surgeon here will not treat the company ("" if it will): a castle's surgeon tends only a company Liked or better
@@ -1305,7 +1310,7 @@ func surgeon_cost(town: Town, m: Combatant, index: int, now: bool) -> int:
 		return 0
 	var days := float(inj["days_left"])
 	var price := (days * SURGEON_DAY_PRICE * SURGEON_NOW_FACTOR) if now else (days / 2.0 * SURGEON_DAY_PRICE)
-	return maxi(1, ceili(price / price_factor(town)))
+	return maxi(1, ceili(price * Gifts.factor(town, "surgeon") / price_factor(town)))
 
 
 ## The surgeon treats an injury: halves its days left, or heals it now. Returns false if it cannot (no surgeon, refused,
@@ -1332,7 +1337,7 @@ func treat_injury(town: Town, m: Combatant, index: int, now: bool) -> bool:
 
 ## The smith mends everything worn, for smith_cost().
 func mend_at_smith(town: Town) -> bool:
-	var cost := smith_cost()
+	var cost := smith_cost(town)
 	if cost <= 0 or gold < cost or not has_smith(town):
 		return false
 	gold -= cost
@@ -1379,6 +1384,8 @@ func buy_item(town: Town, index: int) -> bool:
 		return false
 	gold -= price
 	town.market.remove_at(index)
+	if Gifts.has_key(town, "blade") and item_id == Gifts.season_blade(town, day()):  # step 32d: one a season
+		town.blade_sold = Gifts.season_of(day())
 	stash.append(item_id)
 	add_log(tr("Bought %s for %d gold.") % [GameData.item_name(item_id), price])
 	return true
@@ -1417,6 +1424,7 @@ func start_supplies() -> void:
 	food_log = []
 	food_warning = 0
 	medicine_owed = 0.0
+	kit = []
 	beasts = []
 	supplies = []
 	for id in Supplies.START:
@@ -1444,7 +1452,42 @@ func food_days() -> int:
 ## Step 30f-1: adds "units" of a kind to the supplies (as whole entries and a part one), good from "on_day".
 func gain_supply(id: String, units: int, on_day := -1) -> void:
 	if units > 0 and Supplies.is_kind(id):
-		supplies.append_array(Supplies.entries_of(id, units, day() if on_day < 0 else on_day))
+		var on := day() if on_day < 0 else on_day
+		supplies.append_array(Supplies.entries_of(id, units, on).map(func(e): return _wrapped(e, on)))
+
+
+## Step 32d: a supply new in the packs, its food keeping longer in the stone-wool wraps.
+func _wrapped(e: Dictionary, on_day: int) -> Dictionary:
+	if has_kit("stone_wool_wraps") and int(e["spoils"]) >= 0 and Supplies.type_of(str(e["kind"])) == "food":
+		e["spoils"] = on_day + ceili((int(e["spoils"]) - on_day) * Gifts.WRAPS_KEEP)
+	return e
+
+
+## Step 32d: the company's kit.
+func has_kit(id: String) -> bool:
+	return kit.has(id)
+
+
+## The piece of kit on sale in a settlement that the company does not have yet (Gifts), or "".
+func kit_for_sale(town: Town) -> String:
+	for g in Gifts.at(town):
+		if g.has("kit") and not kit.has(g["kit"]):
+			return str(g["kit"])
+	return ""
+
+
+func kit_price(town: Town, id: String) -> int:
+	return maxi(1, roundi(int(Gifts.KIT[id]["price"]) / price_factor(town)))
+
+
+func buy_kit(town: Town, id: String) -> bool:
+	if kit_for_sale(town) != id or id == "" or gold < kit_price(town, id):
+		return false
+	var cost := kit_price(town, id)
+	gold -= cost
+	kit.append(id)
+	add_log(tr("Bought %s for %d gold.") % [Gifts.kit_name(id).to_lower(), cost])
+	return true
 
 
 ## Step 30f-2: the units carried of a kind, or of a type (food, tools, medicine).
@@ -1538,7 +1581,7 @@ func beast_mouths() -> int:
 func carry_limit() -> int:
 	var n := company.size() * Supplies.CARRY_PER_MEMBER
 	for id in beasts:
-		n += int(Supplies.BEASTS[id]["carry"])
+		n += roundi(int(Supplies.BEASTS[id]["carry"]) * (Gifts.HARNESS_CARRY if has_kit("centaur_harness") else 1.0))  # step 32d
 	return n
 
 
@@ -1563,7 +1606,8 @@ func beast_price(town: Town, id: String) -> int:
 		return 0
 	if Trade.level(town, Supplies.ware_of(id)) == Trade.Level.NONE:
 		return 0
-	return maxi(1, roundi(int(Supplies.BEASTS[id]["price"]) * Trade.price_factor(town, Supplies.ware_of(id)) / price_factor(town)))
+	return maxi(1, roundi(int(Supplies.BEASTS[id]["price"]) * Trade.price_factor(town, Supplies.ware_of(id)) * Gifts.supply_factor(town, id)
+		/ price_factor(town)))
 
 
 ## What a settlement pays for one of the company's beasts: half its worth there.
@@ -1652,12 +1696,15 @@ func _eat(on_day: int) -> void:
 	for night in food_log:
 		for k in night:
 			kinds_lately[k] = true
+	var treat := 0  # step 32d: a supper worth remembering
+	for k in eaten:
+		treat = maxi(treat, int(Supplies.kind(k).get("mood", 0)))
 	var hungry: Array = []
 	for i in company.size():
 		var m: Combatant = company[i]
 		if i < fed:
 			m.hungry_days = 0
-			_mood(m, Supplies.variety_mood(kinds_lately.size()))
+			_mood(m, Supplies.variety_mood(kinds_lately.size()) + treat)
 		else:
 			m.hungry_days += 1
 			hungry.append(m)
@@ -1770,7 +1817,7 @@ func buy_supply(town: Town, id: String) -> bool:
 	if gold < cost:
 		return false
 	gold -= cost
-	supplies.append(Supplies.entry(id, day()))
+	supplies.append(_wrapped(Gifts.kept(town, Supplies.entry(id, day()), day()), day()))  # step 32d: some things from here keep longer
 	add_log(tr("Bought %s for %d gold.") % [Supplies.kind_name(id), cost])
 	return true
 
@@ -2374,7 +2421,8 @@ func hire_cost(town: Town, recruit: Combatant) -> int:
 ## What an item costs in a settlement's market: its worth times the market's markup on gear (GameData.buy_markup, the
 ## owner's price pass of 2026-12-19), divided by the standing's factor.
 func buy_price(town: Town, item_id: String) -> int:
-	return maxi(1, roundi(int(GameData.item(item_id).get("price", 0)) * GameData.buy_markup(item_id) / price_factor(town)))
+	return maxi(1, roundi(int(GameData.item(item_id).get("price", 0)) * GameData.buy_markup(item_id) * Trade.gear_factor(town, item_id)
+		* Gifts.gear_factor(town, item_id) / price_factor(town)))  # step 32d: by its ware here, and the gifts
 
 
 ## What a settlement's market pays for an item; a worn one ("lost" armor points, step 20a-1) less, by what it has left.
@@ -2383,7 +2431,7 @@ func sell_price(town: Town, item_id: String, lost := 0) -> int:
 	var points := GameData.item_points(item_id)
 	if lost > 0 and points > 0:
 		share = WORN_SELL_LEAST + (1.0 - WORN_SELL_LEAST) * float(points - lost) / float(points)
-	return maxi(1, roundi(GameData.sell_price(item_id) * price_factor(town) * share))
+	return maxi(1, roundi(GameData.sell_price(item_id) * Trade.gear_factor(town, item_id) * price_factor(town) * share))
 
 
 ## Changes the company's standing with a settlement by "change" and with its house by "house_change"
@@ -2486,6 +2534,10 @@ func travel_pace() -> float:
 	# Step 15e: walking with pilgrims (Events "escort").
 	if Events.find_flag(Events.ESCORT_FLAG) != "":
 		pace = minf(pace, Events.ESCORT_PACE)
+	if has_kit("marching_boots"):  # step 32d
+		pace *= Gifts.BOOTS_PACE
+	if has_kit("fur_cloaks") and world != null and world.climate_now(world.world_to_cell(world.player_pos)) == WorldState.Climate.SNOW:
+		pace *= Gifts.CLOAKS_PACE
 	return pace * load_pace()  # step 30e: an overloaded company is slower still
 
 
@@ -3685,6 +3737,7 @@ func to_save_dict() -> Dictionary:
 		"food_log": food_log.duplicate(true),  # step 30b (version 52)
 		"food_warning": food_warning,
 		"beasts": beasts.duplicate(),
+		"kit": kit.duplicate(),
 	}
 
 
@@ -3832,6 +3885,10 @@ func apply_save_dict(d: Dictionary) -> bool:
 				food_log.append(night.map(func(k): return str(k)).filter(func(k): return Supplies.is_kind(k)))
 	food_warning = clampi(int(d.get("food_warning", 0)), 0, 2)
 	medicine_owed = 0.0
+	kit = []
+	for id in d.get("kit", []):  # step 32d (save version 61)
+		if Gifts.KIT.has(str(id)) and not kit.has(str(id)):
+			kit.append(str(id))
 	beasts = []
 	for id in d.get("beasts", []):  # step 30e (save version 53)
 		if Supplies.BEASTS.has(str(id)) and not beasts.has(str(id)):

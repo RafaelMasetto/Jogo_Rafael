@@ -71,19 +71,21 @@ A village and a castle have **one**, a town **two**, a city **three**.
 The ware comes from the land; **the variety comes from who lives there and where**. Each ware has seven: an ordinary one,
 two that belong to regions, and one for each people (`Town.favored_race`), **56 in all**. A settlement takes the variety
 used least in the world so far, its people's own first, then its region's, then the ordinary: so a medium world, with about
-thirty attachments, hardly ever shows the same one twice. In 32a a variety is its name, its words and its ware; **32d
-gives each people's one a gift of its own**, no two alike (a draft):
+thirty attachments, hardly ever shows the same one twice. Each people's own has **a gift**, no two alike (32d, as built 2026-12-22, `Gifts`; it holds
+while the place is neither burnt nor held):
 
 | Ware | Dwarves | Elves | Winged | Centaurs |
 |---|---|---|---|---|
-| Grain | **Cellar fields**: as much in winter as in summer | **Moon-sown meadow**: its bread keeps twice as long | **Cliff granary**: a sack cannot empty it | **Trampled acres**: grain by the double sack, cheaper |
-| Meat | **Goat ledges**: goat's cheese, a kind of food of its own | **Deer park**: fresh venison on sale | **Falcon mews**: dried hare, light to carry | **Great herd**: the mule and the cart for less |
-| Fish | **Blind-fish pools**: never frozen | **Heron stairs**: smoked trout, a food that lifts the mood | **Diving perches**: Plenty even in a small village | **Ford nets**: fish carted farther than a cart's reach |
-| Herbs | **Salve kitchen**: a salve that halves one injury's days | **Old grove**: herbs that never lose their strength | **Crag lichens**: a draught against poison | **Healers' camp**: a healer treats the company's injuries for less |
-| Cloth | **Stone-wool pits**: a cloak that fire does not harm | **Nettle looms**: cloth armor that tires less | **High loom**: light armor of a better grade now and then | **Felt tents**: a felt tent: warm nights in a winter camp |
-| Hides | **Boiling vats**: boiled leather a point tougher | **Bark-tanners**: boots that march a little faster | **Eyrie furriers**: furs, a trade good | **Harness camp**: the mule and the cart carry more |
-| Timber | **Prop-yard**: shields that take more blows | **Singing wood**: bows of a better grade now and then | **Crown-cutters**: arrows by the double quiver | **Lance-makers**: spears of a better grade now and then |
-| Iron | **Deep forge**: metal gear of a better grade now and then | **Star-iron hollow**: once a year, a blade like no other | **Sky-mine**: chain and rings, metal armor for less | **Nail-makers**: tools by the barrel, cheaper |
+| Grain | **Cellar fields**: food of grain never dearer for the season | **Moon-sown meadow**: bread keeps twice as long | **Cliff granary**: never short of grain | **Trampled acres**: food of grain a quarter less |
+| Meat | **Goat ledges**: goat's cheese | **Deer park**: fresh venison on sale | **Falcon mews**: dried hare, light, keeps for months | **Great herd**: the mule and the cart three tenths less |
+| Fish | **Blind-fish pools**: dried fish that never spoils | **Heron stairs**: smoked trout, which lifts the mood | **Diving perches**: fish by the basket | **Ford nets**: no settlement within 14 tiles short of fish |
+| Herbs | **Salve kitchen**: bear-grease salve, cheap, keeps | **Old grove**: herbs that never lose their strength | **Crag lichens**: *lichen flask*, poison half as long | **Healers' camp**: a surgeon's work at half price |
+| Cloth | **Stone-wool pits**: *wraps*, food keeps half as long again | **Nettle looms**: cloth gear three tenths less | **High loom**: light armor a grade better | **Felt tents**: *felt tent*, no cold nights, faster healing |
+| Hides | **Boiling vats**: a smith's work at half price | **Bark-tanners**: *soles*, 5% faster march | **Eyrie furriers**: *fur cloaks*, 15% faster on snow | **Harness camp**: *harness*, beasts carry half more |
+| Timber | **Prop-yard**: shields always, three tenths less | **Singing wood**: a bow a grade better | **Crown-cutters**: arrows at half, great quivers | **Lance-makers**: three more spears or polearms |
+| Iron | **Deep forge**: mail or plate a grade better | **Star-iron hollow**: a Masterwork blade a season, from Hard times on | **Sky-mine**: mail a quarter less | **Nail-makers**: tools by the barrel |
+
+(In *italics*, the company's **kit**: bought once, for good, for everybody.)
 
 The regions' own: the *Tithe barn*, the *Terraced fields*; the *Acorn woods*, the *Smokehouse*; the *Herring sheds*, the *Eel weirs*;
 the *Cloister garden*, the *Bog-cutters*; the *Fulling sheds*, the *Dye yards*; the *Trappers' lodge*, the *Saddlers' row*; the
@@ -108,7 +110,7 @@ Each settlement has each ware at one of four levels, shown as a word in the mark
 - **Seasons** go through what is made instead of a price for all food alike: farms give most in autumn and nothing in
   winter, fisheries nothing where the water freezes, herbs little in winter. The prices should follow by themselves;
   32e checks that they stay near step 31's (dear in spring and winter, cheap in autumn).
-- **Gear follows gently** (the owner: yes): from x0.9 at Plenty to x1.15 at Short, and more or fewer pieces of that kind in
+- **Gear follows gently** (the owner: yes): from x0.9 at Plenty to x1.15 at Short (x1.25 at None), and more or fewer pieces of that kind in
   the stock. The owner's rule stands: arming from the market is dear, loot is the way.
 
 ## The carts
@@ -211,7 +213,7 @@ carts robbed:
   why. The carts still work out of sight. A new save version.
 - **32b. The carts on the map** (done 2026-12-22, save version 59; what was built is in the README, *The merchants' carts*): they travel, trade and are robbed; the caravan contract's caravan is one of them.
 - **32c. Trouble** (done 2026-12-22, save version 60; what was built is in the README, *Trouble at the attachments*): attachments burnt and held, the news, the two new contracts.
-- **32d. Gear by the wares**, and the 32 gifts of the peoples' own attachments.
+- **32d. Gear by the wares** (done 2026-12-22, save version 61; its twelve icons to paint), and the 32 gifts of the peoples' own attachments.
 - **32e. Seasons and balance**: what is made by season, carts by season, `tools/march_sim.tscn` through a year against today's
   costs of supplies.
 - **32f. Trade goods and valuables**: the goods and their markets, the loot of every enemy, their icons (a Gemini sheet for the

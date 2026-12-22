@@ -448,7 +448,7 @@ func show_town(town: Town) -> void:
 	if Game.has_smith(town):
 		var smith := HBoxContainer.new()
 		smith.add_theme_constant_override("separation", 10)
-		var mend := Game.smith_cost()
+		var mend := Game.smith_cost(town)
 		var smith_text := UIStyle.wrapped_label(tr("Smith: mends every worn piece of armor, weapon and shield at once, worn or in the stash.") if mend > 0 else tr("Smith: none of the company's gear is worn."))
 		smith_text.tooltip_text = tr("Gear worn in battle (armor, weapons and shields) mends a little each day on the road and more in camp, spending tools; the smith mends it all now, for half of each piece's price for all of its points. A shield worn out breaks, and cannot be mended.")
 		smith_text.mouse_filter = Control.MOUSE_FILTER_PASS

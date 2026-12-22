@@ -3260,7 +3260,10 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 		target.tricks[u] = mini(GameData.TRICK_MAX, int(target.tricks.get(u, 0)) + GameData.TRICK_DEFENSE)
 	if target.is_alive() and (u.data.knows("nightshade") or u.data.knows("venom")) and not target.data.has_trait("undead") and not target.data.is_object():  # step 23e: a spider's Venom too
 		tally(u, "poison")
-		target.poison = maxi(target.poison, mech.poison_turns(u))  # step 38d: a broodmother's a turn longer
+		var turns: int = mech.poison_turns(u)  # step 38d: a broodmother's a turn longer
+		if campaign and target.team == GameData.TEAM_PLAYER and not target.ally:  # step 32d: the lichen flask
+			turns = Gifts.poison_turns(turns)
+		target.poison = maxi(target.poison, turns)
 		target.queue_redraw()
 	if target.is_alive() and (u.data.knows("tearing_jaws") or u.data.knows("ripping_tusks")) and target.bleeds_on():  # step 23e-2: the undead do not bleed; step 26: a razorback's tusks too
 		tally(u, "bleed")

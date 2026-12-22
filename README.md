@@ -527,8 +527,23 @@ or just open `project.godot` in an installed Godot 4.7.
   - Every settlement has each ware at one of four **levels**, which the market shows in a line of words: **Plenty** (what is
     made of it costs x0.7), **Enough** (x1), **Short** (x1.35) or **None** (x1.8 for what you sell there; nothing made of it is
     for sale). Grain goes into bread, grain and hardtack; meat into salt pork and the mule; fish into dried fish; herbs into
-    herbs and the surgeon's chest; cloth into bandages; timber into the cart; iron into the tools. Hides, and the gear, follow in
-    step 32d.
+    herbs and the surgeon's chest; cloth into bandages; timber into the cart; iron into the tools.
+  - **The gear follows too, gently** (step 32d, `Trade.item_ware`): blades, axes, maces, mail, plate and helmets are iron; bows,
+    crossbows, arrows, shields, spears and polearms timber; leather armor, gloves, leggings and boots hides; tunics, gambesons and
+    hoods cloth; accessories follow none. Bought and sold at x0.9 with Plenty, x1.15 when Short, x1.25 with None; and a market
+    stocks twice as often what is made of a ware it has plenty of, half as often what is short, never what there is none of
+    (arrows and bolts are always on sale).
+  - **Each people's own attachment has a gift** (step 32d, `Gifts`, told in its tooltip), 32 in all and no two alike, while it is
+    neither burnt nor held: six **supplies sold nowhere else** (goat's cheese, dried hare, smoked trout that lifts the mood, fish by
+    the basket, bear-grease salve, nails by the barrel) and fresh venison; bread, fish and herbs that keep longer or for good;
+    grain that never costs more in winter, or a quarter less; a cheaper mule and cart; a settlement never short of grain, or whole
+    neighbourhoods never short of fish; cheaper cloth, mail, shields or arrows; a piece of light armor, a bow or metal armor a grade
+    above the market's own; more spears; a Masterwork blade a season from Hard times on; a smith's or a surgeon's work at half price, even in a village;
+    and the company's **kit**.
+  - **The kit** (`Game.kit`): six things bought once, for good, for everybody, shown beside the load on the Company screen: the
+    **felt tent** (no cold nights in winter camps, 15% faster healing in camp), **stone-wool wraps** (food keeps half as long again),
+    the **lichen flask** (poison works half as long on the company), **bark-tanned soles** (5% faster march), **fur cloaks** (15%
+    faster over snow) and **centaur harness** (the mule and the cart carry half as much again); 90 to 160 gold.
   - Behind the word is a store in days of the settlement's needs, up to 20 (Short from 1.5, Enough from 5, Plenty from 12).
     What a place does not make runs down to Short and stays there, as people make do with less. A **sack** leaves a place with no food and little of the rest.
   - The settlement's window lists what stands around it; its tooltip on the map says what it makes and, once visited, how it
@@ -1873,6 +1888,7 @@ scripts/
   data/supplies.gd            the supplies (step 30a): food, tools and medicine, their kinds, units and spoiling, the
                               markets' prices (by the wares, step 32a), the counters, the drawn icons
   world/trade_cart.gd         a merchant's cart (step 32b): its trip, load, people, and the band upon it
+  data/gifts.gd               step 32d: what each people's own attachment gives, and the company's kit
   data/attachments.gd         the 56 varieties of what stands around a settlement (step 32a): name, words, ware, whose
   data/seasons.gd             the seasons (step 31): the calendar from the day, the snow's cover, the tints, the words
   ai/negotiator_ai.gd         the negotiator's AI (step 28d): the model's reader and voice, its checks, its download

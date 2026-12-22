@@ -906,6 +906,12 @@ static func _supplies_line() -> Control:
 	load.tooltip_text = WorldHUD.load_tip()
 	load.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(load)
+	for id in Game.kit:  # step 32d: the company's kit, an icon each
+		var piece := Supplies.icon(id, 22)
+		piece.name = "Kit_" + str(id)
+		piece.tooltip_text = "%s\n%s" % [Gifts.kit_name(id), Gifts.kit_tip(id)]
+		piece.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(piece)
 	return row
 
 

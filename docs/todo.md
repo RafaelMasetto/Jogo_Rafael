@@ -17,8 +17,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the merchant's pay (40 gold and up) is worth the fight. **32c is done** (2026-12-22, save version 60): attachments
   burnt and held, the news of the road, the contracts *Drive them out* and *Bring goods*. **Worth a look in play**: whether a new
   company finds a Medium band in an attachment too hard (1 of 2 won in the runs), whether *Bring goods* pays enough for the trip,
-  how often trouble comes. The events about trade moved to 32f, with the trade goods. **Next: 32d**, gear by the wares and the 32
-  gifts of the peoples' own attachments. Also open and free of painting:
+  how often trouble comes. The events about trade moved to 32f, with the trade goods. **32d is done** (2026-12-22, save
+  version 61): gear by the wares, the 32 gifts, the company's kit; **its twelve icons are to paint** (sheet D of
+  `art_source/gemini/supply_icons_prompts.md`, in the queue; drawn in code until then). **Worth a look in play**: whether the gifts are
+  worth a detour, whether the kit's prices (90 to 160 gold) are right. **Next: 32e**, seasons and balance. Also open and free of painting:
   the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
   break their nerve), step 36's design.
 - **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
@@ -498,6 +500,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 32d: gear by the wares, and the peoples' gifts** (2026-12-22, save version 61). `Trade.item_ware` says what every piece of gear is
+  made of; its level moves the price gently (x0.9 to x1.25, bought and sold) and how often it is in stock (`Town.refresh_market`).
+  Each of the peoples' 32 own attachments has a **gift** (`Gifts.GIFTS`), no two alike, read by the systems it touches: six new
+  supplies (`Supplies.KINDS`, `"gift"`), food that keeps, prices, stock, a better piece, a season's Masterwork blade, a smith or a
+  surgeon in a village, stores that never run dry, and six pieces of **kit** for the whole company (`Game.kit`). A burnt or held
+  place gives nothing. Some gifts differ from the draft where the game had nothing for them to act on (no fire, no item with points of
+  its own): the table in `docs/trade.md` is as built. The sixty days' march costs what it did (5.4 gold a day).
 - **Step 32c: attachments burnt and held, the news, two contracts** (2026-12-22, save version 60). `Trade.trouble`: now and then a free
   band of robbers near an attachment goes for it (`EnemyParty.place_town`, `at_place`), to burn it (half a day of fire, then ten days
   of nothing) or, from Medium strength, to hold it (up to twenty days); meanwhile its ware is not made and the settlement's store runs
@@ -4032,7 +4041,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**32b.** The carts on the map: they travel, trade and are robbed; the caravan contract's caravan is one of them~~ Done
       (see *Done*);
     - ~~**32c.** Trouble: attachments burnt and held, the news, the contracts to clear one and to bring a ware~~ Done (see *Done*);
-    - **32d.** Gear by the wares, and the 32 gifts of the peoples' own attachments.
+    - ~~**32d.** Gear by the wares, and the 32 gifts of the peoples' own attachments~~ Done (see *Done*); its icons to paint.
     - **32e.** Seasons and balance.
     - **32f.** Trade goods and valuables: their markets, the loot of every enemy, the events about trade.
 33. **Weapon grades and warbands by step** (the owner, 2026-12-18). Every weapon people make sits on a **path** of its own,

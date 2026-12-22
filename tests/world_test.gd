@@ -45,6 +45,7 @@ func _ready() -> void:
 	_test_trade()  # step 32a
 	_test_carts()  # step 32b
 	_test_place_trouble()  # step 32c
+	_test_gifts()  # step 32d
 	_test_hunger()  # step 30b
 	_test_tools()  # step 30c
 	_test_medicine()  # step 30d
@@ -211,6 +212,214 @@ func _test_supplies() -> void:
 	Game.town_rep = kept_town
 	Game.company = kept_company
 	Game.contracts = kept_contracts
+
+
+## Step 32d (docs/trade.md): the gear's price and stock by its ware, and each people's gift: every one named, its text told in the
+## tooltip, and what it does tried in a settlement that has it (and not in one whose place is burnt).
+func _test_gifts() -> void:
+	var w := _generate(WorldSettings.from_preset("small"), SEEDS[0])
+	var kept := {"world": Game.world, "gold": Game.gold, "rep": Game.town_rep.duplicate(), "supplies": Game.supplies.duplicate(true), "stash": Game.stash.duplicate(),
+		"company": Game.company.duplicate(), "contracts": Game.contracts.duplicate(), "kit": Game.kit.duplicate(), "beasts": Game.beasts.duplicate(), "days": Game.time_days}
+	Game.world = w
+	Game.contracts = []
+	Game.kit = []
+	Game.beasts = []
+	Game.supplies = []
+	Game.stash = []
+	Game.gold = 100000
+	Game.time_days = 80.5  # summer: food at its usual price
+	Game.company = [_plain_recruit("farmer")]
+	w.parties.clear()
+	var village: Town = w.towns.filter(func(t): return t.kind == "village")[0]
+	Game.town_rep[village.id] = 0
+	_stock(village, Trade.Level.ENOUGH)
+	var give := func(place: String) -> void:
+		village.attachments = [{"id": place, "cell": village.attachments[0]["cell"]}]
+	var dice := RandomNumberGenerator.new()
+	# Gear by its ware: every piece a market may sell follows one, but the accessories; gentle prices; the stock.
+	give.call("farms")
+	for id in GameData.WEAPONS.keys() + GameData.ARMORS.keys():
+		if GameData.is_natural(id) or GameData.is_loot_only(id) or GameData.is_basic(id) or GameData.is_unique(id):
+			continue
+		var ware := Trade.item_ware(id)
+		_check((ware == "") == (GameData.item_slot(id) == "accessory") and (ware == "" or Trade.WARES.has(ware)), "%s is made of %s" % [id, ware])
+	_check(Trade.item_ware("bow") == "timber" and Trade.item_ware("sword") == "iron" and Trade.item_ware("gambeson") == "cloth" and Trade.item_ware("leather_armor") == "hides", "bows of timber, swords of iron")
+	var usual := Game.buy_price(village, "sword")
+	_check(usual == roundi(int(GameData.item("sword")["price"]) * GameData.buy_markup("sword")), "enough iron: the usual price")
+	for l in 4:
+		village.stores["iron"] = Trade.LEVEL_DAYS[l]
+		_check(Game.buy_price(village, "sword") == roundi(int(GameData.item("sword")["price"]) * GameData.buy_markup("sword") * Trade.GEAR_PRICE[l])
+			and Game.sell_price(village, "sword") == roundi(GameData.sell_price("sword") * Trade.GEAR_PRICE[l]), "iron at level %d: a sword bought and sold at x%.2f" % [l, Trade.GEAR_PRICE[l]])
+	var seen := {}
+	for l in [0, 3]:
+		village.stores["iron"] = Trade.LEVEL_DAYS[l]
+		var n := 0
+		for i in 60:
+			dice.seed = i
+			village.refresh_market(dice, 80)
+			n += village.market.filter(func(id): return Trade.item_ware(id) == "iron").size()
+		seen[l] = n
+	_check(seen[0] == 0 and seen[3] > 20, "no iron, nothing made of it on sale; plenty, more of it (%d)" % seen[3])
+	_check(MarketView.price_tip(village, "sword", true).contains("Iron here: plenty (×0.90 for gear)"), "the price's tooltip says so")
+	_stock(village, Trade.Level.ENOUGH)
+	# Every people's own place has a gift, no two texts alike, told in its tooltip.
+	var texts := {}
+	for id in Attachments.PLACES:
+		_check(Gifts.GIFTS.has(id) == Attachments.PLACES[id].has("race"), "%s: a gift if and only if it is a people's own" % id)
+		if Gifts.GIFTS.has(id):
+			texts[Gifts.text(id)] = true
+			_check(Attachments.tip(id).contains(Gifts.text(id)), "%s: its tooltip tells its gift" % id)
+	_check(texts.size() == 32, "32 gifts, no two alike")
+	# What they do: supplies sold only there, and not when the place is burnt.
+	for id in Gifts.GIFTS:
+		for kind in Gifts.GIFTS[id].get("sells", []):
+			give.call("farms")
+			_check(not Supplies.sold_at(village, 80).has(kind), "%s is not sold elsewhere" % kind)
+			give.call(id)
+			_check(Supplies.sold_at(village, 80).has(kind) and Game.buy_supply(village, kind), "%s sells %s" % [id, kind])
+			village.attachments[0]["burnt_until"] = 90
+			_check(not Supplies.sold_at(village, 80).has(kind), "%s burnt: no %s" % [id, kind])
+	# Prices.
+	give.call("farms")
+	var plain := {"grain": Game.supply_price(village, "grain"), "mule": Game.beast_price(village, "mule"), "gambeson": Game.buy_price(village, "gambeson"),
+		"shield": Game.buy_price(village, "wooden_shield"), "mail": Game.buy_price(village, "ring_jerkin"), "arrows": Game.buy_price(village, "arrow_quiver")}
+	give.call("trampled_acres")
+	_check(Game.supply_price(village, "grain") < plain["grain"] and MarketView.supply_price_tip(village, "grain", true).contains("Trampled acres"), "the double sack: cheaper grain, and the tooltip says why")
+	give.call("great_herd")
+	_check(Game.beast_price(village, "mule") == roundi(90 * 0.7) and plain["mule"] == 90, "the great herd: a cheaper mule")
+	give.call("nettle_looms")
+	_check(Game.buy_price(village, "gambeson") < plain["gambeson"] and Game.buy_price(village, "sword") == usual, "the nettle looms: cheaper cloth armor, nothing else")
+	give.call("prop_yard")
+	village.refresh_market(dice, 80)
+	_check(Game.buy_price(village, "wooden_shield") < plain["shield"] and village.market.filter(func(id): return Gifts.in_group(id, "shields")).size() >= 2, "the prop-yard: shields, and cheaper")
+	give.call("sky_mine")
+	_check(Game.buy_price(village, "ring_jerkin") < plain["mail"], "the sky-mine: cheaper mail")
+	give.call("crown_cutters")
+	village.refresh_market(dice, 80)
+	_check(Game.buy_price(village, "arrow_quiver") < plain["arrows"] and village.market.has("great_quiver"), "the crown-cutters: arrows for half, great quivers in a village")
+	Game.time_days = 200.5  # winter
+	give.call("farms")
+	var dear := Game.supply_price(village, "bread")
+	give.call("cellar_fields")
+	_check(Game.supply_price(village, "bread") < dear, "the cellar fields: no winter price")
+	Game.time_days = 80.5
+	# Food and herbs that keep.
+	give.call("moon_sown_meadow")
+	_check(int(Gifts.kept(village, Supplies.entry("bread", 80), 80)["spoils"]) - 80 == 2 * (int(Supplies.entry("bread", 80)["spoils"]) - 80), "the moon-sown meadow: bread keeps twice as long")
+	give.call("blind_fish_pools")
+	Game.supplies = []
+	_check(Game.buy_supply(village, "dried_fish") and int(Game.supplies[-1]["spoils"]) == -1, "the blind fish never spoils")
+	give.call("old_grove")
+	_check(Game.buy_supply(village, "herbs") and int(Game.supplies[-1]["spoils"]) == -1, "nor do the old grove's herbs")
+	# Better gear, more of it, the blade.
+	for pair in [["high_loom", "light"], ["singing_wood", "bows"], ["deep_forge", "metal"]]:
+		give.call(pair[0])
+		village.refresh_market(dice, 80)
+		_check(village.market.any(func(id): return Gifts.in_group(id, pair[1]) and GameData.item_grade(id) == "quality"), "%s: a Quality piece in a village's market" % pair[0])
+	give.call("lance_makers")
+	village.refresh_market(dice, 80)
+	_check(village.market.filter(func(id): return Gifts.in_group(id, "poles")).size() >= 3, "the lance-makers: three more spears or polearms")
+	give.call("star_iron_hollow")
+	village.refresh_market(dice, 80, 0)
+	var blade := Gifts.season_blade(village, 80)
+	_check(not village.market.has(blade), "no star-iron blade in the early days")
+	village.refresh_market(dice, 80, 1)
+	_check(village.market.has(blade) and GameData.item_grade(blade) == "masterwork", "the star-iron blade of the season (%s)" % blade)
+	_check(Game.buy_item(village, village.market.find(blade)), "bought")
+	village.refresh_market(dice, 83, 1)
+	_check(not village.market.has(blade), "one a season")
+	village.refresh_market(dice, 80 + Seasons.LENGTH, 1)
+	_check(village.market.has(Gifts.season_blade(village, 80 + Seasons.LENGTH)), "another the next")
+	# Services in a village.
+	give.call("farms")
+	_check(not Game.has_smith(village) and not Game.has_surgeon(village), "no smith nor surgeon in a village")
+	var m: Combatant = Game.company[0]
+	m.add_injury("bruised_arm", "melee_skill", -8, 6.0)
+	give.call("healers_camp")
+	_check(Game.has_surgeon(village) and Game.surgeon_cost(village, m, 0, false) == ceili(3 * Game.SURGEON_DAY_PRICE * 0.5), "but for the healers' camp, at half the price")
+	give.call("boiling_vats")
+	m.set_gear("chest", "chainmail")
+	m.armor_wear = {"chest": 40}
+	_check(Game.has_smith(village) and absi(Game.smith_cost(village) * 2 - Game.smith_cost()) <= 1 and Game.mend_at_smith(village), "and the boiling vats' armorers")
+	# Stores: the cliff granary's settlement, and the ford nets' neighbours.
+	give.call("cliff_granary")
+	village.stores["grain"] = 0.0
+	var other: Town = w.towns.filter(func(t): return t != village and Vector2(t.cell).distance_to(Vector2(village.cell)) <= 14.0)[0]
+	other.attachments = []
+	other.stores["fish"] = 0.0
+	Trade.daily(w, 81)
+	_check(Trade.level(village, "grain") >= Trade.Level.ENOUGH, "the cliff granary: never short of grain")
+	give.call("ford_nets")
+	Trade.daily(w, 82)
+	_check(Trade.level(other, "fish") >= Trade.Level.ENOUGH, "the ford nets: nor their neighbours of fish")
+	# The kit: each piece on sale once, bought for good, and what it does.
+	for place in Gifts.GIFTS:
+		if not Gifts.GIFTS[place].has("kit"):
+			continue
+		var id := str(Gifts.GIFTS[place]["kit"])
+		give.call(place)
+		_check(Game.kit_for_sale(village) == id, "%s sells %s" % [place, id])
+		var view := MarketView.new(village)
+		_check(view.find_child("BuyKit_" + id, true, false) != null, "it is in the market")
+		view.free()
+		_check(Game.buy_kit(village, id) and Game.has_kit(id) and not Game.buy_kit(village, id) and Game.kit_for_sale(village) == "", "%s: bought once" % id)
+	_check(Game.kit.size() == Gifts.KIT.size(), "the whole kit (%d)" % Game.kit.size())
+	Game.supplies = []
+	Game.gain_supply("bread", 10, 80)
+	_check(int(Game.supplies[0]["spoils"]) - 80 == ceili((int(Supplies.entry("bread", 80)["spoils"]) - 80) * 1.5), "in the wraps food keeps half as long again")
+	Game.supplies = []
+	Game.beasts = ["mule"]
+	var limit := Game.carry_limit()
+	var pace := Game.travel_pace()
+	Game.time_days = 200.5
+	var mood := m.mood
+	Game._cold_night(200)
+	_check(m.mood == mood, "no cold nights in the felt tent")
+	var all_kit: Array = Game.kit
+	Game.kit = []
+	_check(limit - Game.carry_limit() == 20 and is_equal_approx(pace / Game.travel_pace(), 1.05), "the harness carries more, the soles march faster")
+	Game._cold_night(200)
+	_check(m.mood < mood, "without the tent the night is cold")
+	_check(Gifts.poison_turns(4) == 4, "poison runs its course without the flask")
+	var at := w.player_pos
+	for y in w.height:
+		for x in w.width:
+			if w.climate_at(Vector2i(x, y)) == WorldState.Climate.SNOW:
+				w.player_pos = w.cell_center(Vector2i(x, y))
+	var on_snow := Game.travel_pace()
+	Game.kit = ["fur_cloaks", "lichen_flask"]
+	_check(is_equal_approx(Game.travel_pace() / on_snow, Gifts.CLOAKS_PACE), "the fur cloaks march faster over snow")
+	_check(Gifts.poison_turns(4) == 2 and Gifts.poison_turns(1) == 1, "with the flask, half as long, a turn at least")
+	w.player_pos = w.cell_center(village.cell)
+	Game.world.climate[village.cell.y * w.width + village.cell.x] = WorldState.Climate.TEMPERATE
+	Game.time_days = 80.5
+	_check(is_equal_approx(Game.travel_pace(), on_snow), "and no faster elsewhere")
+	w.player_pos = at
+	Game.kit = []
+	# The trout lifts the mood of the night.
+	m.mood = 50
+	Game.food_log = [["bread", "grain"], ["bread", "grain"], ["bread", "grain"]]
+	Game.supplies = [Supplies.entry("smoked_trout", 200)]
+	Game._eat(200)
+	var with_trout := m.mood
+	m.mood = 50
+	Game.food_log = [["bread", "grain"], ["bread", "grain"], ["bread", "grain"]]
+	Game.supplies = [Supplies.entry("dried_fish", 200)]
+	Game._eat(200)
+	_check(with_trout > m.mood, "a supper of smoked trout (%d against %d)" % [with_trout, m.mood])
+	Game.kit = all_kit
+	var d := Game.to_save_dict()
+	_check(d["kit"] == all_kit, "the kit goes into the save")
+	Game.world = kept["world"]
+	Game.gold = kept["gold"]
+	Game.town_rep = kept["rep"]
+	Game.supplies = kept["supplies"]
+	Game.stash = kept["stash"]
+	Game.company = kept["company"]
+	Game.contracts = kept["contracts"]
+	Game.kit = kept["kit"]
+	Game.beasts = kept["beasts"]
+	Game.time_days = kept["days"]
 
 
 ## Step 32c (docs/trade.md): bands that burn or hold what stands around the settlements: they go there, their time, what it
@@ -1020,8 +1229,10 @@ func _test_living_off_the_land() -> void:
 ## Step 30g: the supplies' icons: a painted one where it is in assets/ui/supply_icons/, else the drawn one; every
 ## name the prompts ask for is one the game shows.
 func _test_supply_icons() -> void:
-	var names: Array = Supplies.KINDS.keys() + Supplies.TYPES + ["load"] + Supplies.BEASTS.keys()
-	_check(names.size() == 19, "19 supply icons, as the prompts list (%d)" % names.size())
+	var names: Array = Supplies.KINDS.keys() + Supplies.TYPES + ["load"] + Supplies.BEASTS.keys() + Gifts.KIT.keys()
+	# Step 32d: the peoples' own supplies and the kit, sheet D of the prompts, drawn in code until it is painted.
+	var sheet_d: Array = Supplies.KINDS.keys().filter(func(id): return Supplies.KINDS[id].has("gift")) + Gifts.KIT.keys()
+	_check(names.size() == 31 and sheet_d.size() == 12, "31 supply icons, as the prompts list (%d, %d of them new)" % [names.size(), sheet_d.size()])
 	var painted := 0
 	for id in names:
 		var tex := Supplies.icon_texture(id)
@@ -1036,7 +1247,7 @@ func _test_supply_icons() -> void:
 		for file in DirAccess.get_files_at(Supplies.ICON_DIR):
 			if file.ends_with(".png"):
 				_check(names.has(file.get_basename()), "the supply icon %s is one the game asks for" % file)
-	_check(painted == names.size(), "every supply icon is painted (%d of %d)" % [painted, names.size()])
+	_check(names.all(func(id): return sheet_d.has(id) or Supplies.icon_texture(id) != null), "every icon of the first sheets is painted (%d of %d)" % [painted, names.size()])
 
 
 ## Step 31a: the calendar (four seasons of 60 days from early spring), winter's snow creeping south over the temperate

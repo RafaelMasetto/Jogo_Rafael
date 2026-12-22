@@ -11,16 +11,16 @@ extends RefCounted
 const WARES := ["grain", "meat", "fish", "herbs", "cloth", "hides", "timber", "iron"]
 const WARE_NAMES := {"grain": "Grain", "meat": "Meat", "fish": "Fish", "herbs": "Herbs", "cloth": "Cloth", "hides": "Hides",
 	"timber": "Timber", "iron": "Iron"}
-## What a ware goes into, of what follows its level today (step 32d adds the gear).
+## What a ware goes into (step 32d: the gear too, item_ware).
 const WARE_USES := {
 	"grain": "bread, sacks of grain and hardtack",
 	"meat": "salt pork and the pack mule",
 	"fish": "dried fish",
 	"herbs": "herbs and salves and the surgeon's chest",
-	"cloth": "bandages",
-	"hides": "straps, boots and saddles, which the merchants carry",
-	"timber": "carts",
-	"iron": "tool rolls and smith's kits",
+	"cloth": "bandages, tunics, gambesons and hoods",
+	"hides": "leather armor, gloves, leggings and boots",
+	"timber": "carts, bows, crossbows, arrows, shields, spears and polearms",
+	"iron": "tools, blades, axes and maces, mail, plate and helmets",
 }
 
 enum Level { NONE, SHORT, ENOUGH, PLENTY }
@@ -31,6 +31,11 @@ const LEVEL_DAYS := [0.0, 1.5, 5.0, 12.0]
 const MOST_DAYS := 20.0
 ## What the level does to a price.
 const PRICE := [1.8, 1.35, 1.0, 0.7]
+
+## Step 32d, the gear, gently (the owner's answer): what a level does to its price, and how often it turns up in a market
+## (against 2 for Enough).
+const GEAR_PRICE := [1.25, 1.15, 1.0, 0.9]
+const GEAR_STOCK := [0, 1, 2, 4]
 
 ## How many attachments a settlement has, what it uses of each ware a day, and the carts its merchants send out.
 const PLACES := {"village": 1, "town": 2, "city": 3, "castle": 1}
@@ -313,6 +318,33 @@ static func level(t: Town, ware: String) -> int:
 	return level_for(float(t.stores.get(ware, MAKE_DO_DAYS)))
 
 
+## Step 32d: the ware a piece of gear is made of ("" for what follows none: accessories).
+static func item_ware(id: String) -> String:
+	if GameData.WEAPONS.has(id):
+		if GameData.weapon_path(id) == "javelin" or ["bow", "crossbow", "spear", "polearm"].has(str(GameData.WEAPONS[id].get("family", ""))):
+			return "timber"
+		return "iron"
+	if not GameData.ARMORS.has(id):
+		return ""
+	if ["tunic", "gambeson", "hood"].has(id):
+		return "cloth"
+	if ["leather_gloves", "leather_leggings", "hobnailed_boots"].has(id):
+		return "hides"
+	match GameData.armor_path(id):
+		"light_armor":
+			return "hides"
+		"round_shield", "heater", "tower_shield":
+			return "timber"
+		"medium_armor", "heavy_armor", "open_helmet", "closed_helmet", "hands", "legs", "feet", "buckler":
+			return "iron"
+	return "timber" if GameData.item_slot(id) == "usable" and GameData.item_ammo(id) != "" else ""
+
+
+static func gear_factor(t: Town, id: String) -> float:
+	var ware := item_ware(id)
+	return float(GEAR_PRICE[level(t, ware)]) if ware != "" else 1.0
+
+
 static func price_factor(t: Town, ware: String) -> float:
 	return float(PRICE[level(t, ware)]) if WARES.has(ware) else 1.0
 
@@ -321,6 +353,14 @@ static func price_factor(t: Town, ware: String) -> float:
 static func daily(w: WorldState, day: int) -> void:
 	for t in w.towns:
 		_make_and_use(t, w, day)
+	for t in w.towns:  # step 32d: the gifts that see to a settlement's store, or its neighbours'
+		for g in Gifts.working(w, t, day):
+			if g.has("floor"):
+				t.stores[g["floor"]] = maxf(float(t.stores[g["floor"]]), MAKE_DO_DAYS)
+			if g.has("reach"):
+				for other in w.towns:
+					if Vector2(other.cell).distance_to(Vector2(t.cell)) <= float(g["reach"]["tiles"]) and not other.is_sacked(day):
+						other.stores[g["reach"]["ware"]] = maxf(float(other.stores.get(g["reach"]["ware"], 0.0)), MAKE_DO_DAYS)
 	trouble(w, day)
 	send_out(w, day)
 	for t in w.towns:

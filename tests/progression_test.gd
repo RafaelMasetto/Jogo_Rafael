@@ -877,6 +877,9 @@ func _test_icons_and_missing_art() -> void:
 func _test_market() -> void:
 	_new_campaign(13)
 	var town: Town = Game.world.towns[0]
+	town.attachments = []  # step 32d: no gift, and enough of every ware: the usual prices and stock
+	for ware in Trade.WARES:
+		town.stores[ware] = 6.0
 	Game.visit_town(town)
 	var rolled: Array = town.market.filter(func(id): return GameData.item_ammo(id) == "")
 	_check(rolled.size() >= 4 and rolled.size() <= 6, "market with 4 to 6 items by the dice")

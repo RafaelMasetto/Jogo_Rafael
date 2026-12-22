@@ -19,6 +19,7 @@ const TYPE_COLORS := {"food": Color(0.86, 0.72, 0.42), "tools": Color(0.68, 0.72
 ## before it spoils (0: it keeps); "price", what a whole one is worth in gold (see price());
 ## "sold_in", the kinds of settlement whose market has it ([] : never sold, it only comes from loot or the land);
 ## "ware" (step 32a, Trade.WARES), what it is made of: its level in a settlement sets the price and whether it is on sale;
+## "gift" (step 32d): sold only where a people's attachment makes it (Gifts, "sells"); "mood", added the night it is eaten;
 ## "needs", if set, the level the ware must have there to be sold (else any but None); "weight", what a whole one weighs (step 30e; less as it empties).
 const KINDS := {
 	"bread": {"ware": "grain", "type": "food", "name": "Bread and cheese", "units": 10, "keeps": 5, "price": 8, "weight": 4,
@@ -50,6 +51,19 @@ const KINDS := {
 		"desc": "Yarrow, comfrey and willow bark, and salves of lard and honey. They lose their strength in a month."},
 	"surgeon_chest": {"ware": "herbs", "type": "medicine", "name": "Surgeon's chest", "units": 30, "keeps": 0, "price": 75, "weight": 8,
 		"sold_in": ["city", "castle"], "desc": "Saws, needles, silk thread, poppy and strong wine in a brass-bound chest."},
+	# Step 32d: sold only by the peoples' own attachments (Gifts).
+	"goat_cheese": {"ware": "meat", "type": "food", "name": "Goat's cheese", "units": 15, "keeps": 20, "price": 14, "weight": 6,
+		"sold_in": [], "gift": true, "desc": "Small hard white cheeses rolled in ash, sharp enough to wake the dead."},
+	"dried_hare": {"ware": "meat", "type": "food", "name": "Dried hare", "units": 15, "keeps": 90, "price": 22, "weight": 3,
+		"sold_in": [], "gift": true, "desc": "Hare cut in ribbons and dried in the wind of the heights: hardly any weight, and it keeps."},
+	"smoked_trout": {"ware": "fish", "type": "food", "name": "Smoked trout", "units": 15, "keeps": 25, "price": 24, "weight": 6,
+		"sold_in": [], "gift": true, "mood": 1, "desc": "Whole trout smoked over alder and juniper. The night it is eaten, nobody complains of anything."},
+	"fish_basket": {"ware": "fish", "type": "food", "name": "Basket of fish", "units": 30, "keeps": 12, "price": 20, "weight": 12,
+		"sold_in": [], "gift": true, "desc": "A wicker basket as tall as a child, packed with salted fish. Heavy, cheap, and best eaten soon."},
+	"bear_salve": {"ware": "herbs", "type": "medicine", "name": "Bear-grease salve", "units": 25, "keeps": 0, "price": 28, "weight": 5,
+		"sold_in": [], "gift": true, "desc": "A clay pot of grease, pine tar and ground stone. It stinks for days, and it closes a wound."},
+	"nail_barrel": {"ware": "iron", "type": "tools", "name": "Barrel of nails", "units": 40, "keeps": 0, "price": 62, "weight": 26,
+		"sold_in": [], "gift": true, "desc": "Nails, rivets, horseshoes and a hammer to argue with them. It takes two to lift it."},
 }
 
 ## A sacked settlement sells no food, and asks this much more for the rest.
@@ -282,9 +296,10 @@ static func ware_of(id: String) -> String:
 ## (step 32a: nothing made of a ware it has none of), and no food while sacked.
 static func sold_at(town: Town, day: int) -> Array:
 	var out: Array = []
+	var gifts := Gifts.sells(town)  # step 32d
 	for id in KINDS:
 		var k: Dictionary = KINDS[id]
-		if not (k["sold_in"] as Array).has(town.kind):
+		if not (k["sold_in"] as Array).has(town.kind) and not gifts.has(id):
 			continue
 		if Trade.level(town, str(k["ware"])) < int(k.get("needs", Trade.Level.SHORT)):
 			continue
@@ -299,8 +314,8 @@ static func sold_at(town: Town, day: int) -> Array:
 static func place_factor(town: Town, id: String, day: int) -> float:
 	var f := SACKED_FACTOR if town.is_sacked(day) else Trade.price_factor(town, ware_of(id))
 	if type_of(id) == "food":
-		f *= Seasons.food_price(day)
-	return f
+		f *= minf(1.0, Seasons.food_price(day)) if Gifts.out_of_season(town, id) else Seasons.food_price(day)
+	return f * Gifts.supply_factor(town, id)  # step 32d
 
 
 ## What a whole one of a kind costs in a settlement, "standing" being Game.price_factor there.
@@ -340,7 +355,9 @@ static func kind_tip(id: String) -> String:
 	lines.append(Loc.t("%d units of %s.") % [int(k["units"]), type_name(str(k["type"])).to_lower()])
 	lines.append(Loc.t("Keeps for %d days, then spoils.") % int(k["keeps"]) if int(k["keeps"]) > 0 else Loc.t("It keeps."))
 	lines.append(Loc.t("Weighs %d when full.") % int(k.get("weight", 0)))
-	if (k["sold_in"] as Array).is_empty():
+	if k.has("gift"):
+		lines.append(Loc.t("Sold only where it is made, by a people's own hands."))
+	elif (k["sold_in"] as Array).is_empty():
 		lines.append(Loc.t("Not sold in markets: it comes from the land and from loot."))
 	return "\n".join(lines)
 
@@ -369,7 +386,7 @@ static func icon(kind_or_type: String, size := 32) -> Control:
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return tr
 	var type := kind_or_type if TYPES.has(kind_or_type) else type_of(kind_or_type)
-	if kind_or_type == "load" or BEASTS.has(kind_or_type):  # step 30e: the load, the mule and the cart
+	if kind_or_type == "load" or BEASTS.has(kind_or_type) or Gifts.KIT.has(kind_or_type):  # step 30e: the load, the mule and the cart; 32d: the kit
 		type = "load"
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(size, size)

@@ -7,6 +7,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **Step 36, hiding and surprise in battle: the design is drafted** (2026-12-22, `docs/hiding_and_surprise.md`), its ground measured on
+  300 generated battlefields; nothing in the game yet. **Waiting for the owner's answers to its seven questions**, then **36a**, lying
+  low. No painting needed but one icon and one mark.
 - **To paint: seventeen second scenes of fourteen events** (the owner, 2026-12-22: "if you feel an event needs more than one art, just write
   the prompts, I'll paint it"): `art_source/gemini/event_pictures_scenes_prompts.md`, in the queue after the trade events' pictures (four
   wait for one of those, which they attach). The game asks for each already and shows the event's first picture until it is in: once
@@ -4253,7 +4256,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**35c.** Armor priced by what it gives, heavy body armor sold in cities and castles only~~ Done (see *Done*).
 36. **Hiding and surprise in battle** (the owner, 2026-12-19: a step of its own, after the fog; was step 35, moved after
     the armor by weight on 2026-12-20): a fighter standing still by trees seen only from nearer; a band that ambushes the
-    company starting unseen in cover; a camp caught asleep. A design to settle with the owner first.
+    company starting unseen in cover; a camp caught asleep. **Drafted** in `docs/hiding_and_surprise.md` (2026-12-22), with seven
+    questions for the owner. Parts (a draft): **36a** lying low, **36b** the first blow from hiding, **36c** ambushes by bands,
+    **36d** the camp at night and the sleeping lairs, **36e** the company's own ambush, placing its fighters, **36f** balance runs.
 37. **The monsters' own actions animated** (the owner, 2026-12-21: "monsters have specific actions of their own. We need
     to give each monster their own animations for such actions"). Today every beast plays its plain bite, gore or spit for
     all its actions. The battle already plays an action's own clip (its `motion`) when the figure has one.

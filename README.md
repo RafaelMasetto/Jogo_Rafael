@@ -2024,6 +2024,10 @@ tools/march_sim.tscn          step 30g: a month's march of a new company through
                               --faction=undead --market-every=7 --quiet`, `--start-day=181` to start in winter (31e:
                               a line for each season in the summary; a few seconds a run, a year about a minute; saves
                               in user://saves_march)
+tools/trade_sim.tscn          step 32's design (docs/trade.md): the draft of settlements' attachments and trade tried on
+                              generated worlds (attachments a world, how scarce each ware is with carts and without, carts
+                              on the road); `-- --worlds=8 --presets=medium --lost=0.15`, or `--one=medium:1` for one world
+                              settlement by settlement (about ten seconds a preset; saves nothing)
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue
                               their Endurance, the gear's fatigue, the pool, the blow's cost, how many blows a fresh

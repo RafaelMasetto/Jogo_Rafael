@@ -7,6 +7,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **Now: step 32, settlements' attachments, production and trade** (the owner's pick, 2026-12-22, as work that waits for no
+  painting): **the design is drafted** (`docs/trade.md`), its numbers tried on 48 generated worlds
+  (`tools/trade_sim.tscn`); nothing in the game yet. **Waiting for the owner's answers to its six questions** (carts on the
+  map, warbands burning attachments, gear by the wares, trade goods, robbing carts, the peoples' own attachments). **Next:
+  32a**, the attachments and the levels. Also open and free of painting: the elf woman's baked clips no action plays yet
+  (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse, break their nerve), step 36's design.
 - **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
   thick, orcs thin and weak-looking). PixelLab drew every people at about 42-47 art pixels tall and the battle shows them
   at one scale. Targets: human 46, elf 47, dwarf about 36 (as broad), goblin about 33 (wiry), orc about 54 (half again a
@@ -3978,9 +3984,15 @@ enemies, weapons and armor), and an interface of our own (the current one is too
 32. **Settlements' attachments, production and trade** (the owner, 2026-12-18: settlements will have "attachments" in
     many ways, which dictate what a settlement produces on its own, and that in turn the cost of things in settlements,
     together with trade): farms, mills, mines, fisheries, herb gardens, smithies... attached to each settlement; what it
-    makes and lacks; trade between settlements (caravans already travel: the escort and caravan contracts); the prices of
-    supplies and gear from them, replacing step 30's stand-in (`Game.supply_price`). Not designed yet: to plan with the
-    owner.
+    makes and lacks; trade between settlements (a caravan exists only as an escort contract's client today: none travels by
+    itself); the prices of supplies and gear from them, replacing step 30's stand-in (`Game.supply_price`). **Drafted** in
+    `docs/trade.md` (2026-12-22), with six questions for the owner. Parts (a draft):
+    - **32a.** The attachments and the levels: chosen from the map, drawn in code; the stores, prices and what is on sale.
+    - **32b.** The carts on the map: they travel, trade and are robbed; the caravan contract's caravan is one of them.
+    - **32c.** Trouble: attachments burnt and held, the news, the contracts to clear one and to bring a ware.
+    - **32d.** Gear by the wares, and the peoples' own attachments.
+    - **32e.** Seasons and balance.
+    - **32f.** Trade goods, if the owner wants them.
 33. **Weapon grades and warbands by step** (the owner, 2026-12-18). Every weapon people make sits on a **path** of its own,
     a weapon at each of **five grades**: **Common, Quality, Professional, Masterwork, Named**. Every weapon type has a path
     for one hand and one for two hands where both make sense; the **cleaver** and the **flail** are types of their own, with

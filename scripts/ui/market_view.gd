@@ -242,9 +242,9 @@ static func supply_price_tip(town: Town, id: String, buying: bool) -> String:
 		text += "\n" + Loc.t("Sacked: everything costs twice as much, and there is no food.")
 	else:
 		text += "\n" + ware_line(town, Supplies.ware_of(id))
-	if buying and Supplies.type_of(id) == "food" and not is_equal_approx(Seasons.food_price(Game.day()), 1.0):  # step 31b
-		text += "\n" + Loc.t("%s: food costs x%.2f (%s); counted in the factor above.") % [Seasons.season_name(Game.day()),
-			Seasons.food_price(Game.day()), Loc.t(Seasons.FOOD_PRICE_WHY[Seasons.season(Game.day())])]
+	var word: String = Seasons.FOOD_WORDS[Seasons.season(Game.day())]
+	if buying and Supplies.type_of(id) == "food" and word != "":  # steps 31b and 32e
+		text += "\n" + Loc.t("%s: %s.") % [Seasons.season_name(Game.day()), Loc.t(word)]
 	return text + _gift_line(town, id)
 
 

@@ -7,7 +7,8 @@ extends Node
 ## world's own warbands, which roam and grow as in a campaign, one of them falling every third day (any of them, as if to a
 ## company that never looks at the carts): how many trips, how many carts
 ## were attacked, robbed and saved by their guards; (32c) how often an
-## attachment is burnt or taken, how many are so at a time, how many settlements ask for goods.
+## attachment is burnt or taken, how many are so at a time, how many settlements ask for goods; (32e) for each season the days went
+## through (`--days=240` for a year), the prices of food and of the rest against the usual.
 ##
 ## Usage (from the project folder; about ten seconds a preset at 8 worlds; presets can run side by side, nothing is saved):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tools/trade_sim.tscn -- [--worlds=8]
@@ -68,6 +69,7 @@ func _run_preset(preset: String) -> void:
 	var own := 0
 	var road := 0
 	var changes := 0
+	var by_season := {}  # season -> [the food's price factors added up, how many, the other wares', how many, Nones, asking]
 	var states := {"burnt": 0, "held": 0}
 	var bringing := 0
 	var fate := {"burning": 0, "burnt": 0, "held": 0, "attacked": 0, "robbed": 0, "driven_off": 0}
@@ -95,7 +97,7 @@ func _run_preset(preset: String) -> void:
 				used[a["id"]] = true
 		for d in days:  # nobody carts anything
 			for t in w.towns:
-				Trade._make_and_use(t)
+				Trade._make_and_use(t, null, d + 1)
 				for ware in Trade.WARES:
 					t.stores[ware] = clampf(t.stores[ware], 0.0, Trade.MOST_DAYS)
 					if d >= WARM_UP:
@@ -116,7 +118,14 @@ func _run_preset(preset: String) -> void:
 			if d <= WARM_UP:
 				continue
 			bands += w.parties.size()
+			var part: Array = by_season.get_or_add(Seasons.season(d), [0.0, 0, 0.0, 0, 0, 0])
 			for t in w.towns:
+				part[5] += mini(1, Trade.wanted(t, d).size())
+				for ware in Trade.WARES:
+					var at := 0 if Trade.FOOD_WARES.has(ware) else 2
+					part[at] += Trade.price_factor(t, ware)
+					part[at + 1] += 1
+					part[4] += 1 if Trade.level(t, ware) == Trade.Level.NONE else 0
 				bringing += mini(1, Trade.wanted(t, d).size())
 				for a in t.attachments:
 					var state := Trade.place_state(w, a, d)
@@ -151,7 +160,10 @@ func _run_preset(preset: String) -> void:
 	print("   attachments (32c): a fire every %.1f days, one taken every %.1f; burnt %.2f and held %.2f at a time; settlements asking for goods %.1f%%" % [
 		counted / maxi(1, fate["burnt"]), counted / maxi(1, fate["held"]), states["burnt"] / counted, states["held"] / counted,
 		100.0 * bringing / counted / (float(settlements) / worlds)])
-
+	for season in by_season:  # step 32e
+		var p: Array = by_season[season]
+		print("   %-7s food x%.2f, the rest x%.2f, none of a ware %.1f%%, settlements asking for goods %.1f%%" % [Seasons.NAMES[season], p[0] / p[1],
+			p[2] / p[3], 100.0 * p[4] / (p[1] + p[3]), 100.0 * p[5] * Trade.WARES.size() / (p[1] + p[3])])
 
 ## A day of the map: the carts and the warbands move, and new bands come, with the company far away.
 const STEPS := 40

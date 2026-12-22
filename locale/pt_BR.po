@@ -14572,14 +14572,14 @@ msgid "The snow is melting from the south (%d%% of the land still white)."
 msgstr "A neve está derretendo a partir do sul (%d%% da terra ainda branca)."
 
 # Step 31b: the land and food by season
-msgid "the stores are low before the harvest"
-msgstr "os estoques estão baixos antes da colheita"
+msgid "food grows dear: the stores are low before the harvest"
+msgstr "a comida encarece: os estoques estão baixos antes da colheita"
 
-msgid "the harvest is in"
-msgstr "a colheita foi recolhida"
+msgid "food is cheap: the harvest is in"
+msgstr "a comida está barata: a colheita foi recolhida"
 
-msgid "winter: little comes to market"
-msgstr "inverno: pouco chega ao mercado"
+msgid "food grows dear: hardly any is made"
+msgstr "a comida encarece: quase nada se produz"
 
 msgid "no foraging or hunting"
 msgstr "nada de coleta nem caça"
@@ -14593,8 +14593,8 @@ msgstr "coleta de %d por noite"
 msgid "a hunter brings %d fresh meat"
 msgstr "um caçador traz %d de carne fresca"
 
-msgid "food costs x%.2f (%s)"
-msgstr "a comida custa x%.2f (%s)"
+msgid "it makes nothing until spring."
+msgstr "não produz nada até a primavera."
 
 msgid "fresh food spoils a day sooner"
 msgstr "a comida fresca estraga um dia antes"
@@ -14605,8 +14605,17 @@ msgstr "a comida fresca dura o dobro"
 msgid "Nothing from the land here: no foraging or hunting in winter, nor where the snow lies."
 msgstr "Nada da terra aqui: nada de coleta nem caça no inverno, nem onde a neve cobre o chão."
 
-msgid "%s: food costs x%.2f (%s); counted in the factor above."
-msgstr "%s: a comida custa x%.2f (%s); já contado no fator acima."
+msgid "it makes little."
+msgstr "produz pouco."
+
+msgid "it makes less than usual."
+msgstr "produz menos que o costume."
+
+msgid "it makes more than usual."
+msgstr "produz mais que o costume."
+
+msgid "it makes twice its usual."
+msgstr "produz o dobro do costume."
 
 msgid "%s: %s."
 msgstr "%s: %s."
@@ -17723,8 +17732,8 @@ msgstr "\"{deed}, tudo pesado e guardado.\" Lá fora já se formou uma fila, e d
 
 # ---- Step 32d: the gifts, the kit, gear by the wares
 
-msgid "Under the mountain there is no winter: bread, grain and hardtack never cost more here for the season."
-msgstr "Sob a montanha não há inverno: pão, grãos e biscoito de marinheiro nunca custam mais aqui por causa da estação."
+msgid "Under the mountain there is no winter: these fields give as much under the snow as in summer."
+msgstr "Sob a montanha não há inverno: estas lavouras dão tanto sob a neve quanto no verão."
 
 msgid "Bread baked from this rye keeps twice as long."
 msgstr "O pão feito deste centeio dura o dobro."

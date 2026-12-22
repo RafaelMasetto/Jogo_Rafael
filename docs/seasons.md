@@ -43,7 +43,7 @@ The owner's ask (2026-12-18, from step 30's design): a year of seasons on the wo
 | **Foraging** | 1 a night (shoots, nettles) | 1 or 2 | 2 (nuts, berries, the harvest's leavings) | **nothing** |
 | **Hunting** | as now | as now | +1 a hunter (the deer are fat) | **nothing** (the owner's words) |
 | **Food spoils** | as now | **faster**: fresh meat, bread, roots and berries keep a day less | as now | **slower**: fresh things keep twice as long |
-| **Food prices** | **dear** (x1.25: the stores are low before the harvest) | as now | **cheap** (x0.8: the harvest is in) | **dear** (x1.3) |
+| **Food prices** (since step 32e by what is made in each season, `docs/trade.md`; the numbers are 31b's, which it was tuned to) | **dear** (x1.25: the stores are low before the harvest) | as now | **cheap** (x0.8: the harvest is in) | **dear** (x1.3) |
 | **Camp** | | | | **cold nights**: mood -1 each night in camp unless Winter-born (the inn is warm) |
 | **Battles** | | | | on temperate land, fought **on the snow battlefield** (Winter-born and Salt-boiler feel it) |
 | **Map** | greener, wet | the base look | golden-brown tint | the **snow art** over the temperate land; rivers in the North pale and frozen |
@@ -64,7 +64,7 @@ The **Desert** has no snow: its winter is mild (no heat penalty, foraging still 
   procession in winter, the **Poludnitsa** (the noon wraith of the fields) in summer, a spring flood, a winter village
   begging for food.
 - **Contracts**: caravans and escorts fewer in winter (the roads are bad), more in summer and autumn (the harvest goes
-  to market) **(later, with step 32's trade)**.
+  to market) (done with step 32e).
 
 ## Parts (a draft)
 

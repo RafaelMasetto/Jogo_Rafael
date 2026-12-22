@@ -46,6 +46,7 @@ func _ready() -> void:
 	_test_carts()  # step 32b
 	_test_place_trouble()  # step 32c
 	_test_gifts()  # step 32d
+	_test_season_trade()  # step 32e
 	_test_hunger()  # step 30b
 	_test_tools()  # step 30c
 	_test_medicine()  # step 30d
@@ -153,7 +154,7 @@ func _test_supplies() -> void:
 	_check(v_sold.has("dried_fish"), "dried fish where there is enough fish")
 	village.stores["fish"] = 3.0
 	_check(not Supplies.sold_at(village, day).has("dried_fish"), "and not where fish is short")
-	var season := Seasons.food_price(day)
+	var season := 1.0  # (step 32e: the seasons work through what is made, not on the price)
 	for l in 4:
 		village.stores["grain"] = Trade.LEVEL_DAYS[l]
 		_check(Trade.level(village, "grain") == l and is_equal_approx(Supplies.place_factor(village, "bread", day), Trade.PRICE[l] * season),
@@ -212,6 +213,54 @@ func _test_supplies() -> void:
 	Game.town_rep = kept_town
 	Game.company = kept_company
 	Game.contracts = kept_contracts
+
+
+## Step 32e (docs/trade.md): the seasons work through what is made: the harvest, the empty winter, the frozen fishery; the prices
+## of a year; fewer caravans in winter; the words in the tooltips.
+func _test_season_trade() -> void:
+	var w := _generate(WorldSettings.from_preset("medium"), SEEDS[0])
+	w.parties.clear()
+	for ware in Trade.WARES:
+		_check(Trade.SEASON_MADE[ware].size() == 4 and absf(Trade.SEASON_MADE[ware].reduce(func(a, b): return a + b) / 4.0 - 0.9) < 0.21,
+			"%s: a year's making is near the usual" % ware)
+	var village: Town = w.towns.filter(func(t): return t.kind == "village")[0]
+	var here := {"id": "fishery", "cell": village.cell}
+	_check(Trade.season_made(w, {"id": "farms", "cell": village.cell}, Seasons.Season.WINTER) == 0.0 and Trade.season_made(w, {"id": "farms", "cell": village.cell}, Seasons.Season.AUTUMN) > 2.0,
+		"farms: the harvest, and nothing in winter")
+	var was: int = w.climate[village.cell.y * w.width + village.cell.x]
+	w.climate[village.cell.y * w.width + village.cell.x] = WorldState.Climate.SNOW
+	_check(Trade.season_made(w, here, Seasons.Season.WINTER) == 0.0 and Trade.season_made(w, here, Seasons.Season.SUMMER) > 0.0, "a northern fishery freezes in winter")
+	w.climate[village.cell.y * w.width + village.cell.x] = WorldState.Climate.TEMPERATE
+	_check(Trade.season_made(w, here, Seasons.Season.WINTER) > 0.0, "one in a mild land does not")
+	w.climate[village.cell.y * w.width + village.cell.x] = was
+	# A year (and the spring before it): food dear in spring and winter, cheap in autumn, near step 31's prices.
+	var price := [0.0, 0.0, 0.0, 0.0]
+	var n := [0, 0, 0, 0]
+	for d in range(1, 301):
+		Trade.daily(w, d)
+		for i in 4:
+			Trade.move_carts(w, 0.25, d)
+		if d <= 60:
+			continue
+		for t in w.towns:
+			for ware in Trade.FOOD_WARES:
+				price[Seasons.season(d)] += Trade.price_factor(t, ware)
+				n[Seasons.season(d)] += 1
+	for i in 4:
+		price[i] /= n[i]
+	_check(price[3] > price[1] + 0.05 and price[0] > price[1] + 0.05 and price[2] < price[1] - 0.05, "food: spring %.2f, summer %.2f, autumn %.2f, winter %.2f" % price)
+	_check(price[2] > 0.69 and price[2] < 0.9 and price[3] > 1.05 and price[3] < 1.36, "the harvest cheap, the winter dear, nobody ruined")
+	# The words.
+	var kept_world = Game.world
+	var kept_days := Game.time_days
+	Game.world = w
+	Game.time_days = 200.5
+	_check(Attachments.tip("farms").contains("nothing until spring"), "the farms' tooltip in winter")
+	_check(Seasons.land_line(200).contains("food grows dear") and MarketView.supply_price_tip(village, "bread", true).contains("Winter"), "and the day's and the market's")
+	Game.time_days = 130.5
+	_check(Attachments.tip("farms").contains("twice its usual") and not Attachments.tip("iron_mine").contains("Autumn"), "in autumn, and nothing said of what does not change")
+	Game.world = kept_world
+	Game.time_days = kept_days
 
 
 ## Step 32d (docs/trade.md): the gear's price and stock by its ware, and each people's gift: every one named, its text told in the
@@ -297,12 +346,17 @@ func _test_gifts() -> void:
 	give.call("crown_cutters")
 	village.refresh_market(dice, 80)
 	_check(Game.buy_price(village, "arrow_quiver") < plain["arrows"] and village.market.has("great_quiver"), "the crown-cutters: arrows for half, great quivers in a village")
-	Game.time_days = 200.5  # winter
 	give.call("farms")
-	var dear := Game.supply_price(village, "bread")
+	village.stores["grain"] = 8.0
+	for i in 20:
+		Trade._make_and_use(village, w, 200)
+	var lean := Trade.level(village, "grain")
 	give.call("cellar_fields")
-	_check(Game.supply_price(village, "bread") < dear, "the cellar fields: no winter price")
-	Game.time_days = 80.5
+	village.stores["grain"] = 8.0
+	for i in 20:
+		Trade._make_and_use(village, w, 200)
+	_check(lean == Trade.Level.SHORT and Trade.level(village, "grain") == Trade.Level.PLENTY, "the cellar fields: grain in the dead of winter")
+	_stock(village, Trade.Level.ENOUGH)
 	# Food and herbs that keep.
 	give.call("moon_sown_meadow")
 	_check(int(Gifts.kept(village, Supplies.entry("bread", 80), 80)["spoils"]) - 80 == 2 * (int(Supplies.entry("bread", 80)["spoils"]) - 80), "the moon-sown meadow: bread keeps twice as long")
@@ -1333,9 +1387,8 @@ func _test_seasons_land() -> void:
 	var spring := Supplies.price(town, "salt_pork", 1, 1.0)
 	var autumn := Supplies.price(town, "salt_pork", 121, 1.0)
 	var winter := Supplies.price(town, "salt_pork", 181, 1.0)
-	_check(spring > autumn and winter > spring and Supplies.price(town, "tool_roll", 1, 1.0) == Supplies.price(town, "tool_roll", 121, 1.0),
-		"food dear in spring and winter, cheap in autumn (%d, %d, %d); tools the same all year" % [spring, autumn, winter])
-	_check(Seasons.land_line(181).contains("no foraging or hunting") and Seasons.land_line(121).contains("x0.80"), "the season's line says so")
+	_check(spring == autumn and winter == spring, "the season itself moves no price: what is made does (step 32e, _test_season_trade)")
+	_check(Seasons.land_line(181).contains("no foraging or hunting") and Seasons.land_line(121).contains("food is cheap"), "the season's line says so")
 	# At camp: a forest with a hunter gives nothing in winter, nor under spring's last snow.
 	var kept := {"world": Game.world, "company": Game.company.duplicate(), "time": Game.time_days, "pos": w.player_pos}
 	Game.world = w

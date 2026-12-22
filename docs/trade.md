@@ -204,7 +204,8 @@ carts robbed:
   (medium 16 and 8), so the 15% above was a little dark. In a medium world 33% of the wares are Short, 24% Enough, 43% Plenty.
 - **With burnt and held attachments** (32c, a band falling every third day): in a medium world a fire every 15 days and a place taken
   every 21, 1.4 in trouble at a time; None stays about 1% of all wares, and 11% of the settlements ask for goods at a time.
-- **Not tried yet**: seasons.
+- **Through the seasons** (32e): in a medium world food costs x1.19 its usual in spring, x1.00 in summer, x0.74 in autumn and x1.16 in
+  winter (step 31's rule: x1.25, x1, x0.8, x1.3), and a year's march costs a company of six what it did, within about half a gold a day in any season.
 
 ## The parts (a draft)
 
@@ -214,7 +215,7 @@ carts robbed:
 - **32b. The carts on the map** (done 2026-12-22, save version 59; what was built is in the README, *The merchants' carts*): they travel, trade and are robbed; the caravan contract's caravan is one of them.
 - **32c. Trouble** (done 2026-12-22, save version 60; what was built is in the README, *Trouble at the attachments*): attachments burnt and held, the news, the two new contracts.
 - **32d. Gear by the wares** (done 2026-12-22, save version 61; its twelve icons to paint), and the 32 gifts of the peoples' own attachments.
-- **32e. Seasons and balance**: what is made by season, carts by season, `tools/march_sim.tscn` through a year against today's
+- **32e. Seasons and balance** (done 2026-12-22): what is made by season, carts by season, `tools/march_sim.tscn` through a year against today's
   costs of supplies.
 - **32f. Trade goods and valuables**: the goods and their markets, the loot of every enemy, their icons (a Gemini sheet for the
   owner, borrowed icons until then), the events about trade.

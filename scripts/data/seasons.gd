@@ -32,14 +32,14 @@ const ARRIVALS := [
 ## hunter, HUNT_AUTUMN more in autumn (the deer are fat), nothing in winter (the owner); none where snow lies.
 const FORAGE := [[1, 1], [1, 2], [2, 2], [0, 0]]
 const HUNT_AUTUMN := 1
-## Food prices by season (the stores low before the harvest in spring, the harvest in autumn, winter dear).
-const FOOD_PRICE := [1.25, 1.0, 0.8, 1.3]
 ## Fresh food (keeping FRESH_KEEPS days or fewer: bread, fresh meat, roots and berries) keeps SUMMER_LESS days less in
 ## summer (at least one) and WINTER_TIMES as long in winter.
 const FRESH_KEEPS := 5
 const SUMMER_LESS := 1
 const WINTER_TIMES := 2
-const FOOD_PRICE_WHY := ["the stores are low before the harvest", "", "the harvest is in", "winter: little comes to market"]
+## What food does in the markets, by season: since step 32e it follows what is made (Trade.SEASON_MADE), with no price rule of
+## its own; before, all food cost x1.25, x1, x0.8 and x1.3.
+const FOOD_WORDS := ["food grows dear: the stores are low before the harvest", "", "food is cheap: the harvest is in", "food grows dear: hardly any is made"]
 
 ## Step 31c, the march by season: spring's MUD on temperate grass and forest off the roads, its fords running high
 ## (FORD_SPRING times as slow); the Desert's SUMMER_HEAT; in winter the snowed land travels as snow does
@@ -149,10 +149,6 @@ static func hunt_units(day: int) -> int:
 	return Supplies.HUNT_UNITS
 
 
-static func food_price(day: int) -> float:
-	return FOOD_PRICE[season(day)]
-
-
 ## Step 31b: how long a kind bought or found on "day" keeps (its "keeps"; 0 keeps for good): fresh food less in summer,
 ## longer in winter.
 static func keeps(base: int, day: int) -> int:
@@ -199,9 +195,8 @@ static func land_line(day: int) -> String:
 	else:
 		parts.append(Loc.t("foraging %d to %d a night") % [int(f[0]), int(f[1])] if f[0] != f[1] else Loc.t("foraging %d a night") % int(f[0]))
 		parts.append(Loc.t("a hunter brings %d fresh meat") % hunt_units(day))
-	var price := food_price(day)
-	if not is_equal_approx(price, 1.0):
-		parts.append(Loc.t("food costs x%.2f (%s)") % [price, Loc.t(FOOD_PRICE_WHY[season(day)])])
+	if FOOD_WORDS[season(day)] != "":
+		parts.append(Loc.t(FOOD_WORDS[season(day)]))
 	match season(day):
 		Season.SUMMER:
 			parts.append(Loc.t("fresh food spoils a day sooner"))
@@ -249,5 +244,5 @@ static func all_texts() -> Array:
 	for p in PARTS:
 		out.append_array(p)
 	out.append_array(ARRIVALS)
-	out.append_array(FOOD_PRICE_WHY.filter(func(t): return t != ""))
+	out.append_array(FOOD_WORDS.filter(func(t): return t != ""))
 	return out

@@ -174,12 +174,35 @@ static func tip(id: String, town: Town = null) -> String:
 	if p.has("race"):
 		lines.append(Loc.t("The %s have their own way of doing it.") % Loc.t(str(GameData.race(str(p["race"]))["plural"])).to_lower())
 		lines.append(Gifts.text(id))  # step 32d
+	if Game.world != null:  # step 32e
+		for a in (town.attachments if town != null else [{"id": id, "cell": Vector2i(-1, -1)}]):
+			if a["id"] == id:
+				var word := season_text(Trade.season_made(Game.world if town != null else null, a, Seasons.season(Game.day())))
+				if word != "":
+					lines.append("%s: %s" % [Seasons.season_name(Game.day()), word])
+				break
 	return "\n".join(lines)
+
+
+## Step 32e: how much a season lets it make, in words ("" for its usual).
+const SEASON_WORDS := ["it makes nothing until spring.", "it makes little.", "it makes less than usual.", "it makes more than usual.", "it makes twice its usual."]
+
+
+static func season_text(share: float) -> String:
+	if share <= 0.0:
+		return Loc.t(SEASON_WORDS[0])
+	if share < 0.5:
+		return Loc.t(SEASON_WORDS[1])
+	if share < 0.95:
+		return Loc.t(SEASON_WORDS[2])
+	if share <= 1.05:
+		return ""
+	return Loc.t(SEASON_WORDS[3] if share < 2.0 else SEASON_WORDS[4])
 
 
 ## Every text of the catalogue, for the translation test.
 static func all_texts() -> Array:
-	var out: Array = []
+	var out: Array = SEASON_WORDS.duplicate()
 	for id in PLACES:
 		out.append(str(PLACES[id]["name"]))
 		out.append(str(PLACES[id]["desc"]))

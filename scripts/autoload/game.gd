@@ -2941,6 +2941,10 @@ func _refresh_contract_offers(town: Town) -> void:
 	var escort_kinds: Array = ContractTypes.ESCORTS.filter(func(e): return allowed.has(e))
 	if escort_kinds.size() > 1:
 		escort_kinds = [escort_kinds[posmod(town.id + day(), escort_kinds.size())]]
+	# Step 32e: in winter two caravans in three stay home; in summer and autumn they come before the other escorts.
+	var season := Seasons.season(day())
+	if season == Seasons.Season.WINTER and escort_kinds.has("caravan") and absi(hash([town.id, day() / OFFER_DAYS, "caravan"])) % 3 != 0:
+		escort_kinds.erase("caravan")
 	for type in escort_kinds:
 		if max_tier < 0:
 			continue
@@ -2954,7 +2958,8 @@ func _refresh_contract_offers(town: Town) -> void:
 				continue
 			if world.astar.get_id_path(town.cell, dest.cell).is_empty():
 				continue
-			candidates.append({"type": type, "dest": dest, "dist": d * 1.5})
+			candidates.append({"type": type, "dest": dest,
+				"dist": d * (1.0 if type == "caravan" and [Seasons.Season.SUMMER, Seasons.Season.AUTUMN].has(season) else 1.5)})
 	# A raid on the settlement itself is news, not a target found nearby: now and then (RAID_CHANCE, the
 	# same each OFFER_DAYS) it goes up first; never while one is on the board or coming, nor while the
 	# settlement is still sacked.

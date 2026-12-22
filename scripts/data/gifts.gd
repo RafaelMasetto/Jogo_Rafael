@@ -7,14 +7,14 @@ extends RefCounted
 ## By attachment. "text": what it does, in a sentence (its tooltip). The rest says how, read by the functions below:
 ##   "sells": kinds of supply on sale here (Supplies.KINDS); "kit": a piece of kit on sale (KIT);
 ##   "keeps": {kind: how many times longer it keeps, 0: for good}; "cheap_supply": {ware: price factor};
-##   "no_season": a ware whose food never costs more for the season; "beasts": the mule's and the cart's price factor;
+##   "no_season": a ware made as much in every season (Trade.season_made); "beasts": the mule's and the cart's price factor;
 ##   "floor": a ware its settlement is never short of; "reach": {"ware", "tiles"}: nor any settlement so near;
 ##   "cheap": {"group", "factor"}: gear (in_group) for less; "stock": {"group", "count"}: more pieces always on sale;
 ##   "better": a group with a piece a grade above the market's own always on sale; "ammo": arrows and bolts' price factor;
 ##   "blade": a Masterwork blade a season, from Hard times on; "smith", "surgeon": their work done here, at this price factor.
 const GIFTS := {
 	"cellar_fields": {"no_season": "grain",
-		"text": "Under the mountain there is no winter: bread, grain and hardtack never cost more here for the season."},
+		"text": "Under the mountain there is no winter: these fields give as much under the snow as in summer."},
 	"moon_sown_meadow": {"keeps": {"bread": 2.0},
 		"text": "Bread baked from this rye keeps twice as long."},
 	"cliff_granary": {"floor": "grain",
@@ -154,11 +154,6 @@ static func supply_factor(t: Town, id: String) -> float:
 		else:
 			f *= float(g.get("cheap_supply", {}).get(Supplies.ware_of(id), 1.0))
 	return f
-
-
-## Whether a food's dear season does not count here.
-static func out_of_season(t: Town, id: String) -> bool:
-	return at(t).any(func(g): return g.get("no_season", "") == Supplies.ware_of(id))
 
 
 ## An entry bought here, keeping as its gifts have it keep.

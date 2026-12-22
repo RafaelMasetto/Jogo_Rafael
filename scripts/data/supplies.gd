@@ -309,12 +309,10 @@ static func sold_at(town: Town, day: int) -> Array:
 	return out
 
 
-## The price factor of a kind in a settlement (before the standing): the level of its ware (step 32a), or a sacked place's;
-## food by the season too (step 31b, until step 32e has the seasons change what is made).
+## The price factor of a kind in a settlement (before the standing): the level of its ware (step 32a), or a sacked place's, and
+## the gifts'. The seasons work through what is made (step 32e, Trade.SEASON_MADE).
 static func place_factor(town: Town, id: String, day: int) -> float:
 	var f := SACKED_FACTOR if town.is_sacked(day) else Trade.price_factor(town, ware_of(id))
-	if type_of(id) == "food":
-		f *= minf(1.0, Seasons.food_price(day)) if Gifts.out_of_season(town, id) else Seasons.food_price(day)
 	return f * Gifts.supply_factor(town, id)  # step 32d
 
 

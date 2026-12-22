@@ -161,8 +161,8 @@ or just open `project.godot` in an installed Godot 4.7.
   feel it). Spring is a little greener and autumn golden. **31b**: the land and food by season: **foraging** 1 a night
   in spring, 1 or 2 in summer, 2 in autumn, **nothing in winter**; **hunting** 4 a hunter, 5 in autumn, **nothing in
   winter**; nothing either where snow still lies; **fresh food** (bread, fresh meat, roots and berries) keeps a day less
-  in summer and twice as long in winter; **food prices** x1.25 in spring, x0.8 in autumn, x1.3 in winter. The day's
-  tooltip, the camp's and the market's food prices say so. **31c**: the march by season, off the roads (roads and tracks
+  in summer and twice as long in winter; **food** grows dear in winter and spring and cheap in autumn (since step 32e through
+  what is made, *Wares*, below). The day's tooltip, the camp's and the market's food prices say so. **31c**: the march by season, off the roads (roads and tracks
   stay as they are): **spring mud** on temperate grass and forest (x1.25) and **fords running high** (x2); the
   **Desert's summer heat** (x1.2); in **winter** the snowed land travels as snow (x1.3) and the North x1.2 more, and **the
   North's rivers freeze** (drawn frozen only then) and can be crossed anywhere, as snow; at the thaw whoever stands on
@@ -516,7 +516,7 @@ or just open `project.godot` in an installed Godot 4.7.
   villages and castles, salt pork in towns and cities, hardtack in cities and castles, tools everywhere, the surgeon's
   chest in cities and castles, dried fish and herbs where there is enough of them), as many as you want; a sacked one
   sells no food and asks double for the rest. The price is the worth times the level of what the thing is made of
-  (*Wares*, next), food by the season too, divided by the standing; selling pays half, by the units left.
+  (*Wares*, next), divided by the standing; selling pays half, by the units left.
 - **Attachments, wares and trade** (step 32a, `Trade`, `Attachments`, `docs/trade.md`, settled with the owner): around every
   settlement stand its **attachments** (a village and a castle one, a town two, a city three), drawn on the map on tiles of
   their own (hover one for what it is). Each makes one of eight **wares**: grain, meat, fish, herbs, cloth, hides, timber or
@@ -533,10 +533,16 @@ or just open `project.godot` in an installed Godot 4.7.
     hoods cloth; accessories follow none. Bought and sold at x0.9 with Plenty, x1.15 when Short, x1.25 with None; and a market
     stocks twice as often what is made of a ware it has plenty of, half as often what is short, never what there is none of
     (arrows and bolts are always on sale).
+  - **The seasons change what is made** (step 32e, `Trade.SEASON_MADE`): farms give twice their usual in autumn, next to nothing in
+    spring and nothing in winter; herds most in autumn, little in winter; fisheries little in winter and nothing where the land is
+    snow-bound; herb gardens most in summer; weavers in spring, woodcutters in winter; mines about the same all year. Everybody's own
+    gardens and coops feed them more than they eat in autumn and hardly at all in winter. So food costs about x1.2 its usual in
+    winter and spring and x0.75 in autumn, dearer still where no cart comes. An attachment's tooltip says what the season does to it. The
+    carts rest three days between trips in winter, and two caravan contracts in three wait for spring.
   - **Each people's own attachment has a gift** (step 32d, `Gifts`, told in its tooltip), 32 in all and no two alike, while it is
     neither burnt nor held: six **supplies sold nowhere else** (goat's cheese, dried hare, smoked trout that lifts the mood, fish by
     the basket, bear-grease salve, nails by the barrel) and fresh venison; bread, fish and herbs that keep longer or for good;
-    grain that never costs more in winter, or a quarter less; a cheaper mule and cart; a settlement never short of grain, or whole
+    grain fields that know no winter, or grain a quarter less; a cheaper mule and cart; a settlement never short of grain, or whole
     neighbourhoods never short of fish; cheaper cloth, mail, shields or arrows; a piece of light armor, a bow or metal armor a grade
     above the market's own; more spears; a Masterwork blade a season from Hard times on; a smith's or a surgeon's work at half price, even in a village;
     and the company's **kit**.
@@ -2091,7 +2097,8 @@ tools/march_sim.tscn          step 30g: a month's march of a new company through
 tools/trade_sim.tscn          step 32: settlements' attachments and trade (the game's own Trade) on generated worlds: how many
                               places make each ware, how scarce each is with the carts and without, the carts on the road, how
                               often a level changes, how many carts the world's warbands attack and rob (32b), how often they
-                              burn or take an attachment and how many settlements ask for goods (32c); `-- --worlds=8 --presets=medium`, or `--one=medium:1` for one world
+                              burn or take an attachment and how many settlements ask for goods (32c), the prices of food and of the
+                              rest by season (32e, `--days=300` for a year); `-- --worlds=8 --presets=medium`, or `--one=medium:1` for one world
                               settlement by settlement (about ten seconds a preset; saves nothing)
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue

@@ -47,6 +47,17 @@ const NOT_MADE_IN := {"castle": ["fish", "herbs", "cloth", "hides"], "city": ["m
 ## What an attachment makes a day; the share of its needs a settlement covers by itself, whatever it is.
 const MADE := 8.0
 const BY_ITSELF := 0.6
+## Step 32e, the seasons (spring, summer, autumn, winter), in place of step 31b's price for all food alike: how much of MADE an
+## attachment makes of its ware; how much of its needs of food a settlement covers by itself (its own gardens, coops and
+## snares: more than it eats in autumn, little in winter); and what a winter's day takes from a store of food nobody fills. A
+## fishery on snow-bound water makes nothing in winter.
+const SEASON_MADE := {
+	"grain": [0.1, 1.0, 2.2, 0.0], "meat": [0.4, 1.0, 1.8, 0.15], "fish": [0.6, 1.0, 1.2, 0.2], "herbs": [1.0, 1.4, 0.8, 0.1],
+	"cloth": [1.4, 1.0, 0.9, 0.8], "hides": [0.9, 0.9, 1.2, 1.1], "timber": [0.9, 0.8, 1.0, 1.4], "iron": [1.0, 1.0, 1.0, 0.8],
+}
+const FOOD_WARES := ["grain", "meat", "fish"]
+const FOOD_BY_ITSELF := [0.3, 0.6, 1.3, 0.1]
+const WINTER_TAKES := 0.06
 ## Under this many days of store the people make do with less and the store slowly comes back, by this much a day: so a
 ## ware nobody brings settles at Short, and None is always somebody's doing (a sack, for now).
 const MAKE_DO_DAYS := 5.0
@@ -378,6 +389,8 @@ static func _tidy(x: float) -> float:
 static func _make_and_use(t: Town, w: WorldState = null, day := 0) -> void:
 	if t.stores.is_empty():
 		first_stores(t)
+	var season := Seasons.season(maxi(1, day))
+	var no_winter := Gifts.working(w, t, day).any(func(g): return g.has("no_season"))
 	var idle := {}
 	for a in t.attachments:
 		var state := place_state(w, a, day) if w != null else ""
@@ -388,15 +401,31 @@ static func _make_and_use(t: Town, w: WorldState = null, day := 0) -> void:
 		if idle.has(ware) and s < MAKE_DO_DAYS:
 			t.stores[ware] = _tidy(maxf(0.0, s - (1.0 if idle[ware] == "held" else 0.0)))
 			continue
-		if s >= MAKE_DO_DAYS:
-			s -= 1.0 - BY_ITSELF
+		var home := BY_ITSELF
+		if FOOD_WARES.has(ware):
+			home = float(FOOD_BY_ITSELF[Seasons.Season.SUMMER if no_winter and ware == "grain" else season])
+		if s >= MAKE_DO_DAYS or home > 1.0:
+			s += home - 1.0
+		elif season == Seasons.Season.WINTER and FOOD_WARES.has(ware):
+			s = maxf(0.0, s - WINTER_TAKES)
 		elif s < RECOVER_DAYS:
 			s = minf(RECOVER_DAYS, s + RECOVER)
 		t.stores[ware] = _tidy(s)
 	for a in t.attachments:
 		if idle.has(Attachments.ware_of(str(a["id"]))):
 			continue
-		t.stores[Attachments.ware_of(str(a["id"]))] += MADE / float(USES.get(t.kind, 1.0))
+		t.stores[Attachments.ware_of(str(a["id"]))] += MADE * season_made(w, a, season) / float(USES.get(t.kind, 1.0))
+
+
+## Step 32e: how much of its usual an attachment makes in a season.
+static func season_made(w: WorldState, a: Dictionary, season: int) -> float:
+	var id := str(a["id"])
+	var ware := Attachments.ware_of(id)
+	if Gifts.GIFTS.get(id, {}).has("no_season"):
+		return 1.0
+	if ware == "fish" and season == Seasons.Season.WINTER and w != null and w.climate_at(a["cell"]) == WorldState.Climate.SNOW:
+		return 0.0
+	return float(SEASON_MADE[ware][season])
 
 
 ## Raiders sack a settlement (Game._sack): they eat and burn its food, and carry off much of the rest.

@@ -19,6 +19,10 @@
 		"frames": 12,
 		"time": 0.05
 	},
+	"burrow": {
+		"frames": 12,
+		"time": 0.05
+	},
 	"formic_spray": {
 		"frames": 12,
 		"time": 0.05

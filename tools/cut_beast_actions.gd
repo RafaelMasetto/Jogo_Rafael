@@ -147,8 +147,9 @@ func _bands(sheet: Image, white: float) -> Array[Vector2i]:
 func _row(sheet: Image, band: Vector2i, white: float, stance: int, solid: bool) -> Array:
 	var cell := sheet.get_width() / COLS
 	var out := []
+	var edges := _edges(sheet, band, white)
 	for c in COLS:
-		var img := sheet.get_region(Rect2i(c * cell, band.x, cell, band.y))
+		var img := sheet.get_region(Rect2i(edges[c], band.x, edges[c + 1] - edges[c], band.y))
 		if solid:
 			# The white outside first, then only the enclosed patches as pure as the sheet itself (between the legs).
 			img = SheetWhite.clear(SheetWhite.clear(img, white, img.get_width() * img.get_height()), PURE_WHITE, MIN_PATCH)
@@ -156,11 +157,38 @@ func _row(sheet: Image, band: Vector2i, white: float, stance: int, solid: bool) 
 			img = SheetWhite.clear(img, white, MIN_PATCH)
 		_drop_spill(img)
 		var used := img.get_used_rect()
+		used.position.x += edges[c] - c * cell  # measured from its own cell's edge, wherever it was cut
 		out.append({"image": img, "used": used})
 	var ground: int = (out[stance]["used"] as Rect2i).end.y
 	for f in out:
 		f["lift"] = maxi(0, ground - (f["used"] as Rect2i).end.y)
 	return out
+
+
+## Where a row's cells are cut apart: at the sheet's even columns, or, where a beast reaches over one (the ant queen's gaster),
+## in the nearest gap between the two beasts, if there is one close by.
+func _edges(sheet: Image, band: Vector2i, white: float) -> Array[int]:
+	var cell := sheet.get_width() / COLS
+	var out: Array[int] = [0]
+	for c in range(1, COLS):
+		var at := c * cell
+		for off in cell / 8:
+			if _clear_column(sheet, band, white, c * cell - off):
+				at = c * cell - off
+				break
+			if _clear_column(sheet, band, white, c * cell + off):
+				at = c * cell + off
+				break
+		out.append(at)
+	out.append(cell * COLS)
+	return out
+
+
+func _clear_column(sheet: Image, band: Vector2i, white: float, x: int) -> bool:
+	for y in range(band.x, band.x + band.y):
+		if not SheetWhite.is_white(sheet.get_pixel(x, y), white):
+			return false
+	return true
 
 
 ## Small pieces touching a side edge of the cell (a neighbour's paw or thread) and JPEG specks, cleared.

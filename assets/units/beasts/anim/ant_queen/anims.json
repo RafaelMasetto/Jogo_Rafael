@@ -23,6 +23,10 @@
 		"frames": 12,
 		"time": 0.05
 	},
+	"mark_for_the_brood": {
+		"frames": 12,
+		"time": 0.05
+	},
 	"rally_scent": {
 		"frames": 12,
 		"time": 0.05

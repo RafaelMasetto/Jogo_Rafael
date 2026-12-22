@@ -57,7 +57,13 @@ scale that stands its first frame as tall as the look's still, a leap kept in th
 | broodmother | `.../actions/spider_skullback_a.jpeg spider_skullback spawn,cocoon silk=spawn,cocoon solid=spawn`; `spider_skullback_b.jpeg spider_skullback silk_the_ground silk=silk_the_ground solid=silk_the_ground` |
 | wild boars (all four) | `.../actions/boar_brown_a.jpeg boar_brown bowl_over,charge silk=bowl_over,charge`; `boar_brown_b.jpeg boar_brown toss silk=toss` |
 | great boar, razorback | `.../actions/boar_great_a.jpeg boar_great trample,shoulder_barge silk=trample,shoulder_barge` (the black one the same); `boar_great_b.jpeg boar_great stand_at_bay silk=stand_at_bay`; `boar_razorback_a.jpeg boar_razorback razor_sweep,gouging_run silk=razor_sweep,gouging_run`; `boar_razorback_b.jpeg boar_razorback shake_it_off silk=shake_it_off scale=0.466` |
-| gold ant, soldier, queen | `.../actions/ant_gold_a.jpeg ant_gold formic_spray,haul_away silk=formic_spray`; `ant_soldier_a.jpeg ant_soldier lock_jaws,crushing_hold`; `ant_queen_a.jpeg ant_queen rally_scent,call_the_brood silk=rally_scent,call_the_brood` |
+| gold ant, soldier, queen | `.../actions/ant_gold_a.jpeg ant_gold formic_spray,haul_away silk=formic_spray`; `ant_soldier_a.jpeg ant_soldier lock_jaws,crushing_hold`; `ant_queen_a.jpeg ant_queen rally_scent,call_the_brood silk=rally_scent,call_the_brood`; the red ant as the gold one |
+| the ants' B | `.../actions/ant_gold_b.jpeg ant_gold burrow silk=burrow` (the red one the same); `ant_soldier_b.jpeg ant_soldier shield_the_brood`; `ant_queen_b.jpeg ant_queen mark_for_the_brood silk=mark_for_the_brood scale=0.37` |
+| white razorback | `.../actions/boar_white_a.jpeg boar_white razor_sweep,gouging_run silk=razor_sweep,gouging_run solid=razor_sweep,gouging_run`; `boar_white_b.jpeg boar_white shake_it_off silk=shake_it_off solid=shake_it_off scale=0.465` |
+
+**The last batch** (2026-12-21, at night): the red ant and the white razorback (A, B), the black great boar's B, the gold ant's, the
+soldier's and the queen's B: **the set is complete**, every sheet cut and baked. The queen's gaster reached into the next cell
+in two frames: the cutter now cuts a row apart at the gaps between the beasts.
 
 **The second batch** (2026-12-21, in the evening): twenty-four more sheets, all cut and baked. **Both repaints hold**: the grey wolf
 (its coat came a little mauve: the cutter's `tone` shifts its greys to its own sheet's) and the pale dire wolf's A (ivory

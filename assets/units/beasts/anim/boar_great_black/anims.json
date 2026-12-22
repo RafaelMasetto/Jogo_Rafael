@@ -23,6 +23,10 @@
 		"frames": 12,
 		"time": 0.05
 	},
+	"stand_at_bay": {
+		"frames": 12,
+		"time": 0.05
+	},
 	"trample": {
 		"frames": 12,
 		"time": 0.05

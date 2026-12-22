@@ -26,5 +26,9 @@
 	"lock_jaws": {
 		"frames": 12,
 		"time": 0.05
+	},
+	"shield_the_brood": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

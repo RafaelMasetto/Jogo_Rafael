@@ -216,6 +216,16 @@ var oath_until := -1
 var heartened_until := -1
 var hunted_until := -1
 var orc_hit_round := -1
+## Step 38h, the goblins. Until its next turn: hidden behind a goblin's shot, behind its lads, on its throne of shields. How many
+## turns a cracked whip still drives it; its royal flight spent. Whoever is marked: the last round they are the shiny one, and the
+## one whose head the king wants.
+var ducked := false
+var hiding := false
+var throned := false
+var whipped_turns := 0
+var coward_used := false
+var shiny_until := -1
+var head_until := -1
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
@@ -406,6 +416,7 @@ func clear_stances() -> void:
 	spearwall_struck = []
 	locked = false  # step 38f
 	barring = false
+	throned = false  # step 38h
 	at_bay = false  # step 38e
 	bay_struck = []
 	whirling = false  # step 33b-2
@@ -421,7 +432,7 @@ func clear_stances() -> void:
 func wanted_pose() -> String:
 	if parrying or spearwall or answering or whirling or at_bay or barring:
 		return "guard"
-	if shield_wall or heels or locked:
+	if shield_wall or heels or locked or throned:
 		return "brace"
 	return ""
 
@@ -456,6 +467,8 @@ func stance() -> String:
 		return "lock_shields"  # step 38f
 	if barring:
 		return "none_shall_pass"
+	if throned:
+		return "throne_of_shields"  # step 38h
 	return "spearwall" if spearwall else ""
 
 

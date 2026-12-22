@@ -14,6 +14,7 @@ extends RefCounted
 ##   Taunt       taunt() (as Call them out, from afar)
 ##   Rise again  GameData.REASSEMBLE: note_fall(), raise_bones(), scatter_bones()
 ##   Armor wear  knock_armor()
+##   The goblins scapegoat(), whip(), crack_the_whip(), loose(), net_them(), royal_flight(), counting() (step 38h)
 ##   The orcs    order_prey(), blood_oath(), make_an_example(), orc_kill(), drive_them_forward(), hunt_the_chief(), plant_banner(),
 ##               tear_down(), earth_shaker() (step 38g)
 ##   The undead  locked_up(), shot_stopped(), follow(), chill(), oath(), raise_the_fallen(), wake_the_host() (step 38f)
@@ -33,6 +34,8 @@ var battle: Battle
 var bones: Array = []
 ## Everyone who fell in this battle, where they lie: {"unit", "cell"} (a corpse raised is taken out, see take_body).
 var fallen: Array = []
+## Step 38h: the snares a goblin snarer set, which hold whoever steps in for the rest of that turn: tile -> true.
+var deep_snares := {}
 
 
 func _init(owner_battle: Battle) -> void:
@@ -662,6 +665,11 @@ func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
 		list.append(["grave_oath", GameData.OATH_HIT])
 	if u.cold_until >= battle.round_number and u.cold_hit > 0:
 		list.append(["grave_chill", -u.cold_hit])
+	if GameData.kin_of(u.data.kit_id) == "goblins" and target.team != u.team:  # step 38h
+		if target.shiny_until >= battle.round_number:
+			list.append(["shiny_ones_first", GameData.SHINY_HIT])
+		if target.head_until >= battle.round_number:
+			list.append(["bring_me_its_head", GameData.HEAD_HIT_BONUS])
 	if target.hunted_until >= battle.round_number and GameData.kin_of(u.data.kit_id) == "orcs" and target.team != u.team:
 		list.append(["hunt_the_chief", GameData.HUNTED_HIT])  # step 38g
 	if rallied(u):
@@ -863,7 +871,7 @@ func silk_cells(u: BattleUnit, cell: Vector2i) -> Array:
 
 ## How many turns "u"'s venom works.
 func poison_turns(u: BattleUnit) -> int:
-	return GameData.POISON_TURNS + (GameData.MOTHER_VENOM_TURNS if u.data.knows("mother_of_the_brood") else 0)
+	return GameData.POISON_TURNS + (GameData.MOTHER_VENOM_TURNS if u.data.knows("mother_of_the_brood") else 0) + (GameData.LINGERING_TURNS if u.data.knows("lingering") else 0)
 
 
 # ------------------------------------------------------------------ the boars (step 38e)
@@ -1213,6 +1221,191 @@ func earth_shaker(u: BattleUnit) -> void:
 			_say(Loc.t("The ground throws %s: [color=#ff8a70]%d damage[/color].") % [_name(o), dmg])
 			await battle._shield_wound(u, o, dmg)
 		_off_balance(u, o)
+
+
+# ------------------------------------------------------------------ the goblins (step 38h)
+
+func _is_goblin(u: BattleUnit) -> bool:
+	return GameData.kin_of(u.data.kit_id) == "goblins"
+
+
+func _leads(u: BattleUnit) -> bool:
+	return bool(GameData.KITS.get(u.data.kit_id, {}).get("leader", false))
+
+
+## The goblins of "u"'s side within "tiles" of it, itself among them.
+func goblins_within(u: BattleUnit, tiles: int) -> Array:
+	return battle.units.filter(func(o): return o.team == u.team and o.is_alive() and not o.out_of_it() and _is_goblin(o) and BattleGrid.manhattan(o.cell, u.cell) <= tiles)
+
+
+## The goblins next to "u" it can hide behind: none of them a leader.
+func lads(u: BattleUnit) -> Array:
+	return battle.mates_beside(u).filter(func(o): return _is_goblin(o) and not _leads(o))
+
+
+## Whether one of "u"'s side stands straight behind "target", seen from "from" (next to it).
+func in_the_back(u: BattleUnit, target: BattleUnit, from: Vector2i) -> bool:
+	if u.data.weapon()["ranged"] or BattleGrid.manhattan(from, target.cell) != 1:
+		return false
+	var there := battle.unit_at(target.cell + (target.cell - from))
+	return there != null and there != u and there.team == u.team and there.is_alive() and not there.is_fleeing() and not there.data.is_object()
+
+
+## The big ones: a centaur, an orc, or anyone in heavy armor.
+func is_big(u: BattleUnit) -> bool:
+	return ["centaur", "orc"].has(u.data.race_id) or (not u.data.is_beast() and not u.data.is_object() and u.data.band_strength("heavy") >= 0.5)
+
+
+## What a goblin's size, its place behind the others, a hidden shot and a throne of shields add to its Defense: [[id, amount], ...].
+func goblin_defenses(u: BattleUnit, ranged: bool, at_cell: Vector2i, attacker: BattleUnit) -> Array:
+	var list: Array = []
+	if not _is_goblin(u):
+		return list
+	var cell := u.cell if at_cell == Battle.NO_CELL else at_cell
+	if ranged and u.data.knows("small_target"):
+		list.append(["small_target", GameData.SMALL_TARGET_DEFENSE])
+	if ranged and u.ducked:
+		list.append(["shoot_from_behind", GameData.HIDDEN_SHOT_DEFENSE])
+	if attacker != null and u.data.knows("behind_the_others") and battle.units.any(func(o): return o != u and o.team == u.team and o.is_alive() \
+			and not o.data.is_object() and o.cell != cell and battle.grid.line_cells(attacker.cell, cell).has(o.cell)):
+		list.append(["behind_the_others", GameData.BEHIND_DEFENSE])
+	if u.throned:
+		list.append(["throne_of_shields", GameData.THRONE_DEFENSE])
+	elif battle.mates_beside(u, cell).any(func(o): return o.throned):
+		list.append(["throne_of_shields", GameData.THRONE_MATES])
+	return list
+
+
+## Who takes the first attack meant for a boss hiding behind its lads: the one of them with the most Health; null for nobody.
+func scapegoat(attacker: BattleUnit, target: BattleUnit) -> BattleUnit:
+	if not target.hiding or attacker.team == target.team:
+		return null
+	var near := lads(target)
+	near.sort_custom(func(a, b): return a.data.hp > b.data.hp)
+	return null if near.is_empty() else near[0]
+
+
+func can_whip(o: BattleUnit) -> bool:
+	return _is_goblin(o) and not _leads(o) and not o.is_fleeing() and not o.out_of_it() and o.gift_ap == 0
+
+
+## A whip's cut: "health" lost, never the last.
+func _lash(o: BattleUnit, health: int) -> void:
+	var lost := mini(health, o.data.hp - 1)
+	if lost > 0:
+		o.data.hp -= lost
+		o.queue_redraw()
+		_float(o, "-%d" % lost, Color(1.0, 0.42, 0.35))
+
+
+## Whip them on: a little Health for AP, and its turn comes next if it has not acted yet.
+func whip(u: BattleUnit, o: BattleUnit) -> void:
+	_lash(o, GameData.WHIP_HEALTH)
+	o.gift_ap += GameData.WHIP_AP
+	if battle.turn_queue.has(o):
+		battle.turn_queue.erase(o)
+		battle.turn_queue.push_front(o)
+	_say(Loc.t("%s lays the whip on %s: %d more AP on its next turn.") % [_name(u), _name(o), GameData.WHIP_AP])
+
+
+func crack_the_whip(u: BattleUnit) -> void:
+	_say(Loc.t("%s cracks the whip over the goblins near it: %d more AP for %d turns.") % [_name(u), GameData.CRACK_AP, GameData.CRACK_TURNS])
+	for o in goblins_within(u, GameData.CRACK_RANGE):
+		if o != u:
+			_lash(o, GameData.CRACK_HEALTH)
+			o.whipped_turns = GameData.CRACK_TURNS
+
+
+## The best-armored of the enemies "u" knows of; null when nobody is in sight or nobody wears any.
+func shiniest(u: BattleUnit) -> BattleUnit:
+	var foes := battle.known_enemies(u).filter(func(e): return e.is_alive() and not e.is_fleeing() and not e.data.is_object() and not e.out_of_it() and e.armor_now() > 0)
+	foes.sort_custom(func(a, b): return a.armor_now() > b.armor_now())
+	return null if foes.is_empty() else foes[0]
+
+
+func shiny_ones_first(u: BattleUnit) -> void:
+	var prey := shiniest(u)
+	if prey == null:
+		return
+	prey.shiny_until = battle.round_number + 1
+	prey.queue_redraw()
+	_float(prey, Loc.t("Shiny!"), Color(1.0, 0.4, 0.3))
+	_say(Loc.t("%s wants what %s wears: every goblin has +%d%% to hit them, this round and the next.") % [_name(u), _name(prey), GameData.SHINY_HIT])
+
+
+## The goblin archers and sharpshooters who could shoot at "e" from where they stand.
+func shooters_at(u: BattleUnit, e: BattleUnit) -> Array:
+	return battle.units.filter(func(o): return o != u and o.team == u.team and _is_goblin(o) and o.is_alive() and not o.is_fleeing() and not o.out_of_it() \
+		and ["bow", "crossbow"].has(o.data.weapon_family()) and battle.ammo_reason(o) == "" and battle.may_strike(o, e) and battle.reaches(o, e.cell, o.cell))
+
+
+func loose(u: BattleUnit, e: BattleUnit) -> void:
+	_say(Loc.t("%s points at %s, and every bow lets go.") % [_name(u), _name(e)])
+	for o in shooters_at(u, e):
+		if not e.is_alive() or not battle.units.has(e):
+			return
+		battle._spend_ammo(o)
+		await battle._blow_with(o, e, "right_hand", true)
+
+
+func spent_netters(u: BattleUnit) -> Array:
+	return goblins_within(u, 99).filter(func(o): return o.spent.has("cast_the_net") and o.data.knows("biggest_first"))
+
+
+func net_them(u: BattleUnit) -> void:
+	for o in spent_netters(u):
+		o.spent.erase("cast_the_net")
+	_say(Loc.t("%s has new nets brought up: the netters can throw again.") % _name(u))
+
+
+func bring_me_its_head(u: BattleUnit, e: BattleUnit) -> void:
+	e.head_until = battle.round_number + 1
+	e.queue_redraw()
+	_float(e, Loc.t("Marked!"), Color(1.0, 0.4, 0.3))
+	_say(Loc.t("%s wants the head of %s: every goblin has +%d%% to hit them, this round and the next.") % [_name(u), _name(e), GameData.HEAD_HIT_BONUS])
+
+
+## Somebody fell to "killer": the king pays the goblin who brings him the head he asked for.
+func goblin_kill(dead: BattleUnit, killer: BattleUnit) -> void:
+	if killer == null or killer.team == dead.team or not _is_goblin(killer) or dead.head_until < battle.round_number:
+		return
+	if killer == battle.current:
+		killer.ap += GameData.HEAD_AP
+	else:
+		killer.gift_ap += GameData.HEAD_AP
+	_float(killer, Loc.t("The head!"), Color(1.0, 0.85, 0.4))
+	_say(Loc.t("%s has the head the king wanted: %d more AP.") % [_name(killer), GameData.HEAD_AP])
+
+
+func the_kings_teeth(u: BattleUnit) -> void:
+	var cells := edge_cells(u.cell, GameData.TEETH_COUNT)
+	for c in cells:
+		summon("goblin_cutthroat", u.team, c)
+	_say(Loc.t("%s whistles, and %d cutthroats come up out of the tunnels at the edge of the field.") % [_name(u), cells.size()])
+
+
+## Counts the dead: an overseer on the field, and fewer than half of the goblins that came or were called fallen.
+func counting(u: BattleUnit) -> bool:
+	if not _is_goblin(u) or not battle.units.any(func(o): return o != u and o.team == u.team and o.is_alive() and not o.is_fleeing() and o.data.knows("counts_the_dead")):
+		return false
+	var dead := fallen.filter(func(f): return is_instance_valid(f["unit"]) and f["unit"].team == u.team and _is_goblin(f["unit"])).size()
+	return dead * 2 < dead + goblins_within(u, 99).size()
+
+
+## Royal coward: once a battle, wounded below half its Health, it trades places with the goblin within 3 tiles that has the fewest
+## enemies near it, if that is a better place than its own.
+func royal_flight(u: BattleUnit) -> void:
+	if u.coward_used or not u.is_alive() or u.data.hp * 2 >= u.data.max_hp or not u.data.knows("royal_coward"):
+		return
+	var pressed := func(c: Vector2i) -> int: return battle.enemies_of(u).filter(func(e): return e.is_alive() and not e.is_fleeing() and BattleGrid.manhattan(e.cell, c) <= 1).size()
+	var near := goblins_within(u, GameData.COWARD_RANGE).filter(func(o): return o != u and not _leads(o) and battle.can_trade(u, o) and pressed.call(o.cell) < pressed.call(u.cell))
+	if near.is_empty():
+		return
+	near.sort_custom(func(a, b): return pressed.call(a.cell) < pressed.call(b.cell))
+	u.coward_used = true
+	_float(u, Loc.t("Royal coward!"), Color(0.85, 0.9, 1.0))
+	_say(Loc.t("%s shoves %s into its place and scuttles off.") % [_name(u), _name(near[0])])
+	await battle._swap(u, near[0])
 
 
 # ------------------------------------------------------------------ what the player reads

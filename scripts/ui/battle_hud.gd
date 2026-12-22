@@ -713,6 +713,18 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Frozen with dread: loses the next turn"))
 	if u.cold_until >= battle_round and u.cold_until > 0:
 		parts.append(tr("Chilled: -%d Initiative, %d%% less to hit, to the end of round %d") % [u.cold_initiative, u.cold_hit, u.cold_until])
+	if u.ducked:  # step 38h
+		parts.append(tr("Behind another goblin: +%d Defense against arrows and throws") % GameData.HIDDEN_SHOT_DEFENSE)
+	if u.hiding:
+		parts.append(tr("Behind its lads: the first attack lands on one of them"))
+	if u.throned:
+		parts.append(tr("Throne of shields: +%d Defense, +%d for the goblins beside it") % [GameData.THRONE_DEFENSE, GameData.THRONE_MATES])
+	if u.whipped_turns > 0:
+		parts.append(tr("Whipped: %d more AP a turn, %d turn(s) left") % [GameData.CRACK_AP, u.whipped_turns])
+	if u.shiny_until >= battle_round and u.shiny_until > 0:
+		parts.append(tr("Shiny: every goblin has +%d%% to hit them, to the end of round %d") % [GameData.SHINY_HIT, u.shiny_until])
+	if u.head_until >= battle_round and u.head_until > 0:
+		parts.append(tr("The king wants their head: every goblin has +%d%% to hit them, to the end of round %d") % [GameData.HEAD_HIT_BONUS, u.head_until])
 	if u.frenzied:  # step 38g
 		parts.append(tr("Blood frenzy: +%d damage, -%d Defense, %d Health back for each blow that wounds") % [GameData.FRENZY_DAMAGE, GameData.FRENZY_DEFENSE, GameData.FRENZY_HEALTH])
 	if u.advancing:

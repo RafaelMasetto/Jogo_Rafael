@@ -80,9 +80,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   how much armor the spitters' acid ruins, and whether the boars are too mild. **38e, the boars, is done too** (its icons
   painted and in, sheet D). **38f, the undead, is done** (2026-12-22; icons painted and in, sheets E and F): worth a look in play whether two of each kit would be
   needed after all, whether a Very strong host (a draugr lord's) is too hard (1 of 5 won in the runs, 0 before), and whether a
-  slain mercenary rising against the company feels right. **38g, the orcs, is done** (2026-12-22; their icons: sheets G and H, to
-  paint): worth a look in play whether a Very strong horde is too hard (0 of 5 won in the runs, as before) and a Deadly one too easy
-  (4 of 5, 1 before). **Next: 38h, the goblins** (one signature action and one passive each, the leaders' full kits). 38i, step 37's prompts for the new kits,
+  slain mercenary rising against the company feels right. **38g, the orcs, is done** (2026-12-22; icons painted
+  and in, sheets G and H): worth a look in play whether a Very strong horde is too hard (0 of 5 won in the runs, as before) and a Deadly one too easy
+  (4 of 5, 1 before). **38h, the goblins, is done** (2026-12-22; their icons: sheets I and J, to paint), **and so every monster has its kit**. Worth
+  a look in play whether the goblins are too mild (every battle below Legendary won in the runs, as before). Left of step 38: the icons
+  of sheets I and J. 38i, step 37's prompts for the new kits,
   is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
@@ -478,6 +480,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 38h: the goblins' kits, and so every monster's** (2026-12-22, no new save version; `docs/monster_kits.md`, its last section;
+  the README's *The goblins' own*). **Sneak** Stab and scurry, Greased; **archer** Shoot from behind, Small target; **cutthroat** Dirt in
+  the eyes, Knife in the back; **sharpshooter** Eye shot, Patient aim; **netter** Cast the net, Biggest first; **snarer** Set a snare,
+  Knows the ground; **poisoner** Nightshade, Lingering; **pole-hand** Leg cut, Behind the others. **Boss**: Whip them on, Behind you,
+  lads, Shiny ones first. **Overseer**: Crack the whip, Loose!, Net them! **King**: Throne of shields, Bring me its head!, The King's
+  Teeth. Tests: `combat_test`, `battle_input_test`, `factions_test`, `progression_test`. **25 icons are to paint**
+  (`monster_icons_prompts.md`, sheets I and J, in the queue).
 - **Step 38g: the orcs' kits** (2026-12-22, no new save version; `docs/monster_kits.md`, its last section; the README's *The orcs'
   own*). One action and one passive for each of the eight ranks: **whelp** Prove yourself, Eager; **tusker** Tusk butt, Thick skull;
   **bloodrager** Blood frenzy, Feeds on pain; **ironback** Iron advance, Ironback; **shield-tusk** Spiked ram, Wall of tusks;
@@ -485,8 +494,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Tusk-lord**: Bellowed order, Blood oath, Make an example. **Warchief**: Drive them forward, Throw down, Hunt the chief. **Great
   warchief**: Gather the clans, Bone banner, Earth-shaker. New for the company: **Tear it down**. Orc Health and skill a little down.
   **The boars' and the undead's icons are cut and in** (sheets D, E and F: 40 pictures; nothing of theirs borrows any more). Tests:
-  `combat_test`, `battle_input_test`, `factions_test`, `progression_test`. **29 icons are to paint** (`monster_icons_prompts.md`,
-  sheets G and H, in the queue).
+  `combat_test`, `battle_input_test`, `factions_test`, `progression_test`. 29 icons (`monster_icons_prompts.md`,
+  sheets G and H), painted and in with 38h.
 - **Step 38f: the undead's kits** (2026-12-22, no new save version; `docs/monster_kits.md`, its last section; the README's *The undead's
   own*). One action and one passive for each of the nine ranks on top of their gear: **skeleton** Heap of bones, Dogged; **archer**
   Grave-cold arrow, Ranked volley; **legionary** Lock shields, Legion drill; **javelineer** Pilum in the shield, Over the ranks;
@@ -4141,3 +4150,4 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**38e. The boars' kits**~~ Done (see *Done*).
     - ~~**38f. The undead's kits**~~ Done (see *Done*).
     - ~~**38g. The orcs' kits**~~ Done (see *Done*).
+    - ~~**38h. The goblins' kits**~~ Done (see *Done*).

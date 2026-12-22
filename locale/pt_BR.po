@@ -16778,3 +16778,283 @@ msgstr "Derrubar o estandarte"
 
 msgid "Tear down"
 msgstr "Derrubar"
+
+#: step 38h (the goblins' kits)
+msgid "%s hides behind the others: the first attack lands on %s instead."
+msgstr "%s se esconde atrás dos outros: o primeiro ataque acerta %s no lugar."
+
+msgid "Not me!"
+msgstr "Eu não!"
+
+msgid "%s ducks behind %s, who takes the blow."
+msgstr "%s se abaixa atrás de %s, que leva o golpe."
+
+msgid "The shot grazes %s's eyes: they strike %d%% less surely until the end of their next turn."
+msgstr "O disparo passa rente aos olhos de %s: %d%% a menos para acertar até o fim do próximo turno."
+
+msgid "A blow, then a tile back out of reach, with no free attack on it for that. Corner it, or hold it with a spear's reach."
+msgstr "Um golpe, e depois uma casa para trás, sem ataque livre por isso. Encurrale-o, ou segure-o com o alcance de uma lança."
+
+msgid "With a goblin next to it to hide behind: a shot over the heads in its way, and +%d Defense against arrows and throws until its next turn. Bring down the one in front."
+msgstr "Com um goblin ao lado para se esconder: um disparo por cima das cabeças no caminho, e +%d de Defesa contra flechas e arremessos até seu próximo turno. Derrube o da frente."
+
+msgid "A shot at the eyes, at %d%% less to hit: a hit makes the target strike %d%% less surely until the end of their next turn."
+msgstr "Um disparo nos olhos, com %d%% a menos para acertar: um acerto faz o alvo golpear com %d%% a menos até o fim do próximo turno."
+
+msgid "A cut at the legs from exactly 2 tiles away, for %d%% of the damage: a hit costs the target %d AP on their next turn. Go right up to it."
+msgstr "Um corte nas pernas a exatamente 2 casas, com %d%% do dano: um acerto custa ao alvo %d PA no próximo turno. Chegue bem perto dele."
+
+msgid "Whips one of the goblins within %d tiles: %d Health lost (never the last), %d more AP on its next turn, and if it has not acted yet this round that turn comes at once."
+msgstr "Chicoteia um dos goblins a até %d casas: %d de Vida perdidos (nunca o último), %d PA a mais no próximo turno, e, se ele ainda não agiu nesta rodada, esse turno vem logo em seguida."
+
+msgid "Until its next turn, the first attack on it lands on a goblin next to it instead. Clear the others away first, or spend a weak blow on it."
+msgstr "Até seu próximo turno, o primeiro ataque contra ele acerta um goblin ao lado. Afaste os outros antes, ou gaste nele um golpe fraco."
+
+msgid "Sets every goblin on the best-armored of the enemy: +%d%% to hit them, this round and the next. Put someone beside that fighter."
+msgstr "Lança todos os goblins contra o inimigo de melhor armadura: +%d%% para acertá-lo, nesta rodada e na próxima. Ponha alguém ao lado desse combatente."
+
+msgid "Every goblin within %d tiles loses %d Health (never the last) and has %d more AP on each of its next %d turns. Once per battle."
+msgstr "Todo goblin a até %d casas perde %d de Vida (nunca o último) e tem %d PA a mais em cada um dos próximos %d turnos. Uma vez por batalha."
+
+msgid "Marks an enemy in sight: every goblin archer and sharpshooter who can reach them shoots at once, for nothing. Once per battle. Get behind something."
+msgstr "Marca um inimigo à vista: todo arqueiro e atirador goblin que o alcance dispara na hora, de graça. Uma vez por batalha. Fique atrás de alguma coisa."
+
+msgid "Every netter who has thrown its net has another one to throw. Once per battle."
+msgstr "Todo redeiro que já lançou a rede tem outra para lançar. Uma vez por batalha."
+
+msgid "Until its next turn: +%d Defense, and +%d for every goblin next to it. Pull them apart, or wait it out."
+msgstr "Até seu próximo turno: +%d de Defesa, e +%d para cada goblin ao lado. Separe-os, ou espere passar."
+
+msgid "Marks an enemy in sight: every goblin has +%d%% to hit them, this round and the next, and whoever brings them down has %d more AP. Pull that fighter back."
+msgstr "Marca um inimigo à vista: todo goblin tem +%d%% para acertá-lo, nesta rodada e na próxima, e quem o derrubar ganha %d PA. Recue esse combatente."
+
+msgid "%d cutthroats come up out of the tunnels at the edge of the field nearest to it; they act from the next round. Once per battle."
+msgstr "%d degoladores saem dos túneis na borda do campo mais próxima; agem a partir da próxima rodada. Uma vez por batalha."
+
+msgid "No goblin next to it to hide behind."
+msgstr "Nenhum goblin ao lado para se esconder atrás."
+
+msgid "No archer who could shoot."
+msgstr "Nenhum arqueiro que possa disparar."
+
+msgid "No goblin near enough."
+msgstr "Nenhum goblin perto o bastante."
+
+msgid "No netter without a net."
+msgstr "Nenhum redeiro sem rede."
+
+msgid "Shoots from behind!"
+msgstr "Dispara de trás!"
+
+msgid "Behind you, lads!"
+msgstr "Atrás de vocês, rapazes!"
+
+msgid "%s gets behind the others: the first attack on it will land on one of them."
+msgstr "%s se mete atrás dos outros: o primeiro ataque contra ele vai acertar um deles."
+
+msgid "Shiny ones first!"
+msgstr "Os brilhantes primeiro!"
+
+msgid "Crack!"
+msgstr "Estalo!"
+
+msgid "Loose!"
+msgstr "Soltem!"
+
+msgid "Net them!"
+msgstr "Joguem as redes!"
+
+msgid "Throne of shields!"
+msgstr "Trono de escudos!"
+
+msgid "%s has the shields raised round it: +%d Defense, and +%d for the goblins beside it."
+msgstr "%s manda erguer os escudos à sua volta: +%d de Defesa, e +%d para os goblins ao lado."
+
+msgid "Bring me its head!"
+msgstr "Tragam a cabeça!"
+
+msgid "The King's Teeth!"
+msgstr "Os Dentes do Rei!"
+
+msgid "%s lays the whip on %s: %d more AP on its next turn."
+msgstr "%s passa o chicote em %s: mais %d PA no próximo turno."
+
+msgid "%s cracks the whip over the goblins near it: %d more AP for %d turns."
+msgstr "%s estala o chicote sobre os goblins por perto: mais %d PA por %d turnos."
+
+msgid "Shiny!"
+msgstr "Que brilho!"
+
+msgid "%s wants what %s wears: every goblin has +%d%% to hit them, this round and the next."
+msgstr "%s quer o que %s veste: todo goblin tem +%d%% para acertar esse alvo, nesta rodada e na próxima."
+
+msgid "%s points at %s, and every bow lets go."
+msgstr "%s aponta para %s, e todos os arcos disparam."
+
+msgid "%s has new nets brought up: the netters can throw again."
+msgstr "%s manda trazer redes novas: os redeiros podem lançar de novo."
+
+msgid "%s wants the head of %s: every goblin has +%d%% to hit them, this round and the next."
+msgstr "%s quer a cabeça de %s: todo goblin tem +%d%% para acertar esse alvo, nesta rodada e na próxima."
+
+msgid "The head!"
+msgstr "A cabeça!"
+
+msgid "%s has the head the king wanted: %d more AP."
+msgstr "%s tem a cabeça que o rei queria: mais %d PA."
+
+msgid "%s whistles, and %d cutthroats come up out of the tunnels at the edge of the field."
+msgstr "%s assobia, e %d degoladores saem dos túneis na borda do campo."
+
+msgid "Royal coward!"
+msgstr "Realeza covarde!"
+
+msgid "%s shoves %s into its place and scuttles off."
+msgstr "%s empurra %s para o seu lugar e foge depressa."
+
+msgid "Behind another goblin: +%d Defense against arrows and throws"
+msgstr "Atrás de outro goblin: +%d de Defesa contra flechas e arremessos"
+
+msgid "Behind its lads: the first attack lands on one of them"
+msgstr "Atrás dos rapazes: o primeiro ataque acerta um deles"
+
+msgid "Throne of shields: +%d Defense, +%d for the goblins beside it"
+msgstr "Trono de escudos: +%d de Defesa, +%d para os goblins ao lado"
+
+msgid "Whipped: %d more AP a turn, %d turn(s) left"
+msgstr "No chicote: mais %d PA por turno, %d turno(s) restante(s)"
+
+msgid "Shiny: every goblin has +%d%% to hit them, to the end of round %d"
+msgstr "Brilha demais: todo goblin tem +%d%% para acertar, até o fim da rodada %d"
+
+msgid "The king wants their head: every goblin has +%d%% to hit them, to the end of round %d"
+msgstr "O rei quer esta cabeça: todo goblin tem +%d%% para acertar, até o fim da rodada %d"
+
+msgid "Greased"
+msgstr "Ensebado"
+
+msgid "Free attacks hit it another 15% less often, on top of a goblin's own slipperiness. Do not count on a free blow: strike it on your own turn."
+msgstr "Ataques livres o acertam outros 15% menos vezes, além do que todo goblin já escorrega. Não conte com um golpe de graça: golpeie-o no seu turno."
+
+msgid "Small target"
+msgstr "Alvo pequeno"
+
+msgid "+10 Defense against arrows, bolts and throws. Send somebody up to it instead."
+msgstr "+10 de Defesa contra flechas, virotes e arremessos. Mande alguém até ele."
+
+msgid "Knife in the back"
+msgstr "Faca nas costas"
+
+msgid "Its blows do double damage to someone with one of its own side straight behind them. Keep your back to a friend, a tree or a wall."
+msgstr "Seus golpes causam o dobro de dano em quem tem um dos seus bem atrás. Mantenha às costas um amigo, uma árvore ou uma parede."
+
+msgid "Patient aim"
+msgstr "Mira paciente"
+
+msgid "+10 to hit in a turn it has not moved. Make it move: go up to it, or get out of its sight."
+msgstr "+10 para acertar num turno em que não andou. Faça-o andar: chegue até ele, ou saia da sua vista."
+
+msgid "Biggest first"
+msgstr "O maior primeiro"
+
+msgid "+10 to hit the big ones: centaurs, orcs and anyone in heavy armor. Send someone light at it."
+msgstr "+10 para acertar os grandes: centauros, orcs e quem usa armadura pesada. Mande alguém leve contra ele."
+
+msgid "Knows the ground"
+msgstr "Conhece o terreno"
+
+msgid "Whoever steps into a snare of its own goes no farther that turn, whatever AP they have left. Watch the tiles for the red cord."
+msgstr "Quem pisa num laço seu não anda mais naquele turno, por mais PA que tenha. Procure a corda vermelha nas casas."
+
+msgid "Lingering"
+msgstr "Persistente"
+
+msgid "Its poison works a turn longer. Bring it down first, and keep the wounded away from it."
+msgstr "Seu veneno dura um turno a mais. Derrube-o primeiro, e mantenha os feridos longe dele."
+
+msgid "Behind the others"
+msgstr "Atrás dos outros"
+
+msgid "+10 Defense while another of its side stands between it and whoever strikes at it. Go round, or bring down the one in front."
+msgstr "+10 de Defesa enquanto outro do seu lado está entre ele e quem o ataca. Dê a volta, ou derrube o da frente."
+
+msgid "Cowards' master"
+msgstr "Mestre dos covardes"
+
+msgid "While the boss stands, the goblins within 5 tiles may be shaken but do not run. Bring the boss down, and they will."
+msgstr "Enquanto o chefe está de pé, os goblins a até 5 casas podem se abalar, mas não fogem. Derrube o chefe, e eles fogem."
+
+msgid "Counts the dead"
+msgstr "Conta os mortos"
+
+msgid "While the overseer stands, no goblin runs until half of them have fallen. Then they all may."
+msgstr "Enquanto o capataz está de pé, nenhum goblin foge até que metade deles tenha caído. Depois, todos podem."
+
+msgid "Royal coward"
+msgstr "Realeza covarde"
+
+msgid "Once a battle, a wound that leaves it below half its Health makes it trade places with a goblin up to 3 tiles away. Clear the others from round it first."
+msgstr "Uma vez por batalha, uma ferida que o deixe com menos da metade da Vida o faz trocar de lugar com um goblin a até 3 casas. Tire antes os outros da volta dele."
+
+msgid "Only goblins have these, from birth. Always works."
+msgstr "Só os goblins têm estas, desde o nascimento. Sempre funciona."
+
+msgid "Stab and scurry"
+msgstr "Furar e correr"
+
+msgid "Scurry"
+msgstr "Furar"
+
+msgid "Shoot from behind"
+msgstr "Disparar de trás"
+
+msgid "Behind"
+msgstr "De trás"
+
+msgid "Eye shot"
+msgstr "Tiro no olho"
+
+msgid "Eye"
+msgstr "Olho"
+
+msgid "Leg cut"
+msgstr "Corte nas pernas"
+
+msgid "Whip them on"
+msgstr "No chicote"
+
+msgid "Whip"
+msgstr "Chicote"
+
+msgid "Behind you, lads"
+msgstr "Atrás de vocês, rapazes"
+
+msgid "Hide"
+msgstr "Esconder"
+
+msgid "Shiny ones first"
+msgstr "Os brilhantes primeiro"
+
+msgid "Shiny"
+msgstr "Brilho"
+
+msgid "Crack the whip"
+msgstr "Estalar o chicote"
+
+msgid "Crack"
+msgstr "Estalar"
+
+msgid "Net them"
+msgstr "Redes"
+
+msgid "Throne of shields"
+msgstr "Trono de escudos"
+
+msgid "Throne"
+msgstr "Trono"
+
+msgid "Its head"
+msgstr "A cabeça"
+
+msgid "Teeth"
+msgstr "Dentes"

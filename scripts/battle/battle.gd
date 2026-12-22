@@ -1007,6 +1007,11 @@ func _next_turn() -> void:
 	current.set_heaped(false)
 	current.dogged_used = false
 	current.frenzied = false  # step 38g
+	current.ducked = false  # step 38h
+	current.hiding = false
+	if current.whipped_turns > 0:
+		current.whipped_turns -= 1
+		current.ap += GameData.CRACK_AP
 	current.advancing = false
 	if current.data.knows("feeds_on_pain") and current.data.hp * 2 < current.data.max_hp:
 		current.ap += GameData.PAIN_AP
@@ -1972,6 +1977,10 @@ func _spring_snare(u: BattleUnit) -> bool:
 	if not grid.snares.has(u.cell) or grid.snares[u.cell] == u.team:
 		return false
 	grid.clear_snare(u.cell)
+	if mech.deep_snares.has(u.cell):  # step 38h
+		mech.deep_snares.erase(u.cell)
+		if not u.heels:
+			u.rooted = true
 	_float_text(u, tr("Snared!"), Color(0.95, 0.85, 0.5), 26.0)
 	hud.log_message(tr("%s steps into a snare.") % _name_bb(u))
 	if u == current and not u.heels:
@@ -1991,6 +2000,9 @@ func _guard_lines(u: BattleUnit, id: String, target: BattleUnit) -> Array:
 	var was := u.data.hold(id)
 	var ranged := bool(u.data.weapon()["ranged"])
 	u.data.hand = was
+	var goat := mech.scapegoat(u, target)  # step 38h
+	if goat != null and shown(goat):
+		return [tr("%s hides behind the others: the first attack lands on %s instead.") % [target.data.display_name, goat.data.display_name]]
 	var guard := mech.interposer(u, target, ranged)
 	if guard == null or not shown(guard):
 		return []
@@ -2574,6 +2586,8 @@ func _chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, at_c
 			chance -= GameData.FREE_ATTACK_DODGE
 		if target.data.has_trait("nimble"):
 			chance -= GameData.NIMBLE_DODGE
+		if target.data.knows("greased"):
+			chance -= GameData.GREASED_DODGE  # step 38h
 		if target.data.has_trait("skittish"):
 			chance -= GameData.SKITTISH_DODGE  # step 22a
 		chance += attacker.data.skill_mod("free_hit")  # Keep at bay
@@ -2674,6 +2688,7 @@ func role_defenses(u: BattleUnit, ranged: bool, at_cell := NO_CELL, attacker: Ba
 		list.append(["lords_shield", GameData.LORD_DEFENSE])
 	if u.enraged():
 		list.append(["blind_rage", -GameData.RAGE_DEFENSE])  # step 38e
+	list.append_array(mech.goblin_defenses(u, ranged, at_cell, attacker))  # step 38h
 	if u.frenzied:
 		list.append(["blood_frenzy", -GameData.FRENZY_DEFENSE])  # step 38g
 	if u.data.knows("wall_of_tusks") and u.data.has_shield() and mates_beside(u, at_cell).any(func(o): return o.data.kit_id == u.data.kit_id and o.data.has_shield()):
@@ -2722,7 +2737,7 @@ func voice_bonus(u: BattleUnit) -> int:
 
 ## Whether someone next to them keeps them from running (Nobody runs).
 func kept_from_running(u: BattleUnit) -> bool:
-	return mates_beside(u).any(func(o): return o.data.knows("nobody_runs")) or mech.near_banner(u) or mech.kept_by_leader(u)  # (step 38a: a leader's aura)
+	return mates_beside(u).any(func(o): return o.data.knows("nobody_runs")) or mech.near_banner(u) or mech.counting(u) or mech.kept_by_leader(u)  # (step 38a: a leader's aura)
 
 
 ## The fatigue that comes back at the start of their turn: their own, and the roles' (In step, Walks it off).
@@ -2883,6 +2898,10 @@ func origin_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged:
 	if ranged and units.any(func(o): return o != u and o.team == u.team and o.is_alive() and not o.is_fleeing() \
 			and o.data.knows("calls_the_wind") and BattleGrid.manhattan(o.cell, from_cell) <= GameData.WIND_RANGE):
 		list.append(["calls_the_wind", GameData.WIND_HIT])
+	if d.knows("patient_aim") and not free and not u.moved and from_cell == u.cell:
+		list.append(["patient_aim", GameData.PATIENT_AIM_HIT])  # step 38h
+	if d.knows("biggest_first") and mech.is_big(target):
+		list.append(["biggest_first", GameData.BIGGEST_HIT])
 	if ranged and d.knows("close_throw") and d.weapon_family() == "thrown" and BattleGrid.manhattan(from_cell, target.cell) <= GameData.CLOSE_THROW_RANGE:
 		list.append(["close_throw", GameData.CLOSE_THROW_HIT])  # step 38g
 	if ranged and d.knows("parting_shot") and BattleGrid.manhattan(from_cell, target.cell) == 1:
@@ -3425,6 +3444,8 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 			mult *= GameData.THICK_SKULL_SHARE  # step 38g
 	if target.advancing:
 		mult *= GameData.ADVANCE_SHARE  # step 38g: on its own turn, so a free blow
+	if d.knows("knife_in_the_back") and mech.in_the_back(attacker, target, attacker.cell):
+		mult *= GameData.BACK_SHARE  # step 38h
 	if target.heaped:  # step 38f
 		mult *= GameData.HEAP_BLUNT if attack_kind(attacker, action) == "blunt" else GameData.HEAP_LESS
 	if not d.weapon()["ranged"] and target.data.knows("helmet_head") and foes_beside(target) <= 1:
@@ -4297,6 +4318,12 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 	var w := attacker.data.weapon()
 	var raw := attacker.data.weapon_damage()
 	attacker.data.hand = was
+	var goat := mech.scapegoat(attacker, target)
+	if goat != null:  # step 38h: the boss's lads take the first one for him
+		target.hiding = false
+		_float_text(target, tr("Not me!"), Color(0.85, 0.9, 1.0), 26.0)
+		hud.log_message(tr("%s ducks behind %s, who takes the blow.") % [_name_bb(target), _name_bb(goat)])
+		return await _resolve_attack(attacker, goat, free, bonus, action)
 	var guard := mech.interposer(attacker, target, w["ranged"])
 	if guard != null:  # step 38a: someone steps in, takes the blow, and strikes back at once
 		guard.interposing = false
@@ -4435,6 +4462,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			await _carry_through(attacker, hand)
 		else:
 			await target.play_hurt(heavy, bool(a.get("throws_back", false)))
+			await mech.royal_flight(target)  # step 38h
 			_mastery_on_hit(attacker, target, hand)
 			var effect := str(a.get("on_hit", ""))
 			var injured := _injure(attacker, target, dmg, head, action)  # step 20c: it tests Resolve itself
@@ -4810,6 +4838,11 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 				target.blinded = true
 				_float_text(target, tr("Blinded!"), Color(0.95, 0.85, 0.5), 26.0)
 				hud.log_message(tr("%s has dirt in the eyes and strikes %d%% less surely until the end of their next turn.") % [whom, GameData.DIRT_LESS])
+		"eye":  # step 38h
+			if not target.data.is_object():
+				target.blinded = true
+				_float_text(target, tr("Blinded!"), Color(0.95, 0.85, 0.5), 26.0)
+				hud.log_message(tr("The shot grazes %s's eyes: they strike %d%% less surely until the end of their next turn.") % [whom, GameData.DIRT_LESS])
 		"splinter":
 			if target.data.has_shield() and not target.shield_split:
 				target.shield_split = true
@@ -4874,6 +4907,7 @@ func _kill_unit(u: BattleUnit, killer: BattleUnit = null, kind := "") -> void:
 	mech.note_fall(u, kind)  # step 38a
 	mech.oath(u, killer)  # step 38f
 	mech.orc_kill(u, killer)  # step 38g
+	mech.goblin_kill(u, killer)  # step 38h
 	if u.vip:
 		_vip_fallen = true
 		if u.data.is_object():
@@ -4993,6 +5027,32 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("A bite at the legs, for %d%% of the damage at %d%% less to hit: a hit keeps the target from moving on its next turn.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
 		"lock_jaws":  # step 29: the gold ants'
 			text = tr("Jaws that close on a leg and hold it, for %d%% of the damage at %d%% less to hit: whoever they hold cannot move while it stays beside them. It lets go if it is killed, pushed off, dazed or knocked off balance.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
+		"stab_and_scurry":  # step 38h: the goblins'
+			text = tr("A blow, then a tile back out of reach, with no free attack on it for that. Corner it, or hold it with a spear's reach.")
+		"shoot_from_behind":
+			text = tr("With a goblin next to it to hide behind: a shot over the heads in its way, and +%d Defense against arrows and throws until its next turn. Bring down the one in front.") % GameData.HIDDEN_SHOT_DEFENSE
+		"eye_shot":
+			text = tr("A shot at the eyes, at %d%% less to hit: a hit makes the target strike %d%% less surely until the end of their next turn.") % [-action_hit(u, id), GameData.DIRT_LESS]
+		"leg_cut":
+			text = tr("A cut at the legs from exactly 2 tiles away, for %d%% of the damage: a hit costs the target %d AP on their next turn. Go right up to it.") % [roundi(action_damage_share(u, id) * 100.0), ap_lost(u, "sweep")]
+		"whip_them_on":
+			text = tr("Whips one of the goblins within %d tiles: %d Health lost (never the last), %d more AP on its next turn, and if it has not acted yet this round that turn comes at once.") % [int(a["range"]), GameData.WHIP_HEALTH, GameData.WHIP_AP]
+		"behind_you_lads":
+			text = tr("Until its next turn, the first attack on it lands on a goblin next to it instead. Clear the others away first, or spend a weak blow on it.")
+		"shiny_ones_first":
+			text = tr("Sets every goblin on the best-armored of the enemy: +%d%% to hit them, this round and the next. Put someone beside that fighter.") % GameData.SHINY_HIT
+		"crack_the_whip":
+			text = tr("Every goblin within %d tiles loses %d Health (never the last) and has %d more AP on each of its next %d turns. Once per battle.") % [GameData.CRACK_RANGE, GameData.CRACK_HEALTH, GameData.CRACK_AP, GameData.CRACK_TURNS]
+		"loose":
+			text = tr("Marks an enemy in sight: every goblin archer and sharpshooter who can reach them shoots at once, for nothing. Once per battle. Get behind something.")
+		"net_them":
+			text = tr("Every netter who has thrown its net has another one to throw. Once per battle.")
+		"throne_of_shields":
+			text = tr("Until its next turn: +%d Defense, and +%d for every goblin next to it. Pull them apart, or wait it out.") % [GameData.THRONE_DEFENSE, GameData.THRONE_MATES]
+		"bring_me_its_head":
+			text = tr("Marks an enemy in sight: every goblin has +%d%% to hit them, this round and the next, and whoever brings them down has %d more AP. Pull that fighter back.") % [GameData.HEAD_HIT_BONUS, GameData.HEAD_AP]
+		"the_kings_teeth":
+			text = tr("%d cutthroats come up out of the tunnels at the edge of the field nearest to it; they act from the next round. Once per battle.") % GameData.TEETH_COUNT
 		"prove_yourself":  # step 38g: the orcs'
 			text = tr("A blow at an enemy an older orc has hit this round or the last: +%d%% to hit and %d more damage.") % [action_hit(u, id), int(a["add"])]
 		"tusk_butt":
@@ -5426,7 +5486,7 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 		"ally":  # step 18e
 			return units.filter(func(o): return o.team == u.team and o.is_alive() and not o.data.is_object() \
 				and ((o != u and BattleGrid.manhattan(o.cell, u.cell) <= int(a.get("range", 1))) or (o == u and a.get("self", false))) \
-				and (mech.order_prey(o) != null if id == "bellowed_order" else GameData.kin_of(o.data.kit_id) == "undead" and o.gift_ap == 0 if id == "command_of_the_dead" else \
+				and (mech.can_whip(o) if id == "whip_them_on" else mech.order_prey(o) != null if id == "bellowed_order" else GameData.kin_of(o.data.kit_id) == "undead" and o.gift_ap == 0 if id == "command_of_the_dead" else \
 				GameData.kin_of(o.data.kit_id) == "undead" and can_trade(u, o) if id == "sworn_swap" else o.cocooned if id == "cut_free" else can_trade(u, o) if id == "trade_places" else can_drink(o) if id == "bitter_draught" else can_bind(o)))
 		"attack":
 			if str(a.get("reach", "weapon")) == "adjacent":
@@ -5501,6 +5561,10 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		return tr("Already holding that stance.")
 	if id == "heels_in_the_mud" and u.heels:  # step 18e
 		return tr("Their heels are in the mud already.")
+	if id == "shoot_from_behind" and mech.lads(u).is_empty():
+		return tr("No goblin next to it to hide behind.")  # step 38h
+	if id == "loose" and u.ap >= ability_ap(u, id) and ability_targets(u, id).all(func(e): return mech.shooters_at(u, e).is_empty()):
+		return tr("No archer who could shoot.")
 	if id == "two_at_once" and throws_left(u) < 2:
 		return tr("Needs two axes to throw.")  # step 38g
 	if a["kind"] == "area" and caller_of(u) != null:
@@ -5523,12 +5587,18 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 				return tr("Nobody to run through that way.") if id == "trample" or id == "gouging_run" else tr("Staked to the ground.") if u.rooted and id == "slip_past" else tr("No free tile next to them.")
 		"ally":
 			if ability_targets(u, id).is_empty():
-				return tr("No orc near enough with somebody to strike.") if id == "bellowed_order" else tr("No friend in a cocoon next to them.") if id == "cut_free" \
+				return tr("No goblin near enough.") if id == "whip_them_on" else tr("No orc near enough with somebody to strike.") if id == "bellowed_order" else tr("No friend in a cocoon next to them.") if id == "cut_free" \
 					else tr("Nobody next to them has a wound to bind.") if id == "bind_the_wound" \
 					else tr("Nobody next to them is tired.") if id == "bitter_draught" else tr("Nobody next to them can trade places.")
 		"shout":
 			if id == "war_cry" and war_cry_targets(u).is_empty():
 				return tr("No enemy near enough to frighten.")
+			if id == "crack_the_whip" and mech.goblins_within(u, GameData.CRACK_RANGE).size() < 2:  # step 38h
+				return tr("No goblin near enough.")
+			if id == "net_them" and mech.spent_netters(u).is_empty():
+				return tr("No netter without a net.")
+			if id == "shiny_ones_first" and mech.shiniest(u) == null:
+				return tr("No prey in sight.")
 			if id == "earth_shaker" and mech.foes_within(u, 1).is_empty():  # step 38g
 				return tr("No enemy next to them.")
 			if id == "hunt_the_chief" and mech.chief_of(u) == null:
@@ -5549,6 +5619,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 			if id == "rally_scent" and mech.rally(u).is_empty():
 				return tr("No ant near enough.")
 		"guard":  # step 38b
+			if id == "behind_you_lads" and mech.lads(u).is_empty():
+				return tr("No goblin next to it to hide behind.")  # step 38h
 			if id == "bone_banner" and mech.cells_round(u.cell, 1, 1).is_empty():
 				return tr("No free tile next to them.")  # step 38g
 			if id == "shield_the_brood" and (u.interposing or not mates_beside(u).any(func(o): return GameData.kin_of(o.data.kit_id) == "ants")):
@@ -5719,6 +5791,46 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 						break
 			if next != null and u.is_alive():
 				await _resolve_attack(u, next, false, 0, id)
+		"stab_and_scurry":  # step 38h
+			hud.log_message(tr("%s uses %s.") % [_name_bb(u), "[color=#f0d070]%s[/color]" % GameData.action_name(id)])
+			await _resolve_attack(u, target, false, 0, id)
+			if u.is_alive() and units.has(u):
+				await mech.back_off(u, target)
+		"shoot_from_behind":
+			_float_text(u, tr("Shoots from behind!"), Color(1.0, 0.82, 0.45), 26.0)
+			u.ducked = true
+			await _resolve_attack(u, target, false, 0, id)
+		"whip_them_on":
+			mech.whip(u, target)
+			hud.update_queue(current, turn_queue)
+		"behind_you_lads":
+			u.hiding = true
+			_float_text(u, tr("Behind you, lads!"), Color(0.85, 0.9, 1.0), 26.0)
+			hud.log_message(tr("%s gets behind the others: the first attack on it will land on one of them.") % _name_bb(u))
+		"shiny_ones_first":
+			_float_text(u, tr("Shiny ones first!"), Color(1.0, 0.85, 0.4), 26.0)
+			mech.shiny_ones_first(u)
+		"crack_the_whip":
+			_float_text(u, tr("Crack!"), Color(1.0, 0.85, 0.4), 26.0)
+			mech.crack_the_whip(u)
+		"loose":
+			_float_text(u, tr("Loose!"), Color(1.0, 0.85, 0.4), 26.0)
+			await mech.loose(u, target)
+		"net_them":
+			_float_text(u, tr("Net them!"), Color(1.0, 0.85, 0.4), 26.0)
+			mech.net_them(u)
+		"throne_of_shields":
+			u.throned = true
+			u.refresh_pose()
+			u.queue_redraw()
+			_float_text(u, tr("Throne of shields!"), Color(0.7, 0.85, 1.0), 26.0)
+			hud.log_message(tr("%s has the shields raised round it: +%d Defense, and +%d for the goblins beside it.") % [_name_bb(u), GameData.THRONE_DEFENSE, GameData.THRONE_MATES])
+		"bring_me_its_head":
+			_float_text(u, tr("Bring me its head!"), Color(1.0, 0.4, 0.3), 26.0)
+			mech.bring_me_its_head(u, target)
+		"the_kings_teeth":
+			_float_text(u, tr("The King's Teeth!"), Color(1.0, 0.85, 0.4), 26.0)
+			mech.the_kings_teeth(u)
 		"two_at_once":  # step 38g
 			_float_text(u, tr("Two at once!"), Color(1.0, 0.82, 0.45), 26.0)
 			hud.log_message(tr("%s uses %s.") % [_name_bb(u), "[color=#f0d070]%s[/color]" % GameData.action_name(id)])
@@ -5793,6 +5905,8 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 				grid.set_active_cell(u.cell)
 		"set_a_snare":  # step 18g-2
 			grid.set_snare(cell, u.team)
+			if u.data.knows("knows_the_ground"):
+				mech.deep_snares[cell] = true  # step 38h
 			_float_text(u, tr("Set a snare!"), Color(0.86, 0.78, 0.55), 26.0)
 			hud.log_message(tr("%s sets a snare.") % _name_bb(u))
 		"bitter_draught":

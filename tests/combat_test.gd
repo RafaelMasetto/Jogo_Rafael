@@ -346,6 +346,7 @@ func _test_shared_mechanics() -> void:
 	_test_boar_kits()
 	_test_undead_kits()
 	_test_orc_kits()
+	_test_goblin_kits()
 
 	# Where the summoned come in, and which bodies can be raised.
 	var edges: Array = b.mech.edge_cells(Vector2i(3, 5), 3)
@@ -969,6 +970,137 @@ func _test_orc_kits() -> void:
 		if GameData.kin_of(kit_id) == "orcs":
 			for id in GameData.KITS[kit_id]["actions"]:
 				_check(b.action_desc(tusker, id).length() > 60, "the tooltip says what %s does" % id)
+
+
+## Step 38h: the goblins' kits by the rules: the ranks' passives, the snare that holds, the leaders' whip, hiding place, marks, throne
+## and counting, and what the AI makes of them.
+func _test_goblin_kits() -> void:
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	b.round_number = 3
+	var merc := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var archer := _add_unit(b, "raider_archer", GameData.TEAM_PLAYER, Vector2i(3, 5))
+	merc.ap = 9
+	archer.ap = 9
+	var gob := func(kit_id: String, cell: Vector2i) -> BattleUnit:
+		var u := _add_unit(b, kit_id, GameData.TEAM_ENEMY, cell)
+		u.ap = 9
+		return u
+	# The sneak: hard to catch on its way.
+	var sneak: BattleUnit = gob.call("goblin_skirmisher", Vector2i(6, 5))
+	merc.data.melee_skill = 90
+	var caught := b.hit_chance(merc, sneak, merc.cell, Battle.NO_CELL, true)
+	sneak.data.skills.erase("greased")
+	_check(b.hit_chance(merc, sneak, merc.cell, Battle.NO_CELL, true) == caught + 15, "a greased sneak: 15 less for a free attack")
+	sneak.data.skills.append("greased")
+	# The archer behind another.
+	var bow: BattleUnit = gob.call("goblin_archer", Vector2i(8, 5))
+	_check(b.role_defenses(bow, true).has(["small_target", 10]) and b.role_defenses(bow, false).is_empty(), "a small target for arrows, not for blows")
+	_check(b.ability_block_reason(bow, "shoot_from_behind") == "No goblin next to it to hide behind.", "nobody to hide behind")
+	sneak.cell = Vector2i(7, 5)
+	_check(b.can_use_ability(bow, "shoot_from_behind") and b.hit_chance(bow, merc, bow.cell, Battle.NO_CELL, false, "shoot_from_behind") > b.hit_chance(bow, merc, bow.cell), "behind a sneak: over its head")
+	bow.ducked = true
+	_check(b.role_defenses(bow, true).has(["shoot_from_behind", 15]), "... and +15 against arrows until its next turn")
+	b.units.erase(bow)
+	# The cutthroat: a back with one of its own behind it.
+	var knife: BattleUnit = gob.call("goblin_cutthroat", Vector2i(6, 5))
+	merc.armor_lost = 999
+	sneak.cell = Vector2i(5, 6)
+	var front := b.damage_range(knife, merc)
+	sneak.cell = Vector2i(4, 5)
+	_check(b.damage_range(knife, merc) == front * 2, "a knife in the back: double (%s, %s)" % [front, b.damage_range(knife, merc)])
+	_check(b.mech.in_the_back(knife, merc, Vector2i(6, 5)) and not b.mech.in_the_back(knife, merc, Vector2i(5, 4)), "... straight across from one of its own")
+	b.units.erase(knife)
+	# The sharpshooter, the netter, the poisoner.
+	var shot: BattleUnit = gob.call("goblin_sharpshooter", Vector2i(9, 5))
+	_check(b.origin_hits(shot, merc, shot.cell, true).has(["patient_aim", 10]) and not b.origin_hits(shot, merc, Vector2i(9, 6), true).has(["patient_aim", 10]), "patient: +10 from where it stands")
+	shot.moved = true
+	_check(not b.origin_hits(shot, merc, shot.cell, true).has(["patient_aim", 10]), "... if it has not moved")
+	b.units.erase(shot)
+	var netter: BattleUnit = gob.call("goblin_netter", Vector2i(7, 5))
+	_check(not b.origin_hits(netter, merc, netter.cell, true).has(["biggest_first", 10]), "a man in a jerkin is not big")
+	merc.data.race_id = "centaur"
+	_check(b.origin_hits(netter, merc, netter.cell, true).has(["biggest_first", 10]), "a centaur is")
+	merc.data.race_id = "human"
+	var poisoner: BattleUnit = gob.call("goblin_poisoner", Vector2i(9, 9))
+	_check(b.mech.poison_turns(poisoner) == GameData.POISON_TURNS + 1, "a poisoner's works a turn longer")
+	b.units.erase(poisoner)
+	# The pole-hand: from two tiles only, and safer behind somebody.
+	var pole: BattleUnit = gob.call("goblin_pole_hand", Vector2i(7, 5))
+	netter.cell = Vector2i(9, 9)
+	sneak.cell = Vector2i(6, 5)
+	_check(b.ability_targets(pole, "leg_cut") == [merc] and b.role_defenses(pole, false, Battle.NO_CELL, merc).has(["behind_the_others", 10]), "a leg cut from two tiles, a sneak between them")
+	sneak.cell = Vector2i(9, 8)
+	_check(b.role_defenses(pole, false, Battle.NO_CELL, merc).is_empty(), "... nobody between them, no cover")
+	pole.cell = Vector2i(6, 5)
+	_check(b.ability_targets(pole, "leg_cut").is_empty(), "too near for its legs")
+	# The boss: the whip and the turn it buys, his lads, the shiny one, no flight near him.
+	var boss: BattleUnit = gob.call("goblin_boss", Vector2i(8, 5))
+	pole.cell = Vector2i(7, 5)
+	b.turn_queue = [merc, pole]
+	var health := pole.data.hp
+	b.mech.whip(boss, pole)
+	_check(pole.data.hp == health - 3 and pole.gift_ap == 3 and b.turn_queue == [pole, merc], "whipped: 3 Health, 3 AP, and its turn comes next")
+	_check(not b.mech.can_whip(pole) and not b.mech.can_whip(boss) and b.mech.can_whip(sneak), "... once a turn, and never a leader")
+	b.turn_queue = []
+	pole.gift_ap = 0
+	boss.hiding = true
+	_check(b.mech.scapegoat(merc, boss) == pole and b._guard_lines(merc, "slash", boss) is Array, "behind his lads: the first attack is for one of them")
+	pole.cell = Vector2i(9, 7)
+	_check(b.mech.scapegoat(merc, boss) == null and b.ability_block_reason(boss, "behind_you_lads") == "No goblin next to it to hide behind.", "... if one is beside him")
+	boss.hiding = false
+	merc.armor_lost = 0
+	merc.data.set_gear("chest", "plate_armor")
+	_check(b.mech.shiniest(boss) == merc, "the shiny one: the best armor")
+	merc.shiny_until = 4
+	_check(b.mech.scent_hits(pole, merc, false).has(["shiny_ones_first", 10]) and b.mech.scent_hits(merc, merc, false).is_empty(), "every goblin has +10 at him")
+	merc.shiny_until = -1
+	_check(b.kept_from_running(pole), "near the boss no goblin runs")
+	b.units.erase(boss)
+	_check(not b.kept_from_running(pole), "... without him they do")
+	# The overseer: counts, looses, brings nets.
+	var over: BattleUnit = gob.call("goblin_overseer", Vector2i(10, 7))
+	_check(b.kept_from_running(pole), "an overseer counts the dead: few yet")
+	for i in 4:
+		b.mech.fallen.append({"unit": sneak, "cell": Vector2i(0, i)})
+	_check(not b.kept_from_running(pole), "... half of them fallen, they may run")
+	b.mech.fallen = []
+	_check(b.ability_block_reason(over, "net_them") == "No netter without a net.", "the net is still in hand")
+	netter.spent = ["cast_the_net"]
+	b.mech.net_them(over)
+	_check(netter.spent.is_empty(), "a new net for the netter")
+	var bows: Array = [Vector2i(9, 5), Vector2i(9, 4)].map(func(c): return gob.call("goblin_archer", c))
+	for u in bows:
+		u.data.set_gear("right_hand", "goblin_bow")
+		u.data.set_gear("usable", "arrow_quiver")
+	over.cell = Vector2i(9, 6)
+	merc.armor_lost = 999
+	_check(b.mech.shooters_at(over, merc).size() == 2 and b.ability_targets(over, "loose").has(merc) and b.ai.loose_pick(over) != null, "two bows on one man: loose! (%d, %s, %s)" % [b.mech.shooters_at(over, merc).size(), b.ability_targets(over, "loose").size(), b.ai.loose_pick(over)])
+	over.cell = Vector2i(10, 7)
+	over.data.hp = 30
+	b.mech.crack_the_whip(over)
+	_check(pole.whipped_turns == 2 and over.whipped_turns == 0, "the whip cracks over those near, not over itself")
+	for u in bows + [over]:
+		b.units.erase(u)
+	# The king: his throne, the head he asks for and what it pays.
+	var king: BattleUnit = gob.call("goblin_king", Vector2i(9, 6))
+	king.throned = true
+	_check(b.role_defenses(king, false).has(["throne_of_shields", 20]) and b.role_defenses(pole, false).has(["throne_of_shields", 10]) and king.stance() == "throne_of_shields", "a throne of shields: +20, and +10 beside it")
+	king.clear_stances()
+	_check(b.role_defenses(pole, false).is_empty(), "... until his next turn")
+	b.mech.bring_me_its_head(king, archer)
+	_check(b.mech.scent_hits(pole, archer, false).has(["bring_me_its_head", 15]), "his head: +15")
+	pole.gift_ap = 0
+	b.mech.goblin_kill(archer, pole)
+	_check(pole.gift_ap == 4, "... and 4 AP to whoever brings it")
+	# The snare that holds.
+	b.grid.set_snare(Vector2i(4, 5), GameData.TEAM_ENEMY)
+	b.mech.deep_snares[Vector2i(4, 5)] = true
+	_check(b.grid.snares.size() == 1, "a snarer's snare lies there")
+	for kit_id in GameData.KITS:
+		if GameData.kin_of(kit_id) == "goblins":
+			for id in GameData.KITS[kit_id].get("actions", []):
+				_check(b.action_desc(pole, id).length() > 60, "the tooltip says what %s does" % id)
 
 
 func _under(b: Battle, u: BattleUnit) -> BattleUnit:

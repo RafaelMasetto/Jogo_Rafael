@@ -2107,6 +2107,7 @@ const KITS := {
 		"stats": {"max_hp": [21, 27], "melee_skill": [45, 55], "ranged_skill": [26, 34], "melee_defense": [13, 17],
 			"ranged_defense": [13, 17], "initiative": [110, 126], "resolve": [22, 28]},
 		"loot": 9,
+		"actions": ["stab_and_scurry"], "skills": ["greased"],  # step 38h
 		"look": {},
 	},
 	"goblin_archer": {
@@ -2116,6 +2117,7 @@ const KITS := {
 		"stats": {"max_hp": [18, 22], "melee_skill": [26, 34], "ranged_skill": [50, 60], "melee_defense": [8, 12],
 			"ranged_defense": [13, 17], "initiative": [112, 128], "resolve": [18, 22]},
 		"loot": 9,
+		"actions": ["shoot_from_behind"], "skills": ["small_target"],  # step 38h
 		"look": {},
 	},
 	"goblin_boss": {
@@ -2124,7 +2126,8 @@ const KITS := {
 		"level": [4, 6],
 		"stats": {"max_hp": [24, 32], "melee_skill": [50, 56], "ranged_skill": [26, 34], "melee_defense": [6, 10],
 			"ranged_defense": [13, 17], "initiative": [108, 122], "resolve": [40, 50]},
-		"loot": 50, "leader": true, "skills": ["war_cry"],
+		"loot": 50, "leader": true,
+		"actions": ["whip_them_on", "behind_you_lads", "shiny_ones_first"], "skills": ["cowards_master"],  # step 38h
 		"look": {},
 	},
 	# Step 23a: the goblins of the middle and late campaign.
@@ -2132,11 +2135,12 @@ const KITS := {
 		"title": "Goblin Cutthroat", "plural": "Goblin Cutthroats", "race": "goblin",
 		"desc": "Quick even for a goblin, and always behind someone. Goes for the back and the throat.",
 		"right_hand": "goblin_notched_knife", "weapons": ["goblin_notched_knife", "goblin_hookblade", "goblin_shiv", "goblin_sawback"],
-		"chest": "goblin_scrap_shirt", "head": "goblin_red_cap", "skills": ["dirt_in_the_eyes"],  # (23h-5: their wits)
+		"chest": "goblin_scrap_shirt", "head": "goblin_red_cap",  # (23h-5: their wits)
 		"level": [2, 4],
 		"stats": {"max_hp": [22, 28], "melee_skill": [52, 60], "ranged_skill": [26, 34], "melee_defense": [16, 22],
 			"ranged_defense": [14, 20], "initiative": [124, 140], "resolve": [28, 36]},
 		"loot": 20,
+		"skills": ["dirt_in_the_eyes", "knife_in_the_back"],  # step 38h
 		"look": {},
 	},
 	"goblin_sharpshooter": {
@@ -2147,6 +2151,7 @@ const KITS := {
 		"stats": {"max_hp": [20, 26], "melee_skill": [26, 34], "ranged_skill": [60, 68], "melee_defense": [8, 12],
 			"ranged_defense": [16, 22], "initiative": [110, 124], "resolve": [26, 34]},
 		"loot": 30,
+		"actions": ["eye_shot"], "skills": ["patient_aim"],  # step 38h
 		"look": {},
 	},
 	"goblin_overseer": {
@@ -2156,16 +2161,19 @@ const KITS := {
 		"level": [7, 9],
 		"stats": {"max_hp": [30, 38], "melee_skill": [54, 60], "ranged_skill": [30, 40], "melee_defense": [12, 16],
 			"ranged_defense": [16, 22], "initiative": [114, 128], "resolve": [50, 60]},
-		"loot": 160, "leader": true, "skills": ["war_cry"],
+		"loot": 160, "leader": true,
+		"actions": ["crack_the_whip", "loose", "net_them"], "skills": ["counts_the_dead"],  # step 38h
 		"look": {},
-	},	"goblin_king": {
+	},
+	"goblin_king": {
 		"title": "Goblin King", "title_female": "Goblin Queen", "plural": "Goblin Kings", "race": "goblin",
 		"desc": "Sits on a throne of stolen shields under the mountain and sends overseers where it will not go itself. When it comes out, it comes with its teeth.",
 		"right_hand": "goblin_barbed_pike", "chest": "goblin_lizard_scale", "head": "goblin_spiked_helm", "accessory": "silver_ring",
 		"level": [8, 9],
 		"stats": {"max_hp": [34, 42], "melee_skill": [56, 62], "ranged_skill": [34, 44], "melee_defense": [14, 18],
 			"ranged_defense": [18, 24], "initiative": [118, 132], "resolve": [56, 66]},
-		"loot": 280, "leader": true, "skills": ["war_cry"],
+		"loot": 280, "leader": true,
+		"actions": ["throne_of_shields", "bring_me_its_head", "the_kings_teeth"], "skills": ["royal_coward"],  # step 38h
 		"look": {},
 	},
 
@@ -2175,22 +2183,24 @@ const KITS := {
 		"title": "Goblin Netter", "plural": "Goblin Netters", "race": "goblin",
 		"desc": "Throws a weighted net over the biggest enemy it can find, then pokes at it with a spear while the others swarm in.",
 		"right_hand": "goblin_spear", "weapons": ["goblin_spear", "goblin_spear", "goblin_shiv"],
-		"chest": "goblin_patched_jerkin", "head": "goblin_red_cap", "skills": ["cast_the_net"],
+		"chest": "goblin_patched_jerkin", "head": "goblin_red_cap",
 		"level": [2, 3],
 		"stats": {"max_hp": [22, 28], "melee_skill": [46, 54], "ranged_skill": [40, 50], "melee_defense": [12, 16],
 			"ranged_defense": [12, 16], "initiative": [108, 122], "resolve": [24, 30]},
 		"loot": 14,
+		"skills": ["cast_the_net", "biggest_first"],  # step 38h
 		"look": {},
 	},
 	"goblin_snarer": {
 		"title": "Goblin Snarer", "plural": "Goblin Snarers", "race": "goblin",
 		"desc": "Lays snares of wire and bent sticks in the enemy's path, and throws darts at whoever gets caught.",
 		"right_hand": "goblin_sickle", "weapons": ["goblin_sickle", "goblin_shiv"],
-		"chest": "", "head": "goblin_red_cap", "left_hand": "goblin_darts", "bag": ["goblin_darts"], "skills": ["set_a_snare"],
+		"chest": "", "head": "goblin_red_cap", "left_hand": "goblin_darts", "bag": ["goblin_darts"],
 		"level": [1, 2],
 		"stats": {"max_hp": [20, 26], "melee_skill": [42, 50], "ranged_skill": [38, 46], "melee_defense": [12, 16],
 			"ranged_defense": [13, 17], "initiative": [110, 126], "resolve": [20, 26]},
 		"loot": 10,
+		"skills": ["set_a_snare", "knows_the_ground"],  # step 38h
 		"look": {},
 	},
 	"goblin_poisoner": {
@@ -2198,11 +2208,11 @@ const KITS := {
 		"desc": "Dips every blade and dart in a pot of something green. Its cuts are small, and they do not stop hurting.",
 		"right_hand": "goblin_shiv", "weapons": ["goblin_shiv", "goblin_scrap_sword"],
 		"chest": "goblin_patched_jerkin", "head": "goblin_red_cap", "left_hand": "goblin_throwing_knives", "bag": ["goblin_throwing_knives"],
-		"skills": ["nightshade"],
 		"level": [2, 4],
 		"stats": {"max_hp": [20, 26], "melee_skill": [46, 54], "ranged_skill": [40, 50], "melee_defense": [13, 17],
 			"ranged_defense": [13, 17], "initiative": [112, 126], "resolve": [24, 30]},
 		"loot": 18,
+		"skills": ["nightshade", "lingering"],  # step 38h
 		"look": {},
 	},
 	"goblin_pole_hand": {
@@ -2213,6 +2223,7 @@ const KITS := {
 		"stats": {"max_hp": [24, 30], "melee_skill": [50, 58], "ranged_skill": [20, 30], "melee_defense": [10, 14],
 			"ranged_defense": [12, 16], "initiative": [106, 120], "resolve": [26, 34]},
 		"loot": 20,
+		"actions": ["leg_cut"], "skills": ["behind_the_others"],  # step 38h
 		"look": {},
 	},
 	# ---- Undead: fearless (they never waver or flee). Arrows pass through bones.
@@ -3417,6 +3428,7 @@ const SKILL_BRANCHES := {
 	# Step 38f: the undead's, given by their kits only (Combatant._kit_can_pick).
 	"undead": {"name": "Undead", "group": "heritage", "when": "", "race": "skeleton", "icon": "undead_branch", "hint": "Only the undead have these, from the grave. Always works."},
 	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
+	"goblin": {"name": "Goblin", "group": "heritage", "when": "", "race": "goblin", "icon": "bg_reaver", "hint": "Only goblins have these, from birth. Always works."},  # step 38h (its emblem borrowed)
 }
 
 ## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
@@ -3748,6 +3760,18 @@ const SKILLS := {
 	"fear_of_the_chief": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Fear of the chief", "desc": "While the chief stands, the orcs within 5 tiles may be shaken but do not run. Bring the chief down, and they can."},
 	"warchiefs_due": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Warchief's due", "desc": "5 Health back each time an orc within 4 tiles brings someone down. Fight the chief away from the others."},
 	"feared_above_all": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Feared above all", "desc": "No orc on the field runs while it lives. When it falls, every orc tests its nerve at 20 less Resolve."},
+	# Step 38h: the goblins', the same way.
+	"greased": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Greased", "desc": "Free attacks hit it another 15% less often, on top of a goblin's own slipperiness. Do not count on a free blow: strike it on your own turn."},
+	"small_target": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Small target", "desc": "+10 Defense against arrows, bolts and throws. Send somebody up to it instead."},
+	"knife_in_the_back": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Knife in the back", "desc": "Its blows do double damage to someone with one of its own side straight behind them. Keep your back to a friend, a tree or a wall."},
+	"patient_aim": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Patient aim", "desc": "+10 to hit in a turn it has not moved. Make it move: go up to it, or get out of its sight."},
+	"biggest_first": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Biggest first", "desc": "+10 to hit the big ones: centaurs, orcs and anyone in heavy armor. Send someone light at it."},
+	"knows_the_ground": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Knows the ground", "desc": "Whoever steps into a snare of its own goes no farther that turn, whatever AP they have left. Watch the tiles for the red cord."},
+	"lingering": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Lingering", "desc": "Its poison works a turn longer. Bring it down first, and keep the wounded away from it."},
+	"behind_the_others": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Behind the others", "desc": "+10 Defense while another of its side stands between it and whoever strikes at it. Go round, or bring down the one in front."},
+	"cowards_master": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Cowards' master", "desc": "While the boss stands, the goblins within 5 tiles may be shaken but do not run. Bring the boss down, and they will."},
+	"counts_the_dead": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Counts the dead", "desc": "While the overseer stands, no goblin runs until half of them have fallen. Then they all may."},
+	"royal_coward": {"branch": "goblin", "tier": 1, "kit_only": true, "name": "Royal coward", "desc": "Once a battle, a wound that leaves it below half its Health makes it trade places with a goblin up to 3 tiles away. Clear the others from round it first."},
 	"too_stubborn_to_fall": {"branch": "orc", "tier": 1, "name": "Too stubborn to fall", "desc": "Born to a deadly or legendary warband: once a battle, a blow that would bring it down leaves it with 1 Health instead."},
 	"elder": {"branch": "beast", "tier": 1, "name": "Elder", "desc": "Born to a deadly or legendary pack: older, bigger, and it knows where plate has its gaps. +4 damage, and 2 points of armor ignored.", "mods": {"damage": 4, "pierce": 2}},
 	# Step 26: the boars'.
@@ -3930,25 +3954,39 @@ const ACTIONS := {
 	"word_of_the_king": {"name": "Word of the king", "short": "Word", "kind": "shout", "ap": 5, "once": true, "fatigue": 0, "icon": "word_of_the_king"},
 	"crowns_due": {"name": "Crown's due", "short": "Due", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "drain", "cooldown": 3, "fatigue": 0, "icon": "crowns_due"},
 	# Step 38g, the orcs' ("shield": only with one on the arm; "add": damage added to the roll).
-	"prove_yourself": {"name": "Prove yourself", "short": "Prove", "kind": "attack", "reach": "weapon", "needs": "blooded", "hit": 15, "add": 2, "cooldown": 2, "fatigue_extra": 2, "icon": "first_blood"},
-	"tusk_butt": {"name": "Tusk butt", "short": "Butt", "kind": "attack", "reach": "adjacent", "ap": 3, "damage": 0.3, "damage_kind": "blunt", "on_hit": "daze", "cooldown": 3, "fatigue": 6, "throws_back": true, "icon": "daze"},
-	"blood_frenzy": {"name": "Blood frenzy", "short": "Frenzy", "kind": "guard", "ap": 2, "cooldown": 3, "fatigue": 4, "icon": "bloodlust"},
-	"iron_advance": {"name": "Iron advance", "short": "Advance", "kind": "guard", "ap": 2, "cooldown": 2, "fatigue": 4, "icon": "running_start"},
-	"spiked_ram": {"name": "Spiked ram", "short": "Ram", "kind": "attack", "reach": "adjacent", "shield": true, "ap": 4, "no_damage": true, "on_hit": "ram", "cooldown": 2, "fatigue": 8, "motion": "shield_punch", "throws_back": true, "icon": "shield_shove"},
-	"pinning_throw": {"name": "Pinning throw", "short": "Pin", "kind": "attack", "reach": "weapon", "hand": "left_hand", "damage": 0.7, "on_hit": "root", "cooldown": 3, "fatigue_extra": 2, "icon": "stake_down"},
-	"two_at_once": {"name": "Two at once", "short": "Two", "kind": "attack", "reach": "weapon", "hand": "left_hand", "hit": -10, "cooldown": 3, "fatigue_extra": 0, "icon": "throw"},
-	"skull_splitter": {"name": "Skull-splitter", "short": "Skull", "kind": "attack", "reach": "weapon", "ap_extra": 1, "head_hit": 40, "cooldown": 2, "fatigue_extra": 4, "icon": "cleave_the_helm"},
-	"bellowed_order": {"name": "Bellowed order", "short": "Order", "kind": "ally", "range": 4, "ap": 4, "cooldown": 3, "fatigue": 4, "icon": "sound_the_horn"},
-	"blood_oath": {"name": "Blood oath", "short": "Oath", "kind": "shout", "ap": 5, "once": true, "fatigue": 6, "icon": "blood_fury"},
-	"make_an_example": {"name": "Make an example", "short": "Example", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -5, "cooldown": 3, "fatigue_extra": 4, "icon": "overhead_cut"},
-	"drive_them_forward": {"name": "Drive them forward", "short": "Drive", "kind": "shout", "ap": 4, "once": true, "fatigue": 6, "icon": "running_start"},
-	"throw_down": {"name": "Throw down", "short": "Throw down", "kind": "attack", "reach": "adjacent", "ap": 5, "no_damage": true, "on_hit": "throw_down", "cooldown": 3, "fatigue": 10, "throws_back": true, "icon": "by_the_collar"},
-	"hunt_the_chief": {"name": "Hunt the chief", "short": "Hunt", "kind": "shout", "ap": 3, "cooldown": 4, "fatigue": 4, "icon": "call_them_out"},
-	"gather_the_clans": {"name": "Gather the clans", "short": "Gather", "kind": "shout", "ap": 6, "once": true, "fatigue": 6, "icon": "sound_the_horn"},
-	"bone_banner": {"name": "Bone banner", "short": "Banner", "kind": "guard", "ap": 4, "once": true, "fatigue": 4, "icon": "war_cry"},
-	"earth_shaker": {"name": "Earth-shaker", "short": "Shaker", "kind": "shout", "ap": 6, "cooldown": 3, "fatigue": 12, "icon": "roundhouse"},
+	"prove_yourself": {"name": "Prove yourself", "short": "Prove", "kind": "attack", "reach": "weapon", "needs": "blooded", "hit": 15, "add": 2, "cooldown": 2, "fatigue_extra": 2, "icon": "prove_yourself"},
+	"tusk_butt": {"name": "Tusk butt", "short": "Butt", "kind": "attack", "reach": "adjacent", "ap": 3, "damage": 0.3, "damage_kind": "blunt", "on_hit": "daze", "cooldown": 3, "fatigue": 6, "throws_back": true, "icon": "tusk_butt"},
+	"blood_frenzy": {"name": "Blood frenzy", "short": "Frenzy", "kind": "guard", "ap": 2, "cooldown": 3, "fatigue": 4, "icon": "blood_frenzy"},
+	"iron_advance": {"name": "Iron advance", "short": "Advance", "kind": "guard", "ap": 2, "cooldown": 2, "fatigue": 4, "icon": "iron_advance"},
+	"spiked_ram": {"name": "Spiked ram", "short": "Ram", "kind": "attack", "reach": "adjacent", "shield": true, "ap": 4, "no_damage": true, "on_hit": "ram", "cooldown": 2, "fatigue": 8, "motion": "shield_punch", "throws_back": true, "icon": "spiked_ram"},
+	"pinning_throw": {"name": "Pinning throw", "short": "Pin", "kind": "attack", "reach": "weapon", "hand": "left_hand", "damage": 0.7, "on_hit": "root", "cooldown": 3, "fatigue_extra": 2, "icon": "pinning_throw"},
+	"two_at_once": {"name": "Two at once", "short": "Two", "kind": "attack", "reach": "weapon", "hand": "left_hand", "hit": -10, "cooldown": 3, "fatigue_extra": 0, "icon": "two_at_once"},
+	"skull_splitter": {"name": "Skull-splitter", "short": "Skull", "kind": "attack", "reach": "weapon", "ap_extra": 1, "head_hit": 40, "cooldown": 2, "fatigue_extra": 4, "icon": "skull_splitter"},
+	"bellowed_order": {"name": "Bellowed order", "short": "Order", "kind": "ally", "range": 4, "ap": 4, "cooldown": 3, "fatigue": 4, "icon": "bellowed_order"},
+	"blood_oath": {"name": "Blood oath", "short": "Oath", "kind": "shout", "ap": 5, "once": true, "fatigue": 6, "icon": "blood_oath"},
+	"make_an_example": {"name": "Make an example", "short": "Example", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -5, "cooldown": 3, "fatigue_extra": 4, "icon": "make_an_example"},
+	"drive_them_forward": {"name": "Drive them forward", "short": "Drive", "kind": "shout", "ap": 4, "once": true, "fatigue": 6, "icon": "drive_them_forward"},
+	"throw_down": {"name": "Throw down", "short": "Throw down", "kind": "attack", "reach": "adjacent", "ap": 5, "no_damage": true, "on_hit": "throw_down", "cooldown": 3, "fatigue": 10, "throws_back": true, "icon": "throw_down"},
+	"hunt_the_chief": {"name": "Hunt the chief", "short": "Hunt", "kind": "shout", "ap": 3, "cooldown": 4, "fatigue": 4, "icon": "hunt_the_chief"},
+	"gather_the_clans": {"name": "Gather the clans", "short": "Gather", "kind": "shout", "ap": 6, "once": true, "fatigue": 6, "icon": "gather_the_clans"},
+	"bone_banner": {"name": "Bone banner", "short": "Banner", "kind": "guard", "ap": 4, "once": true, "fatigue": 4, "icon": "bone_banner"},
+	"earth_shaker": {"name": "Earth-shaker", "short": "Shaker", "kind": "shout", "ap": 6, "cooldown": 3, "fatigue": 12, "icon": "earth_shaker"},
+	# Step 38h, the goblins'.
+	"stab_and_scurry": {"name": "Stab and scurry", "short": "Scurry", "kind": "attack", "reach": "weapon", "cooldown": 2, "fatigue_extra": 2, "icon": "harry"},
+	"shoot_from_behind": {"name": "Shoot from behind", "short": "Behind", "kind": "attack", "reach": "weapon", "ap_extra": 1, "over_heads": true, "cooldown": 2, "fatigue_extra": 2, "icon": "aimed_shot"},
+	"eye_shot": {"name": "Eye shot", "short": "Eye", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "eye", "cooldown": 3, "fatigue_extra": 2, "icon": "dirt_in_the_eyes"},
+	"leg_cut": {"name": "Leg cut", "short": "Legs", "kind": "attack", "reach": "weapon", "range": 2, "damage": 0.6, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 3, "icon": "sweep"},
+	"whip_them_on": {"name": "Whip them on", "short": "Whip", "kind": "ally", "range": 3, "ap": 3, "cooldown": 2, "fatigue": 4, "icon": "sound_the_horn"},
+	"behind_you_lads": {"name": "Behind you, lads", "short": "Hide", "kind": "guard", "ap": 2, "cooldown": 2, "fatigue": 2, "icon": "trade_places"},
+	"shiny_ones_first": {"name": "Shiny ones first", "short": "Shiny", "kind": "shout", "ap": 3, "cooldown": 4, "fatigue": 4, "icon": "call_them_out"},
+	"crack_the_whip": {"name": "Crack the whip", "short": "Crack", "kind": "shout", "ap": 4, "once": true, "fatigue": 6, "icon": "war_cry"},
+	"loose": {"name": "Loose!", "short": "Loose!", "kind": "attack", "reach": "sight", "ap": 5, "no_damage": true, "sure": true, "once": true, "fatigue": 4, "icon": "rain_of_arrows"},
+	"net_them": {"name": "Net them!", "short": "Net them", "kind": "shout", "ap": 3, "once": true, "fatigue": 4, "icon": "cast_the_net"},
+	"throne_of_shields": {"name": "Throne of shields", "short": "Throne", "kind": "stance", "ap": 4, "fatigue": 4, "icon": "shield_wall"},
+	"bring_me_its_head": {"name": "Bring me its head!", "short": "Its head", "kind": "attack", "reach": "sight", "ap": 3, "no_damage": true, "sure": true, "cooldown": 4, "fatigue": 4, "icon": "that_one_first"},
+	"the_kings_teeth": {"name": "The King's Teeth", "short": "Teeth", "kind": "shout", "ap": 6, "once": true, "fatigue": 6, "icon": "call_the_brood"},
 	# What the moment opens to whoever stands beside an enemy's bone banner (Battle.actions_of).
-	"tear_it_down": {"name": "Tear it down", "short": "Tear down", "kind": "guard", "ap": 4, "fatigue": 6, "icon": "make_kindling"},
+	"tear_it_down": {"name": "Tear it down", "short": "Tear down", "kind": "guard", "ap": 4, "fatigue": 6, "icon": "tear_it_down"},
 	# What the moment opens to whoever has a pilum in the shield (Battle.actions_of).
 	"wrench_free": {"name": "Wrench it free", "short": "Wrench", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "wrench_free"},
 	# Step 38e, the boars' kits. "reach" "charge": whoever a straight run of "range" tiles ends beside. A "step" of theirs picks the
@@ -4218,6 +4256,7 @@ const AURAS := {
 	"lord_of_the_barrow": {"kin": "undead", "range": 5, "hit": 5},
 	"fear_of_the_chief": {"kin": "orcs", "range": 5, "no_flight": true},
 	"feared_above_all": {"kin": "orcs", "range": 99, "no_flight": true},
+	"cowards_master": {"kin": "goblins", "range": 5, "no_flight": true},
 }
 ## What a leader's fall does to its kin anywhere on the field: "test" (a test of nerve with this on their Resolve, in place of
 ## the chief's fall's), "ap" and "turns" (AP they lose at the start of that many turns), only those of "race" when it names one.
@@ -4282,6 +4321,28 @@ const CLANS_COUNT := 2
 const BANNER_RANGE := 3
 const BANNER_RESOLVE := 10
 const SHAKER_DAMAGE := Vector2i(3, 6)
+## Step 38h, the goblins.
+const GREASED_DODGE := 15
+const SMALL_TARGET_DEFENSE := 10
+const BACK_SHARE := 2.0
+const PATIENT_AIM_HIT := 10
+const BIGGEST_HIT := 10
+const LINGERING_TURNS := 1
+const BEHIND_DEFENSE := 10
+const HIDDEN_SHOT_DEFENSE := 15
+const WHIP_AP := 3
+const WHIP_HEALTH := 3
+const SHINY_HIT := 10
+const CRACK_RANGE := 3
+const CRACK_AP := 2
+const CRACK_TURNS := 2
+const CRACK_HEALTH := 2
+const THRONE_DEFENSE := 20
+const THRONE_MATES := 10
+const HEAD_HIT_BONUS := 15
+const HEAD_AP := 4
+const TEETH_COUNT := 3
+const COWARD_RANGE := 3
 ## Step 38e, the boars: Bristling's damage, the tiles a Shoulder barge pushes, the fatigue Shake it off gives back, and a Blind
 ## rage's AP and what it costs in Defense.
 const BRISTLING_DAMAGE := 2

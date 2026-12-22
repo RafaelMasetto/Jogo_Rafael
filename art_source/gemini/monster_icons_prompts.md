@@ -4,7 +4,8 @@ Every monster has actions and passives of its own since step 38 (`docs/monster_k
 action borrows another's and a passive shows the Beast branch's emblem. One sheet a kind, as its kit comes into the game;
 **sheet A: the gold ants** (38b), with *Cut them free* (38a); **sheet B: the wolves** (38c), with *Scatter the bones*; **sheet C: the
 spiders** (38d), with two of the boars'; **sheet D: the boars** (38e); **sheets E and F: the undead** (38f), their actions and their passives;
-**sheets G and H: the orcs** (38g), the ranks' and the chiefs'.
+**sheets G and H: the orcs** (38g), the ranks' and the chiefs';
+**sheets I and J: the goblins** (38h), the ranks' and the leaders'.
 
 The style is the skill icons' (`skill_pictures_repairs_prompts.md`), its rules `icon_lessons.md`. The ants' shapes and colours
 are their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) and their own battle sheets.
@@ -471,7 +472,10 @@ comes off `TO_PAINT`. The boar's Trample is saved as **`boar_trample`** (`trampl
 >    points down, with a sprig of dry grave ivy through the teeth. Simple and heavy: the **bone white** face is the brightest thing on
 >    the sheet and must read at the smallest size.
 
-## Sheet G: the orcs' ranks (20 cells, 5 across and 4 down)
+## Sheet G: the orcs' ranks (20 cells, 5 across and 4 down; painted and in, 2026-12-22)
+
+**As cut**: the sheet came at 1120x895 with thick dividers and a lighter ground, so it was cropped to its own grid first (6, 6 to
+1111, 887), then cut with `--inset=10 --tolerance=0.05 --bg=313131`.
 
 38g's eight ranks: the action of each and its passive, side by side, then the chiefs' three passives and **Tear it down**, the
 living's answer to a bone banner. **To cut**: `--grid=5x4 --size=48 --tolerance=0.045 --bg=` the sheet's own ground colour (as sheets D
@@ -563,7 +567,7 @@ to F: figures that cover a cell's corner keep their dark ground otherwise) into 
 >    boot against a pole of lashed long bones with a beast's skull and a torn red rag on it, heaving it over with both hands; the
 >    pole is **snapping** at the foot, earth flying, the skull just dropping off. Two orcs' backs, small, running off at the rim.
 
-## Sheet H: the orc chiefs' actions (9 cells, 3 across and 3 down)
+## Sheet H: the orc chiefs' actions (9 cells, 3 across and 3 down; painted and in, 2026-12-22)
 
 The three leaders', three each: the tusk-lord, the warchief, the great warchief. **To cut**: as sheet G, with `--grid=3x3`.
 
@@ -628,3 +632,147 @@ The three leaders', three each: the tusk-lord, the warchief, the great warchief.
 >    middle, his huge cleaver driven **to half its blade into the earth**; cracks run out from it in every direction, slabs of ground
 >    tilt up, and round him two mercenaries and one of his own orcs are tossed off their feet, one man's **teal** cloak flung over
 >    his head. Nobody is cut: the ground does it.
+
+## Sheet I: the goblins' ranks (16 cells, 4 across and 4 down)
+
+38h's eight ranks: the four actions that are new (the netter, the snarer, the cutthroat and the poisoner keep a background's trick,
+painted already), their eight passives, the leaders' three, and the emblem of their branch. **To cut**: as sheet G, with
+`--grid=4x4`; each action's `icon` in `GameData.ACTIONS` takes its own id, the eleven passives come off `TO_PAINT` in
+`tests/progression_test.gd`, and `GameData.SKILL_BRANCHES["goblin"]`'s `icon` takes `goblin_branch`.
+
+| Cell | Name | File |
+|---|---|---|
+| 1-4 | Stab and scurry, Greased, Shoot from behind, Small target | `stab_and_scurry`, `greased`, `shoot_from_behind`, `small_target` |
+| 5-8 | Eye shot, Patient aim, Leg cut, Behind the others | `eye_shot`, `patient_aim`, `leg_cut`, `behind_the_others` |
+| 9-12 | Knife in the back, Biggest first, Knows the ground, Lingering | `knife_in_the_back`, `biggest_first`, `knows_the_ground`, `lingering` |
+| 13-16 | Cowards' master, Counts the dead, Royal coward, the branch's emblem | `cowards_master`, `counts_the_dead`, `royal_coward`, `goblin_branch` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_i.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/monster_icons/sheet_e.jpeg; art_source/gemini/bodies/goblin_male/bare.png; art_source/gemini/bodies/goblin_female/bare.png | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 4x4 | note: the goblins' ranks; the last two attachments only show what a goblin man and a goblin woman look like -->
+> [the monster icon style above]
+>
+> The first two attached sheets are the **style**. The last two are tiny pixel figures of a goblin man and a goblin woman,
+> attached **only to show their colours and build**: paint them in the style of the first two, larger and in full detail, never
+> as pixels.
+> The **goblins** are one people, and must look it in every cell: no higher than a man's belt, wiry and hunched, **yellow-green
+> skin**, a head too big for the body, bald, with **long pointed ears standing out sideways**, a long crooked nose with a
+> reddish tip, small pale yellow eyes, one or two crooked teeth over the lip, thin arms too long for them, big hands and bare
+> feet. What they wear is stolen: a **tall pointed cap of dark, stiff blood-red felt**, a soot-black cooking pot as a helmet,
+> a shirt threaded with finger rings, buckles and keys, patched hide. Their weapons are thin, notched and mean. None is a cute
+> imp, a big green orc with tusks, a gremlin with bat wings, a leprechaun or a child in a costume; the cap is no Santa hat.
+> Living people are mercenaries in leather, mail and iron helmets, **twice a goblin's height**, faces dim under a nasal bar or
+> turned from us.
+>
+> The 16 icons, left to right, top to bottom:
+>
+> 1. **Stab and scurry** (one stab, and gone; accent: bright yellow). Seen from the side: at the left edge a mercenary's leg in a leather
+>    boot, cut off by the top edge, a small fresh cut in the thigh; a goblin sneak already leaps **away** from it to the right,
+>    looking back over the shoulder with a grin, a thin bloodied shiv in the fist, a **bright yellow** rag fluttering at the hip.
+> 2. **Greased** (nobody can get hold of it; accent: honey amber). Close: a man's two mailed hands come in from the left edge and close on
+>    nothing: a goblin's bare arm and shoulder, thick with **honey-amber** grease that hangs in strings from the man's fingers, are
+>    just sliding out of them toward the right edge. The grease and the empty grip are the picture.
+> 3. **Shoot from behind** (an arrow from behind a friend; accent: sky blue). Seen from the front: a goblin holding up a dented **pot lid** as a
+>    shield, scowling, whole; over its cap, between its ears, only the eyes, the fingers and the bent bow of a second goblin
+>    behind it, an arrow with **sky-blue** fletching drawn and aimed at us.
+> 4. **Small target** (hard to hit with an arrow; accent: scarlet). Seen from the side: a goblin crouched as small as it can make itself behind
+>    an **upturned bucket**, arms over its head, ears flat, one eye peeping out; four big arrows with **scarlet** feathers stand in the
+>    ground and in the bucket all round it, every one a miss.
+> 5. **Eye shot** (a bolt at the eyes; accent: ice blue). Close, from the front: a mercenary's closed iron visor, the head turned aside in
+>    shock; a short black bolt has just **scraped across the eye-slit** and flies on past the edge, a bright furrow and sparks behind it
+>    in the iron, an **ice-blue** scarf at the neck. The bolt does not stick in him.
+> 6. **Patient aim** (surest when it has not moved; accent: moss green). A goblin lying flat on its belly on a boulder, seen from the side,
+>    cheek on the stock of a **crossbow longer than itself**, one eye shut, the tip of its tongue out; **moss** has been pulled over its
+>    back and a small snail crawls along the crossbow's stock. Nothing moves.
+> 7. **Leg cut** (from two paces, at the legs; accent: orange). Low, along the ground: a long pole comes in from the right edge, its
+>    **notched cleaver blade** sweeping flat just above the grass into the back of a man's boot; the man's two legs, cut off by the top
+>    edge, buckle at the knee, an **orange** garter torn loose. Of the goblin only two hands on the pole at the edge.
+> 8. **Behind the others** (safe while someone stands before it; accent: violet). Seen from the front: three goblins in a row **one behind
+>    another**, each peering out past the one before it, the first angry, the second worried, the last, in a soot-black pot
+>    helmet with a **violet** plume, laughing, a long pole-blade held out over the heads of both.
+> 9. **Knife in the back** (double on someone caught between two; accent: crimson). A mercenary seen from **behind**, from the waist up, his
+>    mailed back filling the cell, looking the other way; a goblin's thin green hand comes in from the lower right edge and pushes a
+>    notched knife between the rings under the shoulder blade, a **crimson** stain spreading.
+> 10. **Biggest first** (it goes for the largest; accent: royal blue). Seen from behind and low: a tiny goblin with a weighted **net** over its
+>    shoulder stands with its head thrown back before a knight in full plate with a **royal blue** surcoat who towers over it, cut off
+>    at the chest by the top edge; it points up at him, delighted.
+> 11. **Knows the ground** (its snare holds whoever steps in; accent: blood red). Seen from above at a slant: a loop of **blood-red** cord pulled
+>    tight round an iron-shod boot, the cord running to a bent sapling and two pegs hammered deep in the leaf litter; the boot is
+>    stretched and lifted at the heel, going nowhere. The leg is cut off by the top edge.
+> 12. **Lingering** (its poison stays in the blood; accent: acid green). Very close: the back of a man's hand and wrist, coming in from the
+>    left edge, with one small scratch; from it **acid-green** veins branch all the way up under the skin to the edge of the cell;
+>    beside it on the ground a goblin's little clay pot, tipped over, the same green dripping from its lip.
+> 13. **Cowards' master** (near him they do not dare to run; accent: rust brown). A goblin boss in a soot-black **pot helmet with two
+>    handles**, seen from the front, whole, standing on a crate to be taller, each hand holding by its **ear** a smaller goblin that
+>    tries to run off to the left and to the right; a **rust-brown** cloak too long for him trails off the crate.
+> 14. **Counts the dead** (nobody runs until half have fallen; accent: ivory). Close: a goblin overseer's long-nailed hand from the right
+>    edge moving the beads of a crude **abacus of finger bones and teeth** strung on wire in a wooden frame; to the left end five **ivory**
+>    teeth have been pushed over, to the right five wait. No numbers, no marks on the frame.
+> 15. **Royal coward** (it pushes another into its place; accent: gold). Seen from the side: the goblin king in a helm crowned with uneven
+>    iron teeth, one of them **gold**, kicks a small startled goblin in a red cap forward to the right with his foot in its back, himself
+>    already turned to run left, holding up the hem of his lizard-scale coat.
+> 16. **The emblem of the goblins** (the sign of the whole people; accent: dark blood red). No scene: one bold emblem, centred. A goblin's
+>    grinning head from the front, ears stretched wide to both sides, in the tall stiff **blood-red** cap whose point flops over, two
+>    crossed notched knives under the chin, points up. Simple and heavy: it must read at the smallest size.
+
+## Sheet J: the goblin leaders' actions (9 cells, 3 across and 3 down)
+
+The three leaders', three each: the boss, the overseer, the king. **To cut**: as sheet G, with `--grid=3x3`. The third of the overseer's is
+saved as `net_them` (`cast_the_net` is the background's, painted already).
+
+| Cell | Name | File |
+|---|---|---|
+| 1-3 | Whip them on, Behind you, lads, Shiny ones first | `whip_them_on`, `behind_you_lads`, `shiny_ones_first` |
+| 4-6 | Crack the whip, Loose!, Net them! | `crack_the_whip`, `loose`, `net_them` |
+| 7-9 | Throne of shields, Bring me its head!, The King's Teeth | `throne_of_shields`, `bring_me_its_head`, `the_kings_teeth` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_j.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/monster_icons/sheet_e.jpeg; art_source/gemini/bodies/goblin_male/bare.png; art_source/gemini/bodies/goblin_female/bare.png | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 3x3 | note: the goblin leaders' actions; the last two attachments only show what a goblin man and a goblin woman look like -->
+> [the monster icon style above]
+>
+> **This sheet has 9 icons, not 16: exactly 3 across and 3 down**, equal square cells, everything else as said above. The first
+> two attached sheets are the **style**. The last two are tiny pixel figures of a goblin man and a goblin woman, attached **only
+> to show their colours and build**: paint them in the style of the first two, larger and in full detail, never as pixels.
+> The **goblins** are one people, and must look it in every cell: no higher than a man's belt, wiry and hunched, **yellow-green
+> skin**, a head too big for the body, bald, with **long pointed ears standing out sideways**, a long crooked nose with a
+> reddish tip, small pale yellow eyes, one or two crooked teeth over the lip, thin arms too long for them, big hands and bare
+> feet. What they wear is stolen: a **tall pointed cap of dark, stiff blood-red felt**, a soot-black cooking pot as a helmet,
+> a shirt threaded with finger rings, buckles and keys, patched hide. Their weapons are thin, notched and mean. None is a cute
+> imp, a big green orc with tusks, a gremlin with bat wings, a leprechaun or a child in a costume; the cap is no Santa hat.
+> Living people are mercenaries in leather, mail and iron helmets, **twice a goblin's height**, faces dim under a nasal bar or
+> turned from us.
+>
+> Three leaders, one to a row, and never to be taken for one another:
+> - row 1, the **boss**: fat for a goblin, a soot-black **cooking pot with two handles** on the head, a shirt threaded with stolen
+>   rings, a hooked spear; a bully among his own;
+> - row 2, the **overseer**: tall for a goblin and thin as a stick, a **tall iron helm with a long bent spike** and a tuft of red
+>   hair, a visor of crossed iron strips, a coat of greenish-bronze lizard scales; cold and exact;
+> - row 3, the **king**: old, small and wrinkled, a closed helm **crowned with uneven iron teeth, one of them gilt**, a far too big
+>   lizard-scale coat with a spiny crest along the shoulders, a ring on every finger.
+>
+> The 9 icons, left to right, top to bottom:
+>
+> 1. **Whip them on** (one of his jumps to it, for a little blood; accent: mustard yellow). Seen from the side: the boss at the left, arm
+>    raised, a short knotted **mustard-yellow** rope's end in his fist, has just caught a goblin sneak across the backside; the sneak
+>    shoots off to the right with all four limbs in the air, eyes popping, its spear clutched before it.
+> 2. **Behind you, lads** (the first blow lands on another; accent: turquoise). Seen from the front: two scared goblins pressed together,
+>    shoved forward by the shoulders; between them, low, only the boss's **pot helmet**, his two eyes and his hands on their
+>    **turquoise** neck cloths; the point of a big sword comes in from the bottom edge at them, not at him.
+> 3. **Shiny ones first** (all of them at the best armor; accent: bright silver). A knight's steel breastplate, worn by a man cut off at the neck
+>    and hips by the cell's edges, polished to a **bright silver** shine; from all sides small green hands reach in and grab at its
+>    buckles and straps, and in its polished belly, bent like in a spoon, the boss's greedy grin is mirrored.
+> 4. **Crack the whip** (over all of them at once; accent: fire orange). Seen from a little above: the overseer in the middle on a stump, a
+>    very long plaited **fire-orange** whip in full swing round over his head in one great open curve; round the stump five
+>    goblins with their weapons cower and start forward at the same time, looking up at it. The whip is leather, not fire.
+> 5. **Loose!** (every bow at one man; accent: grass green). Seen from the side: the overseer's thin arm in scales from the left edge, one long
+>    finger pointing right; under and past it **six arrows with grass-green feathers in one flight**, all in the same direction, close
+>    together, filling the cell to the right. No target, no bow, no archer.
+> 6. **Net them!** (new nets for the netters; accent: teal). The overseer from the front, whole, bent under a great heap of folded **teal-dyed**
+>    nets with stone weights in both arms, dropping one onto the raised hands of a single small netter in a red cap at his feet.
+>    Nets being handed out, none thrown.
+> 7. **Throne of shields** (nobody gets at him; accent: deep purple). Seen from the front: the king sits cross-legged on a **high chair nailed
+>    together from many different stolen shields**, round, long and kite-shaped, more shields held up round it by goblin hands from both
+>    side edges like a fan; a **deep purple** cushion under him. He picks his teeth.
+> 8. **Bring me its head!** (one man marked for all; accent: magenta). The king from the side at the left, standing on tiptoe, screaming, his
+>    ringed finger stretched out to the right at a mercenary far off and small on a rise, whose **magenta** cloak blows in the wind; between
+>    them the backs of four red caps already running. Nobody holds a head.
+> 9. **The King's Teeth** (three killers from the tunnels; accent: cold white). A round **tunnel mouth** in a bank of black earth and roots,
+>    seen from the front; out of its dark three cutthroats creep side by side in blackened mail with their hoods up, only eyes and
+>    grins showing, each with a long knife **between the teeth**, the three blades lit **cold white**.

@@ -2,7 +2,7 @@
 
 *A design sheet, **approved by the owner as written** (2026-12-21). **38a, the shared mechanics,
 is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **All the beasts are in**: 38b, the ants, 38c,
-the wolves, 38d, the spiders, and 38e, the boars (2026-12-21); of the armed peoples the undead (38f) and the orcs (38g, 2026-12-22), the goblins wait for their part. Numbers are first guesses, to be tuned by the balance runs.*
+the wolves, 38d, the spiders, and 38e, the boars (2026-12-21); of the armed peoples the undead (38f), the orcs (38g) and the goblins (38h) are in too (2026-12-22): **every monster has its kit**. Numbers are first guesses, to be tuned by the balance runs.*
 
 ## Why
 
@@ -346,7 +346,7 @@ the walk.
 - ~~**38b**: the ants (they are the newest, and the clearest case).~~ Done 2026-12-21 (see below).
 - ~~**38c**: the wolves~~ (done 2026-12-21, see below), ~~**38d** the spiders, **38e** the boars~~ (done 2026-12-21, see below).
 - ~~**38f**: the undead (signatures, passives, the two lords' kits).~~ Done 2026-12-22 (see below).
-- ~~**38g**: the orcs~~ (done 2026-12-22, see below), **38h** the goblins (the same).
+- ~~**38g**: the orcs~~ (done 2026-12-22, see below), ~~**38h** the goblins~~ (done 2026-12-22, see below).
 - **38i**: the beast action prompts rewritten for the new kits; then balance runs per kind.
 
 Each part: tooltips with the numbers and the answer, translations, the AI, tests, the README.
@@ -484,3 +484,27 @@ Each part: tooltips with the numbers and the answer, translations, the AI, tests
   | Legendary | 4 (2.4) | 3 (4.8) |
 
   For that most orcs lost about a tenth of their Health and a little skill, and the great horde one body (its chief calls two more).
+
+## How 38h built the goblins
+
+- **Greased**, not Slippery: every goblin has the trait Slippery already (15% off free attacks); the sneak has as much again.
+- **Small target** gives 10, not 5: 5 would not be felt.
+- **Knife in the back**: nobody faces a way in the rules, so "from behind" is from straight across one of its own side.
+- **Knows the ground**: no snare ever caught its own side, so instead the snarer's hold whoever steps in for the rest of that turn.
+- **Biggest first**: a centaur, an orc, or anyone whose Load is at least half way to heavy.
+- **Whip them on**: 3 AP on the next turn, not 4 at once, and that turn comes next if the goblin has not acted: the answer to
+  the lords' other gifts of AP is to kill the giver, here it is to act before the one he whips.
+- **Crack the whip** gives 2 AP a turn, not 1.
+- **Net them!** gives every netter who has thrown its net a new one.
+- **Eye shot** loses 10 to hit, not 15. The leaders have no War Cry any more, as the orcs'.
+- **Tuned by the runs** (same seeds, old goblins against new; won of 5, dead a battle). Nobody's Health or skill changed:
+
+  | Gang | Old | New |
+  |---|---|---|
+  | Normal | 5 (0.0) | 5 (0.0) |
+  | Strong | 5 (0.4) | 5 (0.2) |
+  | Very strong | 4 (1.2) | 5 (1.0) |
+  | Deadly | 5 (1.0) | 5 (1.6) |
+  | Legendary | 4 (2.6) | 3 (4.8) |
+
+  **The goblins are still the mildest of the armed peoples** below Legendary. The king's throne is what made the last one harder.

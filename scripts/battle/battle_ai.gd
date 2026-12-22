@@ -66,6 +66,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _tusk_start(unit)  # step 38e
 	await _grave_start(unit)  # step 38f
 	await _orc_start(unit)  # step 38g
+	await _goblin_start(unit)  # step 38h
 	if unit.resting:
 		return
 	if unit.buried:
@@ -279,6 +280,67 @@ func advance_pick(unit: BattleUnit) -> Array:
 		return []
 	var way := BattleGrid.path_to(flood, best)
 	return [] if (battle.path_risk(unit, way)["threats"] as Array).is_empty() else way  # an open way needs no advance
+
+
+## Step 38h, the goblins' leaders before they fight. The king calls his teeth once an enemy is near and asks for the head of whoever
+## most of his can get at; an overseer cracks the whip over three or more with an enemy near, has two or more bows let go at one man,
+## and new nets brought up; a boss sets them on the best armor two or more can reach, whips on whoever hits hardest at an enemy's side,
+## and gets behind its lads with an enemy near.
+func _goblin_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	var mech := battle.mech
+	if battle.can_use_ability(unit, "the_kings_teeth") and _enemy_within(unit, 7):
+		await battle.use_ability(unit, "the_kings_teeth")
+	if battle.can_use_ability(unit, "bring_me_its_head"):
+		var prey := head_pick(unit)
+		if prey != null:
+			await battle.use_ability(unit, "bring_me_its_head", prey)
+	if battle.can_use_ability(unit, "loose"):
+		var mark := loose_pick(unit)
+		if mark != null:
+			await battle.use_ability(unit, "loose", mark)
+	if battle.can_use_ability(unit, "crack_the_whip") and mech.goblins_within(unit, GameData.CRACK_RANGE).filter(func(o): return _enemy_within(o, 4)).size() >= 4:
+		await battle.use_ability(unit, "crack_the_whip")
+	if battle.can_use_ability(unit, "net_them"):
+		await battle.use_ability(unit, "net_them")
+	if battle.can_use_ability(unit, "shiny_ones_first"):
+		var shiny := mech.shiniest(unit)
+		if shiny.shiny_until < battle.round_number and mech.goblins_within(unit, 99).filter(func(o): return BattleGrid.manhattan(o.cell, shiny.cell) <= 3).size() >= 3:
+			await battle.use_ability(unit, "shiny_ones_first")
+	if battle.can_use_ability(unit, "whip_them_on"):
+		var lazy := battle.ability_targets(unit, "whip_them_on").filter(func(o): return o.data.hp > GameData.WHIP_HEALTH * 3 and _enemy_within(o, 2))
+		lazy.sort_custom(func(a, b): return a.data.weapon_damage().y > b.data.weapon_damage().y)
+		if not lazy.is_empty():
+			await battle.use_ability(unit, "whip_them_on", lazy[0])
+	if battle.can_use_ability(unit, "behind_you_lads") and _enemy_within(unit, 3) and unit.ap - battle.ability_ap(unit, "behind_you_lads") >= unit.data.attack_ap():
+		await battle.use_ability(unit, "behind_you_lads")
+
+
+## Step 38h: whose head the king wants: not asked for already, with two goblins or more within 3 tiles; the most of them, then the
+## least Health.
+func head_pick(unit: BattleUnit) -> BattleUnit:
+	var near := func(e: BattleUnit) -> int: return battle.mech.goblins_within(unit, 99).filter(func(o): return BattleGrid.manhattan(o.cell, e.cell) <= 3).size()
+	var prey := battle.ability_targets(unit, "bring_me_its_head").filter(func(e): return e.head_until < battle.round_number and not e.is_fleeing() and near.call(e) >= 2)
+	prey.sort_custom(func(a, b): return [near.call(a), -a.data.hp] > [near.call(b), -b.data.hp])
+	return null if prey.is_empty() else prey[0]
+
+
+## Step 38h: whom an overseer has every bow let go at: the one the volley is worth most against, with two bows on them or more.
+func loose_pick(unit: BattleUnit) -> BattleUnit:
+	var best: BattleUnit = null
+	var most := 0.0
+	for e in battle.ability_targets(unit, "loose"):
+		var bows: Array = battle.mech.shooters_at(unit, e)
+		if bows.size() < 2:
+			continue
+		var worth := 0.0
+		for o in bows:
+			worth += battle.hit_chance(o, e, o.cell, Battle.NO_CELL, true) / 100.0 * battle.expected_damage(o, e)
+		if worth > most:
+			most = worth
+			best = e
+	return best
 
 
 ## Step 38f: whom a champion challenges: not yet called out, not the one beside it already, the hardest hitter within its sight.
@@ -518,6 +580,8 @@ func _draw_spare(unit: BattleUnit) -> void:
 ## in its reach yet; otherwise, with an enemy near, the Shield Wall when an archer could shoot (it counts against
 ## arrows too) or the Parry (more against blows), whichever the fighter has.
 func take_stance(unit: BattleUnit) -> String:
+	if battle.can_use_ability(unit, "throne_of_shields") and _enemy_within(unit, 4):
+		return "throne_of_shields"  # step 38h: before a levelled pike
 	if not _enemy_within(unit, SHIELD_WALL_THREAT):
 		return ""
 	if Game.debug_plain_ai:
@@ -626,8 +690,8 @@ func _area_centers(unit: BattleUnit, targets: Array) -> Array:
 ## (half its defense, for everyone who strikes after), a push (a little), a shield bash's few points whatever the armor.
 func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
-	if id == "champions_challenge":
-		return 0.0  # step 38f: _grave_start's
+	if id == "champions_challenge" or id == "loose" or id == "bring_me_its_head":
+		return 0.0  # step 38f: _grave_start's; step 38h: _goblin_start's
 	if id == "mark_for_the_brood":
 		return 0.0  # step 38b: _brood_start's
 	if id == "acid_spatter":
@@ -666,7 +730,7 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		var raw := unit.data.weapon_damage()
 		var on_head := battle._blow_outcome(unit, target, (raw.x + raw.y) / 2, id, true)
 		score += chance * int(a["head_hit"]) / 100.0 * (on_head.x + on_head.y * ARMOR_WEAR_VALUE - avg)
-	if (id == "skull_splitter" or id == "make_an_example") and unit.ap < 2 * unit.data.attack_ap():
+	if ["skull_splitter", "make_an_example", "eye_shot", "shoot_from_behind"].has(id) and unit.ap < 2 * unit.data.attack_ap():
 		score *= float(battle.ability_ap(unit, id)) / unit.data.attack_ap()  # the AP a plain blow would leave buy nothing
 	if battle.grievous_min(unit, id) > 0 and target.bleeds_on() and target.bleed_turns <= 0 and avg >= battle.grievous_min(unit, id):
 		score += chance * GameData.BLEED_DAMAGE * GameData.BLEED_TURNS * 0.7  # step 33b-2: a grievous wound bleeds on
@@ -674,6 +738,10 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	if id == "charge" or id == "raiders_rush":  # step 38e: every tile adds to it, if nothing stops it on the way
 		var way: Array = battle.mech.run_path(unit, target, int(a["range"]), battle.mech.rush_end(unit))
 		score = (score + chance * mini(GameData.CHARGE_MAX, way.size()) + 2.0) * float(battle.path_risk(unit, way)["p_pass"])
+	if id == "stab_and_scurry":  # step 38h: as a wolf's Harry
+		score += 3.0 if unit.ap - battle.ability_ap(unit, id) < unit.data.attack_ap() else -1.0
+	if id == "shoot_from_behind":
+		score += 2.0 if battle.known_enemies(unit).any(func(e): return e.data.weapon()["ranged"]) else 0.0
 	if id == "harry":  # step 38c: the last bite of the turn, then out of reach
 		score += 2.5 if unit.ap - battle.ability_ap(unit, id) < unit.data.attack_ap() else -3.0
 	if avg >= target.data.hp:
@@ -702,6 +770,9 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"net":  # step 18g-2: as a stake, and everyone hits it more often
 				if not target.rooted and not target.data.is_object():
 					score += chance * ((1.0 if target.data.weapon()["ranged"] else ROOT_VALUE) + 1.0)
+			"eye":  # step 38h: whoever they strike next
+				if not target.blinded:
+					score += chance * (2.0 + GameData.DIRT_LESS / 100.0 * (target.data.weapon_damage().x + target.data.weapon_damage().y) / 2.0)
 			"dirt":  # what it takes off one of the target's blows (its second may go elsewhere, and a fall ends them all)
 				if not target.blinded:
 					score += chance * GameData.DIRT_LESS / 100.0 * battle.expected_damage(target, unit)
@@ -765,6 +836,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 
 ## Step 38b: the queen's mark draws every ant, the soldiers most.
 func _scented(unit: BattleUnit, target: BattleUnit, score: float) -> float:
+	if maxi(target.shiny_until, target.head_until) >= battle.round_number and GameData.kin_of(unit.data.kit_id) == "goblins":
+		return score * 1.25 + 1.0  # step 38h
 	if target.hunted_until >= battle.round_number and GameData.kin_of(unit.data.kit_id) == "orcs":
 		return score * 1.25 + 1.0  # step 38g
 	if not battle.mech.marked(target, unit):
@@ -1010,6 +1083,8 @@ func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> 
 	var score := chance * (avg_dmg + (worn.x + worn.y) / 2.0 * ARMOR_WEAR_VALUE)
 	if avg_dmg >= target.data.hp:
 		score += 12.0 * chance
+	if unit.data.knows("knife_in_the_back") and battle.mech.in_the_back(unit, target, from_cell) and from_cell != unit.cell:
+		score *= 1.8  # step 38h: it goes round to their back
 	if target.data.weapon()["ranged"]:
 		score += 1.5  # frail archers are preferred targets
 	if target.is_fleeing():

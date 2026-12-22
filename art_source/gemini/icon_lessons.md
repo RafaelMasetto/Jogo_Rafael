@@ -87,7 +87,15 @@ with fog from edge to edge (Word of the king), lesson 3 again. Both are clear at
 blade of grass white and stiff, thickest at the boot"). Dust and smoke are **a few small puffs at the feet**, with the plain dark
 ground seen all round them.
 
-## 9. What did work (keep doing it)
+## 9. Too many cells on a sheet
+
+**What happened** (the orcs' sheet G, 2026-12-22, twenty cells at 5:4): it came back at 1120x895, half the size of the sixteen-cell
+sheets, with thick dark dividers, a lighter grey ground, and the earth running from edge to edge of most cells. The nine-cell
+sheet painted with it (H) followed every rule.
+
+**The rule:** **sixteen cells at most, in a square**; nine for scenes with several figures. More icons go on another sheet.
+
+## 10. What did work (keep doing it)
 
 - One strong accent colour per cell, named in the cell, different on every cell of the sheet: the sheets read at 48 pixels.
 - Small whole scenes on the dark charcoal ground, lit from the upper left, attached earlier sheets as the style: every

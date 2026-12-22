@@ -1650,6 +1650,88 @@ func _test_shared_mechanics() -> void:
 	foe.ap_penalty = 0
 	foe.heartened_until = -1
 	other.heartened_until = -1
+	# Step 38h, the goblins' at work.
+	other.data.race_id = "goblin"
+	foe.data.race_id = "goblin"
+	us.data.hp = 300
+	as_kit.call(other, "goblin_skirmisher", "goblin_shiv", Vector2i(7, 10))
+	fresh.call(us, Vector2i(6, 10))
+	fresh.call(foe, Vector2i(11, 11))
+	await _battle.use_ability(other, "stab_and_scurry", us)
+	_check(BattleGrid.manhattan(other.cell, us.cell) == 2, "a stab, and a tile back (%s)" % other.cell)
+	as_kit.call(other, "goblin_sharpshooter", "goblin_crank_bow", Vector2i(9, 10))
+	other.data.set_gear("usable", "")
+	other.data.supply_ammo()
+	other.data.ranged_skill = 300
+	us.blinded = false
+	await _until(func():
+		other.shots = 0
+		fresh.call(other, Vector2i(9, 10))
+		await _battle.use_ability(other, "eye_shot", us), func(): return us.blinded)
+	_check(us.blinded, "an eye shot blinds (%s)" % _battle.ability_block_reason(other, "eye_shot"))
+	us.blinded = false
+	as_kit.call(other, "goblin_snarer", "goblin_sickle", Vector2i(9, 10))
+	await _battle.use_ability(other, "set_a_snare", null, Vector2i(9, 9))
+	_check(_battle.mech.deep_snares.has(Vector2i(9, 9)), "a snarer's snare holds")
+	us.rooted = false
+	fresh.call(us, Vector2i(9, 9))
+	_battle._spring_snare(us)
+	_check(us.rooted and _battle.mech.deep_snares.is_empty(), "... whoever steps in")
+	us.rooted = false
+	us.ap_penalty = 0
+	as_kit.call(other, "goblin_boss", "goblin_hook_spear", Vector2i(7, 10))
+	as_kit.call(foe, "goblin_pole_hand", "goblin_pole_cleaver", Vector2i(8, 10))
+	foe.data.hp = 200
+	foe.data.max_hp = 200
+	fresh.call(us, Vector2i(6, 10))
+	await _battle.use_ability(other, "whip_them_on", foe)
+	_check(foe.gift_ap == 3 and foe.data.hp == 197, "the whip: AP for blood")
+	foe.gift_ap = 0
+	await _battle.use_ability(other, "behind_you_lads")
+	_check(other.hiding and _battle.hud._stance_text(other).contains("Behind its lads"), "a boss gets behind his lads")
+	other.data.hp = 200
+	hp = other.data.hp
+	await _until(func(): await _battle._resolve_attack(us, other), func(): return foe.data.hp < 197 or other.data.hp < hp)
+	_check(not other.hiding and told.call("ducks behind") == 1, "... and the first blow is for one of them")
+	other.ap = 9
+	us.data.set_gear("chest", "chainmail")
+	await _battle.use_ability(other, "shiny_ones_first")
+	_check(_battle.units.any(func(u): return u.team == GameData.TEAM_PLAYER and u.shiny_until == _battle.round_number + 1 and _battle.hud._stance_text(u).contains("Shiny")), "a shiny one is picked")
+	for u in _battle.units:
+		u.shiny_until = -1
+	as_kit.call(other, "goblin_overseer", "goblin_barbed_pike", Vector2i(7, 10))
+	as_kit.call(foe, "goblin_archer", "goblin_bow", Vector2i(9, 10))
+	foe.data.supply_ammo()
+	foe.data.ranged_skill = 300
+	foe.shots = 0
+	hp = us.data.hp
+	await _battle.use_ability(other, "loose", us)
+	_check(foe.shots == 1, "loose! every bow lets go (%s)" % _battle.ability_block_reason(other, "loose"))
+	fresh.call(other, Vector2i(7, 10))
+	await _battle.use_ability(other, "crack_the_whip")
+	_check(foe.whipped_turns == 2 and _battle.hud._stance_text(foe).contains("Whipped"), "the whip cracks")
+	foe.whipped_turns = 0
+	as_kit.call(other, "goblin_king", "goblin_barbed_pike", Vector2i(7, 10))
+	many = _battle.units.size()
+	await _battle.use_ability(other, "the_kings_teeth")
+	_check(_battle.units.size() == many + 3 and _battle.units[-1].data.kit_id == "goblin_cutthroat", "the king's teeth: three cutthroats")
+	for u in _battle.units.slice(-3):
+		_battle.units.erase(u)
+		u.queue_free()
+	fresh.call(other, Vector2i(7, 10))
+	await _battle.use_ability(other, "throne_of_shields")
+	_check(other.throned and _battle.hud._stance_text(other).contains("Throne of shields"), "shields go up round him")
+	other.clear_stances()
+	await _battle.use_ability(other, "bring_me_its_head", us)
+	_check(us.head_until == _battle.round_number + 1 and _battle.hud._stance_text(us).contains("their head"), "and he wants a head")
+	us.head_until = -1
+	other.coward_used = false
+	other.data.max_hp = 300
+	other.data.hp = 100
+	fresh.call(foe, Vector2i(9, 10))
+	await _battle.mech.royal_flight(other)
+	_check(other.cell == Vector2i(9, 10) and foe.cell == Vector2i(7, 10) and other.coward_used, "badly hurt, he shoves another into his place")
+	foe.data.hp = foe.data.max_hp
 	other.data.race_id = "human"
 	foe.data.race_id = "human"
 	foe.data.skills = []

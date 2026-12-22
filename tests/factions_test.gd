@@ -211,7 +211,7 @@ func _test_battle_rules() -> void:
 	gob.data.set_gear("left_hand", raider.data.gear("left_hand"))
 	var vs_goblin := b.hit_chance(merc, gob, merc.cell, gob.cell, true)
 	var vs_raider := b.hit_chance(merc, raider, merc.cell, raider.cell, true)
-	_check(vs_goblin == vs_raider - GameData.NIMBLE_DODGE or vs_goblin == 5, "goblins dodge free attacks (%d vs %d)" % [vs_goblin, vs_raider])
+	_check(vs_goblin == vs_raider - GameData.NIMBLE_DODGE - GameData.GREASED_DODGE or vs_goblin == 5, "goblins dodge free attacks (%d vs %d)" % [vs_goblin, vs_raider])
 	var normal_goblin := b.hit_chance(merc, gob, merc.cell)
 	var normal_raider := b.hit_chance(merc, raider, merc.cell)
 	_check(normal_goblin == normal_raider, "but not ordinary attacks")
@@ -1273,6 +1273,19 @@ func _test_undead_kinds() -> void:
 			var ranks: Array = orc.skills.filter(func(s): return GameData.SKILLS[s].get("kit_only", false))
 			_check(orcs[kit_id][0].all(func(id): return orc.action_ids().has(id) or (GameData.ACTIONS[id].has("hand") and not orc.holds_thrown()) or (GameData.ACTIONS[id].has("shield") and not orc.has_shield())) \
 				and ranks == orcs[kit_id][1] and orc.knows("blood_fury"), "a %s born with it, no other rank's passive learned (%s)" % [kit_id, ranks])
+	# Step 38h: and for the goblins, four of whom keep the trick of a background as theirs.
+	var goblins := {"goblin_skirmisher": [["stab_and_scurry"], ["greased"]], "goblin_archer": [["shoot_from_behind"], ["small_target"]],
+		"goblin_cutthroat": [["dirt_in_the_eyes"], ["knife_in_the_back"]], "goblin_sharpshooter": [["eye_shot"], ["patient_aim"]], "goblin_netter": [["cast_the_net"], ["biggest_first"]],
+		"goblin_snarer": [["set_a_snare"], ["knows_the_ground"]], "goblin_poisoner": [[], ["lingering"]], "goblin_pole_hand": [["leg_cut"], ["behind_the_others"]],
+		"goblin_boss": [["whip_them_on", "behind_you_lads", "shiny_ones_first"], ["cowards_master"]], "goblin_overseer": [["crack_the_whip", "loose", "net_them"], ["counts_the_dead"]],
+		"goblin_king": [["throne_of_shields", "bring_me_its_head", "the_kings_teeth"], ["royal_coward"]]}
+	for kit_id in goblins:
+		for i in 6:
+			var gob := Combatant.create(kit_id, _seeded(60 + i), true, "goblin")
+			var ranks: Array = gob.skills.filter(func(s): return GameData.SKILLS[s].get("kit_only", false))
+			_check(goblins[kit_id][0].all(func(id): return gob.action_ids().has(id)) and ranks == goblins[kit_id][1], "a %s has its own kit, and no other rank's (%s)" % [kit_id, ranks])
+		_check(GameData.KITS.keys().all(func(k): return k == kit_id or not GameData.KITS[k].get("actions", []).any(func(id): return goblins[kit_id][0].has(id))), "... and nobody else its actions")
+	_check(Combatant.create("goblin_poisoner", _seeded(3), true, "goblin").knows("nightshade"), "a poisoner's trick is on its blade")
 	var merc := Combatant.create_recruit("hunter", _rng, "human")
 	_check(not GameData.SKILLS.keys().filter(func(s): return GameData.skill_branch(s) == "undead").any(func(s): return merc.in_pool(s)) and merc.action_ids().all(func(id): return not str(own).contains(id)),
 		"no mercenary learns what the dead know")

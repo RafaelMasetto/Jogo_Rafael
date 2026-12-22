@@ -13,8 +13,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Open, the owner to choose** before 36c: whether a
   short rush out of hiding is a surprise too (today only shots, in practice). **Worth a look in play**: whether a turn spent lying low is
   worth the first shot, whether finding a hidden shooter is tense or only slow.
-- **Step 39, a tutorial: the design is drafted** (2026-12-22, `docs/tutorial.md`): one-time tips in the campaign, a short first fight told by
-  an old mercenary, a Help window. Nothing in the game yet. **Waiting for the owner's answers to its five questions**; no painting needed.
+- **Step 39, a tutorial: the design is drafted** (2026-12-22, `docs/tutorial.md`): small windows that explain a thing the first time it
+  matters, on the map and in battle, and a Help window; **no tutorial battle** (the owner). Nothing in the game yet; no painting needed.
+  **39a can start on the owner's word.**
 - **Step 40, playing together: settled with the owner** (2026-12-22, `docs/coop.md`, every suggested answer accepted): one shared company, each fighter with a player of their
   own; local co-op first, then online battles, then the online map. Nothing in the game yet. **40a, local co-op
   for two, comes after step 36**; then the owner plays it with a friend and decides on online battles. No painting needed.
@@ -4343,11 +4344,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**38f. The undead's kits**~~ Done (see *Done*).
     - ~~**38g. The orcs' kits**~~ Done (see *Done*).
     - ~~**38h. The goblins' kits**~~ Done (see *Done*).
-39. **A tutorial** (the owner, 2026-12-22: "a simple tutorial to explain the basics of the game"): tips that come once, when a thing first
-    matters in the campaign; a first fight outside it that teaches by doing, always skippable; a Help window to read them again.
-    **Drafted** in `docs/tutorial.md` (2026-12-22), with five questions for the owner. Parts (a draft): **39a** the tips and the six of the
-    first steps, **39b** the other eleven and the Help window, **39c** the first fight (after step 36, which changes how battles open),
-    **39d** a new player watched, and the words again.
+39. **A tutorial** (the owner, 2026-12-22: "a simple tutorial to explain the basics of the game"; no tutorial battle, "just the tutorial
+    windows explaining things here and there"): tips that come once, when a thing first matters on the map or in battle, and a Help
+    window to read them again. **Drafted** in `docs/tutorial.md` (2026-12-22). Parts (a draft): **39a** the tips and the six of the first
+    steps, **39b** the seven in battle (after step 36), **39c** the other ten and the Help window, **39d** a new player watched, and the
+    words again.
 40. **Playing together, on one PC and online** (the owner, 2026-12-22: "Can we make it coop? Online and local coop"): one company, its fighters
     shared out between the players, the captain with the last word. **Settled** in `docs/coop.md` (2026-12-22, every suggested
     answer accepted). Parts: **40a** local co-op (after step 36), **40b** the gamepad (set aside until the owner wants it), **40c** every order through one function and the same battle on two PCs,

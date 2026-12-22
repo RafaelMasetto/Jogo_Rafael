@@ -41,14 +41,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/goods_icons_prompts.md`, in the queue). **Worth a look in play**: whether a trade run is worth planning, whether the
   loot feels richer. **32f-2 is done** (2026-12-22,
   no new save version): seven events about trade and about what the company carries, **their pictures to paint**
-  (`art_source/gemini/event_pictures_trade_prompts.md`, in the queue). **And so all of step 32 is done.** **To cut**: the paintings
-  the owner has saved since 2026-12-22 (the women's gear, monster icon sheets I and J, weapon sheet Q; untracked until cut). **Next: the
+  (`art_source/gemini/event_pictures_trade_prompts.md`, in the queue). **And so all of step 32 is done.** **The paintings
+  the owner saved up to 2026-12-22 are cut and in** (see *Done*). **Next: the
   owner's call** (step 36 now; or the paintings). Also open and free of painting:
   the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
   break their nerve).
 - **Whose armor fits whom** (the owner, 2026-12-22, see *Done*): the company wears the free peoples' armor and the undead's, never the
-  orcs' or goblins'. **The gear left to paint falls from 25 pictures to 15**: the women's barbute, and the undead's seven pieces on
-  new sheets (the free men with the skeleton and the draugr, then the free women). The goblins' last five (the pot helm's women, the
+  orcs' or goblins'. **Everything painted is cut and in** (2026-12-22). **Left to paint, 13 pictures, all in the queue**: the
+  women's barbute; the barrow mail, barrow plate and deathless plate on the free women (the men's are in), and the three on the skeleton and
+  the draugr in one picture (`dead_chest`, the first **mixed sheet**, several pieces on one people: **it is the pilot** of the orcs' and
+  goblins' sheets to come); the undead's four helmets (the free men with the dead, then the free women). The goblins' last five (the pot helm's women, the
   spiked and crowned helms) **wait for the new bodies**, then a sheet of goblins alone with several pieces (to pilot); the same for
   catching the orcs' and goblins' own gear up on their new bodies: only their own, not every piece. The orc pieces cut on the
   free peoples earlier (hide jerkin, scrap mail, pot plates) are no longer drawn on anyone; their files are still in
@@ -109,10 +111,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   each piece made for each woman (narrower shoulders, shaped over the chest, taken in at the waist, wider at the hips,
   within her outline). **The tunic and the leather armor are repainted and cut** (2026-12-21: they follow each woman's shape), and 14 more
   (2026-12-22: ring jerkin, scale coat, chainmail, boiled jack, coat of plates, riveted mail, full plate, gilded hauberk, the Red Jack, hood,
-  helmet, kettle hat, spangenhelm, closed helmet). **Five are to repaint again** (the owner, 2026-12-22: "armor does not follow the women
-  body"): the old breastplate, the plate cuirass, the duellist's brigandine, the Iron Saint and the orc pot plates; their prompts say what
-  went wrong and attach an armor that fits; the old layers stay in the game until then. `gear_layers.gd -- fit` measures it. The 26 women's pictures painted at first are kept in `gear_layers/first_women/` and back in the
-  queue; their old layers stay in the game until each repaint is cut. **The orc scrap mail is cut on the men** (2026-12-21). **The orc pot plates are cut** (2026-12-21, the men's
+  helmet, kettle hat, spangenhelm, closed helmet). **The five that did not follow the women's bodies** (the owner,
+  2026-12-22: the old breastplate, the plate cuirass, the duellist's brigandine, the Iron Saint, the orc pot plates) **are repainted, hold and
+  are cut** (2026-12-22), and every other women's piece but the barbute. `gear_layers.gd -- fit` measures it. The 26 women's pictures painted
+  at first are kept in `gear_layers/first_women/`. **The orc scrap mail is cut on the men** (2026-12-21). **The orc pot plates are cut** (2026-12-21, the men's
   and the first women's picture made for women: 24 layers). **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
   a picture). **The ants' other figures are written** (2026-12-21, `art_source/gemini/ant_brood_prompts.md`, in the
   queue). **The red worker is in the game** (2026-12-21: its two sheets, a clean recolour of the gold ant's; sheet B came at half
@@ -133,9 +135,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   needed after all, whether a Very strong host (a draugr lord's) is too hard (1 of 5 won in the runs, 0 before), and whether a
   slain mercenary rising against the company feels right. **38g, the orcs, is done** (2026-12-22; icons painted
   and in, sheets G and H): worth a look in play whether a Very strong horde is too hard (0 of 5 won in the runs, as before) and a Deadly one too easy
-  (4 of 5, 1 before). **38h, the goblins, is done** (2026-12-22; their icons: sheets I and J, to paint), **and so every monster has its kit**. Worth
-  a look in play whether the goblins are too mild (every battle below Legendary won in the runs, as before). Left of step 38: the icons
-  of sheets I and J. 38i, step 37's prompts for the new kits,
+  (4 of 5, 1 before). **38h, the goblins, is done** (2026-12-22; their icons painted and in, sheets I and J, but for two), **and so every monster has its kit**. Worth
+  a look in play whether the goblins are too mild (every battle below Legendary won in the runs, as before). Left of step 38: *Shiny ones first*
+  and *Net them!* again (sheet K, in the queue; two tries of each to pick from). 38i, step 37's prompts for the new kits,
   is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
@@ -235,7 +237,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   and late market weapons hold and show their own picture. **Every weapon is now at the figures' scale** (the owner): the
   27 PixelLab ones shrunk too (`tools/weapon_art.gd`, `tools/shrink_weapons.gd`), as long as in their painted swings. **Next: the owner looks at them in play** (a market in a city
   from Hard times on, or a deadly warband); once approved, sheet B (the named weapons, its prompt ready), then the faction
-  sheets: **all painted and in** (sheets A to H, 2026-12-19; sheets I to P, the 94 orc, goblin and undead weapons and the enemies'
+  sheets: **all painted and in** (sheets A to H, 2026-12-19; sheets I to Q, the 98 orc, goblin and undead weapons and the enemies'
   thrown ones, 2026-12-22). The plain sword keeps its PixelLab picture unless the owner prefers sheet A's.
 - **Now: steps 23 and 24** (2026-12-14, the owner's ask before play-testing: more content from early to late game, and
   an interface of our own), at the end of this list, under *Content and look*. **23a is done** (no new save version): the
@@ -530,6 +532,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 33f-2 and 38h (part): 45 paintings looked at, cut and in the game** (2026-12-22, no new save version). The owner painted the last
+  women's pieces, the orcs' and most of the goblins' gear, three of the undead's, the goblins' icons and weapon sheet Q:
+  - **Gear**: 17 women's pieces, the orcs' eight, four of the goblins', and the barrow mail, barrow plate and deathless plate on the free men.
+    **Orcs and goblins show the piece they wear** now (bone cap, horned helm, hide jerkin, ring shirt...), where most were one bone armour
+    or one jerkin (`Paperdoll.wears_own_make`). Left out: the red cap (a Santa hat; they keep the one they have) and the grave wrappings (nobody
+    would show them).
+  - **The cutter was wrong in three ways**, seen on the check pictures, so **every gear picture was cut again** (`tools/still_layer.gd`): the
+    picture's stretch, guessed from its first figure, put the elf women on the far side most of a pixel off (84 to 90% matched; now
+    94% or better everywhere); a layer took in the tip of the helmet below its feet, or the soles over its head; bright steel read as background let
+    the skin through as orange dots. Two cuts can run at once now (`cut.json` is written by one at a time).
+  - **Icons**: the goblins' sixteen of sheet I with their emblem, and seven of sheet J. **Weapons**: the Headtaker, the Bonesplitter, the
+    Gutripper and the wraith bow: every enemy weapon has its own picture.
+  - **Prompts**: sheet K (two icons again), the mixed sheet `dead_chest`, a new lesson in `icon_lessons.md` (the wrong one holds the thing).
 - **Step 36a, lying low** (2026-12-22, no new save version; `docs/hiding_and_surprise.md`, the owner's seven answers in it). Beside a tree, a rock,
   a hut or crates a fighter can **Lie low** (3 AP): seen only from 2, 3 or 5 tiles by their Load, a tile more on a road, a tile less for
   the Woods-wise, the Hill-bred, thieves and poachers on their ground and for all at night (not from the undead), until they move, strike, are hit or do

@@ -5,7 +5,7 @@ action borrows another's and a passive shows the Beast branch's emblem. One shee
 **sheet A: the gold ants** (38b), with *Cut them free* (38a); **sheet B: the wolves** (38c), with *Scatter the bones*; **sheet C: the
 spiders** (38d), with two of the boars'; **sheet D: the boars** (38e); **sheets E and F: the undead** (38f), their actions and their passives;
 **sheets G and H: the orcs** (38g), the ranks' and the chiefs';
-**sheets I and J: the goblins** (38h), the ranks' and the leaders'.
+**sheets I and J: the goblins** (38h), the ranks' and the leaders'; **sheet K**: two of the leaders' again.
 
 The style is the skill icons' (`skill_pictures_repairs_prompts.md`), its rules `icon_lessons.md`. The ants' shapes and colours
 are their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) and their own battle sheets.
@@ -633,7 +633,7 @@ The three leaders', three each: the tusk-lord, the warchief, the great warchief.
 >    tilt up, and round him two mercenaries and one of his own orcs are tossed off their feet, one man's **teal** cloak flung over
 >    his head. Nobody is cut: the ground does it.
 
-## Sheet I: the goblins' ranks (16 cells, 4 across and 4 down)
+## Sheet I: the goblins' ranks (16 cells, 4 across and 4 down; painted and in, 2026-12-22)
 
 38h's eight ranks: the four actions that are new (the netter, the snarer, the cutthroat and the poisoner keep a background's trick,
 painted already), their eight passives, the leaders' three, and the emblem of their branch. **To cut**: as sheet G, with
@@ -713,7 +713,7 @@ painted already), their eight passives, the leaders' three, and the emblem of th
 >    grinning head from the front, ears stretched wide to both sides, in the tall stiff **blood-red** cap whose point flops over, two
 >    crossed notched knives under the chin, points up. Simple and heavy: it must read at the smallest size.
 
-## Sheet J: the goblin leaders' actions (9 cells, 3 across and 3 down)
+## Sheet J: the goblin leaders' actions (9 cells, 3 across and 3 down; painted and in, 2026-12-22, but for the third and sixth: sheet K)
 
 The three leaders', three each: the boss, the overseer, the king. **To cut**: as sheet G, with `--grid=3x3`. The third of the overseer's is
 saved as `net_them` (`cast_the_net` is the background's, painted already).
@@ -776,3 +776,39 @@ saved as `net_them` (`cast_the_net` is the background's, painted already).
 > 9. **The King's Teeth** (three killers from the tunnels; accent: cold white). A round **tunnel mouth** in a bank of black earth and roots,
 >    seen from the front; out of its dark three cutthroats creep side by side in blackened mail with their hoods up, only eyes and
 >    grins showing, each with a long knife **between the teeth**, the three blades lit **cold white**.
+
+## Sheet K: two of the goblin leaders' again (4 cells, 2 across and 2 down)
+
+Sheet J's third and sixth came out wrong (2026-12-22): *Shiny ones first* showed a goblin **wearing** the bright breastplate, *Net them!* a
+goblin **caught** in a net. Two tries of each, side by side; the better one is cut (`--grid=2x2`, "-" for the other), then the
+action's `icon` takes its own id.
+
+| Cell | Name | File |
+|---|---|---|
+| 1 or 2 | Shiny ones first | `shiny_ones_first` |
+| 3 or 4 | Net them! | `net_them` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_k.png | attach: art_source/gemini/monster_icons/sheet_j.jpeg; art_source/gemini/monster_icons/sheet_i.jpeg | prefix: Create an image, square 1:1, painted in exactly the same style as the two attached sheets. | grid: 2x2 | note: two goblin icons again, two tries of each -->
+> [the monster icon style above]
+>
+> **This sheet has 4 icons, not 16: exactly 2 across and 2 down**, equal square cells, everything else as said above. The two
+> attached sheets are the **style** and show the **goblins** of this game: no higher than a man's belt, wiry, yellow-green skin, bald, long
+> pointed ears standing out sideways, a long crooked nose with a reddish tip, pale yellow eyes. Keep them exactly so. Do not
+> copy any scene from those sheets.
+>
+> **Top row: two different tries of one icon, "Shiny ones first"** (every goblin goes for the enemy in the best armor; accent: bright
+> silver). The one in the armor is a **human knight, never a goblin**: he stands in the middle, seen from the front, from the hips to the
+> top of his helmet, whole within the cell, a **closed steel helmet** on his head with a dark eye-slit, and a big plain **breastplate polished to a
+> bright silver shine**, the brightest thing in the cell, with one white star of light on it. He is twice the goblins' size and leans
+> back, arms lifted, in alarm. **Round him three small goblins reach up at the breastplate** from the left, the right and below, greedy,
+> mouths open: one tugs a strap at his shoulder, one has both hands flat on the steel, one points at it. No face is mirrored in the
+> steel; no goblin wears any metal. The first try sees him straight from the front; the second from the side, two goblins hanging from him by
+> the straps.
+>
+> **Bottom row: two different tries of one icon, "Net them!"** (a goblin whose net is thrown is given a new one; accent: teal). A tall,
+> thin goblin **overseer** at the left, in a tall iron helmet with a bent spike and a tuft of red hair, a visor of crossed iron strips and
+> a coat of greenish-bronze scales, **holds out a neatly folded, rolled-up bundle of teal-dyed net**, tied with a cord, stone weights
+> hanging from it, in both hands; at the right a **small goblin in a dark red felt cap with a plain floppy point**, facing him, **takes the bundle with both
+> hands, grinning eagerly**. The net is a **tight teal bundle between the two pairs of hands**, the middle of the picture: **it is never
+> open, never spread, never over anybody's head**, and nobody is caught, afraid or running. The first try shows both whole, from the side;
+> the second is closer, from the waist up, more folded teal nets piled on the overseer's shoulder.

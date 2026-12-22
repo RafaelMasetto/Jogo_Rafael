@@ -900,7 +900,7 @@ static func missing_layers() -> Dictionary:
 					and str(parts[0][0]) == "head-" + look.replace("_", "-"):
 				lacking = "%s (its look's)" % parts[0][0]
 			if lacking == "" and wears_own_make(set_id, id) and not has_own_layer(set_id, id):
-				lacking = "%s (the dead's one look)" % parts[0][0]
+				lacking = "%s (their people's one look)" % parts[0][0]
 			if lacking != "":
 				if not out.has(id):
 					out[id] = {}
@@ -982,7 +982,7 @@ static func set_layers(set_id: String, kind: String, slot: String, id: String, c
 		own_names.append("%s-%s" % [SLOT_PREFIX.get(slot, slot), id.replace("_", "-")])
 	var stand_in := parts.is_empty() or parts.any(func(p): return str(p[1]) != "")
 	if not stand_in and wears_own_make(set_id, id):
-		own_names = own_names.slice(0, 1)  # the dead in their own armor: the piece's own layer over their chosen look
+		own_names = own_names.slice(0, 1)  # in their own people's armor: the piece's own layer over their chosen look
 		stand_in = true
 	if stand_in:
 		for own_name in own_names:
@@ -998,12 +998,16 @@ static func has_own_layer(set_id: String, id: String) -> bool:
 	return ResourceLoader.exists("%s%s/%s-%s.png" % [DIR, set_id, SLOT_PREFIX.get(slot, slot), id.replace("_", "-")])
 
 
-## The dead in the armor of the barrows that the company can wear too: it is painted on them as on everyone (2026-12-22),
-## in place of the one rusty mail and helmet they are drawn in whatever they wear.
+## An orc, a goblin or one of the dead in a piece of their own people's: it is painted on them (2026-12-22), in place of the
+## one look their people had for any (bone armour and a horned helmet, a patched jerkin and a red cap, rusty mail). Not the
+## pieces that are that look (OWN_LOOKS).
+const OWN_LOOKS := ["goblin_patched_jerkin", "goblin_red_cap", "grave_wrappings", "grave_cap"]
+
+
 static func wears_own_make(set_id: String, id: String) -> bool:
-	var race_id := _race_of(set_id)
-	return GameData.race_maker(race_id) == "undead" and str(GameData.item(id).get("faction", "")) == "undead" \
-		and GameData.CUT_TO_BODY_SLOTS.has(GameData.item_slot(id)) and not GameData.GRAVE_CLOTHES.has(id)
+	var maker := GameData.race_maker(_race_of(set_id))
+	return maker != "" and str(GameData.item(id).get("faction", "")) == maker \
+		and GameData.CUT_TO_BODY_SLOTS.has(GameData.item_slot(id)) and not OWN_LOOKS.has(id)
 
 
 ## Which table rows a race uses: its own, or the free peoples' ("").

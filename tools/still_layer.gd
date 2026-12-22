@@ -16,6 +16,9 @@ const ZOOM := 6
 const SAMPLES := 5
 const SPREAD := 0.3
 
+## A figure this well matched (in %) on Gemini's own stretch is taken to stand on it.
+const ON_GRID := 95
+
 const NOTHING := 0
 const LAYER := 1
 const GREEN := 2
@@ -35,8 +38,12 @@ static func cut(painted: Image, set_id: String, layer_name: String, origin: Vect
 	if known.has("scale"):
 		fit = register(painted, bare, origin, known["scale"], 0, known["offset"], 4, 1)
 	elif known.has("first"):
-		# The first figure of a sheet: a coarse search (each next figure fine-tunes its own offset around it).
-		fit = register(painted, bare, origin, stretch, 3, Vector2.ZERO, 12, 6)
+		# The first figure of a sheet: Gemini's own stretch as it is, when the figure is on it (2026-12-22: a stretch guessed
+		# from this one figure, a hair off, put the far side of the sheet most of a pixel off); else a coarse search. Each next
+		# figure fine-tunes its own offset around it.
+		fit = register(painted, bare, origin, stretch, 0, Vector2.ZERO, 4, 1)
+		if int(fit["match"]) < ON_GRID:
+			fit = register(painted, bare, origin, stretch, 3, Vector2.ZERO, 12, 6)
 		known["scale"] = fit["scale"]
 		known["offset"] = fit["offset"]
 	else:
@@ -52,8 +59,12 @@ static func cut(painted: Image, set_id: String, layer_name: String, origin: Vect
 			if c.a > 0.0:
 				layer.set_pixel(cx, cy, c)
 				pixels += 1
-	var bright := _highlights(painted, bare, layer, origin, fit)
-	pixels += bright
+	var strays := _drop_neighbours(bare, layer)
+	pixels -= strays
+	if strays > 0:
+		print("%s %s: %d pixels of the next figures left out" % [set_id, layer_name, strays])
+	var bright := _highlights(painted, bare, layer, origin, fit, 0.0 if layer_name.begins_with("head-") else BRIGHT)
+	pixels += bright + _fill_pinholes(bare, layer)
 	if bright > 0:
 		print("%s %s: %d white highlights kept" % [set_id, layer_name, bright])
 	print("%s %s: block %.2f x %.2f, offset %s, %d%% of the body green or covered, %d pixels" % [set_id, layer_name,
@@ -68,31 +79,146 @@ static func cut(painted: Image, set_id: String, layer_name: String, origin: Vect
 
 
 ## White on the mannequin's own body cannot be the background (the body is green): it is the piece's brightest highlight, on polished
-## steel or a pale sash. Taken as clear, the skin showed through as pink dots (2026-12-22). Kept where the piece is all round it (three
-## sides of four), so a body's edge read a little off stays clear. Returns how many.
-static func _highlights(painted: Image, bare: Image, layer: Image, origin: Vector2, fit: Dictionary) -> int:
-	var open: Array[Vector2i] = []
-	for cy in range(1, bare.get_height() - 1):
-		for cx in range(1, bare.get_width() - 1):
-			if bare.get_pixel(cx, cy).a > 0.5 and layer.get_pixel(cx, cy).a < 0.5 \
-					and _class_at(painted, _centre(Vector2i(cx, cy), origin, fit)) == NOTHING:
-				open.append(Vector2i(cx, cy))
+## steel or a pale sash. Taken as clear, the skin showed through as pink dots (2026-12-22). A patch of white wholly on the body is
+## kept where most of its edge is the piece; one that runs out into the background is kept pixel by pixel where the piece is round
+## it on three sides of four, so a body's edge read a little off stays clear; one that is a small gap closed in by the figure
+## (between the arm and the waist) stays a gap. Returns how many.
+static func _highlights(painted: Image, bare: Image, layer: Image, origin: Vector2, fit: Dictionary, bright: float) -> int:
+	var size := bare.get_size()
+	var white := {}
+	for cy in size.y:
+		for cx in size.x:
+			var p := Vector2i(cx, cy)
+			var c := _pixel(painted, _centre(p, origin, fit))
+			if layer.get_pixelv(p).a < 0.5 and not (c.g > c.r + 0.06 and c.g > c.b + 0.06):  # white, or nearly
+				white[p] = true
 	var kept := 0
-	var more := true
-	while more:  # a patch of several closes from its edge inward
-		more = false
-		for p in open.duplicate():
-			var round := 0
-			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				if layer.get_pixelv(p + d).a > 0.5:
-					round += 1
-			if round >= 3:
-				var c := _pixel(painted, _centre(p, origin, fit))
-				layer.set_pixelv(p, Color(c.r, c.g, c.b, 1.0))
-				open.erase(p)
-				kept += 1
-				more = true
+	while not white.is_empty():
+		var patch := _patch(white, white.keys()[0], false)
+		for p in patch:
+			white.erase(p)
+		var on_body: Array = patch.filter(func(p): return bare.get_pixelv(p).a > 0.5)
+		if on_body.is_empty() or (on_body.size() < patch.size() and patch.size() < GAP):
+			continue
+		var fill: Array = []
+		if on_body.size() == patch.size():
+			var edge := 0
+			var piece := 0
+			var light := 0.0
+			for p in patch:
+				for d in SIDES:
+					if not patch.has(p + d):
+						edge += 1
+						var by := layer.get_pixelv((p + d).clamp(Vector2i.ZERO, size - Vector2i.ONE))
+						if by.a > 0.5:
+							piece += 1
+							light += by.get_luminance()
+			if piece * 10 >= edge * 6 and light > bright * piece:
+				fill = patch
+		for p in fill:
+			_keep(painted, layer, p, origin, fit)
+		kept += fill.size()
+		var more: bool = fill.is_empty()
+		while more:  # a patch of several closes from its edge inward
+			more = false
+			for p in on_body.duplicate():
+				var round: Array = SIDES.filter(func(d): return Rect2i(Vector2i.ZERO, size).has_point(p + d) and layer.get_pixelv(p + d).a > 0.5)
+				var light: float = round.reduce(func(sum, d): return sum + layer.get_pixelv(p + d).get_luminance(), 0.0)
+				if round.size() >= 3 and light > bright * round.size():
+					_keep(painted, layer, p, origin, fit)
+					on_body.erase(p)
+					kept += 1
+					more = true
 	return kept
+
+
+## A hole of a few pixels on the body with the piece on every side is no opening: a glint, or a green speck (verdigris) taken for
+## the mannequin. It takes the colour round it. Returns how many pixels.
+static func _fill_pinholes(bare: Image, layer: Image) -> int:
+	var open := {}
+	for cy in bare.get_height():
+		for cx in bare.get_width():
+			if layer.get_pixel(cx, cy).a < 0.5:
+				open[Vector2i(cx, cy)] = true
+	var filled := 0
+	while not open.is_empty():
+		var patch := _patch(open, open.keys()[0], false)
+		for p in patch:
+			open.erase(p)
+		if patch.size() > PINHOLE or patch.any(func(p): return bare.get_pixelv(p).a < 0.5):
+			continue
+		var sum := Color(0, 0, 0, 0)
+		var count := 0
+		for p in patch:
+			for d in SIDES:
+				if Rect2i(Vector2i.ZERO, bare.get_size()).has_point(p + d) and not patch.has(p + d):
+					sum += layer.get_pixelv(p + d)
+					count += 1
+		for p in patch:
+			layer.set_pixelv(p, Color(sum.r / count, sum.g / count, sum.b / count, 1.0))
+		filled += patch.size()
+	return filled
+
+
+const PINHOLE := 5
+const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+## A patch of white partly off the body and smaller than this is a gap closed in by the figure, not the background round it.
+const GAP := 40
+## A highlight lies in bright steel or pale cloth; white with darker things round it is a gap seen through (an arm's, beside the
+## dark outline), and is left clear. Headwear has no gaps, so there any white closed in is a highlight.
+const BRIGHT := 0.45
+## A piece's bits farther than this from the body belong to the next figure of the sheet.
+const NEAR := 3
+
+
+static func _keep(painted: Image, layer: Image, p: Vector2i, origin: Vector2, fit: Dictionary) -> void:
+	var c := _pixel(painted, _centre(p, origin, fit))
+	layer.set_pixelv(p, Color(c.r, c.g, c.b, 1.0))
+
+
+## The pixels of "cells" (a set of points) joined to "from", by their corners too or by their sides alone (a hole does not leak
+## out through a slanting outline).
+static func _patch(cells: Dictionary, from: Vector2i, corners := true) -> Array:
+	var seen := {from: true}
+	var out: Array = [from]
+	var i := 0
+	while i < out.size():
+		for dx in [-1, 0, 1]:
+			for dy in [-1, 0, 1]:
+				if not corners and dx != 0 and dy != 0:
+					continue
+				var q: Vector2i = out[i] + Vector2i(dx, dy)
+				if cells.has(q) and not seen.has(q):
+					seen[q] = true
+					out.append(q)
+		i += 1
+	return out
+
+
+## Takes out what the canvas caught of the sheet's next figures (2026-12-22: the tip of the helmet below, under the feet; the
+## soles above, over the head): every group of pixels no part of which comes within NEAR of the body. Returns how many went.
+static func _drop_neighbours(bare: Image, layer: Image) -> int:
+	var cells := {}
+	for cy in layer.get_height():
+		for cx in layer.get_width():
+			if layer.get_pixel(cx, cy).a > 0.5:
+				cells[Vector2i(cx, cy)] = true
+	var whole := Rect2i(Vector2i.ZERO, bare.get_size())
+	var gone := 0
+	while not cells.is_empty():
+		var patch := _patch(cells, cells.keys()[0])
+		var near := false
+		for p in patch:
+			cells.erase(p)
+			for dx in range(-NEAR, NEAR + 1):
+				for dy in range(-NEAR, NEAR + 1):
+					if not near and whole.has_point(p + Vector2i(dx, dy)) and bare.get_pixelv(p + Vector2i(dx, dy)).a > 0.5:
+						near = true
+		if not near:
+			for p in patch:
+				layer.set_pixelv(p, Color(0, 0, 0, 0))
+			gone += patch.size()
+	return gone
 
 
 ## The last few pixels of the offset, settled on the painting's own grid: the offset whose blocks are the most even

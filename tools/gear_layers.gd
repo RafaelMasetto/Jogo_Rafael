@@ -95,7 +95,10 @@ func _init() -> void:
 	match str(args[0]) if not args.is_empty() else "":
 		"make":
 			for sheet in SHEETS:
-				_make(sheet)
+				_make(sheet, SHEETS[sheet]["sets"], layout(sheet).values())
+			for sheet in MIXED:
+				var sets: Array = MIXED[sheet]["figures"].map(func(f): return f[0])
+				_make(sheet, sets, places_of(sets, int(MIXED[sheet]["cols"])))
 		"prompts":
 			_prompts()
 		"fit":
@@ -112,11 +115,19 @@ func _init() -> void:
 ## Where each set of a sheet stands: the offset from its canvas to the sheet's art pixels (feet on the cell's ground line,
 ## the body's middle on the cell's middle).
 static func layout(sheet: String) -> Dictionary:
-	var cols := int(SHEETS[sheet]["cols"])
 	var sets: Array = SHEETS[sheet]["sets"]
+	var places := places_of(sets, int(SHEETS[sheet]["cols"]))
+	var out := {}
+	for i in sets.size():
+		out[sets[i]] = places[i]
+	return out
+
+
+## The same for any list of sets, which may repeat (the mixed sheets), in order.
+static func places_of(sets: Array, cols: int) -> Array:
 	var cell := Vector2i(SHEET.x / cols, SHEET.y / 2)
 	var margin := (SHEET.x - cell.x * cols) / 2
-	var out := {}
+	var out: Array = []
 	for i in sets.size():
 		var set_id := str(sets[i])
 		var bare := _bare(set_id)
@@ -126,18 +137,18 @@ static func layout(sheet: String) -> Dictionary:
 		var row := i / cols
 		var x := margin + col * cell.x + cell.x / 2
 		var ground := row * cell.y + cell.y - GROUND
-		out[set_id] = Vector2i(x - centre, ground - (body.end.y - 1))
+		out.append(Vector2i(x - centre, ground - (body.end.y - 1)))
 	return out
 
 
-func _make(sheet: String) -> void:
-	var places := layout(sheet)
+func _make(sheet: String, sets: Array, places: Array) -> void:
 	var mannequins := Image.create(SHEET.x * ZOOM, SHEET.y * ZOOM, false, Image.FORMAT_RGBA8)
 	mannequins.fill(Color.WHITE)
 	var dressed := Image.create(SHEET.x, SHEET.y, false, Image.FORMAT_RGBA8)
 	dressed.fill(Color.WHITE)
-	for set_id in places:
-		var at: Vector2i = places[set_id]
+	for i in sets.size():
+		var set_id := str(sets[i])
+		var at: Vector2i = places[i]
 		var bare := _bare(set_id)
 		for y in bare.get_height():
 			for x in bare.get_width():
@@ -188,7 +199,9 @@ static func layer_name(id: String) -> String:
 static func sheets_for(sets: Array, id := "") -> Array:
 	var out := []
 	if str(GameData.item(id).get("faction", "")) == "undead":
-		if sets.any(func(s): return not str(s).ends_with("_female")):
+		if _painted(id + "_men") != "":
+			out.append("men")  # painted before those sheets were made; the dead's are on the mixed sheet (MIXED)
+		elif sets.any(func(s): return not str(s).ends_with("_female")):
 			out.append("free_men_dead")
 		if sets.any(func(s): return str(s).ends_with("_female")):
 			out.append("free_women")
@@ -210,6 +223,13 @@ static func wearers(id: String, missing: Dictionary, record: Dictionary) -> Arra
 		if not s in sets:
 			sets.append(s)
 	return sets.filter(func(s): return GameData.fits_race(id, Paperdoll._race_of(s)))
+
+
+## Sheets of one people or two in several pieces, a piece a figure ([set, piece], in order): for armor few wear.
+const MIXED := {
+	"dead_chest": {"cols": 3, "figures": [["skeleton", "barrow_mail"], ["skeleton", "barrow_plate"], ["skeleton", "deathless_plate"],
+		["draugr_male", "barrow_mail"], ["draugr_male", "barrow_plate"], ["draugr_male", "deathless_plate"]]},
+}
 
 
 ## An orcs' or goblins' picture not painted yet waits for their new bodies (docs/todo.md): painted then on a sheet of that
@@ -312,9 +332,42 @@ func _prompts() -> void:
 			pictures += 1
 			if lead == "":
 				lead = target
+	for sheet in MIXED:
+		text.append_array(_mixed_prompt(sheet, all))
+		pictures += 1
 	var file := FileAccess.open(PROMPTS, FileAccess.WRITE)
 	file.store_string("\n".join(text).strip_edges() + "\n")
 	print("%d pieces, %d pictures" % [n, pictures])
+
+
+## A mixed sheet's section: its own list of who stands where in what, then each piece's description, the men's pictures of the
+## pieces attached for the design.
+func _mixed_prompt(sheet: String, all: Dictionary) -> Array:
+	var figures: Array = MIXED[sheet]["figures"]
+	var cols := int(MIXED[sheet]["cols"])
+	var ids: Array = []
+	for f in figures:
+		if not f[1] in ids:
+			ids.append(f[1])
+	var who := func(f): return "%s, in the **%s**" % [WHO[f[0]], str(GameData.item(f[1])["name"]).to_lower()]
+	var dir := "art_source/gemini/gear_layers/"
+	var attach := [dir + "mannequins_%s.png" % sheet, dir + "dressed_%s.png" % sheet]
+	attach.append_array(ids.map(func(id): return dir + id + "_men.png"))
+	var style := _style(figures.size(), ", ".join(figures.slice(0, cols).map(who)), ", ".join(figures.slice(cols).map(who)))
+	var one := "Add only one thing, the same on every figure: the piece described below, worn as it would sit on a real body and fitted to each one's own build (wider " + \
+		"on the broad ones, longer on the tall ones, smaller on the small ones), each the same piece in the same colours, with the same marks and the same wear, " + \
+		"only its size and cut fitted to the body. A winged figure's wings stay exactly as they are, mannequin green: the piece passes under them."
+	assert(style.contains(one), "the shared text changed: say the mixed sheets' part again")
+	style = style.replace(one, ("Add to each figure only the one piece named for it above, one of the %d described below, worn as it would sit on that body: these are the " +
+		"dead, gaunt and bony, so it hangs close on narrow shoulders. The figures of one column wear the same piece, the same colours, marks and wear, fitted to each.") % ids.size())
+	var body := style
+	for i in ids.size():
+		body += "\n\n**The %s** (its column is number %d; the %s attached picture shows it on living men: take its design from there, exactly, and only its design, not their bodies). %s" % [
+			str(GameData.item(ids[i])["name"]).to_lower(), i + 1, ["third", "fourth", "fifth", "sixth"][i], all[ids[i]]]
+	return ["### The skeleton and the draugr in their own armor (`%s`)" % sheet, "",
+		"Three pieces on the two of them in one picture; the free men's were painted without them (2026-12-22). Cut with `cut %s`." % sheet, "",
+		"<!-- paint: %s%s.png | attach: %s | prefix: Create an image, 16:9. | note: three pieces on the skeleton (top) and the draugr (bottom) -->" % [dir, sheet, "; ".join(attach)], "",
+		_quote(body), ""]
 
 
 ## The shared text of a sheet's prompt.
@@ -364,6 +417,8 @@ func _cut(only: Array) -> void:
 		if not only.is_empty() and not id in only:
 			continue
 		var sets := wearers(id, missing, record)
+		if sets.is_empty():
+			continue
 		for sheet in sheets_for(sets, id):
 			var path := _painted("%s_%s" % [id, sheet])
 			if path == "":
@@ -395,9 +450,48 @@ func _cut(only: Array) -> void:
 					push_warning("%s %s: nothing found on the %s" % [id, sheet, set_id])
 			check.resize(SHEET.x * 4, SHEET.y * 4, Image.INTERPOLATE_NEAREST)
 			check.save_png(check_path)
-			_save_record(record)  # after every picture, so a run stopped halfway keeps who was cut
-	_save_record(record)
+			_save_record({id: record.get(id, [])})  # after every picture, so a run stopped halfway keeps who was cut
+	for sheet in MIXED:
+		if only.is_empty() or sheet in only:
+			done += _cut_mixed(sheet, again)
 	print("%d layers cut" % done)
+
+
+## Cuts a mixed sheet (MIXED), once painted: each figure's piece into its set's layer.
+func _cut_mixed(sheet: String, again: bool) -> int:
+	var path := _painted(sheet)
+	if path == "":
+		return 0
+	var check_path := path.get_basename() + "_check.png"
+	if not again and FileAccess.file_exists(check_path) and FileAccess.get_modified_time(check_path) >= FileAccess.get_modified_time(path):
+		return 0
+	var figures: Array = MIXED[sheet]["figures"]
+	var places := places_of(figures.map(func(f): return f[0]), int(MIXED[sheet]["cols"]))
+	var painted := StillLayer.load_image(path)
+	var stretch := Vector2(painted.get_size()) / Vector2(SHEET * ZOOM)
+	var known := {"first": true}
+	var check := Image.create(SHEET.x, SHEET.y, false, Image.FORMAT_RGBA8)
+	check.fill(Color(0.85, 0.85, 0.82))
+	var done := 0
+	for i in figures.size():
+		var set_id := str(figures[i][0])
+		var id := str(figures[i][1])
+		var at: Vector2i = places[i]
+		var bare := _bare(set_id)
+		check.blend_rect(bare, Rect2i(Vector2i.ZERO, bare.get_size()), at)
+		if StillLayer.cut(painted, set_id, layer_name(id), -Vector2(at), stretch, "", known) == 0:
+			push_warning("%s %s: nothing found on the %s" % [sheet, id, set_id])
+			continue
+		var layer := StillLayer.load_image(ProjectSettings.globalize_path("%s%s/%s.png" % [StillLayer.OUT, set_id, layer_name(id)]))
+		check.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), at)
+		var cut_sets: Array = _cut_record().get(id, [])
+		if not set_id in cut_sets:
+			cut_sets.append(set_id)
+		_save_record({id: cut_sets})
+		done += 1
+	check.resize(SHEET.x * 4, SHEET.y * 4, Image.INTERPOLATE_NEAREST)
+	check.save_png(check_path)
+	return done
 
 
 func _fit(only: Array) -> void:
@@ -447,9 +541,19 @@ func _fit(only: Array) -> void:
 		print("%s: %s%s" % [id, ", ".join(parts), "  TOO WIDE on the " + ", ".join(wide) if not wide.is_empty() else ""])
 
 
-static func _save_record(record: Dictionary) -> void:
+## Writes these pieces' lines, the others' kept as they are in the file (so two runs with different pieces can go at once).
+static func _save_record(lines: Dictionary) -> void:
+	var lock := ProjectSettings.globalize_path(DIR + "cut.lock")
+	for i in 250:  # one run at a time (2026-12-22: two at once lost lines)
+		if DirAccess.make_dir_absolute(lock) == OK:
+			break
+		OS.delay_msec(20)
+	var record := _cut_record()
+	record.merge(lines, true)
 	var file := FileAccess.open(DIR + "cut.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(record, "\t", true) + "\n")
+	file.close()
+	DirAccess.remove_absolute(lock)
 
 
 ## The sets already cut for each piece (gear_layers/cut.json).

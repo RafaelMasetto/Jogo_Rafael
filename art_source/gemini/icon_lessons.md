@@ -95,7 +95,17 @@ sheet painted with it (H) followed every rule.
 
 **The rule:** **sixteen cells at most, in a square**; nine for scenes with several figures. More icons go on another sheet.
 
-## 10. What did work (keep doing it)
+## 10. The wrong one holds the thing
+
+**What happened** (the goblin leaders' sheet J, 2026-12-22): "a knight's breastplate, worn by a man cut off at the neck, the boss's grin
+mirrored in it" came out as a **goblin wearing the breastplate**; "dropping a net onto the raised hands of a small netter" as that
+goblin **caught in the net**.
+
+**The rule:** when a cell is about who has what, show **both whole, heads and all**, say which people each is of and which one never has
+the thing ("a human knight, never a goblin"), and say the state the object is **not** in ("a tied bundle, never open"). No reflections that
+carry the meaning, and nobody known only by a body cut off at the neck.
+
+## 11. What did work (keep doing it)
 
 - One strong accent colour per cell, named in the cell, different on every cell of the sheet: the sheets read at 48 pixels.
 - Small whole scenes on the dark charcoal ground, lit from the upper left, attached earlier sheets as the style: every

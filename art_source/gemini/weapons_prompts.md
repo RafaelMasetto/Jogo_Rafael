@@ -977,7 +977,7 @@ deathless_pilum:39:2 orc_heavy_javelin:36:2 orc_barbed_javelin:37:2 orc_iron_spi
 >     shaft of black wood bound with **iron rings** every hand's width; a **knot of red horsehair** below the head. The
 >     orcs' finest missile.
 
-### Sheet Q: the four left over (four, written 2026-12-22)
+### Sheet Q: the four left over (four, written 2026-12-22; painted and in the game the same day, cut as below)
 
 The orcs' three finest great cleavers and the wraith bow, which borrowed a picture with no prompt of their own (found by the test when
 I to P went in). One row of four. On magenta. Cut with `--rows=1 --key=magenta --keep-tilt=orc_headtaker,orc_bonesplitter,orc_gutripper

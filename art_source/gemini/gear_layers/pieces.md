@@ -348,7 +348,8 @@ texture shows, only it is black.
 
 ## goblin_red_cap
 A red cap: a **tall pointed cap of red felt**, its point flopping over to one side, pulled down over the ears, **the red a
-deep blood red, darker and stiff in blotches**; a **rolled brim**, a **bone bead** at the point. Common. Goblins say it is not
+deep blood red, darker and stiff in blotches**; a **rolled brim**, a tiny **dark brown bone bead** at the point, a pixel or two, never a
+white ball. Common. Goblins say it is not
 dye. It must not look like a Santa hat, a wizard's hat or a jester's cap.
 
 ## goblin_pot_helm

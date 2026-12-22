@@ -697,11 +697,11 @@ const WEAPONS := {
 		"picture": "orc_great_cleaver", "loot_only": true, "faction": "orc", "desc": "A cleaver as long as a man, swung with both hands. Two-handed."},
 	"orc_headtaker": {"name": "Headtaker", "family": "cleaver", "min_dmg": 21, "max_dmg": 31, "ap": 6, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 10, "price": 440, "sprite": "axe", "art": "war_axe", "art_tint": "fine",
-		"picture": "orc_great_cleaver", "picture_tint": "fine",
+		"picture": "orc_headtaker",
 		"loot_only": true, "faction": "orc", "desc": "A two-handed blade of black iron, notched for every chief it has beheaded. Two-handed."},
 	"orc_gutripper": {"name": "Gutripper", "family": "cleaver", "min_dmg": 24, "max_dmg": 35, "ap": 6, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 11, "price": 720, "sprite": "axe", "art": "war_axe", "art_tint": "gilded",
-		"picture": "orc_great_cleaver", "picture_tint": "gilded",
+		"picture": "orc_gutripper",
 		"loot_only": true, "faction": "orc", "late": true, "desc": "A warchief's great blade, hooked at the end to pull out what it opens. Two-handed."},
 	# Step 23h-4: the orcs' weapons of many kinds (the owner, 2026-12-15: "Factions should never have only one type of weapon").
 	# Each line on its own four grades (UPGRADES): cleavers (wide blows, the deepest cuts), axes (steadier), hammers (less
@@ -732,7 +732,7 @@ const WEAPONS := {
 		"loot_only": true, "faction": "orc", "late": true, "desc": "The horn of a stolen anvil on an iron haft. Plate folds under it: ignores 5 points of armor."},
 	"orc_bonesplitter": {"name": "Bonesplitter", "family": "cleaver", "min_dmg": 22, "max_dmg": 33, "ap": 6, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "two_handed": true, "fatigue": 10, "price": 560, "sprite": "axe", "art": "war_axe", "art_tint": "fine",
-		"picture": "orc_great_cleaver", "picture_tint": "fine",
+		"picture": "orc_bonesplitter",
 		"loot_only": true, "faction": "orc", "desc": "A great cleaver with a spine of iron as thick as a finger, for cutting through the bone. Two-handed."},
 	"orc_great_axe": {"name": "Orc great axe", "family": "axe", "min_dmg": 17, "max_dmg": 26, "ap": 6, "min_range": 1, "max_range": 1,
 		"hit_bonus": -5, "ranged": false, "two_handed": true, "ignores_shield": true, "actions": ["downward_strike", "roundhouse"],
@@ -919,7 +919,7 @@ const WEAPONS := {
 		"loot_only": true, "faction": "undead", "desc": "The composite bow of the forgotten legion's archers. Shoots from 2 to 7 tiles."},
 	"wraith_bow": {"name": "Wraith bow", "family": "bow", "min_dmg": 14, "max_dmg": 21, "ap": 5, "min_range": 2, "max_range": 7,
 		"hit_bonus": 5, "ranged": true, "two_handed": true, "pierce": 1, "fatigue": 5, "price": 620, "sprite": "bow", "art": "orc_horn_bow", "art_tint": "gilded",
-		"picture": "legion_bow", "picture_tint": "gilded",
+		"picture": "wraith_bow",
 		"loot_only": true, "faction": "undead", "late": true, "desc": "A pale bow whose arrows make no sound. Shoots from 2 to 7 tiles; ignores 1 point of armor."},
 	# ---- Step 33c: the new weapons on every path (WEAPON_PATHS), each grade a clear step (docs/todo.md, step 33): the
 	# Common's damage times 1.25, 1.55, 1.95 and 2.3 up the grades (thrown: three). Pictures borrowed, tinted by grade,
@@ -3474,7 +3474,7 @@ const SKILL_BRANCHES := {
 	# Step 38f: the undead's, given by their kits only (Combatant._kit_can_pick).
 	"undead": {"name": "Undead", "group": "heritage", "when": "", "race": "skeleton", "icon": "undead_branch", "hint": "Only the undead have these, from the grave. Always works."},
 	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
-	"goblin": {"name": "Goblin", "group": "heritage", "when": "", "race": "goblin", "icon": "bg_reaver", "hint": "Only goblins have these, from birth. Always works."},  # step 38h (its emblem borrowed)
+	"goblin": {"name": "Goblin", "group": "heritage", "when": "", "race": "goblin", "icon": "goblin_branch", "hint": "Only goblins have these, from birth. Always works."},  # step 38h
 }
 
 ## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
@@ -4018,19 +4018,19 @@ const ACTIONS := {
 	"bone_banner": {"name": "Bone banner", "short": "Banner", "kind": "guard", "ap": 4, "once": true, "fatigue": 4, "icon": "bone_banner"},
 	"earth_shaker": {"name": "Earth-shaker", "short": "Shaker", "kind": "shout", "ap": 6, "cooldown": 3, "fatigue": 12, "icon": "earth_shaker"},
 	# Step 38h, the goblins'.
-	"stab_and_scurry": {"name": "Stab and scurry", "short": "Scurry", "kind": "attack", "reach": "weapon", "cooldown": 2, "fatigue_extra": 2, "icon": "harry"},
-	"shoot_from_behind": {"name": "Shoot from behind", "short": "Behind", "kind": "attack", "reach": "weapon", "ap_extra": 1, "over_heads": true, "cooldown": 2, "fatigue_extra": 2, "icon": "aimed_shot"},
-	"eye_shot": {"name": "Eye shot", "short": "Eye", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "eye", "cooldown": 3, "fatigue_extra": 2, "icon": "dirt_in_the_eyes"},
-	"leg_cut": {"name": "Leg cut", "short": "Legs", "kind": "attack", "reach": "weapon", "range": 2, "damage": 0.6, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 3, "icon": "sweep"},
-	"whip_them_on": {"name": "Whip them on", "short": "Whip", "kind": "ally", "range": 3, "ap": 3, "cooldown": 2, "fatigue": 4, "icon": "sound_the_horn"},
-	"behind_you_lads": {"name": "Behind you, lads", "short": "Hide", "kind": "guard", "ap": 2, "cooldown": 2, "fatigue": 2, "icon": "trade_places"},
+	"stab_and_scurry": {"name": "Stab and scurry", "short": "Scurry", "kind": "attack", "reach": "weapon", "cooldown": 2, "fatigue_extra": 2, "icon": "stab_and_scurry"},
+	"shoot_from_behind": {"name": "Shoot from behind", "short": "Behind", "kind": "attack", "reach": "weapon", "ap_extra": 1, "over_heads": true, "cooldown": 2, "fatigue_extra": 2, "icon": "shoot_from_behind"},
+	"eye_shot": {"name": "Eye shot", "short": "Eye", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "eye", "cooldown": 3, "fatigue_extra": 2, "icon": "eye_shot"},
+	"leg_cut": {"name": "Leg cut", "short": "Legs", "kind": "attack", "reach": "weapon", "range": 2, "damage": 0.6, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 3, "icon": "leg_cut"},
+	"whip_them_on": {"name": "Whip them on", "short": "Whip", "kind": "ally", "range": 3, "ap": 3, "cooldown": 2, "fatigue": 4, "icon": "whip_them_on"},
+	"behind_you_lads": {"name": "Behind you, lads", "short": "Hide", "kind": "guard", "ap": 2, "cooldown": 2, "fatigue": 2, "icon": "behind_you_lads"},
 	"shiny_ones_first": {"name": "Shiny ones first", "short": "Shiny", "kind": "shout", "ap": 3, "cooldown": 4, "fatigue": 4, "icon": "call_them_out"},
-	"crack_the_whip": {"name": "Crack the whip", "short": "Crack", "kind": "shout", "ap": 4, "once": true, "fatigue": 6, "icon": "war_cry"},
-	"loose": {"name": "Loose!", "short": "Loose!", "kind": "attack", "reach": "sight", "ap": 5, "no_damage": true, "sure": true, "once": true, "fatigue": 4, "icon": "rain_of_arrows"},
+	"crack_the_whip": {"name": "Crack the whip", "short": "Crack", "kind": "shout", "ap": 4, "once": true, "fatigue": 6, "icon": "crack_the_whip"},
+	"loose": {"name": "Loose!", "short": "Loose!", "kind": "attack", "reach": "sight", "ap": 5, "no_damage": true, "sure": true, "once": true, "fatigue": 4, "icon": "loose"},
 	"net_them": {"name": "Net them!", "short": "Net them", "kind": "shout", "ap": 3, "once": true, "fatigue": 4, "icon": "cast_the_net"},
-	"throne_of_shields": {"name": "Throne of shields", "short": "Throne", "kind": "stance", "ap": 4, "fatigue": 4, "icon": "shield_wall"},
-	"bring_me_its_head": {"name": "Bring me its head!", "short": "Its head", "kind": "attack", "reach": "sight", "ap": 3, "no_damage": true, "sure": true, "cooldown": 4, "fatigue": 4, "icon": "that_one_first"},
-	"the_kings_teeth": {"name": "The King's Teeth", "short": "Teeth", "kind": "shout", "ap": 6, "once": true, "fatigue": 6, "icon": "call_the_brood"},
+	"throne_of_shields": {"name": "Throne of shields", "short": "Throne", "kind": "stance", "ap": 4, "fatigue": 4, "icon": "throne_of_shields"},
+	"bring_me_its_head": {"name": "Bring me its head!", "short": "Its head", "kind": "attack", "reach": "sight", "ap": 3, "no_damage": true, "sure": true, "cooldown": 4, "fatigue": 4, "icon": "bring_me_its_head"},
+	"the_kings_teeth": {"name": "The King's Teeth", "short": "Teeth", "kind": "shout", "ap": 6, "once": true, "fatigue": 6, "icon": "the_kings_teeth"},
 	# What the moment opens to whoever stands beside an enemy's bone banner (Battle.actions_of).
 	"tear_it_down": {"name": "Tear it down", "short": "Tear down", "kind": "guard", "ap": 4, "fatigue": 6, "icon": "tear_it_down"},
 	# What the moment opens to whoever has a pilum in the shield (Battle.actions_of).

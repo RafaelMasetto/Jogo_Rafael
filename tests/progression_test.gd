@@ -785,9 +785,6 @@ func _test_icons_and_missing_art() -> void:
 			"the %s's icon is that picture" % id)
 		_check(str(w["art"]) != id and ResourceLoader.exists(Paperdoll.WEAPON_DIR + str(w["art"]) + ".png"),
 			"the %s's attack clips keep the borrowed layer (%s)" % [id, w["art"]])
-	for id in ["orc_headtaker", "orc_gutripper", "wraith_bow"]:
-		_check(Paperdoll.still_art(GameData.WEAPONS[id]) in ["orc_great_cleaver", "legion_bow"] and Paperdoll.still_tint(GameData.WEAPONS[id]) != "",
-			"the %s is the new picture recoloured" % id)
 	# 2026-12-17: Gemini's sheet A (art_source/gemini/weapons_prompts.md), cut by tools/cut_weapon_sheet.gd: the
 	# masterwork and late market weapons hold and show their own picture, untinted; their attacks keep the borrowed art.
 	for id in ["broadsword", "knights_sword", "rondel_dagger", "battle_axe", "morning_star", "war_spear", "partisan",
@@ -809,11 +806,10 @@ func _test_icons_and_missing_art() -> void:
 		held[id] = Paperdoll._held(archer, set_id, Paperdoll._sets()[set_id]).get_used_rect().size
 	_check(held["arbalest"].x > held["arbalest"].y and held["war_bow"].x < held["war_bow"].y,
 		"the arbalest is held level and the war bow upright (%s, %s)" % [held["arbalest"], held["war_bow"]])
-	# The enemies' weapons (sheets I to P, 2026-12-22): every one its own picture.
+	# The enemies' weapons (sheets I to Q, 2026-12-22): every one its own picture.
 	var foreign: Array = GameData.WEAPONS.keys().filter(func(id): return ["orc", "goblin", "undead"].has(str(GameData.WEAPONS[id].get("faction", ""))))
 	var borrowed: Array = foreign.filter(func(id): return Paperdoll.still_art(GameData.WEAPONS[id]) != id or Paperdoll.still_tint(GameData.WEAPONS[id]) != "" \
 		or not ResourceLoader.exists(Paperdoll.WEAPON_DIR + str(id) + ".png"))
-	borrowed = borrowed.filter(func(id): return not ["orc_headtaker", "orc_bonesplitter", "orc_gutripper", "wraith_bow"].has(id))  # sheet Q, to paint
 	_check(foreign.size() >= 94 and borrowed.is_empty(), "every enemy weapon has its own picture (%d, borrowed: %s)" % [foreign.size(), borrowed])
 	# The PixelLab weapons shrunk to the figures' scale (2026-12-17, tools/weapon_art.gd): each picture is its length tall.
 	var lengths: Dictionary = preload("res://tools/weapon_art.gd").LENGTHS
@@ -850,8 +846,7 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
-	const TO_PAINT: Array[String] = ["greased", "small_target", "knife_in_the_back", "patient_aim", "biggest_first",
-		"knows_the_ground", "lingering", "behind_the_others", "cowards_master", "counts_the_dead", "royal_coward"]
+	const TO_PAINT: Array[String] = []
 	for s in TO_PAINT:
 		_check(SkillIcons.picture(s) == null and SkillIcons.skill_icon(s) != null, "%s borrows its branch's emblem until it is painted (painted? take it off TO_PAINT)" % s)
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null and not TO_PAINT.has(s))
@@ -863,6 +858,10 @@ func _test_icons_and_missing_art() -> void:
 	for id in ["formic_spray", "haul_away", "burrow", "crushing_hold", "lock_jaws", "shield_the_brood", "rally_scent", "call_the_brood", "mark_for_the_brood", "cut_free",
 			"harry", "circle_the_prey", "lunge", "call_the_hunt", "bone_breaker", "dread_howl", "shake_and_fling", "scatter_bones", "pounce", "reel_in", "acid_spatter", "scuttle_back", "spawn", "cocoon", "silk_the_ground"]:
 		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the monsters' sheets A to C)" % id)
+	for id in ["stab_and_scurry", "shoot_from_behind", "eye_shot", "leg_cut", "whip_them_on", "behind_you_lads", "crack_the_whip", "loose",
+			"throne_of_shields", "bring_me_its_head", "the_kings_teeth"]:  # (Shiny ones first and Net them! wait for sheet K)
+		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the goblins' sheets I and J)" % id)
+	_check(SkillIcons.branch_picture("goblin") == SkillIcons.picture("goblin_branch") and SkillIcons.picture("goblin_branch") != null, "the goblins have their own emblem (sheet I)")
 	for b in ["cleavers", "flails", "polearms"]:  # sheet F (cleaver_flail_polearm_icons_prompts.md)
 		_check(SkillIcons.branch_picture(b) == SkillIcons.picture(b) and SkillIcons.picture(b) != null, "the branch %s has its own emblem (sheet F)" % b)
 	for id in ["strike", "open_the_wound", "hack_away", "whirl", "pull_down", "cleave_the_helm"]:
@@ -1429,7 +1428,8 @@ func _test_art() -> void:
 	_check(gear.sheets_for(["dwarf_male", "elf_female"]) == ["men", "women"] and gear.sheets_for(["skeleton", "orc_female"]) == ["men_dead", "women"],
 		"a piece is painted on the men's sheet (with the dead when they wear it) and the women's")
 	# The owner, 2026-12-22: orcs' and goblins' armor is cut for them alone, the undead's fits the free peoples too.
-	_check(gear.sheets_for(["skeleton", "elf_male", "elf_female"], "barrow_plate") == ["free_men_dead", "free_women"],
+	_check(gear.sheets_for(["skeleton", "elf_male", "elf_female"], "legion_helm") == ["free_men_dead", "free_women"]
+		and gear.sheets_for(["elf_male", "elf_female"], "barrow_plate") == ["men", "free_women"],
 		"the undead's armor is painted on sheets without the orcs and goblins, who never wear it")
 	_check(gear.wearers("orc_pot_plates", {"orc_pot_plates": {"orc_male": ""}}, {"orc_pot_plates": ["human_male", "orc_female"]}) == ["orc_male", "orc_female"],
 		"an orc's piece is cut for orcs alone, whoever it was cut for before")
@@ -1440,6 +1440,19 @@ func _test_art() -> void:
 			if not GameData.fits_race(id, Paperdoll._race_of(set_id)):
 				never.append("%s on %s" % [id, set_id])
 	_check(never.is_empty(), "no art is asked for on somebody who never wears it (%s)" % [never])
+	# Orcs, goblins and the dead show their own people's pieces, not one look for all (2026-12-22), but for the pieces that are that look.
+	_check(Paperdoll.set_layers("orc_male", "orc", "head", "orc_bone_cap") == [["head-orc-bone-cap", ""]]
+		and Paperdoll.set_layers("orc_female", "orc", "chest", "orc_hide_jerkin") == [["top-orc-hide-jerkin", ""]]
+		and Paperdoll.set_layers("goblin_male", "goblin", "chest", "goblin_scrap_shirt") == [["top-goblin-scrap-shirt", ""]]
+		and Paperdoll.set_layers("goblin_male", "goblin", "head", "goblin_red_cap") == [["head-goblin-red-cap", ""]]
+		and Paperdoll.set_layers("goblin_female", "goblin", "chest", "goblin_patched_jerkin") == [["top-goblin-patched-jerkin", ""]],
+		"an orc in a bone cap and a goblin in a ring shirt wear those pieces")
+	var mixed: Dictionary = gear.get_script_constant_map()["MIXED"]
+	for sheet in mixed:
+		var who: Array = mixed[sheet]["figures"].map(func(f): return f[0])
+		var at: Array = gear.places_of(who, int(mixed[sheet]["cols"]))
+		_check(at.size() == who.size() and mixed[sheet]["figures"].all(func(f): return GameData.fits_race(f[1], Paperdoll._race_of(f[0]))),
+			"the %s sheet has a place for every figure, each in a piece they can wear" % sheet)
 	for set_id in ["skeleton", "draugr_male"]:
 		_check(Paperdoll.has_own_layer(set_id, "barrow_plate") != lacks.get("barrow_plate", {}).has(set_id),
 			"the %s's barrow plate is asked for until it is painted on them" % set_id)

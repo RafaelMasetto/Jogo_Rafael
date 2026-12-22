@@ -6,6 +6,18 @@
 		"winged_male",
 		"goblin_male"
 	],
+	"barrow_mail": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male"
+	],
+	"barrow_plate": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male"
+	],
 	"bascinet": [
 		"human_male",
 		"dwarf_male",
@@ -69,6 +81,12 @@
 		"orc_female",
 		"goblin_female"
 	],
+	"deathless_plate": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male"
+	],
 	"duellists_brigandine": [
 		"human_male",
 		"dwarf_male",
@@ -113,6 +131,21 @@
 		"orc_female",
 		"goblin_female"
 	],
+	"goblin_lizard_scale": [
+		"goblin_male",
+		"goblin_female"
+	],
+	"goblin_pot_helm": [
+		"goblin_male"
+	],
+	"goblin_scrap_shirt": [
+		"goblin_male",
+		"goblin_female"
+	],
+	"goblin_shadow_mail": [
+		"goblin_male",
+		"goblin_female"
+	],
 	"great_helm": [
 		"human_male",
 		"dwarf_male",
@@ -143,7 +176,10 @@
 		"orc_male",
 		"goblin_male",
 		"skeleton",
-		"draugr_male"
+		"draugr_male",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"hood": [
 		"orc_male",
@@ -159,7 +195,11 @@
 		"orc_male",
 		"goblin_male",
 		"skeleton",
-		"draugr_male"
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"kettle_hat": [
 		"dwarf_male",
@@ -202,7 +242,10 @@
 		"orc_male",
 		"goblin_male",
 		"skeleton",
-		"draugr_male"
+		"draugr_male",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"old_breastplate": [
 		"human_male",
@@ -218,11 +261,33 @@
 		"orc_female",
 		"goblin_female"
 	],
+	"orc_black_warplate": [
+		"orc_male",
+		"orc_female"
+	],
+	"orc_bone_cap": [
+		"orc_male",
+		"orc_female"
+	],
+	"orc_dread_helm": [
+		"orc_male",
+		"orc_female"
+	],
 	"orc_hide_jerkin": [
 		"human_male",
 		"dwarf_male",
 		"elf_male",
-		"winged_male"
+		"winged_male",
+		"orc_male",
+		"orc_female"
+	],
+	"orc_horned_helm": [
+		"orc_male",
+		"orc_female"
+	],
+	"orc_iron_mask": [
+		"orc_male",
+		"orc_female"
 	],
 	"orc_pot_plates": [
 		"human_male",
@@ -244,7 +309,8 @@
 		"elf_male",
 		"winged_male",
 		"orc_male",
-		"goblin_male"
+		"goblin_male",
+		"orc_female"
 	],
 	"plate_armor": [
 		"dwarf_male",
@@ -266,7 +332,11 @@
 		"orc_male",
 		"goblin_male",
 		"skeleton",
-		"draugr_male"
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"ring_jerkin": [
 		"human_male",
@@ -304,7 +374,11 @@
 		"orc_male",
 		"goblin_male",
 		"skeleton",
-		"draugr_male"
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"sallet": [
 		"dwarf_male",
@@ -343,7 +417,8 @@
 		"elf_female",
 		"winged_female",
 		"orc_female",
-		"goblin_female"
+		"goblin_female",
+		"human_male"
 	],
 	"splinted_boots": [
 		"human_male",
@@ -353,7 +428,11 @@
 		"orc_male",
 		"goblin_male",
 		"skeleton",
-		"draugr_male"
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"splinted_leggings": [
 		"human_male",
@@ -421,7 +500,11 @@
 		"orc_male",
 		"goblin_male",
 		"skeleton",
-		"draugr_male"
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"the_marchers_greaves": [
 		"human_male",
@@ -431,7 +514,11 @@
 		"orc_male",
 		"goblin_male",
 		"skeleton",
-		"draugr_male"
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"the_red_jack": [
 		"human_male",

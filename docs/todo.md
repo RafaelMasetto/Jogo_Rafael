@@ -14,6 +14,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   worth its 3 points before 36b rewards the first blow, whether finding a hidden shooter is tense or only slow.
 - **Step 39, a tutorial: the design is drafted** (2026-12-22, `docs/tutorial.md`): one-time tips in the campaign, a short first fight told by
   an old mercenary, a Help window. Nothing in the game yet. **Waiting for the owner's answers to its five questions**; no painting needed.
+- **Step 40, playing together: the design is drafted** (2026-12-22, `docs/coop.md`): one shared company, each fighter with a player of their
+  own; local co-op first, then online battles, then the online map. Nothing in the game yet. **Waiting for the owner's answers to its seven
+  questions**; no painting needed. Suggested for after step 36.
 - **To paint: seventeen second scenes of fourteen events** (the owner, 2026-12-22: "if you feel an event needs more than one art, just write
   the prompts, I'll paint it"): `art_source/gemini/event_pictures_scenes_prompts.md`, in the queue after the trade events' pictures (four
   wait for one of those, which they attach). The game asks for each already and shows the event's first picture until it is in: once
@@ -4317,3 +4320,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     **Drafted** in `docs/tutorial.md` (2026-12-22), with five questions for the owner. Parts (a draft): **39a** the tips and the six of the
     first steps, **39b** the other eleven and the Help window, **39c** the first fight (after step 36, which changes how battles open),
     **39d** a new player watched, and the words again.
+40. **Playing together, on one PC and online** (the owner, 2026-12-22: "Can we make it coop? Online and local coop"): one company, its fighters
+    shared out between the players, the captain with the last word. **Drafted** in `docs/coop.md` (2026-12-22), with seven questions for the
+    owner. Parts (a draft): **40a** local co-op, **40b** the gamepad, **40c** every order through one function and the same battle on two PCs,
+    **40d** online battles, **40e** the map for all, **40f** the others' hands on it, **40g** Steam. Tried already: two battles of the AI's, the
+    same line by line at two speeds; the fog, brought up to date on every frame, has to change first (40c).

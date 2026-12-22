@@ -643,6 +643,8 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Answering steel: strikes back at a miss"))
 	if u.song > 0:
 		parts.append(tr("Sword song (+%d against blows)") % u.song)
+	if u.off_guard:  # step 36c
+		parts.append(tr("Caught off guard: acts last this round"))
 	if u.low:  # step 36a
 		parts.append(tr("Lying low: seen only from %d tile(s) away (%s)") % [u.low_from, u.low_why])
 		if u.low_seen and u.team == GameData.TEAM_PLAYER:

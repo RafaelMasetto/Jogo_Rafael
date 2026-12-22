@@ -187,6 +187,21 @@ or just open `project.godot` in an installed Godot 4.7.
   crosses) and at slow **fords**.
 - **Warbands** roam and chase you if you get close. Hover over them to see who they are and how strong.
   They belong to eight factions: bandits, orcs, goblins, the undead, wolves, giant spiders, wild boars and gold ants (see *Enemies*).
+- **A band that catches the company may have laid an ambush** (step 36c, `Ambush`, `docs/hiding_and_surprise.md`): never when the company
+  attacks it, only bands of Medium strength and more, not in the first ten days, not within five days of another, not beside a
+  settlement whose militia would come, nor by a band busy with a cart or an attachment.
+  - **The chance**: a forest 45%, hills 35%, open ground 10%; +5% on a road, +15% at night; goblins and spiders +15%, orcs -20%, wolves,
+    boars and ants half of it, the undead never.
+  - **The company's eyes** take some of it away: 10% each for a Hunter, a Trapper, a Shepherd, a Watchman, a Woods-wise in a forest or
+    anybody who sees 8 tiles (four of them at most), 25% for one Drover or Cliff lookout. Never under 5%. Hovering a band on the map says
+    the chance it would have where the company stands; the window's title and text say how it adds up.
+  - **Seen in time**: the window says who saw it and how, and the battle is the usual one. **Not seen**: "Ambush!", and what would have helped.
+    A band that simply catches the company says "Attacked!".
+  - **The battle** (`BattleAmbush`): the company starts in a column two wide in the middle of the field, a wagon and the shooters inside it;
+    the enemy lies low beside cover on both sides, 4 to 7 tiles off, the chief behind. Each of the company tests Initiative (its value
+    less 50, in %, from 10 to 90): whoever fails is **caught off guard** and acts last in the first round. The ambushers' shooters shoot
+    from hiding, the others wait a turn and rush.
+  - A beaten ambush is worth **a third more Glory**.
 - **Lairs**: bandit camps, orc warcamps, goblin dens, undead barrows, wolf dens, spider nests, boar wallows and gold-ant hills. Each one holds
   a **garrison** and sends out warbands of its faction, 1 or 2 at a time. Click a lair to attack it:
   - the battle is against the garrison, on a cramped battlefield full of rocks and trees;
@@ -1981,6 +1996,7 @@ scripts/
   world/enemy_party.gd        enemy warbands of every faction (roaming, chasing)
   world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
                               levels, the merchants' carts, the texts
+  world/ambush.gd             ambushes by bands (36c): the chance, the company's eyes, the texts and tooltips
   world/lair.gd               lairs: kinds, where they show up, garrison, how many warbands they send out
   world/town.gd               settlements: villages, towns, cities and castles (recruits, market and contracts)
   world/noble_house.gd        noble houses (name, colours, sigil, seat, rivals and allies)
@@ -1990,6 +2006,7 @@ scripts/
   battle/battle_grid.gd       grid, terrain, paths (going around zones of control), line of sight, highlights
   battle/battle_unit.gd       visuals and animations of each combatant (including the morale and wall icons)
   battle/battle_mechanics.gd  the monsters' shared mechanics (step 38a, *The monsters' mechanics*; Battle.mech)
+  battle/battle_ambush.gd     a battle that begins with an ambush (36c): the column, the hidden enemy, caught off guard
   battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing, the actions weighed per AP, stances)
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
@@ -2244,7 +2261,7 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               real battle (34a: the veil, the hidden not drawn, the hooded ? in the turn order; 34b: a
                               walk stopped where an enemy comes into sight, its AP kept, the log's Spotted; 36a: Lie low's
                               button, cost and mark, found from near, what gives them away; 36b: the first blow spent, the
-                              nerve it tests),
+                              nerve it tests), the start of an ambushed battle (36c),
                               the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
                               a real shot spending an arrow and the side panel's count (23h-2), real throws emptying
                               the hand, the spare from the bag and the weapons given back (23h-3),
@@ -2303,7 +2320,8 @@ tests/factions_test.tscn      automated test of the enemy factions and lairs (wa
                               slot worn, counted and saved, a village's market Common only)
 tests/translation_test.tscn   automated test of the translations (every text translated, same placeholders) and of the
                               glossary (every term's tip, the stats' names, the hoverable terms, in both languages)
-tests/contracts_test.tscn     automated test of contracts (the days allowed, the rumours, retreats, victory, pay, time
+tests/contracts_test.tscn     automated test of ambushes (36c: the chance, the eyes, when there is none, the roll, the save, the
+                              Glory) and of contracts (the days allowed, the rumours, retreats, victory, pay, time
                               running out, a vanished warband, old saves), each kind of contract (escorts too), the contracts journal
                               and the company's mood (paydays, battles, the inn, the long march, saves, the Company screen)
                               and the events (conditions, cooldowns, the clock, choices, pages, effects, saves, never a scar, the second scenes' pictures,
@@ -2706,6 +2724,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   take the screenshot late, `--screenshot-delay=30`);
   `setup` is the new-world screen;
   `options` is the Options window (the main menu's, or with `--new-game` the pause menu's)
+- `--open-menu=encounter:FACTION:caught` (or `:seen`): the encounter window of an ambush (step 36c)
+- `--ambush`: (standalone battle) the company starts ambushed (step 36c: the `battle_ambush` window shot, the balance runs)
 - `--open-menu=encounter[:FACTION]`, `lair[:KIND]`, `game_over`: with `--new-game`, opens the window of the first
   warband (of that faction: `bandits`, `orcs`, `goblins`, `undead`, `wolves`, `spiders`, `boars`, `ants`) or lair (of that kind:
   `bandit_camp`, `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`, `ant_hill`) on the map, or one made

@@ -388,7 +388,10 @@ func background_desc() -> String:
 		return Loc.t(own)
 	var b := GameData.background(background_id)
 	var text := Loc.t(str(b["desc"])) if b.has("desc") else ""
-	return text + " " + Loc.t(str(b["perk"])) if b.has("perk") else text
+	if b.has("perk"):
+		text += " " + Loc.t(str(b["perk"]))
+	var watch := Ambush.background_line(background_id)  # step 36c
+	return text + " " + watch if watch != "" else text
 
 
 ## The background's name alone (the kit's for those without one), for the sheet.

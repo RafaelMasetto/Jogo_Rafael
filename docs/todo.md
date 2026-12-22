@@ -8,8 +8,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
 - **Now: step 36, hiding and surprise in battle** (`docs/hiding_and_surprise.md`, settled with the owner 2026-12-22: every suggested answer
-  accepted). **36a, lying low, and 36b, the first blow from hiding, are done** (2026-12-22, no new save version). **Next: 36c**, the bands'
-  ambushes, 36d the camp at night, 36e the company's own ambush, 36f the balance. **To paint**: one icon,
+  accepted). **36a, lying low, 36b, the first blow from hiding, and 36c, the bands' ambushes, are done** (2026-12-22, save version 63). **Next:
+  36d**, the camp at night; then 36e the company's own ambush, 36f the balance. **To paint**: one icon,
   `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Worth a look in play**: whether a turn spent lying low is
   worth the first shot, whether finding a hidden shooter is tense or only slow.
 - **Step 39, a tutorial** (`docs/tutorial.md`): small windows that explain a thing the first time it matters, and a Help window; **no
@@ -534,6 +534,19 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 36c, ambushes by bands** (2026-12-22, save version 63: the day of the last one). A band of Medium strength or more that catches the company
+  may have lain in wait: by the ground, the hour and who they are, less what the company's eyes take away (a Drover, a Hunter, a Watchman...).
+  One roll: caught, seen in time, or none laid.
+  - Caught, the company starts in a column two wide in the middle, the enemy hidden beside cover on both sides, and whoever fails a
+    test of Initiative acts last in the first round. Beaten, a third more Glory.
+  - Code: `scripts/world/ambush.gd` (the chance, the eyes, the texts), `scripts/battle/battle_ambush.gd` (the start of the battle),
+    `Game.roll_ambush`. The encounter window: "Ambush!" only for a real one, "Seen in time!", "Attacked!" for the rest; how the chance adds
+    up in its tooltip; a band's tooltip on the map says the chance it would have here; the backgrounds with eyes for it say so.
+  - Tests: contracts (the chance, the eyes, the roll, the save, the Glory), battle input (the start of three ambushes). `--ambush`,
+    `--open-menu=encounter:FACTION:caught`; window shots `encounter_ambush`, `encounter_seen`, `battle_ambush`.
+  - Balance (forest, Strong bandits and goblins against six at level 2, 16 pairs of battles on the same seeds, the AI playing both sides):
+    12 won with the ambush and 12 without; 3.1 left standing against 3.5; about 4 surprises an ambush. **Not the "one fight in five fewer" of the
+    design**: caught in the middle, the company beats the two halves of the band one after the other. **For 36f**: make it cost more.
 - **Step 39a, the first six tips** (2026-12-22, no new save version; `docs/tutorial.md`). The owner: a simple tutorial, no battle for it, "just the
   tutorial windows explaining things here and there". `Tips` (the texts, what was read, on or off, in `settings.cfg`: once for the player) and
   `TipView` (the window). *Where to begin*, *In a settlement*, *Before you sign*, *Your contract*, *A warband*, *After a battle*. Time on the
@@ -544,7 +557,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   to 3 tiles out of hiding is a surprise as one from hiding is (`RUSH_FROM_HIDING`, `BattleUnit.rush`); the tooltip of a walk to strike says so, with
   the odds it will really have. The AI's melee fighters in hiding wait for whoever comes within 6 tiles and rush them.
   - Tests: combat (how far, by hand only, the tiles adding up), battle input (the plan's odds kept, the blow, once).
-  - Balance (as 36b's, Medium bands in the forest): 22 pairs of battles, all won; +0.23 left standing with the enemy hiding, give or take 0.29.
+  - Balance (as 36b's, Strong bands in the forest): 22 pairs of battles, all won; +0.23 left standing with the enemy hiding, give or take 0.29.
 - **Step 36b, the first blow from hiding** (2026-12-22, no new save version). A blow or shot by someone lying low, at a target whose side does not see
   them: +15 to hit, a quarter more damage, no parry, and a hit tests the target's Resolve. One blow only, spent hit or miss; not after a
   walk, not at a beast that smells or feels them; with Quick reflexes the smaller bonus counts for half.
@@ -554,7 +567,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
     Only cover that costs them a tile of ground at most: at first they fell a turn behind their line, and hiding made their bands weaker.
   - Tests: combat (who is surprised, the odds, the damage, no parry, Quick reflexes, a wolf's nose), battle input (spent in one blow, the
     nerve, the log). `--open-menu=first_blow`, `--no-hiding=company`, the `battle_first_blow` window shot.
-  - Balance (forest, the same seeds, the enemy lying low or not, the company never: `--no-hiding=company`): against Medium bands with
+  - Balance (forest, the same seeds, the enemy lying low or not, the company never: `--no-hiding=company`): against Strong bands with
     eight at level 3, 24 pairs of battles, all won both ways; 6.0 left standing with the enemy hiding, 5.75 without (+0.29, give or take
     0.23: no telling it from chance), 15 surprises. **For 36f**: bands that can win, and whether the enemy gains anything by hiding.
 - **Step 33f-2 and 38h (part): 45 paintings looked at, cut and in the game** (2026-12-22, no new save version). The owner painted the last
@@ -583,7 +596,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - The design's lines on the road and the Woods-wise said "nearer" and "farther" the wrong way round: put right.
   - Tests: combat (the distances, the cover, each seeing for themselves, the AI and its search), battle input (the button, the cost, the mark, found from
     near, given away by a step, a blow, a hit). `--open-menu=lie_low`, `--no-hiding`, the `battle_low` window shot.
-  - Balance: 48 battles on the same seeds (bandits and goblins, weak bands, forest and lair), the AI lying low or not (`--no-hiding`): 24 wins of
+  - Balance: 48 battles on the same seeds (bandits and goblins, Medium bands, forest and lair), the AI lying low or not (`--no-hiding`): 24 wins of
     24 both ways, 4.3 of the company of 5 left standing both ways, 10.0 rounds against 9.7; it lay low 47 times in 24 battles. By itself it
     changes little; stronger bands not compared yet (36f).
 - **Events with more than one picture** (2026-12-22, no new save version). The owner asked for more art where an event needs it. All

@@ -66,6 +66,7 @@ func _ready() -> void:
 	_test_supply_events()  # step 30f-2
 	_test_trade_events()  # step 32f-2
 	_test_supply_contracts()  # step 30f-3
+	_test_ambush()  # step 36c
 	_test_tooltip_audit()
 	_test_tips()  # step 39a
 	_test_look()
@@ -1812,6 +1813,86 @@ func _test_several() -> void:
 	_check(Game.contracts.size() == 1, "time running out ends only that contract (%d was due %d)" % [Game.contracts.size(), due])
 
 
+## Step 36c: the chance of an ambush (the ground, the hour, who they are), the company's eyes, when there is none, the one roll that
+## says caught, seen or none, the five days between two, the save, the Glory of a beaten one.
+func _test_ambush() -> void:
+	_start(61)
+	var plain: Array = []
+	for i in 3:
+		var c := Combatant.create_recruit("farmer", Game.rng)
+		c.traits = []
+		c.set_gear("head", "")
+		plain.append(c)
+	var forest := {"ground": "forest", "road": false, "night": false}
+	var o := Ambush.odds(forest, "bandits", 1, plain)
+	_check(o["base"] == 45 and o["chance"] == 45 and o["eyes"].is_empty(), "ambush: bandits in a forest, 45%% (%s)" % [o])
+	_check(Ambush.odds({"ground": "hills"}, "bandits", 1, plain)["base"] == 35 and Ambush.odds({"ground": "field"}, "bandits", 1, plain)["base"] == 10, "ambush: hills 35%, the open 10%")
+	_check(Ambush.odds({"ground": "forest", "road": true, "night": true}, "goblins", 1, plain)["base"] == 80, "ambush: goblins, at night, on a road through a forest: 80%")
+	_check(Ambush.odds(forest, "orcs", 2, plain)["base"] == 25 and Ambush.odds({"ground": "field"}, "orcs", 2, plain)["base"] == 0, "ambush: orcs 20% less, never in the open by day")
+	_check(Ambush.odds(forest, "wolves", 1, plain)["base"] == 23 or Ambush.odds(forest, "wolves", 1, plain)["base"] == 22, "ambush: wolves hunt, half of it")
+	_check(Ambush.odds(forest, "undead", 3, plain)["base"] == 0 and Ambush.odds(forest, "bandits", 0, plain)["base"] == 0, "ambush: never the undead, never a Weak band")
+	# The eyes.
+	var watch: Array = plain.duplicate()
+	for id in ["hunter", "drover", "watchman", "shepherd", "trapper", "hunter"]:
+		var c := Combatant.create_recruit(id, Game.rng)
+		c.traits = []
+		c.set_gear("head", "")
+		watch.append(c)
+	o = Ambush.odds(forest, "bandits", 1, watch.slice(0, 4))
+	_check(o["chance"] == 35 and o["eyes"].size() == 1, "ambush: a hunter takes 10% off")
+	o = Ambush.odds(forest, "bandits", 1, watch.slice(0, 5))
+	_check(o["chance"] == 10 and o["eyes"][0][2] == 25, "ambush: a drover 25% more, named first")
+	o = Ambush.odds({"ground": "forest", "night": true, "road": true}, "goblins", 1, watch)
+	_check(o["eyes"].size() == 5 and o["chance"] == 80 - 25 - 40, "ambush: four pairs of good eyes at most, and the drover (%d)" % o["chance"])
+	_check(Ambush.odds(forest, "bandits", 1, watch)["chance"] == Ambush.LEAST, "ambush: never under 5%")
+	watch[3].hp = 0
+	_check(Ambush.eyes(watch.slice(0, 4), "forest").is_empty(), "ambush: who is out of the fight sees nothing")
+	plain[0].traits = ["woods_wise"]
+	_check(Ambush.eyes(plain, "forest").size() == 1 and Ambush.eyes(plain, "hills").is_empty(), "ambush: the Woods-wise, in a forest")
+	plain[0].traits = ["keen_eyed"]
+	_check(Ambush.eyes(plain, "hills").size() == 1, "ambush: anybody who sees 8 tiles")
+	_check(Ambush.tip(o).contains("a forest: +45%") and Ambush.tip(o).contains("In all: 15%") and Ambush.line(o).contains("15%"), "ambush: the tooltip adds it up (%s)" % Ambush.tip(o))
+	_check(watch[4].background_desc().contains("25%") and watch[5].background_desc().contains("10%") and not plain[1].background_desc().contains("ambushed"), "ambush: their backgrounds say so")
+
+	# In the campaign: where the company stands, not in the first days, not twice in five.
+	var at := Vector2i(-1, -1)
+	for x in Game.world.width:
+		for y in Game.world.height:
+			var c := Vector2i(x, y)
+			if at.x < 0 and Game.world.terrain_at(c) == WorldState.Terrain.FOREST and Game.militia_town(Game.world.cell_center(c)) == null \
+					and not Game.world.road.has(c) and not Game.world.track.has(c):
+				at = c
+	_check(at.x >= 0, "ambush: there is a forest")
+	Game.world.player_pos = Game.world.cell_center(at)
+	var band := EnemyParty.create(99999, 1, Game.rng, "bandits")  # (-1 would be the robber of every cart nobody robs)
+	Game.time_days = 5.5
+	_check(Game.ambush_odds(band)["base"] == 0 and Game.roll_ambush(band)["state"] == "", "ambush: none in the first ten days")
+	Game.time_days = 20.5
+	_check(Game.ambush_odds(band)["base"] == 45, "ambush: then by the ground the company stands on (%s)" % [Game.ambush_odds(band)])
+	Game.company = plain
+	plain[0].traits = []
+	var states := {"caught": 0, "seen": 0, "": 0}
+	for i in 400:
+		states[Game.roll_ambush(band)["state"]] += 1
+	_check(states["seen"] == 0 and states["caught"] > 140 and states["caught"] < 220, "ambush: with no eyes, caught or none (%s)" % [states])
+	Game.company = [watch[4], watch[5]]
+	states = {"caught": 0, "seen": 0, "": 0}
+	for i in 400:
+		states[Game.roll_ambush(band)["state"]] += 1
+	_check(states["caught"] > 15 and states["caught"] < 70 and states["seen"] > 100 and states[""] > 170, "ambush: with a drover and a watchman, most are seen in time (%s)" % [states])
+	Game.last_ambush = 18.0
+	_check(Game.ambush_odds(band)["base"] == 0, "ambush: none within five days of another")
+	var data: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	Game.last_ambush = -100.0
+	_check(Game.apply_save_dict(data) and is_equal_approx(Game.last_ambush, 18.0), "ambush: the day of the last one is saved")
+	data.erase("last_ambush")
+	_check(Game.apply_save_dict(data) and Game.last_ambush < 0.0, "ambush: an older save had none")
+	var fame := Game.glory
+	Game.pending_battle = {"party_id": -5, "lair_id": -1, "party_name": "a band", "loot": 0, "tier": 1, "ambush": true}
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(Game.glory == fame + roundi(3 * 4 / 3.0), "ambush: beaten, a third more Glory (%d)" % (Game.glory - fame))
+
+
 func _test_several_saves() -> void:
 	_start(53)
 	_take(3)
@@ -3160,6 +3241,9 @@ func _test_tooltip_audit() -> void:
 		opened["village"] = func(): hud.show_town(village)
 	if not Game.world.parties.is_empty():
 		opened["encounter"] = func(): hud.show_encounter(Game.world.parties[0], false)
+		var lurking := Ambush.odds({"ground": "forest"}, "goblins", 1, Game.company)  # step 36c
+		opened["ambush"] = func(): hud.show_encounter(Game.world.parties[0], false, {"state": "caught", "odds": lurking})
+		opened["ambush seen"] = func(): hud.show_encounter(Game.world.parties[0], false, {"state": "seen", "odds": lurking})
 	if not Game.world.lairs.is_empty():
 		opened["lair"] = func(): hud.show_lair_encounter(Game.world.lairs[0], 0)
 	for window in opened:

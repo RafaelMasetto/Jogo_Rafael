@@ -18637,6 +18637,98 @@ msgstr "O primeiro golpe ou disparo dali, contra alguém cujo lado não o vê, p
 msgid "Their first blow or shot from here is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve."
 msgstr "O primeiro golpe ou disparo daqui pega de surpresa: +%d%% de acerto, %d%% a mais de dano, sem aparar, e um acerto testa a Determinação do alvo."
 
+# Step 36c: ambushes by bands.
+
+msgid "a road"
+msgstr "uma estrada"
+
+msgid "they hunt, they do not wait"
+msgstr "eles caçam, não esperam"
+
+msgid "a forest"
+msgstr "uma floresta"
+
+msgid "hills"
+msgstr "colinas"
+
+msgid "open ground"
+msgstr "campo aberto"
+
+msgid "sees %d tiles"
+msgstr "enxerga %d casas"
+
+msgid "The chance that a band that catches the company has laid an ambush:"
+msgstr "A chance de um bando que alcança a companhia ter armado uma emboscada:"
+
+msgid "Nobody in the company has eyes for it. A Drover, a Hunter, a Trapper, a Shepherd or a Watchman would, or anybody who sees %d tiles."
+msgstr "Ninguém na companhia tem olho para isso. Um tropeiro, um caçador, um armadilheiro, um pastor ou um vigia teria, ou qualquer um que enxergue %d casas."
+
+msgid "The company's eyes:"
+msgstr "Os olhos da companhia:"
+
+msgid "In all: %d%%."
+msgstr "Ao todo: %d%%."
+
+msgid "If it catches the company here: %d%% that it lies in ambush. Nobody in the company has eyes for it."
+msgstr "Se alcançar a companhia aqui: %d%% de chance de ser uma emboscada. Ninguém na companhia tem olho para isso."
+
+msgid "If it catches the company here: %d%% that it lies in ambush (%d%% but for the company's eyes)."
+msgstr "Se alcançar a companhia aqui: %d%% de chance de ser uma emboscada (%d%% não fossem os olhos da companhia)."
+
+msgid "Nobody in the company had eyes for it."
+msgstr "Ninguém na companhia tinha olho para isso."
+
+msgid "%s kept watch, and saw nothing."
+msgstr "De olho no caminho: %s. Não adiantou."
+
+msgid "The company is caught on the march: they lay in wait on both sides of the way."
+msgstr "A companhia é pega em marcha: eles estavam à espreita dos dois lados do caminho."
+
+msgid "Somebody"
+msgstr "Alguém"
+
+msgid "%s holds up a hand. The grass ahead lies flat against the wind: somebody is in it."
+msgstr "%s ergue a mão. O capim adiante está deitado contra o vento: há alguém ali."
+
+msgid "%s holds up a hand. The frogs ahead have gone quiet, all at once."
+msgstr "%s ergue a mão. Os sapos adiante se calaram, todos de uma vez."
+
+msgid "%s holds up a hand. There is no birdsong: somebody is lying among those trees."
+msgstr "%s ergue a mão. Nenhum pássaro canta: há alguém deitado entre aquelas árvores."
+
+msgid "%s holds up a hand. A stone rolls down where nobody walks: somebody is up there."
+msgstr "%s ergue a mão. Uma pedra rola onde ninguém anda: há alguém lá em cima."
+
+msgid "The company forms its line in time, and they have to come out and fight."
+msgstr "A companhia forma a linha a tempo, e eles têm que sair e lutar."
+
+msgid "Takes %d%% off the chance of being ambushed."
+msgstr "Tira %d%% da chance de cair numa emboscada."
+
+msgid "Ambush! They were lying in wait on both sides."
+msgstr "Emboscada! Estavam à espreita dos dois lados."
+
+msgid "Caught off guard, last to act this round: %s."
+msgstr "Sem guarda, os últimos a agir nesta rodada: %s."
+
+msgid "Caught off guard: acts last this round"
+msgstr "Sem guarda: age por último nesta rodada"
+
+msgid "They ambushed the company and lost: the tale is worth %d Glory."
+msgstr "Armaram uma emboscada para a companhia e perderam: a história vale %d de Glória."
+
+msgid "Seen in time!"
+msgstr "Vistos a tempo!"
+
+msgid "Attacked!"
+msgstr "Ataque!"
+
+msgid "The company starts in a column in the middle, the enemy hidden on both sides. Whoever fails a test of Initiative acts last in the first round. Beaten, an ambush is worth a third more Glory."
+msgstr "A companhia começa em coluna no meio, com o inimigo escondido dos dois lados. Quem falhar num teste de Iniciativa age por último na primeira rodada. Vencida, uma emboscada vale um terço a mais de Glória."
+
+msgid "%s and %d more"
+msgstr "%s e mais %d"
+
 # Step 39a: the tips.
 msgid "A warband"
 msgstr "Um bando"

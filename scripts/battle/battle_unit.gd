@@ -183,6 +183,8 @@ var low_seen := false:
 var low_rounds := 0
 ## Step 36b: striking out of hiding, unseen until now: for the one blow it is making (Battle._break_cover, _resolve_attack).
 var from_hiding := false
+## Step 36c: caught off guard by an ambush: acts last in the first round (BattleAmbush.catch_off_guard).
+var off_guard := false
 ## The tiles walked this turn since it came out of hiding unseen (-1: it did not), and whether the blow under way ends such a rush.
 var rush := -1
 var rushing := false

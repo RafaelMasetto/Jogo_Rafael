@@ -283,21 +283,29 @@ func _check_encounter() -> bool:
 	return false
 
 
+## Step 36c: what the band that just caught the company had laid for it (Game.roll_ambush).
+var _ambush := {}
+var _show_ambush := ""  # (--open-menu=encounter:FACTION:STATE, for the screenshots)
+
+
 func _begin_encounter(party: EnemyParty) -> void:
 	var initiated := target_party == party
+	_ambush = {} if initiated else Game.roll_ambush(party)  # step 36c
+	if _show_ambush != "":
+		_ambush = {"state": _show_ambush, "odds": Ambush.odds({"ground": "forest", "road": true, "night": false}, party.faction, maxi(1, party.tier), Game.company)}
 	paused = true
 	camping = false
 	modal_open = true
 	target_party = null
 	target_town = null
 	world.player_path = []
-	hud.show_encounter(party, initiated)
+	hud.show_encounter(party, initiated, _ambush)
 
 
 # ------------------------------------------------------------------ actions (called by the interface)
 
 func confirm_fight(party: EnemyParty) -> void:
-	Game.start_battle(party)
+	Game.start_battle(party, _ambush.get("state", "") == "caught")
 
 
 func confirm_lair_attack(lair: Lair) -> void:
@@ -365,6 +373,7 @@ func _open_test_window(which: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var wanted := which.get_slice(":", 1) if which.contains(":") else ""
+	_show_ambush = which.get_slice(":", 2) if which.get_slice_count(":") > 2 else ""  # step 36c: encounter:orcs:caught (or :seen)
 	if which == "game_over":
 		modal_open = true
 		hud.show_game_over()
@@ -817,6 +826,9 @@ func _update_hover() -> void:
 			lines.append("%s. %s" % [Attachments.place_name(str(place["id"])), Trade.place_state_text(world, place, Game.day())])
 		elif not party.booty.is_empty():
 			lines.append(tr("They carry what they robbed off a cart: %s.") % Trade.load_text(party.booty))
+		var lurk := Ambush.line(Game.ambush_odds(party))  # step 36c
+		if lurk != "":
+			lines.append(lurk)
 		lines.append(tr("Click to attack"))
 		hud.set_tooltip("\n".join(lines))
 		return

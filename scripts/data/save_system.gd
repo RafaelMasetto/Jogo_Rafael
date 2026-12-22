@@ -120,7 +120,8 @@ extends RefCounted
 ## v61: the company's "kit" (step 32d, Gifts.KIT) and a town's "blade_sold"; older saves have none.
 ## v62: trade goods and valuables (step 32f, Goods): the company's "goods", a town's "goods", "goods_day" and "glut"; older saves
 ## have none.
-const SAVE_VERSION := 62
+## v63: the day of the last ambush (step 36c, Ambush.GAP_DAYS): "last_ambush"; older saves had none.
+const SAVE_VERSION := 63
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

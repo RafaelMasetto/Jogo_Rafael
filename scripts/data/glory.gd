@@ -20,6 +20,7 @@ const PAY_PER_TIER := 0.08
 ## contract paid (and per strength), and on top for a bounty.
 const VICTORY := 2
 const VICTORY_PER_TIER := 1
+const AMBUSH_SHARE := 4.0 / 3.0  # step 36c: a band that ambushed the company and was beaten
 const LAIR := 10
 const LAIR_PER_TIER := 3
 const CONTRACT := 6

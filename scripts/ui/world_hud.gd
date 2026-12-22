@@ -1175,16 +1175,32 @@ func _giver_portrait(g: Dictionary) -> Control:
 	return bust
 
 
-func show_encounter(party: EnemyParty, initiated: bool) -> void:
+## "ambush": Game.roll_ambush's, for a band that caught the company (step 36c).
+func show_encounter(party: EnemyParty, initiated: bool, ambush := {}) -> void:
+	var state := str(ambush.get("state", ""))
 	_open_modal(Vector2(PLACE_WIDTH, 330), "encounter")
 	_add_picture(PlacePictures.encounter(party), PLACE_PICTURE)
-	var title := UIStyle.label(tr("Combat!") if initiated else tr("Ambush!"), 32, UIStyle.BAD)
+	var title := UIStyle.label(tr("Combat!") if initiated else tr("Ambush!") if state == "caught" else tr("Seen in time!") if state == "seen" else tr("Attacked!"), 32,
+		UIStyle.GOLD if state == "seen" else UIStyle.BAD)
+	title.name = "EncounterTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(title)
 	var intro := tr("The company caught up with %s.") if initiated else tr("%s fell upon the company!")
 	var body := UIStyle.wrapped_label(tr("%s\n\nStrength: %s — %s\nYour company: %d fighters (the wounded fight with the health they have).") % [
 		intro % party.display_name, party.strength_name(), party.rough_army(), Game.company.size()], 15, UIStyle.TEXT)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if state != "":  # step 36c
+		var told := UIStyle.wrapped_label(Ambush.text(state, ambush["odds"]), 15, UIStyle.BAD if state == "caught" else UIStyle.GOLD)
+		told.name = "AmbushLine"
+		told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var tip := Ambush.tip(ambush["odds"])
+		if state == "caught":
+			tip = tr("The company starts in a column in the middle, the enemy hidden on both sides. Whoever fails a test of Initiative acts last in the first round. Beaten, an ambush is worth a third more Glory.") + "\n\n" + tip
+		told.tooltip_text = tip
+		title.tooltip_text = tip
+		for l in [told, title]:
+			l.mouse_filter = Control.MOUSE_FILTER_PASS
+		_modal_box.add_child(told)
 	_modal_box.add_child(body)
 	_add_militia_line(party)
 	var fight := UIStyle.button(tr("Fight!"), 200)

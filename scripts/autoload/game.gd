@@ -55,6 +55,7 @@ extends Node
 ##   --battle-zoom=Z      a battle opens close up (1) instead of on the whole board (step 34-0; screenshots)
 ##   --company-armor=B    (standalone battle) the company in a light, medium or heavy build (step 35b; balance runs)
 ##   --no-fog             battles without the fog of war (step 34a; tests only, not a player's option)
+##   --ambush             the standalone battle begins with the company ambushed (step 36c)
 ##   --no-hiding          the AI never lies low (step 36a; tests only: the balance runs compare); --no-hiding=company: the enemy still does
 ##   --battle-hour=H      (standalone battle) the hour it is fought at, 0-23 (step 34d: 22 for a night battle; noon by default)
 ##   --window-size=WxH    opens a window of that size this time only (to test screen sizes; see
@@ -139,6 +140,8 @@ var glory := 0
 var log_lines: Array = []
 var pending_battle: Dictionary = {}
 var encounter_grace := 0.0
+## Step 36c: when the company was last ambushed (time_days), for Ambush.GAP_DAYS.
+var last_ambush := -100.0
 var game_over := false
 var battles_won := 0
 ## The last day the company was in a settlement (a long march away from one lowers the mood, see Mood).
@@ -235,6 +238,8 @@ var debug_battle_zoom := 0.0
 var debug_no_fog := false
 ## --no-hiding: the AI never lies low (step 36a), to compare the same battles with and without it. Tests only.
 var debug_no_hiding := false
+## --ambush: the standalone battle begins with the company ambushed (step 36c).
+var debug_ambush := false
 var debug_no_company_hiding := false  # (step 36b: only the company's side does not)
 ## --battle-hour=H: the standalone battle's hour (step 34d; a campaign's battle takes the world's).
 var debug_battle_hour := 12
@@ -385,6 +390,8 @@ func _ready() -> void:
 			debug_battle_hour = clampi(int(arg.get_slice("=", 1)), 0, 23)
 		elif arg == "--no-fog":
 			debug_no_fog = true
+		elif arg == "--ambush":
+			debug_ambush = true
 		elif arg == "--no-hiding=company":
 			debug_no_company_hiding = true
 		elif arg == "--no-hiding":
@@ -477,6 +484,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	log_lines.clear()
 	pending_battle = {}
 	encounter_grace = 0.0
+	last_ambush = -100.0
 	game_over = false
 	battles_won = 0
 	last_town_day = day()
@@ -3380,10 +3388,41 @@ static func _direction_name(index: int) -> String:
 
 # ------------------------------------------------------------------ battles
 
-func start_battle(party: EnemyParty) -> void:
+## Step 36c: how likely "party" is to have laid an ambush if it catches the company where it stands now (Ambush.odds; no chance: "base" 0).
+## Never for a band busy with a cart or an attachment, nor near a settlement whose militia comes, nor at the walls it raids.
+func ambush_odds(party: EnemyParty) -> Dictionary:
+	var where := {"ground": "field", "road": false, "night": GameData.light_kind(hour()) == "night"}
+	if world != null:
+		var c := world.world_to_cell(world.player_pos)
+		where["road"] = world.road.has(c) or world.track.has(c)
+		match world.terrain_at(c):
+			WorldState.Terrain.FOREST:
+				where["ground"] = "forest"
+			WorldState.Terrain.HILLS:
+				where["ground"] = "hills"
+	var walls := {}
+	_raid_at_walls(walls, party)
+	var open := time_days >= Ambush.FIRST_DAYS and time_days - last_ambush >= Ambush.GAP_DAYS and not party.at_place \
+		and cart_under(party) == null and militia_town(world.player_pos) == null and walls.is_empty()
+	return Ambush.odds(where, party.faction, party.tier if open else -1, company)
+
+
+## Step 36c: a band has caught the company: "caught" (ambushed), "seen" (an ambush somebody saw in time) or "" (none was laid), on one
+## roll. {"state", "odds"}.
+func roll_ambush(party: EnemyParty) -> Dictionary:
+	var o := ambush_odds(party)
+	if int(o["base"]) <= 0:
+		return {"state": "", "odds": o}
+	var roll := rng.randi_range(1, 100)
+	return {"state": "caught" if roll <= int(o["chance"]) else "seen" if roll <= int(o["base"]) else "", "odds": o}
+
+
+func start_battle(party: EnemyParty, ambushed := false) -> void:
 	if not pending_battle.is_empty():
 		return
 	autosave()  # if the game closes mid-fight, it goes back to just before it
+	if ambushed:
+		last_ambush = time_days  # step 36c
 	pending_battle = {
 		"party_id": party.id,
 		"lair_id": -1,
@@ -3395,6 +3434,7 @@ func start_battle(party: EnemyParty) -> void:
 		"climate": world.battle_climate(party.pos),
 		"loot": _roll_gold_loot(party.army),
 		"battle_seed": rng.randi(),
+		"ambush": ambushed,
 	}
 	_set_valuables(pending_battle)
 	_raid_at_walls(pending_battle, party)
@@ -3664,7 +3704,11 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 		GameData.Outcome.VICTORY:
 			battles_won += 1
 			if lair_id < 0:
-				add_glory(Glory.VICTORY + Glory.VICTORY_PER_TIER * int(pending_battle.get("tier", 1)))
+				var fame := Glory.VICTORY + Glory.VICTORY_PER_TIER * int(pending_battle.get("tier", 1))
+				if pending_battle.get("ambush", false):  # step 36c: a third more
+					fame = roundi(fame * Glory.AMBUSH_SHARE)
+					add_log(tr("They ambushed the company and lost: the tale is worth %d Glory.") % fame)
+				add_glory(fame)
 			var loot: int = pending_battle.get("loot", 0)
 			gold += loot
 			world.remove_party(party_id)
@@ -3844,6 +3888,7 @@ func to_save_dict() -> Dictionary:
 		"beasts": beasts.duplicate(),
 		"kit": kit.duplicate(),
 		"goods": goods.duplicate(),
+		"last_ambush": last_ambush,  # step 36c (version 63)
 	}
 
 
@@ -3994,6 +4039,7 @@ func apply_save_dict(d: Dictionary) -> bool:
 	food_warning = clampi(int(d.get("food_warning", 0)), 0, 2)
 	medicine_owed = 0.0
 	goods = Goods.clean(d.get("goods"))  # step 32f (save version 62)
+	last_ambush = float(d.get("last_ambush", -100.0))
 	kit = []
 	for id in d.get("kit", []):  # step 32d (save version 61)
 		if Gifts.KIT.has(str(id)) and not kit.has(str(id)):

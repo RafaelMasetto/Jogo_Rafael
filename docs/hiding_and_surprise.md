@@ -3,7 +3,7 @@
 The owner (2026-12-19), a step of its own after the fog of war: a fighter standing still by trees seen only from nearer; a band
 that ambushes the company starting unseen in cover; a camp caught asleep.
 
-**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, and 36b, the first blow, are in the game.** The numbers about the ground come
+**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, 36b, the first blow, and 36c, the bands' ambushes, are in the game.** The numbers about the ground come
 from 300 battlefields made by the game's own generator (60 of each kind).
 
 ## In short
@@ -104,6 +104,10 @@ days: a young company's month stays gentle.
 - **Not seen**: the company starts **on the march**, a column two wide in the middle of the board. The enemy lies low on **both sides**, 4 to
   7 tiles off, its shooters first, its chief behind them. Each of the company tests Initiative: whoever fails is **caught off guard**
   and acts last in the first round (question 3). Nobody loses a turn altogether.
+- **As built** (36c): a road through a forest counts as the forest, +5%. The Cliff lookout, whose people "see ambushes coming" too, takes 25% as the
+  Drover does (one of them counts so). The test of Initiative is its value less 50, in %, from 10 to 90. Beasts that ambush start lying low as
+  well. No ambush either by a band busy robbing a cart or holding an attachment, nor where a settlement's militia would come. The
+  five days between two stand for "none on a contract's last mile twice" as well.
 - **What it is worth**: a beaten ambush gives a third more Glory, and the hidden are already spread out: an ambush that is seen through in
   the first round is a band without a line.
 

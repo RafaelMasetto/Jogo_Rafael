@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _test_third_actions()
 	await _test_fighting_styles()
 	await _test_shared_mechanics()
+	await _test_ambushed()
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
 		"the battle over, the speed it began with comes back (%.1f)" % Engine.time_scale)
 	if _failures.is_empty():
@@ -196,6 +197,50 @@ func _test_spotted() -> void:
 	_check(mover.cell == Vector2i(x, 4), "spotted: an enemy already in sight stops nobody")
 	b.units = kept
 	b.refresh_fog()
+
+## Step 36c: a battle that begins with an ambush: the company in a column in the middle, the enemy on both sides, beside cover and lying low
+## out of their near sight, the slow caught off guard and last to act.
+func _test_ambushed() -> void:
+	Game.debug_ambush = true
+	var kept := [Game.debug_enemy_faction, Game.debug_enemy_tier, Game.debug_battle_terrain, Game.debug_seed]
+	var hidden := 0
+	var all := 0
+	for run in [["bandits", "forest", 3], ["goblins", "field", 4], ["wolves", "hills", 5]]:
+		Game.debug_enemy_faction = run[0]
+		Game.debug_enemy_tier = 1
+		Game.debug_battle_terrain = run[1]
+		Game.debug_seed = run[2]
+		var b: Battle = BATTLE_SCENE.instantiate()
+		b.set_process(false)
+		add_child(b)
+		var ours := b.units.filter(func(u): return u.team == GameData.TEAM_PLAYER)
+		var theirs := b.units.filter(func(u): return u.team == GameData.TEAM_ENEMY)
+		_check(ours.size() == b._player_start and theirs.size() == b._enemy_roster.size(), "ambush: everybody has a tile (%s)" % [run])
+		var rows := b.ambush.rows
+		_check(ours.all(func(u): return u.cell.y == rows.x or u.cell.y == rows.y) and ours.all(func(u): return absi(u.cell.x - Battle.MAP_W / 2) <= 5), "ambush: the company in a column two wide (%s)" % [run])
+		var above := theirs.filter(func(u): return u.cell.y < rows.x).size()
+		_check(above > 0 and above < theirs.size() and absi(above * 2 - theirs.size()) <= 2, "ambush: the enemy on both sides (%d of %d above)" % [above, theirs.size()])
+		_check(theirs.all(func(u): return ours.all(func(o): return BattleGrid.manhattan(o.cell, u.cell) >= BattleAmbush.NEAR or o == b.current)), "ambush: none nearer than 4 tiles")
+		for u in theirs:
+			all += 1
+			if not b.shown(u):
+				hidden += 1
+		var caught := ours.filter(func(u): return u.off_guard)
+		var order := [b.current] + b.turn_queue
+		_check(caught.all(func(u): return order.find(u) >= order.size() - caught.size()), "ambush: whoever is caught off guard acts last")
+		if not caught.is_empty():
+			_check(b.hud._stance_text(caught[-1]).contains("Caught off guard"), "ambush: and the panel says so")
+		_check(b.hud._log.get_parsed_text().contains("lying in wait on both sides"), "ambush: said in the log")
+		_check(BattleAmbush.ready_chance(ours[0]) >= 10 and BattleAmbush.ready_chance(ours[0]) <= 90, "ambush: a chance to be ready")
+		b.queue_free()
+		await get_tree().process_frame
+	_check(hidden * 10 >= all * 8, "ambush: nearly all of them unseen at the start (%d of %d)" % [hidden, all])
+	Game.debug_ambush = false
+	Game.debug_enemy_faction = kept[0]
+	Game.debug_enemy_tier = kept[1]
+	Game.debug_battle_terrain = kept[2]
+	Game.debug_seed = kept[3]
+
 
 ## Step 36a: lying low in a real battle: the button only beside cover, its cost, the half-clear figure and the mark's tooltip, the enemy
 ## who no longer sees them, the tiles they are seen from under the mouse, an enemy who walks up finds them, what gives them away.

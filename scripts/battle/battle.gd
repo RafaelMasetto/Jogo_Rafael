@@ -168,13 +168,23 @@ func _ready() -> void:
 
 	if campaign:
 		_build_scene(Game.pending_battle.get("terrain", "field"))
-		_spawn_army(Game.company.filter(func(m): return m.hp > 0), GameData.TEAM_PLAYER)
+		if Game.pending_battle.get("ambush", false):
+			ambush = BattleAmbush.new(self)  # step 36c
+		var ours: Array = Game.company.filter(func(m): return m.hp > 0)
+		if ambush == null:
+			_spawn_army(ours, GameData.TEAM_PLAYER)
 		_ally_roster = _create_allies(Game.pending_battle.get("allies", []))
-		_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
+		if ambush != null:
+			ambush.march([[ours, false], [_ally_roster, true]])
+		else:
+			_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		_mark_vip(Game.pending_battle.get("vip"))
 		enemy_tier = int(Game.pending_battle.get("tier", 0))
 		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, enemy_tier)
-		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
+		if ambush != null:
+			ambush.hide(_enemy_roster)
+		else:
+			_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Battle against %s!") % Game.pending_battle["party_name"])
 		if Game.pending_battle.has("allies_from"):  # the militia (an escort says so in _log_vip)
 			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text(str(Game.pending_battle.get("allies_kind", "")),
@@ -214,7 +224,11 @@ func _ready() -> void:
 			for id in Game.debug_skills:
 				if GameData.SKILLS.has(str(id)) and not c.skills.has(str(id)):
 					c.skills.append(str(id))
-		_spawn_army(company, GameData.TEAM_PLAYER)
+		if Game.debug_ambush:
+			ambush = BattleAmbush.new(self)  # step 36c: --ambush
+			ambush.march([[company, false]])
+		else:
+			_spawn_army(company, GameData.TEAM_PLAYER)
 		if Game.print_battle_log:  # step 35b: each fighter's Load, for the balance runs
 			for c in company:
 				print("LOAD: %s load=%d endurance=%d room=%d light=%.2f medium=%.2f heavy=%.2f armor_skills=%s" % [c.display_name, c.armor_load(),
@@ -233,8 +247,12 @@ func _ready() -> void:
 			foes = GameData.faction_name(Game.debug_enemy_faction)
 		enemy_tier = tier
 		_enemy_roster = _create_army(enemies, true, tier)
-		_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
-		hud.log_message("[color=#e0b060]%s[/color]" % tr("Ambush on the road! %s block the company's path.") % foes)
+		if ambush != null:
+			ambush.hide(_enemy_roster)
+		else:
+			_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
+		if ambush == null:
+			hud.log_message("[color=#e0b060]%s[/color]" % tr("Ambush on the road! %s block the company's path.") % foes)
 		if not _ally_roster.is_empty():
 			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text("", "")])
 		_log_vip()
@@ -242,6 +260,11 @@ func _ready() -> void:
 		if u.is_company():
 			_player_roster.append(u.data)
 	_player_start = _player_roster.size()
+	if ambush != null:
+		var caught := ambush.catch_off_guard()
+		hud.log_message("[color=#ff8a70]%s[/color]" % tr("Ambush! They were lying in wait on both sides."))
+		if not caught.is_empty():
+			hud.log_message(tr("Caught off guard, last to act this round: %s.") % ", ".join(caught.map(func(u): return _name_bb(u))))
 	_start_round()
 
 
@@ -493,11 +516,27 @@ func _spawn_army(combatants: Array, team: int, allies := false) -> void:
 				break
 		if cell.x < 0:
 			continue
-		var u := BattleUnit.new()
-		entities.add_child(u)
-		u.setup(combatant, team, cell, grid.cell_to_world(cell), allies)
-		_fought_by[combatant] = u  # step 20a-1: whose armor wore how much (_keep_wear)
-		units.append(u)
+		put(combatant, team, cell, allies)
+
+
+## Step 36c: how the battle began, when the company was ambushed (null otherwise).
+var ambush: BattleAmbush = null
+
+
+## Puts a fighter on the board.
+func put(combatant: Combatant, team: int, cell: Vector2i, allies := false) -> BattleUnit:
+	var u := BattleUnit.new()
+	entities.add_child(u)
+	u.setup(combatant, team, cell, grid.cell_to_world(cell), allies)
+	_fought_by[combatant] = u  # step 20a-1: whose armor wore how much (_keep_wear)
+	units.append(u)
+	return u
+
+
+## Step 36c: takes back a fighter there was no tile for.
+func drop_unit(u: BattleUnit) -> void:
+	_fought_by.erase(u.data)
+	u.queue_free()
 
 
 ## Fits the view of the board in the room left of the side panel, between the top bar and the bottom bar, centred,
@@ -1173,7 +1212,7 @@ func _start_round() -> void:
 			continue  # a cargo wagon takes no turn
 		u.has_waited = false
 		# Step 19c: the fatigue built up slows them (a share of it off their Initiative, see round_initiative_of).
-		u.round_initiative = round_initiative_of(u) + rng.randi_range(0, 10)
+		u.round_initiative = round_initiative_of(u) + rng.randi_range(0, 10) - (1000 if u.off_guard else 0)  # (step 36c)
 		turn_queue.append(u)
 	turn_queue.sort_custom(func(a, b): return a.round_initiative > b.round_initiative)
 	hud.set_round(round_number)
@@ -1196,6 +1235,7 @@ func _next_turn() -> void:
 		current.poison = maxi(current.poison, 1)  # step 38a: the cocoon poisons as long as it holds
 	current.interposing = false
 	current.from_hiding = false  # step 36b
+	current.off_guard = false  # step 36c
 	current.rush = -1
 	current.ap = current.data.max_ap + current.gift_ap  # step 38f: given to it by a lord's command or a warden's oath
 	current.gift_ap = 0

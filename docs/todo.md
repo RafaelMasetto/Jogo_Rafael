@@ -42,7 +42,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   spiked and crowned helms) **wait for the new bodies**, then a sheet of goblins alone with several pieces (to pilot); the same for
   catching the orcs' and goblins' own gear up on their new bodies: only their own, not every piece. The orc pieces cut on the
   free peoples earlier (hide jerkin, scrap mail, pot plates) are no longer drawn on anyone; their files are still in
-  `assets/units/paperdoll/`, to delete if the owner agrees. **Worth a look in play**: whether loot from orcs and goblins still
+  `assets/units/paperdoll/` and **stay there** (the owner, 2026-12-22). **Worth a look in play**: whether loot from orcs and goblins still
   feels worth it.
 - **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
   thick, orcs thin and weak-looking). PixelLab drew every people at about 42-47 art pixels tall and the battle shows them

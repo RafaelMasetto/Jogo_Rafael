@@ -824,6 +824,7 @@ func bring_back(m: Combatant, mood_back: int) -> void:
 		return
 	m.mood = clampi(mood_back, 0, Mood.MAX)
 	company.append(m)
+	_store_misfits(m)
 	add_log("[color=#a0e0a0]%s[/color]" % tr("%s is back with the company.") % m.display_name)
 
 
@@ -1146,6 +1147,21 @@ func _scale_old_armor_wear() -> void:
 	for id in stash_wear:
 		if GameData.mend_scale(id) > 1:
 			stash_wear[id] = stash_wear[id].map(func(n): return mini(int(n) * GameData.ARMOR_SCALE, GameData.item_points(id)))
+
+
+## Armor that is not cut for them goes to the stash, as worn as it was (the owner, 2026-12-22: orcs' and goblins' armor fits
+## only their own; saves from before may have someone in it). Called on loading, and for whoever comes back.
+func _store_misfits(m: Combatant) -> void:
+	var stored := false
+	for slot in GameData.CUT_TO_BODY_SLOTS:
+		var id := m.gear(slot)
+		if id == "" or GameData.fits_race(id, m.race_id):
+			continue
+		unequip_to_stash(m, slot)
+		add_log(tr("%s does not fit %s: it is in the stash now.") % [GameData.item_name(id), m.display_name])
+		stored = true
+	if stored:
+		m.put_on_basic_pair()
 
 
 ## Drops the wear of copies no longer in the stash (the most worn go first), and empty lists.
@@ -3945,6 +3961,8 @@ func apply_save_dict(d: Dictionary) -> bool:
 	_tidy_stash_wear()
 	if meta is Dictionary and int(meta.get("version", SaveSystem.SAVE_VERSION)) < 55:
 		_scale_old_armor_wear()  # step 33b-1
+	for m in company:
+		_store_misfits(m)
 	# Step 30a (version 51): the supplies; an older save's company is given what a new one sets out with.
 	supplies = []
 	if d.get("supplies") is Array:

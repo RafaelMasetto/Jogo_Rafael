@@ -297,6 +297,8 @@ static func gear_line(town: Town, id: String) -> String:
 static func company_compare(id: String) -> String:
 	var slot := GameData.item_slot(id)
 	var by_worn := {}
+	if not Game.company.is_empty() and Game.company.all(func(m): return not GameData.fits_race(id, m.race_id)):
+		return Loc.t("Nobody in the company can wear it.")
 	for m in Game.company:
 		if not m.gear_slots().has(slot):
 			continue

@@ -43,6 +43,9 @@ const SHEETS := {
 	"men": {"cols": 3, "sets": ["human_male", "dwarf_male", "elf_male", "winged_male", "orc_male", "goblin_male"]},
 	"men_dead": {"cols": 4, "sets": ["human_male", "dwarf_male", "elf_male", "winged_male", "orc_male", "goblin_male", "skeleton", "draugr_male"]},
 	"women": {"cols": 3, "sets": ["human_female", "dwarf_female", "elf_female", "winged_female", "orc_female", "goblin_female"]},
+	# The undead's armor (the owner, 2026-12-22: the company may wear it, orcs and goblins never): the free peoples and the dead.
+	"free_men_dead": {"cols": 3, "sets": ["human_male", "dwarf_male", "elf_male", "winged_male", "skeleton", "draugr_male"]},
+	"free_women": {"cols": 2, "sets": ["human_female", "dwarf_female", "elf_female", "winged_female"]},
 }
 const WHO := {
 	"human_male": "a human man, of middling build",
@@ -60,7 +63,8 @@ const WHO := {
 	"orc_female": "an orc woman, with tusks, her build here as slim as the human woman's",
 	"goblin_female": "a goblin woman, small and wiry, with big ears and long thin arms",
 }
-const STYLE_NAME := {"men": "men sheet", "men_dead": "men and dead sheet", "women": "women sheet"}
+const STYLE_NAME := {"men": "men sheet", "men_dead": "men and dead sheet", "women": "women sheet",
+	"free_men_dead": "free men and dead sheet", "free_women": "free women sheet"}
 ## The women's chest pieces attach one already painted that follows each woman's body, for the fit alone (the owner, 2026-12-22: the
 ## men's picture as the only example still pulled four of the repaints broad and boxy): plate for plate, mail for the rest.
 const FIT_PLATE := "full_plate"
@@ -180,15 +184,38 @@ static func layer_name(id: String) -> String:
 
 
 ## The sheets a piece is painted on: the men's (with the dead when they wear it too) and the women's, those it is missing on.
-static func sheets_for(sets: Array) -> Array:
+## The undead's armor has sheets of its own, with nobody on them who never wears it.
+static func sheets_for(sets: Array, id := "") -> Array:
 	var out := []
-	if sets.any(func(s): return s == "skeleton" or s == "draugr_male"):
-		out.append("men_dead")
+	if str(GameData.item(id).get("faction", "")) == "undead":
+		if sets.any(func(s): return not str(s).ends_with("_female")):
+			out.append("free_men_dead")
+		if sets.any(func(s): return str(s).ends_with("_female")):
+			out.append("free_women")
+		return out
+	if sets.any(func(s): return s == "skeleton" or s == "draugr_male") or (id != "" and _painted(id + "_men_dead") != ""):
+		out.append("men_dead")  # (or painted with the dead before 2026-12-22, when they were thought to wear it)
 	elif sets.any(func(s): return str(s).ends_with("_male")):
 		out.append("men")
 	if sets.any(func(s): return str(s).ends_with("_female")):
 		out.append("women")
 	return out
+
+
+## The sets a piece is cut for: those still without art for it, and those cut before (a repaint cuts them again), of the
+## peoples who can wear it (GameData.fits_race).
+static func wearers(id: String, missing: Dictionary, record: Dictionary) -> Array:
+	var sets: Array = (missing.get(id, {}) as Dictionary).keys()
+	for s in record.get(id, []):
+		if not s in sets:
+			sets.append(s)
+	return sets.filter(func(s): return GameData.fits_race(id, Paperdoll._race_of(s)))
+
+
+## An orcs' or goblins' picture not painted yet waits for their new bodies (docs/todo.md): painted then on a sheet of that
+## people alone, several pieces a picture, as nobody else wears it.
+static func waits_for_bodies(id: String, sheet: String) -> bool:
+	return ["orc", "goblin"].has(str(GameData.item(id).get("faction", ""))) and _painted("%s_%s" % [id, sheet]) == ""
 
 
 ## The pieces' descriptions, in painting order: {id: text}, from gear_layers/pieces.md ("## id" then its paragraph).
@@ -223,10 +250,7 @@ func _prompts() -> void:
 	var pictures := 0
 	var all := pieces()
 	for id in all:
-		var sets: Array = (missing.get(id, {}) as Dictionary).keys()
-		for s in cut.get(id, []):
-			if not s in sets:
-				sets.append(s)
+		var sets := wearers(id, missing, cut)
 		if sets.is_empty():
 			continue
 		sets.sort()
@@ -239,18 +263,23 @@ func _prompts() -> void:
 		text.append("Cut for: %s (as `%s`)." % [", ".join(sets), layer_name(id)])
 		text.append("")
 		var lead := ""
-		for sheet in sheets_for(sets):
+		for sheet in sheets_for(sets, id):
+			if waits_for_bodies(id, sheet):
+				text.append("*The %s's picture waits for the people's new bodies: only they wear it.*" % ("women" if sheet == "women" else "men"))
+				text.append("")
+				continue
+			var women: bool = sheet in ["women", "free_women"]
 			var target := "art_source/gemini/gear_layers/%s_%s.png" % [id, sheet]
 			var attach := ["art_source/gemini/gear_layers/mannequins_%s.png" % sheet, "art_source/gemini/gear_layers/dressed_%s.png" % sheet]
 			if lead != "":
 				attach.append(lead)
-			var fit := (FIT_PLATE if str(item.get("type", "")) == "heavy" or id == "old_breastplate" else FIT_SOFT) if sheet == "women" and GameData.item_slot(id) == "chest" else ""
+			var fit := (FIT_PLATE if str(item.get("type", "")) == "heavy" or id == "old_breastplate" else FIT_SOFT) if women and GameData.item_slot(id) == "chest" else ""
 			if fit == id:
 				fit = ""
 			if fit != "":
 				attach.append("art_source/gemini/gear_layers/%s_women.png" % fit)
 			text.append("<!-- paint: %s | attach: %s | prefix: Create an image, 16:9. | note: %s, %s -->" % [
-				target, "; ".join(attach), name, sheet.replace("_", " and the ")])
+				target, "; ".join(attach), name, {"free_men_dead": "men and the dead", "free_women": "women"}.get(sheet, sheet.replace("_", " and the "))])
 			text.append("")
 			var body := "[the %s above]\n\nThe thing to add: **the %s**. %s" % [STYLE_NAME[sheet], name.to_lower() if not name.begins_with("The ") else name.substr(4), all[id]]
 			if lead != "":
@@ -265,16 +294,17 @@ func _prompts() -> void:
 					"waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. " +
 					"Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for " +
 					"the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her " +
-					"body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc " +
-					"strong, the goblin small): fit each one.")
+					"body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender%s): fit each one.") \
+					% (", the orc strong, the goblin small" if sheet == "women" else "")
 				if fit != "":
-					body += ("\n\nThe fourth attached picture is another armor of this game, **already right on these same six women**: take " +
+					body += ("\n\nThe fourth attached picture is another armor of this game, **already right on %s**: take " +
 						"from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it " +
-						"draws in at the waist. Yours sits exactly as close.")
+						"draws in at the waist. Yours sits exactly as close.") % ("these same six women" if sheet == "women" else \
+						"these same four women (and on two others, who are not in yours)")
 				body += ("\n\n**Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at " +
 					"most one square** outside her green outline on either side; the **small white gap between her near arm and her waist " +
-					"stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's " +
-					"mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.") if GameData.item_slot(id) == "chest" else ""
+					"stays white and open**; it is narrowest at the waist; her neck and her whole head stay green." + (" The **orc woman's " +
+					"mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's." if sheet == "women" else "")) if GameData.item_slot(id) == "chest" else ""
 				if REPAINT.has(id):
 					body += "\n\n" + str(REPAINT[id])
 			text.append(_quote(body))
@@ -333,11 +363,8 @@ func _cut(only: Array) -> void:
 	for id in all:
 		if not only.is_empty() and not id in only:
 			continue
-		var sets: Array = (missing.get(id, {}) as Dictionary).keys()
-		for s in record.get(id, []):
-			if not s in sets:
-				sets.append(s)
-		for sheet in sheets_for(sets):
+		var sets := wearers(id, missing, record)
+		for sheet in sheets_for(sets, id):
 			var path := _painted("%s_%s" % [id, sheet])
 			if path == "":
 				continue
@@ -374,11 +401,12 @@ func _cut(only: Array) -> void:
 
 
 func _fit(only: Array) -> void:
-	var places := layout("women")
 	for id in pieces():
 		if (not only.is_empty() and not id in only) or GameData.item_slot(id) != "chest":
 			continue
-		var path := _painted("%s_women" % id)
+		var sheet: String = "free_women" if str(GameData.item(id).get("faction", "")) == "undead" else "women"
+		var places := layout(sheet)
+		var path := _painted("%s_%s" % [id, sheet])
 		if path == "":
 			continue
 		var painted := StillLayer.load_image(path)

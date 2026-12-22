@@ -13,6 +13,12 @@ attached for the style (`dressed_<sheet>.png`):
 - **women**: the human, dwarf, elf, winged, orc and goblin women. The women's picture attaches the men's, painted first,
   so the piece is the same on everyone.
 
+- **free men and the dead**, **free women** (the owner, 2026-12-22: orcs' and goblins' armor fits only their own, the
+  undead's fits the free peoples too): the same peoples without the orc and the goblin, for the undead's armor.
+
+An orcs' or goblins' piece not painted yet is not asked for here: only they wear it, so it waits for their new bodies and
+a sheet of that people alone, several pieces a picture.
+
 Painted in the paint queue (`tools\paint_queue.ps1`), one picture a chat. Then Claude cuts each into the layer of every
 people that lacks it (the "Cut for" line), fitted to their idle, walk and hit, and writes a `_check.png` beside it:
 

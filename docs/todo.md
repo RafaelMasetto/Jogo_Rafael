@@ -32,6 +32,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   owner's call** (step 36's design; or the paintings). Also open and free of painting:
   the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
   break their nerve), step 36's design.
+- **Whose armor fits whom** (the owner, 2026-12-22, see *Done*): the company wears the free peoples' armor and the undead's, never the
+  orcs' or goblins'. **The gear left to paint falls from 25 pictures to 15**: the women's barbute, and the undead's seven pieces on
+  new sheets (the free men with the skeleton and the draugr, then the free women). The goblins' last five (the pot helm's women, the
+  spiked and crowned helms) **wait for the new bodies**, then a sheet of goblins alone with several pieces (to pilot); the same for
+  catching the orcs' and goblins' own gear up on their new bodies: only their own, not every piece. The orc pieces cut on the
+  free peoples earlier (hide jerkin, scrap mail, pot plates) are no longer drawn on anyone; their files are still in
+  `assets/units/paperdoll/`, to delete if the owner agrees. **Worth a look in play**: whether loot from orcs and goblins still
+  feels worth it.
 - **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
   thick, orcs thin and weak-looking). PixelLab drew every people at about 42-47 art pixels tall and the battle shows them
   at one scale. Targets: human 46, elf 47, dwarf about 36 (as broad), goblin about 33 (wiry), orc about 54 (half again a
@@ -509,6 +517,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Whose armor fits whom** (2026-12-22, no new save version). The owner: undead armor only, of the enemies'. `GameData.fits_race`: the
+  free peoples wear their own armor and the undead's (but the grave wrappings and cap); orcs' and goblins' chest pieces and helmets
+  fit only them, and they wear nothing else. Weapons, shields, gloves and accessories stay for anyone. It mirrors step 23f's rule the
+  other way round, fits the new bodies (the orc about twice a man's bulk, the goblin 33 pixels tall to his 46), and keeps
+  17 pieces off every playable figure's sheets.
+  - On screen: a line in the tooltip on who can wear it, the reason in the stash's row and on its button, the market's *Nobody in the
+    company can wear it*. An old save's wearer loads with the piece in the stash, its wear kept, and a line in the log
+    (`Game._store_misfits`); so does somebody who comes back.
+  - The art: `Paperdoll.missing_layers()` and `tools/gear_layers.gd` ask only for the peoples who wear a piece; the undead's armor
+    has its own sheets, and the skeleton and the draugr will show each piece (they wore one rusty mail whatever they had on).
+  - Tests: the factions test tries every armor on every free people, the bag, the reasons, the tooltips, an old save's orc mail and
+    the market's line; the progression test the new sheets and that no art is asked for on who never wears it.
 - **Step 32f-2: seven events about trade** (2026-12-22, no new save version), **and so all of step 32**. Batch 6 of `Events` (sixty-four in
   all): the late load, the hidden grain, the two weavers, the dragonfly, the empty cart; and two that come from what the company carries,
   grave goods that will not lie still and stolen silver somebody knows. New conditions "goods" and "house", new effects "goods" and

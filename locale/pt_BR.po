@@ -11497,6 +11497,33 @@ msgstr "Feitio goblin: só goblins o carregam, e nenhum mercado o vende; tomado 
 msgid "From the barrows: only the undead carry it, and no market sells it; taken from them on the field."
 msgstr "Dos túmulos: só os mortos-vivos o carregam, e nenhum mercado o vende; tomado deles em campo."
 
+msgid "Cut for an orc, half again as broad as a man: only orcs can wear it. For the company it is only worth its price."
+msgstr "Feita para um orc, uma vez e meia mais largo que um homem: só orcs podem vesti-la. Para a companhia, só vale o seu preço."
+
+msgid "Cut for a goblin, far too small for the other peoples: only goblins can wear it. For the company it is only worth its price."
+msgstr "Feita para um goblin, pequena demais para os outros povos: só goblins podem vesti-la. Para a companhia, só vale o seu preço."
+
+msgid "Rotted grave clothes: only the dead can wear them. For the company they are only worth their price."
+msgstr "Roupas de túmulo apodrecidas: só os mortos podem vesti-las. Para a companhia, só valem o seu preço."
+
+msgid "The dead who wore it were people once: the company can wear it."
+msgstr "Os mortos que a vestiam já foram gente: a companhia pode vesti-la."
+
+msgid "Grave clothes: only the dead wear them."
+msgstr "Roupas de túmulo: só os mortos as vestem."
+
+msgid "Cut for an orc: far too big for %s."
+msgstr "Feita para um orc: grande demais para %s."
+
+msgid "Cut for a goblin: far too small for %s."
+msgstr "Feita para um goblin: pequena demais para %s."
+
+msgid "%s does not fit %s: it is in the stash now."
+msgstr "%s não serve em %s: agora está na bagagem."
+
+msgid "Nobody in the company can wear it."
+msgstr "Ninguém na companhia pode vestir isso."
+
 msgid "Their legendary grade: only their deadly and legendary warbands carry it."
 msgstr "Seu grau lendário: só os bandos mortais e lendários deles o carregam."
 

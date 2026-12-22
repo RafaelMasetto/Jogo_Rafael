@@ -819,9 +819,10 @@ func _build_stash(m: Combatant) -> Control:
 			+ ("; " + GameData.worn_text(id, lost) if lost > 0 else "")], 14, UIStyle.GOLD if GameData.is_unique(id) else UIStyle.TEXT)  # 23c
 		line.name = "StashLine_%d" % i  # step 23c: --show-tip
 		var current := m.gear(GameData.item_slot(id))
-		# Step 21b: the full numbers, and the difference from what is worn there.
+		var misfit := m.misfit_reason(id) if m.has_slot(GameData.item_slot(id)) else ""  # an orc's armor on a man
+		# Step 21b: the full numbers, and the difference from what is worn there (or why it is not for them).
 		line.tooltip_text = GameData.item_details(id) + ("\n" + GameData.worn_text(id, lost) if lost > 0 else "") \
-			+ "\n" + GameData.item_compare(id, current)
+			+ "\n" + (misfit if misfit != "" else GameData.item_compare(id, current))
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
 		text.add_child(line)
 		var replaced := GameData.item_name(current) if current != "" else tr("nothing")
@@ -829,7 +830,8 @@ func _build_stash(m: Combatant) -> Control:
 			replaced = tr("%s and the shield") % replaced
 		elif GameData.is_two_handed(id) and m.has_two_weapons():
 			replaced = tr("%s and %s") % [replaced, GameData.item_name(m.gear("left_hand"))]
-		var replaces := UIStyle.wrapped_label(tr("replaces: %s") % replaced + "  ·  " + GameData.item_compare(id, current), 13, UIStyle.MUTED)
+		var replaces := UIStyle.wrapped_label(misfit if misfit != "" else \
+			tr("replaces: %s") % replaced + "  ·  " + GameData.item_compare(id, current), 13, UIStyle.MUTED)
 		replaces.name = "Compare_%d" % i
 		text.add_child(replaces)
 		row.add_child(text)

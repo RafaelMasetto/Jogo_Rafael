@@ -1038,11 +1038,62 @@ func _test_faction_gear() -> void:
 	# The tooltip says who made it, and where its legendary grade is found.
 	_check(GameData.item_details("orc_hide_jerkin").contains("Orc make") and GameData.item_details("orc_skullreaver").contains("legendary grade")
 		and not GameData.item_details("orc_skullreaver").contains("Masterwork: sold"), "a faction piece's tooltip: its maker, never sold, its grade")
+	_test_whose_armor_fits()
 	# The pictures: each new body armor borrows a layer until it is painted.
 	for id in ["orc_pot_plates", "goblin_lizard_scale", "barrow_plate"]:
 		_check(not Paperdoll.worn_layers("", id).is_empty(), "%s borrows a picture" % id)
 	var orc := Combatant.create("orc_ironback", _seeded(2), true, "orc")
 	_check(PixelArt.unit_texture(orc, GameData.TEAM_ENEMY) != null, "an ironback in his own gear is drawn")
+
+
+## The owner, 2026-12-22: armor is cut for a body. Orcs' and goblins' fits only them, the undead's (but the grave clothes)
+## the free peoples too; weapons, shields and accessories are for anyone.
+func _test_whose_armor_fits() -> void:
+	var wrong: Array = []
+	for race_id in ["human", "dwarf", "elf", "winged", "centaur"]:
+		var m := Combatant.create_recruit("hunter", _seeded(3), race_id)
+		m.set_gear("right_hand", "sword")
+		for id in GameData.ARMORS:
+			var maker := str(GameData.item(id).get("faction", ""))
+			var slot := GameData.item_slot(id)
+			if not m.has_slot(slot) or slot == "left_hand":
+				continue
+			var fits: bool = not ["chest", "head", "legs", "feet"].has(slot) or maker == "" \
+				or (maker == "undead" and not ["grave_wrappings", "grave_cap"].has(id))
+			if m.can_equip(id) != fits or (m.equip_block_reason(id) == "") != fits:
+				wrong.append("%s %s" % [race_id, id])
+	_check(wrong.is_empty(), "the free peoples wear their own armor and the undead's, never an orc's or a goblin's (%s)" % [wrong])
+	var man := Combatant.create_recruit("hunter", _seeded(4), "human")
+	man.set_gear("right_hand", "sword")
+	_check(man.can_equip("crown_helm_of_hrafn") and man.can_equip("orc_door_shield") and man.can_equip("orc_cleaver") and man.can_equip("goblin_shiv"),
+		"the barrow king's helm, and anyone's weapons and shields")
+	_check(man.equip_block_reason("orc_black_warplate").contains("too big") and man.equip_block_reason("goblin_shadow_mail").contains("too small")
+		and man.equip_block_reason("grave_cap").contains("dead"), "and the reason says why it does not fit")
+	var before := man.gear("chest")
+	man.bag_put("orc_black_warplate")
+	_check(not man.swap_from_bag(0) and man.gear("chest") == before and man.bag.size() == 1, "nor is it worn from the bag, where it may be carried")
+	var orc := Combatant.create("orc_warrior", _seeded(4), true, "orc")
+	_check(orc.can_equip("orc_black_warplate") and not orc.can_equip("chainmail") and not orc.can_equip("goblin_shadow_mail"), "an orc wears only orcs' armor")
+	_check(GameData.item_details("orc_hide_jerkin").contains("only orcs can wear it") and GameData.item_details("goblin_red_cap").contains("only goblins can wear it")
+		and GameData.item_details("barrow_plate").contains("the company can wear it") and GameData.item_details("grave_cap").contains("only the dead")
+		and GameData.fit_tip("orc_cleaver") == "" and GameData.fit_tip("chainmail") == "", "the tooltip says who can wear it")
+	# A save from before with somebody in an orc's armor: it goes to the stash, as worn as it was; the rest stays on.
+	var keep := {"company": Game.company, "stash": Game.stash.duplicate(), "wear": Game.stash_wear.duplicate(true)}
+	Game.company = [man] as Array
+	Game.stash.clear()
+	Game.stash_wear = {}
+	man.set_gear("chest", "orc_scrap_mail")
+	man.set_wear("chest", 20)
+	man.set_gear("head", "barrow_visor")
+	Game._store_misfits(man)
+	_check(man.gear("chest") == "" and man.gear("head") == "barrow_visor" and Game.stash == ["orc_scrap_mail"] and Game.stash_entry_wear(0) == 20,
+		"an old save's orc mail is taken off into the stash, its wear kept; the barrow visor stays (%s)" % [Game.stash])
+	Game._store_misfits(man)
+	_check(Game.stash.size() == 1, "and once only")
+	_check(load("res://scripts/ui/market_view.gd").company_compare("orc_pot_plates").contains("Nobody"), "the market says nobody can wear it")
+	Game.company = keep["company"]
+	Game.stash.assign(keep["stash"])
+	Game.stash_wear = keep["wear"]
 
 
 # ------------------------------------------------------------------ step 23e-3: the orcs a real threat

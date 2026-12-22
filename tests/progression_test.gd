@@ -1084,12 +1084,16 @@ func _test_art() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var m := Combatant.create("spearman", rng, false)
+	# (2026-12-22: orcs' and goblins' armor and grave clothes fit only their own, so one of them wears those.)
+	var makers := {"orc": Combatant.create("orc_warrior", rng, true, "orc"), "goblin": Combatant.create("goblin_skirmisher", rng, true, "goblin"),
+		"undead": Combatant.create("skeleton", rng, true, "skeleton")}
 	for id in ids:
+		var who: Combatant = m if GameData.fits_race(id, m.race_id) else makers[GameData.item(id)["faction"]]
 		if GameData.item_slot(id) == "left_hand":
-			m.equip("sword")  # shield only with a one-handed weapon
-		m.equip(id)
-		_check(m.gear(GameData.item_slot(id)) == id, "wears %s" % id)
-		_check(PixelArt.unit_texture(m, GameData.TEAM_PLAYER) != null, "figure with %s" % id)
+			who.equip("sword")  # shield only with a one-handed weapon
+		who.equip(id)
+		_check(who.gear(GameData.item_slot(id)) == id, "wears %s" % id)
+		_check(PixelArt.unit_texture(who, GameData.TEAM_PLAYER) != null, "figure with %s" % id)
 	var with_shield := PixelArt.unit_texture(m, GameData.TEAM_PLAYER).get_image()
 	m.unequip("left_hand")
 	var without := PixelArt.unit_texture(m, GameData.TEAM_PLAYER).get_image()
@@ -1410,7 +1414,7 @@ func _test_art() -> void:
 	var sheet_size: Vector2i = gear.get_script_constant_map()["SHEET"]
 	_check(sheet_size.x * 9 == sheet_size.y * 16 or abs(float(sheet_size.x) / sheet_size.y - 16.0 / 9.0) < 0.01,
 		"the gear sheets are 16:9, as Gemini paints them")
-	for sheet in ["men", "men_dead", "women"]:
+	for sheet in ["men", "men_dead", "women", "free_men_dead", "free_women"]:
 		var places: Dictionary = gear.layout(sheet)
 		var boxes: Array = []
 		var inside := true
@@ -1424,6 +1428,21 @@ func _test_art() -> void:
 		_check(inside, "the %s sheet holds every people inside it, apart from each other" % sheet)
 	_check(gear.sheets_for(["dwarf_male", "elf_female"]) == ["men", "women"] and gear.sheets_for(["skeleton", "orc_female"]) == ["men_dead", "women"],
 		"a piece is painted on the men's sheet (with the dead when they wear it) and the women's")
+	# The owner, 2026-12-22: orcs' and goblins' armor is cut for them alone, the undead's fits the free peoples too.
+	_check(gear.sheets_for(["skeleton", "elf_male", "elf_female"], "barrow_plate") == ["free_men_dead", "free_women"],
+		"the undead's armor is painted on sheets without the orcs and goblins, who never wear it")
+	_check(gear.wearers("orc_pot_plates", {"orc_pot_plates": {"orc_male": ""}}, {"orc_pot_plates": ["human_male", "orc_female"]}) == ["orc_male", "orc_female"],
+		"an orc's piece is cut for orcs alone, whoever it was cut for before")
+	var lacks := Paperdoll.missing_layers()
+	var never: Array = []
+	for id in lacks:
+		for set_id in lacks[id]:
+			if not GameData.fits_race(id, Paperdoll._race_of(set_id)):
+				never.append("%s on %s" % [id, set_id])
+	_check(never.is_empty(), "no art is asked for on somebody who never wears it (%s)" % [never])
+	for set_id in ["skeleton", "draugr_male"]:
+		_check(Paperdoll.has_own_layer(set_id, "barrow_plate") != lacks.get("barrow_plate", {}).has(set_id),
+			"the %s's barrow plate is asked for until it is painted on them" % set_id)
 	var described: Dictionary = gear.pieces()
 	var undescribed: Array = []
 	for id in Paperdoll.missing_layers():

@@ -124,6 +124,10 @@ started, prints the script errors and failed checks, and ends with one line per 
     `top-<item>`, `bottoms-`, `shoes-` or `head-<item>`, fitted to the idle, walk and hit. One figure alone is cut by
     `tools/cut_still_layer.gd` (the pilot's way). Then the piece goes on the set's action sheets (below); until it
     does, those clips keep its recoloured stand-in.
+    **Paint a piece only on those who can wear it** (the owner, 2026-12-22, `GameData.fits_race`): orcs and goblins wear only their
+    own make and nobody else wears theirs; the undead's armor (but the grave wrappings and cap) fits the free peoples too. The
+    same for the action sheets and for the catching up on the new bodies. The orcs' and goblins' pieces go on sheets of that
+    people alone, several pieces a picture, once their new bodies are in (not tried yet: begin with one).
   - **People's bodies**: the sets made keep PixelLab's bare body and its idle, walk and hit. A new people's bare body,
     and its idle, walk and hit, are Gemini's too (not tried yet: begin with a pilot, as the gear's).
   - **Attacks and deaths** (step 25), a layer at a time: the set's bare actions sheet, then "the same sheet with only X

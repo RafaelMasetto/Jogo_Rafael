@@ -444,6 +444,12 @@ or just open `project.godot` in an installed Godot 4.7.
 - **Bodies**: the body decides the slots. People have all eight; centaurs have no legs or feet to dress; beasts
   (wolves, spiders) change nothing and keep their fangs as a natural weapon. An item can be made to fit only some
   bodies.
+- **Whose armor fits whom** (the owner, 2026-12-22; `GameData.fits_race`): body armor, helmets, legs and boots are cut for a
+  body. The company wears the free peoples' own and **the undead's** (they were people once), but for the rotted grave
+  wrappings and grave cap; **orcs' and goblins' armor fits only orcs and goblins** (far too big, far too small) and is loot to
+  sell. Weapons, shields, gloves and accessories are for anyone, whoever made them. The piece's tooltip says who can wear it, the
+  stash says why not in place of what it would replace, the market *Nobody in the company can wear it*. An old save with
+  somebody in such a piece loads with it in the stash, as worn as it was, and a line in the log.
 - **Shield**: adds to Defense and Ranged Def. and brings its actions in battle (Shield Wall and Shield shove; the
   small **buckler** the Shield bash and no wall: step 17c).
   **Two-handed** weapons (war spear, war axe, woodcutter's axe, greatsword and bows) do not allow a shield:
@@ -1264,7 +1270,8 @@ and how many blows it holds (step 19e).
     legion and wraith bows; grave wrappings, barrow mail, barrow plate,
     deathless plate; grave cap, legion helm, barrow visor, death-mask helm; rotted, legion and barrow tower shields, the
     King's ward.
-  - Loot only, the company may take and use them. No art of their own yet: weapons borrow their nearest faction weapon's
+  - Loot only. The company may use their weapons and shields, and wear the undead's armor, never the orcs' or the goblins'
+    (*Whose armor fits whom*, above). No art of their own yet: weapons borrow their nearest faction weapon's
     picture recoloured (`"art_tint"`), body armor the nearest piece's layers (`"art_as"`, `Paperdoll.worn_layers`),
     helmets and shields their `"look"`. A chief of theirs carries only a named piece of its own people (the Toll-taker and
     the Tusk of the First Chief, the orcs'; the Bell of the Barrow and the Crown-helm of Hrafn, the undead's).
@@ -2411,6 +2418,12 @@ are not lost:
 ```
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_still_layer.gd -- art_source/gemini/pilot/elf_female_top-chainmail.jpeg art_source/gemini/pilot/elf_female_still_mannequin.png elf_female top-chainmail
 ```
+
+**Only on those who wear it** (the owner, 2026-12-22): `Paperdoll.missing_layers()` asks for no layer on a people the piece never
+fits, so orcs and goblins need only their own make and nobody else needs theirs. The undead's seven pieces have sheets of their
+own (`free_men_dead`: the free peoples' men, the skeleton and the draugr; `free_women`), and the dead then show each in its own
+layer instead of one rusty mail for all. The orcs' and goblins' pictures not painted yet wait for their new bodies. An orc's or
+goblin's piece takes its icon from its maker's figure once it is painted there (`Paperdoll.MAKER_ICON_SETS`).
 
 **The gear's layers** (step 33f-2, 2026-12-20) are painted seven peoples a picture: one piece worn by the six men (the
 skeleton and the draugr too, for what the dead wear) on `art_source/gemini/gear_layers/mannequins_men.png` (or

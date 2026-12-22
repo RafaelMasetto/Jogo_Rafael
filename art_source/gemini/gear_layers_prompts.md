@@ -13,6 +13,12 @@ attached for the style (`dressed_<sheet>.png`):
 - **women**: the human, dwarf, elf, winged, orc and goblin women. The women's picture attaches the men's, painted first,
   so the piece is the same on everyone.
 
+- **free men and the dead**, **free women** (the owner, 2026-12-22: orcs' and goblins' armor fits only their own, the
+  undead's fits the free peoples too): the same peoples without the orc and the goblin, for the undead's armor.
+
+An orcs' or goblins' piece not painted yet is not asked for here: only they wear it, so it waits for their new bodies and
+a sheet of that people alone, several pieces a picture.
+
 Painted in the paint queue (`tools\paint_queue.ps1`), one picture a chat. Then Claude cuts each into the layer of every
 people that lacks it (the "Cut for" line), fitted to their idle, walk and hit, and writes a `_check.png` beside it:
 
@@ -48,6 +54,26 @@ stand-in until it is painted on them too. Gloves are not here: the figures draw 
 <!-- paint-style: women sheet -->
 
 > The first attached picture redrawn exactly as it is, keep the background pure white: the same 6 figures, in the same places and the same poses, pixel for pixel, each the same size. Every figure is a mannequin, a flat silhouette in two greens only, bright green for the body and dark green for its outline and inner lines, standing seen three-quarters from above and facing the lower right. They are, in the top row from left to right: a human woman, of middling build, a dwarf woman, short, broad and sturdy, an elf woman, tall and slender, with long pointed ears swept back; in the bottom row from left to right: a winged woman, of an owl-like, bird-headed folk with a small beak, her two great feathered wings folded at her sides, an orc woman, with tusks, her build here as slim as the human woman's, a goblin woman, small and wiry, with big ears and long thin arms. Keep every mannequin exactly as it is wherever it shows: the same two flat greens, no shading, no face, no skin, no hair, no other colour on it.
+>
+> Add only one thing, the same on every figure: the piece described below, worn as it would sit on a real body and fitted to each one's own build (wider on the broad ones, longer on the tall ones, smaller on the small ones), each the same piece in the same colours, with the same marks and the same wear, only its size and cut fitted to the body. A winged figure's wings stay exactly as they are, mannequin green: the piece passes under them. Draw it in crisp pixel art exactly like the second attached picture, which shows the same peoples dressed by this game's own artist (for the style only: do not copy their clothes): the same big square pixels, each pixel of a mannequin one pixel of the art, the same dark outline, the same few flat shades with hard edges, the light from the upper left. Nothing on the added thing is green: no green tint, no green reflection, no green shadow or rim of light on it, and no white outline around it; where it covers a figure, the figure does not show through. Which hand is which: the figures face the lower right, so each one's RIGHT hand is the one on the LEFT side of the figure. Change nothing else: not a pose, not a hand, not a wing, not the mannequins' greens, not the background; no ground, no shadow, no text, no other figure.
+>
+> Every texture must read at this size, from across a battlefield: mail is a fine even checker of single grey pixels; scales are stepped rows of small rounded tiles, each with a pale top edge and a dark tip, the rows offset like brickwork, never a checker; plate is broad smooth shapes with one bright highlight and dark hollows; leather is flat colour with a few creases and stitch lines; cloth is soft folds. Two pieces of a different make must never share a texture.
+>
+> The grade must read at a glance: a Common piece is plain, rough and cheap (iron, leather, cord, a little rust); a Quality one clean and well made; a Professional one a soldier's pride (bright steel, good leather, a little brass); a Masterwork one a master's, mirror-bright, with a maker's mark; a Named one old and famous, the one thing on a battlefield you would look at twice.
+
+<!-- paint-style: free men and dead sheet -->
+
+> The first attached picture redrawn exactly as it is, keep the background pure white: the same 6 figures, in the same places and the same poses, pixel for pixel, each the same size. Every figure is a mannequin, a flat silhouette in two greens only, bright green for the body and dark green for its outline and inner lines, standing seen three-quarters from above and facing the lower right. They are, in the top row from left to right: a human man, of middling build, a dwarf man, short, broad and barrel-chested, with thick arms, an elf man, tall and slender, with long pointed ears swept back; in the bottom row from left to right: a winged man, of a hawk-headed folk with a hooked beak, his two great feathered wings folded around his sides, a skeleton, bare bones, a draugr, a dead northern warrior, gaunt and withered. Keep every mannequin exactly as it is wherever it shows: the same two flat greens, no shading, no face, no skin, no hair, no other colour on it.
+>
+> Add only one thing, the same on every figure: the piece described below, worn as it would sit on a real body and fitted to each one's own build (wider on the broad ones, longer on the tall ones, smaller on the small ones), each the same piece in the same colours, with the same marks and the same wear, only its size and cut fitted to the body. A winged figure's wings stay exactly as they are, mannequin green: the piece passes under them. Draw it in crisp pixel art exactly like the second attached picture, which shows the same peoples dressed by this game's own artist (for the style only: do not copy their clothes): the same big square pixels, each pixel of a mannequin one pixel of the art, the same dark outline, the same few flat shades with hard edges, the light from the upper left. Nothing on the added thing is green: no green tint, no green reflection, no green shadow or rim of light on it, and no white outline around it; where it covers a figure, the figure does not show through. Which hand is which: the figures face the lower right, so each one's RIGHT hand is the one on the LEFT side of the figure. Change nothing else: not a pose, not a hand, not a wing, not the mannequins' greens, not the background; no ground, no shadow, no text, no other figure.
+>
+> Every texture must read at this size, from across a battlefield: mail is a fine even checker of single grey pixels; scales are stepped rows of small rounded tiles, each with a pale top edge and a dark tip, the rows offset like brickwork, never a checker; plate is broad smooth shapes with one bright highlight and dark hollows; leather is flat colour with a few creases and stitch lines; cloth is soft folds. Two pieces of a different make must never share a texture.
+>
+> The grade must read at a glance: a Common piece is plain, rough and cheap (iron, leather, cord, a little rust); a Quality one clean and well made; a Professional one a soldier's pride (bright steel, good leather, a little brass); a Masterwork one a master's, mirror-bright, with a maker's mark; a Named one old and famous, the one thing on a battlefield you would look at twice.
+
+<!-- paint-style: free women sheet -->
+
+> The first attached picture redrawn exactly as it is, keep the background pure white: the same 4 figures, in the same places and the same poses, pixel for pixel, each the same size. Every figure is a mannequin, a flat silhouette in two greens only, bright green for the body and dark green for its outline and inner lines, standing seen three-quarters from above and facing the lower right. They are, in the top row from left to right: a human woman, of middling build, a dwarf woman, short, broad and sturdy; in the bottom row from left to right: an elf woman, tall and slender, with long pointed ears swept back, a winged woman, of an owl-like, bird-headed folk with a small beak, her two great feathered wings folded at her sides. Keep every mannequin exactly as it is wherever it shows: the same two flat greens, no shading, no face, no skin, no hair, no other colour on it.
 >
 > Add only one thing, the same on every figure: the piece described below, worn as it would sit on a real body and fitted to each one's own build (wider on the broad ones, longer on the tall ones, smaller on the small ones), each the same piece in the same colours, with the same marks and the same wear, only its size and cut fitted to the body. A winged figure's wings stay exactly as they are, mannequin green: the piece passes under them. Draw it in crisp pixel art exactly like the second attached picture, which shows the same peoples dressed by this game's own artist (for the style only: do not copy their clothes): the same big square pixels, each pixel of a mannequin one pixel of the art, the same dark outline, the same few flat shades with hard edges, the light from the upper left. Nothing on the added thing is green: no green tint, no green reflection, no green shadow or rim of light on it, and no white outline around it; where it covers a figure, the figure does not show through. Which hand is which: the figures face the lower right, so each one's RIGHT hand is the one on the LEFT side of the figure. Change nothing else: not a pose, not a hand, not a wing, not the mannequins' greens, not the background; no ground, no shadow, no text, no other figure.
 >
@@ -101,7 +127,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, winged_female, winged_m
 
 ### 3. Ring jerkin (`ring_jerkin`, chest, common)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-ring-jerkin`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-ring-jerkin`).
 
 <!-- paint: art_source/gemini/gear_layers/ring_jerkin_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Ring jerkin, men -->
 
@@ -123,7 +149,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 4. Scale coat (`scale_coat`, chest, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-scale-coat`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-scale-coat`).
 
 <!-- paint: art_source/gemini/gear_layers/scale_coat_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Scale coat, men -->
 
@@ -145,7 +171,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 5. Chainmail (`chainmail`, chest, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_male, goblin_female, goblin_male, winged_female, winged_male (as `top-chainmail`).
+Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `top-chainmail`).
 
 <!-- paint: art_source/gemini/gear_layers/chainmail_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Chainmail, men -->
 
@@ -165,7 +191,7 @@ Cut for: dwarf_female, dwarf_male, elf_male, goblin_female, goblin_male, winged_
 
 ### 6. Boiled leather jack (`boiled_jack`, chest, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-boiled-jack`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-boiled-jack`).
 
 <!-- paint: art_source/gemini/gear_layers/boiled_jack_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Boiled leather jack, men -->
 
@@ -187,7 +213,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 7. Coat of plates (`coat_of_plates`, chest, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-coat-of-plates`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-coat-of-plates`).
 
 <!-- paint: art_source/gemini/gear_layers/coat_of_plates_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Coat of plates, men -->
 
@@ -209,7 +235,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 8. Old breastplate (`old_breastplate`, chest, common)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-old-breastplate`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-old-breastplate`).
 
 <!-- paint: art_source/gemini/gear_layers/old_breastplate_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Old breastplate, men -->
 
@@ -233,7 +259,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 9. Plate cuirass (`plate_armor`, chest, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, winged_female, winged_male (as `top-plate-armor`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, winged_female, winged_male (as `top-plate-armor`).
 
 <!-- paint: art_source/gemini/gear_layers/plate_armor_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Plate cuirass, men -->
 
@@ -257,7 +283,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 10. Riveted mail (`riveted_mail`, chest, masterwork)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-riveted-mail`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-riveted-mail`).
 
 <!-- paint: art_source/gemini/gear_layers/riveted_mail_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Riveted mail, men -->
 
@@ -279,7 +305,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 11. Duellist's brigandine (`duellists_brigandine`, chest, masterwork)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-duellists-brigandine`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-duellists-brigandine`).
 
 <!-- paint: art_source/gemini/gear_layers/duellists_brigandine_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Duellist's brigandine, men -->
 
@@ -303,7 +329,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 12. Knight's plate (`full_plate`, chest, masterwork)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-full-plate`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-full-plate`).
 
 <!-- paint: art_source/gemini/gear_layers/full_plate_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Knight's plate, men -->
 
@@ -323,7 +349,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 13. The Gilded Hauberk (`gilded_hauberk`, chest, named)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `top-gilded-hauberk`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-gilded-hauberk`).
 
 <!-- paint: art_source/gemini/gear_layers/gilded_hauberk_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: The Gilded Hauberk, men and the dead -->
 
@@ -345,7 +371,7 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 
 ### 14. The Red Jack (`the_red_jack`, chest, named)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-the-red-jack`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-the-red-jack`).
 
 <!-- paint: art_source/gemini/gear_layers/the_red_jack_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: The Red Jack, men -->
 
@@ -367,7 +393,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 
 ### 15. The Iron Saint (`the_iron_saint`, chest, named)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-the-iron-saint`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-the-iron-saint`).
 
 <!-- paint: art_source/gemini/gear_layers/the_iron_saint_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: The Iron Saint, men -->
 
@@ -389,25 +415,7 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > On the last try the shoulder plates bulged past her on both sides and the harness hid her waist. Here it is **massive by its thick dark iron and its deep-cut robe folds, not by its width**: the pauldrons are layered but small and close to her shoulders, the folds of the robe run in toward a clear waist and out again, the edges clean and whole.
 
-### 16. Hood (`hood`, head, basic)
-
-Cut for: draugr_male, orc_female, orc_male, skeleton (as `head-hood`).
-
-<!-- paint: art_source/gemini/gear_layers/hood_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Hood, men and the dead -->
-
-> [the men and dead sheet above]
->
-> The thing to add: **the hood**. A hood: a **plain cowl of coarse grey-brown wool** over the whole head, open at the face, the point falling back behind the head, with a **short cape over the shoulders** to the top of the chest, its edge ragged. Undyed, darker inside the face opening, a **knotted cord** at the throat. Common: a herder's hood. It must not look like a monk's deep cowl hiding the face, a wizard's hat, a cloak or a mail coif.
-
-<!-- paint: art_source/gemini/gear_layers/hood_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/hood_men_dead.png | prefix: Create an image, 16:9. | note: Hood, women -->
-
-> [the women sheet above]
->
-> The thing to add: **the hood**. A hood: a **plain cowl of coarse grey-brown wool** over the whole head, open at the face, the point falling back behind the head, with a **short cape over the shoulders** to the top of the chest, its edge ragged. Undyed, darker inside the face opening, a **knotted cord** at the throat. Common: a herder's hood. It must not look like a monk's deep cowl hiding the face, a wizard's hat, a cloak or a mail coif.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
-
-### 17. Iron helmet (`helmet`, head, common)
+### 16. Iron helmet (`helmet`, head, common)
 
 Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `head-helmet`).
 
@@ -425,9 +433,9 @@ Cut for: dwarf_female, dwarf_male, elf_male, winged_female, winged_male (as `hea
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 18. Kettle hat (`kettle_hat`, head, quality)
+### 17. Kettle hat (`kettle_hat`, head, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-kettle-hat`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `head-kettle-hat`).
 
 <!-- paint: art_source/gemini/gear_layers/kettle_hat_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Kettle hat, men -->
 
@@ -443,9 +451,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 19. Spangenhelm (`spangenhelm`, head, common)
+### 18. Spangenhelm (`spangenhelm`, head, common)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-spangenhelm`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `head-spangenhelm`).
 
 <!-- paint: art_source/gemini/gear_layers/spangenhelm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Spangenhelm, men -->
 
@@ -461,9 +469,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 20. Closed helmet (`closed_helmet`, head, quality)
+### 19. Closed helmet (`closed_helmet`, head, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, winged_female, winged_male (as `head-closed-helmet`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, winged_female, winged_male (as `head-closed-helmet`).
 
 <!-- paint: art_source/gemini/gear_layers/closed_helmet_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Closed helmet, men -->
 
@@ -479,9 +487,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 21. Sallet (`sallet`, head, professional)
+### 20. Sallet (`sallet`, head, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-sallet`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `head-sallet`).
 
 <!-- paint: art_source/gemini/gear_layers/sallet_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Sallet, men -->
 
@@ -497,9 +505,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 22. Bascinet (`bascinet`, head, professional)
+### 21. Bascinet (`bascinet`, head, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-bascinet`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `head-bascinet`).
 
 <!-- paint: art_source/gemini/gear_layers/bascinet_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Bascinet, men -->
 
@@ -515,9 +523,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 23. Barbute (`barbute`, head, masterwork)
+### 22. Barbute (`barbute`, head, masterwork)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-barbute`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `head-barbute`).
 
 <!-- paint: art_source/gemini/gear_layers/barbute_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Barbute, men -->
 
@@ -533,9 +541,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 24. Great helm (`great_helm`, head, masterwork)
+### 23. Great helm (`great_helm`, head, masterwork)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `head-great-helm`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `head-great-helm`).
 
 <!-- paint: art_source/gemini/gear_layers/great_helm_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Great helm, men and the dead -->
 
@@ -551,9 +559,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 25. The Bellman's Kettle (`the_bellmans_kettle`, head, named)
+### 24. The Bellman's Kettle (`the_bellmans_kettle`, head, named)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-the-bellmans-kettle`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `head-the-bellmans-kettle`).
 
 <!-- paint: art_source/gemini/gear_layers/the_bellmans_kettle_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: The Bellman's Kettle, men -->
 
@@ -569,9 +577,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 26. The Houndskull (`the_houndskull`, head, named)
+### 25. The Houndskull (`the_houndskull`, head, named)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `head-the-houndskull`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `head-the-houndskull`).
 
 <!-- paint: art_source/gemini/gear_layers/the_houndskull_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: The Houndskull, men and the dead -->
 
@@ -587,9 +595,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 27. Leather leggings (`leather_leggings`, legs, common)
+### 26. Leather leggings (`leather_leggings`, legs, common)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `bottoms-leather-leggings`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, winged_female, winged_male (as `bottoms-leather-leggings`).
 
 <!-- paint: art_source/gemini/gear_layers/leather_leggings_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Leather leggings, men and the dead -->
 
@@ -605,9 +613,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 28. Splinted leggings (`splinted_leggings`, legs, quality)
+### 27. Splinted leggings (`splinted_leggings`, legs, quality)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `bottoms-splinted-leggings`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `bottoms-splinted-leggings`).
 
 <!-- paint: art_source/gemini/gear_layers/splinted_leggings_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Splinted leggings, men and the dead -->
 
@@ -623,9 +631,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 29. Mail chausses (`mail_chausses`, legs, professional)
+### 28. Mail chausses (`mail_chausses`, legs, professional)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `bottoms-mail-chausses`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, winged_female, winged_male (as `bottoms-mail-chausses`).
 
 <!-- paint: art_source/gemini/gear_layers/mail_chausses_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Mail chausses, men and the dead -->
 
@@ -641,9 +649,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 30. Plate greaves (`plate_greaves`, legs, masterwork)
+### 29. Plate greaves (`plate_greaves`, legs, masterwork)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `bottoms-plate-greaves`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `bottoms-plate-greaves`).
 
 <!-- paint: art_source/gemini/gear_layers/plate_greaves_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Plate greaves, men and the dead -->
 
@@ -659,9 +667,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 31. The Marcher's Greaves (`the_marchers_greaves`, legs, named)
+### 30. The Marcher's Greaves (`the_marchers_greaves`, legs, named)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `bottoms-the-marchers-greaves`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `bottoms-the-marchers-greaves`).
 
 <!-- paint: art_source/gemini/gear_layers/the_marchers_greaves_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: The Marcher's Greaves, men and the dead -->
 
@@ -677,9 +685,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 32. Hobnailed boots (`hobnailed_boots`, feet, common)
+### 31. Hobnailed boots (`hobnailed_boots`, feet, common)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `shoes-hobnailed-boots`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, winged_female, winged_male (as `shoes-hobnailed-boots`).
 
 <!-- paint: art_source/gemini/gear_layers/hobnailed_boots_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Hobnailed boots, men and the dead -->
 
@@ -695,9 +703,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 33. Iron-toed boots (`iron_toed_boots`, feet, quality)
+### 32. Iron-toed boots (`iron_toed_boots`, feet, quality)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `shoes-iron-toed-boots`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `shoes-iron-toed-boots`).
 
 <!-- paint: art_source/gemini/gear_layers/iron_toed_boots_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Iron-toed boots, men and the dead -->
 
@@ -713,9 +721,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 34. Splinted boots (`splinted_boots`, feet, professional)
+### 33. Splinted boots (`splinted_boots`, feet, professional)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `shoes-splinted-boots`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `shoes-splinted-boots`).
 
 <!-- paint: art_source/gemini/gear_layers/splinted_boots_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Splinted boots, men and the dead -->
 
@@ -731,9 +739,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 35. Sabatons (`sabatons`, feet, masterwork)
+### 34. Sabatons (`sabatons`, feet, masterwork)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `shoes-sabatons`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `shoes-sabatons`).
 
 <!-- paint: art_source/gemini/gear_layers/sabatons_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Sabatons, men and the dead -->
 
@@ -749,9 +757,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 36. The Long Road (`the_long_road`, feet, named)
+### 35. The Long Road (`the_long_road`, feet, named)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `shoes-the-long-road`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `shoes-the-long-road`).
 
 <!-- paint: art_source/gemini/gear_layers/the_long_road_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: The Long Road, men and the dead -->
 
@@ -767,31 +775,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 37. Hide jerkin (`orc_hide_jerkin`, chest, common)
+### 36. Scrap mail (`orc_scrap_mail`, chest, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-orc-hide-jerkin`).
-
-<!-- paint: art_source/gemini/gear_layers/orc_hide_jerkin_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Hide jerkin, men -->
-
-> [the men sheet above]
->
-> The thing to add: **the hide jerkin**. A hide jerkin, as the orcs make it: a **sleeveless jerkin of thick boar hide** from the shoulders to the hips, the **bristly hair left on** at the shoulders and back, **sewn with fat sinew in big crude stitches**, and **flat plates of bone** tied on over the chest and belly; a rope belt. Hide a dirty grey-brown, the bones a yellowed ivory, one **painted with a red hand print**. Common. It must not look like a fur coat, a neat leather cuirass or a skeleton's ribcage.
-
-<!-- paint: art_source/gemini/gear_layers/orc_hide_jerkin_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/orc_hide_jerkin_men.png; art_source/gemini/gear_layers/chainmail_women.png | prefix: Create an image, 16:9. | note: Hide jerkin, women -->
-
-> [the women sheet above]
->
-> The thing to add: **the hide jerkin**. A hide jerkin, as the orcs make it: a **sleeveless jerkin of thick boar hide** from the shoulders to the hips, the **bristly hair left on** at the shoulders and back, **sewn with fat sinew in big crude stitches**, and **flat plates of bone** tied on over the chest and belly; a rope belt. Hide a dirty grey-brown, the bones a yellowed ivory, one **painted with a red hand print**. Common. It must not look like a fur coat, a neat leather cuirass or a skeleton's ribcage.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
->
-> The fourth attached picture is another armor of this game, **already right on these same six women**: take from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it draws in at the waist. Yours sits exactly as close.
->
-> **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
-
-### 38. Scrap mail (`orc_scrap_mail`, chest, quality)
-
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-orc-scrap-mail`).
+Cut for: orc_female, orc_male (as `top-orc-scrap-mail`).
 
 <!-- paint: art_source/gemini/gear_layers/orc_scrap_mail_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Scrap mail, men -->
 
@@ -811,9 +797,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
 
-### 39. Pot-iron plates (`orc_pot_plates`, chest, professional)
+### 37. Pot-iron plates (`orc_pot_plates`, chest, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-orc-pot-plates`).
+Cut for: orc_female, orc_male (as `top-orc-pot-plates`).
 
 <!-- paint: art_source/gemini/gear_layers/orc_pot_plates_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Pot-iron plates, men -->
 
@@ -835,9 +821,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > On the last try it was the orc man's armor on every woman, half again as wide as she is. Here the pots are **smaller and fewer**, beaten to her: one curved plate over the bust, small ones overlapping down a narrow waist, a little pot bottom for a cap on each shoulder, a short fringe of plates over the hips. As crude as the men's, and as close as mail.
 
-### 40. Black warplate (`orc_black_warplate`, chest, masterwork)
+### 38. Black warplate (`orc_black_warplate`, chest, masterwork)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-orc-black-warplate`).
+Cut for: orc_female, orc_male (as `top-orc-black-warplate`).
 
 <!-- paint: art_source/gemini/gear_layers/orc_black_warplate_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Black warplate, men -->
 
@@ -857,45 +843,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
 
-### 41. Bone cap (`orc_bone_cap`, head, common)
+### 39. Iron war-mask (`orc_iron_mask`, head, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-orc-bone-cap`).
-
-<!-- paint: art_source/gemini/gear_layers/orc_bone_cap_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Bone cap, men -->
-
-> [the men sheet above]
->
-> The thing to add: **the bone cap**. A bone cap: **the top of a big beast's skull** worn as a cap, **its brow ridges over the eyes**, lined with **grey fur** that shows in a ragged ring around the rim and over the ears; a **leather thong** under the chin. The bone a dirty yellowed ivory, cracked, with **two holes where horns were sawn off**. Common. It must not look like a human skull with a face, a white helmet or a fur hat.
-
-<!-- paint: art_source/gemini/gear_layers/orc_bone_cap_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/orc_bone_cap_men.png | prefix: Create an image, 16:9. | note: Bone cap, women -->
-
-> [the women sheet above]
->
-> The thing to add: **the bone cap**. A bone cap: **the top of a big beast's skull** worn as a cap, **its brow ridges over the eyes**, lined with **grey fur** that shows in a ragged ring around the rim and over the ears; a **leather thong** under the chin. The bone a dirty yellowed ivory, cracked, with **two holes where horns were sawn off**. Common. It must not look like a human skull with a face, a white helmet or a fur hat.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
-
-### 42. Horned helm (`orc_horned_helm`, head, quality)
-
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-orc-horned-helm`).
-
-<!-- paint: art_source/gemini/gear_layers/orc_horned_helm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Horned helm, men -->
-
-> [the men sheet above]
->
-> The thing to add: **the horned helm**. A horned helm: **a crude iron pot** hammered round over the head to the brow, with **a bull's two curved horns** riveted on its sides, sweeping out and up; a **rim of rough rivets**; under it, a **fur lining** at the ears. The iron dark and dented, the horns pale yellow-brown, **one horn's tip broken off**. Quality for an orc. It must not look like a viking costume helmet, a devil's horns or the dwarves' fine helms.
-
-<!-- paint: art_source/gemini/gear_layers/orc_horned_helm_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/orc_horned_helm_men.png | prefix: Create an image, 16:9. | note: Horned helm, women -->
-
-> [the women sheet above]
->
-> The thing to add: **the horned helm**. A horned helm: **a crude iron pot** hammered round over the head to the brow, with **a bull's two curved horns** riveted on its sides, sweeping out and up; a **rim of rough rivets**; under it, a **fur lining** at the ears. The iron dark and dented, the horns pale yellow-brown, **one horn's tip broken off**. Quality for an orc. It must not look like a viking costume helmet, a devil's horns or the dwarves' fine helms.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
-
-### 43. Iron war-mask (`orc_iron_mask`, head, professional)
-
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-orc-iron-mask`).
+Cut for: orc_female, orc_male (as `head-orc-iron-mask`).
 
 <!-- paint: art_source/gemini/gear_layers/orc_iron_mask_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Iron war-mask, men -->
 
@@ -911,9 +861,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 44. Dread helm (`orc_dread_helm`, head, masterwork)
+### 40. Dread helm (`orc_dread_helm`, head, masterwork)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `head-orc-dread-helm`).
+Cut for: orc_female, orc_male (as `head-orc-dread-helm`).
 
 <!-- paint: art_source/gemini/gear_layers/orc_dread_helm_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Dread helm, men and the dead -->
 
@@ -929,31 +879,9 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_fem
 >
 > The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
 
-### 45. Scrap-ring shirt (`goblin_scrap_shirt`, chest, quality)
+### 41. Lizard-scale coat (`goblin_lizard_scale`, chest, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-goblin-scrap-shirt`).
-
-<!-- paint: art_source/gemini/gear_layers/goblin_scrap_shirt_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Scrap-ring shirt, men -->
-
-> [the men sheet above]
->
-> The thing to add: **the scrap-ring shirt**. A scrap-ring shirt: a **leather shirt** from the shoulders to the hips, **threaded with rings picked from the dead**: brass rings, iron rings, **finger rings, a bent bracelet, a buckle, a key**, all hung on thongs and threaded through holes in rows, clinking; short sleeves to the elbow. The leather a greasy dark brown, the rings every metal colour, a **single bright gold ring** among them. Quality for a goblin: proud of its loot. It must not look like real mail, a jewellery shop or a pirate's costume.
-
-<!-- paint: art_source/gemini/gear_layers/goblin_scrap_shirt_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/goblin_scrap_shirt_men.png; art_source/gemini/gear_layers/chainmail_women.png | prefix: Create an image, 16:9. | note: Scrap-ring shirt, women -->
-
-> [the women sheet above]
->
-> The thing to add: **the scrap-ring shirt**. A scrap-ring shirt: a **leather shirt** from the shoulders to the hips, **threaded with rings picked from the dead**: brass rings, iron rings, **finger rings, a bent bracelet, a buckle, a key**, all hung on thongs and threaded through holes in rows, clinking; short sleeves to the elbow. The leather a greasy dark brown, the rings every metal colour, a **single bright gold ring** among them. Quality for a goblin: proud of its loot. It must not look like real mail, a jewellery shop or a pirate's costume.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
->
-> The fourth attached picture is another armor of this game, **already right on these same six women**: take from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it draws in at the waist. Yours sits exactly as close.
->
-> **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
-
-### 46. Lizard-scale coat (`goblin_lizard_scale`, chest, professional)
-
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-goblin-lizard-scale`).
+Cut for: goblin_female, goblin_male (as `top-goblin-lizard-scale`).
 
 <!-- paint: art_source/gemini/gear_layers/goblin_lizard_scale_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Lizard-scale coat, men -->
 
@@ -973,9 +901,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
 
-### 47. Shadow mail (`goblin_shadow_mail`, chest, masterwork)
+### 42. Shadow mail (`goblin_shadow_mail`, chest, masterwork)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-goblin-shadow-mail`).
+Cut for: goblin_female, goblin_male (as `top-goblin-shadow-mail`).
 
 <!-- paint: art_source/gemini/gear_layers/goblin_shadow_mail_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Shadow mail, men -->
 
@@ -995,27 +923,9 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
 
-### 48. Red cap (`goblin_red_cap`, head, common)
+### 43. Pot helm (`goblin_pot_helm`, head, quality)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `head-goblin-red-cap`).
-
-<!-- paint: art_source/gemini/gear_layers/goblin_red_cap_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Red cap, men and the dead -->
-
-> [the men and dead sheet above]
->
-> The thing to add: **the red cap**. A red cap: a **tall pointed cap of red felt**, its point flopping over to one side, pulled down over the ears, **the red a deep blood red, darker and stiff in blotches**; a **rolled brim**, a **bone bead** at the point. Common. Goblins say it is not dye. It must not look like a Santa hat, a wizard's hat or a jester's cap.
-
-<!-- paint: art_source/gemini/gear_layers/goblin_red_cap_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/goblin_red_cap_men_dead.png | prefix: Create an image, 16:9. | note: Red cap, women -->
-
-> [the women sheet above]
->
-> The thing to add: **the red cap**. A red cap: a **tall pointed cap of red felt**, its point flopping over to one side, pulled down over the ears, **the red a deep blood red, darker and stiff in blotches**; a **rolled brim**, a **bone bead** at the point. Common. Goblins say it is not dye. It must not look like a Santa hat, a wizard's hat or a jester's cap.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
-
-### 49. Pot helm (`goblin_pot_helm`, head, quality)
-
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-goblin-pot-helm`).
+Cut for: goblin_female, goblin_male (as `head-goblin-pot-helm`).
 
 <!-- paint: art_source/gemini/gear_layers/goblin_pot_helm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Pot helm, men -->
 
@@ -1023,224 +933,158 @@ Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_m
 >
 > The thing to add: **the pot helm**. A pot helm: **a cooking pot worn upside down** on the head, its rim over the brows and ears, **its two handles still on, one at each side**, **a chin strap of knotted rope**; dented and **black with soot outside**, the inside brown with old stew; a hole punched on top. Quality for a goblin. It must not look like a knight's kettle hat or a clean bucket: a real pot, funny and filthy.
 
-<!-- paint: art_source/gemini/gear_layers/goblin_pot_helm_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/goblin_pot_helm_men.png | prefix: Create an image, 16:9. | note: Pot helm, women -->
+*The women's picture waits for the people's new bodies: only they wear it.*
 
-> [the women sheet above]
->
-> The thing to add: **the pot helm**. A pot helm: **a cooking pot worn upside down** on the head, its rim over the brows and ears, **its two handles still on, one at each side**, **a chin strap of knotted rope**; dented and **black with soot outside**, the inside brown with old stew; a hole punched on top. Quality for a goblin. It must not look like a knight's kettle hat or a clean bucket: a real pot, funny and filthy.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
+### 44. Spiked helm (`goblin_spiked_helm`, head, professional)
 
-### 50. Spiked helm (`goblin_spiked_helm`, head, professional)
+Cut for: goblin_female, goblin_male (as `head-goblin-spiked-helm`).
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-goblin-spiked-helm`).
+*The men's picture waits for the people's new bodies: only they wear it.*
 
-<!-- paint: art_source/gemini/gear_layers/goblin_spiked_helm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Spiked helm, men -->
+*The women's picture waits for the people's new bodies: only they wear it.*
 
-> [the men sheet above]
->
-> The thing to add: **the spiked helm**. A spiked helm: **a tall iron helm with a long spike on top**, taller than the head itself, **to look bigger than it is**, closed over the face with **a visor of crossed iron strips**; **big ear-guards flaring out** like a goblin's own ears. Dark iron, rusted, the spike **bent a little forward**, a **tuft of red-dyed hair** tied below the spike. Professional for a goblin. It must not look like a German pickelhaube, a unicorn or a knight's bascinet.
+### 45. Crowned helm (`goblin_crowned_helm`, head, masterwork)
 
-<!-- paint: art_source/gemini/gear_layers/goblin_spiked_helm_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/goblin_spiked_helm_men.png | prefix: Create an image, 16:9. | note: Spiked helm, women -->
+Cut for: goblin_female, goblin_male (as `head-goblin-crowned-helm`).
 
-> [the women sheet above]
->
-> The thing to add: **the spiked helm**. A spiked helm: **a tall iron helm with a long spike on top**, taller than the head itself, **to look bigger than it is**, closed over the face with **a visor of crossed iron strips**; **big ear-guards flaring out** like a goblin's own ears. Dark iron, rusted, the spike **bent a little forward**, a **tuft of red-dyed hair** tied below the spike. Professional for a goblin. It must not look like a German pickelhaube, a unicorn or a knight's bascinet.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
+*The men's picture waits for the people's new bodies: only they wear it.*
 
-### 51. Crowned helm (`goblin_crowned_helm`, head, masterwork)
+*The women's picture waits for the people's new bodies: only they wear it.*
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `head-goblin-crowned-helm`).
+### 46. Barrow mail (`barrow_mail`, chest, quality)
 
-<!-- paint: art_source/gemini/gear_layers/goblin_crowned_helm_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Crowned helm, men and the dead -->
+Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `top-barrow-mail`).
 
-> [the men and dead sheet above]
->
-> The thing to add: **the crowned helm**. A crowned helm: **a closed helm with a crown of iron teeth** around the top, the teeth **uneven, filed sharp, some real teeth among them**, the face behind **a grille in the shape of a wide grin**, with **two great ear-flaps** of plate; **a boss's helm, until someone takes it**: scratched with the marks of many owners. Dark iron, the teeth catching the light, **one gilt tooth** in the middle. Masterwork for a goblin. It must not look like a king's gold crown, the orcs' tusk crown or a smile emoji.
+<!-- paint: art_source/gemini/gear_layers/barrow_mail_free_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_free_men_dead.png; art_source/gemini/gear_layers/dressed_free_men_dead.png | prefix: Create an image, 16:9. | note: Barrow mail, men and the dead -->
 
-<!-- paint: art_source/gemini/gear_layers/goblin_crowned_helm_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/goblin_crowned_helm_men_dead.png | prefix: Create an image, 16:9. | note: Crowned helm, women -->
-
-> [the women sheet above]
->
-> The thing to add: **the crowned helm**. A crowned helm: **a closed helm with a crown of iron teeth** around the top, the teeth **uneven, filed sharp, some real teeth among them**, the face behind **a grille in the shape of a wide grin**, with **two great ear-flaps** of plate; **a boss's helm, until someone takes it**: scratched with the marks of many owners. Dark iron, the teeth catching the light, **one gilt tooth** in the middle. Masterwork for a goblin. It must not look like a king's gold crown, the orcs' tusk crown or a smile emoji.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
-
-### 52. Grave wrappings (`grave_wrappings`, chest, common)
-
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-grave-wrappings`).
-
-<!-- paint: art_source/gemini/gear_layers/grave_wrappings_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Grave wrappings, men -->
-
-> [the men sheet above]
->
-> The thing to add: **the grave wrappings**. Grave wrappings: **burial cloth** wound round and round the body from the shoulders to the thighs and down the arms to the wrists, in **strips that overlap and cross**, stiff with age; the cloth **yellowed and stained brown and grey**, **ragged ends hanging** at the hips and the elbows; a **corroded bronze pin** at the chest holds the last strip. Common. It must not look like a cartoon mummy, bandages of a hospital or a white robe.
-
-<!-- paint: art_source/gemini/gear_layers/grave_wrappings_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/grave_wrappings_men.png; art_source/gemini/gear_layers/chainmail_women.png | prefix: Create an image, 16:9. | note: Grave wrappings, women -->
-
-> [the women sheet above]
->
-> The thing to add: **the grave wrappings**. Grave wrappings: **burial cloth** wound round and round the body from the shoulders to the thighs and down the arms to the wrists, in **strips that overlap and cross**, stiff with age; the cloth **yellowed and stained brown and grey**, **ragged ends hanging** at the hips and the elbows; a **corroded bronze pin** at the chest holds the last strip. Common. It must not look like a cartoon mummy, bandages of a hospital or a white robe.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
->
-> The fourth attached picture is another armor of this game, **already right on these same six women**: take from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it draws in at the waist. Yours sits exactly as close.
->
-> **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
-
-### 53. Barrow mail (`barrow_mail`, chest, quality)
-
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-barrow-mail`).
-
-<!-- paint: art_source/gemini/gear_layers/barrow_mail_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Barrow mail, men -->
-
-> [the men sheet above]
+> [the free men and dead sheet above]
 >
 > The thing to add: **the barrow mail**. Barrow mail: **mail from a barrow, rusted black but whole**, a hauberk from the shoulders to the thighs with **short sleeves**, its rings **crusted black-brown with grave rust**, **roots and earth caught** in the links at the hem; a **corroded bronze brooch** at the throat; the mail texture still clear. Quality. It must not look like clean chainmail, rags or moss costume.
 
-<!-- paint: art_source/gemini/gear_layers/barrow_mail_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/barrow_mail_men.png; art_source/gemini/gear_layers/chainmail_women.png | prefix: Create an image, 16:9. | note: Barrow mail, women -->
+<!-- paint: art_source/gemini/gear_layers/barrow_mail_free_women.png | attach: art_source/gemini/gear_layers/mannequins_free_women.png; art_source/gemini/gear_layers/dressed_free_women.png; art_source/gemini/gear_layers/barrow_mail_free_men_dead.png; art_source/gemini/gear_layers/chainmail_women.png | prefix: Create an image, 16:9. | note: Barrow mail, women -->
 
-> [the women sheet above]
+> [the free women sheet above]
 >
 > The thing to add: **the barrow mail**. Barrow mail: **mail from a barrow, rusted black but whole**, a hauberk from the shoulders to the thighs with **short sleeves**, its rings **crusted black-brown with grave rust**, **roots and earth caught** in the links at the hem; a **corroded bronze brooch** at the throat; the mail texture still clear. Quality. It must not look like clean chainmail, rags or moss costume.
 >
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
+> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender): fit each one.
 >
-> The fourth attached picture is another armor of this game, **already right on these same six women**: take from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it draws in at the waist. Yours sits exactly as close.
+> The fourth attached picture is another armor of this game, **already right on these same four women (and on two others, who are not in yours)**: take from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it draws in at the waist. Yours sits exactly as close.
 >
-> **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
+> **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green.
 
-### 54. Barrow plate (`barrow_plate`, chest, professional)
+### 47. Barrow plate (`barrow_plate`, chest, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-barrow-plate`).
+Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `top-barrow-plate`).
 
-<!-- paint: art_source/gemini/gear_layers/barrow_plate_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Barrow plate, men -->
+<!-- paint: art_source/gemini/gear_layers/barrow_plate_free_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_free_men_dead.png; art_source/gemini/gear_layers/dressed_free_men_dead.png | prefix: Create an image, 16:9. | note: Barrow plate, men and the dead -->
 
-> [the men sheet above]
->
-> The thing to add: **the barrow plate**. Barrow plate, a champion's burial plate no blade has dented in a thousand years: an **ancient breastplate and shoulder plates of bronze-like steel turned green with age**, **verdigris** in streaks and patches over a dark bronze, from the neck to the hips; **spiral patterns** hammered into the breast, worn soft; a **leather-and-mail skirt**, rotted to strips, to the thighs. Professional. It must not look like a knight's plate, a Roman's lorica or a green-painted costume.
-
-<!-- paint: art_source/gemini/gear_layers/barrow_plate_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/barrow_plate_men.png; art_source/gemini/gear_layers/full_plate_women.png | prefix: Create an image, 16:9. | note: Barrow plate, women -->
-
-> [the women sheet above]
+> [the free men and dead sheet above]
 >
 > The thing to add: **the barrow plate**. Barrow plate, a champion's burial plate no blade has dented in a thousand years: an **ancient breastplate and shoulder plates of bronze-like steel turned green with age**, **verdigris** in streaks and patches over a dark bronze, from the neck to the hips; **spiral patterns** hammered into the breast, worn soft; a **leather-and-mail skirt**, rotted to strips, to the thighs. Professional. It must not look like a knight's plate, a Roman's lorica or a green-painted costume.
+
+<!-- paint: art_source/gemini/gear_layers/barrow_plate_free_women.png | attach: art_source/gemini/gear_layers/mannequins_free_women.png; art_source/gemini/gear_layers/dressed_free_women.png; art_source/gemini/gear_layers/barrow_plate_free_men_dead.png; art_source/gemini/gear_layers/full_plate_women.png | prefix: Create an image, 16:9. | note: Barrow plate, women -->
+
+> [the free women sheet above]
 >
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
+> The thing to add: **the barrow plate**. Barrow plate, a champion's burial plate no blade has dented in a thousand years: an **ancient breastplate and shoulder plates of bronze-like steel turned green with age**, **verdigris** in streaks and patches over a dark bronze, from the neck to the hips; **spiral patterns** hammered into the breast, worn soft; a **leather-and-mail skirt**, rotted to strips, to the thighs. Professional. It must not look like a knight's plate, a Roman's lorica or a green-painted costume.
 >
-> The fourth attached picture is another armor of this game, **already right on these same six women**: take from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it draws in at the waist. Yours sits exactly as close.
+> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender): fit each one.
 >
-> **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
+> The fourth attached picture is another armor of this game, **already right on these same four women (and on two others, who are not in yours)**: take from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it draws in at the waist. Yours sits exactly as close.
+>
+> **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green.
 
-### 55. Deathless plate (`deathless_plate`, chest, masterwork)
+### 48. Deathless plate (`deathless_plate`, chest, masterwork)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `top-deathless-plate`).
+Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `top-deathless-plate`).
 
-<!-- paint: art_source/gemini/gear_layers/deathless_plate_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Deathless plate, men -->
+<!-- paint: art_source/gemini/gear_layers/deathless_plate_free_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_free_men_dead.png; art_source/gemini/gear_layers/dressed_free_men_dead.png | prefix: Create an image, 16:9. | note: Deathless plate, men and the dead -->
 
-> [the men sheet above]
+> [the free men and dead sheet above]
 >
 > The thing to add: **the deathless plate**. Deathless plate, a barrow king's, of a steel nobody makes: **plate from the neck to the hips and over the arms**, its steel a **cold blue-black with a faint frost-white sheen**, **wolf-shaped pauldrons** (a wolf's head on each shoulder, the jaws open over the arm), knotwork engraved on the breast, the edges **rimed with frost**; a **torn black cloak** hanging from the shoulders down the back. Masterwork. It must not look like the knight's plate, ice armour that glows or fantasy armour with spikes.
 
-<!-- paint: art_source/gemini/gear_layers/deathless_plate_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/deathless_plate_men.png; art_source/gemini/gear_layers/full_plate_women.png | prefix: Create an image, 16:9. | note: Deathless plate, women -->
+<!-- paint: art_source/gemini/gear_layers/deathless_plate_free_women.png | attach: art_source/gemini/gear_layers/mannequins_free_women.png; art_source/gemini/gear_layers/dressed_free_women.png; art_source/gemini/gear_layers/deathless_plate_free_men_dead.png; art_source/gemini/gear_layers/full_plate_women.png | prefix: Create an image, 16:9. | note: Deathless plate, women -->
 
-> [the women sheet above]
+> [the free women sheet above]
 >
 > The thing to add: **the deathless plate**. Deathless plate, a barrow king's, of a steel nobody makes: **plate from the neck to the hips and over the arms**, its steel a **cold blue-black with a faint frost-white sheen**, **wolf-shaped pauldrons** (a wolf's head on each shoulder, the jaws open over the arm), knotwork engraved on the breast, the edges **rimed with frost**; a **torn black cloak** hanging from the shoulders down the back. Masterwork. It must not look like the knight's plate, ice armour that glows or fantasy armour with spikes.
 >
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
+> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender): fit each one.
 >
-> The fourth attached picture is another armor of this game, **already right on these same six women**: take from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it draws in at the waist. Yours sits exactly as close.
+> The fourth attached picture is another armor of this game, **already right on these same four women (and on two others, who are not in yours)**: take from it **only the fit**, never its look: how close it sits to each body, how small its shoulders are, how it draws in at the waist. Yours sits exactly as close.
 >
-> **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green. The **orc woman's mannequin is as slim as the human woman's**: hers is the same size as the human's, never a man's.
+> **Check it in squares** (one square is one pixel of the art): at the shoulders and arms the piece stands **at most one square** outside her green outline on either side; the **small white gap between her near arm and her waist stays white and open**; it is narrowest at the waist; her neck and her whole head stay green.
 
-### 56. Grave cap (`grave_cap`, head, common)
+### 49. Legion helm (`legion_helm`, head, quality)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-grave-cap`).
+Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `head-legion-helm`).
 
-<!-- paint: art_source/gemini/gear_layers/grave_cap_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Grave cap, men -->
+<!-- paint: art_source/gemini/gear_layers/legion_helm_free_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_free_men_dead.png; art_source/gemini/gear_layers/dressed_free_men_dead.png | prefix: Create an image, 16:9. | note: Legion helm, men and the dead -->
 
-> [the men sheet above]
->
-> The thing to add: **the grave cap**. A grave cap: **a rusted iron cap** from a grave, a simple round skull with a short **nasal bar**, **crusted orange and black with rust**, **pierced with holes** where the rust ate through, **earth in the seams**. Common. It must not look like the clean iron helmet, a bowl or a skull.
-
-<!-- paint: art_source/gemini/gear_layers/grave_cap_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/grave_cap_men.png | prefix: Create an image, 16:9. | note: Grave cap, women -->
-
-> [the women sheet above]
->
-> The thing to add: **the grave cap**. A grave cap: **a rusted iron cap** from a grave, a simple round skull with a short **nasal bar**, **crusted orange and black with rust**, **pierced with holes** where the rust ate through, **earth in the seams**. Common. It must not look like the clean iron helmet, a bowl or a skull.
->
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
-
-### 57. Legion helm (`legion_helm`, head, quality)
-
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, winged_female, winged_male (as `head-legion-helm`).
-
-<!-- paint: art_source/gemini/gear_layers/legion_helm_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Legion helm, men -->
-
-> [the men sheet above]
+> [the free men and dead sheet above]
 >
 > The thing to add: **the legion helm**. A legion helm, of the forgotten legion: **a bronze helm with broad cheek-guards** hinged at the sides, **a neck-guard flaring at the back**, and **a crest of stiff black horsehair, gone ragged**, running front to back; the bronze **dark and green with age**, a **brow band** with a row of rivets. Quality. It must not look like a Spartan helmet with a tall red crest, a firefighter's helmet or a Roman centurion in a film: old, dark, dead.
 
-<!-- paint: art_source/gemini/gear_layers/legion_helm_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/legion_helm_men.png | prefix: Create an image, 16:9. | note: Legion helm, women -->
+<!-- paint: art_source/gemini/gear_layers/legion_helm_free_women.png | attach: art_source/gemini/gear_layers/mannequins_free_women.png; art_source/gemini/gear_layers/dressed_free_women.png; art_source/gemini/gear_layers/legion_helm_free_men_dead.png | prefix: Create an image, 16:9. | note: Legion helm, women -->
 
-> [the women sheet above]
+> [the free women sheet above]
 >
 > The thing to add: **the legion helm**. A legion helm, of the forgotten legion: **a bronze helm with broad cheek-guards** hinged at the sides, **a neck-guard flaring at the back**, and **a crest of stiff black horsehair, gone ragged**, running front to back; the bronze **dark and green with age**, a **brow band** with a row of rivets. Quality. It must not look like a Spartan helmet with a tall red crest, a firefighter's helmet or a Roman centurion in a film: old, dark, dead.
 >
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
+> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender): fit each one.
 
-### 58. Barrow visor (`barrow_visor`, head, professional)
+### 50. Barrow visor (`barrow_visor`, head, professional)
 
-Cut for: dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, winged_female, winged_male (as `head-barrow-visor`).
+Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `head-barrow-visor`).
 
-<!-- paint: art_source/gemini/gear_layers/barrow_visor_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Barrow visor, men -->
+<!-- paint: art_source/gemini/gear_layers/barrow_visor_free_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_free_men_dead.png; art_source/gemini/gear_layers/dressed_free_men_dead.png | prefix: Create an image, 16:9. | note: Barrow visor, men and the dead -->
 
-> [the men sheet above]
+> [the free men and dead sheet above]
 >
 > The thing to add: **the barrow visor**. A barrow visor: **a closed helm with eye-rings**, as the barrow guards wore: a round iron bowl with **two round "spectacle" eye-guards** joined over a nose guard, and **a curtain of black rusted mail** hanging over the rest of the face and the neck; **a low crest ridge** over the crown. Black-brown rusted iron, the eye-rings a little brighter, **dark empty shadow** behind them. Professional. It must not look like goggles, the draugr's own helm exactly or a diving helmet.
 
-<!-- paint: art_source/gemini/gear_layers/barrow_visor_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/barrow_visor_men.png | prefix: Create an image, 16:9. | note: Barrow visor, women -->
+<!-- paint: art_source/gemini/gear_layers/barrow_visor_free_women.png | attach: art_source/gemini/gear_layers/mannequins_free_women.png; art_source/gemini/gear_layers/dressed_free_women.png; art_source/gemini/gear_layers/barrow_visor_free_men_dead.png | prefix: Create an image, 16:9. | note: Barrow visor, women -->
 
-> [the women sheet above]
+> [the free women sheet above]
 >
 > The thing to add: **the barrow visor**. A barrow visor: **a closed helm with eye-rings**, as the barrow guards wore: a round iron bowl with **two round "spectacle" eye-guards** joined over a nose guard, and **a curtain of black rusted mail** hanging over the rest of the face and the neck; **a low crest ridge** over the crown. Black-brown rusted iron, the eye-rings a little brighter, **dark empty shadow** behind them. Professional. It must not look like goggles, the draugr's own helm exactly or a diving helmet.
 >
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
+> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender): fit each one.
 
-### 59. Death-mask helm (`death_mask_helm`, head, masterwork)
+### 51. Death-mask helm (`death_mask_helm`, head, masterwork)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `head-death-mask-helm`).
+Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `head-death-mask-helm`).
 
-<!-- paint: art_source/gemini/gear_layers/death_mask_helm_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Death-mask helm, men and the dead -->
+<!-- paint: art_source/gemini/gear_layers/death_mask_helm_free_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_free_men_dead.png; art_source/gemini/gear_layers/dressed_free_men_dead.png | prefix: Create an image, 16:9. | note: Death-mask helm, men and the dead -->
 
-> [the men and dead sheet above]
+> [the free men and dead sheet above]
 >
 > The thing to add: **the death-mask helm**. A death-mask helm: **a king's helm with a mask of beaten gold** over the face, the mask a **serene, closed-eyed face** with a straight nose and thin lips, its gold **dented and worn dull**, **dark empty slits** behind the eyelids; the bowl of the helm **dark iron**, with **gold bands** over the crown and **a curtain of black mail** behind. Masterwork. It must not look like a pharaoh's mask, a theatre mask or a golden robot.
 
-<!-- paint: art_source/gemini/gear_layers/death_mask_helm_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/death_mask_helm_men_dead.png | prefix: Create an image, 16:9. | note: Death-mask helm, women -->
+<!-- paint: art_source/gemini/gear_layers/death_mask_helm_free_women.png | attach: art_source/gemini/gear_layers/mannequins_free_women.png; art_source/gemini/gear_layers/dressed_free_women.png; art_source/gemini/gear_layers/death_mask_helm_free_men_dead.png | prefix: Create an image, 16:9. | note: Death-mask helm, women -->
 
-> [the women sheet above]
+> [the free women sheet above]
 >
 > The thing to add: **the death-mask helm**. A death-mask helm: **a king's helm with a mask of beaten gold** over the face, the mask a **serene, closed-eyed face** with a straight nose and thin lips, its gold **dented and worn dull**, **dark empty slits** behind the eyelids; the bowl of the helm **dark iron**, with **gold bands** over the crown and **a curtain of black mail** behind. Masterwork. It must not look like a pharaoh's mask, a theatre mask or a golden robot.
 >
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
+> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender): fit each one.
 
-### 60. Crown-helm of Hrafn (`crown_helm_of_hrafn`, head, named)
+### 52. Crown-helm of Hrafn (`crown_helm_of_hrafn`, head, named)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, goblin_female, goblin_male, human_female, human_male, orc_female, orc_male, skeleton, winged_female, winged_male (as `head-crown-helm-of-hrafn`).
+Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `head-crown-helm-of-hrafn`).
 
-<!-- paint: art_source/gemini/gear_layers/crown_helm_of_hrafn_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_men_dead.png; art_source/gemini/gear_layers/dressed_men_dead.png | prefix: Create an image, 16:9. | note: Crown-helm of Hrafn, men and the dead -->
+<!-- paint: art_source/gemini/gear_layers/crown_helm_of_hrafn_free_men_dead.png | attach: art_source/gemini/gear_layers/mannequins_free_men_dead.png; art_source/gemini/gear_layers/dressed_free_men_dead.png | prefix: Create an image, 16:9. | note: Crown-helm of Hrafn, men and the dead -->
 
-> [the men and dead sheet above]
+> [the free men and dead sheet above]
 >
 > The thing to add: **the crown-helm of hrafn**. The Crown-helm of Hrafn, a northern king's helm that draugr bow to: **a tall iron helm with spectacle eye-guards**, **a thin crown of silver hammered into the brow**, its points like **raven's feathers**, and **two small raven's wings of iron** spread from the temples; **a curtain of fine mail** at the neck; the iron **black and frost-rimed**, the silver crown **still bright**, **knotwork of ravens** engraved on the bowl. Named. It must not look like a viking costume with feather wings, a royal gold crown or the plain barrow visor.
 
-<!-- paint: art_source/gemini/gear_layers/crown_helm_of_hrafn_women.png | attach: art_source/gemini/gear_layers/mannequins_women.png; art_source/gemini/gear_layers/dressed_women.png; art_source/gemini/gear_layers/crown_helm_of_hrafn_men_dead.png | prefix: Create an image, 16:9. | note: Crown-helm of Hrafn, women -->
+<!-- paint: art_source/gemini/gear_layers/crown_helm_of_hrafn_free_women.png | attach: art_source/gemini/gear_layers/mannequins_free_women.png; art_source/gemini/gear_layers/dressed_free_women.png; art_source/gemini/gear_layers/crown_helm_of_hrafn_free_men_dead.png | prefix: Create an image, 16:9. | note: Crown-helm of Hrafn, women -->
 
-> [the women sheet above]
+> [the free women sheet above]
 >
 > The thing to add: **the crown-helm of hrafn**. The Crown-helm of Hrafn, a northern king's helm that draugr bow to: **a tall iron helm with spectacle eye-guards**, **a thin crown of silver hammered into the brow**, its points like **raven's feathers**, and **two small raven's wings of iron** spread from the temples; **a curtain of fine mail** at the neck; the iron **black and frost-rimed**, the silver crown **still bright**, **knotwork of ravens** engraved on the bowl. Named. It must not look like a viking costume with feather wings, a royal gold crown or the plain barrow visor.
 >
-> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender, the orc strong, the goblin small): fit each one.
+> The third attached picture is the same piece painted on the men, before this one: take from it **only its design**: its colours, its marks and wear, its parts (which plates, straps, rings and edges, how far down it reaches). **Not its shape and not its size**: it was cut for men's bodies, and these are women's. Here the piece is **made for each woman**, as an armourer would make it for her: **narrower across the shoulders**, its shoulder pieces smaller and sitting on her own shoulders, never standing out past them; **shaped over her chest** (a plate rises in a curve over the bust, mail and cloth fall from it in a curve); **taken in at the waist**; **cut wider at the hips**, the skirt or hem flaring over them; a helmet or hood **sized to her head**. Every edge of it follows **her own outline** in the first attached picture, at most a pixel or two outside it for the piece's thickness, **never the men's broader outline**: where the men's piece is wider or squarer than her body, draw it narrower and rounder. Each woman's body is her own (the dwarf broad, the elf slender): fit each one.

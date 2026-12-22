@@ -167,6 +167,8 @@ const GRIPS := {"spear": 15, "undead_old_spear": 16, "goblin_spear": 11, "orc_ax
 	"war_spear": 14, "partisan": 15, "dane_axe": 10, "morning_star": 4, "arbalest": 6}
 ## The set whose armour layers are the item icons.
 const ICON_SET := "human_male"
+## ... but for the armor only its makers wear (GameData.fits_race), once it is painted on them.
+const MAKER_ICON_SETS := {"orc": "orc_male", "goblin": "goblin_male"}
 ## Breathing: frames of the strip (0 = standing, 1 = the upper body 1 px lower), each IDLE_FRAME long.
 const BREATH := [0, 0, 0, 0, 1, 1, 1, 1]
 
@@ -211,9 +213,12 @@ static func item_icon(id: String) -> Image:
 		"right_hand":
 			img = _weapon(still_art(item), still_tint(item))
 		"chest", "legs", "feet", "head":
-			var parts := set_layers(ICON_SET, "", GameData.item_slot(id), id)
+			var from: String = MAKER_ICON_SETS.get(str(item.get("faction", "")), ICON_SET)
+			if not has_own_layer(from, id):
+				from = ICON_SET
+			var parts := set_layers(from, "", GameData.item_slot(id), id)
 			if not parts.is_empty():
-				img = _layer(ICON_SET, parts[0][0], parts[0][1])
+				img = _layer(from, parts[0][0], parts[0][1])
 		"left_hand":
 			img = shield_picture(item)
 		"accessory", "hands":  # step 33f-2: the gloves' painted icons too
@@ -879,6 +884,8 @@ static func missing_layers() -> Dictionary:
 			var race_id := _race_of(set_id)
 			if GameData.is_basic(id) and GameData.basic_pair(race_id).get(slot, "") != id:
 				continue  # nobody of this people is born in it, and it is never sold or looted
+			if not GameData.fits_race(id, race_id):
+				continue  # an orc's armor on a man, a man's on an orc: never worn
 			var parts := set_layers(set_id, _kind(race_id), slot, id)
 			var lacking := "" if not parts.is_empty() else "nothing"
 			for part in parts:
@@ -892,6 +899,8 @@ static func missing_layers() -> Dictionary:
 			if slot == "head" and lacking == "" and look != "" and look != id and parts.size() == 1 \
 					and str(parts[0][0]) == "head-" + look.replace("_", "-"):
 				lacking = "%s (its look's)" % parts[0][0]
+			if lacking == "" and wears_own_make(set_id, id) and not has_own_layer(set_id, id):
+				lacking = "%s (the dead's one look)" % parts[0][0]
 			if lacking != "":
 				if not out.has(id):
 					out[id] = {}
@@ -972,12 +981,29 @@ static func set_layers(set_id: String, kind: String, slot: String, id: String, c
 		parts = worn_layers(kind, id)
 		own_names.append("%s-%s" % [SLOT_PREFIX.get(slot, slot), id.replace("_", "-")])
 	var stand_in := parts.is_empty() or parts.any(func(p): return str(p[1]) != "")
+	if not stand_in and wears_own_make(set_id, id):
+		own_names = own_names.slice(0, 1)  # the dead in their own armor: the piece's own layer over their chosen look
+		stand_in = true
 	if stand_in:
 		for own_name in own_names:
 			if ResourceLoader.exists("%s%s/%s.png" % [DIR, set_id, own_name]):
 				if clip == "" or ResourceLoader.exists("%s%s/anim/%s/%s.png" % [DIR, set_id, clip, own_name]):
 					return [[own_name, ""]]
 	return parts
+
+
+## Is there a layer painted for this very piece on this set (not its look's, nor a stand-in)?
+static func has_own_layer(set_id: String, id: String) -> bool:
+	var slot := GameData.item_slot(id)
+	return ResourceLoader.exists("%s%s/%s-%s.png" % [DIR, set_id, SLOT_PREFIX.get(slot, slot), id.replace("_", "-")])
+
+
+## The dead in the armor of the barrows that the company can wear too: it is painted on them as on everyone (2026-12-22),
+## in place of the one rusty mail and helmet they are drawn in whatever they wear.
+static func wears_own_make(set_id: String, id: String) -> bool:
+	var race_id := _race_of(set_id)
+	return GameData.race_maker(race_id) == "undead" and str(GameData.item(id).get("faction", "")) == "undead" \
+		and GameData.CUT_TO_BODY_SLOTS.has(GameData.item_slot(id)) and not GameData.GRAVE_CLOTHES.has(id)
 
 
 ## Which table rows a race uses: its own, or the free peoples' ("").

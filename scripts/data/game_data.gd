@@ -2687,6 +2687,43 @@ const RACE_MAKERS := {"orc": "orc", "goblin": "goblin", "skeleton": "undead", "d
 
 static func race_maker(race_id: String) -> String:
 	return str(RACE_MAKERS.get(race_id, ""))
+
+
+## Who can wear whose armor (the owner, 2026-12-22): armor is cut for a body, a weapon or a shield is not. An orc's is half
+## again too broad for the free peoples and a goblin's far too small, so only they wear it (the company sells it); the
+## undead were men once, so theirs fits the free peoples too, but for the rotted grave clothes. The makers' own peoples
+## wear nothing but their own make. Weapons, shields, gloves and accessories are for anyone.
+const CUT_TO_BODY_SLOTS := ["chest", "head", "legs", "feet"]
+const GRAVE_CLOTHES := ["grave_wrappings", "grave_cap"]
+
+
+## Is this piece cut for this race's body? (The slots are item_fits()'s: this is only about whose make it is.)
+static func fits_race(id: String, race_id: String) -> bool:
+	if not CUT_TO_BODY_SLOTS.has(item_slot(id)) or is_basic(id):
+		return true
+	var maker := str(item(id).get("faction", ""))
+	var own := race_maker(race_id)
+	if own != "":
+		return maker == own
+	return maker == "" or (maker == "undead" and not GRAVE_CLOTHES.has(id))
+
+
+## The tooltip's line on who can wear a people's armor ("" for the free peoples' and for what is not cut to a body).
+static func fit_tip(id: String) -> String:
+	if not CUT_TO_BODY_SLOTS.has(item_slot(id)):
+		return ""
+	match str(item(id).get("faction", "")):
+		"orc":
+			return Loc.t("Cut for an orc, half again as broad as a man: only orcs can wear it. For the company it is only worth its price.")
+		"goblin":
+			return Loc.t("Cut for a goblin, far too small for the other peoples: only goblins can wear it. For the company it is only worth its price.")
+		"undead":
+			if GRAVE_CLOTHES.has(id):
+				return Loc.t("Rotted grave clothes: only the dead can wear them. For the company they are only worth their price.")
+			return Loc.t("The dead who wore it were people once: the company can wear it.")
+	return ""
+
+
 ## Step 18h: the chance that an enemy (or ally) of a kit, with a one-handed weapon, no shield and a skill point, carries a
 ## second weapon in the left hand; its first point then goes to One in each hand, the skill that allows it.
 const KIT_TWO_WEAPONS_CHANCE := 0.35
@@ -4949,6 +4986,8 @@ static func item_details(id: String) -> String:
 		lines.append(Loc.t({"orc": "Orc make: only orcs carry it, and no market sells it; taken from them on the field.",
 			"goblin": "Goblin make: only goblins carry it, and no market sells it; taken from them on the field.",
 			"undead": "From the barrows: only the undead carry it, and no market sells it; taken from them on the field."}.get(maker, "")))
+	if fit_tip(id) != "":
+		lines.append(fit_tip(id))
 	if is_late(id) and maker != "":
 		lines.append(Loc.t("Their legendary grade: only their deadly and legendary warbands carry it."))
 	elif is_late(id) and is_heavy_body(id):  # step 35c

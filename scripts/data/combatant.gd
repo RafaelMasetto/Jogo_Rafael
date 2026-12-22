@@ -1155,11 +1155,25 @@ func can_equip(item_id: String, in_slot := "") -> bool:
 		return GameData.fits_left_hand(item_id) and can_hold_second() and has_slot(slot) and not is_two_handed() and not GameData.is_natural(gear("right_hand"))
 	if slot == "" or GameData.is_natural(item_id):
 		return false
-	if not GameData.item_fits(item_id, body_type()):
+	if not GameData.item_fits(item_id, body_type()) or not GameData.fits_race(item_id, race_id):
 		return false
 	if slot == "left_hand" and is_two_handed():
 		return false
 	return true
+
+
+## Why a piece whose slot they have is not cut for them ("" if it is): an orc's or a goblin's armor, grave clothes.
+func misfit_reason(item_id: String) -> String:
+	if GameData.fits_race(item_id, race_id):
+		return ""
+	if GameData.GRAVE_CLOTHES.has(item_id):
+		return Loc.t("Grave clothes: only the dead wear them.")
+	match str(GameData.item(item_id).get("faction", "")):
+		"orc":
+			return Loc.t("Cut for an orc: far too big for %s.") % display_name
+		"goblin":
+			return Loc.t("Cut for a goblin: far too small for %s.") % display_name
+	return Loc.t("That does not fit %s.") % display_name
 
 
 ## Why the item cannot be used ("" if it can).
@@ -1169,6 +1183,8 @@ func equip_block_reason(item_id: String) -> String:
 		return Loc.t("%s has nowhere to wear that.") % display_name
 	if slot != "" and not GameData.item_fits(item_id, body_type()):
 		return Loc.t("That does not fit %s.") % display_name
+	if misfit_reason(item_id) != "":
+		return misfit_reason(item_id)
 	if slot == "left_hand" and is_two_handed():
 		if GameData.is_thrown(item_id):  # step 23h-3
 			return Loc.t("%s wields a two-handed weapon: no hand left to throw with.") % display_name

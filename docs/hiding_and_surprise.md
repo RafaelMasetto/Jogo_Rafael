@@ -75,9 +75,8 @@ that many nearly always, even in the open.
 - A blow or a shot by someone lying low, **at a target whose side did not see them**, is a **surprise** (question 2): **+15 to hit, a
   quarter more damage**, no parry, and the target tests Resolve as after a heavy blow. One blow: it gives them away.
 - **As built** (36b): a hit tests Resolve with the bonus of a wound below half Health (+30). Whoever the beasts' noses or feet have
-  found is no surprise to them. **Walking first spoils it**, as moving ends lying low; an action that charges out of hiding does not. So
-  today it is the shooters' (and a long spear's, at night): an enemy near enough for a sword has seen them. **Open**: whether a short
-  rush out of hiding should count too, which the bands' melee fighters would need in 36c.
+  found is no surprise to them. **A blow by hand may end a rush of up to 3 tiles out of hiding** (the owner, 2026-12-22: without it only
+  shooters could surprise, an enemy near enough for a sword having seen them); a longer walk, or walking before a shot, spoils it.
 - It adds to nothing else that already rewards a first strike by more than half (Quick reflexes, Pounce): the bigger of the two counts
   whole, the other for half, so that nobody is felled out of nowhere at full Health by a plain weapon.
 

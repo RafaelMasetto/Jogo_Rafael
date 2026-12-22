@@ -3360,6 +3360,8 @@ const QUIET_ACTIONS := ["lie_low", "catch_breath", "use_bag", "bind_the_wound"]
 ## damage, no parry, and a hit tests their Resolve as a wound below half their Health does.
 const SURPRISE_HIT := 15
 const SURPRISE_DAMAGE := 0.25
+## A blow by hand still surprises at the end of a rush of so many tiles out of hiding (the owner, 2026-12-22); a shot only from hiding.
+const RUSH_FROM_HIDING := 3
 const ROOM_STEP := 5
 const ROOM_MAX := 5
 const LOAD_BANDS := ["light", "medium", "heavy"]

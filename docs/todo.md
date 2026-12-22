@@ -10,8 +10,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Now: step 36, hiding and surprise in battle** (`docs/hiding_and_surprise.md`, settled with the owner 2026-12-22: every suggested answer
   accepted). **36a, lying low, and 36b, the first blow from hiding, are done** (2026-12-22, no new save version). **Next: 36c**, the bands'
   ambushes, 36d the camp at night, 36e the company's own ambush, 36f the balance. **To paint**: one icon,
-  `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Open, the owner to choose** before 36c: whether a
-  short rush out of hiding is a surprise too (today only shots, in practice). **Worth a look in play**: whether a turn spent lying low is
+  `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Worth a look in play**: whether a turn spent lying low is
   worth the first shot, whether finding a hidden shooter is tense or only slow.
 - **Step 39, a tutorial: the design is drafted** (2026-12-22, `docs/tutorial.md`): small windows that explain a thing the first time it
   matters, on the map and in battle, and a Help window; **no tutorial battle** (the owner). Nothing in the game yet; no painting needed.
@@ -534,6 +533,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 36b, a rush out of hiding** (2026-12-22, no new save version). The owner: a short rush counts too. A blow by hand at the end of a walk of up
+  to 3 tiles out of hiding is a surprise as one from hiding is (`RUSH_FROM_HIDING`, `BattleUnit.rush`); the tooltip of a walk to strike says so, with
+  the odds it will really have. The AI's melee fighters in hiding wait for whoever comes within 6 tiles and rush them.
+  - Tests: combat (how far, by hand only, the tiles adding up), battle input (the plan's odds kept, the blow, once).
+  - Balance (as 36b's, Medium bands in the forest): 22 pairs of battles, all won; +0.23 left standing with the enemy hiding, give or take 0.29.
 - **Step 36b, the first blow from hiding** (2026-12-22, no new save version). A blow or shot by someone lying low, at a target whose side does not see
   them: +15 to hit, a quarter more damage, no parry, and a hit tests the target's Resolve. One blow only, spent hit or miss; not after a
   walk, not at a beast that smells or feels them; with Quick reflexes the smaller bonus counts for half.

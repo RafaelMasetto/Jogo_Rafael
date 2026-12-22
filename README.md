@@ -1691,16 +1691,16 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
     tooltip say from how far and why. An enemy lying low and not found is simply not there, as in the fog.
   - **The first blow from hiding** (step 36b) at someone whose side does not see them is a **surprise**: **+15% to hit, a quarter more
     damage, no parry**, and a hit tests the target's Resolve as a wound below half their Health does (`Battle.from_hiding`,
-    `GameData.SURPRISE_*`). One blow: a second target, the other hand or another shot is seen coming. Walking first spoils it (an
-    action that charges out of hiding does not). A wolf that smells them, or a spider that feels them, is not surprised. With Quick
+    `GameData.SURPRISE_*`). One blow: a second target, the other hand or another shot is seen coming. A blow by hand
+    may end **a rush of up to 3 tiles** out of hiding (`RUSH_FROM_HIDING`); a longer walk, or walking before a shot, spoils it. A wolf that smells them, or a spider that feels them, is not surprised. With Quick
     reflexes the bigger of the two bonuses counts whole and the other for half. The odds' tooltip names it and says how likely the
     target is to keep their nerve; the log says "never saw it coming".
   - **The enemy does it too** (`BattleAI.waits_in_hiding`): a shooter or a light fighter who knows of nobody and stands beside cover
     lies in wait, three turns a battle at most; a lair's garrison that holds its ground holds it lying low, whatever the Load;
     never the undead. **A shooter with nobody in reach goes into cover on its way** (step 36b,
     `cover_pick`), if that costs it no more than a tile of ground, and lies low there for the first shot; it stays down while there is
-    nobody it could walk to and shoot. The others get up as soon as they
-    know of anybody. It plays fair: it looks where it last saw someone, then along their side of the field, then beside every
+    nobody it could walk to and shoot. The others wait to rush whoever comes within 6 tiles, and get up if nobody
+    they know of is that near. It plays fair: it looks where it last saw someone, then along their side of the field, then beside every
     cover none of its own has stood next to lately (`search_cells`), so nobody hides for ever.
 
 #### Zone of control

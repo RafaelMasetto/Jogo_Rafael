@@ -1450,6 +1450,29 @@ func _test_first_blow() -> void:
 	_check(is_equal_approx(b.damage_mult(us, foe), mult + 0.25), "first blow: a quarter more damage")
 	_check(b.role_hits(us, foe, us.cell, true).has(["from_hiding", 15]) and GameData.skill_name("from_hiding") == "from hiding", "first blow: named among the parts of the odds")
 	_check(b.hit_chance(us, foe, Vector2i(9, 5)) == b.hit_chance(us, foe, Vector2i(9, 5), Battle.NO_CELL, true), "first blow: not after a step")
+	# A rush out of hiding, for a blow by hand.
+	b.walk_steps = 2
+	_check(not b.from_hiding(us, foe), "first blow: no shot after a walk, however short")
+	us.data.set_gear("right_hand", "sword")
+	_check(b.from_hiding(us, foe) and b.surprise_line(us, foe) != "", "first blow: a sword after a rush of 2 tiles, yes")
+	b.walk_steps = GameData.RUSH_FROM_HIDING + 1
+	_check(not b.from_hiding(us, foe), "first blow: not after %d" % b.walk_steps)
+	b.walk_steps = -1
+	us.low = false
+	us.rush = 2
+	b.refresh_fog()
+	_check(b.from_hiding(us, foe), "first blow: on the way, 2 tiles out, still")
+	b.walk_steps = 2
+	_check(not b.from_hiding(us, foe), "first blow: the tiles add up")
+	b.walk_steps = -1
+	b._break_cover(us)
+	_check(us.from_hiding and us.rush == -1 and b.from_hiding(us, foe), "first blow: the rush goes into the blow")
+	us.rush = GameData.RUSH_FROM_HIDING + 1
+	b._break_cover(us)
+	_check(not us.from_hiding, "first blow: too long a walk, none")
+	us.data.set_gear("right_hand", "bow")
+	us.low = true
+	b.refresh_fog()
 	_check(b.surprise_line(us, foe).contains("+15% to hit, 25% more damage, no parry") and b.surprise_line(us, foe).contains("to keep their nerve"),
 		"first blow: the tooltip's line (%s)" % b.surprise_line(us, foe))
 	_check(b._attack_tooltip(us, foe).contains("(from hiding: +15%)") and b._attack_tooltip(us, foe).contains("From hiding:") and not b.walking_there, "first blow: in the attack's tooltip")

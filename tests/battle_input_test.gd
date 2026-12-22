@@ -268,6 +268,24 @@ func _test_lie_low() -> void:
 	b.reveal(us)
 	_check(not us.low and b.side_sees(foe.team, us), "lie low: a blow gives them away")
 	_check(b.hide_block_reason(us).contains("struck this turn"), "lie low: nobody strikes and vanishes in the same turn")
+	# Step 36b: a rush out of hiding keeps the surprise for a blow by hand.
+	b.revealed.clear()
+	b.refresh_fog()
+	us.data.set_gear("right_hand", "sword")
+	_place(us, Vector2i(x, 2))
+	_place(foe, Vector2i(x, 5))
+	us.low = true
+	b.refresh_fog()
+	us.ap = us.data.max_ap
+	us.free_steps = 0
+	var plan := b.strike_plan(us, foe)
+	_check(plan["path"].size() == 2 and b._approach_tooltip(us, foe, plan).contains("From hiding:") and b.walk_steps == -1, "rush: the way there says it surprises (%s)" % [plan])
+	await b.perform_move(us, plan["path"])
+	_check(us.cell == Vector2i(x, 4) and us.rush == 2 and not us.low and b.hit_chance(us, foe, us.cell) == int(plan["chance"]), "rush: beside the enemy, the odds as promised (%d)" % b.hit_chance(us, foe, us.cell))
+	b.hud._log.clear()
+	await b.use_ability(us, us.data.action_ids()[0], foe)
+	_check(b.hud._log.get_parsed_text().contains("strikes from hiding") and us.rush == -1 and not us.from_hiding, "rush: the blow is a surprise, once")
+	_place(us, Vector2i(x, 2))
 	# Step 36b: the first blow from hiding, for one attack.
 	b.revealed.clear()
 	b.last_seen.clear()

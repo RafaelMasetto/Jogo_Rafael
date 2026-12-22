@@ -1050,14 +1050,15 @@ func _fight(unit: BattleUnit) -> void:
 		if battle.garrison_holding(unit):
 			return  # step 34c: a lair's garrison holds its ground at first
 		# Step 36b: an unseen shooter with nobody it could walk to and shoot this turn stays down for the first shot; one who could, does (a shot
-		# now is worth more than a surer one a turn later: the balance runs). The others get up as soon as anybody is known.
+		# now is worth more than a surer one a turn later: the balance runs). The others wait for whoever they know of to come within a rush
+		# (RUSH_NEAR tiles), and get up if nobody is that near.
 		var unseen := unit.low and waits_in_hiding(unit) and not battle.side_sees(GameData.TEAM_PLAYER if unit.team == GameData.TEAM_ENEMY else GameData.TEAM_ENEMY, unit)
 		var attack_path := path_to_attack_position(unit)
 		if not attack_path.is_empty():
 			await battle.perform_move(unit, attack_path)
 			interrupted = unit.cell != attack_path[-1]
 			continue
-		if unseen and unit.data.weapon()["ranged"]:
+		if unseen and (unit.data.weapon()["ranged"] or _enemy_within(unit, RUSH_NEAR)):
 			unit.low_rounds += 1
 			return
 		var den := cover_pick(unit) if not Game.debug_plain_ai else Battle.NO_CELL
@@ -1079,6 +1080,8 @@ func _fight(unit: BattleUnit) -> void:
 
 ## Step 36a: how many of its turns in a battle a fighter lies in wait.
 const LIE_LOW_ROUNDS := 3
+## Step 36b: how near an enemy has to be for a melee fighter to stay down and wait to rush it.
+const RUSH_NEAR := 6
 
 
 ## Step 36a: would "unit" lie low here (or stay so) rather than walk on? A shooter or a light Load, or anyone of a lair's garrison that
@@ -1162,7 +1165,7 @@ func best_target(unit: BattleUnit, from_cell: Vector2i, available_ap: int) -> Ba
 
 ## Expected damage, with a bonus for the chance of bringing the target down.
 func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> float:
-	battle.walking_there = from_cell != unit.cell  # step 36b: no surprise after a walk
+	battle.walking_there = from_cell != unit.cell and battle.walk_steps < 0  # step 36b (path_to_attack_position says how long the walk is)
 	var chance := battle.hit_chance(unit, target, from_cell) / 100.0
 	var avg_dmg := battle.expected_damage(unit, target)
 	var worn := battle.wear_range(unit, target)  # step 20a-1
@@ -1207,7 +1210,10 @@ func path_to_attack_position(unit: BattleUnit) -> Array:
 			if not battle.reaches(unit, enemy.cell, cell) or not battle.may_strike(unit, enemy):
 				continue
 			# If a free attack stops the path halfway, the planned attack does not happen.
-			var score: float = attack_score(unit, enemy, cell) * float(risk["p_pass"]) - float(risk["damage"]) * 0.7 - steps * 0.3
+			battle.walk_steps = steps  # step 36b: a rush out of hiding
+			var worth := attack_score(unit, enemy, cell)
+			battle.walk_steps = -1
+			var score: float = worth * float(risk["p_pass"]) - float(risk["damage"]) * 0.7 - steps * 0.3
 			if w["ranged"]:
 				score -= danger * 4.0
 			if score > best_score:

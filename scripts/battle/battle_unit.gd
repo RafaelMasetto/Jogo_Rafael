@@ -183,6 +183,9 @@ var low_seen := false:
 var low_rounds := 0
 ## Step 36b: striking out of hiding, unseen until now: for the one blow it is making (Battle._break_cover, _resolve_attack).
 var from_hiding := false
+## The tiles walked this turn since it came out of hiding unseen (-1: it did not), and whether the blow under way ends such a rush.
+var rush := -1
+var rushing := false
 var low_from := 1
 var low_why := ""
 var burrowed_at := Vector2i.ZERO

@@ -779,20 +779,36 @@ func _found_by(team: int, u: BattleUnit) -> bool:
 
 
 ## Step 36b: is a blow of "u" at "target" (from "from") a surprise: struck lying low, unseen by the target's side, nor smelled or felt by
-## the target? Walking first gives them away. While the blow is under way "u.from_hiding" says it.
+## the target? A blow by hand keeps it over a rush of RUSH_FROM_HIDING tiles out of hiding; a longer walk, or any before a shot, does not
+## ("walk_steps": the tiles of the walk whose odds are worked out). While the blow is under way "u.from_hiding" says it.
 func from_hiding(u: BattleUnit, target: BattleUnit, from := NO_CELL) -> bool:
-	if walking_there or not (u.from_hiding or u.low) or target.team == u.team or target.data.is_object() or senses(target, u):
+	if walking_there or not (u.from_hiding or u.low or u.rush >= 0) or target.team == u.team or target.data.is_object() or senses(target, u):
 		return false
-	return u.from_hiding or ((from == NO_CELL or from == u.cell) and not side_sees(target.team, u))
+	var by_hand: bool = not u.data.weapon()["ranged"]
+	if u.from_hiding:
+		return by_hand or not u.rushing
+	if u.low and side_sees(target.team, u):
+		return false
+	var steps := maxi(0, u.rush)
+	if walk_steps >= 0:
+		steps += walk_steps
+	elif from != NO_CELL and from != u.cell:
+		return false
+	return steps == 0 or (by_hand and steps <= GameData.RUSH_FROM_HIDING)
 
 
-## Step 36b: set while the odds of a blow after a walk, or of one that follows the first, are worked out: no surprise in it.
+## Step 36b: set while the odds of a blow that follows the first are worked out: no surprise in it.
 var walking_there := false
+## Step 36b: the tiles walked before the blow whose odds are worked out (-1: none), for a rush out of hiding.
+var walk_steps := -1
 
 
 ## Step 36b: "u" comes out of hiding to act: whether it was unseen until now goes with the blow it strikes.
 func _break_cover(u: BattleUnit) -> void:
-	u.from_hiding = u.low and not side_sees(GameData.TEAM_ENEMY if u.team == GameData.TEAM_PLAYER else GameData.TEAM_PLAYER, u)
+	u.rushing = u.rush > 0
+	u.from_hiding = u.rush <= GameData.RUSH_FROM_HIDING if u.rushing \
+		else (u.low and not side_sees(GameData.TEAM_ENEMY if u.team == GameData.TEAM_PLAYER else GameData.TEAM_PLAYER, u))
+	u.rush = -1
 	u.low = false
 
 
@@ -1014,7 +1030,7 @@ func reveal(u: BattleUnit) -> void:
 	if not fog or u == null:
 		return
 	var was := shown(u)
-	if u.low:
+	if u.low or u.rush >= 0:
 		_break_cover(u)  # step 36a: a blow gives them away
 	revealed[u] = "this" if u == current else "next"
 	_rouse()  # step 34c: a blow struck either way rouses a lair's garrison
@@ -1180,6 +1196,7 @@ func _next_turn() -> void:
 		current.poison = maxi(current.poison, 1)  # step 38a: the cocoon poisons as long as it holds
 	current.interposing = false
 	current.from_hiding = false  # step 36b
+	current.rush = -1
 	current.ap = current.data.max_ap + current.gift_ap  # step 38f: given to it by a lord's command or a warden's oath
 	current.gift_ap = 0
 	current.set_heaped(false)
@@ -2125,14 +2142,16 @@ func _approach_tooltip(attacker: BattleUnit, target: BattleUnit, plan: Dictionar
 	var path: Array = plan["path"]
 	var lines: Array = [tr("Attack %s") % target.data.display_name]
 	lines.append(tr("Reach them in %d tile(s), then strike: %d%% to hit") % [path.size(), int(plan["chance"])])
-	walking_there = true  # step 36b: a step gives them away
+	walk_steps = path.size()  # step 36b: a rush out of hiding
 	var dmg := damage_range(attacker, target)
 	lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
 	if armor_line(attacker, target) != "":
 		lines.append(armor_line(attacker, target))  # step 20a-1
-	walking_there = false
-	if attacker.low:
-		lines.append(tr("Walking out of hiding gives them away: no surprise."))
+	if surprise_line(attacker, target) != "":
+		lines.append(surprise_line(attacker, target))
+	elif attacker.low or attacker.rush >= 0:
+		lines.append(tr("No surprise: only a blow by hand after a rush of %d tiles or less.") % GameData.RUSH_FROM_HIDING)
+	walk_steps = -1
 	var cost := attacker.ap - int(plan["ap_left"])
 	lines.append(tr("Cost: %d AP (%d left after the blow)") % [cost, int(plan["ap_left"])])
 	var tiring := fatigue_line(attacker, walk_fatigue(attacker, path.size()) + blow_fatigue(attacker))  # step 19c
@@ -2411,6 +2430,8 @@ func path_steps(u: BattleUnit, path: Array) -> int:
 
 func _pay_step(u: BattleUnit, cell := NO_CELL) -> void:
 	u.moved = true  # step 18b: Dug in counts only for who has not
+	if u.rush >= 0:
+		u.rush += 1  # step 36b
 	_count_step(u)
 	if u.wall_kept:
 		u.set_shield_wall(false)  # step 18c: The wall stands only where it is
@@ -4114,7 +4135,9 @@ func strike_plan(attacker: BattleUnit, target: BattleUnit) -> Dictionary:
 		var cell: Vector2i = c
 		if cell == attacker.cell or not reaches(attacker, target.cell, cell):
 			continue
+		walk_steps = int(flood[c]["dist"])  # step 36b
 		var key := [int(flood[c].get("risk", 0)), int(flood[c]["dist"]), -hit_chance(attacker, target, cell)]
+		walk_steps = -1
 		if best_key.is_empty() or key < best_key:
 			best_key = key
 			best = cell
@@ -4304,6 +4327,8 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 	var stopped := false
 	var spotted := false  # step 34b: a new enemy came into sight: the move stops at the first tile they can stand on
 	refresh_fog()
+	if unit.low and unit == current and not side_sees(GameData.TEAM_ENEMY if unit.team == GameData.TEAM_PLAYER else GameData.TEAM_PLAYER, unit):
+		unit.rush = 0  # step 36b: out of hiding, unseen until now
 	var sighted := sighted_by(unit.team) if fog else []
 	for step in path:
 		if spotted and not unit.running and can_land(unit, unit.cell):  # (step 38a: nothing seen stops a charge)
@@ -5326,8 +5351,8 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("A throw at a shield, for %d%% of the damage: a hit leaves the pilum hanging in it, and the shield counts for nothing until its bearer wrenches it free (%d AP).") % [roundi(action_damage_share(u, id) * 100.0), int(GameData.ACTIONS["wrench_free"]["ap"])]
 		"lie_low":  # step 36a
 			text = tr("Beside a tree, a rock, a hut or crates: seen only from %d tile(s) away here (%s), until they move, strike, are hit or do anything but catch their breath, use the bag or bind a wound. Wolves and boars still smell them, spiders feel those who move.") % [hide_distance(u), hide_text(u)]
-			text += "\n" + tr("Their first blow or shot from there, at someone whose side does not see them, is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve. Walking first spoils it.") \
-				% [GameData.SURPRISE_HIT, roundi(100.0 * GameData.SURPRISE_DAMAGE)]  # step 36b
+			text += "\n" + tr("Their first blow or shot from there, at someone whose side does not see them, is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve. A blow by hand may end a rush of up to %d tiles; a longer walk, or walking before a shot, spoils it.") \
+				% [GameData.SURPRISE_HIT, roundi(100.0 * GameData.SURPRISE_DAMAGE), GameData.RUSH_FROM_HIDING]  # step 36b
 		"wrench_free":
 			text = tr("Wrenches the pilum out of the shield, which counts again.")
 		"none_shall_pass":

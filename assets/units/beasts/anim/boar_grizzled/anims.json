@@ -18,5 +18,17 @@
 	"death": {
 		"frames": 4,
 		"time": 0.1
+	},
+	"bowl_over": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"charge": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"toss": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

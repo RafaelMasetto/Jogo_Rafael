@@ -18,5 +18,13 @@
 	"death": {
 		"frames": 12,
 		"time": 0.05
+	},
+	"crushing_hold": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"lock_jaws": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

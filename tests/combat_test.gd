@@ -2191,7 +2191,16 @@ func _test_attack_and_fall() -> void:
 ## idle by itself, and the health bar stays; a look whose clip is not painted yet plays its plain bite.
 func _test_beast_actions(b: Battle, merc: BattleUnit) -> void:
 	for t in [["wolf", "wolf_black", ["hamstring", "harry"]], ["warg", "warg", ["drag_down", "lunge", "call_the_hunt"]], ["dire_wolf", "wolf_dire", ["bone_breaker", "shake_and_fling", "dread_howl"]],
-			["giant_spider", "spider_black", ["web", "pounce", "reel_in"]], ["spitting_spider", "spider_spitting", ["blinding_spit", "acid_spatter"]]]:
+			["giant_spider", "spider_black", ["web", "pounce", "reel_in"]], ["spitting_spider", "spider_spitting", ["blinding_spit", "acid_spatter"]],
+			["wolf", "wolf_grey", ["hamstring", "harry"]], ["dire_wolf", "wolf_dire_pale", ["bone_breaker", "shake_and_fling", "dread_howl"]],
+			["giant_spider", "spider_cave", ["web", "pounce", "reel_in"]], ["giant_spider", "spider_venom", ["web", "pounce", "reel_in"]],
+			["spider_broodmother", "spider_skullback", ["spawn", "cocoon", "silk_the_ground"]],
+			["boar", "boar_brown", ["bowl_over", "charge", "toss"]], ["boar", "boar_black", ["bowl_over", "charge", "toss"]],
+			["boar", "boar_grizzled", ["bowl_over", "charge", "toss"]], ["boar", "boar_red", ["bowl_over", "charge", "toss"]],
+			["great_boar", "boar_great", ["trample", "shoulder_barge", "stand_at_bay"]], ["great_boar", "boar_great_black", ["trample", "shoulder_barge"]],
+			["razorback", "boar_razorback", ["razor_sweep", "gouging_run", "shake_it_off"]],
+			["gold_ant", "ant_gold", ["formic_spray", "haul_away"]], ["ant_soldier", "ant_soldier", ["lock_jaws", "crushing_hold"]],
+			["ant_queen", "ant_queen", ["rally_scent", "call_the_brood"]]]:
 		var baked := PixelArt.beast_animations(t[1])
 		for clip in t[2]:
 			_check(baked.has(clip) and int(baked[clip]["frames"]) == 12, "%s has its %s, twelve frames" % [t[1], clip])

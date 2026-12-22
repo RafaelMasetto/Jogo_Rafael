@@ -18,5 +18,17 @@
 	"death": {
 		"frames": 4,
 		"time": 0.1
+	},
+	"cocoon": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"silk_the_ground": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"spawn": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

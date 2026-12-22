@@ -87,10 +87,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   painted**: cut and baked are the black, red, scarred, mangy and brindled wolves, the warg, the rust and tawny dire wolves,
   the pale one's howl, the black spider and the spitting spider (Hamstring, Drag down, Web and Blinding spit play in battle
   now; the other clips wait for step 38's actions, whose `motion` takes the clip's name: `harry`, `lunge`, `call_the_hunt`,
-  `bone_breaker`, `shake_and_fling`, `dread_howl`, `pounce`, `reel_in`, `acid_spatter`). **Two are to repaint** (in the queue; right
-  moves, wrong coat): the grey wolf (`wolf_grey_a2`, paler and softer than its own sheet) and the pale dire wolf's sheet A
-  (`wolf_dire_pale_a2`, blue-white instead of ivory). The spiderling's sheets A and B and the broodmother's are open to paint.
-  **Next**: cut each new sheet (`tools/cut_beast_actions.gd`, the commands in the prompt file), and 38a.
+  `bone_breaker`, `shake_and_fling`, `dread_howl`, `pounce`, `reel_in`, `acid_spatter`). **The second batch is in**
+  (2026-12-21): twenty-four more sheets cut and baked: the grey wolf and the pale dire wolf's A (both repaints hold), the cave and venom
+  spiders, the broodmother (A, B), the four wild boars, the great boar and the razorback (A, B), the black great boar's A, the
+  gold ant's, the soldier's and the queen's A. Those whose action is in the game play at once. The spiderling's two sheets and
+  the ants' icons (`monster_icons/sheet_a.jpeg`) are in too, with 38d. **Still to
+  paint**: the black great boar's B, the white razorback, the red ant, and the ants' B sheets.
+  **Next**: cut each new sheet (`tools/cut_beast_actions.gd`, the commands in the prompt file).
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,

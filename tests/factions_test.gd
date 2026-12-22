@@ -1196,7 +1196,7 @@ func _test_ants() -> void:
 			_check((painted or PixelArt.is_code_beast(look)) and GameData.BEAST_LOOK_NAMES.has(look), "%s is drawn in code or painted, and named" % look)
 			if painted:
 				var anims := PixelArt.beast_animations(look)
-				_check(anims.size() == 5 and int(anims["idle"]["frames"]) == 12 and is_equal_approx(float(anims["walk"]["time"]), 0.03),
+				_check(anims.size() >= 5 and int(anims["idle"]["frames"]) == 12 and is_equal_approx(float(anims["walk"]["time"]), 0.03),
 						"%s plays 12-frame clips at half the time a frame" % look)
 			var u := Combatant.create(kit_id, _seeded(5), true)
 			u.look_id = look

@@ -18,5 +18,17 @@
 	"death": {
 		"frames": 4,
 		"time": 0.1
+	},
+	"gouging_run": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"razor_sweep": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"shake_it_off": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

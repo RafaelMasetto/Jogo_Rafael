@@ -19,7 +19,15 @@
 		"frames": 4,
 		"time": 0.1
 	},
+	"bone_breaker": {
+		"frames": 12,
+		"time": 0.05
+	},
 	"dread_howl": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"shake_and_fling": {
 		"frames": 12,
 		"time": 0.05
 	}

@@ -18,5 +18,13 @@
 	"death": {
 		"frames": 4,
 		"time": 0.1
+	},
+	"shoulder_barge": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"trample": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

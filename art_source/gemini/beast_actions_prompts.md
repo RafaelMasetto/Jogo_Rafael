@@ -50,8 +50,25 @@ scale that stands its first frame as tall as the look's still, a leap kept in th
 | dire wolves (rust, tawny; pale B) | `.../actions/wolf_dire_a.jpeg wolf_dire bone_breaker,shake_and_fling`; `wolf_dire_b.jpeg wolf_dire dread_howl silk=dread_howl scale=0.429` |
 | black spider | `.../actions/spider_black_a.jpeg spider_black web,pounce rows=1,2,4,5 silk=web like=attack`; `spider_black_b.jpeg spider_black reel_in silk=reel_in like=attack` |
 | spitting spider | `.../actions/spider_spitting_a.jpeg spider_spitting blinding_spit,acid_spatter silk=acid_spatter` |
+| grey wolf | `.../actions/wolf_grey_a2.jpeg wolf_grey hamstring,harry tone=yes` |
+| pale dire wolf A | `.../actions/wolf_dire_pale_a2.jpeg wolf_dire_pale bone_breaker,shake_and_fling scale=0.2145 stance=bone_breaker` |
+| cave spider | `.../actions/spider_cave_a.jpeg spider_cave web,pounce silk=web,pounce solid=web,pounce like=attack`; `spider_cave_b.jpeg spider_cave reel_in silk=reel_in solid=reel_in like=attack` |
+| venom spider | `.../actions/spider_venom_a.jpeg spider_venom web,pounce silk=web like=attack`; `spider_venom_b.jpeg spider_venom reel_in silk=reel_in like=attack` |
+| broodmother | `.../actions/spider_skullback_a.jpeg spider_skullback spawn,cocoon silk=spawn,cocoon solid=spawn`; `spider_skullback_b.jpeg spider_skullback silk_the_ground silk=silk_the_ground solid=silk_the_ground` |
+| wild boars (all four) | `.../actions/boar_brown_a.jpeg boar_brown bowl_over,charge silk=bowl_over,charge`; `boar_brown_b.jpeg boar_brown toss silk=toss` |
+| great boar, razorback | `.../actions/boar_great_a.jpeg boar_great trample,shoulder_barge silk=trample,shoulder_barge` (the black one the same); `boar_great_b.jpeg boar_great stand_at_bay silk=stand_at_bay`; `boar_razorback_a.jpeg boar_razorback razor_sweep,gouging_run silk=razor_sweep,gouging_run`; `boar_razorback_b.jpeg boar_razorback shake_it_off silk=shake_it_off scale=0.466` |
+| gold ant, soldier, queen | `.../actions/ant_gold_a.jpeg ant_gold formic_spray,haul_away silk=formic_spray`; `ant_soldier_a.jpeg ant_soldier lock_jaws,crushing_hold`; `ant_queen_a.jpeg ant_queen rally_scent,call_the_brood silk=rally_scent,call_the_brood` |
 
-**Painted so far** (2026-12-21). **In the game: the black, red, scarred, mangy and brindled wolves, the warg (A, B),
+**The second batch** (2026-12-21, in the evening): twenty-four more sheets, all cut and baked. **Both repaints hold**: the grey wolf
+(its coat came a little mauve: the cutter's `tone` shifts its greys to its own sheet's) and the pale dire wolf's A (ivory
+again; its first frame's ears are cut off at the sheet's top, so the clip's last frame, the same stance, stands in). The cave and the
+venom spiders (A, B; the venom one's A carries the black spider's red squiggle on its head, copied from the attached sheet, where
+its own has a red diamond: hardly seen at the game's size), the broodmother (A, B), the four wild boars (A, B),
+the great boar (A, B), the black one's A, the razorback (A, B), and the gold ant's, the soldier's and the queen's A. **The spiderling's sheets A and B hold** (its own animal, the
+death curling up) and wait for step 38d, which brings the creature into the game (`tools/cut_beast_sheet.gd`). The shared text
+now keeps the ears inside the sheet and the first sheet's marks out of a variation.
+
+**The first batch** (2026-12-21). **In the game: the black, red, scarred, mangy and brindled wolves, the warg (A, B),
 the rust and the tawny dire wolves (A, B), the pale one's howl (B), the black spider (A, B) and the spitting spider**, each its
 own animal, the blow on frame 6 (the brindled and the scarred wolves a little paler than their own sheets: worth a look in
 play). **The pale dire wolf's sheet A is to repaint** (`wolf_dire_pale_a2`, below): its moves are right, but its coat came a
@@ -77,7 +94,9 @@ and evenly spaced, the outline and the colours held to the animal's own sheet.
 > place, as on a treadmill, and never crosses into the next cell. The beast is exactly the same in every frame: the same
 > size, the same build, the same colours and marks. **It is the animal of its own attached sheet, pixel for pixel in
 > style**: the same depth of colour, never paler, greyer or softer, and the same **thick near-black outline**, unbroken all
-> round it. The sheet has **exactly as many rows as said below, not one more**, evenly spaced from the top to the bottom.
+> round it. The sheet has **exactly as many rows as said below, not one more**, evenly spaced from the top to the bottom, with
+> clear white above the highest ear, leg or tail of every row: nothing is cut off. When the first attached sheet shows
+> another animal, only its moves are taken: **none of that animal's marks** (a stripe, a scar, a pattern on the head).
 > Only the beast: no enemy, no person, no other animal is drawn (unless
 > the move says so); where it bites or strikes, it strikes the empty air in front of it, at the height the move gives. No
 > motion lines, no sound lines, no glow, no magic sparkles.

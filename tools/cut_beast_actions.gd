@@ -12,22 +12,32 @@ extends SceneTree
 ## stance may be painted lower), and each clip set so that its first frame stands there. A frame whose feet are above its row's ground line stays above it (a leap).
 ##
 ## Usage (from the project folder):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_actions.gd -- SHEET LOOK CLIP[,CLIP] [rows=1,2,4,5] [white=0.88] [silk=web] [like=attack] [scale=0.429] [check=FILE.png]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_actions.gd -- SHEET LOOK CLIP[,CLIP] [rows=1,2,4,5] [white=0.88] [silk=web] [like=attack] [scale=0.429] [solid=CLIP] [stance=CLIP] [tone=yes] [check=FILE.png]
 ## silk: the clips with white silk or pale spray, whose light pixels are kept (the pale fringe is cleared only beside the
 ## outline). like: the look's clip whose first frame has the pose of this sheet's first frame ("attack" when the sheet
 ## starts from the crouch before the bite, as the black spider's; the idle otherwise): the size is taken from it.
 ## scale: the shrink itself, when neither fits (a sheet B that starts from a lowered head takes its sheet A's). check: a picture of the look's idle and bite over the new clips, four times their size, to judge them by.
+## solid: the clips where a big lump of silk must not be taken for a gap (the broodmother's egg sac): only an enclosed
+## white as pure as the sheet's is cleared.
+## stance: the clips whose first frame came spoiled (the pale dire wolf's ears cut off at the sheet's top): their last frame,
+## the same stance, stands in for it (give the scale too, as the first frame's height is wrong).
+## tone: "yes" when the whole coat came with a tint (the grey wolf's second sheet, a brownish mauve): its greys are shifted,
+## dark, middle and light each by its own difference, to those of the look's idle; strong colours (mouth, eyes) stay.
 ## Then run tools/import_beast_animations.gd and Godot's --import.
 
 const SheetWhite := preload("res://tools/sheet_white.gd")
 const ANIMS := "res://art_source/pixellab/anims_beasts/"
 const COLS := 6
 const MIN_PATCH := 20
+## How light an enclosed patch must be to be the background in a clip with solid silk (solid=).
+const PURE_WHITE := 0.965
 ## A row of the picture belongs to a band of beasts when it has more than this many painted pixels (JPEG specks have fewer).
 const BAND_PIXELS := 6
 ## A speck touching the cell's side edge, smaller than this, is the neighbour's paw or silk.
 const SPILL := 60
 const ZOOM := 4
+## How light the dark, middle and light greys of a coat are (tone=yes).
+const TONES := [0.15, 0.45, 0.78]
 const GREY := Color(0.42, 0.42, 0.42)
 
 
@@ -70,9 +80,12 @@ func _cut(path: String, look: String, clips: PackedStringArray, options: Diction
 		return false
 	var stand := still.get_used_rect()
 	var done := {}
+	var solids: PackedStringArray = String(options.get("solid", "")).split(",", false)
+	var spoiled: PackedStringArray = String(options.get("stance", "")).split(",", false)
 	var scale := float(options.get("scale", "0"))
 	for i in clips.size():
-		var frames: Array = _row(sheet, bands[rows[i * 2]], white, 0) + _row(sheet, bands[rows[i * 2 + 1]], white, COLS - 1)
+		var solid := solids.has(clips[i])
+		var frames: Array = _row(sheet, bands[rows[i * 2]], white, 0, solid) + _row(sheet, bands[rows[i * 2 + 1]], white, COLS - 1, solid)
 		var first: Dictionary = frames[0]
 		if scale == 0.0:
 			scale = float(stand.size.y) / (first["used"] as Rect2i).size.y
@@ -95,10 +108,16 @@ func _cut(path: String, look: String, clips: PackedStringArray, options: Diction
 			if at.y < 0 or at.x < 0 or at.x + part.get_width() > out.get_width():
 				print("  %s frame %d leaves the canvas: %s at %s" % [clips[i], n + 1, part.get_size(), at])
 			out.blend_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), at)
-			out.save_png(dir.path_join("frame_%03d.png" % n))
 			placed.append(out)
+		if spoiled.has(clips[i]):
+			placed[0] = placed[-1].duplicate()
 		done[clips[i]] = placed
 		print("%s %s: %d frames (scale %.3f)" % [look, clips[i], placed.size(), scale])
+	if options.has("tone"):
+		_match_tone(look, done)
+	for clip in done:
+		for n in (done[clip] as Array).size():
+			(done[clip][n] as Image).save_png(ProjectSettings.globalize_path(ANIMS + look).path_join("%s/frame_%03d.png" % [clip, n]))
 	if options.has("check"):
 		_check(look, done, String(options["check"]))
 	return true
@@ -125,11 +144,16 @@ func _bands(sheet: Image, white: float) -> Array[Vector2i]:
 
 ## A row's six frames, their white cleared: {"image", "used", "lift": how far its lowest pixel is above the row's ground}.
 ## The ground is where the row's stance stands ("stance": a clip's first frame, or its last): silk may hang lower than the feet.
-func _row(sheet: Image, band: Vector2i, white: float, stance: int) -> Array:
+func _row(sheet: Image, band: Vector2i, white: float, stance: int, solid: bool) -> Array:
 	var cell := sheet.get_width() / COLS
 	var out := []
 	for c in COLS:
-		var img := SheetWhite.clear(sheet.get_region(Rect2i(c * cell, band.x, cell, band.y)), white, MIN_PATCH)
+		var img := sheet.get_region(Rect2i(c * cell, band.x, cell, band.y))
+		if solid:
+			# The white outside first, then only the enclosed patches as pure as the sheet itself (between the legs).
+			img = SheetWhite.clear(SheetWhite.clear(img, white, img.get_width() * img.get_height()), PURE_WHITE, MIN_PATCH)
+		else:
+			img = SheetWhite.clear(img, white, MIN_PATCH)
 		_drop_spill(img)
 		var used := img.get_used_rect()
 		out.append({"image": img, "used": used})
@@ -195,6 +219,63 @@ func _clear_outline_fringe(img: Image) -> void:
 				gone.append(Vector2i(x, y))
 	for p in gone:
 		img.set_pixelv(p, Color(0, 0, 0, 0))
+
+
+## The clips' greys shifted to the idle's: the mean colour of the dark, middle and light greys of each, and between those
+## three the shift goes smoothly from one to the next.
+func _match_tone(look: String, done: Dictionary) -> void:
+	var idle: Array[Image] = []
+	while FileAccess.file_exists(ProjectSettings.globalize_path(ANIMS + look + "/idle/frame_%03d.png" % idle.size())):
+		var img := Image.load_from_file(ProjectSettings.globalize_path(ANIMS + look + "/idle/frame_%03d.png" % idle.size()))
+		img.convert(Image.FORMAT_RGBA8)
+		idle.append(img)
+	var painted: Array[Image] = []
+	for clip in done:
+		painted.append_array(done[clip])
+	var want := _tones(idle)
+	var have := _tones(painted)
+	var shift: Array[Vector3] = []
+	for b in TONES.size():
+		shift.append(want[b] - have[b])
+	print("  toned: dark %s, middle %s, light %s" % [shift[0] * 255.0, shift[1] * 255.0, shift[2] * 255.0])
+	for img in painted:
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a < 0.5 or not _is_grey(c):
+					continue
+				var l := (c.r + c.g + c.b) / 3.0
+				var by := shift[0]
+				if l >= TONES[2]:
+					by = shift[2]
+				elif l >= TONES[1]:
+					by = shift[1].lerp(shift[2], (l - TONES[1]) / (TONES[2] - TONES[1]))
+				elif l > TONES[0]:
+					by = shift[0].lerp(shift[1], (l - TONES[0]) / (TONES[1] - TONES[0]))
+				img.set_pixel(x, y, Color(clampf(c.r + by.x, 0, 1), clampf(c.g + by.y, 0, 1), clampf(c.b + by.z, 0, 1), c.a))
+
+
+## The mean colour of the greys nearest each of TONES.
+func _tones(images: Array[Image]) -> Array[Vector3]:
+	var sum: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+	var count := [0, 0, 0]
+	for img in images:
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a < 0.5 or not _is_grey(c):
+					continue
+				var l := (c.r + c.g + c.b) / 3.0
+				var b := 0 if l < (TONES[0] + TONES[1]) / 2.0 else (1 if l < (TONES[1] + TONES[2]) / 2.0 else 2)
+				sum[b] += Vector3(c.r, c.g, c.b)
+				count[b] += 1
+	for b in sum.size():
+		sum[b] /= maxi(1, count[b])
+	return sum
+
+
+func _is_grey(c: Color) -> bool:
+	return maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b)) < 0.22
 
 
 ## The look's idle and bite, then the new clips, a row each, on grey.

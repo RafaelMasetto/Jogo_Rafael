@@ -1926,7 +1926,9 @@ tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames
                               give 12-frame clips (A idle and walk, B bite and death, the hit from the death's start),
                               which import_beast_animations.gd plays at half the time a frame
 tools/cut_beast_actions.gd     cuts a beast's action sheet (Gemini, two rows of six a clip) into the clips of its own
-                              actions, at its own size, a leap kept in the air; import_beast_animations.gd bakes them
+                              actions, at its own size, a leap kept in the air; it can keep solid silk, stand a clip's last
+                              frame in for a spoiled first one, and shift a tinted coat to the look's own greys;
+                              import_beast_animations.gd bakes them
 tools/cut_body_sheet.gd        cuts a people's bare body painted in Gemini (6x4 on white: idle 6, walk 12, hit 6) into its
                               frames at its right height, on its set's canvas by the feet (art_source/gemini/bodies/<set>/),
                               and a comparison beside the human and the old body (<set>_compare.png); not in the game yet

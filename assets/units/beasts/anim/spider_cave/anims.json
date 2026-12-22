@@ -18,5 +18,17 @@
 	"death": {
 		"frames": 4,
 		"time": 0.1
+	},
+	"pounce": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"reel_in": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"web": {
+		"frames": 12,
+		"time": 0.05
 	}
 }

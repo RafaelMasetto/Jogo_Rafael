@@ -3,7 +3,8 @@
 Every monster has actions and passives of its own since step 38 (`docs/monster_kits.md`). Until its picture is painted an
 action borrows another's and a passive shows the Beast branch's emblem. One sheet a kind, as its kit comes into the game;
 **sheet A: the gold ants** (38b), with *Cut them free* (38a); **sheet B: the wolves** (38c), with *Scatter the bones*; **sheet C: the
-spiders** (38d), with two of the boars'; **sheet D: the boars** (38e); **sheets E and F: the undead** (38f), their actions and their passives.
+spiders** (38d), with two of the boars'; **sheet D: the boars** (38e); **sheets E and F: the undead** (38f), their actions and their passives;
+**sheets G and H: the orcs** (38g), the ranks' and the chiefs'.
 
 The style is the skill icons' (`skill_pictures_repairs_prompts.md`), its rules `icon_lessons.md`. The ants' shapes and colours
 are their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) and their own battle sheets.
@@ -242,7 +243,7 @@ sheet comes out even. **Cut** with `--grid=4x3 --size=48` (Scuttle back and Blin
 >    of split wooden palings straight at us, both eyes screwed shut and streaming, its curled tusks full of splinters, its
 >    breath a cloud lit **burnt orange**. The broken wood flies out toward the edges.
 
-## Sheet D: the boars (9 cells, 3 across and 3 down)
+## Sheet D: the boars (9 cells, 3 across and 3 down; painted and in, 2026-12-22)
 
 38e's, all but *Bristling* and *Blind rage* (sheet C). **To cut**: `--grid=3x3 --size=48`, then as sheet A; `sire_of_the_sounder`
 comes off `TO_PAINT`. The boar's Trample is saved as **`boar_trample`** (`trample` is the centaurs' skill, painted already), and
@@ -298,7 +299,7 @@ comes off `TO_PAINT`. The boar's Trample is saved as **`boar_trample`** (`trampl
 >    shake, water and mud flying in a ring; a torn rope net the pale green of **seafoam** bursts into pieces round it, one shred
 >    still on a tusk, a snapped wooden stake in the air. Its eyes shut, its ears flung out.
 
-## Sheet E: the undead's actions (16 cells, 4 across and 4 down)
+## Sheet E: the undead's actions (16 cells, 4 across and 4 down; painted and in, 2026-12-22)
 
 38f's sixteen: the ranks' signatures, the lords' three each, and **Wrench it free**, the living's answer to a pilum in the shield.
 **To cut**: `--grid=4x4 --size=48`, then as sheet A: each action's `icon` in `GameData.ACTIONS` takes its own id.
@@ -388,7 +389,7 @@ comes off `TO_PAINT`. The boar's Trample is saved as **`boar_trample`** (`trampl
 >    shield lying on the ground, both hands on the shaft, wrenching the bent pilum out in a burst of splinters; its barbed
 >    point is just coming free. Effort and splinters, not a throw.
 
-## Sheet F: the undead's passives (15 cells, 5 across and 3 down)
+## Sheet F: the undead's passives (15 cells, 5 across and 3 down; painted and in, 2026-12-22)
 
 38f's fourteen, and the emblem of their branch. **To cut**: `--grid=5x3 --size=48` into `assets/ui/skill_icons/`; the fourteen come off
 `TO_PAINT` in `tests/progression_test.gd`, and `GameData.SKILL_BRANCHES["undead"]`'s `icon` takes `undead_branch`.
@@ -469,3 +470,161 @@ comes off `TO_PAINT`. The boar's Trample is saved as **`boar_trample`** (`trampl
 >    an old bronze legion helm with broad cheek-guards, a pale-blue point deep in each socket, over two crossed rusted swords,
 >    points down, with a sprig of dry grave ivy through the teeth. Simple and heavy: the **bone white** face is the brightest thing on
 >    the sheet and must read at the smallest size.
+
+## Sheet G: the orcs' ranks (20 cells, 5 across and 4 down)
+
+38g's eight ranks: the action of each and its passive, side by side, then the chiefs' three passives and **Tear it down**, the
+living's answer to a bone banner. **To cut**: `--grid=5x4 --size=48 --tolerance=0.045 --bg=` the sheet's own ground colour (as sheets D
+to F: figures that cover a cell's corner keep their dark ground otherwise) into `assets/ui/skill_icons/`; each action's `icon` in
+`GameData.ACTIONS` takes its own id, and the eleven passives come off `TO_PAINT` in `tests/progression_test.gd`.
+
+| Cell | Name | File |
+|---|---|---|
+| 1-5 | Prove yourself, Eager, Tusk butt, Thick skull, Blood frenzy | `prove_yourself`, `eager`, `tusk_butt`, `thick_skull`, `blood_frenzy` |
+| 6-10 | Feeds on pain, Iron advance, Ironback, Spiked ram, Wall of tusks | `feeds_on_pain`, `iron_advance`, `ironback`, `spiked_ram`, `wall_of_tusks` |
+| 11-15 | Pinning throw, Strong arm, Two at once, Close throw, Skull-splitter | `pinning_throw`, `strong_arm`, `two_at_once`, `close_throw`, `skull_splitter` |
+| 16-20 | Trophy-taker, Fear of the chief, Warchief's due, Feared above all, Tear it down | `trophy_taker`, `fear_of_the_chief`, `warchiefs_due`, `feared_above_all`, `tear_it_down` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_g.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/monster_icons/sheet_e.jpeg; art_source/gemini/bodies/orc_male/bare.png; art_source/gemini/bodies/orc_female/bare.png | prefix: Create an image, 5:4, painted in exactly the same style as the first two attached sheets. | grid: 5x4 | note: the orcs' ranks; the last two attachments only show what an orc man and an orc woman look like -->
+> [the monster icon style above]
+>
+> **This sheet has 20 icons, not 16: exactly 5 across and 4 down**, equal square cells, everything else as said above. The first
+> two attached sheets are the **style**. The last two are tiny pixel figures of an orc man and an orc woman, attached **only to
+> show their colours and build**: paint them in the style of the first two, larger and in full detail, never as pixels.
+> The **orcs** are one people, and must look it in every cell: a head taller than a man and half again as heavy, **grey-green
+> skin** gone blue-grey in the shadows, long thick arms, huge sloping shoulders, a small bald or black-haired head set low and
+> forward, a heavy brow over small **red eyes**, a broad flat nose, torn pointed ears, and **two yellowed tusks standing up
+> from the lower jaw**, always seen when the face is. Their gear is made of what was at hand: bristly boar hide sewn with
+> sinew, flat plates of bone, mail of odd rings and bent nails, iron plates hammered from pots, shields of hide and bones,
+> black iron blades with notched edges. None is a green cartoon goblin, a troll of stone, a pig-faced man, a muscle-bound hero
+> or a horned demon. Living people are mercenaries in leather, mail and iron helmets, smaller than any orc beside them, faces
+> dim under a nasal bar or turned from us.
+>
+> The 20 icons, left to right, top to bottom:
+>
+> 1. **Prove yourself** (the young one strikes whoever an elder has hit; accent: lemon yellow). A lanky young orc with short tusks
+>    and a **lemon-yellow** rag tied round one arm, seen from the side, whole, both feet off the ground, bringing a spiked club down
+>    with both hands on a mercenary's round shield that is **already split** and held by a kneeling man. All eagerness, no guard.
+> 2. **Eager** (it is there before anyone is ready; accent: mint green). The same young orc alone, seen from the front, running straight at us
+>    far ahead of three small dark figures of his elders on the rim of the ground behind him, mouth wide open, a **mint-green**
+>    feather bouncing on a thong at his neck. The gap behind him is the picture.
+> 3. **Tusk butt** (a headbutt that dazes; accent: sky blue). Close, from the side: an orc's brow and tusks on the left crash into the face of
+>    a mercenary's iron nasal helmet on the right; the helmet has jumped back a hand's breadth with a **dent** in its brow, the
+>    man's **sky-blue** neck scarf flying up. Two heads and shoulders, cut off by the side edges; no weapon.
+> 4. **Thick skull** (a blow on the head does little; accent: pale gold). An orc's head and shoulders from the front, scowling up under his
+>    brow at a **broken sword**: its blade has snapped on the crown of his bald skull, where there is only a scratch, and the two
+>    pieces fly off to left and right, their edges lit **pale gold**. He looks annoyed, not hurt.
+> 5. **Blood frenzy** (it throws its guard away; accent: blood red). A huge orc from the front, whole, head flung back, howling at the sky, arms
+>    thrown wide with a notched great cleaver in one hand, his hide jerkin torn open, his chest smeared with **blood-red** hand
+>    prints of war paint. Nothing guards him anywhere.
+> 6. **Feeds on pain** (hurt, it only gets faster; accent: hot orange). Close, from the side: an orc's scarred forearm and fist in front of his
+>    own grinning, tusked face; he has pulled a broken arrow out of the arm **with his teeth**, and grins round it; the wound's edge
+>    and his eye lit **hot orange** by a torch beyond the cell. Unlike cell 4: he enjoys it.
+> 7. **Iron advance** (walks through the blows; accent: steel blue). Seen from the side: an orc in plates hammered from cooking pots, head down
+>    behind an iron war-mask, takes one long heavy step to the right **between** two mercenaries at the cell's edges, whose sword and
+>    axe strike sparks and glance from his shoulders; a **steel-blue** rag hangs from the pot handle on his shoulder.
+> 8. **Ironback** (nothing moves it; accent: copper). Seen from **behind**: the same orc's enormous back, whole, made of overlapping pot
+>    bottoms, one of bright **copper**; three men's hands and a shield push at him from the left edge, their boots sliding in
+>    the mud, and he does not lean a finger's breadth. He looks away from us, over his shoulder, bored.
+> 9. **Spiked ram** (the shield itself tears and shoves; accent: crimson). Seen from the side: a broad shield of hide stretched over bones, set
+>    with long **iron spikes and boar tusks**, driven by an orc's shoulder from the left edge into a man in mail who is thrown
+>    backward off his feet to the right, three **crimson** tears across his mail.
+> 10. **Wall of tusks** (two such shields together; accent: forest green). Seen straight from the front: two hide shields side by side, their
+>    rims set with upright **boar tusks like a fence**, a **forest-green** hand print on each; over them the brows and red eyes of two
+>    orcs in caps made of beasts' skulls. Nothing Roman about it: crooked, shaggy and toothed.
+> 11. **Pinning throw** (a javelin holds a man where he stands; accent: violet). Low and close to the ground: a mercenary's leather boot in
+>    mid-step, his leg cut off by the top edge, and a javelin **as thick as a wrist** driven slantwise through the tail of his long
+>    **violet** cloak and deep into the earth beside the boot, the cloth stretched tight. He is held by it, not wounded.
+> 12. **Strong arm** (throws farther than anyone; accent: turquoise). An orc from behind and a little to the side, from the waist up, his right arm drawn
+>    far back with a heavy iron-shod javelin, the muscles of back and arm **twice a man's**, a **turquoise** tattoo of bands round
+>    the arm; before him, small and far away on a rise, one tiny figure of a man with a shield.
+> 13. **Two at once** (two axes in one throw; accent: bright orange). Two short black throwing axes spinning side by side from left to right,
+>    each with a strip of **bright orange** cloth on its haft, one a little higher; at the left edge the orc's two big open hands,
+>    their forearms coming in from the edge, that have just let them go. Nobody is hit yet.
+> 14. **Close throw** (most dangerous at two paces; accent: rose pink). Very close: a mercenary's round wooden shield seen from **behind**, over
+>    his shoulder, his helmet's back at the lower left; a throwing axe has come **right through** the boards, its black blade a hand
+>    from his face, splinters flying toward us, the inside of the shield lined with **rose-pink** cloth.
+> 15. **Skull-splitter** (a blow aimed at the head; accent: ice blue). Seen from the side: a **stump of hardwood bound in iron** on a long haft,
+>    held by two orc fists at the top edge, lands square on the top of an **empty iron helmet standing on a chopping block**, which
+>    bursts apart at its rivets; its torn padding is **ice blue**. The helmet has nobody in it and stands on the wood.
+> 16. **Trophy-taker** (each kill frightens those near; accent: ivory). A thick leather belt round an orc's waist, his body cut off above and
+>    below by the cell's edges; from it hang by their straps three battered **helmets of dead men**, of three different makes, and he
+>    is tying on a fourth with one hand; bone toggles and a string of teeth, all lit **ivory**.
+> 17. **Fear of the chief** (they do not dare to run; accent: deep purple). A chief's huge iron-shod boot, cut off by the top edge, planted on a
+>    small rise; at both sides of it two orc warriors, no higher than the boot's knee, crouch **facing away from it toward the
+>    fight**, weapons ready, glancing back up at it with whites in their eyes; a **deep purple** cloak's hem hangs beside the boot.
+> 18. **Warchief's due** (he gains when his orcs kill; accent: amber). An orc warchief's great hand, palm up, at the end of a mailed arm from the
+>    right edge; two smaller orc hands from the left lay in it a mercenary's severed **purse, a ring and a bloodied sword hilt**,
+>    heads bowed at the edge; the gold in the palm shines **amber**.
+> 19. **Feared above all** (nobody runs while it lives; accent: scarlet). The Great Warchief's head alone from the front, filling the cell: a tall
+>    black helm with a grille of iron bars for a face, **six yellowed tusks of rivals** standing in a ring round its top like a
+>    crown, behind the bars two small eyes, and a **scarlet** smear of war paint down the middle. Still, silent, looking at us.
+> 20. **Tear it down** (the living break the orcs' banner; accent: warm tan). A mercenary in a **warm tan** quilted jack and iron helmet, whole, one
+>    boot against a pole of lashed long bones with a beast's skull and a torn red rag on it, heaving it over with both hands; the
+>    pole is **snapping** at the foot, earth flying, the skull just dropping off. Two orcs' backs, small, running off at the rim.
+
+## Sheet H: the orc chiefs' actions (9 cells, 3 across and 3 down)
+
+The three leaders', three each: the tusk-lord, the warchief, the great warchief. **To cut**: as sheet G, with `--grid=3x3`.
+
+| Cell | Name | File |
+|---|---|---|
+| 1-3 | Bellowed order, Blood oath, Make an example | `bellowed_order`, `blood_oath`, `make_an_example` |
+| 4-6 | Drive them forward, Throw down, Hunt the chief | `drive_them_forward`, `throw_down`, `hunt_the_chief` |
+| 7-9 | Gather the clans, Bone banner, Earth-shaker | `gather_the_clans`, `bone_banner`, `earth_shaker` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_h.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/monster_icons/sheet_e.jpeg; art_source/gemini/bodies/orc_male/bare.png; art_source/gemini/bodies/orc_female/bare.png | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 3x3 | note: the orc chiefs' actions; the last two attachments only show what an orc man and an orc woman look like -->
+> [the monster icon style above]
+>
+> **This sheet has 9 icons, not 16: exactly 3 across and 3 down**, equal square cells, everything else as said above. The first
+> two attached sheets are the **style**. The last two are tiny pixel figures of an orc man and an orc woman, attached **only to
+> show their colours and build**: paint them in the style of the first two, larger and in full detail, never as pixels.
+> The **orcs** are one people, and must look it in every cell: a head taller than a man and half again as heavy, **grey-green
+> skin** gone blue-grey in the shadows, long thick arms, huge sloping shoulders, a small bald or black-haired head set low and
+> forward, a heavy brow over small **red eyes**, a broad flat nose, torn pointed ears, and **two yellowed tusks standing up
+> from the lower jaw**, always seen when the face is. Their gear is made of what was at hand: bristly boar hide sewn with
+> sinew, flat plates of bone, mail of odd rings and bent nails, iron plates hammered from pots, shields of hide and bones,
+> black iron blades with notched edges. None is a green cartoon goblin, a troll of stone, a pig-faced man, a muscle-bound hero
+> or a horned demon. Living people are mercenaries in leather, mail and iron helmets, smaller than any orc beside them, faces
+> dim under a nasal bar or turned from us.
+>
+> Three chiefs, one to a row, and never to be taken for one another:
+> - row 1, the **tusk-lord**: a crude iron pot helm with two bull's horns, one tip broken off, a shirt of odd rings and nails,
+>   a one-handed axe and an iron-bound shield; a sergeant, loud and close to his men;
+> - row 2, the **warchief**: a closed iron war-mask with a snarling face and a red stripe across the eyes, plates hammered from
+>   pots, a two-handed notched blade; broad, heavy and cruel;
+> - row 3, the **great warchief**: the biggest, black steel plate with chains across the belly, a tall black helm with bars for a
+>   face and a ring of six tusks round its top; slow, and obeyed.
+>
+> The 9 icons, left to right, top to bottom:
+>
+> 1. **Bellowed order** (one of his strikes at once, at a word; accent: bright yellow). The tusk-lord's horned head from the side at the left,
+>    cut off at the chest, mouth roaring wide, spit flying, tusks bared, his neck cords standing out; at the right, small and
+>    whole, an orc warrior already swings an axe down **because of it**, a **bright yellow** rag on its haft. The shout is shown by the
+>    mouth, the spit and the warrior's leap, never by drawn waves.
+> 2. **Blood oath** (they swear, and strike harder; accent: blood red). Seen from above: four orc fists, each forearm coming in from another
+>    edge of the cell, clenched together over a **black cleaver** laid flat in the middle; each palm has been cut, and **blood-red**
+>    drops run between the fingers along the notched blade. Hands, blade and blood only.
+> 3. **Make an example** (one death for everyone to see; accent: burnt orange). The tusk-lord from the front, whole, standing on a rise with one
+>    boot on a slain mercenary's fallen shield, holding up by its strap at arm's length the dead man's **empty, cloven helmet**, a
+>    **burnt orange** plume hanging from it; at the bottom edge the backs of two living men's helmets, drawing together. No severed head.
+> 4. **Drive them forward** (all of them two steps nearer; accent: moss green). The warchief from the side at the left, whole, one arm flung out to
+>    the right, the other cracking a long **moss-green** knotted hide whip in the air above; before him three orc warriors, bent
+>    low, stumble into a run to the right, looking back at him. The whip touches nobody.
+> 5. **Throw down** (a man slammed to the ground; accent: electric blue). Seen from the side: the warchief, bent forward, holds a mercenary in mail
+>    by the belt and the collar and has just **slammed him flat on his back**, the earth cracking under him, his helmet's chin strap
+>    flying, his **electric blue** cloak spread under him like a splash. The man's arms and legs are flung up by the shock.
+> 6. **Hunt the chief** (every orc goes for their leader; accent: magenta). The warchief's masked head and shoulder from behind at the lower
+>    right, his thick arm pointing up and left with his notched blade; where it points, small on a rise, a mercenary captain
+>    stands alone in the open under a **magenta** pennon on a lance, and three pairs of red eyes in the dark round the rise are
+>    all turned on him.
+> 7. **Gather the clans** (two more come at the horn; accent: honey gold). The great warchief from the side, from the chest up, blowing a horn
+>    **as long as his arm, made from a giant ram's**, bound with **honey-gold** bands, its mouth to the right; beyond it on the rim of a
+>    hill two whole orc warriors, small, have just come over the crest at a run, answering it.
+> 8. **Bone banner** (near it no orc runs; accent: scarlet). No people: a tall pole of **long bones lashed with sinew**, driven into a small
+>    cairn of stones, a beast's horned skull on its top, a crossbar of ribs, and hanging from it a torn **scarlet** hide with a
+>    crude black hand print; strings of teeth and small bones swing from the crossbar. Upright, planted, whole.
+> 9. **Earth-shaker** (the ground throws everyone round it; accent: teal). Seen from above at a slant: the great warchief, whole, on one knee in the
+>    middle, his huge cleaver driven **to half its blade into the earth**; cracks run out from it in every direction, slabs of ground
+>    tilt up, and round him two mercenaries and one of his own orcs are tossed off their feet, one man's **teal** cloak flung over
+>    his head. Nobody is cut: the ground does it.

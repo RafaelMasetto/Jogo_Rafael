@@ -1065,8 +1065,8 @@ func _test_orcs_threat() -> void:
 	_check(c.gear("right_hand") == "orc_maw_cleaver", "a legendary orc's cleaver can reach the Maw of the Clan (%s)" % c.gear("right_hand"))
 	# The late hordes: more bloodragers, skullbreakers and ironbacks, fewer tuskers (step 23h-4: the skullbreakers).
 	var legend: Array = GameData.FACTIONS["orcs"]["tiers"][5]
-	_check(legend.count("orc_ironback") == 3 and legend.count("orc_bloodrager") == 2 and legend.count("orc_skullbreaker") == 2
-		and legend.count("orc_warrior") == 1 and legend.has("orc_great_warchief"), "the great horde: 3 ironbacks, 2 bloodragers, 2 skullbreakers, a tusker, under a great warchief")
+	_check(legend.count("orc_ironback") == 2 and legend.count("orc_bloodrager") == 2 and legend.count("orc_skullbreaker") == 2
+		and legend.count("orc_shield_tusk") == 1 and legend.has("orc_great_warchief"), "the great horde: 2 ironbacks, 2 bloodragers, 2 skullbreakers, a shield-tusk, under a great warchief")
 	for id in ["blood_fury", "too_stubborn_to_fall"]:
 		_check(str(GameData.SKILLS[id].get("desc", "")).length() > 40 and GameData.SKILLS[id]["branch"] == "orc", "%s: an Orc skill that says what it does" % id)
 
@@ -1257,6 +1257,22 @@ func _test_undead_kinds() -> void:
 		var mine: Array = kit["skills"].filter(func(s): return s != "reassemble")
 		_check(mine.size() == (2 if kit.get("leader", false) else 1) and mine.all(func(s): return GameData.KITS.keys().all(func(k): return k == kit_id or not GameData.KITS[k].get("skills", []).has(s))),
 			"... with a passive of its own (%s)" % [mine])
+	# Step 38g: the same for the orcs; the passives from their kits alone, whatever else they learn.
+	var orcs := {"orc_whelp": [["prove_yourself"], ["eager"]], "orc_warrior": [["tusk_butt"], ["thick_skull"]], "orc_bloodrager": [["blood_frenzy"], ["feeds_on_pain"]],
+		"orc_ironback": [["iron_advance"], ["ironback"]], "orc_shield_tusk": [["spiked_ram"], ["wall_of_tusks"]], "orc_spear_hurler": [["pinning_throw"], ["strong_arm"]],
+		"orc_axe_hurler": [["two_at_once"], ["close_throw"]], "orc_skullbreaker": [["skull_splitter"], ["trophy_taker"]],
+		"orc_warlord": [["bellowed_order", "blood_oath", "make_an_example"], ["fear_of_the_chief"]],
+		"orc_warchief": [["drive_them_forward", "throw_down", "hunt_the_chief"], ["warchiefs_due", "fear_of_the_chief"]],
+		"orc_great_warchief": [["gather_the_clans", "bone_banner", "earth_shaker"], ["feared_above_all"]]}
+	for kit_id in orcs:
+		var kit: Dictionary = GameData.KITS[kit_id]
+		_check(kit["actions"] == orcs[kit_id][0] and kit["skills"] == orcs[kit_id][1], "a %s has its own kit" % kit_id)
+		_check(GameData.KITS.keys().all(func(k): return k == kit_id or not GameData.KITS[k].get("actions", []).any(func(id): return orcs[kit_id][0].has(id))), "... and nobody else its actions")
+		for i in 6:
+			var orc := Combatant.create(kit_id, _seeded(40 + i), true, "orc")
+			var ranks: Array = orc.skills.filter(func(s): return GameData.SKILLS[s].get("kit_only", false))
+			_check(orcs[kit_id][0].all(func(id): return orc.action_ids().has(id) or (GameData.ACTIONS[id].has("hand") and not orc.holds_thrown()) or (GameData.ACTIONS[id].has("shield") and not orc.has_shield())) \
+				and ranks == orcs[kit_id][1] and orc.knows("blood_fury"), "a %s born with it, no other rank's passive learned (%s)" % [kit_id, ranks])
 	var merc := Combatant.create_recruit("hunter", _rng, "human")
 	_check(not GameData.SKILLS.keys().filter(func(s): return GameData.skill_branch(s) == "undead").any(func(s): return merc.in_pool(s)) and merc.action_ids().all(func(id): return not str(own).contains(id)),
 		"no mercenary learns what the dead know")

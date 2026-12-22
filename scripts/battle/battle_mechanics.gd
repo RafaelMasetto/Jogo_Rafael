@@ -14,6 +14,8 @@ extends RefCounted
 ##   Taunt       taunt() (as Call them out, from afar)
 ##   Rise again  GameData.REASSEMBLE: note_fall(), raise_bones(), scatter_bones()
 ##   Armor wear  knock_armor()
+##   The orcs    order_prey(), blood_oath(), make_an_example(), orc_kill(), drive_them_forward(), hunt_the_chief(), plant_banner(),
+##               tear_down(), earth_shaker() (step 38g)
 ##   The undead  locked_up(), shot_stopped(), follow(), chill(), oath(), raise_the_fallen(), wake_the_host() (step 38f)
 ##   The boars   toss(), barge(), run_plans(), shake_off() (step 38e)
 ##   The spiders reel_in(), acid_spatter(), burn(), scuttle_cells(), scuttle(), spawn(), silk_cells(), poison_turns() (step 38d)
@@ -660,6 +662,8 @@ func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
 		list.append(["grave_oath", GameData.OATH_HIT])
 	if u.cold_until >= battle.round_number and u.cold_hit > 0:
 		list.append(["grave_chill", -u.cold_hit])
+	if target.hunted_until >= battle.round_number and GameData.kin_of(u.data.kit_id) == "orcs" and target.team != u.team:
+		list.append(["hunt_the_chief", GameData.HUNTED_HIT])  # step 38g
 	if rallied(u):
 		list.append(["rally_scent", GameData.RALLY_SCENT])
 	if marked(target, u):
@@ -743,10 +747,10 @@ func hunt_prey(u: BattleUnit) -> BattleUnit:
 
 
 ## The way of each of the pack who can come nearer "prey" at once: [[unit, path], ...]. Not whoever has an enemy at its side.
-func hunt_way(o: BattleUnit, prey: BattleUnit) -> Array:
+func hunt_way(o: BattleUnit, prey: BattleUnit, tiles := GameData.HUNT_TILES) -> Array:
 	if o.rooted or not battle.enemies_of(o).filter(func(e): return BattleGrid.manhattan(e.cell, o.cell) == 1).is_empty():
 		return []
-	var flood := battle.move_flood(o, GameData.HUNT_TILES)
+	var flood := battle.move_flood(o, tiles)
 	var best := o.cell
 	for c in flood:
 		if BattleGrid.manhattan(c, prey.cell) < BattleGrid.manhattan(best, prey.cell) or (BattleGrid.manhattan(c, prey.cell) == BattleGrid.manhattan(best, prey.cell) \
@@ -1035,6 +1039,182 @@ func near_lord(u: BattleUnit) -> bool:
 		and bool(GameData.KITS.get(o.data.kit_id, {}).get("leader", false)) and BattleGrid.manhattan(o.cell, u.cell) <= GameData.LORD_RANGE)
 
 
+# ------------------------------------------------------------------ the orcs (step 38g)
+
+func _is_orc(u: BattleUnit) -> bool:
+	return GameData.kin_of(u.data.kit_id) == "orcs"
+
+
+## The orcs of "u"'s side within "tiles" of it, itself among them.
+func orcs_within(u: BattleUnit, tiles: int) -> Array:
+	return battle.units.filter(func(o): return o.team == u.team and o.is_alive() and not o.out_of_it() and _is_orc(o) and BattleGrid.manhattan(o.cell, u.cell) <= tiles)
+
+
+## A Blood frenzy: a blow of its that wounded gives it Health back.
+func blood_drunk(u: BattleUnit) -> void:
+	if u.frenzied:
+		_mend(u, GameData.FRENZY_HEALTH)
+
+
+func _mend(u: BattleUnit, health: int) -> void:
+	var back := mini(health, u.data.max_hp - u.data.hp)
+	if back <= 0 or not u.is_alive():
+		return
+	u.data.hp += back
+	u.queue_redraw()
+	_float(u, "+%d" % back, Color(0.6, 0.9, 0.55))
+
+
+## Whom a Bellowed order would have "o" strike: the weakest enemy its right hand's weapon reaches; null for nobody, or if "o" is
+## no orc or cannot strike.
+func order_prey(o: BattleUnit) -> BattleUnit:
+	if not _is_orc(o) or o.is_fleeing() or o.out_of_it():
+		return null
+	var was := o.data.forced_hand
+	o.data.forced_hand = "right_hand"
+	var foes := battle.enemies_of(o).filter(func(e): return e.is_alive() and battle.may_strike(o, e) and battle.reaches(o, e.cell, o.cell))  # (whatever AP it has left)
+	o.data.forced_hand = was
+	foes.sort_custom(func(a, b): return a.data.hp < b.data.hp)
+	return null if foes.is_empty() else foes[0]
+
+
+func blood_oath(u: BattleUnit) -> void:
+	for o in orcs_within(u, GameData.OATH_RANGE):
+		o.oath_until = battle.round_number + 1
+		o.queue_redraw()
+	_say(Loc.t("%s cuts its palm, and the orcs near it swear on the blood: +%d damage, this round and the next.") % [_name(u), GameData.OATH_DAMAGE])
+
+
+## Make an example killed: those who saw it test their nerve, and the orcs near take heart.
+func make_an_example(u: BattleUnit) -> void:
+	_float(u, Loc.t("An example!"), Color(1.0, 0.4, 0.3))
+	_say(Loc.t("%s holds up what is left for all to see.") % _name(u))
+	for o in orcs_within(u, GameData.EXAMPLE_RANGE):
+		o.heartened_until = battle.round_number + 1
+	_frighten(u, GameData.EXAMPLE_RANGE, GameData.NERVE_BONUS)
+
+
+func _frighten(u: BattleUnit, tiles: int, bonus: int) -> void:
+	for e in foes_within(u, tiles):
+		if not battle.feels_no_fear(e):
+			battle.morale_check(e, bonus)
+
+
+## Somebody fell to "killer": a skullbreaker's trophy frightens those near it, and a warchief near an orc that killed takes his due.
+func orc_kill(dead: BattleUnit, killer: BattleUnit) -> void:
+	if killer == null or killer.team == dead.team or not _is_orc(killer):
+		return
+	if killer.is_alive() and killer.data.knows("trophy_taker"):
+		_float(killer, Loc.t("A trophy!"), Color(1.0, 0.4, 0.3))
+		_say(Loc.t("%s takes a trophy.") % _name(killer))
+		_frighten(killer, GameData.TROPHY_RANGE, GameData.TROPHY_BONUS)
+	for o in orcs_within(killer, GameData.DUE_RANGE):
+		if o.data.knows("warchiefs_due"):
+			_mend(o, GameData.DUE_HEALTH)
+
+
+## The resolve an example made and a bone banner lend "u".
+func courage(u: BattleUnit) -> int:
+	return (GameData.EXAMPLE_RESOLVE if u.heartened_until >= battle.round_number else 0) + (GameData.BANNER_RESOLVE if near_banner(u) else 0)
+
+
+## The warchief drives them: every other orc with nobody at its side runs at the enemy nearest to it.
+func drive_them_forward(u: BattleUnit) -> void:
+	_say(Loc.t("%s drives the orcs forward.") % _name(u))
+	for o in battle.units.duplicate():
+		if o == u or o.team != u.team or not _is_orc(o) or not o.is_alive() or o.is_fleeing() or not battle.units.has(o):
+			continue
+		var way := drive_way(o)
+		if way.is_empty():
+			continue
+		await _run(o, way)
+		o.steps_taken = 0  # not of its own turn
+
+
+func drive_way(o: BattleUnit) -> Array:
+	var prey := hunt_prey(o)
+	return [] if prey == null or BattleGrid.manhattan(prey.cell, o.cell) <= 1 else hunt_way(o, prey, GameData.DRIVE_TILES)
+
+
+## Whom a warchief hunts: the most seasoned of the enemies it knows of (the highest level, then the most Health).
+func chief_of(u: BattleUnit) -> BattleUnit:
+	var foes := battle.known_enemies(u).filter(func(e): return e.is_alive() and not e.is_fleeing() and not e.data.is_object() and not e.out_of_it())
+	foes.sort_custom(func(a, b): return [a.data.level, a.data.max_hp] > [b.data.level, b.data.max_hp])
+	return null if foes.is_empty() else foes[0]
+
+
+func hunt_the_chief(u: BattleUnit) -> void:
+	var prey := chief_of(u)
+	if prey == null:
+		return
+	prey.hunted_until = battle.round_number + 1
+	prey.queue_redraw()
+	_float(prey, Loc.t("Hunted!"), Color(1.0, 0.4, 0.3))
+	_say(Loc.t("%s points at %s: every orc has +%d%% to hit them, this round and the next.") % [_name(u), _name(prey), GameData.HUNTED_HIT])
+
+
+func gather_the_clans(u: BattleUnit) -> void:
+	var cells := edge_cells(u.cell, GameData.CLANS_COUNT)
+	for c in cells:
+		summon("orc_warrior", u.team, c)
+	_say(Loc.t("%s calls the clans: %d more orcs come over the edge of the field.") % [_name(u), cells.size()])
+
+
+## The banner goes on the free tile next to its bearer that is farthest from the enemy.
+func plant_banner(u: BattleUnit) -> void:
+	var cells := cells_round(u.cell, 4, 1)
+	if cells.is_empty():
+		return
+	var foes := battle.known_enemies(u)
+	var near := func(c: Vector2i) -> int: return foes.reduce(func(least, e): return mini(least, BattleGrid.manhattan(e.cell, c)), 99)
+	cells.sort_custom(func(a, b): return near.call(a) > near.call(b))
+	battle.grid.set_banner(cells[0], u.team)
+	_say(Loc.t("%s plants a banner of bones: the orcs near it will not run.") % _name(u))
+
+
+func near_banner(u: BattleUnit) -> bool:
+	return not battle.grid.banners.is_empty() and _is_orc(u) and battle.grid.banners.keys().any(func(c): return battle.grid.banners[c] == u.team \
+		and BattleGrid.manhattan(c, u.cell) <= GameData.BANNER_RANGE)
+
+
+## The enemy's banner on "u"'s tile or next to it, NO_CELL for none.
+func enemy_banner(u: BattleUnit) -> Vector2i:
+	for c in battle.grid.banners:
+		if battle.grid.banners[c] != u.team and BattleGrid.manhattan(c, u.cell) <= 1:
+			return c
+	return Battle.NO_CELL
+
+
+func tear_down(u: BattleUnit) -> void:
+	var c := enemy_banner(u)
+	if c == Battle.NO_CELL:
+		return
+	battle.grid.clear_banner(c)
+	_float(u, Loc.t("Torn down!"), Color(0.6, 0.9, 0.55))
+	_say(Loc.t("%s tears down the banner of bones.") % _name(u))
+
+
+## Two at once: the weakest other enemy next to "first" that the second axe reaches; null for none (both go to the first).
+func second_mark(u: BattleUnit, first: BattleUnit) -> BattleUnit:
+	var near := battle.ability_targets(u, "two_at_once").filter(func(e): return e != first and BattleGrid.manhattan(e.cell, first.cell) == 1)
+	near.sort_custom(func(a, b): return a.data.hp < b.data.hp)
+	return null if near.is_empty() else near[0]
+
+
+## Everyone beside it, friend or foe: a little damage past the armor (never the last of a friend's Health) and off balance.
+func earth_shaker(u: BattleUnit) -> void:
+	for o in battle.units.duplicate():
+		if o == u or not battle.units.has(o) or not o.is_alive() or o.out_of_it() or o.data.is_object() or BattleGrid.manhattan(o.cell, u.cell) != 1:
+			continue
+		var dmg := battle.rng.randi_range(GameData.SHAKER_DAMAGE.x, GameData.SHAKER_DAMAGE.y)
+		if o.team == u.team:
+			dmg = mini(dmg, o.data.hp - 1)
+		if dmg > 0:
+			_say(Loc.t("The ground throws %s: [color=#ff8a70]%d damage[/color].") % [_name(o), dmg])
+			await battle._shield_wound(u, o, dmg)
+		_off_balance(u, o)
+
+
 # ------------------------------------------------------------------ what the player reads
 
 ## What a tile's web, acid or stirring bones do, for its tooltip, to the side "team".
@@ -1048,6 +1228,8 @@ func tile_lines(cell: Vector2i, team: int) -> Array:
 			lines.append(Loc.t("Web on the ground: a step onto it costs a second tile's AP, and whoever ends their turn on it is netted (no moving on their next turn, %d%% easier to hit). Flyers pass over it.") % GameData.NETTED_HIT)
 		else:
 			lines.append(Loc.t("Acid on the ground: whoever ends their turn on it loses %d to %d Health (never the last), and their body armor drops a condition. Gone after round %d.") % [GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y, int(g["until"])])
+	if battle.grid.banners.has(cell):  # step 38g
+		lines.append(Loc.t("A banner of bones: the orcs within %d tiles have +%d Resolve and never run while it stands. Someone next to it can tear it down for %d AP.") % [GameData.BANNER_RANGE, GameData.BANNER_RESOLVE, int(GameData.ACTIONS["tear_it_down"]["ap"])])
 	for b in bones:
 		if b["cell"] == cell and b["unit"].team != team:
 			lines.append(Loc.t("The bones of %s: next round they stand up again with a third of their Health, once. Someone standing on them can scatter them for %d AP; a blunt weapon's killing blow leaves none.") % [b["unit"].data.display_name, int(GameData.ACTIONS["scatter_bones"]["ap"])])

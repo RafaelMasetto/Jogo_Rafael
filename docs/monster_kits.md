@@ -2,7 +2,7 @@
 
 *A design sheet, **approved by the owner as written** (2026-12-21). **38a, the shared mechanics,
 is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **All the beasts are in**: 38b, the ants, 38c,
-the wolves, 38d, the spiders, and 38e, the boars (2026-12-21); of the armed peoples the undead (38f, 2026-12-22), the orcs and goblins wait for their parts. Numbers are first guesses, to be tuned by the balance runs.*
+the wolves, 38d, the spiders, and 38e, the boars (2026-12-21); of the armed peoples the undead (38f) and the orcs (38g, 2026-12-22), the goblins wait for their part. Numbers are first guesses, to be tuned by the balance runs.*
 
 ## Why
 
@@ -346,7 +346,7 @@ the walk.
 - ~~**38b**: the ants (they are the newest, and the clearest case).~~ Done 2026-12-21 (see below).
 - ~~**38c**: the wolves~~ (done 2026-12-21, see below), ~~**38d** the spiders, **38e** the boars~~ (done 2026-12-21, see below).
 - ~~**38f**: the undead (signatures, passives, the two lords' kits).~~ Done 2026-12-22 (see below).
-- **38g**: the orcs, **38h** the goblins (the same).
+- ~~**38g**: the orcs~~ (done 2026-12-22, see below), **38h** the goblins (the same).
 - **38i**: the beast action prompts rewritten for the new kits; then balance runs per kind.
 
 Each part: tooltips with the numbers and the answer, translations, the AI, tests, the README.
@@ -459,3 +459,28 @@ Each part: tooltips with the numbers and the answer, translations, the AI, tests
   they lead lost two bodies each, Command of the dead comes every fourth turn, Crown's due every third, and every undead has less Health
   and most less skill than before. **Very strong hosts were already the hardest of the five** against the runs' company, and still are.
 - **A side that sees nobody** now searches the other side's ground: one run stood still from round 70 to 150 over a last man in a corner.
+
+## How 38g built the orcs
+
+- **The passives** are in the orcs' own skill branch, marked `"kit_only"`: only the kit gives them, no orc learns another rank's.
+- **Prove yourself** counts a hit of the last round too: a whelp is Eager and goes before its elders.
+- **Iron advance** also keeps free attacks from stopping it (half damage alone changed nothing: the first hit held it). A levelled spear,
+  a snare or a Halt! still stops it. The AI uses it to get past the line to an archer or somebody badly hurt.
+- **Two at once** costs a throw's AP and loses 10 to hit, not 6 AP and 15: a hurler has no more AP than that after closing in.
+- **Close throw**: there was no penalty for a throw at someone beside it to take away, so it is +10 to hit within 2 tiles.
+- **Bellowed order** is a free blow at once, not 4 AP: AP given out of turn would wait for the next turn, as the draugr lord's Command
+  does, and the two lords would do the same thing.
+- **Hunt the chief** goes for the highest level: the company has no captain in the rules.
+- **The chiefs have no War Cry** any more: their own actions do the frightening.
+- **The bone banner** blocks no tile; whoever stands on it or beside it can tear it down.
+- **Tuned by the runs** (same seeds, old orcs against new; won of 5, dead a battle):
+
+  | Horde | Old | New |
+  |---|---|---|
+  | Normal | 5 (0.4) | 5 (0.6) |
+  | Strong | 5 (1.2) | 5 (1.6) |
+  | Very strong | 0 (7.0) | 0 (4.6) |
+  | Deadly | 1 (6.4) | 4 (3.4) |
+  | Legendary | 4 (2.4) | 3 (4.8) |
+
+  For that most orcs lost about a tenth of their Health and a little skill, and the great horde one body (its chief calls two more).

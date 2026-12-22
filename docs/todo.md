@@ -77,11 +77,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   their icons painted and in (`monster_icons_prompts.md`, sheets A to C; C's last two cells are the boars' Bristling and Blind rage).
   **Worth a look in play**: whether a new company finds a Normal ant brood too hard (8 of 14 won in the runs, as with the old
   ants), whether a hold that lasts feels fair, and whether a dire wolf's broken bone (2 AP a turn, the whole battle) is too much,
-  how much armor the spitters' acid ruins, and whether the boars are too mild. **38e, the boars, is done too** (their icons: sheet
-  D). **38f, the undead, is done** (2026-12-22; their icons: sheets E and F): worth a look in play whether two of each kit would be
+  how much armor the spitters' acid ruins, and whether the boars are too mild. **38e, the boars, is done too** (its icons
+  painted and in, sheet D). **38f, the undead, is done** (2026-12-22; icons painted and in, sheets E and F): worth a look in play whether two of each kit would be
   needed after all, whether a Very strong host (a draugr lord's) is too hard (1 of 5 won in the runs, 0 before), and whether a
-  slain mercenary rising against the company feels right. **Next: 38g, the orcs** (one signature action and one passive each, the
-  leaders' full kits). 38i, step 37's prompts for the new kits,
+  slain mercenary rising against the company feels right. **38g, the orcs, is done** (2026-12-22; their icons: sheets G and H, to
+  paint): worth a look in play whether a Very strong horde is too hard (0 of 5 won in the runs, as before) and a Deadly one too easy
+  (4 of 5, 1 before). **Next: 38h, the goblins** (one signature action and one passive each, the leaders' full kits). 38i, step 37's prompts for the new kits,
   is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
@@ -477,6 +478,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 38g: the orcs' kits** (2026-12-22, no new save version; `docs/monster_kits.md`, its last section; the README's *The orcs'
+  own*). One action and one passive for each of the eight ranks: **whelp** Prove yourself, Eager; **tusker** Tusk butt, Thick skull;
+  **bloodrager** Blood frenzy, Feeds on pain; **ironback** Iron advance, Ironback; **shield-tusk** Spiked ram, Wall of tusks;
+  **spear-hurler** Pinning throw, Strong arm; **axe-hurler** Two at once, Close throw; **skullbreaker** Skull-splitter, Trophy-taker.
+  **Tusk-lord**: Bellowed order, Blood oath, Make an example. **Warchief**: Drive them forward, Throw down, Hunt the chief. **Great
+  warchief**: Gather the clans, Bone banner, Earth-shaker. New for the company: **Tear it down**. Orc Health and skill a little down.
+  **The boars' and the undead's icons are cut and in** (sheets D, E and F: 40 pictures; nothing of theirs borrows any more). Tests:
+  `combat_test`, `battle_input_test`, `factions_test`, `progression_test`. **29 icons are to paint** (`monster_icons_prompts.md`,
+  sheets G and H, in the queue).
 - **Step 38f: the undead's kits** (2026-12-22, no new save version; `docs/monster_kits.md`, its last section; the README's *The undead's
   own*). One action and one passive for each of the nine ranks on top of their gear: **skeleton** Heap of bones, Dogged; **archer**
   Grave-cold arrow, Ranked volley; **legionary** Lock shields, Legion drill; **javelineer** Pilum in the shield, Over the ranks;
@@ -485,13 +495,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   Command of the dead, Grave chill. **Barrow king**: Wake the host, Word of the king, Crown's due. New for the company: **Wrench it
   free**. Undead Health and skill down and two fewer in the lords' hosts, to win about as often as before. An enemy side that sees
   nobody searches the company's ground (a battle stood still for eighty rounds). Tests: `combat_test`, `battle_input_test`,
-  `factions_test`, `progression_test`. **31 icons are to paint** (`monster_icons_prompts.md`, sheets E and F, in the queue).
+  `factions_test`, `progression_test`. 31 icons (`monster_icons_prompts.md`, sheets E and F), painted and in with 38g.
 - **Step 38e: the boars' kits, and so all the beasts** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section).
   **Wild boar**: Bowl over, Charge, Toss; Headlong charge (its own now), Bristling. **Great boar**: Trample, Stand at bay, Shoulder
   barge; Dies hard, Sire of the sounder. **Razorback**: Razor sweep, Gouging run, Shake it off; Ripping tusks, Dies hard, Blind
   rage. The AI steps into line before it charges (`BattleAI.charge_setup`). The skill Thick hide is gone. Balance: still the
-  mildest of the beasts. Tests: `combat_test`, `battle_input_test`, `factions_test`. **Nine icons are to paint**
-  (`monster_icons_prompts.md`, sheet D, in the queue).
+  mildest of the beasts. Tests: `combat_test`, `battle_input_test`, `factions_test`. Nine icons (sheet D), painted and in with 38g.
 - **Step 38d: the spiders' kits** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section). **Giant spider**:
   Web, Pounce, Reel in; Venom (the spiders' own), Eight eyes. **Spitting spider**: Blinding spit, Acid spatter, Scuttle back;
   Venom, Corrosive. **Broodmother**: Spawn spiderlings, Cocoon, Silk the ground; Venom a turn longer, Mother of the brood. **The
@@ -4131,3 +4140,4 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**38d. The spiders' kits**~~ Done (see *Done*).
     - ~~**38e. The boars' kits**~~ Done (see *Done*).
     - ~~**38f. The undead's kits**~~ Done (see *Done*).
+    - ~~**38g. The orcs' kits**~~ Done (see *Done*).

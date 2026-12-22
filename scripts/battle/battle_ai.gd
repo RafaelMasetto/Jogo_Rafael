@@ -65,6 +65,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _web_start(unit)  # step 38d
 	await _tusk_start(unit)  # step 38e
 	await _grave_start(unit)  # step 38f
+	await _orc_start(unit)  # step 38g
 	if unit.resting:
 		return
 	if unit.buried:
@@ -95,6 +96,8 @@ func _help_out(unit: BattleUnit) -> void:
 		await battle.use_ability(unit, "cut_free", battle.ability_targets(unit, "cut_free")[0])
 	if battle.can_use_ability(unit, "scatter_bones"):
 		await battle.use_ability(unit, "scatter_bones")
+	if battle.can_use_ability(unit, "tear_it_down") and _adjacent_enemies(unit, unit.cell) == 0:
+		await battle.use_ability(unit, "tear_it_down")  # step 38g
 	if battle.can_use_ability(unit, "wrench_free") and _adjacent_enemies(unit, unit.cell) > 0 and unit.ap - battle.ability_ap(unit, "wrench_free") >= unit.data.attack_ap():
 		await battle.use_ability(unit, "wrench_free")  # step 38f
 
@@ -198,6 +201,84 @@ func _grave_start(unit: BattleUnit) -> void:
 			await battle.use_ability(unit, pick[0], pick[1], pick[2] if pick.size() > 2 else Battle.NO_CELL)
 		if not battle.is_over() and unit.is_alive() and battle.units.has(unit) and battle.can_use_ability(unit, "heap_of_bones"):
 			await battle.use_ability(unit, "heap_of_bones")
+
+
+## Step 38g, the orcs before they fight. A chief calls the clans in once an enemy is near, plants its banner among two or more of
+## its own, drives them on when two or more can come nearer, sets them on a chief two or more can get at, swears them in when two
+## or more are about to strike, shakes the ground under two or more (and more of them than of its own), and orders a blow worth more
+## than its own. An ironback walks through the line to a softer enemy behind it; a bloodrager with somebody to strike goes mad.
+func _orc_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	var mech := battle.mech
+	if battle.can_use_ability(unit, "gather_the_clans") and _enemy_within(unit, 7):
+		await battle.use_ability(unit, "gather_the_clans")
+	if battle.can_use_ability(unit, "earth_shaker"):
+		var foes := mech.foes_within(unit, 1).size()
+		if foes >= 2 and foes > battle.mates_beside(unit).size():
+			await battle.use_ability(unit, "earth_shaker")
+	if battle.can_use_ability(unit, "bone_banner") and _enemy_within(unit, 5) and mech.orcs_within(unit, GameData.BANNER_RANGE).size() >= 3:
+		await battle.use_ability(unit, "bone_banner")
+	if battle.can_use_ability(unit, "drive_them_forward") and _enemy_within(unit, 8) and battle.units.filter(func(o): return o != unit and o.team == unit.team \
+			and o.is_alive() and not o.is_fleeing() and GameData.kin_of(o.data.kit_id) == "orcs" and not mech.drive_way(o).is_empty()).size() >= 2:
+		await battle.use_ability(unit, "drive_them_forward")
+	if battle.can_use_ability(unit, "hunt_the_chief"):
+		var prey := mech.chief_of(unit)
+		if prey.hunted_until < battle.round_number and mech.orcs_within(unit, 99).filter(func(o): return BattleGrid.manhattan(o.cell, prey.cell) <= 3).size() >= 2:
+			await battle.use_ability(unit, "hunt_the_chief")
+	if battle.can_use_ability(unit, "blood_oath") and mech.orcs_within(unit, GameData.OATH_RANGE).filter(func(o): return _adjacent_enemies(o, o.cell) > 0).size() >= 2:
+		await battle.use_ability(unit, "blood_oath")
+	if battle.can_use_ability(unit, "bellowed_order"):
+		var pick := order_pick(unit)
+		if pick != null:
+			await battle.use_ability(unit, "bellowed_order", pick)
+	if battle.can_use_ability(unit, "iron_advance"):
+		var way := advance_pick(unit)
+		if not way.is_empty():
+			await battle.use_ability(unit, "iron_advance")
+			await battle.perform_move(unit, way)
+	if unit.is_alive() and battle.can_use_ability(unit, "blood_frenzy") and _adjacent_enemies(unit, unit.cell) > 0 \
+			and unit.ap - battle.ability_ap(unit, "blood_frenzy") >= unit.data.attack_ap():
+		await battle.use_ability(unit, "blood_frenzy")
+
+
+## Step 38g: who strikes at a Bellowed order: the one whose free blow is worth the most, if that is more than the chief's own (or the
+## chief has nobody to strike).
+func order_pick(unit: BattleUnit) -> BattleUnit:
+	var worth := func(o: BattleUnit, foe: BattleUnit) -> float: return battle.hit_chance(o, foe, o.cell, Battle.NO_CELL, true) / 100.0 * battle.expected_damage(o, foe)
+	var own := battle.mech.order_prey(unit)
+	var both := unit.ap - battle.ability_ap(unit, "bellowed_order") >= unit.data.attack_ap()  # its own blow besides
+	var most: float = worth.call(unit, own) if own != null and not both else 0.0
+	var best: BattleUnit = null
+	for o in battle.ability_targets(unit, "bellowed_order"):
+		var value: float = worth.call(o, battle.mech.order_prey(o))
+		if value > most:
+			most = value
+			best = o
+	return best
+
+
+## Step 38g: the way an ironback walks through free attacks to: a tile beside an enemy with a bow, a thrown weapon or under half its
+## Health (that it can still strike from there this turn, if it has an enemy at its side to strike instead), when whoever stands
+## beside it now is none of those. [] for none.
+func advance_pick(unit: BattleUnit) -> Array:
+	var soft := func(e: BattleUnit) -> bool: return e.is_alive() and not e.is_fleeing() and not e.data.is_object() and (bool(e.data.weapon()["ranged"]) or e.data.hp * 2 < e.data.max_hp)
+	var prey := battle.known_enemies(unit).filter(soft)
+	if unit.rooted or prey.is_empty() or prey.any(func(e): return BattleGrid.manhattan(e.cell, unit.cell) == 1):
+		return []
+	var kept := unit.data.attack_ap() if _adjacent_enemies(unit, unit.cell) > 0 else 0
+	var steps := battle.move_steps(unit, unit.ap - battle.ability_ap(unit, "iron_advance") - kept, battle.blow_fatigue(unit) + battle.action_fatigue(unit, "iron_advance"))
+	if steps <= 0:
+		return []
+	var flood := battle.move_flood(unit, steps)
+	var best := unit.cell
+	for c in flood:
+		if c != unit.cell and prey.any(func(e): return BattleGrid.manhattan(e.cell, c) == 1) and (best == unit.cell or int(flood[c]["dist"]) < int(flood[best]["dist"])):
+			best = c
+	if best == unit.cell:
+		return []
+	var way := BattleGrid.path_to(flood, best)
+	return [] if (battle.path_risk(unit, way)["threats"] as Array).is_empty() else way  # an open way needs no advance
 
 
 ## Step 38f: whom a champion challenges: not yet called out, not the one beside it already, the hardest hitter within its sight.
@@ -571,6 +652,22 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		score += chance * (worn.x + worn.y) / 2.0 * ARMOR_WEAR_VALUE
 	if id == "hack_away":  # step 33b-2: two chops
 		score += chance * avg
+	if id == "two_at_once":  # step 38g: two axes, the second at whoever stands beside the first
+		var other := battle.mech.second_mark(unit, target)
+		if other != null:
+			var r := battle.damage_range(unit, other, id)
+			var w := battle.wear_range(unit, other, id)
+			score += battle.hit_chance(unit, other, unit.cell, Battle.NO_CELL, false, id) / 100.0 * (r.x + r.y + (w.x + w.y) * ARMOR_WEAR_VALUE) / 2.0
+		else:
+			score *= 2.0
+	if id == "make_an_example" and battle.damage_range(unit, target, id).y >= target.data.hp:
+		score += chance * (8.0 if avg >= target.data.hp else 4.0)
+	if id == "skull_splitter":  # what lands on the head more often than a plain blow
+		var raw := unit.data.weapon_damage()
+		var on_head := battle._blow_outcome(unit, target, (raw.x + raw.y) / 2, id, true)
+		score += chance * int(a["head_hit"]) / 100.0 * (on_head.x + on_head.y * ARMOR_WEAR_VALUE - avg)
+	if (id == "skull_splitter" or id == "make_an_example") and unit.ap < 2 * unit.data.attack_ap():
+		score *= float(battle.ability_ap(unit, id)) / unit.data.attack_ap()  # the AP a plain blow would leave buy nothing
 	if battle.grievous_min(unit, id) > 0 and target.bleeds_on() and target.bleed_turns <= 0 and avg >= battle.grievous_min(unit, id):
 		score += chance * GameData.BLEED_DAMAGE * GameData.BLEED_TURNS * 0.7  # step 33b-2: a grievous wound bleeds on
 	score += chance * avg
@@ -621,6 +718,11 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"drain":
 				var due := (GameData.CROWN_DRAIN.x + GameData.CROWN_DRAIN.y) / 2.0
 				score += chance * (minf(due, target.data.hp) + minf(due, unit.data.max_hp - unit.data.hp) * 0.7 + (12.0 if due >= target.data.hp else 0.0))
+			"ram":  # step 38g
+				score += chance * (1.0 + (GameData.BLEED_DAMAGE * GameData.BLEED_TURNS * 0.7 if target.bleeds_on() and target.bleed_turns <= 0 else 0.0))
+			"throw_down":
+				if not battle.immovable(target) and target.ap_penalty <= 0:
+					score += chance * (GameData.DAZE_AP + battle.ap_lost(unit, "sweep")) * AP_DENIED_VALUE
 			"toss":  # step 38e: off balance, and behind it
 				if not battle.immovable(target):
 					score += chance * (battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE + battle.mates_beside(target).size())
@@ -663,6 +765,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 
 ## Step 38b: the queen's mark draws every ant, the soldiers most.
 func _scented(unit: BattleUnit, target: BattleUnit, score: float) -> float:
+	if target.hunted_until >= battle.round_number and GameData.kin_of(unit.data.kit_id) == "orcs":
+		return score * 1.25 + 1.0  # step 38g
 	if not battle.mech.marked(target, unit):
 		return score
 	return score * (1.8 if unit.data.knows("soldier_caste") else 1.25) + 1.0

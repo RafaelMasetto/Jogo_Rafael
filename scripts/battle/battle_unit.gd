@@ -208,6 +208,14 @@ var cold_initiative := 0
 var cold_hit := 0
 var volley: Array = []
 var volley_round := -1
+## Step 38g, the orcs. Until its next turn: in a Blood frenzy; this turn: an Iron advance. The last round a Blood oath, an example
+## made and a hunt last for it (a hunt is on whoever is hunted). The round an older orc last hit it (Prove yourself).
+var frenzied := false
+var advancing := false
+var oath_until := -1
+var heartened_until := -1
+var hunted_until := -1
+var orc_hit_round := -1
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";

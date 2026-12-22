@@ -100,7 +100,7 @@ func _test_skill_tree() -> void:
 			if branch == "undead":  # step 38f: all from the grave
 				wanted = 14 if tier == 1 else 0
 			if branch == "orc":  # step 23e-3: Blood fury and Too stubborn to fall, from birth
-				wanted = 2 if tier == 1 else 0
+				wanted = 13 if tier == 1 else 0  # (step 38g: and the ranks' eleven)
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			if branch == "beast":  # step 23e: all at tier 1, from birth (the kits' "skills"; step 23e-2: Tearing jaws, Elder)
@@ -842,8 +842,8 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
-	const TO_PAINT: Array[String] = ["sire_of_the_sounder", "reassemble", "dogged", "ranked_volley", "legion_drill", "over_the_ranks", "grave_oath",
-		"unfeeling", "lords_shield", "long_reach", "deathless", "lord_of_the_barrow", "bound_to_him", "dead_march", "throne_sitter"]
+	const TO_PAINT: Array[String] = ["eager", "thick_skull", "feeds_on_pain", "ironback", "wall_of_tusks", "strong_arm", "close_throw", "trophy_taker",
+		"fear_of_the_chief", "warchiefs_due", "feared_above_all"]
 	for s in TO_PAINT:
 		_check(SkillIcons.picture(s) == null and SkillIcons.skill_icon(s) != null, "%s borrows its branch's emblem until it is painted (painted? take it off TO_PAINT)" % s)
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null and not TO_PAINT.has(s))

@@ -1545,6 +1545,113 @@ func _test_shared_mechanics() -> void:
 		fresh.call(other, Vector2i(7, 10))
 		await _battle.use_ability(other, "crowns_due", us), func(): return us.data.hp < hp)
 	_check(hp - us.data.hp >= 8 and hp - us.data.hp <= 12 and other.data.hp == 100 + hp - us.data.hp, "the crown's due: what he loses, the king gets")
+	# Step 38g, the orcs' at work.
+	other.data.race_id = "orc"
+	foe.data.race_id = "orc"
+	other.data.melee_skill = 300
+	us.data.melee_skill = 300
+	us.data.max_hp = 300
+	us.data.hp = 300
+	us.data.resolve = 40
+	as_kit.call(other, "orc_warrior", "orc_axe", Vector2i(7, 10))
+	us.ap_penalty = 0
+	await _until(func():
+		fresh.call(other, Vector2i(7, 10))
+		await _battle.use_ability(other, "tusk_butt", us), func(): return us.ap_penalty >= 2)
+	_check(us.ap_penalty >= 2 and us.orc_hit_round == _battle.round_number, "a tusk butt dazes, and a whelp may prove itself on him now")
+	as_kit.call(other, "orc_bloodrager", "orc_great_cleaver", Vector2i(7, 10))
+	other.data.max_hp = 300
+	other.data.hp = 100
+	await _battle.use_ability(other, "blood_frenzy")
+	_check(other.frenzied and _battle.hud._stance_text(other).contains("Blood frenzy"), "a bloodrager goes mad")
+	await _until(func(): await _battle._resolve_attack(other, us), func(): return other.data.hp > 100)
+	_check(other.data.hp >= 105, "... and its blows give it Health back")
+	other.frenzied = false
+	as_kit.call(other, "orc_ironback", "orc_axe", Vector2i(7, 10))
+	other.data.hp = 300
+	await _battle.use_ability(other, "iron_advance")
+	fresh.call(us, Vector2i(6, 10))
+	await _battle.perform_move(other, [Vector2i(8, 10), Vector2i(9, 10)])
+	_check(other.advancing and other.cell == Vector2i(9, 10), "an ironback walks through a free attack")
+	other.advancing = false
+	as_kit.call(other, "orc_shield_tusk", "orc_axe", Vector2i(7, 10))
+	other.data.set_gear("left_hand", "orc_hide_shield")
+	us.bleed = 0
+	us.bleed_turns = 0
+	fresh.call(us, Vector2i(6, 10))
+	await _until(func():
+		fresh.call(other, Vector2i(7, 10))
+		await _battle.use_ability(other, "spiked_ram", us), func(): return us.bleed_turns > 0)
+	_check(us.bleed == 3 and us.cell == Vector2i(5, 10), "a spiked ram pushes him back and opens a wound (%s)" % us.cell)
+	us.bleed = 0
+	us.bleed_turns = 0
+	as_kit.call(other, "orc_axe_hurler", "orc_axe", Vector2i(8, 10))
+	other.data.set_gear("left_hand", "orc_throwing_axe")
+	other.throws = 0
+	fresh.call(us, Vector2i(6, 10))
+	await _battle.use_ability(other, "two_at_once", us)
+	_check(other.data.gear("left_hand") == "" and told.call("Two at once") >= 1, "two axes in one throw, and the hand is empty")
+	other.throws = 0
+	as_kit.call(foe, "orc_warrior", "orc_axe", Vector2i(6, 11))
+	foe.data.melee_skill = 300
+	foe.ap = 0
+	as_kit.call(other, "orc_warlord", "orc_axe", Vector2i(8, 11))
+	hp = us.data.hp
+	await _until(func():
+		fresh.call(other, Vector2i(8, 11))
+		await _battle.use_ability(other, "bellowed_order", foe), func(): return us.data.hp < hp)
+	_check(us.data.hp < hp and foe.ap == 0, "a bellowed order: it strikes at once, for nothing")
+	other.ap = 9
+	await _battle.use_ability(other, "blood_oath")
+	_check(foe.oath_until == _battle.round_number + 1 and _battle.hud._stance_text(foe).contains("Blood oath"), "the orcs near swear in blood")
+	foe.oath_until = -1
+	other.oath_until = -1
+	_battle.mech.make_an_example(other)
+	_check(foe.heartened_until == _battle.round_number + 1 and _battle.hud._stance_text(foe).contains("Heartened"), "an example made gives them heart")
+	as_kit.call(other, "orc_warchief", "orc_headtaker", Vector2i(7, 10))
+	us.ap_penalty = 0
+	us.heels = false
+	await _until(func():
+		fresh.call(other, Vector2i(7, 10))
+		await _battle.use_ability(other, "throw_down", us), func(): return us.ap_penalty >= 5)
+	_check(us.ap_penalty >= 5, "thrown down: five AP gone")
+	other.ap = 9
+	await _battle.use_ability(other, "hunt_the_chief")
+	_check(_battle.units.any(func(u): return u.team == GameData.TEAM_PLAYER and u.hunted_until == _battle.round_number + 1 and _battle.hud._stance_text(u).contains("Hunted")), "one of them is hunted")
+	for u in _battle.units:
+		u.hunted_until = -1
+	fresh.call(foe, Vector2i(11, 10))
+	fresh.call(other, Vector2i(12, 11))
+	await _battle.use_ability(other, "drive_them_forward")
+	_check(BattleGrid.manhattan(foe.cell, Vector2i(11, 10)) in [1, 2], "driven forward, it runs (%s)" % foe.cell)
+	as_kit.call(other, "orc_great_warchief", "orc_great_cleaver", Vector2i(7, 10))
+	many = _battle.units.size()
+	await _battle.use_ability(other, "gather_the_clans")
+	_check(_battle.units.size() == many + 2 and _battle.units[-1].data.kit_id == "orc_warrior", "the clans send two more")
+	for u in _battle.units.slice(-2):
+		_battle.units.erase(u)
+		u.queue_free()
+	other.ap = 9
+	await _battle.use_ability(other, "bone_banner")
+	_check(_battle.grid.banners.size() == 1 and _battle.mech.near_banner(other), "a banner of bones goes up beside it")
+	us.set_morale(GameData.Morale.STEADY)
+	fresh.call(us, _battle.grid.banners.keys()[0])
+	await _battle.use_ability(us, "tear_it_down")
+	_check(_battle.grid.banners.is_empty(), "... and he tears it down (%s)" % _battle.ability_block_reason(us, "tear_it_down"))
+	fresh.call(us, Vector2i(6, 10))
+	fresh.call(other, Vector2i(7, 10))
+	fresh.call(foe, Vector2i(7, 11))
+	foe.data.hp = 2
+	us.ap_penalty = 0
+	hp = us.data.hp
+	await _battle.use_ability(other, "earth_shaker")
+	_check(hp - us.data.hp >= 3 and hp - us.data.hp <= 6 and us.ap_penalty >= 3 and foe.is_alive() and foe.data.hp == 1, "the earth-shaker: friend and foe, and no friend dies of it")
+	foe.data.hp = foe.data.max_hp
+	foe.ap_penalty = 0
+	foe.heartened_until = -1
+	other.heartened_until = -1
+	other.data.race_id = "human"
+	foe.data.race_id = "human"
 	foe.data.skills = []
 	other.data.skills = []
 	us.set_morale(GameData.Morale.STEADY)

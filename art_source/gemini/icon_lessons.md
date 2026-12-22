@@ -77,7 +77,17 @@ of the firelight, or **a mail coif and a scarf** pulled up to the eyes; or turn 
 under a brim). The inside of a helmet is **never a flat black shape**; say so in the cell. Faces may be dim and small, but
 something of a face or of the iron in front of it must be there.
 
-## 8. What did work (keep doing it)
+## 8. Frost in a star, dust to the edges
+
+**What happened** (the undead's sheet E, 2026-12-22): "frozen stiff in a star of white-cyan rime" came out as a **drawn
+snowflake** round the boot (Grave chill), lesson 5 again; "the dust round his boots is blown back" filled the foot of the cell
+with fog from edge to edge (Word of the king), lesson 3 again. Both are clear at 48 pixels and stay.
+
+**The rule:** never name a shape for frost, light or blood to spread in ("a star", "a ring"): say what it lies on ("every
+blade of grass white and stiff, thickest at the boot"). Dust and smoke are **a few small puffs at the feet**, with the plain dark
+ground seen all round them.
+
+## 9. What did work (keep doing it)
 
 - One strong accent colour per cell, named in the cell, different on every cell of the sheet: the sheets read at 48 pixels.
 - Small whole scenes on the dark charcoal ground, lit from the upper left, attached earlier sheets as the style: every

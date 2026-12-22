@@ -16441,3 +16441,340 @@ msgstr "Arrancar o pilo"
 
 msgid "Wrench"
 msgstr "Arrancar"
+
+#: step 38g (the orcs' kits)
+msgid "The spikes tear %s open: %d Health a turn."
+msgstr "Os espinhos rasgam %s: %d de Vida por turno."
+
+msgid "Thrown down!"
+msgstr "No chão!"
+
+msgid "%s slams %s into the ground: %d AP lost next turn."
+msgstr "%s joga %s no chão: %d PA perdidos no próximo turno."
+
+msgid "A blow at an enemy an older orc has hit this round or the last: +%d%% to hit and %d more damage."
+msgstr "Um golpe num inimigo que um orc mais velho acertou nesta rodada ou na anterior: +%d%% para acertar e %d de dano a mais."
+
+msgid "A headbutt at an enemy next to it, for %d%% of the damage: a hit dazes the target, who loses %d AP on their next turn."
+msgstr "Uma cabeçada num inimigo ao lado, com %d%% do dano: um acerto atordoa o alvo, que perde %d PA no próximo turno."
+
+msgid "Until its next turn: %d more damage, %d less Defense, and %d Health back for each blow that wounds. Strike it now, while its guard is down."
+msgstr "Até seu próximo turno: %d de dano a mais, %d de Defesa a menos, e %d de Vida de volta por golpe que ferir. Golpeie agora, com a guarda dele aberta."
+
+msgid "For the rest of this turn free attacks on it do half, and do not stop it. A levelled spear, a snare or a Halt! still does."
+msgstr "Pelo resto deste turno, ataques livres contra ele causam metade e não o param. Uma lança em riste, um laço ou um Alto! ainda param."
+
+msgid "The spiked shield into an enemy next to it: no damage at once, but a hit pushes the target one tile back and opens a wound (%d Health a turn for %d turns)."
+msgstr "O escudo de espinhos contra um inimigo ao lado: nenhum dano na hora, mas um acerto empurra o alvo uma casa para trás e abre uma ferida (%d de Vida por turno, por %d turnos)."
+
+msgid "A javelin at the legs, for %d%% of the damage: a hit keeps the target from moving on their next turn."
+msgstr "Um dardo nas pernas, com %d%% do dano: um acerto impede o alvo de andar no próximo turno."
+
+msgid "Two axes in one throw, each at %d%% less to hit: at one enemy, or at two who stand next to each other. Do not bunch up."
+msgstr "Dois machados num só arremesso, cada um com %d%% a menos para acertar: num inimigo, ou em dois que estejam lado a lado. Não se amontoem."
+
+msgid "A blow that comes down on the head %d%% more often. A good helmet is the answer."
+msgstr "Um golpe que cai na cabeça %d%% mais vezes. A resposta é um bom elmo."
+
+msgid "One of the orcs within %d tiles strikes at once, a free blow at the weakest enemy in its reach. Keep out of reach of more than one, or bring the chief down."
+msgstr "Um dos orcs a até %d casas golpeia na hora, de graça, o inimigo mais fraco ao seu alcance. Não fique ao alcance de mais de um, ou derrube o chefe."
+
+msgid "Every orc within %d tiles does %d more damage, this round and the next. Once per battle. Fall back, or raise your shields, until it is over."
+msgstr "Todo orc a até %d casas causa %d de dano a mais, nesta rodada e na próxima. Uma vez por batalha. Recue, ou erga os escudos, até passar."
+
+msgid "A slow, showy blow at %d%% less to hit. If it kills, every enemy within %d tiles tests their nerve, and every orc within %d has +%d Resolve this round and the next."
+msgstr "Um golpe lento e vistoso, com %d%% a menos para acertar. Se matar, todo inimigo a até %d casas testa a coragem, e todo orc a até %d tem +%d de Determinação nesta rodada e na próxima."
+
+msgid "Every other orc with no enemy at its side runs up to %d tiles toward the nearest enemy, at once. Once per battle."
+msgstr "Todos os outros orcs sem inimigo ao lado correm até %d casas na direção do inimigo mais próximo, na hora. Uma vez por batalha."
+
+msgid "Grabs an enemy next to it and slams them into the ground: no damage, but a hit costs them %d AP on their next turn. Whoever keeps their feet cannot be thrown."
+msgstr "Agarra um inimigo ao lado e o joga no chão: sem dano, mas um acerto lhe custa %d PA no próximo turno. Quem se mantém de pé não pode ser derrubado."
+
+msgid "Sets every orc on the most seasoned of the enemy: +%d%% to hit them, this round and the next. Pull that fighter back."
+msgstr "Lança todos os orcs contra o inimigo mais experiente: +%d%% para acertá-lo, nesta rodada e na próxima. Recue esse combatente."
+
+msgid "%d orc tuskers come in at the edge of the field nearest to it; they act from the next round. Once per battle."
+msgstr "%d orcs presudos chegam pela borda do campo mais próxima; agem a partir da próxima rodada. Uma vez por batalha."
+
+msgid "Plants a banner of bones on a free tile next to it: the orcs within %d tiles have +%d Resolve and never run while it stands. An enemy next to it can tear it down (%d AP). Once per battle."
+msgstr "Finca um estandarte de ossos numa casa livre ao lado: os orcs a até %d casas têm +%d de Determinação e nunca fogem enquanto ele estiver de pé. Um inimigo ao lado pode derrubá-lo (%d PA). Uma vez por batalha."
+
+msgid "The great cleaver into the ground: everyone next to it, friend or foe, takes %d to %d damage, whatever the armor, and loses %d AP on their next turn. Do not crowd round it."
+msgstr "O grande cutelo no chão: todos ao lado, amigos ou inimigos, sofrem de %d a %d de dano, seja qual for a armadura, e perdem %d PA no próximo turno. Não se amontoem em volta."
+
+msgid "Tears down the enemy's bone banner next to them: the orcs near it lose the courage it gave them."
+msgstr "Derruba o estandarte de ossos inimigo ao lado: os orcs por perto perdem a coragem que ele dava."
+
+msgid "Needs two axes to throw."
+msgstr "Precisa de dois machados para arremessar."
+
+msgid "No orc near enough with somebody to strike."
+msgstr "Nenhum orc por perto com alguém para golpear."
+
+msgid "Two at once!"
+msgstr "Dois de uma vez!"
+
+msgid "Blood frenzy!"
+msgstr "Frenesi de sangue!"
+
+msgid "%s throws its guard away and howls for blood."
+msgstr "%s larga a guarda e uiva por sangue."
+
+msgid "Iron advance!"
+msgstr "Avanço de ferro!"
+
+msgid "%s puts its head down and walks through the blows."
+msgstr "%s abaixa a cabeça e atravessa os golpes."
+
+msgid "Strike!"
+msgstr "Golpeie!"
+
+msgid "%s bellows, and %s strikes at once."
+msgstr "%s berra, e %s golpeia na hora."
+
+msgid "Blood oath!"
+msgstr "Juramento de sangue!"
+
+msgid "Forward!"
+msgstr "Avante!"
+
+msgid "Hunt the chief!"
+msgstr "Cacem o chefe!"
+
+msgid "Gather the clans!"
+msgstr "Reunir os clãs!"
+
+msgid "Bone banner!"
+msgstr "Estandarte de ossos!"
+
+msgid "Earth-shaker!"
+msgstr "Abala-terra!"
+
+msgid "%s drives the blade into the ground, and the ground heaves."
+msgstr "%s crava a lâmina no chão, e o chão se ergue."
+
+msgid "%s cuts its palm, and the orcs near it swear on the blood: +%d damage, this round and the next."
+msgstr "%s corta a palma da mão, e os orcs por perto juram pelo sangue: +%d de dano, nesta rodada e na próxima."
+
+msgid "An example!"
+msgstr "Um exemplo!"
+
+msgid "%s holds up what is left for all to see."
+msgstr "%s ergue o que sobrou para todos verem."
+
+msgid "A trophy!"
+msgstr "Um troféu!"
+
+msgid "%s takes a trophy."
+msgstr "%s pega um troféu."
+
+msgid "%s drives the orcs forward."
+msgstr "%s empurra os orcs para a frente."
+
+msgid "Hunted!"
+msgstr "Na mira dos orcs!"
+
+msgid "%s points at %s: every orc has +%d%% to hit them, this round and the next."
+msgstr "%s aponta para %s: todo orc tem +%d%% para acertar esse alvo, nesta rodada e na próxima."
+
+msgid "%s calls the clans: %d more orcs come over the edge of the field."
+msgstr "%s chama os clãs: mais %d orcs chegam pela borda do campo."
+
+msgid "%s plants a banner of bones: the orcs near it will not run."
+msgstr "%s finca um estandarte de ossos: os orcs por perto não vão fugir."
+
+msgid "Torn down!"
+msgstr "Derrubado!"
+
+msgid "%s tears down the banner of bones."
+msgstr "%s derruba o estandarte de ossos."
+
+msgid "The ground throws %s: [color=#ff8a70]%d damage[/color]."
+msgstr "O chão arremessa %s: [color=#ff8a70]%d de dano[/color]."
+
+msgid "A banner of bones: the orcs within %d tiles have +%d Resolve and never run while it stands. Someone next to it can tear it down for %d AP."
+msgstr "Um estandarte de ossos: os orcs a até %d casas têm +%d de Determinação e nunca fogem enquanto ele estiver de pé. Quem estiver ao lado pode derrubá-lo por %d PA."
+
+msgid "Blood frenzy: +%d damage, -%d Defense, %d Health back for each blow that wounds"
+msgstr "Frenesi de sangue: +%d de dano, -%d de Defesa, %d de Vida de volta por golpe que ferir"
+
+msgid "Iron advance: free attacks do half and do not stop it"
+msgstr "Avanço de ferro: ataques livres causam metade e não o param"
+
+msgid "Blood oath: +%d damage, to the end of round %d"
+msgstr "Juramento de sangue: +%d de dano, até o fim da rodada %d"
+
+msgid "Heartened by the example: +%d Resolve, to the end of round %d"
+msgstr "O exemplo deu ânimo: +%d de Determinação, até o fim da rodada %d"
+
+msgid "Hunted: every orc has +%d%% to hit them, to the end of round %d"
+msgstr "Na mira: todo orc tem +%d%% para acertar, até o fim da rodada %d"
+
+msgid "Eager"
+msgstr "Afoito"
+
+msgid "+10 Initiative: it is at you before you are ready. Let it run into a levelled spear."
+msgstr "+10 de Iniciativa: chega em você antes da hora. Deixe-o correr contra uma lança em riste."
+
+msgid "Thick skull"
+msgstr "Cabeça-dura"
+
+msgid "Blows to its head do a third less. Aim for the body."
+msgstr "Golpes na cabeça causam um terço a menos. Mire no corpo."
+
+msgid "Feeds on pain"
+msgstr "A dor o alimenta"
+
+msgid "Below half its Health it has 1 more AP every turn. Do not leave it wounded: bring it down."
+msgstr "Com menos da metade da Vida, tem 1 PA a mais por turno. Não o deixe ferido: derrube-o."
+
+msgid "Ironback"
+msgstr "Costas-de-ferro"
+
+msgid "Nothing pushes it, pulls it, throws it down or swings it round. Wear its plates down instead, with maces and axes."
+msgstr "Nada o empurra, puxa, derruba ou gira. Em vez disso, desgaste as placas dele com maças e machados."
+
+msgid "Wall of tusks"
+msgstr "Muralha de presas"
+
+msgid "+10 Defense while another shield-tusk with a shield is next to it. Push the two apart, or hook a shield aside."
+msgstr "+10 de Defesa enquanto outro presudo de escudo, com o escudo na mão, está ao lado. Separe os dois aos empurrões, ou enganche um escudo."
+
+msgid "Strong arm"
+msgstr "Braço forte"
+
+msgid "What it throws flies 1 tile farther. Close in: it has only so many javelins."
+msgstr "O que ele arremessa voa 1 casa mais longe. Chegue perto: os dardos dele acabam."
+
+msgid "Close throw"
+msgstr "Arremesso de perto"
+
+msgid "+10 to hit when it throws at someone within 2 tiles. Keep your distance, or your shield up."
+msgstr "+10 para acertar quando arremessa em alguém a até 2 casas. Mantenha distância, ou o escudo erguido."
+
+msgid "Trophy-taker"
+msgstr "Caçador de troféus"
+
+msgid "Each time it brings someone down, every enemy within 3 tiles tests their nerve. Keep the wounded out of its reach."
+msgstr "Cada vez que derruba alguém, todo inimigo a até 3 casas testa a coragem. Mantenha os feridos fora do alcance dele."
+
+msgid "Fear of the chief"
+msgstr "Medo do chefe"
+
+msgid "While the chief stands, the orcs within 5 tiles may be shaken but do not run. Bring the chief down, and they can."
+msgstr "Enquanto o chefe está de pé, os orcs a até 5 casas podem se abalar, mas não fogem. Derrube o chefe, e eles podem."
+
+msgid "Warchief's due"
+msgstr "Tributo do chefe"
+
+msgid "5 Health back each time an orc within 4 tiles brings someone down. Fight the chief away from the others."
+msgstr "5 de Vida de volta cada vez que um orc a até 4 casas derruba alguém. Enfrente o chefe longe dos outros."
+
+msgid "Feared above all"
+msgstr "Temido acima de tudo"
+
+msgid "No orc on the field runs while it lives. When it falls, every orc tests its nerve at 20 less Resolve."
+msgstr "Nenhum orc em campo foge enquanto ele vive. Quando cai, todo orc testa a coragem com 20 de Determinação a menos."
+
+msgid "Prove yourself"
+msgstr "Mostrar seu valor"
+
+msgid "Prove"
+msgstr "Provar"
+
+msgid "Tusk butt"
+msgstr "Cabeçada de presas"
+
+msgid "Butt"
+msgstr "Cabeçada"
+
+msgid "Blood frenzy"
+msgstr "Frenesi de sangue"
+
+msgid "Frenzy"
+msgstr "Frenesi"
+
+msgid "Iron advance"
+msgstr "Avanço de ferro"
+
+msgid "Advance"
+msgstr "Avançar"
+
+msgid "Spiked ram"
+msgstr "Aríete de espinhos"
+
+msgid "Ram"
+msgstr "Aríete"
+
+msgid "Pinning throw"
+msgstr "Arremesso que prende"
+
+msgid "Pin"
+msgstr "Prender"
+
+msgid "Two at once"
+msgstr "Dois de uma vez"
+
+msgid "Two"
+msgstr "Dois"
+
+msgid "Skull-splitter"
+msgstr "Racha-crânio"
+
+msgid "Skull"
+msgstr "Crânio"
+
+msgid "Bellowed order"
+msgstr "Ordem aos berros"
+
+msgid "Order"
+msgstr "Ordem"
+
+msgid "Blood oath"
+msgstr "Juramento de sangue"
+
+msgid "Oath"
+msgstr "Jurar"
+
+msgid "Make an example"
+msgstr "Dar o exemplo"
+
+msgid "Example"
+msgstr "Exemplo"
+
+msgid "Drive them forward"
+msgstr "Empurrar adiante"
+
+msgid "Drive"
+msgstr "Adiante"
+
+msgid "Throw down"
+msgstr "Jogar no chão"
+
+msgid "Hunt the chief"
+msgstr "Caçar o chefe"
+
+msgid "Gather the clans"
+msgstr "Reunir os clãs"
+
+msgid "Gather"
+msgstr "Reunir"
+
+msgid "Bone banner"
+msgstr "Estandarte de ossos"
+
+msgid "Banner"
+msgstr "Estandarte"
+
+msgid "Earth-shaker"
+msgstr "Abala-terra"
+
+msgid "Shaker"
+msgstr "Abalar"
+
+msgid "Tear it down"
+msgstr "Derrubar o estandarte"
+
+msgid "Tear down"
+msgstr "Derrubar"

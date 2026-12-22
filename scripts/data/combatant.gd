@@ -869,6 +869,8 @@ func max_range() -> int:
 	var r := int(w["max_range"])
 	if knows("eagle_eye"):
 		r += 1
+	if str(w.get("family", "")) == "thrown" and knows("strong_arm"):
+		r += GameData.STRONG_ARM_RANGE  # step 38g
 	return r
 
 
@@ -1862,7 +1864,7 @@ func learn_as_kit(rng: RandomNumberGenerator) -> void:
 
 
 func _kit_can_pick(id: String, at_level: int) -> bool:
-	return not has_skill(id) and not KIT_SKIPS.has(id) and GameData.skill_branch(id) != "undead" and skill_level(id) <= at_level \
+	return not has_skill(id) and not KIT_SKIPS.has(id) and GameData.skill_branch(id) != "undead" and not GameData.SKILLS[id].get("kit_only", false) and skill_level(id) <= at_level \
 		and in_pool(id) and skill_active(id)
 
 
@@ -1904,7 +1906,7 @@ func action_ids() -> Array:
 			if not ids.has(id):
 				ids.append(id)
 	for id in GameData.KITS.get(kit_id, {}).get("actions", []):  # step 38f: a kit's own
-		if not ids.has(id) and not (GameData.ACTIONS[id].has("hand") and not holds_thrown()):
+		if not ids.has(id) and not (GameData.ACTIONS[id].has("hand") and not holds_thrown()) and not (GameData.ACTIONS[id].has("shield") and not has_shield()):
 			ids.append(id)
 	for id in GameData.SKILL_ACTIONS:
 		if knows(id) and not ids.has(id):

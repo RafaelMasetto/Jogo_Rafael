@@ -345,6 +345,7 @@ func _test_shared_mechanics() -> void:
 	_test_spider_kits()
 	_test_boar_kits()
 	_test_undead_kits()
+	_test_orc_kits()
 
 	# Where the summoned come in, and which bodies can be raised.
 	var edges: Array = b.mech.edge_cells(Vector2i(3, 5), 3)
@@ -823,6 +824,151 @@ func _test_undead_kits() -> void:
 	var look: Array = b.search_cells(host)
 	_check(not look.is_empty() and look.all(func(c): return c.x <= host.cell.x and not b.enemy_seen_cells.has(c)), "where nobody of its own can see, on the company's side")
 	b.fog = false
+
+
+## Step 38g: the orcs' kits by the rules: the ranks' numbers, what a throw, an advance and a frenzy change, the chiefs' orders, oath,
+## hunt and banner, and what the AI makes of them.
+func _test_orc_kits() -> void:
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	b.round_number = 3
+	var merc := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var second := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 6))
+	var orc := func(kit_id: String, cell: Vector2i) -> BattleUnit:
+		var u := _add_unit(b, kit_id, GameData.TEAM_ENEMY, cell)
+		u.ap = 9
+		return u
+	# The whelp: quick, and bolder at whoever an older orc has hit.
+	var whelp: BattleUnit = orc.call("orc_whelp", Vector2i(6, 5))
+	_check(b.round_initiative_of(whelp) == whelp.data.current_initiative() + 10, "a whelp is eager: +10 Initiative")
+	_check(b.ability_targets(whelp, "prove_yourself").is_empty(), "nobody hit yet, nothing to prove")
+	merc.orc_hit_round = 2
+	_check(b.ability_targets(whelp, "prove_yourself") == [merc], "an older orc hit him last round: now it may")
+	_check(b.hit_chance(whelp, merc, whelp.cell, Battle.NO_CELL, false, "prove_yourself") == mini(95, b.hit_chance(whelp, merc, whelp.cell) + 15), "... at +15")
+	merc.armor_lost = 999
+	_check(b.damage_range(whelp, merc, "prove_yourself").x == b.damage_range(whelp, merc).x + 2, "... and 2 more damage")
+	b.round_number = 4
+	_check(b.ability_targets(whelp, "prove_yourself").is_empty(), "two rounds on it is forgotten")
+	b.round_number = 3
+	b.units.erase(whelp)
+	# The tusker's skull and its butt.
+	var tusker: BattleUnit = orc.call("orc_warrior", Vector2i(6, 5))
+	tusker.data.set_gear("head", "")
+	var on_skull := b._blow_outcome(merc, tusker, 30, "", true).x
+	tusker.data.skills.erase("thick_skull")
+	var on_head := b._blow_outcome(merc, tusker, 30, "", true).x
+	tusker.data.skills.append("thick_skull")
+	_check(absi(on_skull - roundi(on_head * 0.67)) <= 1, "a thick skull: a third less on the head (%d, %d)" % [on_skull, on_head])
+	_check(b.attack_kind(tusker, "tusk_butt") == "blunt" and b.damage_range(tusker, merc, "tusk_butt").y < b.damage_range(tusker, merc).x, "a butt is blunt, and does little")
+	# The bloodrager's frenzy.
+	var rager: BattleUnit = orc.call("orc_bloodrager", Vector2i(4, 5))
+	rager.data.hp = 10
+	var plain := b.damage_range(rager, merc)
+	rager.frenzied = true
+	_check(b.damage_range(rager, merc).x == plain.x + 4 and b.role_defenses(rager, false).has(["blood_frenzy", -15]), "a frenzy: +4 damage, -15 Defense")
+	b.mech.blood_drunk(rager)
+	_check(rager.data.hp == 15, "... and 5 Health back for a wound")
+	rager.frenzied = false
+	b.mech.blood_drunk(rager)
+	_check(rager.data.hp == 15, "... only while it lasts")
+	b.units.erase(rager)
+	# The ironback: walks through blows, moved by nobody.
+	var iron: BattleUnit = orc.call("orc_ironback", Vector2i(6, 4))
+	_check(b.immovable(iron) and not b.immovable(tusker), "nothing pushes an ironback")
+	iron.armor_lost = 999
+	var full := b.damage_range(merc, iron)
+	iron.advancing = true
+	_check(absi(b.damage_range(merc, iron).y * 2 - full.y) <= 1, "on its advance a free attack does half")
+	var way := [Vector2i(7, 4)]
+	iron.cell = Vector2i(6, 5)
+	tusker.cell = Vector2i(11, 9)
+	_check(b.path_risk(iron, way)["p_pass"] == 1.0 and not b.path_risk(iron, way)["threats"].is_empty(), "... and does not stop it")
+	iron.advancing = false
+	_check(b.path_risk(iron, way)["p_pass"] < 1.0, "... which it does otherwise")
+	iron.cell = Vector2i(6, 4)
+	var bowman := _add_unit(b, "raider_archer", GameData.TEAM_PLAYER, Vector2i(3, 4))
+	_check(not b.ai.advance_pick(iron).is_empty(), "with an archer behind the line it goes through")
+	b.units.erase(bowman)
+	_check(b.ai.advance_pick(iron).is_empty(), "... with nobody softer there, no")
+	b.units.erase(iron)
+	# The shield-tusks.
+	var tusks: Array = [Vector2i(8, 5), Vector2i(8, 6)].map(func(c): return orc.call("orc_shield_tusk", c))
+	_check(b.role_defenses(tusks[0], false).has(["wall_of_tusks", 10]) and tusks[0].data.action_ids().has("spiked_ram"), "two shield-tusks: +10 Defense each")
+	tusks[1].data.set_gear("left_hand", "")
+	_check(b.role_defenses(tusks[0], false).is_empty() and not tusks[1].data.action_ids().has("spiked_ram"), "one without its shield: no wall, no ram")
+	for u in tusks:
+		b.units.erase(u)
+	# The hurlers: a tile farther, surer close by, and two axes in one throw.
+	var spear: BattleUnit = orc.call("orc_spear_hurler", Vector2i(9, 5))
+	spear.data.set_gear("left_hand", "orc_heavy_javelin")
+	_check(b.ability_targets(spear, "throw").has(merc) and spear.data.action_ids().has("pinning_throw"), "a strong arm throws four tiles")
+	b.units.erase(spear)
+	var axer: BattleUnit = orc.call("orc_axe_hurler", Vector2i(8, 5))
+	axer.data.set_gear("left_hand", "orc_throwing_axe")
+	axer.data.hold("throw")
+	_check(not b.origin_hits(axer, merc, Vector2i(8, 5), true).has(["close_throw", 10]) and b.origin_hits(axer, merc, Vector2i(7, 5), true).has(["close_throw", 10]), "+10 to hit within two tiles")
+	axer.data.hand = ""
+	axer.cell = Vector2i(7, 5)
+	_check(b.can_use_ability(axer, "two_at_once") and b.mech.second_mark(axer, merc) == second, "two at once: the second at whoever stands beside the first")
+	axer.data.ranged_skill = 60
+	_check(b.ai.best_action(axer) == ["two_at_once", merc] or b.ai.best_action(axer) == ["two_at_once", second], "... and the AI sees what two are worth (%s)" % [b.ai.best_action(axer)])
+	axer.throws = GameData.weapon_throws(axer.data.gear("left_hand")) - 1
+	_check(b.ability_block_reason(axer, "two_at_once") == "Needs two axes to throw.", "... with two axes to throw")
+	b.units.erase(axer)
+	# The warlord: an order for whoever has somebody to strike, though its turn is over; an oath; no flight near it.
+	var lord: BattleUnit = orc.call("orc_warlord", Vector2i(9, 5))
+	tusker.cell = Vector2i(6, 5)
+	tusker.ap = 0
+	merc.data.hp = 5
+	second.cell = Vector2i(6, 6)
+	_check(b.mech.order_prey(tusker) == merc and b.ability_targets(lord, "bellowed_order") == [tusker] and b.ai.order_pick(lord) == tusker, "a tusker with no AP left strikes at an order, at the weakest beside it")
+	merc.cell = Vector2i(2, 2)
+	second.cell = Vector2i(2, 3)
+	_check(b.ability_block_reason(lord, "bellowed_order") == "No orc near enough with somebody to strike.", "nobody to strike, no order")
+	merc.cell = Vector2i(5, 5)
+	second.cell = Vector2i(5, 6)
+	var before := b.damage_range(tusker, merc)
+	b.mech.blood_oath(lord)
+	_check(b.damage_range(tusker, merc).x == before.x + 4 and lord.oath_until == 4, "a blood oath: +4 damage for the orcs near, to the end of the next round")
+	b.round_number = 5
+	_check(b.damage_range(tusker, merc).x == before.x, "... and no longer")
+	b.round_number = 3
+	_check(b.kept_from_running(tusker) and not b.kept_from_running(merc), "near the chief no orc runs")
+	tusker.cell = Vector2i(3, 5)
+	_check(not b.kept_from_running(tusker), "... six tiles off it may")
+	b.units.erase(lord)
+	# The warchief: the most seasoned is hunted; his due.
+	var chief: BattleUnit = orc.call("orc_warchief", Vector2i(9, 5))
+	second.data.level = 6
+	_check(b.mech.chief_of(chief) == second, "the hunt goes for the most seasoned")
+	b.mech.hunt_the_chief(chief)
+	_check(b.mech.scent_hits(tusker, second, false) == [["hunt_the_chief", 15]] and b.mech.scent_hits(tusker, merc, false).is_empty() and b.mech.scent_hits(merc, second, false).is_empty(), "every orc has +15 at that one, nobody else")
+	tusker.cell = Vector2i(7, 5)
+	chief.data.hp = 20
+	b.mech.orc_kill(second, tusker)
+	_check(chief.data.hp == 25, "an orc near him kills: 5 Health back")
+	_check(not b.mech.drive_way(orc.call("orc_warrior", Vector2i(10, 8))).is_empty(), "driven, an orc comes nearer")
+	b.units.erase(chief)
+	# The great warchief: nobody runs while it lives; the banner, and who tears it down.
+	var great: BattleUnit = orc.call("orc_great_warchief", Vector2i(14, 9))
+	tusker.cell = Vector2i(6, 5)
+	_check(b.kept_from_running(tusker) and b.mech.bond_of(great, tusker) == {"kin": "orcs", "test": -20}, "feared above all, however far")
+	var brave := b.morale_chance(tusker, 0)
+	b.grid.set_banner(Vector2i(6, 4), GameData.TEAM_ENEMY)
+	_check(b.mech.near_banner(tusker) and b.morale_chance(tusker, 0) == mini(95, brave + 10) and not b.mech.near_banner(merc), "a bone banner: +10 Resolve near it")
+	b.units.erase(great)
+	_check(b.kept_from_running(tusker), "... and nobody near it runs")
+	_check(not b.actions_of(merc).has("tear_it_down"), "from two tiles away he cannot reach it")
+	merc.cell = Vector2i(6, 3)
+	merc.ap = 9
+	_check(b.actions_of(merc).has("tear_it_down") and b.can_use_ability(merc, "tear_it_down") and not b.actions_of(tusker).has("tear_it_down") and b.mech.tile_lines(Vector2i(6, 4), GameData.TEAM_PLAYER).size() == 1,
+		"beside it he can tear it down, and the tile says so")
+	b.mech.tear_down(merc)
+	_check(b.grid.banners.is_empty() and not b.kept_from_running(tusker), "torn down, it holds nobody")
+	for kit_id in GameData.KITS:
+		if GameData.kin_of(kit_id) == "orcs":
+			for id in GameData.KITS[kit_id]["actions"]:
+				_check(b.action_desc(tusker, id).length() > 60, "the tooltip says what %s does" % id)
 
 
 func _under(b: Battle, u: BattleUnit) -> BattleUnit:

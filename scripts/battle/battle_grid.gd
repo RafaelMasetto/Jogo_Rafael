@@ -363,6 +363,39 @@ func _draw_snares() -> void:
 		draw_line(at + Vector2(15, 0), at + Vector2(22, -12), cord, 2.5)
 
 
+## Step 38g: the banners of bones planted on the field: tile -> the team whose it is.
+var banners := {}
+
+
+func set_banner(c: Vector2i, team: int) -> void:
+	banners[c] = team
+	queue_redraw()
+
+
+func clear_banner(c: Vector2i) -> void:
+	banners.erase(c)
+	queue_redraw()
+
+
+## A pole with a skull on it, a crossbar of long bones and a torn red rag.
+func _draw_banners() -> void:
+	var dark := Color(0.1, 0.07, 0.05, 0.9)
+	var bone := Color(0.86, 0.8, 0.64)
+	for c in banners:
+		var foot := cell_rect(c).get_center() + Vector2(0, 22)
+		var top := foot + Vector2(0, -58)
+		draw_line(foot, top, dark, 8.0)
+		draw_line(foot, top, Color(0.42, 0.29, 0.18), 4.0)
+		draw_colored_polygon(PackedVector2Array([top + Vector2(-15, 14), top + Vector2(15, 14), top + Vector2(12, 40), top + Vector2(5, 33), top + Vector2(-1, 44), top + Vector2(-7, 34), top + Vector2(-13, 38)]), Color(0.55, 0.12, 0.1))
+		draw_line(top + Vector2(-20, 13), top + Vector2(20, 13), dark, 8.0)
+		draw_line(top + Vector2(-19, 13), top + Vector2(19, 13), bone, 4.0)
+		draw_circle(top, 10.0, dark)
+		draw_circle(top, 8.0, bone)
+		draw_rect(Rect2(top + Vector2(-4, 5), Vector2(8, 6)), bone)
+		draw_circle(top + Vector2(-3, 0), 2.0, dark)
+		draw_circle(top + Vector2(3, 0), 2.0, dark)
+
+
 ## Step 38a: what covers the ground (GameData.GROUND, Battle.mech.lay_ground): tile -> {"kind": "web" or "acid", "team" (whose),
 ## "until" (the last round it is there; 0: the whole battle)}. And the tiles where bones may still stand up.
 var ground := {}
@@ -770,6 +803,7 @@ func _draw() -> void:
 	_draw_marks()
 	_draw_ground()  # step 38a
 	_draw_snares()
+	_draw_banners()  # step 38g
 	_draw_veil()
 
 	var line := Color(0, 0, 0, 0.16)

@@ -713,6 +713,16 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Frozen with dread: loses the next turn"))
 	if u.cold_until >= battle_round and u.cold_until > 0:
 		parts.append(tr("Chilled: -%d Initiative, %d%% less to hit, to the end of round %d") % [u.cold_initiative, u.cold_hit, u.cold_until])
+	if u.frenzied:  # step 38g
+		parts.append(tr("Blood frenzy: +%d damage, -%d Defense, %d Health back for each blow that wounds") % [GameData.FRENZY_DAMAGE, GameData.FRENZY_DEFENSE, GameData.FRENZY_HEALTH])
+	if u.advancing:
+		parts.append(tr("Iron advance: free attacks do half and do not stop it"))
+	if u.oath_until >= battle_round and u.oath_until > 0:
+		parts.append(tr("Blood oath: +%d damage, to the end of round %d") % [GameData.OATH_DAMAGE, u.oath_until])
+	if u.heartened_until >= battle_round and u.heartened_until > 0:
+		parts.append(tr("Heartened by the example: +%d Resolve, to the end of round %d") % [GameData.EXAMPLE_RESOLVE, u.heartened_until])
+	if u.hunted_until >= battle_round and u.hunted_until > 0:
+		parts.append(tr("Hunted: every orc has +%d%% to hit them, to the end of round %d") % [GameData.HUNTED_HIT, u.hunted_until])
 	if u.gift_ap > 0:
 		parts.append(tr("%d more AP on its next turn") % u.gift_ap)
 	if u.deathless_used:

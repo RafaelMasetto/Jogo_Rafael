@@ -1971,9 +1971,10 @@ const KITS := {
 		"chest": "orc_hide_jerkin", "head": "", "shield_chance": 0.25, "own_shield": "orc_hide_shield",
 		"left_hand": "orc_throwing_axe", "bag": ["orc_heavy_javelin"],  # step 23h-3
 		"level": [1, 2],
-		"stats": {"max_hp": [43, 53], "melee_skill": [55, 65], "ranged_skill": [12, 18], "melee_defense": [3, 7],
+		"stats": {"max_hp": [38, 46], "melee_skill": [53, 62], "ranged_skill": [12, 18], "melee_defense": [3, 7],
 			"ranged_defense": [3, 7], "initiative": [88, 102], "resolve": [45, 55]},
 		"loot": 24,
+		"actions": ["tusk_butt"], "skills": ["thick_skull"],  # step 38g
 		"look": {},
 	},
 
@@ -1981,9 +1982,10 @@ const KITS := {
 		"title": "Orc Tusk-lord", "plural": "Orc Tusk-lords", "race": "orc",
 		"right_hand": "orc_axe", "chest": "orc_scrap_mail", "head": "orc_horned_helm", "left_hand": "orc_iron_bound_shield",
 		"level": [4, 6],
-		"stats": {"max_hp": [50, 62], "melee_skill": [60, 66], "ranged_skill": [12, 18], "melee_defense": [2, 6],
+		"stats": {"max_hp": [46, 56], "melee_skill": [57, 63], "ranged_skill": [12, 18], "melee_defense": [2, 6],
 			"ranged_defense": [8, 12], "initiative": [96, 112], "resolve": [60, 70]},
-		"loot": 90, "leader": true, "skills": ["war_cry"],
+		"loot": 90, "leader": true,
+		"actions": ["bellowed_order", "blood_oath", "make_an_example"], "skills": ["fear_of_the_chief"],  # step 38g
 		"look": {"plume": true},
 	},
 	# ---- Goblins: fast and weak, but many.
@@ -1993,9 +1995,10 @@ const KITS := {
 		"desc": "Too young for a tusk-name and eager to earn one. Strong already, but wild and easy to read.",
 		"right_hand": "spiked_club", "weapons": ["spiked_club", "spiked_club", "orc_cleaver"],
 		"chest": "", "head": "", "left_hand": "orc_heavy_javelin",  # step 23h-3
-		"stats": {"max_hp": [34, 42], "melee_skill": [44, 52], "ranged_skill": [10, 20], "melee_defense": [0, 4],
+		"stats": {"max_hp": [32, 40], "melee_skill": [44, 52], "ranged_skill": [10, 20], "melee_defense": [0, 4],
 			"ranged_defense": [0, 4], "initiative": [92, 104], "resolve": [30, 40]},
 		"loot": 8,
+		"actions": ["prove_yourself"], "skills": ["eager"],  # step 38g
 		"look": {},
 	},
 	"orc_bloodrager": {
@@ -2004,9 +2007,10 @@ const KITS := {
 		"right_hand": "orc_great_cleaver", "weapons": ["orc_great_cleaver", "orc_great_cleaver", "orc_great_axe"],  # (23h-4)
 		"chest": "orc_hide_jerkin", "head": "",
 		"level": [3, 4],
-		"stats": {"max_hp": [60, 72], "melee_skill": [56, 64], "ranged_skill": [10, 20], "melee_defense": [0, 4],
+		"stats": {"max_hp": [52, 62], "melee_skill": [54, 61], "ranged_skill": [10, 20], "melee_defense": [0, 4],
 			"ranged_defense": [0, 4], "initiative": [96, 110], "resolve": [60, 70]},
 		"loot": 40,
+		"actions": ["blood_frenzy"], "skills": ["feeds_on_pain"],  # step 38g
 		"look": {},
 	},
 	"orc_ironback": {
@@ -2015,9 +2019,10 @@ const KITS := {
 		"right_hand": "orc_cleaver", "weapons": ["orc_cleaver", "spiked_club", "orc_axe", "orc_stone_hammer"],  # (23h-4)
 		"chest": "orc_pot_plates", "head": "orc_iron_mask", "left_hand": "orc_door_shield",
 		"level": [4, 5],
-		"stats": {"max_hp": [56, 66], "melee_skill": [54, 62], "ranged_skill": [10, 20], "melee_defense": [10, 16],
+		"stats": {"max_hp": [48, 57], "melee_skill": [51, 58], "ranged_skill": [10, 20], "melee_defense": [10, 16],
 			"ranged_defense": [10, 16], "initiative": [80, 92], "resolve": [60, 70]},
 		"loot": 60,
+		"actions": ["iron_advance"], "skills": ["ironback"],  # step 38g
 		"look": {},
 	},
 	"orc_warchief": {
@@ -2025,18 +2030,21 @@ const KITS := {
 		"desc": "Leads many warbands, not one. Its plate was a knight's, and so was the knight's horse, once.",
 		"right_hand": "orc_headtaker", "chest": "orc_pot_plates", "head": "orc_iron_mask", "accessory": "bone_amulet",
 		"level": [8, 10],
-		"stats": {"max_hp": [66, 78], "melee_skill": [60, 66], "ranged_skill": [10, 20], "melee_defense": [8, 12],
+		"stats": {"max_hp": [60, 70], "melee_skill": [56, 62], "ranged_skill": [10, 20], "melee_defense": [8, 12],
 			"ranged_defense": [10, 14], "initiative": [94, 106], "resolve": [70, 80]},
-		"loot": 240, "leader": true, "skills": ["war_cry"],
+		"loot": 240, "leader": true,
+		"actions": ["drive_them_forward", "throw_down", "hunt_the_chief"], "skills": ["warchiefs_due", "fear_of_the_chief"],  # step 38g
 		"look": {},
-	},	"orc_great_warchief": {
+	},
+	"orc_great_warchief": {
 		"title": "Great Warchief", "plural": "Great Warchiefs", "race": "orc",
 		"desc": "Has gathered the clans under one banner of bones. The other warchiefs follow it into battle, and fear it more than the enemy.",
 		"right_hand": "orc_great_cleaver", "chest": "orc_pot_plates", "head": "orc_iron_mask", "accessory": "bone_amulet",
 		"level": [8, 10],
-		"stats": {"max_hp": [74, 86], "melee_skill": [62, 68], "ranged_skill": [10, 20], "melee_defense": [10, 14],
+		"stats": {"max_hp": [66, 76], "melee_skill": [57, 63], "ranged_skill": [10, 20], "melee_defense": [10, 14],
 			"ranged_defense": [12, 16], "initiative": [94, 106], "resolve": [76, 86]},
-		"loot": 320, "leader": true, "skills": ["war_cry"],
+		"loot": 320, "leader": true,
+		"actions": ["gather_the_clans", "bone_banner", "earth_shaker"], "skills": ["feared_above_all"],  # step 38g
 		"look": {},
 	},
 
@@ -2048,9 +2056,10 @@ const KITS := {
 		"right_hand": "orc_axe", "weapons": ["orc_cleaver", "orc_axe", "orc_axe", "spiked_club", "orc_stone_hammer"],
 		"chest": "orc_hide_jerkin", "head": "orc_bone_cap", "left_hand": "orc_hide_shield",
 		"level": [2, 3],
-		"stats": {"max_hp": [44, 54], "melee_skill": [52, 60], "ranged_skill": [10, 18], "melee_defense": [6, 10],
+		"stats": {"max_hp": [39, 48], "melee_skill": [49, 56], "ranged_skill": [10, 18], "melee_defense": [6, 10],
 			"ranged_defense": [6, 10], "initiative": [86, 98], "resolve": [50, 60]},
 		"loot": 30,
+		"actions": ["spiked_ram"], "skills": ["wall_of_tusks"],  # step 38g
 		"look": {},
 	},
 	"orc_spear_hurler": {
@@ -2062,6 +2071,7 @@ const KITS := {
 		"stats": {"max_hp": [40, 48], "melee_skill": [48, 56], "ranged_skill": [44, 54], "melee_defense": [3, 7],
 			"ranged_defense": [3, 7], "initiative": [90, 104], "resolve": [40, 50]},
 		"loot": 24,
+		"actions": ["pinning_throw"], "skills": ["strong_arm"],  # step 38g
 		"look": {},
 	},
 	"orc_axe_hurler": {
@@ -2073,6 +2083,7 @@ const KITS := {
 		"stats": {"max_hp": [42, 50], "melee_skill": [50, 58], "ranged_skill": [46, 56], "melee_defense": [3, 7],
 			"ranged_defense": [3, 7], "initiative": [92, 106], "resolve": [44, 54]},
 		"loot": 28,
+		"actions": ["two_at_once"], "skills": ["close_throw"],  # step 38g
 		"look": {},
 	},
 	"orc_skullbreaker": {
@@ -2081,9 +2092,10 @@ const KITS := {
 		"right_hand": "orc_maul", "weapons": ["orc_maul", "orc_maul", "orc_great_axe"],
 		"chest": "orc_scrap_mail", "head": "orc_horned_helm",
 		"level": [3, 5],
-		"stats": {"max_hp": [58, 70], "melee_skill": [54, 62], "ranged_skill": [10, 18], "melee_defense": [2, 6],
+		"stats": {"max_hp": [50, 60], "melee_skill": [51, 58], "ranged_skill": [10, 18], "melee_defense": [2, 6],
 			"ranged_defense": [2, 6], "initiative": [84, 96], "resolve": [58, 68]},
 		"loot": 45,
+		"actions": ["skull_splitter"], "skills": ["trophy_taker"],  # step 38g
 		"look": {},
 	},
 	"goblin_skirmisher": {
@@ -2507,7 +2519,7 @@ const FACTIONS := {
 			["orc_shield_tusk", "orc_warrior", "orc_warrior", "orc_warrior", "orc_shield_tusk", "orc_spear_hurler", "orc_axe_hurler"],
 			["orc_warlord", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_shield_tusk", "orc_warrior", "orc_spear_hurler", "orc_axe_hurler"],
 			["orc_warchief", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_shield_tusk", "orc_warrior", "orc_spear_hurler", "orc_axe_hurler"],
-			["orc_great_warchief", "orc_warlord", "orc_ironback", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_skullbreaker", "orc_warrior", "orc_spear_hurler", "orc_axe_hurler"],
+			["orc_great_warchief", "orc_warlord", "orc_ironback", "orc_ironback", "orc_bloodrager", "orc_bloodrager", "orc_skullbreaker", "orc_skullbreaker", "orc_shield_tusk", "orc_spear_hurler", "orc_axe_hurler"],  # step 38g: one fewer (the chief calls two more)
 		],
 	},
 	"goblins": {
@@ -3402,8 +3414,8 @@ const SKILL_BRANCHES := {
 	"race_winged": {"name": "Winged", "group": "heritage", "when": "", "race": "winged", "hint": "Only someone of this race learns these. Always works."},
 	# Step 23e: the beasts' own, given by their kits ("skills"); no company member is a beast, so nobody else learns them.
 	"beast": {"name": "Beast", "group": "heritage", "when": "", "race": "beast", "hint": "Only beasts have these, from birth. Always works."},
-	# Step 38f: the undead's, given by their kits only (Combatant._kit_can_pick). Its emblem borrowed.
-	"undead": {"name": "Undead", "group": "heritage", "when": "", "race": "skeleton", "icon": "bg_barrow_warden", "hint": "Only the undead have these, from the grave. Always works."},
+	# Step 38f: the undead's, given by their kits only (Combatant._kit_can_pick).
+	"undead": {"name": "Undead", "group": "heritage", "when": "", "race": "skeleton", "icon": "undead_branch", "hint": "Only the undead have these, from the grave. Always works."},
 	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
 }
 
@@ -3724,6 +3736,18 @@ const SKILLS := {
 	"tearing_jaws": {"branch": "beast", "tier": 1, "name": "Tearing jaws", "desc": "Its bites tear: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
 	# Step 23e-3: the orcs, a real threat at every strength (the owner, 2026-12-15).
 	"blood_fury": {"branch": "orc", "tier": 1, "name": "Blood fury", "desc": "Every wound only makes it angrier: +2 damage for the rest of the battle each time it is wounded, up to +6."},
+	# Step 38g: each rank's own, given by its kit and by nothing else ("kit_only").
+	"eager": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Eager", "desc": "+10 Initiative: it is at you before you are ready. Let it run into a levelled spear."},
+	"thick_skull": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Thick skull", "desc": "Blows to its head do a third less. Aim for the body."},
+	"feeds_on_pain": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Feeds on pain", "desc": "Below half its Health it has 1 more AP every turn. Do not leave it wounded: bring it down."},
+	"ironback": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Ironback", "desc": "Nothing pushes it, pulls it, throws it down or swings it round. Wear its plates down instead, with maces and axes."},
+	"wall_of_tusks": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Wall of tusks", "desc": "+10 Defense while another shield-tusk with a shield is next to it. Push the two apart, or hook a shield aside."},
+	"strong_arm": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Strong arm", "desc": "What it throws flies 1 tile farther. Close in: it has only so many javelins."},
+	"close_throw": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Close throw", "desc": "+10 to hit when it throws at someone within 2 tiles. Keep your distance, or your shield up."},
+	"trophy_taker": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Trophy-taker", "desc": "Each time it brings someone down, every enemy within 3 tiles tests their nerve. Keep the wounded out of its reach."},
+	"fear_of_the_chief": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Fear of the chief", "desc": "While the chief stands, the orcs within 5 tiles may be shaken but do not run. Bring the chief down, and they can."},
+	"warchiefs_due": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Warchief's due", "desc": "5 Health back each time an orc within 4 tiles brings someone down. Fight the chief away from the others."},
+	"feared_above_all": {"branch": "orc", "tier": 1, "kit_only": true, "name": "Feared above all", "desc": "No orc on the field runs while it lives. When it falls, every orc tests its nerve at 20 less Resolve."},
 	"too_stubborn_to_fall": {"branch": "orc", "tier": 1, "name": "Too stubborn to fall", "desc": "Born to a deadly or legendary warband: once a battle, a blow that would bring it down leaves it with 1 Health instead."},
 	"elder": {"branch": "beast", "tier": 1, "name": "Elder", "desc": "Born to a deadly or legendary pack: older, bigger, and it knows where plate has its gaps. +4 damage, and 2 points of armor ignored.", "mods": {"damage": 4, "pierce": 2}},
 	# Step 26: the boars'.
@@ -3890,33 +3914,53 @@ const ACTIONS := {
 	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "lock_jaws", "icon": "lock_jaws"},
 	# Step 38f, the undead's: a kit's own ("actions" in KITS), on top of what their gear brings. "hand": the hand it comes from,
 	# whatever the weapon lists; "needs" "shielded": only at someone whose shield still counts; an "ally" of theirs within "range".
-	"heap_of_bones": {"name": "Heap of bones", "short": "Heap", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "icon": "play_dead"},
-	"grave_cold_arrow": {"name": "Grave-cold arrow", "short": "Cold arrow", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "chill", "cooldown": 2, "fatigue_extra": 2, "icon": "aimed_shot"},
-	"lock_shields": {"name": "Lock shields", "short": "Lock", "kind": "stance", "ap": 4, "fatigue": 0, "icon": "shield_wall"},
-	"pilum_in_the_shield": {"name": "Pilum in the shield", "short": "Pilum", "kind": "attack", "reach": "weapon", "hand": "left_hand", "needs": "shielded", "damage": 0.3, "on_hit": "foul", "cooldown": 2, "fatigue_extra": 0, "icon": "throw"},
-	"none_shall_pass": {"name": "None shall pass", "short": "Bar", "kind": "stance", "ap": 4, "fatigue": 0, "icon": "nobody_gets_past"},
-	"grave_grip": {"name": "Grave grip", "short": "Grip", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "grave_grip", "cooldown": 2, "fatigue": 0, "icon": "by_the_collar"},
-	"sworn_swap": {"name": "Sworn swap", "short": "Swap", "kind": "ally", "ap": 3, "cooldown": 2, "fatigue": 0, "icon": "trade_places"},
-	"raiders_rush": {"name": "Raider's rush", "short": "Rush", "kind": "attack", "reach": "charge", "range": 3, "ap_extra": 0, "hit": 5, "cooldown": 3, "fatigue_extra": 0, "icon": "running_start"},
-	"champions_challenge": {"name": "Champion's challenge", "short": "Challenge", "kind": "attack", "reach": "sight", "range": 6, "ap": 3, "no_damage": true, "sure": true, "cooldown": 4, "fatigue": 0, "icon": "call_them_out"},
-	"raise_the_fallen": {"name": "Raise the fallen", "short": "Raise", "kind": "shout", "ap": 5, "uses": 2, "fatigue": 0, "icon": "bg_barrow_warden"},
-	"command_of_the_dead": {"name": "Command of the dead", "short": "Command", "kind": "ally", "range": 4, "ap": 4, "cooldown": 4, "fatigue": 0, "icon": "war_cry"},
-	"grave_chill": {"name": "Grave chill", "short": "Chill", "kind": "shout", "ap": 5, "once": true, "fatigue": 0, "icon": "grave_calm"},
-	"wake_the_host": {"name": "Wake the host", "short": "Wake", "kind": "shout", "ap": 6, "once": true, "fatigue": 0, "icon": "bg_barrow_warden"},
-	"word_of_the_king": {"name": "Word of the king", "short": "Word", "kind": "shout", "ap": 5, "once": true, "fatigue": 0, "icon": "war_cry"},
-	"crowns_due": {"name": "Crown's due", "short": "Due", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "drain", "cooldown": 3, "fatigue": 0, "icon": "last_kindness"},
+	"heap_of_bones": {"name": "Heap of bones", "short": "Heap", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "icon": "heap_of_bones"},
+	"grave_cold_arrow": {"name": "Grave-cold arrow", "short": "Cold arrow", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "chill", "cooldown": 2, "fatigue_extra": 2, "icon": "grave_cold_arrow"},
+	"lock_shields": {"name": "Lock shields", "short": "Lock", "kind": "stance", "ap": 4, "fatigue": 0, "icon": "lock_shields"},
+	"pilum_in_the_shield": {"name": "Pilum in the shield", "short": "Pilum", "kind": "attack", "reach": "weapon", "hand": "left_hand", "needs": "shielded", "damage": 0.3, "on_hit": "foul", "cooldown": 2, "fatigue_extra": 0, "icon": "pilum_in_the_shield"},
+	"none_shall_pass": {"name": "None shall pass", "short": "Bar", "kind": "stance", "ap": 4, "fatigue": 0, "icon": "none_shall_pass"},
+	"grave_grip": {"name": "Grave grip", "short": "Grip", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "grave_grip", "cooldown": 2, "fatigue": 0, "icon": "grave_grip"},
+	"sworn_swap": {"name": "Sworn swap", "short": "Swap", "kind": "ally", "ap": 3, "cooldown": 2, "fatigue": 0, "icon": "sworn_swap"},
+	"raiders_rush": {"name": "Raider's rush", "short": "Rush", "kind": "attack", "reach": "charge", "range": 3, "ap_extra": 0, "hit": 5, "cooldown": 3, "fatigue_extra": 0, "icon": "raiders_rush"},
+	"champions_challenge": {"name": "Champion's challenge", "short": "Challenge", "kind": "attack", "reach": "sight", "range": 6, "ap": 3, "no_damage": true, "sure": true, "cooldown": 4, "fatigue": 0, "icon": "champions_challenge"},
+	"raise_the_fallen": {"name": "Raise the fallen", "short": "Raise", "kind": "shout", "ap": 5, "uses": 2, "fatigue": 0, "icon": "raise_the_fallen"},
+	"command_of_the_dead": {"name": "Command of the dead", "short": "Command", "kind": "ally", "range": 4, "ap": 4, "cooldown": 4, "fatigue": 0, "icon": "command_of_the_dead"},
+	"grave_chill": {"name": "Grave chill", "short": "Chill", "kind": "shout", "ap": 5, "once": true, "fatigue": 0, "icon": "grave_chill"},
+	"wake_the_host": {"name": "Wake the host", "short": "Wake", "kind": "shout", "ap": 6, "once": true, "fatigue": 0, "icon": "wake_the_host"},
+	"word_of_the_king": {"name": "Word of the king", "short": "Word", "kind": "shout", "ap": 5, "once": true, "fatigue": 0, "icon": "word_of_the_king"},
+	"crowns_due": {"name": "Crown's due", "short": "Due", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "drain", "cooldown": 3, "fatigue": 0, "icon": "crowns_due"},
+	# Step 38g, the orcs' ("shield": only with one on the arm; "add": damage added to the roll).
+	"prove_yourself": {"name": "Prove yourself", "short": "Prove", "kind": "attack", "reach": "weapon", "needs": "blooded", "hit": 15, "add": 2, "cooldown": 2, "fatigue_extra": 2, "icon": "first_blood"},
+	"tusk_butt": {"name": "Tusk butt", "short": "Butt", "kind": "attack", "reach": "adjacent", "ap": 3, "damage": 0.3, "damage_kind": "blunt", "on_hit": "daze", "cooldown": 3, "fatigue": 6, "throws_back": true, "icon": "daze"},
+	"blood_frenzy": {"name": "Blood frenzy", "short": "Frenzy", "kind": "guard", "ap": 2, "cooldown": 3, "fatigue": 4, "icon": "bloodlust"},
+	"iron_advance": {"name": "Iron advance", "short": "Advance", "kind": "guard", "ap": 2, "cooldown": 2, "fatigue": 4, "icon": "running_start"},
+	"spiked_ram": {"name": "Spiked ram", "short": "Ram", "kind": "attack", "reach": "adjacent", "shield": true, "ap": 4, "no_damage": true, "on_hit": "ram", "cooldown": 2, "fatigue": 8, "motion": "shield_punch", "throws_back": true, "icon": "shield_shove"},
+	"pinning_throw": {"name": "Pinning throw", "short": "Pin", "kind": "attack", "reach": "weapon", "hand": "left_hand", "damage": 0.7, "on_hit": "root", "cooldown": 3, "fatigue_extra": 2, "icon": "stake_down"},
+	"two_at_once": {"name": "Two at once", "short": "Two", "kind": "attack", "reach": "weapon", "hand": "left_hand", "hit": -10, "cooldown": 3, "fatigue_extra": 0, "icon": "throw"},
+	"skull_splitter": {"name": "Skull-splitter", "short": "Skull", "kind": "attack", "reach": "weapon", "ap_extra": 1, "head_hit": 40, "cooldown": 2, "fatigue_extra": 4, "icon": "cleave_the_helm"},
+	"bellowed_order": {"name": "Bellowed order", "short": "Order", "kind": "ally", "range": 4, "ap": 4, "cooldown": 3, "fatigue": 4, "icon": "sound_the_horn"},
+	"blood_oath": {"name": "Blood oath", "short": "Oath", "kind": "shout", "ap": 5, "once": true, "fatigue": 6, "icon": "blood_fury"},
+	"make_an_example": {"name": "Make an example", "short": "Example", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -5, "cooldown": 3, "fatigue_extra": 4, "icon": "overhead_cut"},
+	"drive_them_forward": {"name": "Drive them forward", "short": "Drive", "kind": "shout", "ap": 4, "once": true, "fatigue": 6, "icon": "running_start"},
+	"throw_down": {"name": "Throw down", "short": "Throw down", "kind": "attack", "reach": "adjacent", "ap": 5, "no_damage": true, "on_hit": "throw_down", "cooldown": 3, "fatigue": 10, "throws_back": true, "icon": "by_the_collar"},
+	"hunt_the_chief": {"name": "Hunt the chief", "short": "Hunt", "kind": "shout", "ap": 3, "cooldown": 4, "fatigue": 4, "icon": "call_them_out"},
+	"gather_the_clans": {"name": "Gather the clans", "short": "Gather", "kind": "shout", "ap": 6, "once": true, "fatigue": 6, "icon": "sound_the_horn"},
+	"bone_banner": {"name": "Bone banner", "short": "Banner", "kind": "guard", "ap": 4, "once": true, "fatigue": 4, "icon": "war_cry"},
+	"earth_shaker": {"name": "Earth-shaker", "short": "Shaker", "kind": "shout", "ap": 6, "cooldown": 3, "fatigue": 12, "icon": "roundhouse"},
+	# What the moment opens to whoever stands beside an enemy's bone banner (Battle.actions_of).
+	"tear_it_down": {"name": "Tear it down", "short": "Tear down", "kind": "guard", "ap": 4, "fatigue": 6, "icon": "make_kindling"},
 	# What the moment opens to whoever has a pilum in the shield (Battle.actions_of).
-	"wrench_free": {"name": "Wrench it free", "short": "Wrench", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "make_kindling"},
+	"wrench_free": {"name": "Wrench it free", "short": "Wrench", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "wrench_free"},
 	# Step 38e, the boars' kits. "reach" "charge": whoever a straight run of "range" tiles ends beside. A "step" of theirs picks the
 	# tile beside it the way they run (Mechanics.run_through).
-	"charge": {"name": "Charge", "short": "Charge", "kind": "attack", "reach": "charge", "range": 4, "ap": 5, "cooldown": 2, "fatigue_extra": 6, "throws_back": true, "motion": "charge", "icon": "headlong_charge"},
-	"toss": {"name": "Toss", "short": "Toss", "kind": "attack", "reach": "adjacent", "ap": 5, "hit": -10, "on_hit": "toss", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "motion": "toss", "icon": "bowl_over"},
-	"trample": {"name": "Trample", "short": "Trample", "kind": "step", "range": 3, "ap": 6, "damage": 0.5, "on_hit": "off_balance", "throws_back": true, "cooldown": 3, "fatigue_extra": 8, "motion": "trample", "icon": "trample"},
-	"stand_at_bay": {"name": "Stand at bay", "short": "At bay", "kind": "stance", "ap": 4, "fatigue": 8, "motion": "stand_at_bay", "icon": "gore"},
-	"shoulder_barge": {"name": "Shoulder barge", "short": "Barge", "kind": "attack", "reach": "adjacent", "ap": 4, "damage": 0.5, "on_hit": "barge", "throws_back": true, "cooldown": 2, "fatigue_extra": 4, "motion": "shoulder_barge", "icon": "bowl_over"},
-	"razor_sweep": {"name": "Razor sweep", "short": "Razor", "kind": "around", "ap": 5, "hit": -10, "cooldown": 3, "fatigue_extra": 6, "motion": "razor_sweep", "icon": "ripping_tusks"},
-	"gouging_run": {"name": "Gouging run", "short": "Gouge", "kind": "step", "range": 3, "most": 1, "ap": 5, "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "motion": "gouging_run", "icon": "headlong_charge"},
-	"shake_it_off": {"name": "Shake it off", "short": "Shake", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "motion": "shake_it_off", "icon": "dies_hard"},
+	"charge": {"name": "Charge", "short": "Charge", "kind": "attack", "reach": "charge", "range": 4, "ap": 5, "cooldown": 2, "fatigue_extra": 6, "throws_back": true, "motion": "charge", "icon": "charge"},
+	"toss": {"name": "Toss", "short": "Toss", "kind": "attack", "reach": "adjacent", "ap": 5, "hit": -10, "on_hit": "toss", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "motion": "toss", "icon": "toss"},
+	"trample": {"name": "Trample", "short": "Trample", "kind": "step", "range": 3, "ap": 6, "damage": 0.5, "on_hit": "off_balance", "throws_back": true, "cooldown": 3, "fatigue_extra": 8, "motion": "trample", "icon": "boar_trample"},
+	"stand_at_bay": {"name": "Stand at bay", "short": "At bay", "kind": "stance", "ap": 4, "fatigue": 8, "motion": "stand_at_bay", "icon": "stand_at_bay"},
+	"shoulder_barge": {"name": "Shoulder barge", "short": "Barge", "kind": "attack", "reach": "adjacent", "ap": 4, "damage": 0.5, "on_hit": "barge", "throws_back": true, "cooldown": 2, "fatigue_extra": 4, "motion": "shoulder_barge", "icon": "shoulder_barge"},
+	"razor_sweep": {"name": "Razor sweep", "short": "Razor", "kind": "around", "ap": 5, "hit": -10, "cooldown": 3, "fatigue_extra": 6, "motion": "razor_sweep", "icon": "razor_sweep"},
+	"gouging_run": {"name": "Gouging run", "short": "Gouge", "kind": "step", "range": 3, "most": 1, "ap": 5, "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "motion": "gouging_run", "icon": "gouging_run"},
+	"shake_it_off": {"name": "Shake it off", "short": "Shake", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "motion": "shake_it_off", "icon": "shake_it_off"},
 	# Step 38d, the spiders' kits. "needs" "netted": in a net or a web, and there is room to drag them; "seized": held in any way.
 	"pounce": {"name": "Pounce", "short": "Pounce", "kind": "attack", "reach": "leap", "range": 4, "ap": 5, "hit": 15, "once": true, "fatigue_extra": 6, "motion": "pounce", "icon": "pounce"},
 	"reel_in": {"name": "Reel in", "short": "Reel", "kind": "attack", "reach": "sight", "range": 3, "needs": "netted", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 6, "motion": "reel_in", "icon": "reel_in"},
@@ -4172,6 +4216,8 @@ const AURAS := {
 	"mother_of_the_brood": {"kin": "spiders", "range": 5, "resolve": 10},
 	"sire_of_the_sounder": {"kin": "boars", "range": 4, "hit": 5},
 	"lord_of_the_barrow": {"kin": "undead", "range": 5, "hit": 5},
+	"fear_of_the_chief": {"kin": "orcs", "range": 5, "no_flight": true},
+	"feared_above_all": {"kin": "orcs", "range": 99, "no_flight": true},
 }
 ## What a leader's fall does to its kin anywhere on the field: "test" (a test of nerve with this on their Resolve, in place of
 ## the chief's fall's), "ap" and "turns" (AP they lose at the start of that many turns), only those of "race" when it names one.
@@ -4180,6 +4226,7 @@ const BONDS := {
 	"pack_leader": {"kin": "wolves", "test": 0},
 	"mother_of_the_brood": {"kin": "spiders", "test": 0},
 	"bound_to_him": {"kin": "undead", "race": "skeleton", "ap": 2, "turns": 2},
+	"feared_above_all": {"kin": "orcs", "test": -20},
 }
 ## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
 const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}}
@@ -4209,6 +4256,32 @@ const WORD_RANGE := 4
 const CROWN_DRAIN := Vector2i(8, 12)
 const MARCH_AP := 2
 const THRONE_ARMOR := 10
+## Step 38g, the orcs.
+const EAGER_INITIATIVE := 10
+const THICK_SKULL_SHARE := 0.67
+const FRENZY_DAMAGE := 4
+const FRENZY_DEFENSE := 15
+const FRENZY_HEALTH := 5
+const PAIN_AP := 1
+const ADVANCE_SHARE := 0.5
+const TUSK_WALL_DEFENSE := 10
+const STRONG_ARM_RANGE := 1
+const CLOSE_THROW_HIT := 10
+const CLOSE_THROW_RANGE := 2
+const TROPHY_RANGE := 3
+const TROPHY_BONUS := 15
+const OATH_RANGE := 4
+const OATH_DAMAGE := 4
+const EXAMPLE_RANGE := 3
+const EXAMPLE_RESOLVE := 10
+const DRIVE_TILES := 2
+const HUNTED_HIT := 15
+const DUE_RANGE := 4
+const DUE_HEALTH := 5
+const CLANS_COUNT := 2
+const BANNER_RANGE := 3
+const BANNER_RESOLVE := 10
+const SHAKER_DAMAGE := Vector2i(3, 6)
 ## Step 38e, the boars: Bristling's damage, the tiles a Shoulder barge pushes, the fatigue Shake it off gives back, and a Blind
 ## rage's AP and what it costs in Defense.
 const BRISTLING_DAMAGE := 2

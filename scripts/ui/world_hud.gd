@@ -39,6 +39,14 @@ var _roster_signature := ""
 var _hint_timer := 0.0
 var _slots_mode := ""
 var _back := Callable()
+## Step 39a: the tip shown (Tips), and which tip the open window has for whoever is new to it ("" = none).
+var _tip: TipView
+var _window_tip := ""
+## A tip read a moment ago: the next one over the map waits this long (real seconds), so it is seen to be another.
+const TIP_PAUSE := 1.5
+var _tip_pause := 0.0
+## Moving on (a journey, another window) counts as having read a tip once it has been up this long (real seconds).
+const TIP_READ_AFTER := 1.0
 
 
 func _ready() -> void:
@@ -57,6 +65,9 @@ func _ready() -> void:
 	_tooltip.add_child(_tooltip_label)
 	_root.add_child(_tooltip)
 	_build_modal()
+	_tip = TipView.new()  # over the windows' shade
+	_root.add_child(_tip)
+	_tip.closed.connect(func(): _tip_pause = TIP_PAUSE)
 	# A window resized, or the interface size changed: keep an open window centered and inside.
 	_root.resized.connect(_on_root_resized)
 	for line in Game.log_lines:
@@ -75,12 +86,61 @@ func _process(delta: float) -> void:
 		if _hint_timer <= 0.0:
 			_hint.text = _default_hint()
 	refresh_roster()
+	_update_tip(delta / maxf(Engine.time_scale, 0.01))
 
 
 func mouse_screen_position() -> Vector2:
 	if Game.screenshot_mouse.x >= 0.0:  # --mouse=X,Y (screenshots)
 		return Game.screenshot_mouse
 	return _root.get_local_mouse_position()
+
+
+# ------------------------------------------------------------------ tips (step 39a)
+
+## Opens the tip that is due, over the map or beside the window open, and takes it away when the player goes elsewhere.
+func _update_tip(real_delta: float) -> void:
+	_tip_pause = maxf(0.0, _tip_pause - real_delta)
+	var here := _window_tip if map.modal_open else "map"
+	if _tip.id != "" and Tips.where(_tip.id) != here:
+		if _tip.up_for >= TIP_READ_AFTER:
+			_tip.got_it()
+		else:
+			_tip.hide_tip()  # hardly seen: it comes back
+	if _tip.id == "":
+		var due := map.map_tip() if here == "map" else here
+		if Tips.wants(due) and Tips.where(due) == here and (here != "map" or _tip_pause <= 0.0):
+			_tip.open(due)
+	if _tip.id == "":
+		return
+	_tip.up_for += real_delta
+	var screen := UIStyle.screen_size()
+	if here == "map":
+		_tip.place(Vector2(12.0, screen.y - WorldMap.BOTTOM_BAR_HEIGHT - 8.0), TipView.WIDTH)
+	else:
+		_tip.place(Vector2(UIStyle.MODAL_MARGIN, screen.y - 16.0), _modal_panel.position.x - UIStyle.MODAL_MARGIN - 14.0)
+
+
+## A tip over the map: time waits for it (WorldMap._process).
+func tip_holds_time() -> bool:
+	return _tip.id != "" and not map.modal_open
+
+
+## Space: closes the tip shown; false when there is none.
+func got_tip() -> bool:
+	if _tip.id == "":
+		return false
+	_tip.got_it()
+	return true
+
+
+## An order on the map (a journey, camp) while a tip is up: it has been read, unless it came just now.
+func tip_moved_on() -> void:
+	if tip_holds_time() and _tip.up_for >= TIP_READ_AFTER:
+		_tip.got_it()
+
+
+func over_tip(point: Vector2) -> bool:
+	return _tip.visible and _tip.get_rect().has_point(point)
 
 
 # ------------------------------------------------------------------ top bar and side panel
@@ -322,6 +382,7 @@ static func attachments_row(town: Town) -> Control:
 
 func show_town(town: Town) -> void:
 	_open_modal(Vector2(760, 620), "town")
+	_window_tip = "town"
 	_add_picture(PlacePictures.settlement(town), TOWN_PICTURE)
 	var title_row := HBoxContainer.new()
 	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -659,6 +720,7 @@ func show_contract_offer(town: Town, index: int) -> void:
 	var type := ContractTypes.type_of(offer)
 	var days := int(offer.get("days", Game.contract_days(int(offer.get("leagues", 3)))))
 	_open_modal(EVENT_SIZE, "contract")
+	_window_tip = "contract"
 	_contract_head(town, g, type)
 	_contract_page(Givers.opening_text(g, town, offer, days), [])
 	var refusal := Game.accept_refusal(offer)
@@ -1687,6 +1749,7 @@ func _build_modal() -> void:
 ## centered (see _place_modal).
 func _open_modal(panel_size: Vector2, kind: String) -> void:
 	modal_kind = kind
+	_window_tip = ""  # the window says so after this, if it has one
 	UIStyle.clear_children(_modal_box)
 	_modal_size = panel_size
 	_modal_scroll.scroll_vertical = 0

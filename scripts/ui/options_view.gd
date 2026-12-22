@@ -1,7 +1,8 @@
 class_name OptionsView
 extends VBoxContainer
 ## The options, used in the main menu and in the pause menu: the language, and how the game fills the
-## screen (window mode, window size, interface size; see DisplaySettings), battles, and the negotiator's AI (step 28d).
+## screen (window mode, window size, interface size; see DisplaySettings), battles, the tips
+## (step 39a), and the negotiator's AI (step 28d).
 
 signal language_chosen(code: String)
 signal closed
@@ -86,6 +87,15 @@ func _build() -> void:
 			func(): BattleSettings.set_anim_speed(value)])
 	# The hint rides in the label: the main menu's window does not scroll, and a note line would not fit at 720.
 	add_child(_choice_row(tr("Animation speed (hold Space to hurry the enemies)"), speeds, 3, tr("How fast the figures move and strike in battle. Holding Space hurries the enemies' turns too.")))
+
+	# Step 39a: the tips.
+	add_child(HSeparator.new())
+	add_child(_choice_row(tr("Tips"), [
+		[tr("Yes"), Tips.on, true, func(): Tips.set_on(true)],
+		[tr("No"), not Tips.on, true, func(): Tips.set_on(false)],
+		[tr("Show them all again"), false, not Tips.read.is_empty(), Tips.show_all_again,
+			tr("Every tip comes again, as if none had been read, and the tips are turned on.")],
+	], 3, tr("Small windows that explain a thing the first time it matters. Each comes once; the map waits while one is up.")))
 
 	_add_negotiator()
 

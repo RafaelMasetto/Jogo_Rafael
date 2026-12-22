@@ -67,6 +67,7 @@ func _ready() -> void:
 	_test_trade_events()  # step 32f-2
 	_test_supply_contracts()  # step 30f-3
 	_test_tooltip_audit()
+	_test_tips()  # step 39a
 	_test_look()
 	_test_givers()
 	_test_giver_talks()
@@ -3004,6 +3005,124 @@ func _test_background_days() -> void:
 	hurt.hp = hurt.max_hp
 	for i in old.size():
 		Game.company[i].background_id = old[i]
+
+
+## Step 39a: the tips: each comes when its moment is there, once, one at a time, and time waits for one over the map; moving on
+## counts as reading it, unless it came just now; none when they are off or for the tests; Options shows them again.
+func _test_tips() -> void:
+	var town := _start(3901)
+	var kept := [Tips.on, Tips.read.duplicate(), Tips.forced, Tips.only]
+	for id in Tips.TIPS:
+		_check(Tips.text(id).split(" ", false).size() <= Tips.MOST_WORDS, "the tip %s is short (%d words)" % [id, Tips.text(id).split(" ", false).size()])
+	Tips.on = true
+	Tips.read = {}
+	Tips.only = ""
+	Tips.forced = false
+	_check(not Tips.wants("map"), "no tips in a headless run")
+	Tips.forced = true
+	Game.contracts = []
+	Game.battles_won = 0
+	var bands: Array = Game.world.parties
+	Game.world.parties = []  # nobody near: that is a tip of its own
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	map.set_process(false)  # time and the HUD go on only when the test says so
+	var hud: WorldHUD = map.hud
+	hud.set_process(false)
+	var tip := hud._tip
+	hud._update_tip(0.1)
+	_check(tip.visible and tip.id == "map" and _has_text(tip, Tips.title("map")), "a new campaign's map opens with its first tip")
+	_check(tip.size.y > 100.0 and tip.size.y < 320.0, "... at its right height at once (%d)" % tip.size.y)
+	_check(_find_button(tip, tr("Got it  [Space]")) != null and _find_button(tip, tr("No more tips")) != null, "... with its two buttons")
+
+	# Time waits for it, an order given at once does not take it away, one given later does.
+	var goal: Vector2i = town.cell
+	for d in [Vector2i(6, 0), Vector2i(-6, 0), Vector2i(0, 6), Vector2i(0, -6), Vector2i(4, 4), Vector2i(-4, -4)]:
+		if Game.world.in_bounds(town.cell + d) and Game.world.is_walkable(town.cell + d) and not Game.world.find_path(Game.world.player_pos, town.cell + d).is_empty() \
+				and map._town_at(Game.world.cell_center(town.cell + d)) == null and map._lair_at(Game.world.cell_center(town.cell + d)) == null:
+			goal = town.cell + d
+			break
+	_check(goal != town.cell, "somewhere to go near the start")
+	map._on_left_click(Game.world.cell_center(goal))
+	_check(tip.id == "map" and not map.paused, "an order in its first second is taken, and the tip stays")
+	var then := Game.time_days
+	map._process(0.5)
+	_check(is_equal_approx(Game.time_days, then), "time waits while a tip is up over the map")
+	hud._update_tip(WorldHUD.TIP_READ_AFTER)
+	map._on_left_click(Game.world.cell_center(goal))
+	_check(tip.id == "" and not tip.visible and Tips.read.has("map"), "an order after that counts as having read it")
+	map._process(0.1)
+	_check(Game.time_days > then, "... and time goes on")
+	hud._update_tip(5.0)
+	_check(tip.id == "", "a tip read does not come again")
+	map.paused = true
+
+	# The windows' tips, beside them; Space closes one; gone with the window, but back if hardly seen.
+	Game.world.parties = bands  # the offers' targets
+	map.modal_open = true
+	hud.show_town(town)
+	hud._update_tip(0.1)
+	_check(tip.id == "town", "a settlement's window has its tip")
+	_check(not hud.tip_holds_time() and tip.position.x + tip.size.x <= maxf(hud._modal_panel.position.x, tip.position.x + TipView.NARROW), "... beside it")
+	hud.show_contract_offer(town, 0)
+	hud._update_tip(0.1)
+	_check(tip.id == "contract" and not Tips.read.has("town"), "the talk brings its own; the settlement's, hardly seen, is not read")
+	hud._update_tip(2.0)
+	hud.show_contract_table(town, 0)
+	hud._update_tip(0.1)
+	_check(tip.id == "" and Tips.read.has("contract"), "at the table no tip stands over the talk")
+	hud.show_town(town)
+	hud._update_tip(0.1)
+	_check(tip.id == "town", "back in the settlement its tip is back")
+	map.toggle_pause()  # Space
+	_check(tip.id == "" and Tips.read.has("town"), "Space closes a tip in a window too")
+	hud.close_modal()
+	map.modal_open = false
+
+	# A contract held, a battle won, a warband near: the most pressing first, one at a time, a breath between two.
+	_check(Game.accept_contract(town, 0), "a contract is taken")
+	Game.battles_won = 1
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 39
+	var band := EnemyParty.create(9901, 0, dice)
+	band.pos = Game.world.player_pos + Vector2(3 * WorldState.TILE, 0)
+	Game.world.parties = [band]
+	var came: Array = []
+	for _i in 6:
+		hud._update_tip(WorldHUD.TIP_PAUSE)
+		if tip.id != "":
+			came.append(tip.id)
+			hud.got_tip()
+			hud._update_tip(0.1)
+			_check(tip.id == "", "a breath before the next tip")
+	_check(came == ["warband", "signed", "won"], "each comes once, the most pressing first: %s" % ", ".join(came))
+	band.pos = Game.world.player_pos + Vector2(40 * WorldState.TILE, 0)
+	Tips.read.erase("warband")
+	_check(map.map_tip() == "", "a warband far away is no reason for a tip")
+	map.target_party = band
+	_check(map.map_tip() == "warband", "... unless the company goes after it")
+	map.target_party = null
+
+	# No more tips, and Options.
+	Tips.read = {}
+	hud._update_tip(5.0)
+	_check(tip.id != "", "a tip is up")
+	_find_button(tip, tr("No more tips")).pressed.emit()
+	hud._update_tip(5.0)
+	_check(not Tips.on and tip.id == "", "No more tips: none comes")
+	var view := OptionsView.new()
+	add_child(view)
+	_check(_find_button(view, tr("Show them all again")) != null, "Options has the tips' row")
+	_find_button(view, tr("Show them all again")).pressed.emit()
+	_check(Tips.on and Tips.read.is_empty(), "Show them all again: on, none read")
+	view.queue_free()
+	hud._update_tip(5.0)
+	_check(tip.id != "", "... and they come again")
+	map.queue_free()
+	Tips.on = kept[0]
+	Tips.read = kept[1]
+	Tips.forced = kept[2]
+	Tips.only = kept[3]
 
 
 ## Step 21f: every window of the world, opened for real, and every label in it that names a game term has a tooltip

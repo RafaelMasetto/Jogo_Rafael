@@ -34,7 +34,7 @@ param(
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, map_snowfall, map_winter, map_autumn (31a), map_cart and encounter_cart (32b), town_trouble and quest_goods (32c), market_goods (32f), pause, options, save, company, company_misfit (whose armor fits whom), company_away, levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, company_hungry (30b), contract_offer, contract_paid, contract_sign, contract_signed, contract_table, castle, quartermaster,
-    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, event_supply (30f-2), battle, battle_mid, battle_close (34-0: close up), battle_night (34d), retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c); all by default.
+    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, event_supply (30f-2), battle, battle_mid, battle_close (34-0: close up), battle_night (34d), retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c; tutorial_map, tutorial_warband, tutorial_signed, tutorial_won, tutorial_town, tutorial_contract: the tips, 39a); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -114,6 +114,12 @@ $allWindows = @(
     @("event_peddler", "", 3, @("--new-game", $world, "--event=road_peddler_amulet")),
     @("event_result", "", 3, @("--new-game", $world, "--event=town_beggar_child", "--event-choice=2")),
     @("event_supply", "", 3, @("--new-game", $world, "--event=road_smuggler")),  # step 30f-2: the longest supply event
+    @("tutorial_map", "", 3, @("--new-game", $world, "--tips=map")),  # step 39a: the tips
+    @("tutorial_warband", "", 3, @("--new-game", $world, "--tips=warband")),
+    @("tutorial_signed", "", 3, @("--new-game", $world, "--take-contract", "--tips=signed")),
+    @("tutorial_won", "", 3, @("--new-game", $world, "--tips=won")),
+    @("tutorial_town", "", 3, @("--new-game", $world, "--open-town", "--tips=town")),
+    @("tutorial_contract", "", 3, @("--new-game", $world, "--open-town", "--open-menu=contract_offer", "--tips=contract")),
     @("battle", "res://scenes/battle.tscn", 2, @("--seed=5", "--mouse=700,330")),
     @("battle_mid", "res://scenes/battle.tscn", 14, @("--seed=5", "--autoplay-rounds=3")),
     @("battle_close", "res://scenes/battle.tscn", 2, @("--seed=5", "--battle-zoom=1", "--mouse=700,330")),  # step 34-0: close up

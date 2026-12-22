@@ -207,7 +207,7 @@ func _process(delta: float) -> void:
 		if Game.auto_travel:
 			_auto_travel_step()
 		var moving := not world.player_path.is_empty()
-		if not paused and (moving or camping):
+		if not paused and (moving or camping) and not hud.tip_holds_time():
 			_advance(delta / SECONDS_PER_DAY)
 	_sync_tokens()
 	_build_lairs()
@@ -398,6 +398,8 @@ func _begin_lair_encounter(lair: Lair) -> void:
 
 
 func toggle_pause() -> void:
+	if hud.got_tip():  # step 39a: Space closes a tip first
+		return
 	if modal_open or Game.game_over:
 		return
 	if world.player_path.is_empty() and not camping:
@@ -408,6 +410,7 @@ func toggle_pause() -> void:
 func toggle_camp() -> void:
 	if modal_open or Game.game_over:
 		return
+	hud.tip_moved_on()
 	camping = not camping
 	world.player_path = []
 	target_town = null
@@ -626,6 +629,35 @@ func _show_game_over() -> void:
 	hud.show_game_over()
 
 
+# ------------------------------------------------------------------ tips (step 39a)
+
+## A warband this near (tiles) is worth a word: a little farther than it sees the company from (EnemyParty.DETECT_RANGE).
+const WARBAND_TIP_RANGE := 7.0
+
+
+## The tip due over the map: the first not read yet whose moment it is, the pressing ones first ("" = none).
+func map_tip() -> String:
+	if Tips.only != "":
+		return Tips.only
+	for id in Tips.TIPS:
+		if Tips.where(id) == "map" and Tips.wants(id) and _tip_due(id):
+			return id
+	return ""
+
+
+func _tip_due(id: String) -> bool:
+	match id:
+		"warband":
+			return target_party != null or world.parties.any(func(p): return p.pos.distance_to(world.player_pos) <= WARBAND_TIP_RANGE * WorldState.TILE)
+		"signed":
+			return Game.contracts.any(func(c): return not c.get("done", false))
+		"won":
+			return Game.battles_won > 0
+		"map":  # an older campaign, loaded, is past it
+			return Game.battles_won == 0 and Game.contracts.is_empty()
+	return false
+
+
 # ------------------------------------------------------------------ input
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -714,6 +746,8 @@ func _on_left_click(pos: Vector2) -> void:
 			return
 	paused = world.player_path.is_empty()
 	follow_camera = true
+	if not paused:
+		hud.tip_moved_on()
 
 
 func _path_to_party(party: EnemyParty) -> void:
@@ -756,7 +790,7 @@ func _town_at(pos: Vector2) -> Town:
 
 func _mouse_over_ui() -> bool:
 	var mp := hud.mouse_screen_position()
-	return mp.x >= ui_right() or mp.y <= UI_TOP or mp.y >= ui_bottom()
+	return mp.x >= ui_right() or mp.y <= UI_TOP or mp.y >= ui_bottom() or hud.over_tip(mp)
 
 
 func _update_hover() -> void:

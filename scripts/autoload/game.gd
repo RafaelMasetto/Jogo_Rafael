@@ -11,6 +11,7 @@ extends Node
 ##   --autoplay           the AI controls your company in battles
 ##   --auto-travel        on the map, the company hunts the nearest warband on its own
 ##   --negotiator-ai      the negotiator's AI on for this run (step 28d; it needs the plugin and the model)
+##   --tips=ID            shows only that tip (Tips.TIPS), at once (screenshots, which show none otherwise; step 39a)
 ##   --open-town          opens the first town at start
 ##   --open-town=KIND     opens the first settlement of that kind (village, town, city, castle) at start
 ##   --quit-on-end        (standalone battle) quits when the battle ends
@@ -268,6 +269,7 @@ func _ready() -> void:
 	var save_dir_given := false
 	Loc.load_language()
 	BattleSettings.load_settings()
+	Tips.load_settings()  # step 39a
 	NegotiatorAI.load_settings()  # step 28d
 	ai = NegotiatorAI.new()
 	ai.name = "NegotiatorAI"
@@ -323,6 +325,9 @@ func _ready() -> void:
 			debug_day = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--mood="):
 			debug_mood = clampi(int(arg.get_slice("=", 1)), 0, Mood.MAX)
+		elif arg.begins_with("--tips="):  # step 39a
+			Tips.only = arg.get_slice("=", 1)
+			Tips.read = {}
 		elif arg.begins_with("--show-tip="):
 			debug_show_tip = arg.get_slice("=", 1)
 		elif arg.begins_with("--stash="):

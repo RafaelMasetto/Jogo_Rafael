@@ -18636,3 +18636,67 @@ msgstr "O primeiro golpe ou disparo dali, contra alguém cujo lado não o vê, p
 
 msgid "Their first blow or shot from here is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve."
 msgstr "O primeiro golpe ou disparo daqui pega de surpresa: +%d%% de acerto, %d%% a mais de dano, sem aparar, e um acerto testa a Determinação do alvo."
+
+# Step 39a: the tips.
+msgid "A warband"
+msgstr "Um bando"
+
+msgid "Hover over it for what they are, how many and how strong. A click on it attacks. If they look too strong, keep your distance: come close enough, and they will hunt you."
+msgstr "Passe o mouse sobre ele para ver quem são, quantos e quão fortes. Um clique nele ataca. Se parecerem fortes demais, mantenha distância: chegue perto o bastante e eles virão caçar você."
+
+msgid "Your contract"
+msgstr "Seu contrato"
+
+msgid "Press J: it says where to look and how many days are left, and shows the place on the map. Once it is done, the pay waits in the settlement that gave it."
+msgstr "Aperte J: ali está onde procurar, quantos dias restam e o lugar no mapa. Quando estiver cumprido, o pagamento espera no povoado que o ofereceu."
+
+msgid "After a battle"
+msgstr "Depois da batalha"
+
+msgid "What you won is in the stash: press I to put it on someone, or sell it in a market. Tools mend worn gear on the road and in camp; a smith at once."
+msgstr "O que você ganhou está na bagagem: aperte I para equipar alguém, ou venda num mercado. As ferramentas consertam o que está gasto na estrada e no acampamento; um ferreiro, na hora."
+
+msgid "Where to begin"
+msgstr "Por onde começar"
+
+msgid "Click on the map to travel; Space stops and goes on. Start in a settlement, where contracts are paid work: every midnight your people eat and want their wages."
+msgstr "Clique no mapa para viajar; Espaço para e continua. Comece num povoado, onde os contratos são trabalho pago: toda meia-noite sua gente come e quer o salário."
+
+msgid "In a settlement"
+msgstr "No povoado"
+
+msgid "The contract board, further down, is how the company earns: press Talk to hear an offer. The tavern has people to hire, the market food and gear, and the inn heals the wounded."
+msgstr "O quadro de contratos, mais abaixo, é como a companhia ganha a vida: aperte Conversar para ouvir uma oferta. A taverna tem gente para contratar, o mercado, comida e equipamento, e a estalagem cura os feridos."
+
+msgid "Before you sign"
+msgstr "Antes de assinar"
+
+msgid "You hear who, how much and by when; hover over Accept for how strong they may be. Negotiate may raise the pay. Nothing binds you until you sign; failing then costs standing."
+msgstr "Aqui se diz quem, quanto e até quando; passe o mouse sobre Aceitar para ver quão fortes podem ser. Negociar pode aumentar o pagamento. Nada obriga você até assinar; depois, fracassar custa reputação."
+
+msgid "Got it  [Space]"
+msgstr "Entendi  [Espaço]"
+
+msgid "Closes this tip: it does not come again."
+msgstr "Fecha esta dica: ela não volta."
+
+msgid "No more tips"
+msgstr "Chega de dicas"
+
+msgid "Turns the tips off. Options turns them on again, or shows them all from the start."
+msgstr "Desliga as dicas. Em Opções dá para ligá-las de novo ou ver todas desde o começo."
+
+msgid "Tips"
+msgstr "Dicas"
+
+msgid "No"
+msgstr "Não"
+
+msgid "Show them all again"
+msgstr "Mostrar todas de novo"
+
+msgid "Every tip comes again, as if none had been read, and the tips are turned on."
+msgstr "Todas as dicas voltam, como se nenhuma tivesse sido lida, e ficam ligadas."
+
+msgid "Small windows that explain a thing the first time it matters. Each comes once; the map waits while one is up."
+msgstr "Janelinhas que explicam uma coisa na primeira vez em que ela importa. Cada uma vem uma vez; o mapa espera enquanto uma está aberta."

@@ -26,7 +26,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Save a merchant's cart | Click the warband robbing it, before it is done |
 | Attack a lair | Click the lair (camp, warcamp, den, barrow or nest) |
 | Visit a settlement | Click the village, town, city or castle |
-| Pause / resume travel | `Space` |
+| Pause / resume travel (or close the tip shown) | `Space` |
 | Camp (time passes and the wounded heal faster) | `R` |
 | Move the camera | `WASD`, arrow keys or drag with the right button |
 | Zoom / center | Mouse wheel (3 steps; with a window open the wheel scrolls the window only) / `C` |
@@ -1421,11 +1421,20 @@ battle board sits in the middle of the room they leave.
 - **Battle**: *End the turn by itself when nothing is left to do* (yes by default), or wait for `Space`; and the
   *Animation speed*, 1× (the default), 2× or 4×, for everything that moves in a battle.
 
+- **Tips**: *Yes* (the default), *No*, or *Show them all again* (see *Tips* below).
+
 The choices apply at once and are remembered in `settings.cfg`, next to the language.
 
 Every window stays inside the screen: when its content is taller than the room it gets, it scrolls. Long texts
 wrap; a line that has to stay on one line (a name in the roster, a race trait) ends in "..." and shows the
 whole text when you hover over it. Tooltips wrap at about a third of the screen's width.
+
+**Tips** (step 39a, `Tips`, `TipView`, design in `docs/tutorial.md`): a small window explains a thing the first time it matters:
+the map of a new campaign, a settlement, a contract giver's talk, a contract held, a warband within 7 tiles (or one you go after),
+the first battle won. Each comes once for the player, not once a campaign (`settings.cfg` keeps those read). Over the map it stands
+at the lower left and **time waits for it**; a settlement's or a talk's stands beside the window. `Space` or *Got it* closes it; so
+does moving on (a journey, camp, another window) once it has been up a second. *No more tips* turns them off. The tests, the AI
+playing by itself and the screenshots show none, but for `--tips=ID`.
 
 **Terms explain themselves** (step 21a): every game term (the stats, Action points, Range, Fatigue, Morale, Mood, Prowess,
 XP, Glory, Standing, Wages, Armor, Injuries, Scarred for good) has one text, the same in every tooltip: what it is and what
@@ -1963,6 +1972,7 @@ scripts/
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
   data/display_settings.gd    window mode, window size and interface size (Options), kept in settings.cfg
+  data/tips.gd                the tips (step 39a): their texts, which were read, on or off, kept in settings.cfg
   data/battle_settings.gd     how battles play (Options: the turn ending by itself), kept in settings.cfg
   world/world_settings.gd     world setup: map size, terrain shares, settlement counts, presets
   world/world_state.gd        world map generation (terrain, climate, regions, rivers, settlements, roads,
@@ -1987,6 +1997,7 @@ scripts/
   ui/ui_style.gd              shared interface style: the theme, title plaques, headers, parchment and ink, bars
   ui/ui_frame.gd              the painted frames (24b), each sliced in nine: windows, buttons, plaques, parchment,
                               rules, bars, tooltips
+  ui/tip_view.gd              the small window of a tip (step 39a)
   ui/flames.gd                the mark of Prowess: a flame drawn in code and added to the font, for any text (22c)
   ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
                               a tooltip (with ui/icon_tooltip_button.gd)
@@ -2709,6 +2720,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `company_hungry`)
 - `--day=N`: with `--new-game`, the campaign starts on day N (step 31a; the window shots' `map_snowfall` 187, `map_winter`
   210, `map_autumn` 130); the warbands and stages are as on day 1 until time passes
+- `--tips=ID`: shows only that tip, at once (`map`, `warband`, `signed`, `won`; `town` with `--open-town`; `contract` with
+  `--open-town --open-menu=contract_offer`); a screenshot shows none otherwise (step 39a)
 - `--show-tip=NAME`: shows the tooltip of the visible control of that name, as if hovered, in the HUD's own panel
   under it (Godot draws a real tooltip only for a real mouse); the window shots `tip_standing`, `tip_glory`, `tip_stat`
   and `tip_battle` use it for the longest tooltips

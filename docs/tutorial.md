@@ -1,7 +1,7 @@
 # A tutorial: tips along the way (step 39)
 
 The owner (2026-12-22): "a simple tutorial to explain the basics of the game", and then: **no tutorial battle, "just the tutorial windows
-explaining things here and there"**. Nothing is in the game yet.
+explaining things here and there"**. **39a, the first six tips, is in the game** (2026-12-22).
 
 ## In short
 
@@ -32,8 +32,8 @@ every midnight. Nothing says that a contract is what pays them.
 
 **The window**: small, at the lower left of the map or the battle, over nothing that matters: a title, two or three lines, *Got it* and
 *No more tips*. **Time stops on the map while one is up.** Never over another window's choices: it waits until that window closes, or
-sits beside what it is about. If two are due, the more urgent goes first; the other waits at least half a day on the map, and in battle
-until another turn of the company's, **four at most in one battle**.
+sits beside what it is about. If two are due, the more urgent goes first (as built in 39a, the next comes a breath later; the six rarely
+meet. 39c's may need half a day between two), and in battle the other waits until another turn of the company's, **four at most in one battle**.
 
 | | The first time that | The tip |
 |---|---|---|
@@ -85,8 +85,8 @@ campaign (*Decided*), so a second campaign is quiet.
 
 - **`Tips`** (`scripts/data/tips.gd`): the table (id, group, title, text, how urgent), what has been read, the queue; kept in `user://settings.cfg`
   as `BattleSettings` is. **No new save version.**
-- The game says `Tips.due("low_food")` where the thing already happens (the midnight's meal, the wages, the level up, a window opening, a
-  turn starting): one line in each place, no new rules.
+- **As built** (39a): nothing is queued. The map asks which tip's moment it is now (`WorldMap._tip_due`: a contract held, a battle won, a
+  warband near), so none is lost on the way through a battle or a save; a window says which tip is its own (`WorldHUD._window_tip`).
 - **Off by itself** in the tests, with `--autoplay` and with the screenshot options, or a tip would sit over every picture; `--tips=ID` shows one, for the
   pictures.
 - **Tests**: every tip has a text, a group and a translation; each comes once; none comes with tips off; two at once wait for each
@@ -94,7 +94,7 @@ campaign (*Decided*), so a second campaign is quiet.
 
 ## The parts (a draft)
 
-- **39a. The tips**: the window, the queue, Options, and the six of the first steps. Can be done now: it touches nothing of step 36.
+- ~~**39a. The tips**: the window, Options, and the six of the first steps.~~ Done (2026-12-22).
 - **39b. The seven in battle.** Better after step 36, which is changing the same files and how a battle opens.
 - **39c. The other ten**, and the Help window.
 - **39d. A new player**: someone who has never played, twenty minutes, nobody helping. Where they stop is what the tips are missing. Then the

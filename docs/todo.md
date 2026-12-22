@@ -12,9 +12,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   ambushes, 36d the camp at night, 36e the company's own ambush, 36f the balance. **To paint**: one icon,
   `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Worth a look in play**: whether a turn spent lying low is
   worth the first shot, whether finding a hidden shooter is tense or only slow.
-- **Step 39, a tutorial: the design is drafted** (2026-12-22, `docs/tutorial.md`): small windows that explain a thing the first time it
-  matters, on the map and in battle, and a Help window; **no tutorial battle** (the owner). Nothing in the game yet; no painting needed.
-  **39a can start on the owner's word.**
+- **Step 39, a tutorial** (`docs/tutorial.md`): small windows that explain a thing the first time it matters, and a Help window; **no
+  tutorial battle** (the owner). **39a, the first six tips on the map, is done** (2026-12-22, no new save version). **Next: 39b**, the seven in
+  battle, after step 36 (the same files); then 39c. No painting needed. **Worth a look in play**: a new campaign from its first
+  minute, whether the six come at the right moment and read well, whether time waiting for one ever feels like the game stuck.
 - **Step 40, playing together: settled with the owner** (2026-12-22, `docs/coop.md`, every suggested answer accepted): one shared company, each fighter with a player of their
   own; local co-op first, then online battles, then the online map. Nothing in the game yet. **40a, local co-op
   for two, comes after step 36**; then the owner plays it with a friend and decides on online battles. No painting needed.
@@ -533,6 +534,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 39a, the first six tips** (2026-12-22, no new save version; `docs/tutorial.md`). The owner: a simple tutorial, no battle for it, "just the
+  tutorial windows explaining things here and there". `Tips` (the texts, what was read, on or off, in `settings.cfg`: once for the player) and
+  `TipView` (the window). *Where to begin*, *In a settlement*, *Before you sign*, *Your contract*, *A warband*, *After a battle*. Time on the
+  map waits for one; `Space`, *Got it* or moving on closes it. Options: *Yes*, *No*, *Show them all again*. Nothing is queued: the map asks
+  whose moment it is, so none is lost through a battle or a save. None in the tests, the AI's games or the screenshots, but for
+  `--tips=ID` (six new pictures in `window_shots.ps1`, `tutorial_*`).
 - **Step 36b, a rush out of hiding** (2026-12-22, no new save version). The owner: a short rush counts too. A blow by hand at the end of a walk of up
   to 3 tiles out of hiding is a surprise as one from hiding is (`RUSH_FROM_HIDING`, `BattleUnit.rush`); the tooltip of a walk to strike says so, with
   the odds it will really have. The AI's melee fighters in hiding wait for whoever comes within 6 tiles and rush them.
@@ -4350,8 +4357,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**38h. The goblins' kits**~~ Done (see *Done*).
 39. **A tutorial** (the owner, 2026-12-22: "a simple tutorial to explain the basics of the game"; no tutorial battle, "just the tutorial
     windows explaining things here and there"): tips that come once, when a thing first matters on the map or in battle, and a Help
-    window to read them again. **Drafted** in `docs/tutorial.md` (2026-12-22). Parts (a draft): **39a** the tips and the six of the first
-    steps, **39b** the seven in battle (after step 36), **39c** the other ten and the Help window, **39d** a new player watched, and the
+    window to read them again. **Drafted** in `docs/tutorial.md` (2026-12-22). Parts (a draft): ~~**39a** the tips and the six of the first
+    steps~~ (done 2026-12-22), **39b** the seven in battle (after step 36), **39c** the other ten and the Help window, **39d** a new player watched, and the
     words again.
 40. **Playing together, on one PC and online** (the owner, 2026-12-22: "Can we make it coop? Online and local coop"): one company, its fighters
     shared out between the players, the captain with the last word. **Settled** in `docs/coop.md` (2026-12-22, every suggested

@@ -1,0 +1,81 @@
+class_name TipView
+extends PanelContainer
+## Step 39a: the small window of a tip (Tips): a title, two or three lines, *Got it* and *No more tips*. It only shows
+## one; whoever holds it (WorldHUD) opens it, says where it stands (place()) and hears when it is done with.
+
+## "Got it", or "No more tips" (Tips.on is off by then).
+signal closed
+
+const WIDTH := 330.0
+## Beside a window, in what room is left, but never narrower than this.
+const NARROW := 228.0
+
+## The tip shown ("" = none).
+var id := ""
+## How long it has been up, in real seconds.
+var up_for := 0.0
+
+var _box: VBoxContainer
+var _text: RichTextLabel
+
+
+func _init() -> void:
+	name = "TipView"
+	visible = false
+	add_theme_stylebox_override("panel", UIFrame.make(UIFrame.Kind.TOOLTIP, Color(0.08, 0.06, 0.05), UIStyle.GOLD))
+	_box = VBoxContainer.new()
+	_box.add_theme_constant_override("separation", 6)
+	add_child(_box)
+
+
+func open(tip_id: String) -> void:
+	id = tip_id
+	up_for = 0.0
+	UIStyle.clear_children(_box)
+	var head := UIStyle.header(Tips.title(id), 16)
+	head.name = "TipTitle"
+	_box.add_child(head)
+	_text = UIStyle.term_text(Tips.text(id), 15)
+	_text.name = "TipText"
+	_text.fit_content = false  # place() gives it its height: by itself it would open as tall as at no width at all
+	_box.add_child(_text)
+	# One under the other: side by side they would not fit beside a window.
+	var ok := UIStyle.small_button(tr("Got it  [Space]"), 0)
+	ok.name = "TipOk"
+	ok.tooltip_text = tr("Closes this tip: it does not come again.")
+	ok.pressed.connect(got_it)
+	_box.add_child(ok)
+	var none := UIStyle.small_button(tr("No more tips"), 0, 13)
+	none.name = "TipNone"
+	none.tooltip_text = tr("Turns the tips off. Options turns them on again, or shows them all from the start.")
+	none.pressed.connect(func():
+		Tips.set_on(false)
+		got_it())
+	_box.add_child(none)
+	visible = true
+
+
+func got_it() -> void:
+	if id == "":
+		return
+	Tips.mark_read(id)
+	hide_tip()
+	closed.emit()
+
+
+## Takes it away without counting it as read.
+func hide_tip() -> void:
+	id = ""
+	visible = false
+
+
+## Stands with its lower left corner here, this wide (kept between NARROW and WIDTH), as tall as its text needs.
+func place(corner: Vector2, wide: float) -> void:
+	var width := clampf(wide, NARROW, WIDTH)
+	if not is_equal_approx(custom_minimum_size.x, width) or _text.custom_minimum_size.y <= 0.0:
+		custom_minimum_size.x = width
+		var inner := width - get_theme_stylebox("panel").get_minimum_size().x
+		_text.size.x = inner
+		_text.custom_minimum_size = Vector2(inner, _text.get_content_height())
+	size = Vector2(width, 0)  # grows back to what its content needs
+	position = Vector2(corner.x, maxf(UIStyle.MODAL_MARGIN, corner.y - size.y))

@@ -13,6 +13,7 @@ gear_layers_prompts.md
 armor_prompts.md
 supply_icons_prompts.md
 goods_icons_prompts.md
+lie_low_icon_prompts.md
 event_pictures_trade_prompts.md
 event_pictures_scenes_prompts.md
 weapons_prompts.md

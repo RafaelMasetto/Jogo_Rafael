@@ -3,7 +3,7 @@
 The owner (2026-12-19), a step of its own after the fog of war: a fighter standing still by trees seen only from nearer; a band
 that ambushes the company starting unseen in cover; a camp caught asleep.
 
-**A draft** (2026-12-22), nothing in the game yet. **The questions for the owner are at the end.** The numbers about the ground come
+**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, is in the game.** The numbers about the ground come
 from 300 battlefields made by the game's own generator (60 of each kind).
 
 ## In short
@@ -57,9 +57,14 @@ that many nearly always, even in the open.
   | Heavy (36 and more) | 5 tiles |
 
   This gives a heavy Load a cost in a fight that is not a number taken off a blow, which step 35b left open (question 6).
-- One tile nearer for a fighter **on a road or beside a burning camp fire**; one tile farther off for the Woods-wise in a forest,
-  the Hill-bred in the hills, and the Thief and the Poacher anywhere. At night everybody lying low is seen one tile nearer still, never
-  under 1: next to you, you always see.
+- **Seen from one tile farther** on a road (and beside a burning camp fire, once 36d brings one to the field). **From one tile less**: the
+  Woods-wise in a forest, the Hill-bred in the hills, and the Thief and the Poacher anywhere (one tile in all, whoever they are). At night
+  one tile less for everybody, except from the undead, who see in the dark. Never under 1: next to you, you always see.
+- **Each looks for themselves**: a mate who has found someone lying low shows them to the whole side, but an archer farther off still has
+  no shot at them. A Rain of arrows can fall on a tile where somebody is thought to be.
+- **What gives them away**: moving, striking, shooting, being hit or pushed, and any other action but catching their breath, the bag and
+  binding a wound. Whoever struck this turn cannot lie low in it, and stays seen to the end of their next turn, as now: no shot and
+  vanish every turn. Beasts do not lie low.
 - **Senses do not care**: wolves and boars smell within 3 tiles, spiders feel whoever moves. Against them only standing still away from
   the wind of them helps, which is to say: distance.
 - **On the board**: the company's own fighters who lie low are drawn half clear with a closed-eye mark, and hovering one shows the tiles
@@ -149,6 +154,8 @@ days: a young company's month stays gentle.
 Art: one action icon (Lie low) and one mark (the closed eye), drawn in code until painted; nothing here waits for a painting.
 
 ## Questions for the owner
+
+**All seven answered as suggested** (the owner, 2026-12-22).
 
 1. **Is lying low an action, or does it come by itself to whoever stands still beside cover?** *Suggested: an action* (3 points). With cover
    on a third to a half of all tiles, by itself it would hide nearly everyone nearly always.

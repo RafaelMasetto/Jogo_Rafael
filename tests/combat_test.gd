@@ -64,6 +64,7 @@ func _ready() -> void:
 	_test_lasting_injuries()
 	_test_armor_branches()
 	_test_shared_mechanics()  # step 38a
+	_test_lying_low()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -1298,6 +1299,126 @@ func _test_fog_ai() -> void:
 		"night: the sight's tooltip says what the dark takes")
 	b.battle_hour = 12
 	_check(b.sight_of(ghoul) == ghoul.data.sight(), "night: by day, as their Sight")
+
+
+# ------------------------------------------------------------------ lying low (step 36a)
+
+## Step 36a (docs/hiding_and_surprise.md): from how near somebody lying low is seen, by their Load, the ground, who they are and the
+## dark; seen by each fighter for themselves (a shot too); the beasts' noses; the cover; what the AI does with it, and its search.
+func _test_lying_low() -> void:
+	var b := _make_battle([Vector2i(8, 4), Vector2i(17, 4)])
+	b.fog = true
+	b.ai = BattleAI.new(b)
+	Combatant.battle_place = []
+	Combatant.battle_faction = ""
+	var us := _add_unit(b, "archer", GameData.TEAM_PLAYER, Vector2i(8, 5))
+	us.data.traits = []
+	us.data.background_id = "watchman"
+	var d := {}
+	for load in [0, 21, 22, 35, 36, 60]:
+		us.data.test_load = load
+		d[load] = b.hide_distance(us)
+	_check(d == {0: 2, 21: 2, 22: 3, 35: 3, 36: 5, 60: 5}, "low: seen from 2, 3 or 5 tiles by the Load (%s)" % [d])
+	b.grid.terrain[us.cell] = "road"
+	_check(b.hide_distance(us) == 6, "low: a tile farther on a road")
+	b.grid.terrain[us.cell] = "grass"
+	us.data.test_load = 25
+	us.data.traits = ["woods_wise"]
+	_check(b.hide_distance(us) == 3, "low: the Woods-wise as anybody outside a forest")
+	Combatant.battle_place = ["temperate", "forest"]
+	_check(b.hide_distance(us) == 2 and b.hide_text(us) == "medium Load 3, Woods-wise -1", "low: a tile less in one (%s)" % b.hide_text(us))
+	us.data.background_id = "thief"
+	_check(b.hide_distance(us) == 2, "low: one tile in all for who they are")
+	us.data.traits = []
+	Combatant.battle_place = []
+	_check(b.hide_distance(us) == 2, "low: a Thief anywhere")
+	b.battle_hour = 23
+	_check(b.hide_distance(us) == 1, "low: a tile less at night")
+	us.data.test_load = 10
+	_check(b.hide_distance(us) == 1, "low: never under 1")
+	Combatant.battle_faction = "undead"
+	us.data.background_id = "watchman"
+	_check(b.hide_distance(us) == 2, "low: the undead see in the dark")
+	Combatant.battle_faction = ""
+	b.battle_hour = 12
+
+	# The cover.
+	_check(b.can_hide_here(us) and not b.grid.cover_beside(Vector2i(8, 6)), "low: right beside a rock, not two tiles from it")
+	for pair in [["tree", true], ["hut", true], ["crates", true], ["fence", false]]:
+		b.grid.obstacles[Vector2i(8, 4)] = pair[0]
+		_check(b.can_hide_here(us) == pair[1], "low: beside a %s: %s" % pair)
+	b.grid.obstacles[Vector2i(8, 4)] = "rock"
+	b.fog = false
+	_check(not b.can_hide_here(us) and not b.actions_of(us).has("lie_low"), "low: not without the fog")
+	b.fog = true
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(8, 3))
+	_check(not b.can_hide_here(wolf), "low: beasts do not")
+	b.units.erase(wolf)
+
+	# Each sees for themselves.
+	var near := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(8, 7))
+	var bow := _add_unit(b, "raider_archer", GameData.TEAM_ENEMY, Vector2i(8, 10))
+	for u in [near, bow]:
+		u.data.traits = []
+		u.data.set_gear("head", "")
+	b.refresh_fog()
+	_check(b.hide_block_reason(us).contains("too near"), "low: not under the eyes of an enemy 2 tiles off")
+	us.low = true
+	b.refresh_fog()
+	_check(b.side_sees(GameData.TEAM_ENEMY, us) and b.sees_unit(near, us) and not b.sees_unit(bow, us), "low: found by the one near, not by the one far")
+	_check(not b.reaches(bow, us.cell, bow.cell) and b.reaches(bow, us.cell, Vector2i(6, 5)), "low: no shot at what the archer does not see; from 2 tiles, yes")
+	_place_at(b, near, Vector2i(8, 9))
+	b.refresh_fog()
+	_check(not b.side_sees(GameData.TEAM_ENEMY, us) and not b.sighted_by(GameData.TEAM_ENEMY).has(us) and b.enemy_seen_cells.has(us.cell),
+		"low: 4 tiles off nobody sees them, though the tile is in sight")
+	_check(b.known_enemies(near).is_empty() and b.search_cells(near) == [us.cell], "low: the AI does not know them, but looks where it last saw them")
+	b.last_seen.clear()
+	_check(b.search_cells(near) != [us.cell], "low: and nowhere of its own accord")
+	_place_at(b, wolf, Vector2i(8, 8))
+	b.units.append(wolf)
+	b.refresh_fog()
+	_check(b.known_enemies(wolf).has(us) and not b.side_sees(GameData.TEAM_ENEMY, us), "low: a wolf smells them within 3 tiles all the same")
+	b.units.erase(wolf)
+	var tiles := b.watch_cells(us)
+	_check(tiles.has(Vector2i(8, 7)) and tiles.has(Vector2i(6, 5)) and not tiles.has(Vector2i(8, 8)) and not tiles.has(Vector2i(8, 3)),
+		"low: the tiles they are seen from (none behind the rock)")
+
+	# The AI.
+	b.units.erase(near)
+	_place_at(b, bow, Vector2i(17, 5))
+	b.refresh_fog()
+	_check(b.known_enemies(bow).is_empty() and b.ai.waits_in_hiding(bow), "low: an archer who sees nobody, beside cover, lies in wait")
+	bow.low_rounds = BattleAI.LIE_LOW_ROUNDS
+	_check(not b.ai.waits_in_hiding(bow), "low: three rounds at most")
+	bow.low_rounds = 0
+	var heavy := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(17, 3))
+	heavy.data.test_load = 40
+	_check(not b.ai.waits_in_hiding(heavy), "low: a heavy fighter walks on")
+	b.garrison = true
+	b.round_number = 1
+	b.refresh_fog()
+	_check(b.garrison_holding(heavy) and b.ai.waits_in_hiding(heavy), "low: but a lair's garrison holds its ground lying low, heavy or not")
+	b.garrison = false
+	heavy.data.traits = ["undead"]
+	heavy.data.test_load = 0
+	_check(not b.ai.waits_in_hiding(heavy), "low: the undead never")
+	b.units.erase(heavy)
+
+	# The search never gives up: with the whole of that side in sight and nobody there, the cover nobody has stood beside.
+	b.last_seen.clear()
+	_place_at(b, bow, Vector2i(2, 5))
+	for x in Battle.MAP_W:
+		for y in Battle.MAP_H:
+			b.enemy_seen_cells[Vector2i(x, y)] = true
+	b._combed[GameData.TEAM_ENEMY].clear()
+	var covers := b.search_cells(bow)
+	_check(not covers.is_empty() and covers.all(func(c): return b.grid.cover_beside(c)), "low: the AI looks beside every cover (%d tiles)" % covers.size())
+	for c in covers:
+		b._combed[GameData.TEAM_ENEMY][c] = b.round_number
+	var more := b.search_cells(bow)
+	_check(not more.is_empty() and more.all(func(c): return not covers.has(c)), "low: then beside the others")
+	us.data.test_load = -1
+
 
 # ------------------------------------------------------------------ the Load (step 35a)
 

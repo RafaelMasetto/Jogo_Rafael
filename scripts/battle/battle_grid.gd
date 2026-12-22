@@ -493,6 +493,13 @@ func is_walkable(c: Vector2i) -> bool:
 ## Obstacles low enough for a flyer to land on and stand over (a rock, a fence, stacked crates); trees and huts
 ## are too tall.
 const PERCHES := ["rock", "fence", "crates"]
+## Step 36a: what somebody can lie low beside (a fence is too low).
+const COVER := ["tree", "rock", "hut", "crates"]
+
+
+## Step 36a: is there cover right beside "c"?
+func cover_beside(c: Vector2i) -> bool:
+	return DIRS.any(func(d): return COVER.has(str(obstacles.get(c + d, ""))))
 
 
 ## Is this obstacle tile one a flyer can land on?

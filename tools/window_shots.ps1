@@ -117,6 +117,7 @@ $allWindows = @(
     @("battle", "res://scenes/battle.tscn", 2, @("--seed=5", "--mouse=700,330")),
     @("battle_mid", "res://scenes/battle.tscn", 14, @("--seed=5", "--autoplay-rounds=3")),
     @("battle_close", "res://scenes/battle.tscn", 2, @("--seed=5", "--battle-zoom=1", "--mouse=700,330")),  # step 34-0: close up
+    @("battle_low", "res://scenes/battle.tscn", 14, @("--seed=5", "--open-menu=lie_low", "--battle-terrain=forest")),  # step 36a
     @("battle_night", "res://scenes/battle.tscn", 2, @("--seed=5", "--battle-hour=22", "--mouse=700,330")),  # step 34d: a night battle
     @("retreat", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=retreat")),
     @("battle_keys", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=keys"))

@@ -7,9 +7,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Step 36, hiding and surprise in battle: the design is drafted** (2026-12-22, `docs/hiding_and_surprise.md`), its ground measured on
-  300 generated battlefields; nothing in the game yet. **Waiting for the owner's answers to its seven questions**, then **36a**, lying
-  low. No painting needed but one icon and one mark.
+- **Now: step 36, hiding and surprise in battle** (`docs/hiding_and_surprise.md`, settled with the owner 2026-12-22: every suggested answer
+  accepted). **36a, lying low, is done** (2026-12-22, no new save version). **Next: 36b, the first blow from hiding**; then 36c the bands'
+  ambushes, 36d the camp at night, 36e the company's own ambush, 36f the balance. **To paint**: one icon,
+  `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Worth a look in play**: whether lying low is
+  worth its 3 points before 36b rewards the first blow, whether finding a hidden shooter is tense or only slow.
+- **Step 39, a tutorial: the design is drafted** (2026-12-22, `docs/tutorial.md`): one-time tips in the campaign, a short first fight told by
+  an old mercenary, a Help window. Nothing in the game yet. **Waiting for the owner's answers to its five questions**; no painting needed.
 - **To paint: seventeen second scenes of fourteen events** (the owner, 2026-12-22: "if you feel an event needs more than one art, just write
   the prompts, I'll paint it"): `art_source/gemini/event_pictures_scenes_prompts.md`, in the queue after the trade events' pictures (four
   wait for one of those, which they attach). The game asks for each already and shows the event's first picture until it is in: once
@@ -36,9 +40,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   no new save version): seven events about trade and about what the company carries, **their pictures to paint**
   (`art_source/gemini/event_pictures_trade_prompts.md`, in the queue). **And so all of step 32 is done.** **To cut**: the paintings
   the owner has saved since 2026-12-22 (the women's gear, monster icon sheets I and J, weapon sheet Q; untracked until cut). **Next: the
-  owner's call** (step 36's design; or the paintings). Also open and free of painting:
+  owner's call** (step 36 now; or the paintings). Also open and free of painting:
   the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
-  break their nerve), step 36's design.
+  break their nerve).
 - **Whose armor fits whom** (the owner, 2026-12-22, see *Done*): the company wears the free peoples' armor and the undead's, never the
   orcs' or goblins'. **The gear left to paint falls from 25 pictures to 15**: the women's barbute, and the undead's seven pieces on
   new sheets (the free men with the skeleton and the draugr, then the free women). The goblins' last five (the pot helm's women, the
@@ -220,8 +224,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   much room. **35b** (2026-12-21): the edges moved to 21 and 36, Rhythm made a Light skill and the Light and Medium trees
   buffed (late runs: heavy 10 of 12, medium 7, light 5). **A spitting spider joins the Very strong broods** (2026-12-21, see *Done*). **35c is done** (2026-12-21): armor priced by what it gives, heavy body
   armor sold only in cities and castles. **Worth a look in play**: whether a company can still arm itself at a fair pace.
-  **Open, the owner to choose**: whether a heavy Load should cost something in a fight (`docs/armor_by_weight.md`, *35b*). **Step 36** (hiding and surprise, was 35) waits for its own
-  design.
+  **Settled** (the owner, 2026-12-22): a heavy Load costs something in a fight by step 36, seen from 5 tiles lying low where a light one is from 2.
   **The price pass is done** (2026-12-19): gear costs 3 to 4 times its worth to buy, by grade; loot is the way to gear up.
 
 - **Weapons now come from Gemini** (2026-12-17, the owner): step 14d. The prompts (`art_source/gemini/weapons_prompts.md`)
@@ -524,6 +527,22 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 36a, lying low** (2026-12-22, no new save version; `docs/hiding_and_surprise.md`, the owner's seven answers in it). Beside a tree, a rock,
+  a hut or crates a fighter can **Lie low** (3 AP): seen only from 2, 3 or 5 tiles by their Load, a tile more on a road, a tile less for
+  the Woods-wise, the Hill-bred, thieves and poachers on their ground and for all at night (not from the undead), until they move, strike, are hit or do
+  anything loud.
+  - Sight is now asked per fighter where somebody lies low (`Battle.sees_unit`, `hide_distance`, `side_sees`, `sighted_by`, `reaches`): one who
+    finds them shows them to the side, but each archer needs their own sight for a shot. Nobody strikes and vanishes in one turn.
+  - On the board: half clear, a closed eye (open and red once a known enemy sees them), the tiles they are seen from under the mouse, the
+    distance and its reasons on the button, the panel and the mark's tooltip.
+  - The AI: shooters and light fighters who know of nobody lie in wait beside cover, three turns at most; a garrison holds its ground
+    lying low; the search goes beside every cover once the open ground is empty, so nobody can hide for ever.
+  - The design's lines on the road and the Woods-wise said "nearer" and "farther" the wrong way round: put right.
+  - Tests: combat (the distances, the cover, each seeing for themselves, the AI and its search), battle input (the button, the cost, the mark, found from
+    near, given away by a step, a blow, a hit). `--open-menu=lie_low`, `--no-hiding`, the `battle_low` window shot.
+  - Balance: 48 battles on the same seeds (bandits and goblins, weak bands, forest and lair), the AI lying low or not (`--no-hiding`): 24 wins of
+    24 both ways, 4.3 of the company of 5 left standing both ways, 10.0 rounds against 9.7; it lay low 47 times in 24 battles. By itself it
+    changes little; stronger bands not compared yet (36f).
 - **Events with more than one picture** (2026-12-22, no new save version). The owner asked for more art where an event needs it. All
   sixty-four were read against their paintings; fourteen need more, seventeen pictures in all. Three open on another scene by their hidden state and showed
   the wrong one (the widow's son and the widow's door when he is dead; the married member back in person under the picture of a
@@ -4293,3 +4312,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**38f. The undead's kits**~~ Done (see *Done*).
     - ~~**38g. The orcs' kits**~~ Done (see *Done*).
     - ~~**38h. The goblins' kits**~~ Done (see *Done*).
+39. **A tutorial** (the owner, 2026-12-22: "a simple tutorial to explain the basics of the game"): tips that come once, when a thing first
+    matters in the campaign; a first fight outside it that teaches by doing, always skippable; a Help window to read them again.
+    **Drafted** in `docs/tutorial.md` (2026-12-22), with five questions for the owner. Parts (a draft): **39a** the tips and the six of the
+    first steps, **39b** the other eleven and the Help window, **39c** the first fight (after step 36, which changes how battles open),
+    **39d** a new player watched, and the words again.

@@ -21,8 +21,27 @@ static func picture(pic_name: String) -> Texture2D:
 		return null
 	if not _cache.has(pic_name):
 		var path := DIR + pic_name + ".png"
-		_cache[pic_name] = load(path) if ResourceLoader.exists(path) else null
+		_cache[pic_name] = load(path) if ResourceLoader.exists(path) else _closed_eye() if pic_name == "lie_low" else null
 	return _cache[pic_name]
+
+
+## Step 36a: Lie low's icon until it is painted (art_source/gemini/lie_low_icon_prompts.md): a closed eye over dark leaves.
+static func _closed_eye() -> Texture2D:
+	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.1, 0.14, 0.12))
+	var light := Color(0.72, 0.86, 0.78)
+	for y in SIZE:
+		for x in SIZE:
+			var p := Vector2(x - 23.5, y - 6.0)
+			if absf(p.length() - 22.0) < 1.8 and absf(p.x) < 17.0 and p.y > 0.0:
+				img.set_pixel(x, y, light)  # the lid
+			for lash in [-0.62, -0.2, 0.2, 0.62]:
+				var along := p.dot(Vector2(sin(lash), cos(lash)))
+				if along > 22.0 and along < 31.0 and absf(p.dot(Vector2(cos(lash), -sin(lash)))) < 1.4:
+					img.set_pixel(x, y, light)
+			if (x * 7 + y * 5) % 23 < 5 and y > 38:
+				img.set_pixel(x, y, Color(0.2, 0.32, 0.2))
+	return ImageTexture.create_from_image(img)
 
 
 ## A branch's picture: its own, or the one it names in GameData.SKILL_BRANCHES ("icon"; step 18b: bows and crossbows, whose

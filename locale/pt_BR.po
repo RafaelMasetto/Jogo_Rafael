@@ -18560,3 +18560,56 @@ msgstr "Mercadorias: +%d %s"
 
 msgid "Goods: -%d %s"
 msgstr "Mercadorias: -%d %s"
+
+# Step 36a: lying low (docs/hiding_and_surprise.md).
+
+msgid "Lie low"
+msgstr "Ficar à espreita"
+
+msgid "Beside a tree, a rock, a hut or crates: seen only from %d tile(s) away here (%s), until they move, strike, are hit or do anything but catch their breath, use the bag or bind a wound. Wolves and boars still smell them, spiders feel those who move."
+msgstr "Ao lado de uma árvore, pedra, cabana ou caixotes: só é visto a %d casa(s) de distância aqui (%s), até se mover, atacar, ser atingido ou fazer qualquer coisa além de recuperar o fôlego, usar a bolsa ou atar um ferimento. Lobos e javalis ainda sentem o cheiro, e aranhas sentem quem se move."
+
+msgid "light Load"
+msgstr "Carga leve"
+
+msgid "medium Load"
+msgstr "Carga média"
+
+msgid "heavy Load"
+msgstr "Carga pesada"
+
+msgid "on a road"
+msgstr "numa estrada"
+
+msgid "the dark"
+msgstr "a escuridão"
+
+msgid "Already lying low."
+msgstr "Já está à espreita."
+
+msgid "They struck this turn: every eye is on them."
+msgstr "Atacou neste turno: todos os olhos estão ali."
+
+msgid "%s is too near: they would still be seen."
+msgstr "%s está perto demais: ainda daria para ver."
+
+msgid "Lying low: seen only from %d tile(s) away. Get nearer."
+msgstr "À espreita: só é visto a %d casa(s) de distância. Chegue mais perto."
+
+msgid "Lies low!"
+msgstr "À espreita!"
+
+msgid "%s lies low: seen only from %d tile(s) away."
+msgstr "%s fica à espreita: só é visto a %d casa(s) de distância."
+
+msgid "%s drops out of sight."
+msgstr "%s some de vista."
+
+msgid "%s lies low, but not out of sight."
+msgstr "%s fica à espreita, mas ainda à vista."
+
+msgid "Lying low: seen only from %d tile(s) away (%s)"
+msgstr "À espreita: só é visto a %d casa(s) de distância (%s)"
+
+msgid "An enemy sees them all the same"
+msgstr "Um inimigo vê mesmo assim"

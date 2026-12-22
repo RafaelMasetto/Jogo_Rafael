@@ -3347,6 +3347,15 @@ const LOAD_SLOTS := ["chest", "head", "legs", "feet", "hands"]
 const LOAD_LIGHT_MAX := 21  # step 35b: 25 and 43 at first; moved so the Quality kits fall where they look (the owner)
 const LOAD_HEAVY_MIN := 36
 const LOAD_FADE := 10
+## Step 36a (docs/hiding_and_surprise.md): from how many tiles away somebody lying low is seen, by the band their Load falls in; a tile
+## more on a road; a tile less for those who know how (HIDE_TRAITS: trait -> the ground it counts on; HIDE_BACKGROUNDS and HIDE_KITS
+## anywhere) and another at night. Never under 1.
+const HIDE_DISTANCE := {"light": 2, "medium": 3, "heavy": 5}
+const HIDE_TRAITS := {"woods_wise": "forest", "hill_bred": "hills"}
+const HIDE_BACKGROUNDS := ["thief"]
+const HIDE_KITS := ["poacher"]
+## The actions that do not give away whoever lies low (moving, striking and every other action do).
+const QUIET_ACTIONS := ["lie_low", "catch_breath", "use_bag", "bind_the_wound"]
 const ROOM_STEP := 5
 const ROOM_MAX := 5
 const LOAD_BANDS := ["light", "medium", "heavy"]
@@ -4131,6 +4140,8 @@ const ACTIONS := {
 	"cut_free": {"name": "Cut them free", "short": "Free", "kind": "ally", "ap": 4, "fatigue": 6, "icon": "cut_free"},
 	"scatter_bones": {"name": "Scatter the bones", "short": "Scatter", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "scatter_bones"},
 	"catch_breath": {"name": "Catch breath", "short": "Breathe", "kind": "rest", "ap": 0, "fatigue": 0, "icon": "catch_breath"},
+	# Step 36a: offered beside cover, while the fog of war counts (Battle.actions_of, Battle.hide_distance).
+	"lie_low": {"name": "Lie low", "short": "Lie low", "kind": "guard", "ap": 3, "fatigue": 0, "icon": "lie_low"},
 	# Step 23h-1: swaps an item of the bag with what is held (a window asks which: Battle.swap_from_bag). No picture yet.
 	"use_bag": {"name": "Bag", "short": "Bag", "kind": "bag", "ap": BAG_SWAP_AP, "fatigue": 3, "icon": "use_bag"},
 }

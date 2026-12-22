@@ -36,6 +36,7 @@ func _ready() -> void:
 	await _test_ammo_shot()
 	await _test_throw()
 	await _test_spotted()
+	await _test_lie_low()
 	_test_tooltip_audit()
 	_battle.queue_free()
 	await get_tree().process_frame
@@ -196,6 +197,87 @@ func _test_spotted() -> void:
 	b.units = kept
 	b.refresh_fog()
 
+## Step 36a: lying low in a real battle: the button only beside cover, its cost, the half-clear figure and the mark's tooltip, the enemy
+## who no longer sees them, the tiles they are seen from under the mouse, an enemy who walks up finds them, what gives them away.
+func _test_lie_low() -> void:
+	var ready := await _wait_for_turn()
+	_check(ready, "lie low: a player's turn comes")
+	if not ready or _battle.current.team != GameData.TEAM_PLAYER:
+		return
+	var b := _battle
+	var us := b.current
+	var foe: BattleUnit = null
+	for u in b.units:
+		if u.team != us.team and not u.data.is_object():
+			foe = u
+			break
+	if foe == null:
+		return
+	var kept := b.units.duplicate()
+	b.units = [us, foe]
+	var x := 12
+	for dx in [-1, 0, 1]:
+		for y in b.grid.height:
+			b.grid.blocked.erase(Vector2i(x + dx, y))
+			b.grid.obstacles.erase(Vector2i(x + dx, y))
+			b.grid.terrain[Vector2i(x + dx, y)] = "grass"
+	us.data.traits = []
+	us.data.background_id = "watchman"
+	us.data.test_load = 10
+	foe.data.traits = []
+	foe.low = false
+	_place(us, Vector2i(x, 2))
+	_place(foe, Vector2i(x, 7))
+	b.revealed.clear()
+	b.refresh_fog()
+	us.ap = us.data.max_ap
+	us.fatigue = 0
+	us.resting = false
+	_check(b.side_sees(foe.team, us) and not b.actions_of(us).has("lie_low"), "lie low: in the open, seen, and no such action")
+	b.grid.obstacles[Vector2i(x + 1, 2)] = "fence"
+	_check(not b.actions_of(us).has("lie_low"), "lie low: a fence is too low")
+	b.grid.obstacles[Vector2i(x + 1, 2)] = "rock"
+	b.grid.blocked[Vector2i(x + 1, 2)] = true
+	_check(b.actions_of(us).has("lie_low") and b.can_use_ability(us, "lie_low"), "lie low: beside a rock, it is open (%s)" % b.ability_block_reason(us, "lie_low"))
+	_check(b.action_desc(us, "lie_low").contains("2 tile(s) away here (light Load 2)"), "lie low: the button says from how near (%s)" % b.action_desc(us, "lie_low"))
+	await b.use_ability(us, "lie_low")
+	_check(us.low and us.ap == us.data.max_ap - 3, "lie low: 3 AP")
+	_check(not b.side_sees(foe.team, us) and b.shown(us) and us.visible, "lie low: the enemy five tiles off no longer sees them; the company does")
+	_check(us.sprite.self_modulate.a < 1.0 and not us.low_seen, "lie low: drawn half clear, the eye closed")
+	_check(b.hud.marks_tip(us).contains("seen only from 2 tile(s) away (light Load 2)"), "lie low: the mark's tooltip (%s)" % b.hud.marks_tip(us))
+	_check(b.hud._log.get_parsed_text().contains("lies low"), "lie low: said in the log")
+	_check(b.last_seen.get(us) == us.cell, "lie low: the enemy remembers where they dropped out of sight")
+	_check(b.ability_block_reason(us, "lie_low") == "Already lying low.", "lie low: not twice")
+	await b.use_ability(us, GameData.REST_ACTION)
+	_check(us.low, "lie low: catching their breath keeps them down")
+	us.resting = false
+	foe.ap = foe.data.max_ap
+	foe.fatigue = 0
+	foe.free_steps = 0
+	await b.perform_move(foe, [Vector2i(x, 6), Vector2i(x, 5), Vector2i(x, 4), Vector2i(x, 3)])
+	_check(foe.cell == Vector2i(x, 4) and b.side_sees(foe.team, us) and us.low_seen, "lie low: an enemy walking up finds them 2 tiles off, and stops (%s)" % foe.cell)
+	_check(b.hud.marks_tip(us).contains("An enemy sees them"), "lie low: found, the tooltip says so")
+	_place(foe, Vector2i(x, 7))
+	b.refresh_fog()
+	us.ap = us.data.max_ap
+	await b.perform_move(us, [Vector2i(x, 3)])
+	_check(not us.low and b.side_sees(foe.team, us) and us.sprite.self_modulate.a == 1.0, "lie low: a step gives them away")
+	_place(us, Vector2i(x, 2))
+	us.low = true
+	b.refresh_fog()
+	b.reveal(us)
+	_check(not us.low and b.side_sees(foe.team, us), "lie low: a blow gives them away")
+	_check(b.hide_block_reason(us).contains("struck this turn"), "lie low: nobody strikes and vanishes in the same turn")
+	b.revealed.clear()
+	us.low = true
+	b.refresh_fog()
+	b._shield_wound(foe, us, 0)
+	_check(not us.low, "lie low: being hit gives them away")
+	us.data.test_load = -1
+	b.units = kept
+	b.refresh_fog()
+
+
 ## Step 34a: in a real battle the fog is on: the veil over what the company does not see, every enemy drawn exactly when
 ## the company sees them (or saw them strike), the turn order's portraits hooded for the hidden.
 func _test_fog_in_battle() -> void:
@@ -208,7 +290,7 @@ func _test_fog_in_battle() -> void:
 		if u.team == GameData.TEAM_PLAYER:
 			right = right and u.visible and b.shown(u)
 			continue
-		var should := b.seen_cells.has(u.cell) or b.revealed.has(u)
+		var should: bool = b.revealed.has(u) or (b.seen_cells.has(u.cell) and (not u.low or b._found_by(GameData.TEAM_PLAYER, u)))
 		right = right and b.shown(u) == should and u.visible == should
 		if not should:
 			hidden += 1

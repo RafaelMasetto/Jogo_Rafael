@@ -161,6 +161,28 @@ var made_do := false
 ## the field during the battle; stood up again after falling.
 var interposing := false
 var buried := false
+## Step 36a: lying low beside cover (Battle.hide_distance), at "low_cell": it ends when they leave that tile, strike, act or are hit.
+## "low_seen": whether someone of the other side sees them there all the same, as far as the player knows (the open eye of the mark).
+## "low_rounds": how many turns the AI has lain in wait in this battle. "low_from", "low_why": how far off they are seen, and why, for
+## the panel.
+var low := false:
+	set(value):
+		if low == value:
+			return
+		low = value
+		low_cell = cell
+		low_seen = false
+		_tint()
+		queue_redraw()
+var low_cell := Vector2i(-1, -1)
+var low_seen := false:
+	set(value):
+		if low_seen != value:
+			low_seen = value
+			queue_redraw()
+var low_rounds := 0
+var low_from := 1
+var low_why := ""
 var burrowed_at := Vector2i.ZERO
 var cocooned := false
 var running := false
@@ -753,6 +775,20 @@ func _draw() -> void:
 			draw_line(c + Vector2(0, 6), c + Vector2(0, -2), Color(0.75, 0.6, 0.4), 2.0)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-3.5, -1), c + Vector2(3.5, -1), c + Vector2(0, -7)]), Color(0.85, 0.88, 0.92))
 
+	# Step 36a, lying low: a closed eye there too (it ends any stance), open and red once the other side sees them.
+	elif low:
+		var c := Vector2(bar_w / 2.0 + 11.0, top + 2.0)
+		draw_circle(c, 8.0, Color(0.07, 0.05, 0.05))
+		if low_seen:
+			draw_arc(c + Vector2(0, 4.0), 6.8, PI * 1.2, PI * 1.8, 10, Color(1.0, 0.5, 0.35), 1.6)
+			draw_arc(c + Vector2(0, -4.0), 6.8, PI * 0.2, PI * 0.8, 10, Color(1.0, 0.5, 0.35), 1.6)
+			draw_circle(c, 2.0, Color(1.0, 0.5, 0.35))
+		else:
+			draw_arc(c + Vector2(0, -4.5), 6.8, PI * 0.2, PI * 0.8, 10, Color(0.72, 0.86, 0.78), 1.8)
+			for x in [-3.4, 0.0, 3.4]:
+				var lid: float = 2.3 - absf(x) * 0.27
+				draw_line(c + Vector2(x, lid), c + Vector2(x * 1.35, lid + 3.0), Color(0.72, 0.86, 0.78), 1.4)
+
 	# Little golden arrow bobbing over whoever is acting.
 	if active:
 		var bob := sin(_time * 6.0) * 3.0
@@ -1103,6 +1139,8 @@ func stand_up() -> void:
 	queue_redraw()
 
 
+## Step 36a: how clear somebody lying low is drawn.
+const LOW_ALPHA := 0.55
 ## Step 38a: the silk of a cocoon, drawn over the figure (a child after it), there while it is wrapped.
 var _silk: Node2D
 
@@ -1115,8 +1153,17 @@ func refresh_silk() -> void:
 	elif not cocooned and _silk != null:
 		_silk.queue_free()
 		_silk = null
-	sprite.self_modulate = Color(0.75, 0.75, 0.8) if cocooned else Color.WHITE
+	_tint()
 	queue_redraw()
+
+
+## The figure's tint: greyer in the silk, half clear lying low (step 36a).
+func _tint() -> void:
+	if sprite == null:
+		return
+	var tint := Color(0.75, 0.75, 0.8) if cocooned else Color.WHITE
+	tint.a = LOW_ALPHA if low else 1.0
+	sprite.self_modulate = tint
 
 
 func _draw_silk() -> void:

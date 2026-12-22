@@ -78,7 +78,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _fight(unit)
 	if battle.is_over() or not unit.is_alive() or not battle.units.has(unit) or unit.is_fleeing():
 		return
-	var stance := take_stance(unit)
+	var stance := "" if unit.low else take_stance(unit)  # (step 36a: a shield raised would give them away)
 	if stance != "":
 		await battle.use_ability(unit, stance)
 	await _skill_end(unit)  # step 18e
@@ -928,6 +928,8 @@ func _skill_end(unit: BattleUnit) -> void:
 	if battle.is_over() or unit.is_fleeing() or not unit.is_alive() or not battle.units.has(unit):
 		return
 	await _bind(unit)
+	if unit.low:
+		return  # step 36a: still
 	await _lay_snare(unit)  # step 18g-2
 	if battle.can_use_ability(unit, "wrench_free"):  # step 38f: with AP to spare
 		await battle.use_ability(unit, "wrench_free")
@@ -1040,6 +1042,11 @@ func _fight(unit: BattleUnit) -> void:
 			if not interrupted:
 				await _tusk_start(unit)
 			continue
+		if waits_in_hiding(unit) and battle.known_enemies(unit).is_empty():  # step 36a
+			if not unit.low:
+				await battle.use_ability(unit, "lie_low")
+			unit.low_rounds += 1
+			return
 		if battle.garrison_holding(unit):
 			return  # step 34c: a lair's garrison holds its ground at first
 		var attack_path := path_to_attack_position(unit)
@@ -1047,10 +1054,27 @@ func _fight(unit: BattleUnit) -> void:
 			await battle.perform_move(unit, attack_path)
 			interrupted = unit.cell != attack_path[-1]
 			continue
+		if unit.low and waits_in_hiding(unit) and not battle.side_sees(GameData.TEAM_PLAYER if unit.team == GameData.TEAM_ENEMY else GameData.TEAM_ENEMY, unit):
+			unit.low_rounds += 1  # step 36a: nobody to strike yet, and unseen: let them come
+			return
 		var approach := path_to_approach(unit)
 		if not approach.is_empty():
 			await battle.perform_move(unit, approach)
 		return
+
+
+## Step 36a: how many of its turns in a battle a fighter lies in wait.
+const LIE_LOW_ROUNDS := 3
+
+
+## Step 36a: would "unit" lie low here (or stay so) rather than walk on? A shooter or a light Load, or anyone of a lair's garrison that
+## still holds its ground; beside cover, for LIE_LOW_ROUNDS turns at most. Never the undead, who do not hide, nor beasts.
+func waits_in_hiding(unit: BattleUnit) -> bool:
+	if Game.debug_plain_ai or Game.debug_no_hiding or not battle.fog or unit.is_fleeing() or unit.vip or unit.data.has_trait("undead") or unit.low_rounds >= LIE_LOW_ROUNDS:
+		return false
+	if not battle.garrison_holding(unit) and not unit.data.weapon()["ranged"] and unit.data.load_band() != "light":
+		return false
+	return unit.low or (battle.can_hide_here(unit) and battle.can_use_ability(unit, "lie_low"))
 
 
 ## Step 33h: an action that only pushes and does no damage (the Shield shove).

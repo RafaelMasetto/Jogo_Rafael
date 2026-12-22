@@ -724,6 +724,117 @@ func sees(u: BattleUnit, cell: Vector2i, from := NO_CELL) -> bool:
 	return d <= sight_of(u) and grid.clear_line(at, cell, sees_through_trees(u))
 
 
+# ------------------------------------------------------------------ lying low (step 36a, docs/hiding_and_surprise.md)
+
+## Step 36a: what makes up the distance "u" would be seen from lying low where they stand (or at "at"): [[why, tiles], ...], their
+## Load's first. For the tooltips and hide_distance.
+func hide_parts(u: BattleUnit, at := NO_CELL) -> Array:
+	var cell := u.cell if at == NO_CELL else at
+	var band := u.data.load_band()
+	var parts: Array = [[{"light": tr("light Load"), "medium": tr("medium Load"), "heavy": tr("heavy Load")}[band], int(GameData.HIDE_DISTANCE[band])]]
+	if str(grid.terrain.get(cell, "")) == "road":
+		parts.append([tr("on a road"), 1])
+	var knack := ""
+	for t in GameData.HIDE_TRAITS:
+		if knack == "" and u.data.has_trait(t) and Combatant.battle_place.has(GameData.HIDE_TRAITS[t]):
+			knack = GameData.trait_name(t, u.data.is_female())
+	if knack == "" and GameData.HIDE_BACKGROUNDS.has(u.data.background_id):
+		knack = u.data.background_name()
+	if knack == "" and GameData.HIDE_KITS.has(u.data.kit_id):
+		knack = u.data.title()
+	if knack != "":
+		parts.append([knack, -1])
+	# The undead see in the dark (step 34d).
+	if GameData.light_kind(battle_hour) == "night" and not (u.team == GameData.TEAM_PLAYER and Combatant.battle_faction == "undead"):
+		parts.append([tr("the dark"), -1])
+	return parts
+
+
+## Step 36a: from how many tiles away "u" is seen while lying low: never under 1.
+func hide_distance(u: BattleUnit, at := NO_CELL) -> int:
+	var n := 0
+	for p in hide_parts(u, at):
+		n += int(p[1])
+	return maxi(1, n)
+
+
+## The same in words: "light Load 2, the dark -1".
+func hide_text(u: BattleUnit) -> String:
+	var words: Array = []
+	for p in hide_parts(u):
+		words.append(("%s %d" if words.is_empty() else "%s %+d") % [p[0], p[1]])
+	return ", ".join(words)
+
+
+## Step 36a: does "u" see "e" themselves (from "from")? As the tile; somebody lying low only from their distance.
+func sees_unit(u: BattleUnit, e: BattleUnit, from := NO_CELL) -> bool:
+	if not sees(u, e.cell, from):
+		return false
+	return not e.low or BattleGrid.manhattan(u.cell if from == NO_CELL else from, e.cell) <= hide_distance(e)
+
+
+## Step 36a: does anyone of the side "team" see "u" by themselves? For whoever lies low (for the rest, the side's tiles are enough).
+func _found_by(team: int, u: BattleUnit) -> bool:
+	return units.any(func(o): return o.team == team and o.is_alive() and not o.data.is_object() and not o.buried and sees_unit(o, u))
+
+
+## Step 36a: the tiles "u" would be seen from lying low at their tile (hovering them shows them).
+func watch_cells(u: BattleUnit) -> Array:
+	var cells: Array = []
+	var s := hide_distance(u)
+	for dy in range(-s, s + 1):
+		var w := s - absi(dy)
+		for dx in range(-w, w + 1):
+			var c := u.cell + Vector2i(dx, dy)
+			if c != u.cell and grid.is_walkable(c) and (BattleGrid.manhattan(c, u.cell) <= 1 or grid.clear_line(c, u.cell)):
+				cells.append(c)
+	return cells
+
+
+## Step 36a: is lying low open to "u" here: the fog on, cover beside them, and no beast (nor a wagon)?
+func can_hide_here(u: BattleUnit) -> bool:
+	return fog and not u.data.is_object() and GameData.kit_race(u.data.kit_id) != "beast" and grid.cover_beside(u.cell)
+
+
+## For the screenshots (--open-menu=lie_low): whoever acts goes to the nearest free tile beside cover and lies low there.
+func _show_lying_low() -> void:
+	var spots: Array = []
+	for x in grid.width:
+		for y in grid.height:
+			var c := Vector2i(x, y)
+			if grid.is_walkable(c) and unit_at(c) == null and grid.cover_beside(c):
+				spots.append(c)
+	if spots.is_empty():
+		return
+	spots.sort_custom(func(a, b): return BattleGrid.manhattan(a, current.cell) < BattleGrid.manhattan(b, current.cell))
+	current.cell = spots[0]
+	current.position = grid.cell_to_world(spots[0])
+	refresh_fog()
+	await use_ability(current, "lie_low")
+	Game.screenshot_mouse = board_to_screen(current.position)
+	_refresh_player_view()
+
+
+## Step 36a: why "u" cannot lie low now ("" = they can). Only what their side knows: an enemy they do not see may be watching.
+func hide_block_reason(u: BattleUnit) -> String:
+	if u.low:
+		return tr("Already lying low.")
+	if str(revealed.get(u, "")) == "this":
+		return tr("They struck this turn: every eye is on them.")
+	for e in enemies_of(u):
+		if e.is_alive() and not e.data.is_object() and side_sees(u.team, e) and sees(e, u.cell) and BattleGrid.manhattan(e.cell, u.cell) <= hide_distance(u):
+			return tr("%s is too near: they would still be seen.") % e.data.display_name
+	return ""
+
+
+## Step 36a: whether anybody lies low now (refresh_fog keeps it), so the reach need not ask of everyone every time.
+var anyone_low := false
+## Step 36a: where each side's fighters have been or stood beside, and the round: whoever lies low there would have been found. For the
+## AI's search (search_cells).
+var _combed := {GameData.TEAM_PLAYER: {}, GameData.TEAM_ENEMY: {}}
+const COMB_ROUNDS := 6
+
+
 ## Every tile "u" sees from where they stand (kept until they move or their sight changes).
 func view_of(u: BattleUnit) -> Dictionary:
 	var s := sight_of(u)
@@ -749,7 +860,7 @@ func side_sees(team: int, u: BattleUnit) -> bool:
 	if not fog or u.team == team:
 		return true
 	var cells := seen_cells if team == GameData.TEAM_PLAYER else enemy_seen_cells
-	return cells.has(u.cell) or revealed.has(u)
+	return revealed.has(u) or (cells.has(u.cell) and (not u.low or _found_by(team, u)))  # (step 36a: lying low)
 
 
 ## Step 34c: where each fighter was last seen by the other side (unit -> tile), for the AI to go and look; forgotten once
@@ -811,6 +922,18 @@ func search_cells(u: BattleUnit) -> Array:
 					cells.append(c)
 		if not cells.is_empty():
 			return cells
+		# Step 36a: all of it in sight and nobody there: somebody lies low. The cover nobody of theirs has stood beside lately, on
+		# that side first, then anywhere.
+		var combed: Dictionary = _combed[u.team]
+		var covers: Array = []
+		for x in grid.width:
+			for y in grid.height:
+				var c := Vector2i(x, y)
+				if grid.is_walkable(c) and grid.cover_beside(c) and round_number - int(combed.get(c, -99)) > COMB_ROUNDS:
+					covers.append(c)
+		var theirs := covers.filter(func(c): return (c.x <= col) == (u.team != GameData.TEAM_PLAYER))
+		if not covers.is_empty():
+			return covers if theirs.is_empty() else theirs
 	for y in grid.height:
 		if grid.is_walkable(Vector2i(col, y)):
 			cells.append(Vector2i(col, y))
@@ -853,6 +976,7 @@ func reveal(u: BattleUnit) -> void:
 		return
 	var was := shown(u)
 	revealed[u] = "this" if u == current else "next"
+	u.low = false  # step 36a: a blow gives them away
 	_rouse()  # step 34c: a blow struck either way rouses a lair's garrison
 	if not was:
 		refresh_fog()
@@ -882,22 +1006,33 @@ func refresh_fog() -> void:
 	seen_cells = {}
 	enemy_seen_cells = {}
 	for u in units:
+		if u.low and u.cell != u.low_cell:
+			u.low = false  # step 36a: on their feet, or pushed out of their cover
 		if u.is_alive() and not u.data.is_object():
 			(seen_cells if u.team == GameData.TEAM_PLAYER else enemy_seen_cells).merge(view_of(u))
+			for d in [Vector2i.ZERO] + BattleGrid.DIRS:
+				_combed[u.team][u.cell + d] = round_number  # step 36a
 	# Step 34c: each side remembers where it last saw the other's fighters, and forgets a tile it sees empty of them.
 	for u in units:
 		var other := GameData.TEAM_ENEMY if u.team == GameData.TEAM_PLAYER else GameData.TEAM_PLAYER
 		var looking := seen_cells if other == GameData.TEAM_PLAYER else enemy_seen_cells
 		if side_sees(other, u):
 			last_seen[u] = u.cell
-		elif last_seen.has(u) and looking.has(last_seen[u]):
-			last_seen.erase(u)
+		elif last_seen.has(u) and looking.has(last_seen[u]) and not (u.low and u.cell == last_seen[u]):
+			last_seen.erase(u)  # (step 36a: whoever dropped out of sight there is still looked for there)
+	anyone_low = units.any(func(u): return u.low)
 	var changed := false
 	for u in units:
 		var show := shown(u)
 		if u.visible != show:
 			u.visible = show
 			changed = true
+	for u in units:
+		if u.low:  # step 36a: the mark's open eye, and what the panel says of it
+			u.low_from = hide_distance(u)
+			u.low_why = hide_text(u)
+			u.low_seen = u.team != GameData.TEAM_PLAYER or revealed.has(u) \
+				or enemies_of(u).any(func(e): return e.is_alive() and not e.data.is_object() and shown(e) and sees_unit(e, u))
 	if corpses != null:
 		for c in corpses.get_children():
 			if c is BattleUnit and not c.visible and seen_cells.has(c.cell):
@@ -917,6 +1052,7 @@ func _fog_signature() -> Array:
 	for u in units:
 		key.append(u.cell)
 		key.append(u.team)
+		key.append(u.low)
 		key.append(sight_of(u) if u.team == GameData.TEAM_PLAYER else 0)
 	return key
 
@@ -924,7 +1060,8 @@ func _fog_signature() -> Array:
 ## Step 34b: the enemies of "team" its side's fighters see now (by their views, not by who struck).
 func sighted_by(team: int) -> Array:
 	var cells := seen_cells if team == GameData.TEAM_PLAYER else enemy_seen_cells
-	return units.filter(func(o): return o.team != team and o.is_alive() and not o.data.is_object() and cells.has(o.cell))
+	return units.filter(func(o): return o.team != team and o.is_alive() and not o.data.is_object() and cells.has(o.cell) \
+		and (not o.low or _found_by(team, o)))
 
 
 ## Step 34b: Spotted! A step that brings enemies into its side's sight who were not in it: the log names them (for the
@@ -1093,6 +1230,9 @@ func _next_turn() -> void:
 		elif Game.open_menu == "sheet" and not enemies_of(current).is_empty():  # for screenshots
 			Game.open_menu = ""
 			hud.open_sheet(enemies_of(current)[0])
+		elif Game.open_menu == "lie_low":  # for screenshots (step 36a): beside the nearest cover, down, the mouse over them
+			Game.open_menu = ""
+			_show_lying_low()
 		elif Game.open_menu == "keys":  # for screenshots
 			Game.open_menu = ""
 			hud.open_keys()
@@ -1795,6 +1935,8 @@ func _update_hover() -> void:
 	# Step 21d: with nothing else to say, a unit's marks, or what the tile is.
 	if tip == "" and hovered != null:
 		tip = hud.marks_tip(hovered)
+	if hovered != null and hovered.low and area.is_empty():
+		area = watch_cells(hovered)  # step 36a: where they are seen from
 	if hovered == null:
 		var ground := tile_tip(cell, current.team if current != null else GameData.TEAM_PLAYER)
 		if ground != "":
@@ -2018,6 +2160,8 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		return "%s\n%s" % [target_name, tr("Lies as if dead: nobody strikes at them while someone else is near enough.")]
 	if not in_range(attacker, target.cell, attacker.cell):
 		return "%s\n%s" % [target_name, tr("Out of range (range %d-%d)") % [attacker.data.min_range(), attacker.data.max_range()]]
+	if target.low and not sees_unit(attacker, target):  # step 36a
+		return "%s\n%s" % [target_name, tr("Lying low: seen only from %d tile(s) away. Get nearer.") % hide_distance(target)]
 	if not reaches(attacker, target.cell, attacker.cell):
 		return "%s\n%s" % [target_name, tr("No line of sight (tree or rock in the way)")]
 	if attacker.ap < ap_cost:
@@ -2389,6 +2533,8 @@ func reaches(attacker: BattleUnit, target_cell: Vector2i, from_cell: Vector2i) -
 		return true
 	if fog and d > sight_of(attacker):
 		return false  # step 34a: a shot needs the shooter's own sight of the target
+	if fog and anyone_low and units.any(func(o): return o.low and o.cell == target_cell and o.team != attacker.team and d > hide_distance(o)):
+		return false  # step 36a: somebody lying low, seen only from nearer
 	return grid.clear_line(from_cell, target_cell, attacker.data.has_trait("forest_born"))
 
 
@@ -4357,6 +4503,8 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		var edge := roundi(GameData.ARMOR_EDGE_WEAR * (1.0 + target.data.band_strength("heavy"))) if hit and target.body_now() > 0 else 0
 		_wear_weapon(attacker, hand, GameData.WEAPON_USE_WEAR + edge)
 	_take_measure(attacker, target)  # step 18f
+	if hit:
+		target.low = false  # step 36a: found by a blow
 	if attacker.oath_foe == target:
 		attacker.oath_foe = null  # step 38f: one blow for the fallen
 	if w["ranged"] and attacker.data.knows("ranked_volley"):
@@ -4901,6 +5049,7 @@ func lay_down(u: BattleUnit) -> void:
 func _kill_unit(u: BattleUnit, killer: BattleUnit = null, kind := "") -> void:
 	if killer != null:
 		_role_on_kill(killer, u)  # step 18f
+	u.low = false  # step 36a
 	lay_down(u)
 	mech.check_holds()  # step 38b
 	hud.update_queue(current, turn_queue)
@@ -4985,6 +5134,8 @@ func actions_of(u: BattleUnit) -> Array:
 		ids.append("wrench_free")  # step 38f
 	if mech.enemy_banner(u) != NO_CELL:
 		ids.append("tear_it_down")  # step 38g
+	if can_hide_here(u):
+		ids.append("lie_low")  # step 36a
 	return ids
 
 
@@ -5100,6 +5251,8 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Locks shields with a legionary next to it, until each one's next turn: +%d Defense for both, and shots from the side they face do nothing. Shoot from beside or behind, or push one out of the rank.") % GameData.LOCK_DEFENSE
 		"pilum_in_the_shield":
 			text = tr("A throw at a shield, for %d%% of the damage: a hit leaves the pilum hanging in it, and the shield counts for nothing until its bearer wrenches it free (%d AP).") % [roundi(action_damage_share(u, id) * 100.0), int(GameData.ACTIONS["wrench_free"]["ap"])]
+		"lie_low":  # step 36a
+			text = tr("Beside a tree, a rock, a hut or crates: seen only from %d tile(s) away here (%s), until they move, strike, are hit or do anything but catch their breath, use the bag or bind a wound. Wolves and boars still smell them, spiders feel those who move.") % [hide_distance(u), hide_text(u)]
 		"wrench_free":
 			text = tr("Wrenches the pilum out of the shield, which counts again.")
 		"none_shall_pass":
@@ -5496,14 +5649,14 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 				return enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1)
 			if str(a.get("reach", "weapon")) == "thrown":  # step 18g-2
 				return enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) <= GameData.NET_RANGE \
-					and (BattleGrid.manhattan(e.cell, u.cell) <= 1 or grid.clear_line(u.cell, e.cell)) and (not fog or sees(u, e.cell)))
+					and (BattleGrid.manhattan(e.cell, u.cell) <= 1 or grid.clear_line(u.cell, e.cell)) and (not fog or sees_unit(u, e)))
 			if str(a.get("reach", "weapon")) == "charge":  # step 38e
 				return enemies_of(u).filter(func(e): return e.is_alive() and (not fog or side_sees(u.team, e)) and not mech.run_path(u, e, int(a["range"]), mech.rush_end(u)).is_empty())
 			if str(a.get("reach", "weapon")) == "leap":  # step 38c: too far to bite, near enough to leap at
-				return enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) > 1 and (not fog or sees(u, e.cell)) \
+				return enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) > 1 and (not fog or sees_unit(u, e)) \
 					and not mech.leap_cells(u, e, int(a["range"]), bool(a.get("in_line", false))).is_empty())
 			if str(a.get("reach", "weapon")) == "sight":  # step 38a: whoever they see, whatever the weapon ("range": no farther)
-				return enemies_of(u).filter(func(e): return e.is_alive() and not e.data.is_object() and e.called_by != u and sees(u, e.cell) \
+				return enemies_of(u).filter(func(e): return e.is_alive() and not e.data.is_object() and e.called_by != u and sees_unit(u, e) \
 					and BattleGrid.manhattan(e.cell, u.cell) <= int(a.get("range", 99)))
 			var only := int(a.get("range", 0))  # Point blank: at that distance only (step 18b: or a little farther)
 			var most := only + int(u.data.act_mod(id, "range"))
@@ -5564,6 +5717,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		return tr("Already holding that stance.")
 	if id == "heels_in_the_mud" and u.heels:  # step 18e
 		return tr("Their heels are in the mud already.")
+	if id == "lie_low" and hide_block_reason(u) != "":  # step 36a
+		return hide_block_reason(u)
 	if id == "shoot_from_behind" and mech.lads(u).is_empty():
 		return tr("No goblin next to it to hide behind.")  # step 38h
 	if id == "loose" and u.ap >= ability_ap(u, id) and ability_targets(u, id).all(func(e): return mech.shooters_at(u, e).is_empty()):
@@ -5759,6 +5914,8 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			u.cooldowns[id] = action_cooldown(u, id)
 	if a["kind"] == "stance":
 		u.clear_stances()  # one stance at a time
+	if u.low and not GameData.QUIET_ACTIONS.has(id):
+		u.low = false  # step 36a: anything else gives them away
 	if a.has("motion") and not strikes and not ["trample", "gouging_run"].has(id):  # (those play it at each blow)
 		u.play_anim(str(a["motion"]))  # step 38c: a howl, a scent (when the figure has the clip)
 	match id:
@@ -5875,6 +6032,17 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			mech.plant_banner(u)
 		"tear_it_down":
 			mech.tear_down(u)
+		"lie_low":  # step 36a
+			var before := shown(u)
+			var name := _name_bb(u)
+			u.clear_stances()
+			u.low = true
+			refresh_fog()
+			if u.team == GameData.TEAM_PLAYER:
+				_float_text(u, tr("Lies low!"), Color(0.72, 0.86, 0.78), 26.0)
+				hud.log_message(tr("%s lies low: seen only from %d tile(s) away.") % [name, hide_distance(u)])
+			elif before:
+				hud.log_message(tr("%s drops out of sight.") % name if not shown(u) else tr("%s lies low, but not out of sight.") % name)
 		"earth_shaker":
 			_float_text(u, tr("Earth-shaker!"), Color(1.0, 0.82, 0.45), 26.0)
 			hud.log_message(tr("%s drives the blade into the ground, and the ground heaves.") % _name_bb(u))
@@ -6241,6 +6409,7 @@ func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 ## and the fall.
 func _shield_wound(u: BattleUnit, target: BattleUnit, dmg: int) -> void:
 	dmg = _propped(target, dmg)  # step 18g
+	target.low = false  # step 36a
 	var dealt := mini(dmg, target.data.hp)
 	target.data.hp = maxi(0, target.data.hp - dmg)
 	if dmg > 0 and target.bleeds():

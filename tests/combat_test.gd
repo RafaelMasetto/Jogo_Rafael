@@ -150,6 +150,7 @@ func _test_shared_mechanics() -> void:
 	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(8, 5))
 	var spider := _add_unit(b, "giant_spider", GameData.TEAM_ENEMY, Vector2i(5, 8))
 	var merc := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(15, 12))
+	warg.data.skills = []
 	var before := b.morale_chance(wolf, 0)
 	warg.data.skills = ["pack_leader"]
 	_check(b.morale_chance(wolf, 0) == before + 10 and b.mech.aura(spider, "resolve") == 0 and b.mech.aura(warg, "resolve") == 0, "Pack leader: +10 Resolve to the wolves near, to nobody else")
@@ -340,6 +341,7 @@ func _test_shared_mechanics() -> void:
 	_check(b.mech.bones.is_empty(), "it stands up only once")
 
 	_test_ant_kits()
+	_test_wolf_kits()
 
 	# Where the summoned come in, and which bodies can be raised.
 	var edges: Array = b.mech.edge_cells(Vector2i(3, 5), 3)
@@ -474,6 +476,70 @@ func _test_ant_kits() -> void:
 	b.mech.surface(ant, Vector2i(16, 5))
 	merc.cell = Vector2i(16, 4)
 	_check(not b.ai.should_burrow(ant, [merc, archer]), "... not with an enemy at its side")
+
+
+## Step 38c: the wolves' kits by the rules: the scent of blood, circling, whom a lunge and a hunt reach, the bone, the hide, and
+## what the AI makes of them.
+func _test_wolf_kits() -> void:
+	var b := _make_battle([Vector2i(10, 12)])
+	b.ai = BattleAI.new(b)
+	var merc := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	wolf.ap = 9
+	_check(b.mech.scent_hits(wolf, merc, false).is_empty(), "no blood, no scent")
+	merc.bleed_turns = 1
+	_check(b.mech.scent_hits(wolf, merc, false) == [["scent_of_blood", 10]], "a bleeding man: +10")
+	merc.bleed_turns = 0
+	merc.data.hp = 19
+	_check(b.mech.scent_hits(wolf, merc, false) == [["scent_of_blood", 10]], "... or one below half his Health")
+	merc.data.hp = 40
+	# Circling: beside the same man, two tiles, nobody in the way.
+	_check(_sorted(b.mech.circle_cells(wolf).keys()) == [Vector2i(5, 4), Vector2i(5, 6)], "it circles to either side of him (%s)" % [b.mech.circle_cells(wolf).keys()])
+	_check(b.pick_cells(wolf, "circle_the_prey").size() == 2 and b.can_use_ability(wolf, "circle_the_prey"), "... as the action's tiles")
+	var mate := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 3))
+	_check(b.ai.circle_pick(wolf) == Battle.NO_CELL, "with two bites left it bites")
+	wolf.ap = 7
+	_check(b.ai.circle_pick(wolf) == Vector2i(5, 6), "with one, it circles first, away from his friend")
+	wolf.circled = merc
+	_check(b.mech.scent_hits(wolf, merc, false) == [["circle_the_prey", 10]] and b.mech.scent_hits(wolf, mate, false).is_empty(), "circled: +10 on him, and on nobody else")
+	_check(b.ai.circle_pick(wolf) == Battle.NO_CELL, "... once")
+	wolf.circled = null
+	wolf.ap = 9
+	var early: float = b.ai.action_score(wolf, merc, "harry")
+	wolf.ap = 5
+	_check(b.ai.action_score(wolf, merc, "harry") > early and b.ai.action_score(wolf, merc, "harry") > b.ai.action_score(wolf, merc, "bite"), "it harries with its last bite of the turn")
+	# The lunge: not at someone beside it, straight, up to three tiles.
+	var warg := _add_unit(b, "warg", GameData.TEAM_ENEMY, Vector2i(5, 9))
+	warg.ap = 9
+	_check(b.ability_targets(warg, "lunge") == [merc], "a warg lunges at a man four tiles off in a line, landing beside him")
+	warg.cell = Vector2i(5, 10)
+	_check(b.ability_targets(warg, "lunge").is_empty(), "... no farther")
+	warg.cell = Vector2i(5, 6)
+	_check(b.ability_targets(warg, "lunge") == [mate], "... nor at one beside it: over him, at his friend behind")
+	_check(b.ability_chance(warg, "lunge", merc) == mini(95, b.hit_chance(warg, merc, warg.cell) + 10), "... at +10 to hit")
+	# The hunt: whoever has nobody at its side comes nearer.
+	warg.cell = Vector2i(9, 9)
+	wolf.cell = Vector2i(10, 10)
+	_check(b.mech.hunt_prey(warg) == merc, "the prey is the nearest")
+	var way: Array = b.mech.hunt_way(wolf, merc)
+	_check(way.size() == 2 and BattleGrid.manhattan(way[-1], merc.cell) == 8, "a wolf comes two tiles nearer (%s)" % [way])
+	wolf.cell = Vector2i(6, 5)
+	_check(b.mech.hunt_way(wolf, merc).is_empty(), "one already at him stays")
+	# The bone: once, for the whole battle; it scars twice as often.
+	b.mech.break_bone(merc)
+	b.mech.break_bone(merc)
+	_check(merc.weakness() == 2 and merc.weakened.size() == 1 and b.mech.pay_weakness(merc) == 2 and merc.weakness() == 2, "a broken bone: 2 AP every turn, once")
+	# The hide.
+	var dire := _add_unit(b, "dire_wolf", GameData.TEAM_ENEMY, Vector2i(8, 8))
+	_check(dire.bleeds() and not dire.bleeds_on() and warg.bleeds_on(), "a dire wolf's wounds do not bleed on")
+	merc.data.set_gear("right_hand", "cleaver")
+	_check(b.open_grievous(merc, warg, 20) and not b.open_grievous(merc, dire, 20), "... not even a cleaver's")
+	_check(b.howl_targets(dire).is_empty(), "nobody near enough to howl at")
+	merc.cell = Vector2i(8, 6)
+	_check(b.howl_targets(dire) == [merc], "... within four tiles")
+	# Every one of them says what it does.
+	for pair in [[wolf, "harry"], [wolf, "circle_the_prey"], [warg, "lunge"], [warg, "call_the_hunt"], [dire, "bone_breaker"], [dire, "dread_howl"], [dire, "shake_and_fling"]]:
+		_check(b.action_desc(pair[0], pair[1]).length() > 60, "the tooltip says what %s does" % pair[1])
 
 
 func _under(b: Battle, u: BattleUnit) -> BattleUnit:

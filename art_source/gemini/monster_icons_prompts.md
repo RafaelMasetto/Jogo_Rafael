@@ -2,7 +2,7 @@
 
 Every monster has actions and passives of its own since step 38 (`docs/monster_kits.md`). Until its picture is painted an
 action borrows another's and a passive shows the Beast branch's emblem. One sheet a kind, as its kit comes into the game;
-**sheet A: the gold ants** (38b), with the two actions anyone may be given by the moment (38a).
+**sheet A: the gold ants** (38b), with *Cut them free* (38a); **sheet B: the wolves** (38c), with *Scatter the bones*.
 
 The style is the skill icons' (`skill_pictures_repairs_prompts.md`), its rules `icon_lessons.md`. The ants' shapes and colours
 are their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) and their own battle sheets.
@@ -110,3 +110,68 @@ names in the table's order; then each action's `icon` in `GameData.ACTIONS` take
 >    silk, standing, seen from the front; a gauntleted hand from the right edge has slit the silk with a knife from the brow to
 >    the chest, and in the slit a dim living face under a mail coif, gasping, and a strip of his **sky-blue** tabard. Silk in
 >    thick threads, not bandages: never a mummy.
+
+## Sheet B: the wolves (12 cells, 4 across and 3 down)
+
+38c's: the wolf, the warg and the dire wolf, and the last of the actions the moment opens to anyone (*Scatter the bones*, 38a).
+**To cut**: `--grid=4x3 --size=48`, then as sheet A; the four passives come off `TO_PAINT`.
+
+| Cell | Name | File |
+|---|---|---|
+| 1-4 | Harry, Circle the prey, Scent of blood, Lunge | `harry`, `circle_the_prey`, `scent_of_blood`, `lunge` |
+| 5-8 | Call the hunt, Pack leader, Bone-breaker, Dread howl | `call_the_hunt`, `pack_leader`, `bone_breaker`, `dread_howl` |
+| 9-12 | Shake and fling, Bloodlust, Hide like iron, Scatter the bones | `shake_and_fling`, `bloodlust`, `hide_like_iron`, `scatter_bones` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_b.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/action_icons/sheet_e.jpeg; art_source/gemini/beasts/wolf_black.png; art_source/gemini/beasts/warg.png; art_source/gemini/beasts/dire_wolf_scarred.png | prefix: Create an image, 4:3, painted in exactly the same style as the first two attached sheets. | grid: 4x3 | note: the wolves' icons; the last three attachments only show what the beasts look like -->
+> [the monster icon style above]
+>
+> **This sheet has 12 icons, not 16: exactly 4 across and 3 down**, equal square cells, everything else as said above. The
+> first two attached sheets are the **style**. The last three are pixel-art figures of three beasts, attached **only to show
+> what each looks like**: paint them in the style of the first two, larger and in full detail, never as pixels and never in
+> rows of poses. The three must never be taken for one another:
+> - the **wolf**: lean, high on its legs, a narrow muzzle, a rough soot-black coat, ribs showing; an ordinary hungry wolf;
+> - the **warg**: half again as big, dark iron-grey, long and low, a heavy head with **long fangs** that show even with the
+>   mouth shut, a torn ear, a ridge of stiff hair down its back;
+> - the **dire wolf**: as tall as a man's chest, hulking in front and low behind, scorched **rust-brown fur going to soot
+>   black** on the legs, a massive blunt head with a heavy underslung jaw, a **dark mane like a lion's**, old bone-white claw
+>   scars across the flank.
+> None is a clean grey-and-white husky, a werewolf on two legs or a hellhound; no eyes that glow.
+>
+> The 12 icons, left to right, top to bottom:
+>
+> 1. **Harry** (a bite, and away before the answer; accent: lemon yellow). A wolf leaping **backwards**, off the ground, its head
+>    still turned to the right with a torn strip of **lemon-yellow** cloth in its teeth; from the right edge a sword's blade
+>    comes down through the empty place where it stood, its point in the dirt. The gap between them is the picture.
+> 2. **Circle the prey** (round to his blind side; accent: sea green). Seen from straight above: the top of a man's iron helmet and
+>    his shoulders in a **sea-green** cloak in the middle, his spear pointing to the bottom of the cell; round him, in trampled
+>    dust, a curved line of paw prints half the way round, and at its end, behind his back, the long dark back of one wolf.
+> 3. **Scent of blood** (surer against whoever bleeds; accent: scarlet). A wolf's head in profile, low, close to the ground, the nose
+>    almost touching a trail of three **scarlet** drops on a grey flat stone, the nostril wide, the ear forward, one dim eye fixed
+>    ahead. Only the head and neck, cut off by the left edge.
+> 4. **Lunge** (a leap in a straight line; accent: electric blue). The warg in full stretch in mid-air from left to right, body like a
+>    thrown spear, front claws out, long fangs bared, over a broken cart wheel on the ground; ahead of it at the right edge
+>    the rim of a round shield, painted **electric blue**, only half raised. All four feet off the ground.
+> 5. **Call the hunt** (its howl sends the pack forward; accent: pale violet). The warg on a flat rock, seen from the side, its head
+>    thrown back, its breath a short plume of frost touched with **pale violet**; below it, small and dark, three wolves already
+>    running to the right, one behind the other. No moon anywhere.
+> 6. **Pack leader** (none of them runs while it lives; accent: antique gold). The warg from the front, standing, its head level,
+>    looking at us, **antique-gold** eyes; close at its two sides, a little behind and half its height, the heads of two wolves
+>    pressed against its shoulders, looking the same way. Calm and close: nobody howls, nobody leaps, unlike cell 5.
+> 7. **Bone-breaker** (a slow bite that breaks a limb; accent: ice white). Close up: the dire wolf's great blunt jaws from the left,
+>    closed on a man's bracered forearm coming in from the right edge, bent where no arm bends, the leather split, and in the
+>    split one clean **ice-white** end of bone. The rust fur and the dark mane fill the left side.
+> 8. **Dread howl** (a howl that breaks men's nerve; accent: sickly green). A row of three pikes and a kettle hat dropped on the ground
+>    in front, abandoned, a man's **sickly-green** scarf still tied to one shaft; behind them, big and dark, the maned head and
+>    throat of the dire wolf thrown back, jaws wide to the sky. The dropped arms tell the fear. No moon.
+> 9. **Shake and fling** (seizes a man and throws him; accent: tangerine). A man in mail in the air, upside down, arms and legs loose,
+>    his nasal helmet on, his **tangerine** surcoat flying up round his chest; under him at the left the dire wolf, its head just
+>    swung over its shoulder, jaws open from letting go. He is whole, thrown like a sack.
+> 10. **Bloodlust** (each kill drives it to the next; accent: deep crimson). The dire wolf's head and chest from the front, coming
+>    straight at us, the head lowered, the whole muzzle and the bottom of the mane wet with **deep crimson**; behind it on the
+>    ground, small, a man's boots and an empty hand of someone lying still.
+> 11. **Hide like iron** (its wounds do not bleed; accent: copper). The dire wolf's scarred flank and shoulder, filling the middle
+>    like a landscape of rust fur; across it a cleaver blade is stopped with its edge **chipped and bent**, a bright **copper**
+>    spark where it struck; the cut under it a dry pale line, not a drop of blood. The cleaver's hand comes in from the right edge.
+> 12. **Scatter the bones** (the dead kept from rising; accent: moss green). A heavy hobnailed boot, the leg cut off by the top edge,
+>    a **moss-green** wrapping round its shin, kicking through a heap of yellowed bones; a jawless skull, two ribs and a finger
+>    bone fly to the right, a rusted sword hilt stays in the dust. Bones only: not a snake, not a whole skeleton.

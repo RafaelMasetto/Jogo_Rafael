@@ -1284,6 +1284,70 @@ func _test_shared_mechanics() -> void:
 	_check(foe.buried and foe.resting and foe.ap == 0, "a worker digs itself in, and its turn is over")
 	mech.surface(foe, Vector2i(8, 6))
 	foe.resting = false
+	# Step 38c, the wolves' at work: a bite and back, a circle, a lunge, the hunt, a bone, a fling, a howl, a kill that drives on.
+	us.data.melee_skill = -300
+	other.data.kit_id = "wolf"
+	other.data.set_gear("right_hand", "bite")
+	fresh.call(us, Vector2i(5, 10))
+	fresh.call(other, Vector2i(6, 10))
+	openings = told.call("open guard")
+	await _battle.use_ability(other, "harry", us)
+	_check(other.cell == Vector2i(7, 10) and other.ap == 5 and told.call("open guard") == openings, "it harries him: a bite, a tile back, no free attack")
+	fresh.call(other, Vector2i(6, 10))
+	await _battle.use_ability(other, "circle_the_prey", null, Vector2i(5, 11))
+	_check(other.cell == Vector2i(5, 11) and other.circled == us and told.call("open guard") == openings and _battle._attack_tooltip(other, us).contains("Circle the prey"), "it circles him, and the odds count it")
+	other.data.kit_id = "warg"
+	other.data.set_gear("right_hand", "warg_bite")
+	fresh.call(other, Vector2i(9, 10))
+	await _battle.use_ability(other, "lunge", us)
+	_check(other.cell == Vector2i(6, 10) and other.ap == 4, "it lunges in from three tiles off")
+	fresh.call(other, Vector2i(12, 10))
+	foe.data.kit_id = "wolf"
+	fresh.call(foe, Vector2i(12, 12))
+	await _battle.use_ability(other, "call_the_hunt")
+	_check(BattleGrid.manhattan(foe.cell, us.cell) == 7 and foe.ap == 9 and not foe.running, "it howls, and the wolf runs two tiles at us for nothing (%s)" % foe.cell)
+	other.data.kit_id = "dire_wolf"
+	other.data.set_gear("right_hand", "dire_bite")
+	us.weakened = []
+	await _until(func():
+		fresh.call(other, Vector2i(6, 10))
+		await _battle.use_ability(other, "bone_breaker", us), func(): return us.bone_broken)
+	_check(us.weakness() == 2 and _battle.hud._stance_text(us).contains("A broken bone") and not _battle.hud._stance_text(us).contains("Weakened"), "a bone breaks, and the sheet says so")
+	us.weakened = []
+	us.bone_broken = false
+	us.ap_penalty = 0
+	await _until(func():
+		fresh.call(other, Vector2i(6, 10))
+		await _battle.use_ability(other, "shake_and_fling", us), func(): return us.cell != Vector2i(5, 10))
+	_check(us.cell == Vector2i(4, 10) and us.ap_penalty == GameData.SWEEP_AP, "flung a tile, off balance")
+	us.ap_penalty = 0
+	_place(us, Vector2i(5, 10))
+	_place(mate, Vector2i(4, 10))
+	mate.ap_penalty = 0
+	await mech.fling(other, us)
+	_check(us.cell == Vector2i(5, 10) and us.ap_penalty == GameData.SWEEP_AP and mate.ap_penalty == GameData.SWEEP_AP, "flung into a friend: both off balance")
+	us.ap_penalty = 0
+	mate.ap_penalty = 0
+	us.data.resolve = -500
+	us.set_morale(GameData.Morale.STEADY)
+	await _until(func():
+		fresh.call(other, Vector2i(6, 10))
+		await _battle.use_ability(other, "dread_howl"), func(): return us.morale != GameData.Morale.STEADY)
+	_check(us.morale == GameData.Morale.SHAKEN and told.call("the blood runs cold") > 0, "the howl shakes him")
+	us.set_morale(GameData.Morale.STEADY)
+	mate.set_morale(GameData.Morale.STEADY)
+	var was_current := _battle.current
+	_battle.current = other
+	other.data.skills = ["bloodlust"]
+	other.ap = 1
+	_battle._origin_on_kill(other, us)
+	_check(other.ap == 5, "a kill gives it 4 AP at once")
+	_battle.current = was_current
+	other.data.kit_id = "ant_soldier"
+	other.data.set_gear("right_hand", "soldier_mandibles")
+	other.data.skills = ["helmet_head", "soldier_caste"]
+	foe.data.kit_id = "gold_ant"
+	fresh.call(foe, Vector2i(8, 6))
 	for u in [_battle.units[-1], queen]:
 		_battle.units.erase(u)
 		u.queue_free()

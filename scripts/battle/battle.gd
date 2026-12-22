@@ -1120,6 +1120,7 @@ func _end_turn() -> void:
 		current.set_active(false)
 		_end_reveal(current)  # step 34a
 		current.steps_taken = 0  # step 18f
+		current.circled = null  # step 38c
 		if not turn_queue.has(current):
 			current.read_hit = 0  # step 18c
 			current.called_by = null  # step 18e
@@ -3171,7 +3172,7 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 		tally(u, "poison")
 		target.poison = GameData.POISON_TURNS
 		target.queue_redraw()
-	if target.is_alive() and (u.data.knows("tearing_jaws") or u.data.knows("ripping_tusks")) and target.bleeds():  # step 23e-2: the undead do not bleed; step 26: a razorback's tusks too
+	if target.is_alive() and (u.data.knows("tearing_jaws") or u.data.knows("ripping_tusks")) and target.bleeds_on():  # step 23e-2: the undead do not bleed; step 26: a razorback's tusks too
 		tally(u, "bleed")
 		target.bleed = mini(GameData.BLEED_MOST, target.bleed + GameData.BLEED_DAMAGE)
 		target.bleed_turns = GameData.BLEED_TURNS
@@ -3193,6 +3194,11 @@ func _origin_on_kill(u: BattleUnit, target: BattleUnit) -> void:
 			_float_text(o, tr("Regained courage!"), Color(0.6, 0.9, 0.55), 26.0)
 		hud.log_message(tr("%s is first over the side: the shaken take heart.") % _name_bb(u))
 	u.killed = true
+	if u == current and u.data.knows("bloodlust"):  # step 38c
+		u.ap += GameData.BLOODLUST_AP
+		tally(u, "bloodlust")
+		_float_text(u, tr("Bloodlust!"), Color(1.0, 0.4, 0.3), 26.0)
+		hud.log_message(tr("The kill drives %s on: %d AP more.") % [_name_bb(u), GameData.BLOODLUST_AP])
 	if u.data.knows("plays_to_the_crowd"):
 		for o in units:
 			if o != u and o.team == u.team and o.is_alive() and BattleGrid.manhattan(o.cell, u.cell) <= GameData.CROWD_RANGE:
@@ -3501,7 +3507,7 @@ func _scar(attacker: BattleUnit, target: BattleUnit, dmg: int, head: bool, actio
 		return false
 	if float(dmg) / float(d.max_hp) < GameData.INJURY_SURE_AT or force_scar == "no":
 		return false
-	if force_scar != "yes" and rng.randf() >= GameData.LASTING_FROM_BLOW:
+	if force_scar != "yes" and rng.randf() >= GameData.LASTING_FROM_BLOW * float(GameData.ACTIONS.get(action, {}).get("maims", 1.0)):  # (step 38c)
 		return false
 	var id := scar_for(attack_kind(attacker, action), head)
 	if not d.add_scar(id):
@@ -3725,7 +3731,7 @@ func _grievous_wound(attacker: BattleUnit, target: BattleUnit, dmg: int, action 
 ## Step 33b-2: the wound's bleeding itself (no words): true if the blow opened one.
 func open_grievous(attacker: BattleUnit, target: BattleUnit, dmg: int, action := "") -> bool:
 	var least := grievous_min(attacker, action)
-	if least <= 0 or dmg < least or not target.is_alive() or not target.bleeds():
+	if least <= 0 or dmg < least or not target.is_alive() or not target.bleeds_on():
 		return false
 	target.bleed = mini(GameData.BLEED_MOST, target.bleed + GameData.BLEED_DAMAGE)
 	target.bleed_turns = GameData.BLEED_TURNS + (1 if attacker.data.knows("let_it_run") else 0)
@@ -4589,6 +4595,10 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 	match effect:
 		"off_balance" when target.data.knows("heavy_with_eggs"):
 			_stands_firm(target)  # step 38b
+		"bone":  # step 38c
+			mech.break_bone(target)
+		"fling":
+			await mech.fling(attacker, target)
 		"haul":
 			await mech.haul(attacker, target)
 		"crush":
@@ -4820,6 +4830,20 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("A bite at the legs, for %d%% of the damage at %d%% less to hit: a hit keeps the target from moving on its next turn.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
 		"lock_jaws":  # step 29: the gold ants'
 			text = tr("Jaws that close on a leg and hold it, for %d%% of the damage at %d%% less to hit: whoever they hold cannot move while it stays beside them. It lets go if it is killed, pushed off, dazed or knocked off balance.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
+		"harry":  # step 38c: the wolves'
+			text = tr("A quick bite, then a tile back out of reach, with no free attack on it for that.")
+		"circle_the_prey":
+			text = tr("Goes round to another side of the enemy next to it, up to %d tiles, with no free attack: its next bite at them this turn has +%d%% to hit.") % [GameData.CIRCLE_TILES, GameData.CIRCLE_HIT]
+		"lunge":
+			text = tr("Leaps up to %d tiles in a straight line at an enemy and bites, at %d%% more to hit, with no free attack on the way. Trees and rocks stop it, and so does having no free tile beside its prey.") % [int(a["range"]), action_hit(u, id)]
+		"call_the_hunt":
+			text = tr("A howl: every other wolf with no enemy at its side runs up to %d tiles toward the nearest enemy, at once. Once per battle.") % GameData.HUNT_TILES
+		"bone_breaker":
+			text = tr("A slow bite that breaks bones, at %d%% less to hit: whoever it hits loses %d AP every turn for the rest of the battle (once each), and is twice as likely to be scarred for good.") % [-action_hit(u, id), GameData.BROKEN_BONE_AP]
+		"dread_howl":
+			text = tr("Every enemy within %d tiles keeps its nerve on a Resolve roll or loses a step of morale. Once per battle.") % GameData.DREAD_HOWL_RANGE
+		"shake_and_fling":
+			text = tr("Bites, shakes and flings the target a tile away: a hit costs it %d AP on its next turn, and as much to whoever it is flung into. Whoever keeps their feet stays put.") % ap_lost(u, "sweep")
 		"formic_spray":  # step 38b: the ants'
 			text = tr("A squirt of acid at someone up to %d tiles away: %d%% of the damage, all of it straight to Health, whatever the armor.") % [int(a["range"]), roundi(action_damage_share(u, id) * 100.0)]
 		"haul_away":
@@ -5006,6 +5030,8 @@ func step_cells(u: BattleUnit) -> Array:
 
 ## Step 18g-2: the tiles a "step" action can be used on: where Slip past can go, or the free tiles with no snare yet.
 func pick_cells(u: BattleUnit, id: String) -> Array:
+	if id == "circle_the_prey":
+		return mech.circle_cells(u).keys()  # step 38c
 	if id != "set_a_snare":
 		return step_cells(u)
 	return BattleGrid.DIRS.map(func(dir): return u.cell + dir).filter(func(c): return grid.is_walkable(c) and unit_at(c) == null and not grid.snares.has(c))
@@ -5132,6 +5158,9 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 			if str(a.get("reach", "weapon")) == "thrown":  # step 18g-2
 				return enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) <= GameData.NET_RANGE \
 					and (BattleGrid.manhattan(e.cell, u.cell) <= 1 or grid.clear_line(u.cell, e.cell)) and (not fog or sees(u, e.cell)))
+			if str(a.get("reach", "weapon")) == "leap":  # step 38c: too far to bite, near enough to leap at
+				return enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) > 1 and (not fog or sees(u, e.cell)) \
+					and not mech.leap_cells(u, e, int(a["range"]), bool(a.get("in_line", false))).is_empty())
 			if str(a.get("reach", "weapon")) == "sight":  # step 38a: whoever they see, whatever the weapon ("range": no farther)
 				return enemies_of(u).filter(func(e): return e.is_alive() and not e.data.is_object() and sees(u, e.cell) \
 					and BattleGrid.manhattan(e.cell, u.cell) <= int(a.get("range", 99)))
@@ -5218,6 +5247,10 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		"shout":
 			if id == "war_cry" and war_cry_targets(u).is_empty():
 				return tr("No enemy near enough to frighten.")
+			if id == "call_the_hunt" and mech.hunt_prey(u) == null:
+				return tr("No prey in sight.")  # step 38c
+			if id == "dread_howl" and howl_targets(u).is_empty():
+				return tr("No enemy near enough to frighten.")
 			if id == "rally_scent" and mech.rally(u).is_empty():
 				return tr("No ant near enough.")
 		"guard":  # step 38b
@@ -5279,6 +5312,12 @@ func count_down_cooldowns(u: BattleUnit) -> void:
 func war_cry_targets(u: BattleUnit) -> Array:
 	return enemies_of(u).filter(func(o): return o.is_alive() and not feels_no_fear(o) \
 		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.WAR_CRY_RANGE)
+
+
+## Step 38c: whom a Dread howl frightens: every enemy near with a nerve to lose.
+func howl_targets(u: BattleUnit) -> Array:
+	return enemies_of(u).filter(func(o): return o.is_alive() and not o.out_of_it() and not feels_no_fear(o) \
+		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.DREAD_HOWL_RANGE)
 
 
 ## Uses the action. "target": the enemy picked for an attack (it must be one of ability_targets). A plain blow is
@@ -5348,6 +5387,8 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			u.cooldowns[id] = action_cooldown(u, id)
 	if a["kind"] == "stance":
 		u.clear_stances()  # one stance at a time
+	if a.has("motion") and not strikes:
+		u.play_anim(str(a["motion"]))  # step 38c: a howl, a scent (when the figure has the clip)
 	match id:
 		"shield_wall":
 			u.set_shield_wall(true)
@@ -5448,6 +5489,29 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 				else tr("%s binds their own wound: %d Health back.") % [_name_bb(u), back])
 			if stanched:
 				hud.log_message(tr("The bleeding stops."))
+		"harry":  # step 38c
+			_float_text(u, tr("Harry!"), Color(1.0, 0.82, 0.45), 26.0)
+			await _resolve_attack(u, target, false, 0, id)
+			if u.is_alive() and units.has(u) and not u.is_fleeing():
+				await mech.back_off(u, target)
+		"circle_the_prey":
+			await mech.circle(u, cell)
+		"lunge":
+			_float_text(u, tr("Lunge!"), Color(1.0, 0.82, 0.45), 26.0)
+			hud.log_message(tr("%s leaps at %s.") % [_name_bb(u), _name_bb(target)])
+			await mech.leap(u, mech.leap_cells(u, target, int(a["range"]), bool(a.get("in_line", false)))[0])
+			await _resolve_attack(u, target, false, 0, id)
+		"call_the_hunt":
+			_float_text(u, tr("Call the hunt!"), Color(1.0, 0.85, 0.4), 26.0)
+			await mech.call_the_hunt(u, mech.hunt_prey(u))
+		"dread_howl":
+			_float_text(u, tr("Dread howl!"), Color(1.0, 0.85, 0.4), 26.0)
+			hud.log_message(tr("%s howls, and the blood runs cold.") % _name_bb(u))
+			for o in howl_targets(u):
+				var was: int = o.morale
+				morale_check(o, GameData.NERVE_BONUS)
+				if o.morale == was:
+					hud.log_message(tr("%s keeps their nerve.") % _name_bb(o))
 		"burrow":  # step 38b
 			hud.log_message(tr("%s digs itself into the ground.") % _name_bb(u))
 			await u.dig_in()

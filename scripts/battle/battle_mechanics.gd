@@ -14,6 +14,7 @@ extends RefCounted
 ##   Taunt       taunt() (as Call them out, from afar)
 ##   Rise again  GameData.REASSEMBLE: note_fall(), raise_bones(), scatter_bones()
 ##   Armor wear  knock_armor()
+##   The wolves  back_off(), circle_cells(), circle(), hunt_prey(), call_the_hunt(), break_bone(), fling() (step 38c)
 ##   The ants    grip(), check_holds(), haul_cell(), haul(), scent_hits(), rally(), rally_scent(), call_the_brood() (step 38b)
 ## and what several of them need: AP lost for more than a turn (weaken()).
 ##
@@ -624,6 +625,10 @@ func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
 		var others: int = battle.mates_beside(u, target.cell).filter(func(o): return GameData.kin_of(o.data.kit_id) == "ants").size()
 		if others > 0:
 			list.append(["swarm", mini(GameData.SWARM_MOST, others * GameData.SWARM_HIT)])
+	if u.data.knows("scent_of_blood") and (target.bleed_turns > 0 or target.data.hp * 2 < target.data.max_hp):
+		list.append(["scent_of_blood", GameData.SCENT_OF_BLOOD])  # step 38c
+	if u.circled == target:
+		list.append(["circle_the_prey", GameData.CIRCLE_HIT])
 	if rallied(u):
 		list.append(["rally_scent", GameData.RALLY_SCENT])
 	if marked(target, u):
@@ -657,6 +662,106 @@ func alarm(u: BattleUnit) -> void:
 	for o in battle.units:
 		if o != u and o.team == u.team and GameData.kin_of(o.data.kit_id) == "ants" and BattleGrid.manhattan(o.cell, u.cell) <= GameData.ALARM_SCENT_RANGE:
 			o.alarmed_round = battle.round_number + 1
+
+
+# ------------------------------------------------------------------ the wolves (step 38c)
+
+## Harry: a tile back from "foe" after the bite, straight away or aside, with no free attack; it stays if there is none.
+func back_off(u: BattleUnit, foe: BattleUnit) -> void:
+	var to := haul_cell(u, foe)
+	if u.rooted or to == Battle.NO_CELL:
+		return
+	u.moved = true
+	await u.move_along([to], battle.grid)
+	_arrived(u)
+
+
+## Circle the prey: the free tiles beside an enemy it stands next to, up to CIRCLE_TILES walked: tile -> the way there.
+func circle_cells(u: BattleUnit) -> Dictionary:
+	var cells := {}
+	if u.rooted:
+		return cells
+	for e in battle.enemies_of(u).filter(func(o): return o.is_alive() and not o.data.is_object() and BattleGrid.manhattan(o.cell, u.cell) == 1):
+		for a in BattleGrid.DIRS:
+			var mid: Vector2i = u.cell + a
+			if not battle.grid.is_walkable(mid) or battle.unit_at(mid) != null:
+				continue
+			for b in BattleGrid.DIRS:
+				var to: Vector2i = mid + b
+				if to != u.cell and BattleGrid.manhattan(to, e.cell) == 1 and battle.grid.is_walkable(to) and battle.unit_at(to) == null:
+					cells[to] = [mid, to]
+	return cells
+
+
+## Walks round to "to" (one of circle_cells), with no free attack: whom it circled, it strikes more surely this turn.
+func circle(u: BattleUnit, to: Vector2i) -> void:
+	var way: Array = circle_cells(u)[to]
+	var prey := battle.enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) == 1 and BattleGrid.manhattan(e.cell, to) == 1)
+	u.moved = true
+	_say(Loc.t("%s circles %s.") % [_name(u), _name(prey[0])])
+	await u.move_along(way, battle.grid)
+	u.circled = prey[0]
+	_arrived(u)
+
+
+## Call the hunt: whom the pack goes for: the nearest enemy the warg knows of. null for nobody.
+func hunt_prey(u: BattleUnit) -> BattleUnit:
+	var foes := battle.known_enemies(u).filter(func(e): return e.is_alive() and not e.is_fleeing() and not e.data.is_object())
+	foes.sort_custom(func(a, b): return BattleGrid.manhattan(a.cell, u.cell) < BattleGrid.manhattan(b.cell, u.cell))
+	return null if foes.is_empty() else foes[0]
+
+
+## The way of each of the pack who can come nearer "prey" at once: [[unit, path], ...]. Not whoever has an enemy at its side.
+func hunt_way(o: BattleUnit, prey: BattleUnit) -> Array:
+	if o.rooted or not battle.enemies_of(o).filter(func(e): return BattleGrid.manhattan(e.cell, o.cell) == 1).is_empty():
+		return []
+	var flood := battle.move_flood(o, GameData.HUNT_TILES)
+	var best := o.cell
+	for c in flood:
+		if BattleGrid.manhattan(c, prey.cell) < BattleGrid.manhattan(best, prey.cell) or (BattleGrid.manhattan(c, prey.cell) == BattleGrid.manhattan(best, prey.cell) \
+				and int(flood[c]["dist"]) < int(flood[best]["dist"])):
+			best = c
+	return [] if best == o.cell else BattleGrid.path_to(flood, best)
+
+
+## The howl: every other wolf runs up to HUNT_TILES toward the prey at once, for nothing.
+func call_the_hunt(u: BattleUnit, prey: BattleUnit) -> void:
+	_say(Loc.t("%s howls, and the whole pack closes in on %s.") % [_name(u), _name(prey)])
+	for o in battle.units.duplicate():
+		if o == u or o.team != u.team or not o.is_alive() or o.is_fleeing() or GameData.kin_of(o.data.kit_id) != "wolves" or not battle.units.has(prey):
+			continue
+		var way := hunt_way(o, prey)
+		if way.is_empty():
+			continue
+		await _run(o, way)
+		o.steps_taken = 0  # not of its own turn
+
+
+## A Bone-breaker's bite: the first one breaks a bone, and that costs AP every turn for the rest of the battle.
+func break_bone(target: BattleUnit) -> void:
+	if target.bone_broken:
+		return
+	target.bone_broken = true
+	_float(target, Loc.t("A bone breaks!"), Color(1.0, 0.55, 0.3))
+	weaken(target, GameData.BROKEN_BONE_AP, -1)
+
+
+## Shake and fling: thrown a tile straight away, off balance. Into someone: both off balance, nobody moves. Against a rock or the
+## edge: only off balance.
+func fling(u: BattleUnit, target: BattleUnit) -> void:
+	if battle.immovable(target, true) or target.data.is_object():
+		battle._stands_firm(target)
+		return
+	var there := battle.unit_at(target.cell + (target.cell - u.cell).sign())
+	var lost := battle.ap_lost(u, "sweep")
+	if there == null:
+		await battle._push(u, target)
+	elif not there.data.is_object():
+		_say(Loc.t("%s is flung into %s.") % [_name(target), _name(there)])
+		if not there.data.knows("heavy_with_eggs") and battle._lose_ap(there, lost):
+			_float(there, Loc.t("Off balance!"))
+	if target.is_alive() and battle._lose_ap(target, lost):
+		_float(target, Loc.t("Off balance!"))
 
 
 # ------------------------------------------------------------------ what the player reads

@@ -699,8 +699,10 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("In a cocoon: out of the fight, poisoned each turn, until a friend next to them cuts them free"))
 	if u.interposing:
 		parts.append(tr("Stands guard: takes the first blow meant for a friend next to it, and strikes back"))
-	if u.weakness() > 0:
-		parts.append(tr("Weakened: %d AP less at the start of their turn") % u.weakness())
+	if u.bone_broken:  # step 38c
+		parts.append(tr("A broken bone: %d AP less every turn for the rest of the battle") % GameData.BROKEN_BONE_AP)
+	if u.weakness() - (GameData.BROKEN_BONE_AP if u.bone_broken else 0) > 0:
+		parts.append(tr("Weakened: %d AP less at the start of their turn") % (u.weakness() - (GameData.BROKEN_BONE_AP if u.bone_broken else 0)))
 	if u.playing_dead:
 		parts.append(tr("Plays dead: left alone while someone else is near"))
 	if u.shield_split:

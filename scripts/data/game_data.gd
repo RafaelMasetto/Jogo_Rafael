@@ -994,14 +994,14 @@ const WEAPONS := {
 	"bite": {
 		"name": "Bite",
 		"family": "natural",
-		"min_dmg": 9, "max_dmg": 14,
+		"min_dmg": 10, "max_dmg": 15,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
 		"natural": true,
 		"price": 0, "sprite": "",
-		"actions": ["bite", "hamstring"],  # step 23e
+		"actions": ["bite", "hamstring", "harry", "circle_the_prey"],  # step 38c
 		"desc": "Fangs.",
 	},
 	"warg_bite": {
@@ -1015,7 +1015,7 @@ const WEAPONS := {
 		"ranged": false,
 		"natural": true,
 		"price": 0, "sprite": "",
-		"actions": ["bite", "drag_down"],  # step 23e
+		"actions": ["bite", "drag_down", "lunge", "call_the_hunt"],  # step 38c
 		"desc": "Jaws that break bones.",
 	},
 	"fangs": {
@@ -1059,7 +1059,7 @@ const WEAPONS := {
 		"ranged": false,
 		"natural": true,
 		"price": 0, "sprite": "",
-		"actions": ["bite", "hamstring", "drag_down"],  # step 23e
+		"actions": ["bite", "bone_breaker", "dread_howl", "shake_and_fling"],  # step 38c
 		"desc": "Jaws as wide as a man's chest, that crush what they close on and find the joints of plate: a fifth of the bite goes past the armor, where another beast's gets 15%.",
 	},
 	"acid_spit": {
@@ -2320,7 +2320,7 @@ const KITS := {
 		"level": [1, 2],
 		"endurance": [105, 120], "stats": {"max_hp": [27, 33], "melee_skill": [50, 60], "ranged_skill": [0, 0], "melee_defense": [13, 17],
 			"ranged_defense": [13, 17], "initiative": [114, 136], "resolve": [36, 44]},
-		"natural_armor": 24, "loot": 6, "skills": ["pack_hunter"],
+		"natural_armor": 24, "loot": 6, "skills": ["pack_hunter", "scent_of_blood"],  # step 38c
 		"art": ["wolf_grey", "wolf_black", "wolf_red", "wolf_scarred", "wolf_mangy", "wolf_brindled"],
 		"look": {},
 	},
@@ -2328,9 +2328,9 @@ const KITS := {
 		"title": "Warg", "plural": "Wargs", "race": "beast",
 		"right_hand": "warg_bite", "chest": "", "head": "",
 		"level": [4, 6],
-		"endurance": [115, 130], "stats": {"max_hp": [40, 52], "melee_skill": [55, 61], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+		"endurance": [115, 130], "stats": {"max_hp": [44, 56], "melee_skill": [62, 68], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [8, 12], "initiative": [108, 124], "resolve": [55, 65]},
-		"natural_armor": 48, "loot": 24, "leader": true, "skills": ["pack_hunter", "thick_hide", "tearing_jaws"],
+		"natural_armor": 66, "loot": 24, "leader": true, "skills": ["tearing_jaws", "pack_leader"],  # step 38c (Thick hide's 18 armor in the hide)
 		"art": ["warg"],
 		"look": {},
 	},
@@ -2359,9 +2359,9 @@ const KITS := {
 		"title": "Dire wolf", "plural": "Dire wolves", "race": "beast",
 		"right_hand": "dire_bite", "chest": "", "head": "",
 		"level": [7, 9],
-		"endurance": [125, 140], "stats": {"max_hp": [72, 86], "melee_skill": [62, 68], "ranged_skill": [0, 0], "melee_defense": [10, 14],
+		"endurance": [125, 140], "stats": {"max_hp": [80, 94], "melee_skill": [70, 76], "ranged_skill": [0, 0], "melee_defense": [10, 14],
 			"ranged_defense": [10, 14], "initiative": [104, 118], "resolve": [80, 90]},
-		"natural_armor": 72, "loot": 60, "leader": true, "skills": ["pack_hunter", "thick_hide", "tearing_jaws"],
+		"natural_armor": 90, "loot": 60, "leader": true, "skills": ["bloodlust", "hide_like_iron"],  # step 38c
 		"art": ["wolf_dire", "wolf_dire_tawny", "wolf_dire_pale"],
 		"look": {},
 	},
@@ -3695,6 +3695,11 @@ const SKILLS := {
 	# Step 26: the boars'.
 	"headlong_charge": {"branch": "beast", "tier": 1, "name": "Headlong charge", "desc": "It charges with its head down: the first attack of a turn does 1 more damage for each tile it ran before it, up to +4."},
 	"ripping_tusks": {"branch": "beast", "tier": 1, "name": "Ripping tusks", "desc": "Its tusks rip: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
+	# Step 38c: the wolves'.
+	"scent_of_blood": {"branch": "beast", "tier": 1, "name": "Scent of blood", "desc": "+10 to hit whoever is bleeding or below half their Health. Bind your wounded, and keep them out of its reach."},
+	"pack_leader": {"branch": "beast", "tier": 1, "name": "Pack leader", "desc": "The wolves within 5 tiles get +10 Resolve and do not run while it lives. When it falls, every wolf tests its nerve: kill it first."},
+	"bloodlust": {"branch": "beast", "tier": 1, "name": "Bloodlust", "desc": "Each kill on its own turn gives it 4 AP at once: it goes straight on to the next. Leave nobody near it who will fall to one more bite."},
+	"hide_like_iron": {"branch": "beast", "tier": 1, "name": "Hide like iron", "desc": "Its wounds do not bleed: a cleaver opens nothing in it. Heavy blows and blunt weapons do as well as ever."},
 	# Step 38b: the gold ants' (their numbers beside Battle.mech's, above).
 	"swarm": {"branch": "beast", "tier": 1, "name": "Swarm", "desc": "+5 to hit for each other ant next to its prey, up to +15. Alone it is a poor fighter: break the swarm up, or put your back to a wall."},
 	"alarm_scent": {"branch": "beast", "tier": 1, "name": "Alarm scent", "desc": "A wounded ant gives off an alarm: every ant within 3 tiles gets +10 Initiative in the next round. One that dies at the first blow warns nobody."},
@@ -3826,6 +3831,15 @@ const ACTIONS := {
 	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon", "icon": "gore"},
 	# Step 29: the gold ants' soldiers and queen: jaws that close on a leg and hold it (the stake's rule; its icon borrowed).
 	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "lock_jaws", "icon": "hamstring"},
+	# Step 38c, the wolves' kits. "reach" "leap": whoever a leap of "range" tiles lands beside ("in_line": straight, nothing in the
+	# way); "maims": the chance of a lasting injury times this.
+	"harry": {"name": "Harry", "short": "Harry", "kind": "attack", "reach": "weapon", "ap": 4, "cooldown": 2, "fatigue_extra": 2, "motion": "harry", "icon": "bite"},
+	"circle_the_prey": {"name": "Circle the prey", "short": "Circle", "kind": "step", "ap": 2, "cooldown": 1, "fatigue": 4, "icon": "slip_past"},
+	"lunge": {"name": "Lunge", "short": "Lunge", "kind": "attack", "reach": "leap", "range": 3, "in_line": true, "ap": 5, "hit": 10, "cooldown": 3, "fatigue_extra": 6, "motion": "lunge", "icon": "drag_down"},
+	"call_the_hunt": {"name": "Call the hunt", "short": "Hunt", "kind": "shout", "ap": 4, "once": true, "fatigue": 6, "motion": "call_the_hunt", "icon": "war_cry"},
+	"bone_breaker": {"name": "Bone-breaker", "short": "Break", "kind": "attack", "reach": "weapon", "ap": 5, "hit": -10, "on_hit": "bone", "maims": 2.0, "cooldown": 3, "fatigue_extra": 6, "motion": "bone_breaker", "icon": "hamstring"},
+	"dread_howl": {"name": "Dread howl", "short": "Howl", "kind": "shout", "ap": 4, "once": true, "fatigue": 8, "motion": "dread_howl", "icon": "war_cry"},
+	"shake_and_fling": {"name": "Shake and fling", "short": "Fling", "kind": "attack", "reach": "adjacent", "ap": 5, "on_hit": "fling", "throws_back": true, "cooldown": 2, "fatigue_extra": 6, "motion": "shake_and_fling", "icon": "bowl_over"},
 	# Step 38b, the ants' kits (docs/monster_kits.md). "reach" "sight": whoever it sees within "range"; "needs": only an enemy already
 	# "held" (gripped, netted or off balance) or in its own jaws ("my_hold"); "certain": it cannot miss; "past_armor": at least this
 	# share goes past the armor, whatever its condition. Their icons are borrowed until painted; "motion", their clips' names.
@@ -4076,6 +4090,15 @@ const BONDS := {
 ## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
 const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}}
 const ACID_DAMAGE := Vector2i(2, 4)
+## Step 38c, the wolves: Scent of blood and Circle the prey (to hit), the tiles a circling wolf goes and those Call the hunt
+## gives each wolf, the AP a broken bone costs every turn, how far a Dread howl is heard, the AP a kill gives a Dire wolf.
+const SCENT_OF_BLOOD := 10
+const CIRCLE_HIT := 10
+const CIRCLE_TILES := 2
+const HUNT_TILES := 2
+const BROKEN_BONE_AP := 2
+const DREAD_HOWL_RANGE := 4
+const BLOODLUST_AP := 4
 ## Step 38b, the ants: Swarm (to hit for each other ant beside the prey, and the most), Alarm scent (Initiative next round, to
 ## those within so many tiles), Helmet head (the share of a blow it takes facing one enemy), Heavy with eggs (tiles a turn), the
 ## queen's Rally scent (to hit, Resolve, fatigue back, how far), her Mark (to hit; for this round and the next), and the workers

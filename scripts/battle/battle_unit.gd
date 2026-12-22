@@ -173,6 +173,9 @@ var held_by: BattleUnit = null
 var rallied_by: BattleUnit = null
 var brood_marked_until := 0
 var alarmed_round := -1
+## Step 38c, the wolves. Whom it has just circled (its next blow at them this turn is surer). A bone broken by a Bone-breaker.
+var circled: BattleUnit = null
+var bone_broken := false
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
@@ -827,6 +830,11 @@ func fall_angle() -> float:
 ## Whether the fallen leave blood: not the undead, nor the wagon.
 func bleeds() -> bool:
 	return data != null and not data.has_trait("undead") and not data.is_object()
+
+
+## Step 38c: whether a wound can be made to bleed on (a grievous wound, Tearing jaws): not through a Hide like iron.
+func bleeds_on() -> bool:
+	return bleeds() and not data.knows("hide_like_iron")
 
 
 ## The fallen let go of their weapon (step 16d): the figure's frames are rebuilt without it, and its picture is

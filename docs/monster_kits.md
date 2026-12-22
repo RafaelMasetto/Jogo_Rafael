@@ -1,8 +1,8 @@
 # Monster kits: every monster its own actions and passives
 
 *A design sheet, **approved by the owner as written** (2026-12-21). **38a, the shared mechanics,
-is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **38b, the ants, is in** (2026-12-21); the others wait
-for their parts. Numbers are first guesses, to be tuned by the balance runs.*
+is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **38b, the ants, and 38c, the wolves, are in**
+(2026-12-21); the others wait for their parts. Numbers are first guesses, to be tuned by the balance runs.*
 
 ## Why
 
@@ -344,7 +344,7 @@ the walk.
 - ~~**38a**: the shared mechanics (summon, aura, bond, interpose, burrow, leap, charge in a line, ground, cocoon, taunt, rise
   again, armor wear), each with tests.~~ Done 2026-12-21 (see below).
 - ~~**38b**: the ants (they are the newest, and the clearest case).~~ Done 2026-12-21 (see below).
-- **38c**: the wolves, **38d** the spiders, **38e** the boars.
+- ~~**38c**: the wolves~~ (done 2026-12-21, see below), **38d** the spiders, **38e** the boars.
 - **38f**: the undead (signatures, passives, the two lords' kits).
 - **38g**: the orcs, **38h** the goblins (the same).
 - **38i**: the beast action prompts rewritten for the new kits; then balance runs per kind.
@@ -383,3 +383,19 @@ Each part: tooltips with the numbers and the answer, translations, the AI, tests
 - **Tuned by the runs**: the soldier's bite 10-15 (11-17 before), the spray 30% of the bite, the crush 60%. A new company against
   a Normal brood, 14 seeds: 8 won and 2.2 dead a battle, against 9 and 2.0 with the old ants. Very strong and Legendary broods:
   12 of 12 won as before, but in 16 rounds instead of 10, with 0.5 dead a battle instead of 0.1.
+
+## How 38c built the wolves
+
+- **Circle the prey** adds something the sheet did not say: **the next bite at the one it circled has +10 to hit that turn**.
+  In this game a flank comes from friends beside the target, not from where the attacker stands, so going round would have
+  brought nothing. The AI circles when it has the AP for one more bite but not two.
+- **Harry** is the last bite of a wolf's turn: a tile back, so the man has to come to it.
+- **Lunge** goes over people but not over trees and rocks, in a straight line, and needs a free tile beside its prey.
+- **Call the hunt**: the prey is the nearest enemy; a wolf with an enemy at its side stays where it is.
+- **Bone-breaker**'s 2 AP a turn count once a man, however many bones break. It is twice as likely to scar for good.
+- **Shake and fling** into someone knocks both off balance and moves nobody.
+- **Hide like iron**: no grievous wound and no tearing bleeds it (it still leaves blood on the ground: it is alive).
+- **Tuned by the runs**: without Pack hunter the warg and the dire wolf had lost their aim, so it went into their numbers (warg:
+  skill 62-68, Health 44-56; dire wolf: skill 70-76, Health 80-94) with Thick hide's 18 armor; a wolf bites for 10-15. The same
+  18 battles: Normal and Very strong packs 12 of 12 won as before, with 0.3 dead a battle; Legendary 5 of 6 (6 of 6 before),
+  12 rounds (8) and 0.7 dead (none).

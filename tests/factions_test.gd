@@ -901,9 +901,9 @@ func _test_named_pieces() -> void:
 
 func _test_beast_actions() -> void:
 	# Each beast has a second action besides its bite (or its spit), and skills of its own from birth.
-	var own := {"wolf": ["hamstring"], "warg": ["drag_down"], "dire_wolf": ["hamstring", "drag_down"], "giant_spider": ["web"],
+	var own := {"wolf": ["hamstring"], "warg": ["drag_down"], "dire_wolf": ["bone_breaker", "shake_and_fling"], "giant_spider": ["web"],
 		"spider_broodmother": ["web"], "spitting_spider": ["blinding_spit"]}
-	var skills := {"wolf": ["pack_hunter"], "warg": ["pack_hunter", "thick_hide", "tearing_jaws"], "dire_wolf": ["pack_hunter", "thick_hide", "tearing_jaws"],
+	var skills := {"wolf": ["pack_hunter", "scent_of_blood"], "warg": ["tearing_jaws", "pack_leader"], "dire_wolf": ["bloodlust", "hide_like_iron"],
 		"giant_spider": ["venom"], "spider_broodmother": ["venom", "thick_hide"], "spitting_spider": []}
 	for kit_id in own:
 		var beast := Combatant.create(kit_id, _rng, true)
@@ -914,12 +914,23 @@ func _test_beast_actions() -> void:
 		for id in own[kit_id]:
 			_check(GameData.ACTIONS.has(id) and GameData.ACTIONS[id].has("on_hit"), "... %s does something besides its damage" % id)
 	# Thick hide adds to the hide's armor; Pack hunter is a flanker's bonus.
-	var warg := Combatant.create("warg", _rng, true)
-	_check(warg.total_armor() == int(GameData.KITS["warg"]["natural_armor"]) + 18, "a warg's thick hide: 18 more armor (%d)" % warg.total_armor())
+	var mother := Combatant.create("spider_broodmother", _rng, true)
+	_check(mother.total_armor() == int(GameData.KITS["spider_broodmother"]["natural_armor"]) + 18, "a broodmother's thick hide: 18 more armor (%d)" % mother.total_armor())
+	# Step 38c: three actions of its own for each of the wolves, no other monster's, and two passives nobody else has.
+	var packs := {"wolf": ["hamstring", "harry", "circle_the_prey"], "warg": ["drag_down", "lunge", "call_the_hunt"],
+		"dire_wolf": ["bone_breaker", "dread_howl", "shake_and_fling"]}
+	for kit_id in packs:
+		var one := Combatant.create(kit_id, _rng, true)
+		_check(one.action_ids().slice(0, 4) == ["bite"] + packs[kit_id], "%s: a bite and three actions of its own (%s)" % [kit_id, one.action_ids()])
+		for w in GameData.WEAPONS:
+			if w != one.gear("right_hand"):
+				_check(not packs[kit_id].any(func(id): return GameData.WEAPONS[w].get("actions", []).has(id)), "%s has none of the %s's" % [w, kit_id])
+		_check(GameData.KITS[kit_id]["skills"].size() == 2 and GameData.KITS[kit_id]["skills"].all(func(s): return GameData.KITS.keys().all(func(k): \
+			return k == kit_id or not GameData.KITS[k].get("skills", []).has(s))), "%s: two passives, its own" % kit_id)
 	_check(Combatant.create("wolf", _rng, true).skill_mod("flank_hit") == 10, "a wolf hunts as a pack: +10 to hit beside a packmate")
 	# Nobody in the company can learn them.
 	var merc := Combatant.create_recruit("hunter", _rng, "human")
-	_check(not ["pack_hunter", "venom", "thick_hide", "tearing_jaws", "elder"].any(func(id): return merc.in_pool(id)), "no mercenary learns the beasts' skills")
+	_check(not ["pack_hunter", "venom", "thick_hide", "tearing_jaws", "elder", "bloodlust", "pack_leader", "swarm"].any(func(id): return merc.in_pool(id)), "no mercenary learns the beasts' skills")
 	# Step 23e-2: a deadly or legendary pack's beasts are Elders: harder bites, that go for the gaps.
 	for tier in [3, 4, 5]:
 		var beast := Combatant.create("wolf", _seeded(7), true, "beast", tier)
@@ -946,7 +957,7 @@ func _test_beast_actions() -> void:
 	var dire := _add_unit(b, "dire_wolf", GameData.TEAM_ENEMY, Vector2i(3, 3))
 	var spitter := _add_unit(b, "spitting_spider", GameData.TEAM_ENEMY, Vector2i(3, 5))
 	var spider := _add_unit(b, "giant_spider", GameData.TEAM_ENEMY, Vector2i(3, 7))
-	for pair in [[dire, "hamstring"], [dire, "drag_down"], [spitter, "blinding_spit"], [spider, "web"]]:
+	for pair in [[dire, "bone_breaker"], [dire, "dread_howl"], [dire, "shake_and_fling"], [spitter, "blinding_spit"], [spider, "web"]]:
 		_check(b.action_desc(pair[0], pair[1]).length() > 40, "the %s's tooltip says what it does" % pair[1])
 	for id in ["tearing_jaws", "elder"]:
 		_check(str(GameData.SKILLS[id].get("desc", "")).length() > 40 and GameData.SKILLS[id]["branch"] == "beast", "%s: a Beast skill that says what it does" % id)

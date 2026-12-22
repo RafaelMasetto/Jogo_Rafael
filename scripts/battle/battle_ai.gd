@@ -61,6 +61,7 @@ func take_turn(unit: BattleUnit) -> void:
 		return
 	await _help_out(unit)  # step 38a
 	await _brood_start(unit)  # step 38b
+	await _pack_start(unit)  # step 38c
 	if unit.buried:
 		return
 	if not unit.is_fleeing() and _should_war_cry(unit):
@@ -114,6 +115,36 @@ func _brood_start(unit: BattleUnit) -> void:
 		await battle.use_ability(unit, "shield_the_brood")
 	if battle.can_use_ability(unit, "burrow") and should_burrow(unit, foes):
 		await battle.use_ability(unit, "burrow")
+
+
+## Step 38c, the wolves before they fight: a warg howls the pack in when two or more of it can come nearer a prey within 8 tiles;
+## a dire wolf howls once two enemies or more can hear it.
+func _pack_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	if battle.can_use_ability(unit, "call_the_hunt"):
+		var prey: BattleUnit = battle.mech.hunt_prey(unit)
+		if BattleGrid.manhattan(prey.cell, unit.cell) <= 8 and battle.units.filter(func(o): return o != unit and o.team == unit.team and o.is_alive() \
+				and not o.is_fleeing() and GameData.kin_of(o.data.kit_id) == "wolves" and not battle.mech.hunt_way(o, prey).is_empty()).size() >= 2:
+			await battle.use_ability(unit, "call_the_hunt")
+	if battle.can_use_ability(unit, "dread_howl") and battle.howl_targets(unit).size() >= 2:
+		await battle.use_ability(unit, "dread_howl")
+
+
+## Step 38c: the tile a wolf circles to before its bite, or NO_CELL: only with AP for one bite and no more (else a second bite is
+## worth more), to the side with the fewest other enemies.
+func circle_pick(unit: BattleUnit) -> Vector2i:
+	if unit.circled != null or not battle.can_use_ability(unit, "circle_the_prey"):
+		return Battle.NO_CELL
+	var bite := unit.data.attack_ap()
+	var left := unit.ap - battle.ability_ap(unit, "circle_the_prey")
+	if left < bite or unit.ap >= bite * 2:
+		return Battle.NO_CELL
+	var best := Battle.NO_CELL
+	for c in battle.mech.circle_cells(unit):
+		if best == Battle.NO_CELL or _adjacent_enemies(unit, c) < _adjacent_enemies(unit, best):
+			best = c
+	return best if best == Battle.NO_CELL or _adjacent_enemies(unit, best) <= _adjacent_enemies(unit, unit.cell) else Battle.NO_CELL
 
 
 ## Step 38b: whom the queen marks: in her sight, not marked yet, the one with the most ants within 4 tiles; the weakest of those.
@@ -311,9 +342,11 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		score += chance * (worn.x + worn.y) / 2.0 * ARMOR_WEAR_VALUE
 	if id == "hack_away":  # step 33b-2: two chops
 		score += chance * avg
-	if battle.grievous_min(unit, id) > 0 and target.bleeds() and target.bleed_turns <= 0 and avg >= battle.grievous_min(unit, id):
+	if battle.grievous_min(unit, id) > 0 and target.bleeds_on() and target.bleed_turns <= 0 and avg >= battle.grievous_min(unit, id):
 		score += chance * GameData.BLEED_DAMAGE * GameData.BLEED_TURNS * 0.7  # step 33b-2: a grievous wound bleeds on
 	score += chance * avg
+	if id == "harry":  # step 38c: the last bite of the turn, then out of reach
+		score += 2.5 if unit.ap - battle.ability_ap(unit, id) < unit.data.attack_ap() else -3.0
 	if avg >= target.data.hp:
 		score += 12.0 * chance
 	elif not target.is_fleeing():
@@ -346,6 +379,13 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"root", "hamstring", "grip":  # step 18b (step 29: the gold ants' grip): worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
+			"bone":  # step 38c: every turn from now on
+				if not target.bone_broken:
+					score += chance * GameData.BROKEN_BONE_AP * AP_DENIED_VALUE * 2.0
+			"fling":
+				if not battle.immovable(target):
+					var there := battle.unit_at(target.cell + (target.cell - unit.cell).sign())
+					score += chance * battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE * (2.0 if there != null and there.team != unit.team else 1.0 if there == null else 0.2)
 			"haul":  # step 38b: out of their line, among its own
 				score += chance * (1.5 + 1.5 * battle.mates_beside(target).size() + battle.mates_beside(unit).size())
 			"crush":
@@ -541,6 +581,10 @@ func _fight(unit: BattleUnit) -> void:
 			return
 		if unit.data.weapon()["ranged"] and battle.ammo_reason(unit) != "" and best_action(unit).is_empty():
 			return  # step 33h: nothing left to shoot: it holds its ground (it walked to "firing positions" forever, a foe at its heels)
+		var round_to := circle_pick(unit)
+		if round_to != Battle.NO_CELL and not Game.debug_plain_ai:  # step 38c
+			await battle.use_ability(unit, "circle_the_prey", null, round_to)
+			continue
 		var pick := best_action(unit)  # step 17d: any of its attacks, the plain blow among them
 		# A shove only pushes: with a stance to take instead, the last AP go to the stance (17e: the AI shoved away
 		# what it should have spent standing firm).

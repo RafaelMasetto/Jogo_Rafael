@@ -15705,3 +15705,127 @@ msgstr "Ela se arrasta no máximo 2 casas por turno, e nada a empurra, puxa ou d
 
 msgid "Guard"
 msgstr "Guardar"
+
+#: step 38c (the wolves' kits)
+msgid "A quick bite, then a tile back out of reach, with no free attack on it for that."
+msgstr "Uma mordida rápida e uma casa para trás, fora de alcance, sem ataque livre por isso."
+
+msgid "Goes round to another side of the enemy next to it, up to %d tiles, with no free attack: its next bite at them this turn has +%d%% to hit."
+msgstr "Dá a volta para outro lado do inimigo ao lado, até %d casas, sem ataque livre: a próxima mordida nele neste turno tem +%d%% para acertar."
+
+msgid "Leaps up to %d tiles in a straight line at an enemy and bites, at %d%% more to hit, with no free attack on the way. Trees and rocks stop it, and so does having no free tile beside its prey."
+msgstr "Salta até %d casas em linha reta sobre um inimigo e morde, com %d%% a mais para acertar, sem ataque livre no caminho. Árvores e pedras impedem, e também não haver casa livre ao lado da presa."
+
+msgid "A howl: every other wolf with no enemy at its side runs up to %d tiles toward the nearest enemy, at once. Once per battle."
+msgstr "Um uivo: todo outro lobo sem inimigo ao lado corre até %d casas rumo ao inimigo mais próximo, na hora. Uma vez por batalha."
+
+msgid "A slow bite that breaks bones, at %d%% less to hit: whoever it hits loses %d AP every turn for the rest of the battle (once each), and is twice as likely to be scarred for good."
+msgstr "Uma mordida lenta que quebra ossos, com %d%% a menos para acertar: quem ela acerta perde %d PA por turno pelo resto da batalha (uma vez cada um), e tem o dobro de chance de ficar marcado para sempre."
+
+msgid "Every enemy within %d tiles keeps its nerve on a Resolve roll or loses a step of morale. Once per battle."
+msgstr "Todo inimigo a até %d casas mantém a coragem numa rolagem de Determinação ou perde um grau de moral. Uma vez por batalha."
+
+msgid "Bites, shakes and flings the target a tile away: a hit costs it %d AP on its next turn, and as much to whoever it is flung into. Whoever keeps their feet stays put."
+msgstr "Morde, sacode e arremessa o alvo a uma casa: um acerto custa a ele %d PA no próximo turno, e o mesmo a quem ele atingir na queda. Quem firma os pés não sai do lugar."
+
+msgid "No prey in sight."
+msgstr "Nenhuma presa à vista."
+
+msgid "Harry!"
+msgstr "Acossa!"
+
+msgid "Lunge!"
+msgstr "Bote!"
+
+msgid "%s leaps at %s."
+msgstr "%s salta sobre %s."
+
+msgid "Call the hunt!"
+msgstr "Chama a caça!"
+
+msgid "Dread howl!"
+msgstr "Uivo de pavor!"
+
+msgid "%s howls, and the blood runs cold."
+msgstr "%s uiva, e o sangue gela."
+
+msgid "Bloodlust!"
+msgstr "Sede de sangue!"
+
+msgid "The kill drives %s on: %d AP more."
+msgstr "A morte atiça %s: mais %d PA."
+
+msgid "%s circles %s."
+msgstr "%s dá a volta em %s."
+
+msgid "%s howls, and the whole pack closes in on %s."
+msgstr "%s uiva, e a matilha inteira avança sobre %s."
+
+msgid "A bone breaks!"
+msgstr "Um osso se quebra!"
+
+msgid "%s is flung into %s."
+msgstr "O arremesso joga %s contra %s."
+
+msgid "A broken bone: %d AP less every turn for the rest of the battle"
+msgstr "Osso quebrado: %d PA a menos por turno pelo resto da batalha"
+
+msgid "Harry"
+msgstr "Acossar"
+
+msgid "Circle the prey"
+msgstr "Cercar a presa"
+
+msgid "Circle"
+msgstr "Cercar"
+
+msgid "Lunge"
+msgstr "Bote"
+
+msgid "Call the hunt"
+msgstr "Chamar a caça"
+
+msgid "Hunt"
+msgstr "Caça"
+
+msgid "Bone-breaker"
+msgstr "Quebra-ossos"
+
+msgid "Break"
+msgstr "Quebrar"
+
+msgid "Dread howl"
+msgstr "Uivo de pavor"
+
+msgid "Howl"
+msgstr "Uivar"
+
+msgid "Shake and fling"
+msgstr "Sacudir e arremessar"
+
+msgid "Fling"
+msgstr "Arremessar"
+
+msgid "Scent of blood"
+msgstr "Cheiro de sangue"
+
+msgid "+10 to hit whoever is bleeding or below half their Health. Bind your wounded, and keep them out of its reach."
+msgstr "+10 para acertar quem sangra ou está abaixo da metade da Vida. Enfaixe seus feridos e mantenha-os fora do alcance dele."
+
+msgid "Pack leader"
+msgstr "Líder da matilha"
+
+msgid "The wolves within 5 tiles get +10 Resolve and do not run while it lives. When it falls, every wolf tests its nerve: kill it first."
+msgstr "Os lobos a até 5 casas têm +10 de Determinação e não fogem enquanto ele vive. Quando ele cai, todo lobo testa a coragem: mate-o primeiro."
+
+msgid "Bloodlust"
+msgstr "Sede de sangue"
+
+msgid "Each kill on its own turn gives it 4 AP at once: it goes straight on to the next. Leave nobody near it who will fall to one more bite."
+msgstr "Cada morte no próprio turno lhe dá 4 PA na hora: ele passa direto ao próximo. Não deixe perto dele ninguém que caia com mais uma mordida."
+
+msgid "Hide like iron"
+msgstr "Couro de ferro"
+
+msgid "Its wounds do not bleed: a cleaver opens nothing in it. Heavy blows and blunt weapons do as well as ever."
+msgstr "Suas feridas não sangram: um cutelo não abre nada nele. Golpes pesados e armas de impacto funcionam como sempre."

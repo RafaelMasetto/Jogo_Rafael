@@ -73,9 +73,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   three actions of their own for every beast, passives, a role for each step up a kind; the undead, orcs and goblins one
   signature action and one passive each on top of their gear, their leaders full kits (settled with the owner; two of each
   left open if they feel samey in play). **Approved by the owner as written** (2026-12-21). **38a is done** (2026-12-21): the
-  shared mechanics. **38b is done** (2026-12-21): the ants' kits, their icons to paint (`monster_icons_prompts.md`, sheet A).
+  shared mechanics. **38b and 38c are done** (2026-12-21): the ants' and the wolves' kits, their icons to paint
+  (`monster_icons_prompts.md`, sheets A and B).
   **Worth a look in play**: whether a new company finds a Normal ant brood too hard (8 of 14 won in the runs, as with the old
-  ants), and whether a hold that lasts feels fair. **Next: 38c, the wolves' kits.** 38i, step 37's prompts for the new kits,
+  ants), whether a hold that lasts feels fair, and whether a dire wolf's broken bone (2 AP a turn, the whole battle) is too much.
+  **Next: 38d, the spiders' kits** (with the spiderling, a new creature). 38i, step 37's prompts for the new kits,
   is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
@@ -466,6 +468,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 38c: the wolves' kits** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section). **Wolf**: Hamstring,
+  Harry, Circle the prey; Pack hunter (the wolves' alone), Scent of blood. **Warg**: Drag down, Lunge, Call the hunt; Tearing jaws
+  (its own now), Pack leader. **Dire wolf**: Bone-breaker, Dread howl, Shake and fling; Bloodlust, Hide like iron. Their painted
+  clips from step 37 play where they are in (Circle the prey walks); a howl or a scent plays its clip too. Thick hide is gone
+  from them, into their armor. Balance: early packs as before, a legendary one now draws blood. Tests: `combat_test`,
+  `battle_input_test`, `factions_test`. **The icons are to paint** (`monster_icons_prompts.md`, sheet B, in the queue).
 - **Step 38b: the ants' kits** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section says what changed on
   the way). **Worker**: Formic spray, Haul away, Burrow; Swarm, Alarm scent. **Soldier**: Lock jaws (now for as long as it stays
   beside him), Crushing hold, Shield the brood; Helmet head (a third less from a lone attacker), Soldier caste; the hardest
@@ -4088,3 +4096,4 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     38a-38i as the sheet's *order of work*; step 37's prompts are rewritten for the new kits (38i).
     - ~~**38a. The shared mechanics**~~ Done (see *Done*).
     - ~~**38b. The ants' kits**~~ Done (see *Done*).
+    - ~~**38c. The wolves' kits**~~ Done (see *Done*).

@@ -45,6 +45,11 @@ var seen: Dictionary = {}
 var seen_day := -1
 ## Step 32d: the last season whose Star-iron blade was sold (Gifts.season_of), -1 for none.
 var blade_sold := -1
+## Step 32f (Goods): the trade goods for sale, {id: loads}, and the day they were laid out; what the company has sold here lately,
+## {id: [loads, the day]}.
+var goods: Dictionary = {}
+var goods_day := -100
+var glut: Dictionary = {}
 
 
 ## Still recovering from a raid that sacked it?
@@ -254,6 +259,9 @@ func to_dict() -> Dictionary:
 		"seen": seen.duplicate(),
 		"seen_day": seen_day,
 		"blade_sold": blade_sold,
+		"goods": goods.duplicate(),
+		"goods_day": goods_day,
+		"glut": glut.duplicate(true),
 	}
 
 
@@ -298,4 +306,10 @@ static func from_dict(d: Dictionary) -> Town:
 				t.seen[ware] = clampi(int(d["seen"][ware]), 0, 3)
 	t.seen_day = int(d.get("seen_day", -1))
 	t.blade_sold = int(d.get("blade_sold", -1))
+	t.goods = Goods.clean(d.get("goods"))  # step 32f (version 62)
+	t.goods_day = int(d.get("goods_day", -100))
+	if d.get("glut") is Dictionary:
+		for id in d["glut"]:
+			if Goods.is_known(str(id)) and d["glut"][id] is Array and d["glut"][id].size() == 2:
+				t.glut[str(id)] = [float(d["glut"][id][0]), int(d["glut"][id][1])]
 	return t

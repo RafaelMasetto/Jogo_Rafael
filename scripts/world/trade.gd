@@ -93,7 +93,7 @@ const RESCUE_GOLD_PER_TIER := 25
 const RESCUE_STANDING := 4
 const RESCUE_STANDING_OTHER := 2
 ## A band's robbed wares, as supplies for the company that beats it: the kind, for each full share of a cart (CART_LOAD / 3).
-## Hides and timber are of no use on the road (step 32f makes them goods).
+## Hides and timber are of no use on the road: they come as goods to sell (step 32f, booty_goods).
 const BOOTY := {"grain": "grain", "meat": "salt_pork", "fish": "dried_fish", "herbs": "herbs", "cloth": "bandages", "iron": "tool_roll"}
 ## Trouble at the attachments (step 32c): from which day; how many at once, one for so many settlements; the chance a day, in a
 ## hundred, that a band of robbers near one goes for it, and from how many tiles; how long it takes to burn one, how long it
@@ -757,6 +757,16 @@ static func booty_supplies(booty: Dictionary) -> Dictionary:
 		var units := roundi(float(booty[ware]) / (CART_LOAD / CART_WARES) * int(Supplies.kind(kind)["units"]))
 		if units > 0:
 			out[kind] = units
+	return out
+
+
+## Step 32f: the hides and the timber among a band's booty, as loads to sell, {Goods id: how many}.
+static func booty_goods(booty: Dictionary) -> Dictionary:
+	var out := {}
+	for ware in Goods.RAW_OF:
+		var loads := roundi(float(booty.get(ware, 0.0)) / (CART_LOAD / CART_WARES))
+		if loads > 0:
+			out[Goods.RAW_OF[ware]] = loads
 	return out
 
 

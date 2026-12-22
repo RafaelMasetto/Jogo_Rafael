@@ -6562,6 +6562,8 @@ func _check_battle_end() -> bool:
 	if campaign and _outcome == GameData.Outcome.VICTORY:
 		_loot_items = _roll_item_loot()
 		body += "\n\n" + tr("Loot: %d gold") % int(Game.pending_battle.get("loot", 0))
+		if not (Game.pending_battle.get("valuables", {}) as Dictionary).is_empty():  # step 32f
+			body += "\n" + tr("Valuables: %s") % Goods.haul_text(Game.pending_battle["valuables"])
 		if not _loot_items.is_empty():
 			var names: Array = _loot_items.map(func(id): return GameData.item_name(id))
 			body += "\n" + tr("Items: %s") % ", ".join(names)

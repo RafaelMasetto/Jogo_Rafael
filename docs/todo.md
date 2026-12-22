@@ -22,7 +22,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/supply_icons_prompts.md`, in the queue; drawn in code until then). **Worth a look in play**: whether the gifts are
   worth a detour, whether the kit's prices (90 to 160 gold) are right. **32e is done** (2026-12-22, no new save
   version): the seasons change what is made, in place of 31b's food prices; a year's march costs what it did. **Worth a look in play**:
-  the first winter's markets. **Next: 32f**, trade goods and valuables as loot, and the events about trade. Also open and free of painting:
+  the first winter's markets. **32f-1 is done** (2026-12-22, save version
+  62): trade goods in the markets, valuables as loot from every enemy; **their 48 icons are to paint** (three sheets,
+  `art_source/gemini/goods_icons_prompts.md`, in the queue). **Worth a look in play**: whether a trade run is worth planning, whether the
+  loot feels richer. **Next: 32f-2**, the events about trade. Also open and free of painting:
   the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
   break their nerve), step 36's design.
 - **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
@@ -502,6 +505,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 32f-1: trade goods, and valuables as loot** (2026-12-22, save version 62). `Goods`: fourteen trade goods by region
+  (`GOODS`, made and wanted), sold by the load (`Town.goods`, `restock`), with a price that drifts and a market that tires of them
+  (`Town.glut`); and thirty-two **valuables** (`VALUABLES`), four for each enemy, the finest only on the strongest bands. They take the
+  place of part of a battle's gold (`Goods.loot`, `Game._set_valuables`, with its own dice), so a battle is worth on average 0 to 10% more than
+  before, never less (a test holds it there for every enemy and strength). No market pays more than it asks, whatever the standing (a
+  test tries every settlement of a large world). Hides and timber off a robbed cart come as loads (`Trade.booty_goods`). A banner
+  returned, a robbed grave. The market's rows, the Company screen's count, the end of a battle, the *Goods and valuables* term;
+  `--stash=` takes goods too.
 - **Step 32e: the seasons change what is made** (2026-12-22, no new save version). `Trade.SEASON_MADE` (each ware by season: the harvest,
   the slaughter, the frozen fisheries, the winter felling) and `FOOD_BY_ITSELF` (everybody's own gardens) take the place of step 31b's
   price for all food alike (`Seasons.FOOD_PRICE`, gone). Two caravan contracts in three wait out the winter, and in summer and autumn
@@ -4052,7 +4063,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**32c.** Trouble: attachments burnt and held, the news, the contracts to clear one and to bring a ware~~ Done (see *Done*);
     - ~~**32d.** Gear by the wares, and the 32 gifts of the peoples' own attachments~~ Done (see *Done*); its icons to paint.
     - ~~**32e.** Seasons and balance~~ Done (see *Done*);
-    - **32f.** Trade goods and valuables: their markets, the loot of every enemy, the events about trade.
+    - **32f.** In two parts:
+      - ~~**32f-1.** Trade goods and valuables: their markets, the loot of every enemy~~ Done (see *Done*); their icons to paint;
+      - **32f-2.** The events about trade.
 33. **Weapon grades and warbands by step** (the owner, 2026-12-18). Every weapon people make sits on a **path** of its own,
     a weapon at each of **five grades**: **Common, Quality, Professional, Masterwork, Named**. Every weapon type has a path
     for one hand and one for two hands where both make sense; the **cleaver** and the **flail** are types of their own, with

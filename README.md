@@ -554,6 +554,21 @@ or just open `project.godot` in an installed Godot 4.7.
     What a place does not make runs down to Short and stays there, as people make do with less. A **sack** leaves a place with no food and little of the rest.
   - The settlement's window lists what stands around it; its tooltip on the map says what it makes and, once visited, how it
     was supplied when the company was last there. A new campaign begins with a month of trade behind it.
+- **Trade goods** (step 32f, `Goods`): fourteen things made for nothing but trade (salt, wine, mead, amber, furs, spices, incense,
+  silverwork, dyed cloth, glass, walrus ivory, beeswax, tin, fine linen), each made in one or two regions and wanted in others (its
+  tooltip says which). Villages sell one kind their region makes, towns two, cities four and one from elsewhere, a few loads of each,
+  new every six days; castles sell none and want fine things. A load costs x0.7 its worth where it is made and x1.35 where it is wanted
+  (three settlements in four of such a region), drifting a little every ten days; the market pays four fifths of its own price, never
+  more than it asks, and a little less for each load more sold there lately. Loads weigh with the supplies: a use for the mule's and
+  the cart's empty room.
+- **Valuables** (step 32f): what the beaten leave besides coin, four things for each enemy, finer with the band's strength: a purse of
+  rings or a bishop's ring from bandits, hacked silver or a chief's torque from orcs, shiny rubbish or a child-king's crown from
+  goblins, grave goods from the undead, pelts, tusks, silk and gold dust from the beasts. They take the place of part of the gold (more
+  than half of a pack's, a quarter or so of a band's), so a battle is worth about what it was. They sell for the same in any market;
+  half as much again to those who work with them (pelts where hides are made, spider silk to weavers, venom to herb gardens). A
+  **lord's stolen banner** sold in a noble house's settlement is worth 5 standing with the house; **grave goods** sold in a dwarf or
+  elf settlement cost 3 with it. Now and then a band of robbers also has a load of trade goods, and hides and timber off a robbed
+  cart come as loads to sell. The Company screen counts the goods beside the load.
 - **The merchants' carts** (step 32b, `TradeCart`, `Trade`): a town has one and a city two, each with a merchant of its own and 2 or
   3 guards. They cross the map (10 tiles a day on open ground; the company makes 18) to the place, up to three days away, where a round
   trip does the most good, with up to three wares out and three back; the markets change **when a cart arrives**. They rest between
@@ -565,7 +580,7 @@ or just open `project.godot` in an installed Godot 4.7.
     one it trades with. Withdraw, and they take the load.
   - **If nobody comes**, the robbers win 40% of the time when Weak, 65% Medium, 90% Strong, always from Very strong on; or else the
     guards drive them off, one robber fewer. A robbed cart goes home empty, and the place it was meant for goes without. The band
-    carries what it took: beat it later and its food, medicine and tools are yours (hides and timber wait for step 32f).
+    carries what it took: beat it later and its food, medicine and tools are yours, and its hides and timber to sell.
   - **The caravan contract's caravan** is one of the settlement's own carts (when one is at home): the journal says what it carries,
     which reaches the other market with it. If the contract is lost, so is the cart, and another is built in 10 days.
 - **Trouble at the attachments** (step 32c, `Trade.trouble`): from day 8 on, bandits, orcs and goblins now and then go for what
@@ -1894,6 +1909,7 @@ scripts/
   data/supplies.gd            the supplies (step 30a): food, tools and medicine, their kinds, units and spoiling, the
                               markets' prices (by the wares, step 32a), the counters, the drawn icons
   world/trade_cart.gd         a merchant's cart (step 32b): its trip, load, people, and the band upon it
+  data/goods.gd               step 32f: trade goods and valuables, their prices and stock, what the beaten leave
   data/gifts.gd               step 32d: what each people's own attachment gives, and the company's kit
   data/attachments.gd         the 56 varieties of what stands around a settlement (step 32a): name, words, ware, whose
   data/seasons.gd             the seasons (step 31): the calendar from the day, the snow's cover, the tints, the words
@@ -1960,6 +1976,7 @@ assets/world/                 world map art from PixelLab: ground tilesets, fore
                               the bridge and ford from Pixel Engine
 assets/ui/item_icons/         the accessories' and gloves' icons, one PNG per item id, 32x32 (Gemini, armor sheets A and
                               B, step 33f-2; the Tusk of the First Chief from Pixel Engine)
+assets/ui/goods_icons/        step 32f: the trade goods' and valuables' painted icons (by id; until painted, drawn)
 assets/ui/supply_icons/       step 30g: the supplies' painted icons (kinds, types, load, beasts by id; until painted, drawn):
                               all 19 are in (2026-12-19, sheets A to C)
 assets/illustrations/         large pictures (the main menu backdrop)
@@ -2638,7 +2655,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   under it (Godot draws a real tooltip only for a real mouse); the window shots `tip_standing`, `tip_glory`, `tip_stat`
   and `tip_battle` use it for the longest tooltips
 - `--stash=IDS`: with `--new-game`, the stash starts with these items (comma-separated ids, e.g.
-  `--stash=axe,wooden_shield,bone_amulet`; the Company screen's window shots use it)
+  `--stash=axe,wooden_shield,bone_amulet`; the Company screen's window shots use it; trade goods and valuables too, 32f)
 - `--bag=IDS`: with `--new-game`, the first member's bag starts with these items (step 23h-1; the Company screen's window
   shots fill it: `--bag=greatsword,helmet,buckler`)
 - `--away=WHY`: with `--new-game`, the company's last member is away for that reason (`harvest`, `married`,

@@ -1021,8 +1021,8 @@ msgid "%s Market"
 msgstr "Mercado de %s"
 
 #: scripts/ui/market_view.gd
-msgid "Gold: %d   ·   The market pays half price for what you sell."
-msgstr "Ouro: %d   ·   O mercado paga metade do preço pelo que você vender."
+msgid "Gold: %d   ·   The market pays half price for gear and supplies."
+msgstr "Ouro: %d   ·   O mercado paga metade do preço por equipamento e suprimentos."
 
 #: scripts/ui/market_view.gd
 msgid "For sale"
@@ -13603,8 +13603,8 @@ msgstr "Carga %s / %d"
 msgid "Traveling, overloaded"
 msgstr "Viajando, sobrecarregada"
 
-msgid "Load: the supplies weigh %s; the company can carry %d."
-msgstr "Carga: os suprimentos pesam %s; a companhia pode carregar %d."
+msgid "Load: supplies and goods weigh %s; the company can carry %d."
+msgstr "Carga: suprimentos e mercadorias pesam %s; a companhia consegue levar %d."
 
 msgid "%d for each of the %d members (gear does not count: everyone carries their own)."
 msgstr "%d para cada um dos %d membros (o equipamento não conta: cada um carrega o seu)."
@@ -17926,3 +17926,362 @@ msgstr "Equipagem: comprada uma vez, para toda a companhia, para sempre."
 
 msgid "%s here: %s (×%.2f for gear)."
 msgstr "%s aqui: %s (×%.2f para equipamento)."
+
+# ---- Step 32f: trade goods and valuables
+
+msgid "Salt"
+msgstr "Sal"
+
+msgid "Grey blocks sawn out of a dry sea or boiled out of a wet one. No salt, no winter."
+msgstr "Blocos cinzentos serrados de um mar seco ou fervidos de um molhado. Sem sal, não há inverno."
+
+msgid "Wine"
+msgstr "Vinho"
+
+msgid "Black southern wine in pitched jars, thick enough to stain a table for good."
+msgstr "Vinho negro do sul em jarros breados, grosso o bastante para manchar uma mesa para sempre."
+
+msgid "Mead"
+msgstr "Hidromel"
+
+msgid "Small kegs of heather mead. It tastes of a summer somebody else had."
+msgstr "Barriletes de hidromel de urze. Tem gosto de um verão que foi de outra pessoa."
+
+msgid "Amber"
+msgstr "Âmbar"
+
+msgid "Raw lumps from cold beaches, a gnat or a leaf still caught in some of them."
+msgstr "Pedaços brutos de praias frias, alguns com um mosquito ou uma folha ainda presos dentro."
+
+msgid "Furs"
+msgstr "Peles finas"
+
+msgid "Sable, marten and winter fox, baled skin side out."
+msgstr "Zibelina, marta e raposa de inverno, enfardadas com o couro para fora."
+
+msgid "Spices"
+msgstr "Especiarias"
+
+msgid "Pepper, saffron and a brown bark nobody can name, in sealed clay jars."
+msgstr "Pimenta, açafrão e uma casca marrom que ninguém sabe nomear, em jarros de barro selados."
+
+msgid "Incense"
+msgstr "Incenso"
+
+msgid "Pale tears of resin. Every temple burns it, and none of them grows it."
+msgstr "Lágrimas pálidas de resina. Todo templo a queima, e nenhum a cultiva."
+
+msgid "Silverwork"
+msgstr "Prataria"
+
+msgid "Cups, buckles and a salt-cellar like a small ship, wrapped in rags so they do not ring."
+msgstr "Taças, fivelas e um saleiro em forma de barquinho, embrulhados em trapos para não tilintar."
+
+msgid "Dyed cloth"
+msgstr "Tecido tingido"
+
+msgid "Bolts of crimson and indigo that have never been rained on."
+msgstr "Peças de carmesim e índigo que nunca tomaram chuva."
+
+msgid "Glass"
+msgstr "Vidro"
+
+msgid "Green and blue beakers packed in straw, and a prayer packed with them."
+msgstr "Copos verdes e azuis embalados em palha, e uma prece embalada junto."
+
+msgid "Walrus ivory"
+msgstr "Marfim de morsa"
+
+msgid "Yellow tusks as long as an arm, for chessmen, saints and knife handles."
+msgstr "Presas amarelas do comprimento de um braço, para peças de xadrez, santos e cabos de faca."
+
+msgid "Beeswax"
+msgstr "Cera de abelha"
+
+msgid "Round cakes stamped with a bee-master's mark. A rich man's night is lit with it."
+msgstr "Bolos redondos com a marca do apicultor. É com ela que se ilumina a noite dos ricos."
+
+msgid "Tin"
+msgstr "Estanho"
+
+msgid "Knucklebone-shaped ingots. Alone it is good for spoons; with copper it was once good for empires."
+msgstr "Lingotes em forma de osso. Sozinho serve para colheres; com cobre, já serviu para impérios."
+
+msgid "Fine linen"
+msgstr "Linho fino"
+
+msgid "White linen so close-woven that water stands on it."
+msgstr "Linho branco de trama tão fechada que a água para em cima."
+
+msgid "Bundle of hides"
+msgstr "Fardo de couros"
+
+msgid "Raw hides off a robbed cart, tied with their own tails."
+msgstr "Couros crus de uma carroça roubada, amarrados com as próprias caudas."
+
+msgid "Seasoned timber"
+msgstr "Madeira curada"
+
+msgid "Ash and oak, split and dried for two years, and robbed in an afternoon."
+msgstr "Freixo e carvalho, rachados e secos por dois anos, e roubados numa tarde."
+
+msgid "Purse of rings"
+msgstr "Bolsa de anéis"
+
+msgid "Tin, brass, one of thin gold. Each was somebody's."
+msgstr "Estanho, latão, um de ouro fino. Cada um foi de alguém."
+
+msgid "Silver spoons"
+msgstr "Colheres de prata"
+
+msgid "Six of a set of twelve, with a crest nobody has bothered to file off."
+msgstr "Seis de um jogo de doze, com um brasão que ninguém se deu ao trabalho de raspar."
+
+msgid "Wedding chain"
+msgstr "Corrente de casamento"
+
+msgid "A heavy chain of silver links, two names scratched inside the clasp."
+msgstr "Uma corrente pesada de elos de prata, com dois nomes riscados por dentro do fecho."
+
+msgid "Bishop's ring"
+msgstr "Anel do bispo"
+
+msgid "A garnet as big as a hazelnut. The finger is no longer attached."
+msgstr "Uma granada do tamanho de uma avelã. O dedo já não vem junto."
+
+msgid "Hacked silver"
+msgstr "Prata picada"
+
+msgid "Plates and cups chopped into even lumps: orcs share fairly, among themselves."
+msgstr "Pratos e taças cortados em pedaços iguais: os orcs dividem com justiça, entre eles."
+
+msgid "String of tusks"
+msgstr "Fieira de presas"
+
+msgid "Boar tusks, wolf fangs, and some teeth that were neither, on a sinew cord."
+msgstr "Presas de javali, caninos de lobo, e alguns dentes que não eram nem um nem outro, num cordão de tendão."
+
+msgid "Lord's stolen banner"
+msgstr "Estandarte roubado"
+
+msgid "Silk and gold thread, used for a year as a saddle blanket. Its kind of people pay well to have such a thing back."
+msgstr "Seda e fio de ouro, usado por um ano como manta de sela. Gente dessa laia paga bem para reaver uma coisa assim."
+
+msgid "Chief's torque"
+msgstr "Torque do chefe"
+
+msgid "A neck-ring of twisted gold as thick as a thumb, beaten out of four crowns."
+msgstr "Um colar rígido de ouro torcido, da grossura de um polegar, batido a partir de quatro coroas."
+
+msgid "Sack of shiny rubbish"
+msgstr "Saco de tralha brilhante"
+
+msgid "Buttons, a doorknob, fish scales, glass, and one small coin of real silver."
+msgstr "Botões, uma maçaneta, escamas de peixe, vidro, e uma moedinha de prata de verdade."
+
+msgid "Church candlesticks"
+msgstr "Castiçais de igreja"
+
+msgid "A pair in gilded brass, one of them bitten."
+msgstr "Um par de latão dourado, um deles mordido."
+
+msgid "The one true gem"
+msgstr "A única gema verdadeira"
+
+msgid "It was at the bottom of the sack, under the doorknobs. They never knew."
+msgstr "Estava no fundo do saco, sob as maçanetas. Eles nunca souberam."
+
+msgid "A child-king's crown"
+msgstr "Coroa de um rei menino"
+
+msgid "Small, plain and very old. Every goblin in the band had tried it on."
+msgstr "Pequena, simples e muito antiga. Todo goblin do bando já a tinha experimentado."
+
+msgid "Coins of the dead"
+msgstr "Moedas dos mortos"
+
+msgid "Green copper and black silver, laid on eyes that have opened since."
+msgstr "Cobre verde e prata preta, postos sobre olhos que depois se abriram."
+
+msgid "Barrow arm-ring"
+msgstr "Bracelete do túmulo"
+
+msgid "A coil of bronze with a beast's head at each end, still cold after a day by the fire."
+msgstr "Uma espiral de bronze com uma cabeça de fera em cada ponta, ainda fria depois de um dia junto ao fogo."
+
+msgid "King's comb"
+msgstr "Pente do rei"
+
+msgid "Walrus ivory and garnets. A few long white hairs will not come out of it."
+msgstr "Marfim de morsa e granadas. Alguns fios longos e brancos não saem dele."
+
+msgid "Burial mask"
+msgstr "Máscara funerária"
+
+msgid "A face of thin beaten gold, eyes shut. By candlelight they are not always shut."
+msgstr "Um rosto de ouro batido e fino, de olhos fechados. À luz de vela, nem sempre estão fechados."
+
+msgid "Wolf pelts"
+msgstr "Peles de lobo"
+
+msgid "Grey, thin and full of old scars. Somebody will line a hood with them."
+msgstr "Cinzentas, ralas e cheias de cicatrizes. Alguém vai forrar um capuz com elas."
+
+msgid "Black wolf pelt"
+msgstr "Pele de lobo negro"
+
+msgid "A whole black pelt without a hole in it, which says something for the spear."
+msgstr "Uma pele negra inteira, sem um furo, o que depõe a favor da lança."
+
+msgid "Warg's teeth"
+msgstr "Dentes de warg"
+
+msgid "Four fangs as long as fingers. Hunters buy them, and say they killed the rest of it."
+msgstr "Quatro presas compridas como dedos. Caçadores as compram, e dizem que mataram o resto."
+
+msgid "Dire wolf hide"
+msgstr "Couro de lobo atroz"
+
+msgid "It covers a table for eight, claws and all. Lords fight over such a floor."
+msgstr "Cobre uma mesa para oito, com garras e tudo. Senhores brigam por um chão desses."
+
+msgid "Bristle hides"
+msgstr "Couros de cerdas"
+
+msgid "Hides for soles and bristles for brushes. The smell is free."
+msgstr "Couro para solas e cerdas para escovas. O cheiro é de graça."
+
+msgid "Boar tusks"
+msgstr "Presas de javali"
+
+msgid "A yellow pair, one chipped on somebody's shield."
+msgstr "Um par amarelo, um deles lascado no escudo de alguém."
+
+msgid "Great boar's tusks"
+msgstr "Presas do grande javali"
+
+msgid "Curved like sickles and as long. A hunting horn is made of less."
+msgstr "Curvas como foices e do mesmo tamanho. Faz-se trompa de caça com menos."
+
+msgid "Razorback's ridge"
+msgstr "Crista do javali-navalha"
+
+msgid "A strip of spine with bristles like nails. Nobody agrees what it is for; everybody wants one."
+msgstr "Uma tira de espinhaço com cerdas como pregos. Ninguém concorda para que serve; todos querem uma."
+
+msgid "Skein of spider silk"
+msgstr "Meada de seda de aranha"
+
+msgid "Wound round a stick, sticky for a day, then stronger than wire."
+msgstr "Enrolada num graveto, grudenta por um dia, depois mais forte que arame."
+
+msgid "Venom glands"
+msgstr "Glândulas de veneno"
+
+msgid "Three soft yellow sacs in a jar of salt. A drop numbs a tooth; two numb the tooth's owner."
+msgstr "Três bolsas moles e amarelas num pote de sal. Uma gota adormece um dente; duas, o dono do dente."
+
+msgid "Cocoon silk"
+msgstr "Seda de casulo"
+
+msgid "Reeled off something that was still wrapped in it. Washed twice."
+msgstr "Desenrolada de algo que ainda estava dentro. Lavada duas vezes."
+
+msgid "Broodmother's spinneret"
+msgstr "Fiandeira da mãe da ninhada"
+
+msgid "A black horn thimble with a thousand holes. Weavers whisper about owning one."
+msgstr "Um dedal de chifre preto com mil furos. Tecelões cochicham sobre possuir um."
+
+msgid "Gold dust"
+msgstr "Pó de ouro"
+
+msgid "Sifted out of the spoil of the nest, with a few legs."
+msgstr "Peneirado da terra do ninho, com algumas pernas."
+
+msgid "Nest wax"
+msgstr "Cera do ninho"
+
+msgid "Amber-coloured, smelling of lemons and iron. It burns for a week."
+msgstr "Cor de âmbar, com cheiro de limão e ferro. Queima por uma semana."
+
+msgid "Queen's scent gland"
+msgstr "Glândula de odor da rainha"
+
+msgid "One breath of it and every ant for a league would die for you. It fades on the skin of the rich."
+msgstr "Um sopro disso e toda formiga em uma légua morreria por você. Desvanece na pele dos ricos."
+
+msgid "Heart-nugget"
+msgstr "Pepita do coração"
+
+msgid "The lump of raw gold the queen lay curled round, licked smooth as an egg."
+msgstr "O pedaço de ouro bruto em volta do qual a rainha se enroscava, lambido até ficar liso como um ovo."
+
+msgid "Trade goods. Made in: %s. Wanted in: %s."
+msgstr "Mercadoria de comércio. Feita em: %s. Procurada em: %s."
+
+msgid "A load is worth %d gold and weighs %s."
+msgstr "Uma carga vale %d de ouro e pesa %s."
+
+msgid "Off a robbed cart: wherever %s is short pays well for it."
+msgstr "De uma carroça roubada: onde faltar %s, pagam bem por isso."
+
+msgid "A valuable: worth %d gold in any market, whatever your standing. It weighs %s."
+msgstr "Um objeto de valor: vale %d de ouro em qualquer mercado, seja qual for sua reputação. Pesa %s."
+
+msgid "Settlements that make %s pay half as much again."
+msgstr "Povoados que produzem %s pagam metade a mais."
+
+msgid "Sold in a noble house's settlement, it raises your standing with the house by %d."
+msgstr "Vendido num povoado de uma casa nobre, aumenta em %d sua reputação com a casa."
+
+msgid "Dwarves and elves know where such things come from: selling it among them costs %d standing."
+msgstr "Anões e elfos sabem de onde vêm essas coisas: vendê-las entre eles custa %d de reputação."
+
+msgid "Somebody here works with it: half as much again."
+msgstr "Alguém aqui trabalha com isso: metade a mais."
+
+msgid "The same in any market."
+msgstr "O mesmo em qualquer mercado."
+
+msgid "Worth %d gold a load; here times %.2f; your standing: %.2f."
+msgstr "Vale %d de ouro a carga; aqui vezes %.2f; sua reputação: %.2f."
+
+msgid "Made hereabouts: cheap."
+msgstr "Feito por estas bandas: barato."
+
+msgid "Wanted here: it fetches a third more."
+msgstr "Procurado aqui: rende um terço a mais."
+
+msgid "The market pays four fifths of its own price."
+msgstr "O mercado paga quatro quintos do próprio preço."
+
+msgid "You have sold it here lately: each load more pays less, for some days."
+msgstr "Você vendeu isso aqui há pouco: cada carga a mais paga menos, por alguns dias."
+
+msgid "Among what they carried: %s."
+msgstr "Entre o que levavam: %s."
+
+msgid "Valuables: %s"
+msgstr "Objetos de valor: %s"
+
+msgid "a stolen banner back in noble hands"
+msgstr "um estandarte roubado de volta a mãos nobres"
+
+msgid "grave goods sold in the market"
+msgstr "bens de túmulos vendidos no mercado"
+
+msgid "Trade goods"
+msgstr "Mercadorias de comércio"
+
+msgid "Goods and valuables"
+msgstr "Mercadorias e objetos de valor"
+
+msgid "Goods %d"
+msgstr "Mercadorias %d"
+
+msgid "Goods and valuables: things the company carries only to sell. Trade goods (salt, wine, amber...) are cheap in the regions that make them and dear in those that want them. Valuables, what the beaten leave, are worth the same in any market, more to those who work with them. All of it weighs on the march."
+msgstr "Mercadorias e objetos de valor: coisas que a companhia leva só para vender. As mercadorias de comércio (sal, vinho, âmbar...) são baratas nas regiões que as fazem e caras nas que as procuram. Os objetos de valor, o que os vencidos deixam, valem o mesmo em qualquer mercado, e mais para quem trabalha com eles. Tudo pesa na marcha."
+
+msgid "weight %s each"
+msgstr "peso %s cada"

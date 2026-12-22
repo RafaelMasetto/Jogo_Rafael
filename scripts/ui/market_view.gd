@@ -23,7 +23,7 @@ func _rebuild() -> void:
 	var title := UIStyle.title(tr("%s Market") % town.display_name, 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
-	var sub := UIStyle.label(tr("Gold: %d   ·   The market pays half price for what you sell.") % Game.gold, 14, UIStyle.MUTED)
+	var sub := UIStyle.label(tr("Gold: %d   ·   The market pays half price for gear and supplies.") % Game.gold, 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.tooltip_text = Glossary.tip("gold") + "\n" + tr("Prices here: what an item is worth, divided by your standing's factor (%.2f); what you sell, half its worth times the factor.") % Game.price_factor(town)  # step 21f
 	sub.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -85,7 +85,11 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 	scroll.add_child(list)
 	col.add_child(scroll)
 	# Step 30a: the supplies first, then the gear.
+	if not buying:  # step 32f: what the company carries only to sell comes first; for sale, the goods after the supplies
+		_add_goods_rows(list, buying)
 	_add_supply_rows(list, buying)
+	if buying:
+		_add_goods_rows(list, buying)
 	if indices.is_empty():
 		var empty_text := tr("No gear for sale. The stock changes every few days.") if buying \
 			else tr("No gear in your stash. Items come from battle loot.")
@@ -193,11 +197,37 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 		list.add_child(UIStyle.label(tr("The company carries no supplies."), 13, UIStyle.MUTED))
 
 
+## Step 32f: the trade goods for sale, or the company's goods and valuables to sell.
+func _add_goods_rows(list: VBoxContainer, buying: bool) -> void:
+	var stock: Dictionary = town.goods if buying else Game.goods
+	if stock.is_empty() or town.is_sacked(Game.day()):
+		return
+	var head := UIStyle.label(tr("Trade goods") if buying else tr("Goods and valuables"), 15, UIStyle.GOLD)
+	head.tooltip_text = Glossary.tip("goods")
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	list.add_child(head)
+	var f := Game.price_factor(town)
+	for id in stock.keys():
+		var n := int(stock[id])
+		var price := Goods.buy_price(town, id, Game.day(), f) if buying else Goods.sell_price(town, id, Game.day(), f)
+		var text := Goods.good_name(id) + (" (%d)" % n if n > 1 or buying else "") + ", " + (Loc.t("weight %s each") if n > 1 else Loc.t("weight %s")) % Supplies.weight_text(float(Goods.info(id)["weight"]))
+		var b := _supply_row(list, id, text, Goods.tip(id), (tr("Buy  %d") if buying else tr("Sell  %d")) % price)
+		b.name = ("BuyGood_" if buying else "SellGood_") + str(id)
+		b.disabled = buying and Game.gold < price
+		b.tooltip_text = Goods.price_tip(town, id, buying, Game.day(), f)
+		b.pressed.connect(func():
+			if buying:
+				Game.buy_good(town, id)
+			else:
+				Game.sell_good(town, id)
+			_rebuild())
+
+
 ## One supply's row: its icon, its line (the tooltip: what it is), and its button, returned to be wired.
 func _supply_row(list: VBoxContainer, id: String, text: String, tip: String, button_text: String) -> Button:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.add_child(Supplies.icon(id))
+	row.add_child(Goods.icon(id) if Goods.is_known(id) else Supplies.icon(id))
 	var line := UIStyle.wrapped_label(text, 14, UIStyle.TEXT)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.tooltip_text = tip

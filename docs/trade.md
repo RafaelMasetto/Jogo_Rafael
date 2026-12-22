@@ -217,7 +217,7 @@ carts robbed:
 - **32d. Gear by the wares** (done 2026-12-22, save version 61; its twelve icons to paint), and the 32 gifts of the peoples' own attachments.
 - **32e. Seasons and balance** (done 2026-12-22): what is made by season, carts by season, `tools/march_sim.tscn` through a year against today's
   costs of supplies.
-- **32f. Trade goods and valuables**: the goods and their markets, the loot of every enemy, their icons (a Gemini sheet for the
+- **32f. Trade goods and valuables** (32f-1, all but the events, done 2026-12-22, save version 62; as built in the README and `Goods`): the goods and their markets, the loot of every enemy, their icons (a Gemini sheet for the
   owner, borrowed icons until then), the events about trade.
 
 Later, not in this step: pictures by a settlement's wealth (15g) could read how well supplied it is.

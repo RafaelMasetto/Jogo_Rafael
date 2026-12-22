@@ -118,7 +118,9 @@ extends RefCounted
 ## "place_town", "place_index", "place_deed", "place_left" and "at_place", the world its "news", an offer or contract its
 ## "place" (clear) or "ware" and "units" (bring); older saves have none.
 ## v61: the company's "kit" (step 32d, Gifts.KIT) and a town's "blade_sold"; older saves have none.
-const SAVE_VERSION := 61
+## v62: trade goods and valuables (step 32f, Goods): the company's "goods", a town's "goods", "goods_day" and "glut"; older saves
+## have none.
+const SAVE_VERSION := 62
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

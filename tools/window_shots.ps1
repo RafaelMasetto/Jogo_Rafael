@@ -32,7 +32,7 @@ param(
     [string]$Out = (Join-Path $env:TEMP "laminas_window_shots"),
     # Screen shapes to take (see above); all by default.
     [string[]]$Shapes = @(),
-    # Windows to take (menu, setup, menu_options, menu_load, map, map_snowfall, map_winter, map_autumn (31a), map_cart and encounter_cart (32b), town_trouble and quest_goods (32c), pause, options, save, company, company_away, levelup,
+    # Windows to take (menu, setup, menu_options, menu_load, map, map_snowfall, map_winter, map_autumn (31a), map_cart and encounter_cart (32b), town_trouble and quest_goods (32c), market_goods (32f), pause, options, save, company, company_away, levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, company_hungry (30b), contract_offer, contract_paid, contract_sign, contract_signed, contract_table, castle, quartermaster,
     # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, event_supply (30f-2), battle, battle_mid, battle_close (34-0: close up), battle_night (34d), retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c); all by default.
     [string[]]$Windows = @(),
@@ -67,6 +67,7 @@ $allWindows = @(
     @("map_winter", "", 3, @("--new-game", $world, "--day=210")),  # step 31a: midwinter, all white
     @("map_cart", "", 3, @("--new-game", $world, "--cart-attack")),  # step 32b: a merchant's cart robbed near the company
     @("encounter_cart", "", 3, @("--new-game", $world, "--cart-attack", "--open-menu=encounter")),  # step 32b
+    @("market_goods", "", 3, @("--new-game", $world, "--stash=amber,amber,wolf_pelts,kings_comb,hide_bundle", "--open-town", "--open-menu=market")),  # step 32f
     @("town_trouble", "", 3, @("--new-game", $world, "--trouble", "--open-town")),  # step 32c: attachments held and burnt, goods asked for
     @("quest_goods", "", 3, @("--new-game", $world, "--trouble", "--open-menu=quest")),  # step 32c
     @("map_autumn", "", 3, @("--new-game", $world, "--day=130")),  # step 31a: the autumn tint

@@ -115,6 +115,8 @@ var medicine_owed := 0.0
 var beasts: Array = []
 ## Step 32d: the company's kit (Gifts.KIT ids), bought once and for good.
 var kit: Array = []
+## Step 32f: the trade goods and valuables the company carries, {id (Goods): how many}.
+var goods: Dictionary = {}
 ## Tests only: the supplies weigh nothing (a test that feeds the company for months tests the contracts' paces, not loads).
 var debug_weightless := false
 var gold := 0
@@ -320,7 +322,7 @@ func _ready() -> void:
 		elif arg.begins_with("--show-tip="):
 			debug_show_tip = arg.get_slice("=", 1)
 		elif arg.begins_with("--stash="):
-			debug_stash = Array(arg.get_slice("=", 1).split(",", false)).filter(func(id): return not GameData.item(str(id)).is_empty())
+			debug_stash = Array(arg.get_slice("=", 1).split(",", false)).filter(func(id): return Goods.is_known(str(id)) or not GameData.item(str(id)).is_empty())
 		elif arg.begins_with("--bag="):
 			debug_bag = Array(arg.get_slice("=", 1).split(",", false)).filter(func(id): return not GameData.item(str(id)).is_empty())
 		elif arg.begins_with("--away="):
@@ -484,7 +486,10 @@ func new_campaign(settings: WorldSettings = null) -> void:
 		for m in company:
 			m.mood = debug_mood
 	for id in debug_stash:
-		stash.append(str(id))
+		if Goods.is_known(str(id)):  # step 32f
+			gain_goods({id: 1})
+		else:
+			stash.append(str(id))
 	if not company.is_empty():
 		for id in debug_bag:
 			company[0].bag_put(str(id))
@@ -1005,6 +1010,8 @@ func visit_town(town: Town) -> void:
 		pass  # nothing to hire or buy until it recovers
 	elif day() - town.recruits_day >= 3:
 		town.refresh_recruits(rng, day(), Glory.extra_recruits(glory), Glory.recruit_xp(glory))
+	if not town.is_sacked(day()):
+		Goods.restock(town, day())  # step 32f
 	if not town.is_sacked(day()) and day() - town.market_day >= 3:
 		town.refresh_market(rng, day(), WorldState.stage(time_days, glory))
 	_refresh_contract_offers(town)
@@ -1425,6 +1432,7 @@ func start_supplies() -> void:
 	food_warning = 0
 	medicine_owed = 0.0
 	kit = []
+	goods = {}
 	beasts = []
 	supplies = []
 	for id in Supplies.START:
@@ -1461,6 +1469,52 @@ func _wrapped(e: Dictionary, on_day: int) -> Dictionary:
 	if has_kit("stone_wool_wraps") and int(e["spoils"]) >= 0 and Supplies.type_of(str(e["kind"])) == "food":
 		e["spoils"] = on_day + ceili((int(e["spoils"]) - on_day) * Gifts.WRAPS_KEEP)
 	return e
+
+
+## Step 32f: trade goods and valuables, come by and gone.
+func gain_goods(haul: Dictionary) -> void:
+	for id in haul:
+		if Goods.is_known(str(id)) and int(haul[id]) > 0:
+			goods[str(id)] = int(goods.get(str(id), 0)) + int(haul[id])
+
+
+func lose_goods(id: String, n := 1) -> int:
+	var lost := mini(n, int(goods.get(id, 0)))
+	if lost > 0:
+		goods[id] = int(goods[id]) - lost
+		if goods[id] <= 0:
+			goods.erase(id)
+	return lost
+
+
+func buy_good(town: Town, id: String) -> bool:
+	var price := Goods.buy_price(town, id, day(), price_factor(town)) if Goods.is_known(id) else 0
+	if int(town.goods.get(id, 0)) <= 0 or town.is_sacked(day()) or gold < price:
+		return false
+	gold -= price
+	town.goods[id] = int(town.goods[id]) - 1
+	if town.goods[id] <= 0:
+		town.goods.erase(id)
+	gain_goods({id: 1})
+	add_log(tr("Bought %s for %d gold.") % [Goods.good_name(id).to_lower(), price])
+	return true
+
+
+## Sells a load or a valuable. Some things tell where they come from: a banner brought back to noble hands, a robbed grave.
+func sell_good(town: Town, id: String) -> bool:
+	if town.is_sacked(day()) or int(goods.get(id, 0)) <= 0:
+		return false
+	var price := Goods.sell_price(town, id, day(), price_factor(town))
+	lose_goods(id)
+	gold += price
+	Goods.note_sale(town, id, day())
+	add_log(tr("Sold %s for %d gold.") % [Goods.good_name(id).to_lower(), price])
+	var g := Goods.info(id)
+	if g.has("house") and town.house_id >= 0:
+		change_reputation(town, 0, int(g["house"]), "banner_returned")
+	if g.has("offends") and town.kind != "castle" and (g["offends"] as Array).has(town.favored_race):
+		change_reputation(town, Goods.OFFENCE, 0, "grave_goods")
+	return true
 
 
 ## Step 32d: the company's kit.
@@ -1587,7 +1641,7 @@ func carry_limit() -> int:
 
 ## Step 30e: what the supplies weigh (gear does not count: everyone carries their own).
 func carried_weight() -> float:
-	return 0.0 if debug_weightless else Supplies.total_weight(supplies)
+	return 0.0 if debug_weightless else Supplies.total_weight(supplies) + Goods.weight(goods)  # step 32f
 
 
 func overloaded() -> bool:
@@ -3313,6 +3367,7 @@ func start_battle(party: EnemyParty) -> void:
 		"loot": _roll_gold_loot(party.army),
 		"battle_seed": rng.randi(),
 	}
+	_set_valuables(pending_battle)
 	_raid_at_walls(pending_battle, party)
 	_add_escort(pending_battle)
 	_add_cart(pending_battle, party)  # step 32b
@@ -3344,12 +3399,20 @@ func start_lair_battle(lair: Lair) -> void:
 		"loot": _roll_gold_loot(lair.garrison) + LAIR_HOARD * lair.tier * int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1)),  # step 29: the ant hill's gold
 		"battle_seed": rng.randi(),
 	}
+	_set_valuables(pending_battle)
 	_add_escort(pending_battle)
 	_add_militia(pending_battle)
 	print("BATTLE: day=%.2f | %s (lair, %s) | enemies=%d | company=%d | allies=%d" % [
 		time_days, lair.kind_name(), lair.strength_name(), lair.garrison.size(), company.size(),
 		pending_battle.get("allies", []).size()])
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
+
+
+## Step 32f: part of what a band carries is not coin: pelts, stolen silver, grave goods ("valuables", Goods.loot).
+func _set_valuables(battle: Dictionary) -> void:
+	var haul := Goods.loot(str(battle.get("faction", "")), int(battle.get("tier", 0)), int(battle.get("loot", 0)), int(battle.get("battle_seed", 0)))
+	battle["loot"] = haul["gold"]
+	battle["valuables"] = haul["goods"]
 
 
 ## Gold a lair keeps on top of what its garrison carries, per tier.
@@ -3398,6 +3461,10 @@ func _cart_after_battle(battle: Dictionary, outcome: int) -> void:
 		var taken := Trade.booty_supplies(battle.get("booty", {}))
 		for id in taken:
 			gain_supply(id, int(taken[id]))
+		var raw := Trade.booty_goods(battle.get("booty", {}))  # step 32f: hides and timber
+		gain_goods(raw)
+		if not raw.is_empty():
+			add_log(tr("Off a cart they had robbed: %s.") % Goods.haul_text(raw))
 		if not taken.is_empty():
 			add_log(tr("Off a cart they had robbed: %s.") % Supplies.haul_text(taken))
 	var cart_id := int(battle.get("cart", -1))
@@ -3574,6 +3641,10 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			world.remove_party(party_id)
 			add_log(tr("Victory against %s! Loot: %d gold.") % [party_name, loot])
 			take_battle_supplies(str(pending_battle.get("faction", "")), (pending_battle.get("enemies", []) as Array).size())  # step 30f-1
+			var finds: Dictionary = pending_battle.get("valuables", {})  # step 32f
+			gain_goods(finds)
+			if not finds.is_empty():
+				add_log(tr("Among what they carried: %s.") % Goods.haul_text(finds))
 			var lair := world.lair_by_id(lair_id)
 			if lair != null:
 				world.remove_lair(lair_id)
@@ -3743,6 +3814,7 @@ func to_save_dict() -> Dictionary:
 		"food_warning": food_warning,
 		"beasts": beasts.duplicate(),
 		"kit": kit.duplicate(),
+		"goods": goods.duplicate(),
 	}
 
 
@@ -3890,6 +3962,7 @@ func apply_save_dict(d: Dictionary) -> bool:
 				food_log.append(night.map(func(k): return str(k)).filter(func(k): return Supplies.is_kind(k)))
 	food_warning = clampi(int(d.get("food_warning", 0)), 0, 2)
 	medicine_owed = 0.0
+	goods = Goods.clean(d.get("goods"))  # step 32f (save version 62)
 	kit = []
 	for id in d.get("kit", []):  # step 32d (save version 61)
 		if Gifts.KIT.has(str(id)) and not kit.has(str(id)):

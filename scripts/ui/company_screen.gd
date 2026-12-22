@@ -906,6 +906,14 @@ static func _supplies_line() -> Control:
 	load.tooltip_text = WorldHUD.load_tip()
 	load.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(load)
+	if not Game.goods.is_empty():  # step 32f: trade goods and valuables, all in one line's tooltip
+		var many: int = Game.goods.values().reduce(func(a, b): return a + b, 0)
+		var goods := UIStyle.label(Loc.t("Goods %d") % many, 14, UIStyle.GOLD)
+		goods.name = "GoodsLabel"
+		goods.tooltip_text = Glossary.tip("goods") + "\n" + "\n".join(Game.goods.keys().map(func(g): return "•  %s %d (%s)" % [Goods.good_name(g), int(Game.goods[g]),
+			Loc.t("weight %s") % Supplies.weight_text(float(Goods.info(g)["weight"]) * int(Game.goods[g]))]))
+		goods.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(goods)
 	for id in Game.kit:  # step 32d: the company's kit, an icon each
 		var piece := Supplies.icon(id, 22)
 		piece.name = "Kit_" + str(id)

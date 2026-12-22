@@ -47,6 +47,7 @@ func _ready() -> void:
 	_test_place_trouble()  # step 32c
 	_test_gifts()  # step 32d
 	_test_season_trade()  # step 32e
+	_test_goods()  # step 32f
 	_test_hunger()  # step 30b
 	_test_tools()  # step 30c
 	_test_medicine()  # step 30d
@@ -213,6 +214,152 @@ func _test_supplies() -> void:
 	Game.town_rep = kept_town
 	Game.company = kept_company
 	Game.contracts = kept_contracts
+
+
+## Step 32f (docs/trade.md): the trade goods and valuables: the tables, the prices (no market pays more than it asks), the stock,
+## buying and selling, the glut, what a banner and a robbed grave do to the standing, what the beaten leave, the save, the rows.
+func _test_goods() -> void:
+	var w := _generate(WorldSettings.from_preset("large"), SEEDS[0])
+	var kept := {"world": Game.world, "gold": Game.gold, "rep": Game.town_rep.duplicate(), "house": Game.house_rep.duplicate(), "supplies": Game.supplies.duplicate(true),
+		"company": Game.company.duplicate(), "contracts": Game.contracts.duplicate(), "events": Game.reputation_events.duplicate(true), "goods": Game.goods.duplicate(),
+		"battle": Game.pending_battle.duplicate(), "over": Game.game_over, "days": Game.time_days, "beasts": Game.beasts.duplicate()}
+	Game.world = w
+	Game.contracts = []
+	Game.goods = {}
+	Game.supplies = []
+	Game.beasts = []
+	Game.gold = 100000
+	Game.time_days = 80.5
+	Game.company = [_plain_recruit("farmer")]
+	w.parties.clear()
+	# The tables.
+	for id in Goods.GOODS:
+		var g: Dictionary = Goods.GOODS[id]
+		_check((g["made"] + g["wanted"]).all(func(k): return WorldNames.REGION_KEYS.has(k)) and not g["made"].any(func(k): return g["wanted"].has(k)), "%s: made and wanted in known, different regions" % id)
+	for key in WorldNames.REGION_KEYS:
+		_check(Goods.GOODS.keys().filter(func(id): return Goods.GOODS[id]["made"].has(key)).size() >= 3 and Goods.GOODS.keys().any(func(id): return Goods.GOODS[id]["wanted"].has(key)),
+			"%s makes some goods and wants others" % key)
+	for faction in GameData.FACTIONS:
+		var tiers: Array = Goods.VALUABLES.keys().filter(func(id): return Goods.VALUABLES[id]["faction"] == faction).map(func(id): return Goods.VALUABLES[id]["tier"])
+		_check(tiers == [0, 1, 3, 5], "%s leave four valuables, finer by strength (%s)" % [faction, str(tiers)])
+	# No market pays more than it asks, whatever the standing; carried from where it is made to where it is wanted, a load pays.
+	var never := true
+	for t in w.towns:
+		for id in Goods.GOODS:
+			for standing in [0.9, 1.0, 1.08, 1.15, 1.25]:
+				if Goods.sell_price(t, id, 80, standing) >= Goods.buy_price(t, id, 80, standing) + (1 if Goods.buy_price(t, id, 80, standing) < 25 else 0):
+					never = false
+	_check(never, "no market pays more than it asks")
+	var pays := 0
+	var tried := 0
+	for id in Goods.GOODS:
+		var from: Array = w.towns.filter(func(t): return Goods.here(t, id) == "made")
+		var to: Array = w.towns.filter(func(t): return Goods.here(t, id) == "wanted")
+		if not from.is_empty() and not to.is_empty():
+			tried += 1
+			var gain := Goods.sell_price(to[0], id, 80, 1.0) - Goods.buy_price(from[0], id, 80, 1.0)
+			pays += 1 if gain > 0 and gain < int(Goods.GOODS[id]["worth"]) * 0.6 else 0
+	_check(tried >= 8 and pays == tried, "a load carried to where it is wanted pays, but no fortune (%d of %d)" % [pays, tried])
+	# The stock: what the region makes, the same for a settlement and a day, none in a castle.
+	for t in w.towns:
+		Goods.restock(t, 80)
+		var home: Array = t.goods.keys().filter(func(id): return Goods.here(t, id) == "made")
+		_check(home.size() == int(Goods.KINDS_SOLD[t.kind]) or home.size() == Goods.GOODS.keys().filter(func(id): return Goods.here(t, id) == "made").size(),
+			"%s (%s) sells its region's goods (%d)" % [t.display_name, t.kind, home.size()])
+		_check(t.kind != "castle" or t.goods.is_empty(), "no goods for sale in a castle")
+		var had: Dictionary = t.goods.duplicate()
+		t.goods_day = -100
+		Goods.restock(t, 80)
+		_check(t.goods == had, "the same stock for the same day")
+	# Buying and selling; each load sold takes a little off the next, for some days.
+	var town: Town = w.towns.filter(func(t): return t.kind == "town")[0]
+	town.house_id = -1
+	Game.town_rep[town.id] = 0
+	var id: String = town.goods.keys()[0]
+	var n := int(town.goods[id])
+	var price := Goods.buy_price(town, id, 80, 1.0)
+	_check(Game.buy_good(town, id) and Game.gold == 100000 - price and int(Game.goods[id]) == 1 and int(town.goods.get(id, 0)) == n - 1, "a load bought")
+	_check(is_equal_approx(Game.carried_weight(), float(Goods.GOODS[id]["weight"])), "it weighs")
+	Game.goods = {id: 4}
+	var first := Goods.sell_price(town, id, 80, 1.0)
+	for i in 3:
+		Game.sell_good(town, id)
+	_check(Goods.sell_price(town, id, 80, 1.0) < first and int(Game.goods[id]) == 1, "the fourth load pays less than the first")
+	_check(Goods.sell_price(town, id, 90, 1.0) >= Goods.sell_price(town, id, 80, 1.0) and Goods.glut(town, id, 90) == 0.0, "in ten days the market has forgotten")
+	Game.goods = {}
+	_check(not Game.sell_good(town, id), "nothing to sell")
+	# Valuables: the same everywhere, more to those who work with them; the banner; the robbed grave.
+	town.attachments = [{"id": "farms", "cell": town.cell}]
+	_check(Goods.sell_price(town, "wedding_chain", 80, 1.25) == 85 and Goods.sell_price(town, "wedding_chain", 80, 0.9) == 85, "a valuable is worth the same whatever the standing")
+	var plain := Goods.sell_price(town, "silk_skein", 80, 1.0)
+	town.attachments = [{"id": "weavers", "cell": town.cell}]
+	_check(Goods.sell_price(town, "silk_skein", 80, 1.0) == roundi(plain * Goods.WANTED_MORE), "weavers pay more for spider silk")
+	town.favored_race = "elf"
+	Game.goods = {"old_coins": 1, "lords_banner": 2}
+	Game.sell_good(town, "old_coins")
+	_check(int(Game.town_rep[town.id]) == Goods.OFFENCE, "grave goods offend an elf town")
+	Game.sell_good(town, "lords_banner")
+	var house: NobleHouse = w.houses[0]
+	town.house_id = house.id
+	Game.house_rep[house.id] = 0
+	Game.sell_good(town, "lords_banner")
+	_check(int(Game.house_rep[house.id]) == 5 and Game.goods.is_empty(), "a banner back in noble hands pleases the house, and only there")
+	# What the beaten leave: about what the gold was worth, finer things from stronger bands.
+	for faction in GameData.FACTIONS:
+		for tier in [0, 1, 3, 5]:
+			var gold := 0
+			var total := 0
+			var pieces := 0
+			var finest := 0
+			for s in 60:
+				var coin: int = [30, 80, 350, 900][[0, 1, 3, 5].find(tier)]
+				var haul := Goods.loot(faction, tier, coin, s)
+				gold += coin
+				total += int(haul["gold"])
+				for thing in haul["goods"]:
+					if Goods.is_valuable(thing):
+						total += int(Goods.VALUABLES[thing]["worth"]) * int(haul["goods"][thing])
+						pieces += int(haul["goods"][thing])
+						finest = maxi(finest, int(Goods.VALUABLES[thing]["tier"]))
+						_check(int(Goods.VALUABLES[thing]["tier"]) <= tier and Goods.VALUABLES[thing]["faction"] == faction, "%s at strength %d leave their own" % [faction, tier])
+			_check(total >= gold and total < gold * 1.1, "%s at strength %d: worth what it was (%d for %d)" % [faction, tier, total, gold])
+			_check(finest == tier and pieces <= 60 * Goods.MOST_PIECES, "%s at strength %d: the finest their strength allows turns up" % [faction, tier])
+	_check(Goods.loot("bandits", 3, 400, 7) == Goods.loot("bandits", 3, 400, 7), "the same battle, the same loot")
+	_check(Trade.booty_goods({"hides": 13.0, "timber": 27.0, "grain": 13.0}) == {"hide_bundle": 1, "seasoned_timber": 2}, "a robbed cart's hides and timber come as loads")
+	var battle := {"party_id": -1, "lair_id": -1, "tier": 3, "faction": "wolves", "enemies": [], "party_name": "wolves", "loot": 100, "battle_seed": 3}
+	Game._set_valuables(battle)
+	_check(int(battle["loot"]) < 100 and not battle["valuables"].is_empty(), "wolves leave pelts, and less gold")
+	Game.pending_battle = battle
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(Game.goods == battle["valuables"], "won: the company has them")
+	# The save, the windows.
+	var d := Game.to_save_dict()
+	_check(d["goods"] == Game.goods and Goods.clean({"wine": 2.0, "nonsense": 1, "salt": 0}) == {"wine": 2}, "the goods go into the save, unknown ones dropped")
+	var back := Town.from_dict(JSON.parse_string(JSON.stringify(town.to_dict(), "", false, true)))
+	_check(back.goods == town.goods and back.goods_day == town.goods_day and back.glut == town.glut, "a market's goods come back from it")
+	Game.goods = {"amber": 2, "wolf_pelts": 1}
+	town.goods = {"wine": 3}
+	var view := MarketView.new(town)
+	_check(view.find_child("BuyGood_wine", true, false) != null and view.find_child("SellGood_amber", true, false) != null and view.find_child("SellGood_wolf_pelts", true, false) != null, "the market's rows")
+	view.free()
+	_check(Goods.tip("amber").contains("the North") and Goods.tip("silk_skein").contains("cloth") and Goods.tip("old_coins").contains("Dwarves"), "the tooltips say where a thing is worth taking")
+	for thing in Goods.GOODS.keys() + Goods.RAW.keys() + Goods.VALUABLES.keys():
+		var icon := Goods.icon(thing)
+		_check(icon != null and not Goods.tip(thing).contains("%"), "%s has an icon and a whole tooltip" % thing)
+		icon.free()
+	Game.world = kept["world"]
+	Game.gold = kept["gold"]
+	Game.town_rep = kept["rep"]
+	Game.house_rep = kept["house"]
+	Game.supplies = kept["supplies"]
+	Game.company = kept["company"]
+	Game.contracts = kept["contracts"]
+	Game.reputation_events = kept["events"]
+	Game.goods = kept["goods"]
+	Game.pending_battle = kept["battle"]
+	Game.game_over = kept["over"]
+	Game.time_days = kept["days"]
+	Game.beasts = kept["beasts"]
 
 
 ## Step 32e (docs/trade.md): the seasons work through what is made: the harvest, the empty winter, the frozen fishery; the prices

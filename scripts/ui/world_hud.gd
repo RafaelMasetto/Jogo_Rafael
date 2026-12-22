@@ -1555,7 +1555,7 @@ static func land_tip() -> String:
 
 ## Step 30e: the load's tooltip: what is carried against the limit, where the limit comes from, and the pace.
 static func load_tip() -> String:
-	var lines: Array = [Loc.t("Load: the supplies weigh %s; the company can carry %d.") % [Supplies.weight_text(Game.carried_weight()), Game.carry_limit()]]
+	var lines: Array = [Loc.t("Load: supplies and goods weigh %s; the company can carry %d.") % [Supplies.weight_text(Game.carried_weight()), Game.carry_limit()]]
 	lines.append(Loc.t("%d for each of the %d members (gear does not count: everyone carries their own).") % [Supplies.CARRY_PER_MEMBER, Game.company.size()])
 	for id in Game.beasts:
 		lines.append(Loc.t("%s: +%d, eats %d food a night.") % [Supplies.beast_name(id), int(Supplies.BEASTS[id]["carry"]), int(Supplies.BEASTS[id]["eats"])])

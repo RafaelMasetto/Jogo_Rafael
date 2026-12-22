@@ -185,6 +185,29 @@ var at_bay := false:  # a stance taken or dropped changes the pose
 var bay_struck: Array = []
 var bristled := false
 var reeled := 0
+## Step 38f, the undead. Until its next turn: a heap of bones; its shield locked with a neighbour's; the way barred. Whether it has
+## followed someone since its turn (Dogged). AP it is given for its next turn (Command of the dead, Grave oath), and whom its oath
+## is against. Its first wound felt already; Deathless spent.
+var heaped := false
+var locked := false
+var barring := false
+var dogged_used := false
+var gift_ap := 0
+var oath_foe: BattleUnit = null
+var unfeeling_used := false
+var unfelt_now := false
+var deathless_used := false
+## Step 38f, what they do to others. A pilum in the shield, until it is wrenched out. A cold grip: no breath back until the end of
+## its next turn. Frozen with dread: it loses its next turn. Cold: the last round it lasts, what it takes off the Initiative and
+## off its blows. Which archers have shot at it, and in which round.
+var shield_fouled := false
+var cold_grip := false
+var frozen := false
+var cold_until := 0
+var cold_initiative := 0
+var cold_hit := 0
+var volley: Array = []
+var volley_round := -1
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
@@ -373,6 +396,8 @@ func clear_stances() -> void:
 	spearwall = false
 	answering = false
 	spearwall_struck = []
+	locked = false  # step 38f
+	barring = false
 	at_bay = false  # step 38e
 	bay_struck = []
 	whirling = false  # step 33b-2
@@ -386,9 +411,9 @@ func clear_stances() -> void:
 ## Step 27: the pose its stances call for: a guard for Parry, Levelled spear and Answering steel, braced for Shield Wall and
 ## Heels in the mud, none otherwise.
 func wanted_pose() -> String:
-	if parrying or spearwall or answering or whirling or at_bay:
+	if parrying or spearwall or answering or whirling or at_bay or barring:
 		return "guard"
-	if shield_wall or heels:
+	if shield_wall or heels or locked:
 		return "brace"
 	return ""
 
@@ -419,6 +444,10 @@ func stance() -> String:
 		return "answering_steel"
 	if at_bay:
 		return "stand_at_bay"  # step 38e
+	if locked:
+		return "lock_shields"  # step 38f
+	if barring:
+		return "none_shall_pass"
 	return "spearwall" if spearwall else ""
 
 
@@ -996,6 +1025,15 @@ func play_death() -> void:
 	if bleeds():
 		t.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
 	await t.finished
+
+
+## Step 38f: a heap of bones on the ground, or on its feet again.
+func set_heaped(value: bool) -> void:
+	if heaped == value:
+		return
+	heaped = value
+	sprite.scale.y *= 0.45 if value else 1.0 / 0.45
+	queue_redraw()
 
 
 ## Step 38b: digs itself in: it sinks and is gone. come_up() puts it back. A look with the burrow clip (step 37) plays its first half

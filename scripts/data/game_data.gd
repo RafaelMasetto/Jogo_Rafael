@@ -2209,18 +2209,20 @@ const KITS := {
 		"right_hand": "rusted_sword", "weapons": ["rusted_sword", "rusted_sword", "old_spear"],
 		"chest": "", "head": "", "shield_chance": 0.4, "own_shield": "rotted_shield",
 		"level": [1, 2],
-		"endurance": [100, 100], "stats": {"max_hp": [25, 31], "melee_skill": [45, 55], "ranged_skill": [8, 12], "melee_defense": [8, 12],
+		"endurance": [100, 100], "stats": {"max_hp": [20, 25], "melee_skill": [45, 55], "ranged_skill": [8, 12], "melee_defense": [8, 12],
 			"ranged_defense": [22, 28], "initiative": [80, 96], "resolve": [100, 100]},
 		"loot": 7,
+		"actions": ["heap_of_bones"], "skills": ["reassemble", "dogged"],  # step 38f
 		"look": {},
 	},
 	"draugr": {
 		"title": "Draugr", "plural": "Draugar", "race": "draugr",
 		"right_hand": "bearded_axe", "chest": "barrow_mail", "head": "legion_helm",
 		"level": [1, 2],
-		"endurance": [100, 100], "stats": {"max_hp": [45, 55], "melee_skill": [56, 68], "ranged_skill": [12, 18], "melee_defense": [8, 12],
+		"endurance": [100, 100], "stats": {"max_hp": [36, 44], "melee_skill": [48, 58], "ranged_skill": [12, 18], "melee_defense": [8, 12],
 			"ranged_defense": [8, 12], "initiative": [84, 100], "resolve": [100, 100]},
 		"loot": 30,
+		"actions": ["grave_grip"], "skills": ["unfeeling"],  # step 38f
 		"look": {},
 	},
 	"draugr_lord": {
@@ -2228,9 +2230,10 @@ const KITS := {
 		"right_hand": "flanged_mace", "weapons": ["flanged_mace", "bearded_axe"],
 		"chest": "barrow_mail", "head": "barrow_visor", "left_hand": "legion_shield",
 		"level": [4, 6],
-		"endurance": [100, 100], "stats": {"max_hp": [54, 66], "melee_skill": [60, 66], "ranged_skill": [12, 18], "melee_defense": [6, 10],
+		"endurance": [100, 100], "stats": {"max_hp": [44, 52], "melee_skill": [50, 56], "ranged_skill": [12, 18], "melee_defense": [2, 6],
 			"ranged_defense": [13, 17], "initiative": [90, 106], "resolve": [100, 100]},
 		"loot": 120, "leader": true,
+		"actions": ["raise_the_fallen", "command_of_the_dead", "grave_chill"], "skills": ["lord_of_the_barrow", "bound_to_him"],  # step 38f
 		"look": {},
 	},
 	# Step 23a: the undead of the middle and late campaign.
@@ -2239,9 +2242,10 @@ const KITS := {
 		"desc": "Still draws the bow it was buried with. Its arrows fly true; its own ribs let arrows through.",
 		"right_hand": "bone_bow", "chest": "", "head": "",
 		"level": [1, 2],
-		"endurance": [100, 100], "stats": {"max_hp": [22, 28], "melee_skill": [30, 38], "ranged_skill": [48, 56], "melee_defense": [4, 8],
+		"endurance": [100, 100], "stats": {"max_hp": [18, 23], "melee_skill": [30, 38], "ranged_skill": [48, 56], "melee_defense": [4, 8],
 			"ranged_defense": [22, 28], "initiative": [84, 98], "resolve": [100, 100]},
 		"loot": 8,
+		"actions": ["grave_cold_arrow"], "skills": ["reassemble", "ranked_volley"],  # step 38f
 		"look": {},
 	},
 	"grave_legionary": {
@@ -2250,9 +2254,10 @@ const KITS := {
 		"right_hand": "old_spear", "weapons": ["old_spear", "old_spear", "rusted_sword"],
 		"chest": "barrow_mail", "head": "legion_helm", "left_hand": "legion_shield",
 		"level": [2, 3],
-		"endurance": [100, 100], "stats": {"max_hp": [28, 34], "melee_skill": [52, 60], "ranged_skill": [8, 12], "melee_defense": [12, 16],
+		"endurance": [100, 100], "stats": {"max_hp": [20, 25], "melee_skill": [45, 52], "ranged_skill": [8, 12], "melee_defense": [8, 12],
 			"ranged_defense": [24, 30], "initiative": [82, 96], "resolve": [100, 100]},
 		"loot": 20,
+		"actions": ["lock_shields"], "skills": ["reassemble", "legion_drill"],  # step 38f
 		"look": {},
 	},
 	"draugr_champion": {
@@ -2260,9 +2265,10 @@ const KITS := {
 		"desc": "Was a king's champion in life, and was buried with the sword. Huge, cold and tireless.",
 		"right_hand": "barrow_greatsword", "chest": "barrow_plate", "head": "barrow_visor",
 		"level": [4, 6],
-		"endurance": [100, 100], "stats": {"max_hp": [60, 70], "melee_skill": [62, 70], "ranged_skill": [12, 18], "melee_defense": [8, 12],
+		"endurance": [100, 100], "stats": {"max_hp": [44, 52], "melee_skill": [54, 62], "ranged_skill": [12, 18], "melee_defense": [8, 12],
 			"ranged_defense": [10, 14], "initiative": [86, 100], "resolve": [100, 100]},
 		"loot": 90,
+		"actions": ["champions_challenge"], "skills": ["deathless"],  # step 38f
 		"look": {},
 	},
 	"barrow_king": {
@@ -2271,9 +2277,10 @@ const KITS := {
 		"right_hand": "flanged_mace", "weapons": ["flanged_mace", "barrow_greatsword"],
 		"chest": "barrow_plate", "head": "barrow_visor", "left_hand": "barrow_tower", "accessory": "bronze_medallion",
 		"level": [8, 10],
-		"endurance": [100, 100], "stats": {"max_hp": [70, 82], "melee_skill": [62, 68], "ranged_skill": [12, 18], "melee_defense": [8, 12],
+		"endurance": [100, 100], "stats": {"max_hp": [56, 66], "melee_skill": [50, 56], "ranged_skill": [12, 18], "melee_defense": [4, 8],
 			"ranged_defense": [16, 20], "initiative": [92, 108], "resolve": [100, 100]},
 		"loot": 260, "leader": true,
+		"actions": ["wake_the_host", "word_of_the_king", "crowns_due"], "skills": ["dead_march", "throne_sitter"],  # step 38f
 		"look": {},
 	},
 	# Step 23h-6: the undead of many kinds (the owner: "many kinds of units as well, that use different kinds of armor and
@@ -2284,9 +2291,10 @@ const KITS := {
 		"right_hand": "rusted_sword", "chest": "grave_wrappings", "head": "grave_cap",
 		"left_hand": "grave_pilum", "bag": ["grave_pilum"],
 		"level": [1, 2],
-		"endurance": [100, 100], "stats": {"max_hp": [24, 30], "melee_skill": [40, 48], "ranged_skill": [40, 48], "melee_defense": [6, 10],
+		"endurance": [100, 100], "stats": {"max_hp": [20, 25], "melee_skill": [40, 48], "ranged_skill": [40, 48], "melee_defense": [6, 10],
 			"ranged_defense": [22, 28], "initiative": [82, 96], "resolve": [100, 100]},
 		"loot": 9,
+		"actions": ["pilum_in_the_shield"], "skills": ["reassemble", "over_the_ranks"],  # step 38f
 		"look": {},
 	},
 	"barrow_warden": {
@@ -2294,9 +2302,10 @@ const KITS := {
 		"desc": "Stood guard at a barrow's door for centuries with a sword as long as itself. It still does.",
 		"right_hand": "rusted_greatsword", "chest": "grave_wrappings", "head": "legion_helm",
 		"level": [2, 3],
-		"endurance": [100, 100], "stats": {"max_hp": [28, 34], "melee_skill": [52, 60], "ranged_skill": [8, 12], "melee_defense": [6, 10],
+		"endurance": [100, 100], "stats": {"max_hp": [22, 27], "melee_skill": [45, 52], "ranged_skill": [8, 12], "melee_defense": [6, 10],
 			"ranged_defense": [22, 28], "initiative": [80, 94], "resolve": [100, 100]},
 		"loot": 16,
+		"actions": ["none_shall_pass"], "skills": ["reassemble", "grave_oath"],  # step 38f
 		"look": {},
 	},
 	"draugr_huscarl": {
@@ -2305,9 +2314,10 @@ const KITS := {
 		"right_hand": "flanged_mace", "weapons": ["flanged_mace", "bearded_axe", "rusted_sword"],
 		"chest": "barrow_mail", "head": "legion_helm", "left_hand": "legion_shield",
 		"level": [2, 3],
-		"endurance": [100, 100], "stats": {"max_hp": [46, 56], "melee_skill": [54, 62], "ranged_skill": [12, 18], "melee_defense": [10, 14],
+		"endurance": [100, 100], "stats": {"max_hp": [34, 42], "melee_skill": [45, 52], "ranged_skill": [12, 18], "melee_defense": [4, 8],
 			"ranged_defense": [12, 16], "initiative": [82, 96], "resolve": [100, 100]},
 		"loot": 36,
+		"actions": ["sworn_swap"], "skills": ["lords_shield"],  # step 38f
 		"look": {},
 	},
 	"draugr_reaver": {
@@ -2315,9 +2325,10 @@ const KITS := {
 		"desc": "Went raiding in life with a long axe, and was buried with it. Splits shields and the men behind them.",
 		"right_hand": "barrow_long_axe", "chest": "barrow_mail", "head": "grave_cap",
 		"level": [3, 4],
-		"endurance": [100, 100], "stats": {"max_hp": [50, 60], "melee_skill": [58, 66], "ranged_skill": [12, 18], "melee_defense": [4, 8],
+		"endurance": [100, 100], "stats": {"max_hp": [38, 46], "melee_skill": [48, 56], "ranged_skill": [12, 18], "melee_defense": [4, 8],
 			"ranged_defense": [8, 12], "initiative": [84, 98], "resolve": [100, 100]},
 		"loot": 45,
+		"actions": ["raiders_rush"], "skills": ["long_reach"],  # step 38f
 		"look": {},
 	},
 	# ---- Beasts: natural weapons, no gear and no items to loot (only pelts and trophies: "loot").
@@ -2518,9 +2529,9 @@ const FACTIONS := {
 			["skeleton", "skeleton", "skeleton", ["skeleton", 0.5]],
 			["grave_javelineer", "skeleton", "skeleton", "skeleton", "grave_javelineer", "skeleton_archer"],
 			["draugr", "grave_legionary", "grave_legionary", "grave_legionary", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
-			["draugr_lord", "draugr", "draugr_huscarl", "draugr_huscarl", "draugr_reaver", "barrow_warden", "grave_legionary", "grave_javelineer"],
-			["barrow_king", "draugr_champion", "draugr_reaver", "draugr_huscarl", "grave_legionary", "grave_legionary", "barrow_warden", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
-			["barrow_king", "draugr_lord", "draugr_champion", "draugr_champion", "draugr_reaver", "draugr", "grave_legionary", "grave_legionary", "barrow_warden", "grave_javelineer", "skeleton_archer", "skeleton_archer"],
+			["draugr_lord", "draugr_huscarl", "draugr_reaver", "barrow_warden", "grave_legionary", "grave_javelineer"],  # step 38f: two fewer (he raises as many)
+			["barrow_king", "draugr_champion", "draugr_reaver", "draugr_huscarl", "grave_legionary", "grave_legionary", "grave_javelineer", "skeleton_archer"],  # step 38f: two fewer (he wakes three)
+			["barrow_king", "draugr_lord", "draugr_champion", "draugr_reaver", "draugr", "grave_legionary", "grave_legionary", "barrow_warden", "skeleton_archer", "skeleton_archer"],  # step 38f: two fewer
 		],
 	},
 	"wolves": {
@@ -3391,6 +3402,8 @@ const SKILL_BRANCHES := {
 	"race_winged": {"name": "Winged", "group": "heritage", "when": "", "race": "winged", "hint": "Only someone of this race learns these. Always works."},
 	# Step 23e: the beasts' own, given by their kits ("skills"); no company member is a beast, so nobody else learns them.
 	"beast": {"name": "Beast", "group": "heritage", "when": "", "race": "beast", "hint": "Only beasts have these, from birth. Always works."},
+	# Step 38f: the undead's, given by their kits only (Combatant._kit_can_pick). Its emblem borrowed.
+	"undead": {"name": "Undead", "group": "heritage", "when": "", "race": "skeleton", "icon": "bg_barrow_warden", "hint": "Only the undead have these, from the grave. Always works."},
 	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
 }
 
@@ -3716,6 +3729,21 @@ const SKILLS := {
 	# Step 26: the boars'.
 	"headlong_charge": {"branch": "beast", "tier": 1, "name": "Headlong charge", "desc": "It charges with its head down: the first attack of a turn does 1 more damage for each tile it ran before it, up to +4."},
 	"ripping_tusks": {"branch": "beast", "tier": 1, "name": "Ripping tusks", "desc": "Its tusks rip: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
+	# Step 38f: the undead's.
+	"reassemble": {"branch": "undead", "tier": 1, "name": "Reassemble", "desc": "Felled by a blade, a point or an arrow, its bones stand up again next round with a third of their Health, once. A blunt weapon's killing blow leaves none, and someone standing on the bones can scatter them."},
+	"dogged": {"branch": "undead", "tier": 1, "name": "Dogged", "desc": "When someone beside it steps away, it follows a tile at once, for nothing, once between its turns. You do not walk away from it: kill it, or hold it."},
+	"ranked_volley": {"branch": "undead", "tier": 1, "name": "Ranked volley", "desc": "+10 to hit for each other skeleton archer who has shot at the same target this round. Break up their line of sight, or get among them."},
+	"legion_drill": {"branch": "undead", "tier": 1, "name": "Legion drill", "desc": "+5 Defense for each grave legionary next to it, up to +15. Alone it is one more skeleton with a shield: push and pull the rank apart."},
+	"over_the_ranks": {"branch": "undead", "tier": 1, "name": "Over the ranks", "desc": "Its throws go over the heads of its own side: nobody of theirs is in the way. Hiding behind them does not help."},
+	"grave_oath": {"branch": "undead", "tier": 1, "name": "Grave oath", "desc": "When one of the undead next to it falls, it has 3 more AP on its next turn and +10 to hit whoever did it. Leave its neighbours for last."},
+	"unfeeling": {"branch": "undead", "tier": 1, "name": "Unfeeling", "desc": "The first wound of a battle does nothing to it. Spend a weak blow on it before the strong one."},
+	"lords_shield": {"branch": "undead", "tier": 1, "name": "Lord's shield", "desc": "+10 Defense while its lord or king is within 3 tiles. Draw it away, or bring the lord down."},
+	"long_reach": {"branch": "undead", "tier": 1, "name": "Long reach", "desc": "At the end of a Raider's rush its long axe strikes from 2 tiles away, out of most weapons' reach."},
+	"deathless": {"branch": "undead", "tier": 1, "name": "Deathless", "desc": "Once a battle, a blow that would bring it down leaves it with 1 Health, and every enemy within 3 tiles tests their nerve at the sight. Keep a blow ready for after it."},
+	"lord_of_the_barrow": {"branch": "undead", "tier": 1, "name": "Lord of the barrow", "desc": "The undead within 5 tiles have +5 to hit while he stands."},
+	"bound_to_him": {"branch": "undead", "tier": 1, "name": "Bound to him", "desc": "It is his will that holds the bones together: when he falls, every skeleton on the field loses 2 AP on each of its next two turns."},
+	"dead_march": {"branch": "undead", "tier": 1, "name": "The dead march at his word", "desc": "Every one of the undead has 2 more AP in the first round. Do not stand where they can reach you at once."},
+	"throne_sitter": {"branch": "undead", "tier": 1, "name": "Throne-sitter", "desc": "Every turn he ends where he ended the last one, his body armor mends 10 points. Push him, or make him come to you."},
 	# Step 38e: the boars'.
 	"bristling": {"branch": "beast", "tier": 1, "name": "Bristling", "desc": "A wound only makes it angrier: its next blow does 2 more damage. Bring it down in one go, or be out of its reach once you have hurt it."},
 	"sire_of_the_sounder": {"branch": "beast", "tier": 1, "name": "Sire of the sounder", "desc": "The boars within 4 tiles have +5 to hit while it stands. Draw them away from it, or bring it down first."},
@@ -3860,6 +3888,25 @@ const ACTIONS := {
 	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon", "icon": "gore"},
 	# Step 29: the gold ants' soldiers and queen: jaws that close on a leg and hold it (the stake's rule; its icon borrowed).
 	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "lock_jaws", "icon": "lock_jaws"},
+	# Step 38f, the undead's: a kit's own ("actions" in KITS), on top of what their gear brings. "hand": the hand it comes from,
+	# whatever the weapon lists; "needs" "shielded": only at someone whose shield still counts; an "ally" of theirs within "range".
+	"heap_of_bones": {"name": "Heap of bones", "short": "Heap", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "icon": "play_dead"},
+	"grave_cold_arrow": {"name": "Grave-cold arrow", "short": "Cold arrow", "kind": "attack", "reach": "weapon", "ap_extra": 1, "on_hit": "chill", "cooldown": 2, "fatigue_extra": 2, "icon": "aimed_shot"},
+	"lock_shields": {"name": "Lock shields", "short": "Lock", "kind": "stance", "ap": 4, "fatigue": 0, "icon": "shield_wall"},
+	"pilum_in_the_shield": {"name": "Pilum in the shield", "short": "Pilum", "kind": "attack", "reach": "weapon", "hand": "left_hand", "needs": "shielded", "damage": 0.3, "on_hit": "foul", "cooldown": 2, "fatigue_extra": 0, "icon": "throw"},
+	"none_shall_pass": {"name": "None shall pass", "short": "Bar", "kind": "stance", "ap": 4, "fatigue": 0, "icon": "nobody_gets_past"},
+	"grave_grip": {"name": "Grave grip", "short": "Grip", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "grave_grip", "cooldown": 2, "fatigue": 0, "icon": "by_the_collar"},
+	"sworn_swap": {"name": "Sworn swap", "short": "Swap", "kind": "ally", "ap": 3, "cooldown": 2, "fatigue": 0, "icon": "trade_places"},
+	"raiders_rush": {"name": "Raider's rush", "short": "Rush", "kind": "attack", "reach": "charge", "range": 3, "ap_extra": 0, "hit": 5, "cooldown": 3, "fatigue_extra": 0, "icon": "running_start"},
+	"champions_challenge": {"name": "Champion's challenge", "short": "Challenge", "kind": "attack", "reach": "sight", "range": 6, "ap": 3, "no_damage": true, "sure": true, "cooldown": 4, "fatigue": 0, "icon": "call_them_out"},
+	"raise_the_fallen": {"name": "Raise the fallen", "short": "Raise", "kind": "shout", "ap": 5, "uses": 2, "fatigue": 0, "icon": "bg_barrow_warden"},
+	"command_of_the_dead": {"name": "Command of the dead", "short": "Command", "kind": "ally", "range": 4, "ap": 4, "cooldown": 4, "fatigue": 0, "icon": "war_cry"},
+	"grave_chill": {"name": "Grave chill", "short": "Chill", "kind": "shout", "ap": 5, "once": true, "fatigue": 0, "icon": "grave_calm"},
+	"wake_the_host": {"name": "Wake the host", "short": "Wake", "kind": "shout", "ap": 6, "once": true, "fatigue": 0, "icon": "bg_barrow_warden"},
+	"word_of_the_king": {"name": "Word of the king", "short": "Word", "kind": "shout", "ap": 5, "once": true, "fatigue": 0, "icon": "war_cry"},
+	"crowns_due": {"name": "Crown's due", "short": "Due", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "drain", "cooldown": 3, "fatigue": 0, "icon": "last_kindness"},
+	# What the moment opens to whoever has a pilum in the shield (Battle.actions_of).
+	"wrench_free": {"name": "Wrench it free", "short": "Wrench", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "make_kindling"},
 	# Step 38e, the boars' kits. "reach" "charge": whoever a straight run of "range" tiles ends beside. A "step" of theirs picks the
 	# tile beside it the way they run (Mechanics.run_through).
 	"charge": {"name": "Charge", "short": "Charge", "kind": "attack", "reach": "charge", "range": 4, "ap": 5, "cooldown": 2, "fatigue_extra": 6, "throws_back": true, "motion": "charge", "icon": "headlong_charge"},
@@ -4137,6 +4184,31 @@ const BONDS := {
 ## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
 const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}}
 const ACID_DAMAGE := Vector2i(2, 4)
+## Step 38f, the undead: a Heap of bones' share of cuts, thrusts and arrows, and of blunt blows; Dogged and the rest by name.
+const HEAP_LESS := 0.5
+const HEAP_BLUNT := 2.0
+const VOLLEY_HIT := 10
+const COLD_AP := 1
+const COLD_INITIATIVE := 10
+const LOCK_DEFENSE := 15
+const DRILL_DEFENSE := 5
+const DRILL_MOST := 15
+const OATH_AP := 3
+const OATH_HIT := 10
+const GRIP_FATIGUE := 15
+const LORD_DEFENSE := 10
+const LORD_RANGE := 3
+const DEATHLESS_RANGE := 3
+const RAISE_RANGE := 4
+const COMMAND_AP := 4
+const CHILL_RANGE := 3
+const CHILL_HIT := 10
+const CHILL_INITIATIVE := 15
+const HOST_COUNT := 3
+const WORD_RANGE := 4
+const CROWN_DRAIN := Vector2i(8, 12)
+const MARCH_AP := 2
+const THRONE_ARMOR := 10
 ## Step 38e, the boars: Bristling's damage, the tiles a Shoulder barge pushes, the fatigue Shake it off gives back, and a Blind
 ## rage's AP and what it costs in Defense.
 const BRISTLING_DAMAGE := 2

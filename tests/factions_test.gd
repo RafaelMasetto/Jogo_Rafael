@@ -1244,6 +1244,22 @@ func _test_undead_kinds() -> void:
 	for kit_id in ["grave_javelineer", "barrow_warden", "draugr_huscarl", "draugr_reaver"]:
 		var u := Combatant.create(kit_id, _seeded(8), true, GameData.kit_race(kit_id))
 		_check(u.is_fearless() and PixelArt.unit_texture(u, GameData.TEAM_ENEMY) != null, "a %s is fearless and drawn" % kit_id)
+	# Step 38f: one action and one passive of its own for each of the ranks, three actions for the lords; the skeletons' bones.
+	var own := {"skeleton": ["heap_of_bones"], "skeleton_archer": ["grave_cold_arrow"], "grave_legionary": ["lock_shields"], "grave_javelineer": ["pilum_in_the_shield"],
+		"barrow_warden": ["none_shall_pass"], "draugr": ["grave_grip"], "draugr_huscarl": ["sworn_swap"], "draugr_reaver": ["raiders_rush"], "draugr_champion": ["champions_challenge"],
+		"draugr_lord": ["raise_the_fallen", "command_of_the_dead", "grave_chill"], "barrow_king": ["wake_the_host", "word_of_the_king", "crowns_due"]}
+	for kit_id in own:
+		var kit: Dictionary = GameData.KITS[kit_id]
+		var dead := Combatant.create(kit_id, _seeded(8), true, GameData.kit_race(kit_id))
+		_check(kit["actions"] == own[kit_id] and own[kit_id].all(func(id): return dead.action_ids().has(id)), "a %s has its own on top of its gear's (%s)" % [kit_id, dead.action_ids()])
+		_check(GameData.KITS.keys().all(func(k): return k == kit_id or not GameData.KITS[k].get("actions", []).any(func(id): return own[kit_id].has(id))), "... and nobody else has it")
+		_check(kit["skills"].has("reassemble") == (kit["race"] == "skeleton"), "the bones of a %s %s stand up again" % [kit_id, "may" if kit["race"] == "skeleton" else "do not"])
+		var mine: Array = kit["skills"].filter(func(s): return s != "reassemble")
+		_check(mine.size() == (2 if kit.get("leader", false) else 1) and mine.all(func(s): return GameData.KITS.keys().all(func(k): return k == kit_id or not GameData.KITS[k].get("skills", []).has(s))),
+			"... with a passive of its own (%s)" % [mine])
+	var merc := Combatant.create_recruit("hunter", _rng, "human")
+	_check(not GameData.SKILLS.keys().filter(func(s): return GameData.skill_branch(s) == "undead").any(func(s): return merc.in_pool(s)) and merc.action_ids().all(func(id): return not str(own).contains(id)),
+		"no mercenary learns what the dead know")
 	var kinds := {}
 	for tier in GameData.MAX_TIER + 1:
 		for i in 12:

@@ -344,6 +344,8 @@ func holds_thrown() -> bool:
 ## The hand an action comes from: the left only for what its weapon brings and the right's does not (a second weapon's,
 ## or since step 23h-3 a thrown one's).
 func hand_of(action: String) -> String:
+	if str(GameData.ACTIONS.get(action, {}).get("hand", "")) == "left_hand" and holds_thrown():
+		return "left_hand"  # step 38f: a kit's own way with what it throws
 	if action == "" or not GameData.WEAPONS.has(gear("left_hand")) or _hand_brings("right_hand", action) or not _hand_brings("left_hand", action):
 		return "right_hand"
 	return "left_hand"
@@ -1860,7 +1862,7 @@ func learn_as_kit(rng: RandomNumberGenerator) -> void:
 
 
 func _kit_can_pick(id: String, at_level: int) -> bool:
-	return not has_skill(id) and not KIT_SKIPS.has(id) and skill_level(id) <= at_level \
+	return not has_skill(id) and not KIT_SKIPS.has(id) and GameData.skill_branch(id) != "undead" and skill_level(id) <= at_level \
 		and in_pool(id) and skill_active(id)
 
 
@@ -1901,6 +1903,9 @@ func action_ids() -> Array:
 		for id in (GameData.item_actions(held) if held != "" else []) + ([third] if knows(third) else []):
 			if not ids.has(id):
 				ids.append(id)
+	for id in GameData.KITS.get(kit_id, {}).get("actions", []):  # step 38f: a kit's own
+		if not ids.has(id) and not (GameData.ACTIONS[id].has("hand") and not holds_thrown()):
+			ids.append(id)
 	for id in GameData.SKILL_ACTIONS:
 		if knows(id) and not ids.has(id):
 			ids.append(id)

@@ -16065,3 +16065,379 @@ msgstr "Abaixo da metade da Vida: 2 PA a mais por turno e nunca vacila, mas -10 
 
 msgid "Razor"
 msgstr "Navalha"
+
+#: step 38f (the undead's kits)
+msgid "%s stands frozen with dread and does nothing."
+msgstr "O pavor paralisa %s, que não faz nada."
+
+msgid "Feels nothing!"
+msgstr "Não sente nada!"
+
+msgid "The blow goes in, and %s feels nothing."
+msgstr "O golpe entra, e %s não sente nada."
+
+msgid "Deathless!"
+msgstr "Imortal!"
+
+msgid "%s should fall, and does not: it stands with 1 Health, and those who see it lose heart."
+msgstr "%s devia cair, e não cai: fica de pé com 1 de Vida, e quem vê perde o ânimo."
+
+msgid "%s sits unmoved, and the armor closes: %d points back."
+msgstr "%s não arreda pé, e a armadura se fecha: %d pontos de volta."
+
+msgid "None shall pass!"
+msgstr "Ninguém passa!"
+
+msgid "Chilled!"
+msgstr "Gelado!"
+
+msgid "Pilum in the shield!"
+msgstr "Pilo no escudo!"
+
+msgid "The pilum hangs in %s's shield: it counts for nothing until they wrench it free."
+msgstr "O pilo fica cravado no escudo de %s: ele não vale nada até ser arrancado."
+
+msgid "A cold hand!"
+msgstr "Mão gelada!"
+
+msgid "The cold goes up %s's arm: %d fatigue, and no breath back until the end of their next turn."
+msgstr "O frio sobe pelo braço de %s: %d de fadiga, e nenhum fôlego de volta até o fim do próximo turno."
+
+msgid "%s takes the crown's due from %s: [color=#ff8a70]%d damage[/color]."
+msgstr "%s cobra de %s o tributo da coroa: [color=#ff8a70]%d de dano[/color]."
+
+msgid "Falls into a heap until its next turn, which ends this one: cuts, thrusts and arrows do half, blunt blows double. It holds nobody meanwhile. Once per battle."
+msgstr "Desmonta num monte até seu próximo turno, o que encerra este: cortes, estocadas e flechas causam metade, golpes de impacto o dobro. Não segura ninguém enquanto isso. Uma vez por batalha."
+
+msgid "An arrow cold as the grave: a hit costs the target %d AP on their next turn and %d Initiative in the next round."
+msgstr "Uma flecha fria como a cova: um acerto custa ao alvo %d PA no próximo turno e %d de Iniciativa na próxima rodada."
+
+msgid "Locks shields with a legionary next to it, until each one's next turn: +%d Defense for both, and shots from the side they face do nothing. Shoot from beside or behind, or push one out of the rank."
+msgstr "Trava os escudos com um legionário ao lado, até o próximo turno de cada um: +%d de Defesa para os dois, e disparos do lado para onde olham não fazem nada. Atire de lado ou por trás, ou empurre um para fora da fileira."
+
+msgid "A throw at a shield, for %d%% of the damage: a hit leaves the pilum hanging in it, and the shield counts for nothing until its bearer wrenches it free (%d AP)."
+msgstr "Um arremesso contra um escudo, com %d%% do dano: um acerto deixa o pilo cravado, e o escudo não vale nada até o dono arrancá-lo (%d PA)."
+
+msgid "Wrenches the pilum out of the shield, which counts again."
+msgstr "Arranca o pilo do escudo, que volta a valer."
+
+msgid "Until its next turn, whoever steps next to it takes a free blow and, hit or miss, goes no farther."
+msgstr "Até seu próximo turno, quem pisar ao lado leva um golpe livre e, acertando ou não, não vai adiante."
+
+msgid "A cold hand on the arm: no damage, but a hit gives the target %d fatigue, and they get no breath back until the end of their next turn."
+msgstr "Uma mão gelada no braço: sem dano, mas um acerto dá ao alvo %d de fadiga, e ele não recupera fôlego até o fim do próximo turno."
+
+msgid "Changes places with one of the undead next to it and raises its shield at once (a Shield Wall)."
+msgstr "Troca de lugar com um morto-vivo ao lado e ergue o escudo na hora (uma Parede de Escudos)."
+
+msgid "Runs up to %d tiles in a straight line and strikes at %d%% more to hit, from 2 tiles away with a Long reach. Free attacks, a levelled spear or anything in the way stop it."
+msgstr "Corre até %d casas em linha reta e golpeia com %d%% a mais para acertar, a 2 casas de distância com Longo alcance. Ataques livres, uma lança em riste ou qualquer coisa no caminho o param."
+
+msgid "Challenges an enemy in sight, up to %d tiles away, with no roll: on their next turn they can strike nobody else."
+msgstr "Desafia um inimigo à vista, a até %d casas, sem rolagem: no próximo turno ele não pode atacar mais ninguém."
+
+msgid "The nearest body within %d tiles, of either side, stands up as a skeleton in its own gear and fights for him. Beasts stay down. Twice per battle (%d left). Stand on your dead, or keep him from them."
+msgstr "O corpo mais próximo a até %d casas, de qualquer lado, se levanta como esqueleto com o próprio equipamento e luta por ele. Feras ficam no chão. Duas vezes por batalha (restam %d). Fique sobre os seus mortos, ou mantenha-o longe deles."
+
+msgid "One of the undead within %d tiles has %d more AP on its next turn."
+msgstr "Um morto-vivo a até %d casas tem %d PA a mais no próximo turno."
+
+msgid "Every enemy within %d tiles: %d%% less to hit and -%d Initiative, this round and the next two. Once per battle."
+msgstr "Todo inimigo a até %d casas: %d%% a menos para acertar e -%d de Iniciativa, nesta rodada e nas duas seguintes. Uma vez por batalha."
+
+msgid "%d skeletons claw their way out of the ground round him; they act from the next round. Once per battle."
+msgstr "%d esqueletos saem da terra à volta dele; agem a partir da próxima rodada. Uma vez por batalha."
+
+msgid "Every enemy within %d tiles keeps their nerve on a Resolve roll or stands frozen with dread and loses their next turn. Once per battle. Come at him one or two at a time."
+msgstr "Todo inimigo a até %d casas mantém a coragem numa rolagem de Determinação ou fica paralisado de pavor e perde o próximo turno. Uma vez por batalha. Vá até ele de um em um, ou de dois em dois."
+
+msgid "Takes %d to %d Health from an enemy next to him, whatever the armor, and heals as much."
+msgstr "Tira de %d a %d de Vida de um inimigo ao lado, seja qual for a armadura, e cura outro tanto."
+
+msgid "No shield of the rank next to it to lock with."
+msgstr "Nenhum escudo da fileira ao lado para travar."
+
+msgid "No body near enough to raise."
+msgstr "Nenhum corpo perto o bastante para erguer."
+
+msgid "Heap of bones!"
+msgstr "Monte de ossos!"
+
+msgid "%s falls into a heap of bones."
+msgstr "%s desmonta num monte de ossos."
+
+msgid "Lock shields!"
+msgstr "Travar escudos!"
+
+msgid "%s and the rank lock shields."
+msgstr "%s e a fileira travam os escudos."
+
+msgid "%s bars the way: whoever steps up to it goes no farther."
+msgstr "%s barra o caminho: quem chegar perto não vai adiante."
+
+msgid "Wrenched free!"
+msgstr "Arrancado!"
+
+msgid "%s wrenches the pilum out of the shield."
+msgstr "%s arranca o pilo do escudo."
+
+msgid "Challenge!"
+msgstr "Desafio!"
+
+msgid "Commanded!"
+msgstr "Às ordens!"
+
+msgid "%s commands %s: %d more AP on its next turn."
+msgstr "%s dá ordens a %s: mais %d PA no próximo turno."
+
+msgid "Grave chill!"
+msgstr "Frio da cova!"
+
+msgid "A cold comes off %s that stiffens every hand near it."
+msgstr "De %s vem um frio que enrijece toda mão por perto."
+
+msgid "Wake the host!"
+msgstr "Acorda a hoste!"
+
+msgid "Kneel!"
+msgstr "De joelhos!"
+
+msgid "%s speaks one word."
+msgstr "%s diz uma única palavra."
+
+msgid "Frozen!"
+msgstr "Paralisia!"
+
+msgid "%s freezes with dread: they lose their next turn."
+msgstr "O pavor paralisa %s, que perde o próximo turno."
+
+msgid "Follows!"
+msgstr "Vai atrás!"
+
+msgid "%s comes after %s."
+msgstr "%s vai atrás de %s."
+
+msgid "Grave oath!"
+msgstr "Juramento da cova!"
+
+msgid "%s swears on the fallen: %d more AP on its next turn."
+msgstr "%s jura pelos caídos: mais %d PA no próximo turno."
+
+msgid "%s, risen"
+msgstr "%s, de volta da cova"
+
+msgid "Risen!"
+msgstr "De pé outra vez!"
+
+msgid "%s raises a hand, and %s stands up again, dead, on its side."
+msgstr "%s ergue a mão, e %s se levanta de novo, sem vida, do seu lado."
+
+msgid "The ground opens round %s: %d skeletons claw their way out."
+msgstr "A terra se abre em volta de %s: %d esqueletos saem dela."
+
+msgid "A heap of bones: cuts, thrusts and arrows do half, blunt blows double"
+msgstr "Um monte de ossos: cortes, estocadas e flechas causam metade, golpes de impacto o dobro"
+
+msgid "Shields locked: +%d Defense beside another, and no shot from the front"
+msgstr "Escudos travados: +%d de Defesa ao lado de outro, e nenhum disparo pela frente"
+
+msgid "Bars the way: whoever steps next to it is struck and goes no farther"
+msgstr "Barra o caminho: quem pisar ao lado leva um golpe e não vai adiante"
+
+msgid "A pilum in the shield: it counts for nothing until wrenched free"
+msgstr "Um pilo no escudo: não vale nada até ser arrancado"
+
+msgid "A cold hand on the arm: no breath back until the end of their next turn"
+msgstr "Uma mão gelada no braço: nenhum fôlego de volta até o fim do próximo turno"
+
+msgid "Frozen with dread: loses the next turn"
+msgstr "Paralisia de pavor: perde o próximo turno"
+
+msgid "Chilled: -%d Initiative, %d%% less to hit, to the end of round %d"
+msgstr "Frio nos ossos: -%d de Iniciativa, %d%% a menos para acertar, até o fim da rodada %d"
+
+msgid "%d more AP on its next turn"
+msgstr "Mais %d PA no próximo turno"
+
+msgid "Deathless: spent this battle"
+msgstr "Imortal: já gasto nesta batalha"
+
+msgid "Reassemble"
+msgstr "Remontar-se"
+
+msgid "Felled by a blade, a point or an arrow, its bones stand up again next round with a third of their Health, once. A blunt weapon's killing blow leaves none, and someone standing on the bones can scatter them."
+msgstr "Derrubado por lâmina, ponta ou flecha, seus ossos se levantam na próxima rodada com um terço da Vida, uma única vez. O golpe fatal de uma arma de impacto não deixa nenhum, e quem estiver sobre os ossos pode espalhá-los."
+
+msgid "Dogged"
+msgstr "Obstinado"
+
+msgid "When someone beside it steps away, it follows a tile at once, for nothing, once between its turns. You do not walk away from it: kill it, or hold it."
+msgstr "Quando alguém ao lado se afasta, ele o segue uma casa na hora, de graça, uma vez entre seus turnos. Não se foge dele andando: mate-o, ou segure-o."
+
+msgid "Ranked volley"
+msgstr "Salva em fileira"
+
+msgid "+10 to hit for each other skeleton archer who has shot at the same target this round. Break up their line of sight, or get among them."
+msgstr "+10 para acertar por outro arqueiro esqueleto que atirou no mesmo alvo nesta rodada. Corte a linha de visão deles, ou meta-se no meio."
+
+msgid "Legion drill"
+msgstr "Disciplina de legião"
+
+msgid "+5 Defense for each grave legionary next to it, up to +15. Alone it is one more skeleton with a shield: push and pull the rank apart."
+msgstr "+5 de Defesa por legionário da cova ao lado, até +15. Sozinho é só mais um esqueleto com escudo: empurre e puxe até desfazer a fileira."
+
+msgid "Over the ranks"
+msgstr "Por cima da fileira"
+
+msgid "Its throws go over the heads of its own side: nobody of theirs is in the way. Hiding behind them does not help."
+msgstr "Seus arremessos passam por cima dos seus: nenhum deles atrapalha. Esconder-se atrás deles não adianta."
+
+msgid "Grave oath"
+msgstr "Juramento da cova"
+
+msgid "When one of the undead next to it falls, it has 3 more AP on its next turn and +10 to hit whoever did it. Leave its neighbours for last."
+msgstr "Quando um morto-vivo ao lado cai, ele tem 3 PA a mais no próximo turno e +10 para acertar quem o derrubou. Deixe os vizinhos dele por último."
+
+msgid "Unfeeling"
+msgstr "Insensível"
+
+msgid "The first wound of a battle does nothing to it. Spend a weak blow on it before the strong one."
+msgstr "A primeira ferida da batalha não lhe faz nada. Gaste nele um golpe fraco antes do forte."
+
+msgid "Lord's shield"
+msgstr "Escudo do senhor"
+
+msgid "+10 Defense while its lord or king is within 3 tiles. Draw it away, or bring the lord down."
+msgstr "+10 de Defesa enquanto seu senhor ou rei está a até 3 casas. Atraia-o para longe, ou derrube o senhor."
+
+msgid "Long reach"
+msgstr "Longo alcance"
+
+msgid "At the end of a Raider's rush its long axe strikes from 2 tiles away, out of most weapons' reach."
+msgstr "No fim de uma Arrancada de saqueador, seu machado longo golpeia a 2 casas, fora do alcance da maioria das armas."
+
+msgid "Deathless"
+msgstr "Imortal"
+
+msgid "Once a battle, a blow that would bring it down leaves it with 1 Health, and every enemy within 3 tiles tests their nerve at the sight. Keep a blow ready for after it."
+msgstr "Uma vez por batalha, um golpe que o derrubaria o deixa com 1 de Vida, e todo inimigo a até 3 casas testa a coragem ao ver isso. Guarde um golpe para logo depois."
+
+msgid "Lord of the barrow"
+msgstr "Senhor do túmulo"
+
+msgid "The undead within 5 tiles have +5 to hit while he stands."
+msgstr "Os mortos-vivos a até 5 casas têm +5 para acertar enquanto ele está de pé."
+
+msgid "Bound to him"
+msgstr "Presos a ele"
+
+msgid "It is his will that holds the bones together: when he falls, every skeleton on the field loses 2 AP on each of its next two turns."
+msgstr "É a vontade dele que mantém os ossos unidos: quando ele cai, todo esqueleto em campo perde 2 PA em cada um dos próximos dois turnos."
+
+msgid "The dead march at his word"
+msgstr "Os mortos marcham à sua ordem"
+
+msgid "Every one of the undead has 2 more AP in the first round. Do not stand where they can reach you at once."
+msgstr "Todos os mortos-vivos têm 2 PA a mais na primeira rodada. Não fique onde possam alcançar você de imediato."
+
+msgid "Throne-sitter"
+msgstr "Preso ao trono"
+
+msgid "Every turn he ends where he ended the last one, his body armor mends 10 points. Push him, or make him come to you."
+msgstr "A cada turno que termina onde terminou o anterior, a armadura do corpo recupera 10 pontos. Empurre-o, ou faça-o vir até você."
+
+msgid "Only the undead have these, from the grave. Always works."
+msgstr "Só os mortos-vivos têm estas, desde a cova. Sempre funciona."
+
+msgid "Heap of bones"
+msgstr "Monte de ossos"
+
+msgid "Heap"
+msgstr "Desmontar"
+
+msgid "Grave-cold arrow"
+msgstr "Flecha fria da cova"
+
+msgid "Cold arrow"
+msgstr "Flecha fria"
+
+msgid "Lock shields"
+msgstr "Travar escudos"
+
+msgid "Pilum in the shield"
+msgstr "Pilo no escudo"
+
+msgid "Pilum"
+msgstr "Pilo"
+
+msgid "None shall pass"
+msgstr "Ninguém passa"
+
+msgid "Bar"
+msgstr "Barrar"
+
+msgid "Grave grip"
+msgstr "Mão da cova"
+
+msgid "Grip"
+msgstr "Agarrar"
+
+msgid "Sworn swap"
+msgstr "Troca jurada"
+
+msgid "Swap"
+msgstr "Trocar"
+
+msgid "Raider's rush"
+msgstr "Arrancada de saqueador"
+
+msgid "Rush"
+msgstr "Arrancada"
+
+msgid "Champion's challenge"
+msgstr "Desafio do campeão"
+
+msgid "Challenge"
+msgstr "Desafiar"
+
+msgid "Raise the fallen"
+msgstr "Erguer os caídos"
+
+msgid "Raise"
+msgstr "Erguer"
+
+msgid "Command of the dead"
+msgstr "Comando dos mortos"
+
+msgid "Command"
+msgstr "Comandar"
+
+msgid "Grave chill"
+msgstr "Frio da cova"
+
+msgid "Chill"
+msgstr "Gelar"
+
+msgid "Wake the host"
+msgstr "Acordar a hoste"
+
+msgid "Wake"
+msgstr "Acordar"
+
+msgid "Word of the king"
+msgstr "Palavra do rei"
+
+msgid "Word"
+msgstr "Palavra"
+
+msgid "Crown's due"
+msgstr "Tributo da coroa"
+
+msgid "Due"
+msgstr "Tributo"
+
+msgid "Wrench it free"
+msgstr "Arrancar o pilo"
+
+msgid "Wrench"
+msgstr "Arrancar"

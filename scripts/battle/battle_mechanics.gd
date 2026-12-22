@@ -14,6 +14,7 @@ extends RefCounted
 ##   Taunt       taunt() (as Call them out, from afar)
 ##   Rise again  GameData.REASSEMBLE: note_fall(), raise_bones(), scatter_bones()
 ##   Armor wear  knock_armor()
+##   The undead  locked_up(), shot_stopped(), follow(), chill(), oath(), raise_the_fallen(), wake_the_host() (step 38f)
 ##   The boars   toss(), barge(), run_plans(), shake_off() (step 38e)
 ##   The spiders reel_in(), acid_spatter(), burn(), scuttle_cells(), scuttle(), spawn(), silk_cells(), poison_turns() (step 38d)
 ##   The wolves  back_off(), circle_cells(), circle(), hunt_prey(), call_the_hunt(), break_bone(), fling() (step 38c)
@@ -306,8 +307,9 @@ func _arrived(u: BattleUnit) -> void:
 
 ## The way a straight run takes to a tile next to "target", up to "tiles" long: along a row or a column, every tile free.
 ## [] when it cannot (too near for a run, too far, something in the way).
-func run_path(u: BattleUnit, target: BattleUnit, tiles: int) -> Array:
-	var gap := BattleGrid.manhattan(u.cell, target.cell) - 1
+## "from": how far from the target it ends (1: beside it; 2 for a long axe, step 38f).
+func run_path(u: BattleUnit, target: BattleUnit, tiles: int, from := 1) -> Array:
+	var gap := BattleGrid.manhattan(u.cell, target.cell) - from
 	if u.rooted or gap < 1 or gap > tiles or not (u.cell.x == target.cell.x or u.cell.y == target.cell.y):
 		return []
 	var step := (target.cell - u.cell).sign()
@@ -333,12 +335,17 @@ func _run(u: BattleUnit, path: Array) -> bool:
 
 ## Runs straight at "target" and strikes it with "action" at the end. True if the blow landed.
 func charge_into(u: BattleUnit, target: BattleUnit, tiles: int, action: String) -> bool:
-	var path := run_path(u, target, tiles)
+	var path := run_path(u, target, tiles, rush_end(u))
 	if path.is_empty() or not await _run(u, path):
 		return false
 	if not battle.units.has(target) or not target.is_alive() or not battle.may_strike(u, target):
 		return false
 	return await battle._resolve_attack(u, target, false, 0, action)
+
+
+## Step 38f: how far from its prey "u"'s run ends: 2 tiles with a Long reach.
+func rush_end(u: BattleUnit) -> int:
+	return 2 if u.data.knows("long_reach") else 1
 
 
 ## A run straight along "dir" through the enemies in the way: {"path" (the free tiles before the first), "struck" (up to "most"
@@ -470,6 +477,7 @@ func burn(u: BattleUnit) -> void:
 ## Someone fell, to a blow of "kind" ("cut", "pierce", "blunt"): remembered where they lie, and whether their bones may stand up
 ## again (GameData.REASSEMBLE: once a battle, unless a blunt blow broke them).
 func note_fall(u: BattleUnit, kind: String) -> void:
+	u.set_heaped(false)  # step 38f
 	fallen.append({"unit": u, "cell": u.cell})
 	if u.risen or kind == GameData.REASSEMBLE_BROKEN_BY or not u.data.knows(GameData.REASSEMBLE):
 		return
@@ -644,6 +652,14 @@ func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
 		list.append(["scent_of_blood", GameData.SCENT_OF_BLOOD])  # step 38c
 	if u.circled == target:
 		list.append(["circle_the_prey", GameData.CIRCLE_HIT])
+	if u.data.knows("ranked_volley") and ranged and target.volley_round == battle.round_number:  # step 38f
+		var before := target.volley.filter(func(o): return o != u).size()
+		if before > 0:
+			list.append(["ranked_volley", before * GameData.VOLLEY_HIT])
+	if u.oath_foe == target:
+		list.append(["grave_oath", GameData.OATH_HIT])
+	if u.cold_until >= battle.round_number and u.cold_hit > 0:
+		list.append(["grave_chill", -u.cold_hit])
 	if rallied(u):
 		list.append(["rally_scent", GameData.RALLY_SCENT])
 	if marked(target, u):
@@ -917,6 +933,106 @@ func shake_off(u: BattleUnit) -> void:
 	u.add_fatigue(-GameData.SHAKE_FATIGUE)
 	u.queue_redraw()
 	_say(Loc.t("%s shakes itself free of everything that holds it.") % _name(u))
+
+
+# ------------------------------------------------------------------ the undead (step 38f)
+
+## Whether "u" stands in a locked rank now: its shield locked, and a neighbour's too.
+func locked_up(u: BattleUnit) -> bool:
+	return u.locked and u.data.has_shield() and lock_mates(u).any(func(o): return o.locked)
+
+
+## The shielded legionaries beside "u".
+func lock_mates(u: BattleUnit) -> Array:
+	return battle.mates_beside(u).filter(func(o): return o.data.kit_id == u.data.kit_id and o.data.has_shield() and not o.heaped)
+
+
+## A shot at a locked rank from the side it faces (the other army's) does nothing: shoot from beside or behind.
+func shot_stopped(target: BattleUnit, from: Vector2i) -> bool:
+	if not locked_up(target):
+		return false
+	return from.x < target.cell.x if target.team == GameData.TEAM_ENEMY else from.x > target.cell.x
+
+
+## Someone stepped from "left" to where they stand now: the dogged ones that were beside them follow onto the tile they left (the
+## first of them; once between its turns).
+func follow(unit: BattleUnit, left: Vector2i) -> void:
+	for e in battle.enemies_of(unit):
+		if not e.data.knows("dogged") or e.dogged_used or e.rooted or not battle.exerts_zoc(e) or BattleGrid.manhattan(e.cell, left) != 1 \
+				or BattleGrid.manhattan(e.cell, unit.cell) == 1 or not battle.grid.is_walkable(left) or battle.unit_at(left) != null:
+			continue
+		e.dogged_used = true
+		_float(e, Loc.t("Follows!"), Color(0.85, 0.9, 1.0))
+		_say(Loc.t("%s comes after %s.") % [_name(e), _name(unit)])
+		await e.move_along([left], battle.grid)
+		_arrived(e)
+		return
+
+
+## Cold in the bones: slower in the next round (and the one after, "rounds" 2), and surer to miss ("hit").
+func chill(target: BattleUnit, initiative: int, hit: int, rounds: int) -> void:
+	target.cold_until = maxi(target.cold_until, battle.round_number + rounds)
+	target.cold_initiative = maxi(target.cold_initiative, initiative)
+	target.cold_hit = maxi(target.cold_hit, hit)
+	target.queue_redraw()
+
+
+## One of the undead fell: the wardens beside it swear against whoever did it.
+func oath(dead: BattleUnit, killer: BattleUnit) -> void:
+	if GameData.kin_of(dead.data.kit_id) != "undead":
+		return
+	for o in battle.units:
+		if o != dead and o.team == dead.team and o.is_alive() and o.data.knows("grave_oath") and BattleGrid.manhattan(o.cell, dead.cell) == 1:
+			o.gift_ap += GameData.OATH_AP
+			o.oath_foe = killer if killer != null and killer.team != o.team else o.oath_foe
+			_float(o, Loc.t("Grave oath!"), Color(0.75, 0.9, 1.0))
+			_say(Loc.t("%s swears on the fallen: %d more AP on its next turn.") % [_name(o), GameData.OATH_AP])
+
+
+## The bodies a Draugr Lord can raise: people only (no beasts, no wagon), nearest first.
+func raisable(u: BattleUnit) -> Array:
+	return bodies_near(u, GameData.RAISE_RANGE).filter(func(f): return not f["unit"].data.is_beast() and f["unit"].data.body_type() == "humanoid" \
+		and not f["unit"].summoned)
+
+
+## The nearest of them stands up as a skeleton, in what that body wore and held: against its friends, if it was one of theirs. The
+## gear stays the dead one's: nothing of the risen is loot.
+func raise_the_fallen(u: BattleUnit) -> void:
+	var bodies := raisable(u)
+	if bodies.is_empty():
+		return
+	var body: Dictionary = bodies[0]
+	var was: Combatant = body["unit"].data
+	take_body(body)
+	var risen := summon("skeleton", u.team, body["cell"])
+	risen.risen = true  # its bones do not stand up a second time
+	for slot in ["right_hand", "left_hand", "chest", "head", "legs", "feet", "hands"]:
+		risen.data.set_gear(slot, was.gear(slot) if was.gear(slot) != "" or slot != "right_hand" else risen.data.gear(slot))
+	risen.data.set_gear("usable", was.gear("usable"))
+	risen.data.supply_ammo()
+	risen.data.display_name = Loc.t("%s, risen") % was.display_name
+	risen.refresh_look()
+	_float(risen, Loc.t("Risen!"), Color(0.75, 0.9, 1.0))
+	_say(Loc.t("%s raises a hand, and %s stands up again, dead, on its side.") % [_name(u), was.display_name])
+
+
+## Three skeletons claw their way out of the ground round the king.
+func wake_the_host(u: BattleUnit) -> void:
+	var cells := cells_round(u.cell, GameData.HOST_COUNT, 3)
+	for c in cells:
+		summon("skeleton", u.team, c)
+	_say(Loc.t("The ground opens round %s: %d skeletons claw their way out.") % [_name(u), cells.size()])
+
+
+## Whom a word or a chill of "u"'s reaches: the enemies within "tiles".
+func foes_within(u: BattleUnit, tiles: int) -> Array:
+	return battle.enemies_of(u).filter(func(o): return o.is_alive() and not o.out_of_it() and not o.data.is_object() and BattleGrid.manhattan(o.cell, u.cell) <= tiles)
+
+
+## Whether "u" has its lord near (a leader of the undead within LORD_RANGE).
+func near_lord(u: BattleUnit) -> bool:
+	return battle.units.any(func(o): return o != u and o.team == u.team and o.is_alive() and GameData.kin_of(o.data.kit_id) == "undead" \
+		and bool(GameData.KITS.get(o.data.kit_id, {}).get("leader", false)) and BattleGrid.manhattan(o.cell, u.cell) <= GameData.LORD_RANGE)
 
 
 # ------------------------------------------------------------------ what the player reads

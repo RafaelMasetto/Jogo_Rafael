@@ -64,6 +64,9 @@ func take_turn(unit: BattleUnit) -> void:
 	await _pack_start(unit)  # step 38c
 	await _web_start(unit)  # step 38d
 	await _tusk_start(unit)  # step 38e
+	await _grave_start(unit)  # step 38f
+	if unit.resting:
+		return
 	if unit.buried:
 		return
 	if not unit.is_fleeing() and _should_war_cry(unit):
@@ -92,6 +95,8 @@ func _help_out(unit: BattleUnit) -> void:
 		await battle.use_ability(unit, "cut_free", battle.ability_targets(unit, "cut_free")[0])
 	if battle.can_use_ability(unit, "scatter_bones"):
 		await battle.use_ability(unit, "scatter_bones")
+	if battle.can_use_ability(unit, "wrench_free") and _adjacent_enemies(unit, unit.cell) > 0 and unit.ap - battle.ability_ap(unit, "wrench_free") >= unit.data.attack_ap():
+		await battle.use_ability(unit, "wrench_free")  # step 38f
 
 
 ## Step 38b, the ants before they fight: the queen calls workers as soon as an enemy is known, marks the one most of the brood can
@@ -157,6 +162,64 @@ func _web_start(unit: BattleUnit) -> void:
 		var front := silk_pick(unit)
 		if front != Battle.NO_CELL:
 			await battle.use_ability(unit, "silk_the_ground", null, front)
+
+
+## Step 38f, the undead before they fight. A lord raises the nearest body, commands whoever is at the enemy's throat, and chills two
+## or more round him; a king wakes his host once an enemy is near and speaks to two or more. A champion challenges whoever harms
+## its side most. A huscarl takes a hurt neighbour's place. A skeleton about to fall, with no blunt weapon beside it, strikes once
+## and falls into a heap.
+func _grave_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	if battle.can_use_ability(unit, "wake_the_host") and _enemy_within(unit, 6):
+		await battle.use_ability(unit, "wake_the_host")
+	if battle.can_use_ability(unit, "word_of_the_king") and battle.mech.foes_within(unit, GameData.WORD_RANGE).filter(func(o): return not battle.feels_no_fear(o)).size() >= 2:
+		await battle.use_ability(unit, "word_of_the_king")
+	if battle.can_use_ability(unit, "raise_the_fallen"):
+		await battle.use_ability(unit, "raise_the_fallen")
+	if battle.can_use_ability(unit, "grave_chill") and battle.mech.foes_within(unit, GameData.CHILL_RANGE).size() >= 2:
+		await battle.use_ability(unit, "grave_chill")
+	if battle.can_use_ability(unit, "command_of_the_dead"):
+		var ready := battle.ability_targets(unit, "command_of_the_dead").filter(func(o): return _adjacent_enemies(o, o.cell) > 0 and o.data.kit_id != unit.data.kit_id)
+		ready.sort_custom(func(a, b): return a.data.weapon_damage().y > b.data.weapon_damage().y)
+		if not ready.is_empty():
+			await battle.use_ability(unit, "command_of_the_dead", ready[0])
+	if battle.can_use_ability(unit, "champions_challenge"):
+		var worst := challenge_pick(unit)
+		if worst != null:
+			await battle.use_ability(unit, "champions_challenge", worst)
+	if battle.can_use_ability(unit, "sworn_swap") and _adjacent_enemies(unit, unit.cell) == 0:
+		var friend := trade_pick(unit, "sworn_swap")
+		if friend != null:
+			await battle.use_ability(unit, "sworn_swap", friend)
+	if battle.can_use_ability(unit, "heap_of_bones") and should_heap(unit):
+		var pick := best_action(unit)
+		if not pick.is_empty() and unit.ap - battle.ability_ap(unit, str(pick[0])) >= battle.ability_ap(unit, "heap_of_bones"):
+			await battle.use_ability(unit, pick[0], pick[1], pick[2] if pick.size() > 2 else Battle.NO_CELL)
+		if not battle.is_over() and unit.is_alive() and battle.units.has(unit) and battle.can_use_ability(unit, "heap_of_bones"):
+			await battle.use_ability(unit, "heap_of_bones")
+
+
+## Step 38f: whom a champion challenges: not yet called out, not the one beside it already, the hardest hitter within its sight.
+func challenge_pick(unit: BattleUnit) -> BattleUnit:
+	var best: BattleUnit = null
+	var most := -1.0  # (in barrow plate most blows expect to do nothing at all)
+	for e in battle.ability_targets(unit, "champions_challenge"):
+		if e.is_fleeing() or e.called_by != null or BattleGrid.manhattan(e.cell, unit.cell) == 1:
+			continue
+		var harm := battle.expected_damage(e, unit) * (1.5 if e.data.weapon()["ranged"] else 1.0)
+		if harm > most:
+			most = harm
+			best = e
+	return best
+
+
+## Step 38f: a skeleton below 40% of its Health, somebody beside it and nobody of them with a blunt weapon.
+func should_heap(unit: BattleUnit) -> bool:
+	if unit.data.hp * 5 >= unit.data.max_hp * 2:
+		return false
+	var beside := battle.known_enemies(unit).filter(func(e): return BattleGrid.manhattan(e.cell, unit.cell) == 1)
+	return not beside.is_empty() and not beside.any(func(e): return battle.attack_kind(e) == "blunt")
 
 
 ## Step 38e, the boars before they fight: a razorback shakes off what holds it (or its weariness); a badly hurt great boar with two
@@ -383,6 +446,10 @@ func take_stance(unit: BattleUnit) -> String:
 		and BattleGrid.manhattan(e.cell, unit.cell) <= SHIELD_WALL_THREAT + 2)
 	if not coming.is_empty() and battle.can_use_ability(unit, "spearwall") and stance_leaves_blow(unit, "spearwall"):
 		return "spearwall"
+	if not coming.is_empty() and battle.can_use_ability(unit, "none_shall_pass"):
+		return "none_shall_pass"  # step 38f
+	if battle.can_use_ability(unit, "lock_shields") and not battle.mech.locked_up(unit):
+		return "lock_shields"
 	if not coming.is_empty() and battle.can_use_ability(unit, "stand_at_bay") and stance_leaves_blow(unit, "stand_at_bay"):
 		return "stand_at_bay"  # step 38e
 	if coming.size() >= 1 and battle.can_use_ability(unit, "whirl") and stance_leaves_blow(unit, "whirl"):
@@ -478,6 +545,8 @@ func _area_centers(unit: BattleUnit, targets: Array) -> Array:
 ## (half its defense, for everyone who strikes after), a push (a little), a shield bash's few points whatever the armor.
 func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
+	if id == "champions_challenge":
+		return 0.0  # step 38f: _grave_start's
 	if id == "mark_for_the_brood":
 		return 0.0  # step 38b: _brood_start's
 	if id == "acid_spatter":
@@ -505,8 +574,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	if battle.grievous_min(unit, id) > 0 and target.bleeds_on() and target.bleed_turns <= 0 and avg >= battle.grievous_min(unit, id):
 		score += chance * GameData.BLEED_DAMAGE * GameData.BLEED_TURNS * 0.7  # step 33b-2: a grievous wound bleeds on
 	score += chance * avg
-	if id == "charge":  # step 38e: every tile adds to it, if nothing stops it on the way
-		var way: Array = battle.mech.run_path(unit, target, int(a["range"]))
+	if id == "charge" or id == "raiders_rush":  # step 38e: every tile adds to it, if nothing stops it on the way
+		var way: Array = battle.mech.run_path(unit, target, int(a["range"]), battle.mech.rush_end(unit))
 		score = (score + chance * mini(GameData.CHARGE_MAX, way.size()) + 2.0) * float(battle.path_risk(unit, way)["p_pass"])
 	if id == "harry":  # step 38c: the last bite of the turn, then out of reach
 		score += 2.5 if unit.ap - battle.ability_ap(unit, id) < unit.data.attack_ap() else -3.0
@@ -542,6 +611,16 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"root", "hamstring", "grip":  # step 18b (step 29: the gold ants' grip): worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
+			"chill":  # step 38f
+				score += chance * (GameData.COLD_AP * AP_DENIED_VALUE + 0.5)
+			"foul":
+				score += chance * target.data.shield_defense(false) / 2.0
+			"grave_grip":
+				if not target.data.never_tires() and not target.cold_grip:
+					score += chance * (5.0 if target.fatigue * 2 > target.max_fatigue else 2.5)
+			"drain":
+				var due := (GameData.CROWN_DRAIN.x + GameData.CROWN_DRAIN.y) / 2.0
+				score += chance * (minf(due, target.data.hp) + minf(due, unit.data.max_hp - unit.data.hp) * 0.7 + (12.0 if due >= target.data.hp else 0.0))
 			"toss":  # step 38e: off balance, and behind it
 				if not battle.immovable(target):
 					score += chance * (battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE + battle.mates_beside(target).size())
@@ -673,6 +752,8 @@ func _skill_end(unit: BattleUnit) -> void:
 		return
 	await _bind(unit)
 	await _lay_snare(unit)  # step 18g-2
+	if battle.can_use_ability(unit, "wrench_free"):  # step 38f: with AP to spare
+		await battle.use_ability(unit, "wrench_free")
 	if battle.can_use_ability(unit, "shield_the_brood"):  # step 38b: AP to spare beside an ant
 		await battle.use_ability(unit, "shield_the_brood")
 	if unit.data.hp * 2 < unit.data.max_hp and _adjacent_enemies(unit, unit.cell) > 0 and battle.can_use_ability(unit, "play_dead") \
@@ -706,13 +787,13 @@ func _trade_places(unit: BattleUnit) -> void:
 
 
 ## The friend to trade places with (see _trade_places), or null.
-func trade_pick(unit: BattleUnit) -> BattleUnit:
-	if not battle.can_use_ability(unit, "trade_places") or unit.data.weapon()["ranged"] or unit.vip:
+func trade_pick(unit: BattleUnit, id := "trade_places") -> BattleUnit:  # (step 38f: or a huscarl's Sworn swap)
+	if not battle.can_use_ability(unit, id) or unit.data.weapon()["ranged"] or unit.vip:
 		return null
-	if unit.ap - battle.ability_ap(unit, "trade_places") < unit.data.attack_ap():
+	if unit.ap - battle.ability_ap(unit, id) < unit.data.attack_ap():
 		return null  # the trade is worth it only with a blow after it
 	var mine := float(unit.data.hp) / float(maxi(1, unit.data.max_hp))
-	var hurt := battle.ability_targets(unit, "trade_places").filter(func(o):
+	var hurt := battle.ability_targets(unit, id).filter(func(o):
 		var theirs := float(o.data.hp) / float(maxi(1, o.data.max_hp))
 		return not o.vip and not o.data.is_object() and theirs < TRADE_HURT and mine - theirs >= TRADE_MARGIN \
 			and _adjacent_enemies(o, o.cell) > 0)

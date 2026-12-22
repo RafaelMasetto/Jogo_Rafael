@@ -78,7 +78,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Worth a look in play**: whether a new company finds a Normal ant brood too hard (8 of 14 won in the runs, as with the old
   ants), whether a hold that lasts feels fair, and whether a dire wolf's broken bone (2 AP a turn, the whole battle) is too much,
   how much armor the spitters' acid ruins, and whether the boars are too mild. **38e, the boars, is done too** (their icons: sheet
-  D). **Next: 38f, the undead** (one signature action and one passive each, the two lords' full kits). 38i, step 37's prompts for the new kits,
+  D). **38f, the undead, is done** (2026-12-22; their icons: sheets E and F): worth a look in play whether two of each kit would be
+  needed after all, whether a Very strong host (a draugr lord's) is too hard (1 of 5 won in the runs, 0 before), and whether a
+  slain mercenary rising against the company feels right. **Next: 38g, the orcs** (one signature action and one passive each, the
+  leaders' full kits). 38i, step 37's prompts for the new kits,
   is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
@@ -474,6 +477,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 38f: the undead's kits** (2026-12-22, no new save version; `docs/monster_kits.md`, its last section; the README's *The undead's
+  own*). One action and one passive for each of the nine ranks on top of their gear: **skeleton** Heap of bones, Dogged; **archer**
+  Grave-cold arrow, Ranked volley; **legionary** Lock shields, Legion drill; **javelineer** Pilum in the shield, Over the ranks;
+  **warden** None shall pass, Grave oath; **draugr** Grave grip, Unfeeling; **huscarl** Sworn swap, Lord's shield; **reaver** Raider's
+  rush, Long reach; **champion** Champion's challenge, Deathless; every skeleton Reassembles. **Draugr lord**: Raise the fallen,
+  Command of the dead, Grave chill. **Barrow king**: Wake the host, Word of the king, Crown's due. New for the company: **Wrench it
+  free**. Undead Health and skill down and two fewer in the lords' hosts, to win about as often as before. An enemy side that sees
+  nobody searches the company's ground (a battle stood still for eighty rounds). Tests: `combat_test`, `battle_input_test`,
+  `factions_test`, `progression_test`. **31 icons are to paint** (`monster_icons_prompts.md`, sheets E and F, in the queue).
 - **Step 38e: the boars' kits, and so all the beasts** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section).
   **Wild boar**: Bowl over, Charge, Toss; Headlong charge (its own now), Bristling. **Great boar**: Trample, Stand at bay, Shoulder
   barge; Dies hard, Sire of the sounder. **Razorback**: Razor sweep, Gouging run, Shake it off; Ripping tusks, Dies hard, Blind
@@ -4118,3 +4130,4 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**38c. The wolves' kits**~~ Done (see *Done*).
     - ~~**38d. The spiders' kits**~~ Done (see *Done*).
     - ~~**38e. The boars' kits**~~ Done (see *Done*).
+    - ~~**38f. The undead's kits**~~ Done (see *Done*).

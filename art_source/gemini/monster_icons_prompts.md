@@ -3,7 +3,7 @@
 Every monster has actions and passives of its own since step 38 (`docs/monster_kits.md`). Until its picture is painted an
 action borrows another's and a passive shows the Beast branch's emblem. One sheet a kind, as its kit comes into the game;
 **sheet A: the gold ants** (38b), with *Cut them free* (38a); **sheet B: the wolves** (38c), with *Scatter the bones*; **sheet C: the
-spiders** (38d), with two of the boars'.
+spiders** (38d), with two of the boars'; **sheet D: the boars** (38e); **sheets E and F: the undead** (38f), their actions and their passives.
 
 The style is the skill icons' (`skill_pictures_repairs_prompts.md`), its rules `icon_lessons.md`. The ants' shapes and colours
 are their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) and their own battle sheets.
@@ -297,3 +297,175 @@ comes off `TO_PAINT`. The boar's Trample is saved as **`boar_trample`** (`trampl
 > 9. **Shake it off** (breaks every net and grip; accent: seafoam). The razorback from the front, its whole body twisted in a violent
 >    shake, water and mud flying in a ring; a torn rope net the pale green of **seafoam** bursts into pieces round it, one shred
 >    still on a tusk, a snapped wooden stake in the air. Its eyes shut, its ears flung out.
+
+## Sheet E: the undead's actions (16 cells, 4 across and 4 down)
+
+38f's sixteen: the ranks' signatures, the lords' three each, and **Wrench it free**, the living's answer to a pilum in the shield.
+**To cut**: `--grid=4x4 --size=48`, then as sheet A: each action's `icon` in `GameData.ACTIONS` takes its own id.
+
+| Cell | Name | File |
+|---|---|---|
+| 1-4 | Heap of bones, Grave-cold arrow, Lock shields, Pilum in the shield | `heap_of_bones`, `grave_cold_arrow`, `lock_shields`, `pilum_in_the_shield` |
+| 5-8 | None shall pass, Grave grip, Sworn swap, Raider's rush | `none_shall_pass`, `grave_grip`, `sworn_swap`, `raiders_rush` |
+| 9-12 | Champion's challenge, Raise the fallen, Command of the dead, Grave chill | `champions_challenge`, `raise_the_fallen`, `command_of_the_dead`, `grave_chill` |
+| 13-16 | Wake the host, Word of the king, Crown's due, Wrench it free | `wake_the_host`, `word_of_the_king`, `crowns_due`, `wrench_free` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_e.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/action_icons/sheet_e.jpeg; art_source/pixellab/anims/skeleton/idle/frame_000.png; art_source/pixellab/anims/draugr_male/idle/frame_000.png | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 4x4 | note: the undead's actions; the last two attachments only show what a skeleton and a draugr look like -->
+> [the monster icon style above]
+>
+> The first two attached sheets are the **style**. The last two are tiny pixel figures of a skeleton and a draugr, attached
+> **only to show their colours and build**: paint them in the style of the first two, larger and in full detail, never as pixels.
+> The dead are of two kinds, and must never be taken for one another:
+> - the **skeletons**: bare, dry, **yellowed bone** stained brown at the joints, no skin, no flesh, deep black sockets with one
+>   tiny cold **pale-blue** point of light in each, worn gear of a forgotten legion: a dark green-bronze helm with broad
+>   cheek-guards and a ragged crest of black horsehair, rust-black mail, rotted leather straps, a curved oblong shield;
+> - the **draugr**: drowned northmen, big and heavy, **whole and fleshed**: tight **slate-blue, leathery skin** over hard muscle,
+>   hollow cheeks, a grey braided beard, small dead white eyes, black nails; a round iron helm with two "spectacle" eye-guards
+>   and a curtain of rusted mail, a hauberk crusted with grave rust, earth and roots caught in it.
+> None is a green rotting zombie, a ghost, a mummy, a red-eyed demon, a robed necromancer or a clean anatomy model; nothing
+> trails coloured smoke or magic light. Living people are mercenaries in leather, mail and iron helmets, faces dim under a
+> nasal bar or turned from us.
+>
+> The 16 icons, left to right, top to bottom:
+>
+> 1. **Heap of bones** (it falls apart on purpose, and is hard to cut; accent: pale lemon yellow). A low, tidy **mound** of yellowed
+>    bones on a patch of trodden earth: ribs, long bones and a hand, and on top the skull, upright, its two pale-blue points
+>    awake and watching us. A sword blade coming in from the right edge has slid off the ribs and struck only the ground; a
+>    scrap of **pale lemon** cloth is caught between the bones. Collapsed, yet alert: not a grave, not scattered bones.
+> 2. **Grave-cold arrow** (its hit slows a man; accent: ice blue). Close: a mail-clad upper arm and shoulder, cut off by the left and top
+>    edges, with a black arrow standing in it, its grey feathers ragged; from the wound a thick crust of **ice-blue** hoarfrost
+>    spreads over the mail rings in jagged ferns, and short icicles hang from the shaft. No bow, no bone in this cell.
+> 3. **Lock shields** (two of the rank become a wall; accent: deep crimson). Seen straight from the front: **two** curved oblong legion
+>    shields side by side, their edges overlapping, faded **deep crimson** paint worn to the wood; over the rims two bronze helms
+>    with skulls in them, dim bone between the cheek-guards, and three arrows broken on the boards. The shields fill the cell.
+> 4. **Pilum in the shield** (a thrown spear that spoils it; accent: grass green). A living man's round wooden shield, painted **grass
+>    green**, seen three-quarters, dragged down to the ground by a long **pilum** stuck through its middle, the thin iron shank
+>    **bent** under its own wooden shaft's weight, the butt in the mud; the man's leather-sleeved forearm, coming from the left
+>    edge, still in the straps and pulled down with it.
+> 5. **None shall pass** (whoever steps up is struck and stopped; accent: bright orange). A skeleton in rust-black mail and a bronze helm,
+>    seen from the front, whole, feet wide apart between **two leaning standing stones** spotted with **bright orange** lichen, a
+>    huge rusted two-handed sword held level across its body from stone to stone like the bar of a gate. Still, square, shut.
+> 6. **Grave grip** (a cold hand that takes a man's strength; accent: violet). Very close: a **slate-blue** draugr's hand with black nails,
+>    its forearm coming from the right edge in a rusted mail sleeve, clenched round a living man's bare forearm that comes from
+>    the left edge; under the fingers his skin is dead white and round them bruised **violet**, the veins dark up to his elbow; his
+>    own fingers hang open and slack.
+> 7. **Sworn swap** (a guard takes his comrade's place; accent: marigold yellow). Seen from a little above: a big draugr with a raised round
+>    shield painted **marigold** strides to the front, seen from the front; past his hip, going the other way and half hidden by
+>    him, a skeleton steps back into the dark, its back to us. Two sets of footprints in the mud cross in an X between them.
+> 8. **Raider's rush** (runs in and chops from far off; accent: turquoise). Seen from the side, low: a draugr in full run from left to right,
+>    leaning far forward, mud flying, a **very long two-handed axe** swung out ahead of him at the full length of its haft, a
+>    **turquoise** wool cloak streaming flat behind; the axe head alone reaches the right edge. Speed and length are the picture.
+> 9. **Champion's challenge** (names one man, who may fight no one else; accent: royal blue). A towering draugr in green-aged bronze plate and
+>    spectacle helm, seen from the front from the waist up, one arm stretched straight toward us, pointing a great rusted
+>    greatsword over our heads by its hilt so its point comes at us, foreshortened; a torn **royal blue** baldric across the
+>    breastplate. A man called out, not a man struck.
+> 10. **Raise the fallen** (a dead man stands up against his friends; accent: blood red). A **slate-blue** hand, palm up, fingers curling, hangs
+>    in from the top right edge at the end of a mailed arm; below it, from a patch of churned mud, a slain mercenary is
+>    getting up on one elbow and one knee: his own iron nasal helmet and quilted jack, a **blood-red** scarf at the neck, but
+>    the face under the nasal is **bare skull** and the hand on the ground is bone. One body, half risen, in a living man's gear.
+> 11. **Command of the dead** (one of his moves at his word; accent: emerald green). A draugr lord's head and shoulders from behind at the
+>    lower left, cut by the bottom edge, his arm out, the hand in a rusted mail mitten with one finger pointing right; at the
+>    end of the gesture, small and whole, a skeleton in a bronze helm lunges the way he points, spear forward, a strip of
+>    **emerald** cloth on its shaft. The order goes from the large hand to the small figure.
+> 12. **Grave chill** (every hand near him stiffens; accent: cyan). Seen from above at a slant: an iron-shod draugr's boot, cut by the top
+>    edge, planted in the middle of a patch of dark grass; from it the grass is frozen stiff in a **star of white-cyan rime**, and at
+>    the patch's rim three living men's dropped weapons, a sword, an axe and a spear, lie furred with the same frost. Frost on
+>    things, no mist, no drawn ring.
+> 13. **Wake the host** (three dead claw up round their king; accent: ochre gold). A bare burial mound, dark earth, seen from the front: out
+>    of three cracks in it come, at three different heights, a bony arm gripping a rusted sword, a skull in a bronze helm
+>    with one shoulder through, and a skeleton out to the waist pushing itself up on both hands; on the mound's top, thrust
+>    into the soil, a king's **ochre-gold** banner pole with a rag on it. Three at once is the picture: unlike cell 10.
+> 14. **Word of the king** (one word and men freeze with dread; accent: magenta). Seen from the front: a living soldier alone, whole, rigid,
+>    arms clamped to his sides, his sword fallen at his feet, his dim face under the nasal bar wide-eyed with the mouth open;
+>    his **magenta** cloak and the dust round his boots are blown straight back, away from us, as by a great voice from where we
+>    stand. At the bottom edge, near us and dark, only the three broken points of an old crown.
+> 15. **Crown's due** (he takes a man's life for his own; accent: ruby). Very close: a draugr king's armoured hand in green-aged bronze plate,
+>    coming from the top right edge, laid flat on a living man's mailed chest, which is cut off by the left and bottom edges;
+>    between the fingers thin threads of **ruby** blood run **upward**, along the bronze and into the seams of the gauntlet, whose
+>    dead blue wrist has turned a living pink. No fangs, no goblet.
+> 16. **Wrench it free** (a man pulls the pilum out of his shield; accent: warm tan). The living man's answer to cell 4: seen from the side, a
+>    mercenary in a **warm tan** quilted jack and an iron helmet, whole, one boot braced against the front of his plain dark
+>    shield lying on the ground, both hands on the shaft, wrenching the bent pilum out in a burst of splinters; its barbed
+>    point is just coming free. Effort and splinters, not a throw.
+
+## Sheet F: the undead's passives (15 cells, 5 across and 3 down)
+
+38f's fourteen, and the emblem of their branch. **To cut**: `--grid=5x3 --size=48` into `assets/ui/skill_icons/`; the fourteen come off
+`TO_PAINT` in `tests/progression_test.gd`, and `GameData.SKILL_BRANCHES["undead"]`'s `icon` takes `undead_branch`.
+
+| Cell | Name | File |
+|---|---|---|
+| 1-5 | Reassemble, Dogged, Ranked volley, Legion drill, Over the ranks | `reassemble`, `dogged`, `ranked_volley`, `legion_drill`, `over_the_ranks` |
+| 6-10 | Grave oath, Unfeeling, Lord's shield, Long reach, Deathless | `grave_oath`, `unfeeling`, `lords_shield`, `long_reach`, `deathless` |
+| 11-15 | Lord of the barrow, Bound to him, The dead march at his word, Throne-sitter, the branch's emblem | `lord_of_the_barrow`, `bound_to_him`, `dead_march`, `throne_sitter`, `undead_branch` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_f.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/action_icons/sheet_e.jpeg; art_source/pixellab/anims/skeleton/idle/frame_000.png; art_source/pixellab/anims/draugr_male/idle/frame_000.png | prefix: Create an image, wide 5:3, painted in exactly the same style as the first two attached sheets. | grid: 5x3 | note: the undead's passives; the last two attachments only show what a skeleton and a draugr look like -->
+> [the monster icon style above]
+>
+> **This sheet has 15 icons, not 16: exactly 5 across and 3 down**, equal square cells, everything else as said above. The first
+> two attached sheets are the **style**. The last two are tiny pixel figures of a skeleton and a draugr, attached **only to show
+> their colours and build**: paint them in the style of the first two, larger and in full detail, never as pixels.
+> The dead are of two kinds, and must never be taken for one another:
+> - the **skeletons**: bare, dry, **yellowed bone** stained brown at the joints, no skin, no flesh, deep black sockets with one
+>   tiny cold **pale-blue** point of light in each, worn gear of a forgotten legion: a dark green-bronze helm with broad
+>   cheek-guards and a ragged crest of black horsehair, rust-black mail, rotted leather straps, a curved oblong shield;
+> - the **draugr**: drowned northmen, big and heavy, **whole and fleshed**: tight **slate-blue, leathery skin** over hard muscle,
+>   hollow cheeks, a grey braided beard, small dead white eyes, black nails; a round iron helm with two "spectacle" eye-guards
+>   and a curtain of rusted mail, a hauberk crusted with grave rust, earth and roots caught in it.
+> None is a green rotting zombie, a ghost, a mummy, a red-eyed demon, a robed necromancer or a clean anatomy model; nothing
+> trails coloured smoke or magic light. Living people are mercenaries in leather, mail and iron helmets, faces dim under a
+> nasal bar or turned from us.
+>
+> The 15 icons, left to right, top to bottom:
+>
+> 1. **Reassemble** (cut down, its bones stand up again; accent: teal). A skeleton **half rebuilt**: the legs, hips and spine already stand on
+>    a patch of earth, and its own right arm, joined at the shoulder, is setting the skull back on the neck; the left arm's
+>    bones still lie at its feet beside a broken sword, a **teal** rag round the hips. Upright and mending itself, never a mound.
+> 2. **Dogged** (it follows whoever steps away; accent: rust orange). Seen from behind a fleeing man at knee height: his **rust-orange** cloak and
+>    one running boot leave by the right edge; right behind him, a whole step nearer to us than he would like, a skeleton walks
+>    after him in profile, unhurried, one bony hand closed on the cloak's hem. No blow: only that it will not let go.
+> 3. **Ranked volley** (many bows on one man; accent: scarlet). One round target shield of a living man lying against a stump on a patch of
+>    ground, seen from the front, with **five** black arrows standing in it so close together that they touch, all from the
+>    same slant, their fletching **scarlet**; a sixth just arriving from the upper left. No archer in the cell.
+> 4. **Legion drill** (each comrade beside it makes it safer; accent: bronze green). Seen from the side in a strict row: three skeleton
+>    legionaries, whole, one behind the other's shoulder, helms, spears and shields at **exactly the same angle** as if one man
+>    were painted three times, left feet forward, the shields' faces **bronze green**. A march, open ranks: not a wall of shields.
+> 5. **Over the ranks** (it throws over its own side's heads; accent: sky blue). Seen from the side: at the bottom the tops of three bronze
+>    helms with black crests, cut off by the bottom edge; high over them a long pilum in flight from left to right, a strip
+>    of **sky-blue** cloth fluttering from its shaft, and at the left edge the bony arm that has just let it go, fingers open.
+> 6. **Grave oath** (its neighbour's fall makes it stronger; accent: amber). A skeleton warden on one knee in profile, mail and helm, its forehead
+>    against the pommel of a great rusted sword planted upright, one bony hand laid on a comrade's skull on the ground
+>    before it, a string of **amber** beads wound round that hand. Grief and a promise: the head is bowed, nothing moves.
+> 7. **Unfeeling** (the first wound does nothing; accent: moss green). A draugr's bare **slate-blue** chest and shoulders from the front, cut off by
+>    the edges below the neck and at the ribs, a living man's sword run in to half its blade just under the collarbone: **no
+>    blood**, only a trickle of dry earth, and **moss green** growing round older holes; his own hand, thumb and one finger, holds
+>    the blade as one picks off a burr.
+> 8. **Lord's shield** (safer beside his lord; accent: imperial purple). A draugr huscarl from the front at the right, his round iron-bossed shield
+>    held out **not before himself but across** the left half of the cell, where behind it only an old lord's **purple** cloak and the
+>    hilt of his sword show, cut by the left edge. The guard looks at us, the lord is hidden.
+> 9. **Long reach** (its axe strikes from two paces off; accent: copper). Seen from the side: a very long axe haft runs level across the whole
+>    cell from a draugr's two slate-blue hands at the left edge to a broad bearded blade of bright **copper**-edged iron at the
+>    right, and under its middle a living man's short sword, thrust from the right edge, ends in the empty air far short of
+>    the hands. The length of the one against the other is the picture.
+> 10. **Deathless** (a killing blow leaves him standing; accent: fire red). A draugr champion from the front, whole, on one knee and **getting
+>    up**, plate split open from shoulder to hip, three broken spears and an axe standing in him, one gauntlet on the ground
+>    and the other already on his greatsword; behind the spectacle guards his white eyes are open, a **fire-red** sash hangs cut
+>    in two. In the foreground two living men's boots step back.
+> 11. **Lord of the barrow** (the dead near him strike surer; accent: antique gold). The **stone doorway** of a barrow, seen from the front: two
+>    uprights and a lintel under turf; in it, filling it, a draugr lord standing with his hands on the pommel of a mace, a heavy
+>    **antique-gold** ring round his neck; on either side of the door a skeleton stands to attention, turned toward him, half
+>    his height. A lord at home, at rest.
+> 12. **Bound to him** (when he falls, the skeletons falter; accent: hot pink). A draugr's **slate-blue** fist, coming down from the top edge, holds a
+>    bundle of **hot-pink** cords, dyed sinew; each runs down to the wrist or the neck of one of three small skeletons below;
+>    **one cord has snapped**, and its skeleton is sagging apart at the knees while the other two still stand straight.
+> 13. **The dead march at his word** (all of them faster at the start; accent: lime green). Seen from low in front: many bony feet and shin bones
+>    in rotted sandals, all striding at us in step over a patch of mud, the first foot huge and lifted, spear butts between
+>    them, the bodies cut off by the top edge above the knees; crushed under the nearest heel a **lime-green** sprig of fern.
+> 14. **Throne-sitter** (unmoved, his armor mends; accent: lapis blue). A barrow king from the front, whole, seated on a high-backed seat of rough
+>    stone slabs, green-aged bronze plate, a helm with a mask of beaten gold, a mace across the knees; roots have grown over
+>    his feet and round the arms of the seat, and on his breastplate a great dent is closing, its edges drawn together with
+>    bright new metal; a **lapis-blue** mantle on the shoulders. He has not moved in a thousand years.
+> 15. **The emblem of the undead** (the sign of the whole kind; accent: bone white). No scene: one bold emblem, centred. A skull from the front in
+>    an old bronze legion helm with broad cheek-guards, a pale-blue point deep in each socket, over two crossed rusted swords,
+>    points down, with a sprig of dry grave ivy through the teeth. Simple and heavy: the **bone white** face is the brightest thing on
+>    the sheet and must read at the smallest size.

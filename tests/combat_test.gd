@@ -344,6 +344,7 @@ func _test_shared_mechanics() -> void:
 	_test_wolf_kits()
 	_test_spider_kits()
 	_test_boar_kits()
+	_test_undead_kits()
 
 	# Where the summoned come in, and which bodies can be raised.
 	var edges: Array = b.mech.edge_cells(Vector2i(3, 5), 3)
@@ -681,6 +682,147 @@ func _test_boar_kits() -> void:
 	_check(not b.mech.burdened(razor) and razor.ap == 6 and razor.fatigue == 25, "it shakes it all off: its AP and 15 fatigue back")
 	for pair in [[boar, "charge"], [boar, "toss"], [great, "trample"], [great, "stand_at_bay"], [great, "shoulder_barge"], [razor, "razor_sweep"], [razor, "gouging_run"], [razor, "shake_it_off"]]:
 		_check(b.action_desc(pair[0], pair[1]).length() > 60, "the tooltip says what %s does" % pair[1])
+
+
+## Step 38f: the undead's kits by the rules: the ranks' shields and drill, the volley, the oath, the shield near its lord, the heap, what
+## a cold hand and a pilum leave, the long rush, the lords' bodies and reach, and what the AI makes of them.
+func _test_undead_kits() -> void:
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	b.round_number = 2
+	var merc := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var archer := _add_unit(b, "raider_archer", GameData.TEAM_PLAYER, Vector2i(5, 8))
+	var legion: Array = [Vector2i(9, 5), Vector2i(9, 6), Vector2i(9, 7)].map(func(c): return _add_unit(b, "grave_legionary", GameData.TEAM_ENEMY, c))
+	for u in legion + [merc, archer]:
+		u.ap = 9
+	# The drill and the locked shields.
+	var drill: Array = b.role_defenses(legion[1], false)
+	_check(drill == [["legion_drill", 10]] and b.role_defenses(legion[0], false) == [["legion_drill", 5]], "the drill: +5 for each legionary beside it (%s)" % [drill])
+	_check(b.can_use_ability(legion[1], "lock_shields"), "with one beside it, it can lock shields")
+	legion[1].locked = true
+	_check(not b.mech.locked_up(legion[1]), "one shield alone locks nothing")
+	legion[0].locked = true
+	_check(b.mech.locked_up(legion[1]) and b.role_defenses(legion[1], false).has(["lock_shields", 15]) and legion[1].stance() == "lock_shields", "two do: +15 Defense")
+	archer.cell = Vector2i(5, 6)
+	_check(b.hit_chance(archer, legion[1], archer.cell) == 0, "a shot from the front does nothing")
+	_check(b.hit_chance(archer, legion[1], Vector2i(13, 6)) > 0, "... one from behind does")
+	legion[1].clear_stances()
+	_check(not legion[1].locked, "... until its next turn")
+	legion[0].clear_stances()
+	for u in legion.slice(1):
+		b.units.erase(u)
+	_check(b.ability_block_reason(legion[0], "lock_shields") == "No shield of the rank next to it to lock with.", "alone it cannot")
+	# The archers' volley and their cold arrow.
+	var bones: Array = [Vector2i(9, 9), Vector2i(9, 10)].map(func(c): return _add_unit(b, "skeleton_archer", GameData.TEAM_ENEMY, c))
+	merc.volley = [bones[0]]
+	merc.volley_round = 2
+	_check(b.mech.scent_hits(bones[1], merc, true) == [["ranked_volley", 10]] and b.mech.scent_hits(bones[0], merc, true).is_empty(), "the second archer at the same man: +10, the first nothing for himself")
+	b.round_number = 3
+	_check(b.mech.scent_hits(bones[1], merc, true).is_empty(), "... this round only")
+	var quick := b.round_initiative_of(merc)
+	b.mech.chill(merc, 10, 0, 1)
+	_check(b.round_initiative_of(merc) == quick - 10, "a cold arrow slows him")
+	b.round_number = 5
+	_check(b.round_initiative_of(merc) == quick, "... for a round")
+	b.mech.chill(merc, 15, 10, 2)
+	_check(b.mech.scent_hits(merc, bones[0], false) == [["grave_chill", -10]], "a grave chill: 10 less to hit")
+	merc.cold_until = 0
+	# Over the ranks.
+	var jav := _add_unit(b, "grave_javelineer", GameData.TEAM_ENEMY, Vector2i(9, 5))
+	b.units.erase(legion[0])
+	legion[0].cell = Vector2i(7, 5)
+	b.units.append(legion[0])
+	_check(b.cover_count(jav, merc, jav.cell, merc.cell) == 0 and b.cover_count(bones[0], merc, Vector2i(9, 5), merc.cell) == 1, "a javelineer throws over its own ranks, an archer cannot")
+	# The pilum: only at a shield, which then counts for nothing until it is wrenched free.
+	jav.data.set_gear("left_hand", "grave_pilum")
+	jav.ap = 9
+	jav.cell = Vector2i(7, 6)
+	merc.cell = Vector2i(6, 5)
+	merc.data.set_gear("left_hand", "")
+	_check(jav.data.hand_of("pilum_in_the_shield") == "left_hand" and b.ability_targets(jav, "pilum_in_the_shield").is_empty(), "no shield, nothing to foul")
+	merc.data.set_gear("left_hand", "wooden_shield")
+	_check(b.ability_targets(jav, "pilum_in_the_shield") == [merc], "a shield: from the hand that throws")
+	var guard := b.target_defense(jav, merc, false)
+	merc.shield_fouled = true
+	_check(b.target_defense(jav, merc, false) == guard - merc.data.shield_defense(false) and b.actions_of(merc).has("wrench_free") and b.can_use_ability(merc, "wrench_free"), "fouled, it counts for nothing, and he can wrench it free")
+	merc.shield_fouled = false
+	jav.data.set_gear("left_hand", "")
+	_check(not jav.data.action_ids().has("pilum_in_the_shield"), "with nothing left to throw, no such action")
+	for u in [jav, legion[0]] + bones:
+		b.units.erase(u)
+	# The warden: bars the way; its oath.
+	merc.cell = Vector2i(5, 5)
+	var warden := _add_unit(b, "barrow_warden", GameData.TEAM_ENEMY, Vector2i(9, 5))
+	var skel := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(9, 6))
+	warden.barring = true
+	_check(b.whirl_threats(merc, Vector2i(7, 5), Vector2i(8, 5)) == [warden], "barring the way, it strikes whoever steps up")
+	warden.clear_stances()
+	b.mech.oath(skel, merc)
+	_check(warden.gift_ap == 3 and b.mech.scent_hits(warden, merc, false) == [["grave_oath", 10]], "its neighbour falls: 3 AP more and +10 on whoever did it")
+	warden.gift_ap = 0
+	# The heap: half from blades, double from a mace; it holds nobody.
+	skel.armor_lost = 999
+	merc.data.set_gear("right_hand", "sword")
+	var cut := b.damage_range(merc, skel)
+	skel.set_heaped(true)
+	_check(absi(b.damage_range(merc, skel).y * 2 - cut.y) <= 1 and not b.exerts_zoc(skel), "a heap: a sword does half")
+	merc.data.set_gear("right_hand", "club")
+	var crush := b.damage_range(merc, skel)
+	skel.set_heaped(false)
+	_check(absi(crush.y - b.damage_range(merc, skel).y * 2) <= 1, "... a club double")
+	skel.data.hp = 10
+	skel.cell = Vector2i(6, 5)
+	_check(not b.ai.should_heap(skel), "it does not heap up beside a club")
+	merc.data.set_gear("right_hand", "sword")
+	_check(b.ai.should_heap(skel), "... but beside a sword, badly hurt, yes")
+	b.units.erase(skel)
+	b.units.erase(warden)
+	# The draugr: the huscarl by its lord, the reaver's long rush, the unfeeling and the deathless.
+	var huscarl := _add_unit(b, "draugr_huscarl", GameData.TEAM_ENEMY, Vector2i(12, 5))
+	var lord := _add_unit(b, "draugr_lord", GameData.TEAM_ENEMY, Vector2i(14, 5))
+	_check(b.role_defenses(huscarl, false).has(["lords_shield", 10]) and b.mech.aura(huscarl, "hit") == 5, "within 3 tiles of its lord: +10 Defense, and +5 to hit")
+	lord.cell = Vector2i(17, 5)
+	_check(b.role_defenses(huscarl, false).is_empty(), "... no farther")
+	var reaver := _add_unit(b, "draugr_reaver", GameData.TEAM_ENEMY, Vector2i(10, 5))
+	reaver.ap = 9
+	_check(b.mech.run_path(reaver, merc, 3, b.mech.rush_end(reaver)) == [Vector2i(9, 5), Vector2i(8, 5), Vector2i(7, 5)] and b.ability_targets(reaver, "raiders_rush") == [merc], "a reaver rushes three tiles and strikes from two away")
+	var champion := _add_unit(b, "draugr_champion", GameData.TEAM_ENEMY, Vector2i(7, 8))
+	champion.ap = 9
+	_check(b.ai.challenge_pick(champion) != null and b.ability_targets(champion, "champions_challenge").has(archer), "a champion challenges whom it sees")
+	archer.called_by = champion
+	merc.called_by = champion
+	_check(b.ai.challenge_pick(champion) == null, "... once each")
+	archer.called_by = null
+	merc.called_by = null
+	# The lord: people's bodies within four tiles, not beasts'.
+	for u in [huscarl, reaver, champion]:
+		b.units.erase(u)
+	lord.cell = Vector2i(10, 10)
+	lord.ap = 9
+	_check(b.ability_block_reason(lord, "raise_the_fallen") == "No body near enough to raise.", "nobody fallen, nobody to raise")
+	var fell := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(12, 10))
+	var hound := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(11, 10))
+	fell.data.set_gear("right_hand", "war_axe")
+	fell.data.set_gear("chest", "chainmail")
+	for u in [fell, hound]:
+		b.units.erase(u)
+		b.mech.note_fall(u, "blunt")
+	_check(b.mech.raisable(lord).size() == 1, "a man's body can be raised, a wolf's cannot")
+	b.mech.raise_the_fallen(lord)
+	var up: BattleUnit = b.units[-1]
+	_check(up.team == GameData.TEAM_ENEMY and up.cell == Vector2i(12, 10) and up.data.race_id == "skeleton" and up.data.gear("right_hand") == "war_axe" and up.data.gear("chest") == "chainmail",
+		"he stands up a skeleton, in his own mail, his own axe in hand, against his friends")
+	_check(up.summoned and up.risen and up.data.display_name.contains(fell.data.display_name) and b.mech.raisable(lord).is_empty() and fell.data.gear("right_hand") == "war_axe", "... once, his name on him, his own gear still his")
+	for id in GameData.KITS["draugr_lord"]["actions"] + GameData.KITS["barrow_king"]["actions"]:
+		_check(b.action_desc(lord, id).length() > 60, "the tooltip says what %s does" % id)
+	# The search (a host stood still for a hundred rounds): at the other side's front with nobody known, it looks on.
+	b.fog = true
+	var host := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(BattleGrid.front_column(Battle.MAP_W, true), 8))
+	b.refresh_fog()
+	b.last_seen = {}
+	var look: Array = b.search_cells(host)
+	_check(not look.is_empty() and look.all(func(c): return c.x <= host.cell.x and not b.enemy_seen_cells.has(c)), "where nobody of its own can see, on the company's side")
+	b.fog = false
 
 
 func _under(b: Battle, u: BattleUnit) -> BattleUnit:

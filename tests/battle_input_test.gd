@@ -1452,6 +1452,102 @@ func _test_shared_mechanics() -> void:
 	blows = told.call("rolled")
 	await _battle.use_ability(other, "razor_sweep")
 	_check(told.call("rolled") >= blows + 2, "its sweep strikes everyone beside it")
+	# Step 38f, the undead's at work: a heap, a cold arrow, a barred way, a follower, a cold hand, a swap, the first wound, the last,
+	# a lord's command and chill, a king's host, word and due.
+	var as_kit := func(u: BattleUnit, kit_id: String, weapon: String, cell: Vector2i):
+		u.data.kit_id = kit_id
+		u.data.skills = GameData.KITS[kit_id]["skills"].duplicate()
+		u.data.set_gear("right_hand", weapon)
+		fresh.call(u, cell)
+	us.data.melee_skill = 300
+	as_kit.call(other, "skeleton", "rusted_sword", Vector2i(9, 12))
+	await _battle.use_ability(other, "heap_of_bones")
+	_check(other.heaped and other.resting and _battle.hud._stance_text(other).contains("A heap of bones"), "it falls into a heap, and its turn is over")
+	other.set_heaped(false)
+	other.resting = false
+	fresh.call(us, Vector2i(8, 12))
+	_place(mate, Vector2i(1, 1))
+	other.data.melee_skill = -300
+	await _battle.perform_move(us, [Vector2i(7, 12)])
+	_check(other.cell == Vector2i(8, 12) and other.dogged_used and told.call("comes after") == 1, "it follows whoever steps away, at once")
+	as_kit.call(other, "barrow_warden", "rusted_greatsword", Vector2i(9, 12))
+	other.data.melee_skill = -300
+	await _battle.use_ability(other, "none_shall_pass")
+	fresh.call(us, Vector2i(7, 12))
+	await _battle.perform_move(us, [Vector2i(8, 12), Vector2i(8, 11)])
+	_check(us.cell == Vector2i(8, 12) and other.bay_struck == [us], "a barred way: a miss, and still he goes no farther (%s)" % us.cell)
+	other.clear_stances()
+	other.data.melee_skill = 300
+	as_kit.call(other, "skeleton_archer", "bone_bow", Vector2i(9, 10))
+	other.data.set_gear("usable", "arrow_quiver")
+	other.data.ranged_skill = 300
+	other.shots = 0
+	fresh.call(us, Vector2i(6, 10))
+	us.ap_penalty = 0
+	await _until(func():
+		other.shots = 0
+		fresh.call(other, Vector2i(9, 10))
+		await _battle.use_ability(other, "grave_cold_arrow", us), func(): return us.cold_until > 0)
+	_check(us.ap_penalty >= 1 and us.cold_initiative == 10 and us.volley == [other] and _battle.hud._stance_text(us).contains("Chilled"), "a cold arrow slows him, and the volley counts it")
+	us.cold_until = 0
+	as_kit.call(other, "draugr", "bearded_axe", Vector2i(7, 10))
+	us.fatigue = 0
+	await _until(func():
+		fresh.call(other, Vector2i(7, 10))
+		await _battle.use_ability(other, "grave_grip", us), func(): return us.cold_grip)
+	_check(us.fatigue >= 15 and _battle.breath_back(us) == 0, "a cold hand: fatigue, and no breath back")
+	us.cold_grip = false
+	other.unfeeling_used = false
+	hp = other.data.hp
+	await _until(func(): await _battle._resolve_attack(us, other), func(): return other.unfeeling_used)
+	_check(other.data.hp == hp and told.call("feels nothing") == 1, "its first wound does nothing")
+	as_kit.call(foe, "skeleton", "rusted_sword", Vector2i(8, 11))
+	as_kit.call(other, "draugr_huscarl", "flanged_mace", Vector2i(8, 12))
+	other.data.set_gear("left_hand", "legion_shield")
+	await _battle.use_ability(other, "sworn_swap", foe)
+	_check(other.cell == Vector2i(8, 11) and foe.cell == Vector2i(8, 12) and other.shield_wall, "a huscarl takes its place, its shield up")
+	other.data.set_gear("left_hand", "")
+	other.clear_stances()
+	as_kit.call(other, "draugr_champion", "barrow_greatsword", Vector2i(7, 10))
+	other.deathless_used = false
+	other.data.hp = 3
+	await _until(func(): await _battle._resolve_attack(us, other), func(): return other.deathless_used)
+	_check(other.is_alive() and other.data.hp == 1 and told.call("lose heart") >= 1, "a deathless one stands with 1 Health")
+	other.data.hp = 300
+	await _battle.use_ability(other, "champions_challenge", us)
+	_check(us.called_by == other, "it calls him out")
+	us.called_by = null
+	as_kit.call(other, "draugr_lord", "flanged_mace", Vector2i(7, 10))
+	await _battle.use_ability(other, "command_of_the_dead", foe)
+	_check(foe.gift_ap == 4 and _battle.hud._stance_text(foe).contains("4 more AP"), "a lord commands one of his: 4 AP on its next turn")
+	foe.gift_ap = 0
+	other.ap = 9
+	await _battle.use_ability(other, "grave_chill")
+	_check(us.cold_hit == 10 and _battle._attack_tooltip(us, other).contains("Grave chill"), "his chill, and the odds say so")
+	us.cold_until = 0
+	us.cold_hit = 0
+	as_kit.call(other, "barrow_king", "flanged_mace", Vector2i(7, 10))
+	many = _battle.units.size()
+	await _battle.use_ability(other, "wake_the_host")
+	_check(_battle.units.size() == many + 3 and _battle.units[-1].data.kit_id == "skeleton", "a king wakes three of his host")
+	for u in _battle.units.slice(-3):
+		_battle.units.erase(u)
+		u.queue_free()
+	us.data.resolve = -500
+	await _until(func():
+		fresh.call(other, Vector2i(7, 10))
+		await _battle.use_ability(other, "word_of_the_king"), func(): return us.frozen)
+	_check(us.frozen and _battle.hud._stance_text(us).contains("Frozen"), "one word, and he freezes")
+	us.frozen = false
+	other.data.hp = 100
+	hp = us.data.hp
+	await _until(func():
+		fresh.call(other, Vector2i(7, 10))
+		await _battle.use_ability(other, "crowns_due", us), func(): return us.data.hp < hp)
+	_check(hp - us.data.hp >= 8 and hp - us.data.hp <= 12 and other.data.hp == 100 + hp - us.data.hp, "the crown's due: what he loses, the king gets")
+	foe.data.skills = []
+	other.data.skills = []
+	us.set_morale(GameData.Morale.STEADY)
 	other.data.melee_skill = -300
 	us.ap_penalty = 0
 	mate.ap_penalty = 0

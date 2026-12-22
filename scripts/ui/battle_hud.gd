@@ -699,6 +699,24 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("In a cocoon: out of the fight, poisoned each turn, until a friend next to them cuts them free"))
 	if u.interposing:
 		parts.append(tr("Stands guard: takes the first blow meant for a friend next to it, and strikes back"))
+	if u.heaped:  # step 38f
+		parts.append(tr("A heap of bones: cuts, thrusts and arrows do half, blunt blows double"))
+	if u.locked:
+		parts.append(tr("Shields locked: +%d Defense beside another, and no shot from the front") % GameData.LOCK_DEFENSE)
+	if u.barring:
+		parts.append(tr("Bars the way: whoever steps next to it is struck and goes no farther"))
+	if u.shield_fouled:
+		parts.append(tr("A pilum in the shield: it counts for nothing until wrenched free"))
+	if u.cold_grip:
+		parts.append(tr("A cold hand on the arm: no breath back until the end of their next turn"))
+	if u.frozen:
+		parts.append(tr("Frozen with dread: loses the next turn"))
+	if u.cold_until >= battle_round and u.cold_until > 0:
+		parts.append(tr("Chilled: -%d Initiative, %d%% less to hit, to the end of round %d") % [u.cold_initiative, u.cold_hit, u.cold_until])
+	if u.gift_ap > 0:
+		parts.append(tr("%d more AP on its next turn") % u.gift_ap)
+	if u.deathless_used:
+		parts.append(tr("Deathless: spent this battle"))
 	if u.at_bay:  # step 38e
 		parts.append(tr("At bay: gores whoever steps next to it"))
 	if u.bristled:

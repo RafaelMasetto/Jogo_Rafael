@@ -2,7 +2,7 @@
 
 *A design sheet, **approved by the owner as written** (2026-12-21). **38a, the shared mechanics,
 is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **All the beasts are in**: 38b, the ants, 38c,
-the wolves, 38d, the spiders, and 38e, the boars (2026-12-21); the armed peoples wait for their parts. Numbers are first guesses, to be tuned by the balance runs.*
+the wolves, 38d, the spiders, and 38e, the boars (2026-12-21); of the armed peoples the undead (38f, 2026-12-22), the orcs and goblins wait for their parts. Numbers are first guesses, to be tuned by the balance runs.*
 
 ## Why
 
@@ -345,7 +345,7 @@ the walk.
   again, armor wear), each with tests.~~ Done 2026-12-21 (see below).
 - ~~**38b**: the ants (they are the newest, and the clearest case).~~ Done 2026-12-21 (see below).
 - ~~**38c**: the wolves~~ (done 2026-12-21, see below), ~~**38d** the spiders, **38e** the boars~~ (done 2026-12-21, see below).
-- **38f**: the undead (signatures, passives, the two lords' kits).
+- ~~**38f**: the undead (signatures, passives, the two lords' kits).~~ Done 2026-12-22 (see below).
 - **38g**: the orcs, **38h** the goblins (the same).
 - **38i**: the beast action prompts rewritten for the new kits; then balance runs per kind.
 
@@ -430,3 +430,32 @@ Each part: tooltips with the numbers and the answer, translations, the AI, tests
   dead a battle against a Normal and a Legendary sounder, none against a Very strong one (none at all before). **The boars are
   still the mildest of the beasts.**
 - **Thick hide** is gone from the game with them (its 18 armor is in each hide).
+
+## How 38f built the undead
+
+- **Where it lives**: a kit's `"actions"` (on top of its gear's) and `"skills"`; the passives are a skill branch, `undead`, that nobody
+  can learn. **Hollow ribs** and **Cold flesh** are the peoples' own traits, as before.
+- **More AP comes on the next turn** (Grave oath, Command of the dead), not at once: a turn already over does not open again.
+- **Locked shields** stop shots only from the side they face, and only while two stand locked beside each other. The legionary has to
+  act to lock; its neighbour is locked with it.
+- **Pilum in the shield** does 30% of a throw's damage besides, and costs the bearer 3 AP and 6 fatigue to wrench free.
+- **Raider's rush** ends two tiles away when it can: the reaver strikes from there, out of a sword's reach.
+- **Champion's challenge** needs no roll. The AI calls out whoever not beside it would hurt it the most, those who shoot
+  first, and nobody already called out.
+- **Raise the fallen** takes people's bodies only, the nearest first. The risen wear a copy of what the dead wore, are not raised
+  twice, and leave no loot.
+- **Grave chill** lasts this round and the next two. **Throne-sitter** mends 10 armor a turn instead of giving 15.
+- **Tuned by the runs** (same seeds, old undead against new; won of fought):
+
+  | Host | Old | New |
+  |---|---|---|
+  | Normal | 7 of 8 | 6 of 8 |
+  | Strong | 5 of 5 | 5 of 5 |
+  | Very strong | 0 of 5 | 1 of 5 |
+  | Deadly | 2 of 5 | 2 of 5 |
+  | Legendary | 4 of 5 (1.6 dead) | 3 of 5 (3.8 dead) |
+
+  Switching parts off showed that the **lords' kits** decide the late battles (without them 4 of 4 were won, with them none), so the hosts
+  they lead lost two bodies each, Command of the dead comes every fourth turn, Crown's due every third, and every undead has less Health
+  and most less skill than before. **Very strong hosts were already the hardest of the five** against the runs' company, and still are.
+- **A side that sees nobody** now searches the other side's ground: one run stood still from round 70 to 150 over a last man in a corner.

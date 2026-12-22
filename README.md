@@ -509,14 +509,29 @@ or just open `project.godot` in an installed Godot 4.7.
   counters beside their icons (food in days, for the company and an escort's people; red under 2 days), the **Company
   screen** lists each one after the gear in the stash, with what is left and when it spoils. A new company sets out
   with a sack of grain, bread and cheese, two tool rolls and bandages (40 food, 20 tools, 10 medicine); difficulty
-  settings will set it later. The **market** has a *Supplies* section: each settlement sells what its kind and region
-  make (grain in villages and castles, salt pork in towns and cities, hardtack in cities and castles, dried fish in
-  the North and the West, herbs outside the North and the Desert, tools everywhere, the surgeon's chest in cities and
-  castles), as many as you want; a sacked one sells no food and asks double for the rest. Prices for now (a stand-in
-  until step 32's production and trade): the worth times a factor for the kind of settlement (food cheapest in
-  villages, tools in towns, medicine in cities) and for the region (food dear in the North and the Desert, cheap in
-  the Heartlands; tools cheap in the North; medicine in the West), divided by the standing; selling pays half, by
-  the units left.
+  settings will set it later. The **market** has a *Supplies* section: each kind of settlement sells its own (grain in
+  villages and castles, salt pork in towns and cities, hardtack in cities and castles, tools everywhere, the surgeon's
+  chest in cities and castles, dried fish and herbs where there is enough of them), as many as you want; a sacked one
+  sells no food and asks double for the rest. The price is the worth times the level of what the thing is made of
+  (*Wares*, next), food by the season too, divided by the standing; selling pays half, by the units left.
+- **Attachments, wares and trade** (step 32a, `Trade`, `Attachments`, `docs/trade.md`, settled with the owner): around every
+  settlement stand its **attachments** (a village and a castle one, a town two, a city three), drawn on the map on tiles of
+  their own (hover one for what it is). Each makes one of eight **wares**: grain, meat, fish, herbs, cloth, hides, timber or
+  iron. The **land** decides the ware (woodcutters by a forest, a mine by the hills, a fishery on the shore) and **who lives
+  there and where** the variety: 56 in all, for each ware an ordinary one, two of certain regions and one for each people (the
+  dwarves' *Deep forge*, the elves' *Old grove*, the winged's *High loom*, the centaurs' *Great herd*). No dice: the same map
+  always has the same ones, and a world hardly repeats itself.
+  - Every settlement has each ware at one of four **levels**, which the market shows in a line of words: **Plenty** (what is
+    made of it costs x0.7), **Enough** (x1), **Short** (x1.35) or **None** (x1.8 for what you sell there; nothing made of it is
+    for sale). Grain goes into bread, grain and hardtack; meat into salt pork and the mule; fish into dried fish; herbs into
+    herbs and the surgeon's chest; cloth into bandages; timber into the cart; iron into the tools. Hides, and the gear, follow in
+    step 32d.
+  - Behind the word is a store in days of the settlement's needs, up to 20 (Short from 1.5, Enough from 5, Plenty from 12).
+    What a place does not make runs down to Short and stays there, as people make do with less. **The merchants' carts** (one a
+    town, two a city) carry what one place has plenty of to where it is short, up to three days away, and come back loaded; 15 in
+    a hundred are robbed. They work out of sight until step 32b. A **sack** leaves a place with no food and little of the rest.
+  - The settlement's window lists what stands around it; its tooltip on the map says what it makes and, once visited, how it
+    was supplied when the company was last there. A new campaign begins with a month of trade behind it.
 - **Tools** (step 30c): the daily mending on the road and in camp (*Armor* below) spends them, a unit for every 10
   points mended (twice as many with a **Blacksmith** in the company), the smallest entries first (scrap iron before a
   tool roll). When they do not reach, each piece mends less; with none, nothing mends until the company buys more or
@@ -1827,7 +1842,8 @@ scripts/
   data/givers.gd              the contract givers (step 28a): roles, personalities, the talks' texts, portraits
   data/deal.gd                the negotiation table (step 28c): the keyword labeller, the giver's rules, the replies
   data/supplies.gd            the supplies (step 30a): food, tools and medicine, their kinds, units and spoiling, the
-                              markets' stand-in prices, the counters, the drawn icons
+                              markets' prices (by the wares, step 32a), the counters, the drawn icons
+  data/attachments.gd         the 56 varieties of what stands around a settlement (step 32a): name, words, ware, whose
   data/seasons.gd             the seasons (step 31): the calendar from the day, the snow's cover, the tints, the words
   ai/negotiator_ai.gd         the negotiator's AI (step 28d): the model's reader and voice, its checks, its download
   data/reputation.gd          standing with settlements and houses: levels, price factors, what changes it
@@ -1845,6 +1861,8 @@ scripts/
                               noble houses and their lands), paths and travel
   world/world_map.gd          map scene: camera, time, clicks, encounters, house lands
   world/enemy_party.gd        enemy warbands of every faction (roaming, chasing)
+  world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
+                              levels, the merchants' carts, the texts
   world/lair.gd               lairs: kinds, where they show up, garrison, how many warbands they send out
   world/town.gd               settlements: villages, towns, cities and castles (recruits, market and contracts)
   world/noble_house.gd        noble houses (name, colours, sigil, seat, rivals and allies)
@@ -2024,9 +2042,9 @@ tools/march_sim.tscn          step 30g: a month's march of a new company through
                               --faction=undead --market-every=7 --quiet`, `--start-day=181` to start in winter (31e:
                               a line for each season in the summary; a few seconds a run, a year about a minute; saves
                               in user://saves_march)
-tools/trade_sim.tscn          step 32's design (docs/trade.md): the draft of settlements' attachments and trade tried on
-                              generated worlds (attachments a world, how scarce each ware is with carts and without, carts
-                              on the road); `-- --worlds=8 --presets=medium --lost=0.15`, or `--one=medium:1` for one world
+tools/trade_sim.tscn          step 32: settlements' attachments and trade (the game's own Trade) on generated worlds: how many
+                              places make each ware, how scarce each is with the carts and without, the carts on the road, how
+                              often a level changes; `-- --worlds=8 --presets=medium`, or `--one=medium:1` for one world
                               settlement by settlement (about ten seconds a preset; saves nothing)
 tools/kit_stats.gd            prints every kit's average stats and level against its numbers before step 13a
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue

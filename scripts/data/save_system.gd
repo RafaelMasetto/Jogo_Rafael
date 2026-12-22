@@ -110,7 +110,9 @@ extends RefCounted
 ## v56: a hands slot (gloves and gauntlets, step 33e): "equipment" may hold "hands"; older saves have it empty.
 ## v57: warbands by step (step 33g): the orcs carry no bows; older saves' orc bows become orc throwing weapons of their
 ## grade (an orc axe in a weapon hand) and their orc archers spear hurlers (GameData.ORC_BOW_IDS, migrate_orc_bows).
-const SAVE_VERSION := 57
+## v58: settlements' attachments and stores (step 32a, Trade): each town's "attachments", "stores", "seen" and "seen_day",
+## the world's "carts"; older saves get their attachments from the map, and a month of trade behind them.
+const SAVE_VERSION := 58
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

@@ -299,6 +299,25 @@ func _add_picture(picture: String, size: Vector2) -> void:
 		_modal_box.add_child(pic)
 
 
+## Step 32a: what stands around a settlement: "Around it: Deep forge (iron) · Goat ledges (meat)"; hover for each.
+static func attachments_row(town: Town) -> Control:
+	var row := HFlowContainer.new()
+	row.name = "AttachmentsRow"
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("h_separation", 18)
+	var head := UIStyle.label(Loc.t("Around it:"), 14, UIStyle.MUTED)
+	head.tooltip_text = Glossary.tip("wares")
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(head)
+	for a in town.attachments:
+		var id := str(a["id"])
+		var l := UIStyle.label("%s (%s)" % [Attachments.place_name(id), Trade.ware_name(Attachments.ware_of(id)).to_lower()], 14, UIStyle.TEXT)
+		l.tooltip_text = Attachments.tip(id)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(l)
+	return row
+
+
 func show_town(town: Town) -> void:
 	_open_modal(Vector2(760, 620), "town")
 	_add_picture(PlacePictures.settlement(town), TOWN_PICTURE)
@@ -336,6 +355,8 @@ func show_town(town: Town) -> void:
 	sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	_modal_box.add_child(sub)
 	_modal_box.add_child(_standing_row(town))
+	if not town.attachments.is_empty():
+		_modal_box.add_child(attachments_row(town))  # step 32a
 	if town.is_sacked(Game.day()):
 		var sacked := UIStyle.wrapped_label(tr("Raiders sacked %s: nobody to hire and nothing to buy until day %d.") % [town.display_name, town.sacked_until], 14, UIStyle.BAD)
 		sacked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

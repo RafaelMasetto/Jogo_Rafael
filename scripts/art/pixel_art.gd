@@ -1309,6 +1309,110 @@ static func lair_texture(kind: String) -> Texture2D:
 	return tex
 
 
+## Step 32a: what stands around a settlement and makes a ware, one drawing per ware (docs/trade.md), until their pixel art.
+const ATTACHMENT_DRAWINGS := {
+	"grain": [
+		"..........WW....",
+		".........WttW...",
+		"........WttttW..",
+		"..y..y..wtddtw..",
+		".yYy.yY.wtddtw..",
+		"yYgyYgyYgyYgyYgy",
+		"gyYgyYgyYgyYgyYg",
+		"YgyYgyYgyYgyYgyY",
+		".GYgyYgyYgyYgG..",
+	],
+	"meat": [
+		"................",
+		".....bb.........",
+		"..bbbbbb........",
+		"..bwbbb....rrr..",
+		"..b...b.rrrrr...",
+		"w..w..w.rkrrrw..",
+		"WwwWwwWwrwwwrWww",
+		"W..W..W..W..W..W",
+	],
+	"fish": [
+		"..w.w.w.w.w.....",
+		"..WWWWWWWWW.....",
+		"..c.c.c.c.c.....",
+		"..c.c.c.c.c.....",
+		"..W.......W.w...",
+		"..W.......W.w...",
+		"......wwwwwwwww.",
+		".......WWWWWWW..",
+	],
+	"herbs": [
+		"................",
+		"..g...g...g.....",
+		".gvg.grg.gyg....",
+		"..g...g...g.....",
+		"..G.g.G.g.G.g...",
+		"...gyg.gvg.grg..",
+		"w.wgw.w.g.w.gw.w",
+		"WwWwWwWwWwWwWwWw",
+	],
+	"cloth": [
+		".......xx.......",
+		"..W...xxxx...W..",
+		"..WWWWWWWWWWWW..",
+		"..WbbWrrrWccWW..",
+		"..WbbWrrrWccW...",
+		"..WbbWrrrWccW...",
+		"..WbbWrrr.ccW...",
+		"..W...rrr...W...",
+	],
+	"hides": [
+		"..W....W.W....W.",
+		"..WWWWWW.WWWWWW.",
+		"..WtttTW.WTttTW.",
+		"..WttttW.WttttW.",
+		"..WTtttW.WttTtW.",
+		"..WtTttW.WtttTW.",
+		"..WWWWWW.WWWWWW.",
+		"..W....W.W....W.",
+	],
+	"timber": [
+		"............kk..",
+		"......w....kSS..",
+		".....wow..wSS...",
+		"....wwwww.w.....",
+		"...wowowow......",
+		"..wwwwwwwww.....",
+		".wowowowowow....",
+		".WWWWWWWWWWW....",
+	],
+	"iron": [
+		".......s........",
+		".....sssss......",
+		"....ssSSsss.....",
+		"...ssWWWWsss....",
+		"..ssSWddWSsss...",
+		".sssSWddWSSsss..",
+		"ssSSSWddWSSSsss.",
+		"SSSSSWddWkkSSSSS",
+	],
+}
+const ATTACHMENT_PALETTE := {
+	"y": Color("b39a55"), "Y": Color("8a7238"), "b": Color("8a6a4a"), "w": Color("9a6a3c"), "W": Color("5e3c22"),
+	"r": Color("a8503c"), "k": Color("3a2c28"), "c": Color("9fb4be"), "g": Color("66794a"), "G": Color("44573a"),
+	"v": Color("7f6a98"), "x": Color("e4dcc8"), "t": Color("b98a5a"), "T": Color("8e643c"), "o": Color("d8b080"),
+	"s": Color("8f8a82"), "S": Color("625d58"), "d": Color("1b1420"),
+}
+
+
+static func attachment_texture(ware: String) -> Texture2D:
+	var key := "attachment|" + ware
+	if _cache.has(key):
+		return _cache[key]
+	var rows: Array = ATTACHMENT_DRAWINGS.get(ware, ATTACHMENT_DRAWINGS["grain"])
+	var img := _draw_layers([rows], ATTACHMENT_PALETTE, Vector2i(16, rows.size() + 1))
+	_add_outline(img)
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
 static func town_texture() -> Texture2D:
 	var key := "town"
 	if _cache.has(key):

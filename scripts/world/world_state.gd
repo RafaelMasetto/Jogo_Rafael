@@ -94,6 +94,9 @@ var lairs: Array = []       # Lair
 var next_lair_id := 1
 ## Day when a new lair may appear (replacing destroyed ones).
 var next_lair_day := 12.0
+## Step 32a (Trade): the merchants' carts, and how many days a cart takes between two settlements (not saved).
+var carts: Array = []
+var cart_ways := {}
 
 # Generation scratch data (not saved).
 var _elev := PackedFloat32Array()
@@ -130,6 +133,7 @@ func generate(rng: RandomNumberGenerator, new_settings: WorldSettings = null) ->
 	next_party_id = 1
 	next_spawn_day = 4.0
 	_place_lairs(rng)
+	Trade.assign(self)  # step 32a
 	# Each lair whose people roam from the first day starts with one band of rabble out (step 23g: the others wait for their
 	# day); free bandits and wolf packs fill up the rest.
 	for lair in lairs:
@@ -748,6 +752,7 @@ func to_dict() -> Dictionary:
 		"lairs": lairs.map(func(l): return l.to_dict()),
 		"next_lair_id": next_lair_id,
 		"next_lair_day": next_lair_day,
+		"carts": carts.duplicate(true),
 	}
 
 
@@ -829,6 +834,12 @@ static func from_dict(d: Dictionary) -> WorldState:
 		var lair_rng := RandomNumberGenerator.new()
 		lair_rng.seed = hash(str(d.get("terrain", "")))
 		w._place_lairs(lair_rng)
+	w.carts = Trade.clean_carts(d.get("carts"), w.towns.size())
+	# Step 32a (save version 58): an older save's settlements get their attachments from the map, and a month of trade.
+	if w.towns.any(func(t): return t.stores.is_empty()):
+		w.carts = []
+		Trade.assign(w)
+		Trade.run_in(w, 1)
 	return w
 
 

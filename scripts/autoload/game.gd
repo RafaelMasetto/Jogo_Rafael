@@ -421,6 +421,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 		rng.randomize()
 	world = WorldState.new()
 	world.generate(rng, settings)
+	Trade.run_in(world, 1)  # step 32a: a month of trade behind it, so the markets look lived in
 	company.clear()
 	# Step 22b: four humans of the region the campaign starts in, on dice of their own.
 	var start_dice := RandomNumberGenerator.new()
@@ -616,6 +617,8 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		var arrival := Seasons.arrival(d)  # step 31a: a new season
 		if arrival != "":
 			add_log("[color=#a8c8e0]%s[/color]" % arrival)
+		if world != null:
+			Trade.daily(world, d)  # step 32a
 		_eat(d)  # step 30b
 		if game_over:
 			break
@@ -992,6 +995,7 @@ func visit_town(town: Town) -> void:
 	if not town.is_sacked(day()) and day() - town.market_day >= 3:
 		town.refresh_market(rng, day(), WorldState.stage(time_days, glory))
 	_refresh_contract_offers(town)
+	town.remember_wares(day())  # step 32a
 	autosave()
 
 
@@ -1542,16 +1546,20 @@ func load_pace() -> float:
 	return Supplies.load_pace(carried_weight(), carry_limit())
 
 
-## Step 30e: what a beast costs in a settlement (its worth, by the standing), 0 if it is not sold there.
+## Step 30e: what a beast costs in a settlement: its worth, by its ware's level there (step 32a) and the standing; 0 if it is
+## not sold there.
 func beast_price(town: Town, id: String) -> int:
 	if not Supplies.BEASTS.has(id) or not (Supplies.BEASTS[id]["sold_in"] as Array).has(town.kind):
 		return 0
-	return maxi(1, roundi(int(Supplies.BEASTS[id]["price"]) / price_factor(town)))
+	if Trade.level(town, Supplies.ware_of(id)) == Trade.Level.NONE:
+		return 0
+	return maxi(1, roundi(int(Supplies.BEASTS[id]["price"]) * Trade.price_factor(town, Supplies.ware_of(id)) / price_factor(town)))
 
 
 ## What a settlement pays for one of the company's beasts: half its worth there.
 func beast_sell_price(town: Town, id: String) -> int:
-	return maxi(1, roundi(int(Supplies.BEASTS.get(id, {"price": 0})["price"]) / price_factor(town) * Supplies.SELL_SHARE))
+	return maxi(1, roundi(int(Supplies.BEASTS.get(id, {"price": 0})["price"]) * Trade.price_factor(town, Supplies.ware_of(id))
+		/ price_factor(town) * Supplies.SELL_SHARE))
 
 
 func buy_beast(town: Town, id: String) -> bool:
@@ -1732,7 +1740,7 @@ func _food_warnings() -> void:
 		food_warning = 1
 
 
-## What a kind costs in a settlement's market (the stand-in rule until step 32: Supplies.price).
+## What a kind costs in a settlement's market (Supplies.price: by how much of its ware the settlement has, step 32a).
 func supply_price(town: Town, id: String) -> int:
 	return Supplies.price(town, id, day(), price_factor(town))
 
@@ -2281,6 +2289,7 @@ func check_raids() -> void:
 ## contract fails (as a failed one, for the standing) and the raiders ride off with their plunder.
 func _sack(c: Dictionary, town: Town, party: EnemyParty) -> void:
 	town.sacked_until = day() + ContractTypes.SACK_DAYS
+	Trade.sack(town)  # step 32a: its food gone, the rest short
 	town.recruits.clear()
 	town.market.clear()
 	town.recruits_day = -100  # both come back on the first visit once it has recovered

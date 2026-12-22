@@ -109,8 +109,8 @@ than 2 days left, and a log line warns once at 2 days and once at 0.
 
 ## Where supplies come from
 
-- **The market**: every settlement sells the kinds its kind and region make (the tables above). **The prices are a stand-in
-  for now**: the owner (2026-12-18) plans for settlements to have **attachments** later (step 32: farms, mines, mills,
+- **The market** (**since step 32a the prices follow the settlement's wares**, `docs/trade.md`; what follows is step 30's rule):
+  every settlement sells the kinds its kind and region make (the tables above). **The prices are a stand-in for now**: the owner (2026-12-18) plans for settlements to have **attachments** later (step 32: farms, mines, mills,
   fisheries, herb gardens...) that decide what each produces, and that, with **trade** between them, will decide what
   things cost. So 30a puts every supply's price behind one function of the settlement and the kind
   (`Game.supply_price(town, kind)`), with a first rule by settlement kind and region that step 32 replaces: food cheaper in villages and farm regions, tools in towns and mining regions, medicine in cities; a

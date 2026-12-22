@@ -13366,8 +13366,8 @@ msgstr "Uma manta de porco curtida no sal: cara, mas aguenta a marcha."
 msgid "Dried fish"
 msgstr "Peixe seco"
 
-msgid "Split cod and herring, dried hard on the racks of the northern and western coasts."
-msgstr "Bacalhau e arenque abertos, secos e duros nos varais das costas do norte e do oeste."
+msgid "Split fish, dried hard on the racks by the water: cheap where it is caught, and it keeps."
+msgstr "Peixe aberto, seco e duro nos varais à beira da água: barato onde é pescado, e dura."
 
 msgid "Hardtack"
 msgstr "Biscoito de marinheiro"
@@ -13438,14 +13438,14 @@ msgstr "Não estraga."
 msgid "Not sold in markets: it comes from the land and from loot."
 msgstr "Não se vende nos mercados: vem da terra e do saque."
 
-msgid "Food: the company's provisions, counted in units: each midnight everyone eats one, and goes hungry without. Markets sell it, cheaper in villages and farm country, dearer in the North and the Desert; some kinds spoil in days, others keep for months."
-msgstr "Comida: as provisões da companhia, contadas em unidades: toda meia-noite cada um come uma, e passa fome sem ela. Os mercados a vendem, mais barata nas aldeias e no campo, mais cara no Norte e no Deserto; alguns tipos estragam em dias, outros duram meses."
+msgid "Food: the company's provisions, counted in units: each midnight everyone eats one, and goes hungry without. Markets sell it, cheap where grain, meat or fish is plenty and dear where they are short; some kinds spoil in days, others keep for months."
+msgstr "Comida: as provisões da companhia, contadas em unidades: toda meia-noite cada um come uma, e passa fome sem ela. Os mercados a vendem, barata onde há fartura de grãos, carne ou peixe e cara onde faltam; alguns tipos estragam em dias, outros duram meses."
 
-msgid "Tools: what the company mends its worn gear with on the road and in camp, counted in units; without them nothing mends until a smith. Markets sell them, cheaper in towns and in the North; scrap iron comes from the field."
-msgstr "Ferramentas: com o que a companhia conserta o equipamento gasto na estrada e no acampamento, contadas em unidades; sem elas nada se conserta até um ferreiro. Os mercados as vendem, mais baratas nas vilas e no Norte; a sucata de ferro vem do campo."
+msgid "Tools: what the company mends its worn gear with on the road and in camp, counted in units; without them nothing mends until a smith. Markets sell them, cheap where iron is plenty; scrap iron comes from the field."
+msgstr "Ferramentas: com o que a companhia conserta o equipamento gasto na estrada e no acampamento, contadas em unidades; sem elas nada se conserta até um ferreiro. Os mercados as vendem, baratas onde há fartura de ferro; a sucata de ferro vem do campo."
 
-msgid "Medicine: bandages, herbs and salves for the wounded and the injured, counted in units. Healing on the road and in camp spends it, a unit for every 10 Health and for each day of an injury (twice as far with a Herbalist); without it wounds heal at half speed and injuries heal only at an inn or with a surgeon. Markets sell it, cheaper in cities and in the West; herbs lose their strength in a month."
-msgstr "Remédios: ataduras, ervas e unguentos para os feridos e os lesionados, contados em unidades. Curar na estrada e no acampamento os gasta, uma unidade a cada 10 de Vida e a cada dia de um ferimento (rendem o dobro com um Herbalista); sem eles, a Vida volta na metade da velocidade e os ferimentos só saram numa estalagem ou com um cirurgião. Os mercados os vendem, mais baratos nas cidades e no Oeste; as ervas perdem a força em um mês."
+msgid "Medicine: bandages, herbs and salves for the wounded and the injured, counted in units. Healing on the road and in camp spends it, a unit for every 10 Health and for each day of an injury (twice as far with a Herbalist); without it wounds heal at half speed and injuries heal only at an inn or with a surgeon. Markets sell it, cheap where cloth and herbs are plenty; herbs lose their strength in a month."
+msgstr "Remédios: ataduras, ervas e unguentos para os feridos e os lesionados, contados em unidades. Curar na estrada e no acampamento os gasta, uma unidade a cada 10 de Vida e a cada dia de um ferimento (rendem o dobro com um Herbalista); sem eles, a Vida volta na metade da velocidade e os ferimentos só saram numa estalagem ou com um cirurgião. Os mercados os vendem, baratos onde há fartura de tecido e ervas; as ervas perdem a força em um mês."
 
 msgid "%d d"
 msgstr "%d d"
@@ -13483,8 +13483,8 @@ msgstr "Nenhum suprimento à venda aqui."
 msgid "The company carries no supplies."
 msgstr "A companhia não carrega suprimentos."
 
-msgid "Worth %d gold; here (%s, %s) times %.2f; your standing divides it by %.2f."
-msgstr "Vale %d de ouro; aqui (%s, %s) vezes %.2f; sua reputação o divide por %.2f."
+msgid "Worth %d gold; here times %.2f; your standing divides it by %.2f."
+msgstr "Vale %d de ouro; aqui vezes %.2f; sua reputação o divide por %.2f."
 
 msgid "The market pays half of what it sells it for, by the units left."
 msgstr "O mercado paga metade do que cobra, pelas unidades que restam."
@@ -13593,9 +13593,6 @@ msgstr "peso %s"
 
 msgid "In the retreat the company left %s behind."
 msgstr "Na retirada a companhia deixou para trás: %s."
-
-msgid "Worth %d gold; your standing here divides it by %.2f."
-msgstr "Vale %d de ouro; sua reputação aqui o divide por %.2f."
 
 msgid "The market pays half of what it sells it for."
 msgstr "O mercado paga metade do que cobra."
@@ -17058,3 +17055,457 @@ msgstr "A cabeça"
 
 msgid "Teeth"
 msgstr "Dentes"
+
+# ---- Step 32a: wares, their levels and what stands around the settlements
+
+msgid "Grain"
+msgstr "Grãos"
+
+msgid "Meat"
+msgstr "Carne"
+
+msgid "Fish"
+msgstr "Peixe"
+
+msgid "Herbs"
+msgstr "Ervas"
+
+msgid "Cloth"
+msgstr "Tecido"
+
+msgid "Hides"
+msgstr "Peles"
+
+msgid "Timber"
+msgstr "Madeira"
+
+msgid "Iron"
+msgstr "Ferro"
+
+msgid "None"
+msgstr "Nada"
+
+msgid "Short"
+msgstr "Pouco"
+
+msgid "Enough"
+msgstr "Bastante"
+
+msgid "Plenty"
+msgstr "Fartura"
+
+msgid "bread, sacks of grain and hardtack"
+msgstr "pão, sacos de grãos e biscoito de marinheiro"
+
+msgid "salt pork and the pack mule"
+msgstr "porco salgado e a mula de carga"
+
+msgid "dried fish"
+msgstr "peixe seco"
+
+msgid "herbs and salves and the surgeon's chest"
+msgstr "ervas e unguentos e o baú do cirurgião"
+
+msgid "bandages"
+msgstr "ataduras"
+
+msgid "straps, boots and saddles, which the merchants carry"
+msgstr "correias, botas e selas, que os mercadores levam"
+
+msgid "carts"
+msgstr "carroças"
+
+msgid "tool rolls and smith's kits"
+msgstr "rolos de ferramentas e estojos de ferreiro"
+
+msgid "plenty of %s"
+msgstr "fartura de %s"
+
+msgid "short of %s"
+msgstr "pouco de %s"
+
+msgid "There is none here: nothing made of it is for sale, and the market pays well over the usual for it."
+msgstr "Não há nada aqui: nada feito disso está à venda, e o mercado paga bem acima do costume."
+
+msgid "There is little of it here: what is made of it is dear."
+msgstr "Há pouco aqui: o que se faz disso está caro."
+
+msgid "There is enough of it here: the usual price."
+msgstr "Há o bastante aqui: o preço de costume."
+
+msgid "There is plenty of it here: what is made of it is cheap."
+msgstr "Há fartura aqui: o que se faz disso está barato."
+
+msgid "Goes into %s."
+msgstr "Vira %s."
+
+msgid "Made here: %s."
+msgstr "Feito aqui: %s."
+
+msgid "Nobody here makes it: it comes with the merchants' carts, or not at all."
+msgstr "Ninguém aqui faz isso: chega com as carroças dos mercadores, ou não chega."
+
+msgid "%s, by %s"
+msgstr "%s, perto de %s"
+
+msgid "Makes %s: plenty of it here, and merchants carry the rest to whoever lacks it."
+msgstr "Produz %s: há fartura aqui, e os mercadores levam o que sobra a quem precisa."
+
+msgid "The %s have their own way of doing it."
+msgstr "Os %s têm seu próprio jeito de fazê-lo."
+
+msgid "%s here: %s (×%.2f)."
+msgstr "%s aqui: %s (×%.2f)."
+
+msgid "Around it:"
+msgstr "Ao redor:"
+
+msgid "Makes: %s"
+msgstr "Produz: %s"
+
+msgid "When you were last here, day %d: %s"
+msgstr "Em sua última visita, no dia %d: %s"
+
+msgid "Wares"
+msgstr "Mercadorias"
+
+msgid "Wares: what a settlement lives on (grain, meat, fish, herbs, cloth, hides, timber, iron). What stands around it makes one or a few of them; the merchants' carts bring some of the rest. What it has plenty of is cheap in its market; what it is short of is dear, and what it has none of is not for sale."
+msgstr "Mercadorias: do que um povoado vive (grãos, carne, peixe, ervas, tecido, peles, madeira, ferro). O que há ao redor dele produz uma ou algumas; as carroças dos mercadores trazem parte do resto. O que ele tem com fartura é barato em seu mercado; o que tem pouco é caro, e o que não tem não está à venda."
+
+# ---- The catalogue (Attachments)
+
+msgid "Farms"
+msgstr "Lavouras"
+
+msgid "Strip fields of oats and barley, a threshing floor, and ricks thatched against the rain."
+msgstr "Faixas de aveia e cevada, uma eira e medas cobertas de palha contra a chuva."
+
+msgid "Tithe barn"
+msgstr "Celeiro do dízimo"
+
+msgid "A great stone barn where a tenth of every harvest is counted in, and argued over."
+msgstr "Um grande celeiro de pedra onde um décimo de cada colheita é contado, e discutido."
+
+msgid "Terraced fields"
+msgstr "Campos em terraços"
+
+msgid "Wheat on stone terraces, watered by channels nobody remembers digging."
+msgstr "Trigo em terraços de pedra, regado por canais que ninguém se lembra de ter cavado."
+
+msgid "Cellar fields"
+msgstr "Lavouras de porão"
+
+msgid "Pale barley and fat mushrooms in old galleries, under mirrors that bring the sun down."
+msgstr "Cevada pálida e cogumelos gordos em velhas galerias, sob espelhos que trazem o sol para baixo."
+
+msgid "Moon-sown meadow"
+msgstr "Prado semeado à lua"
+
+msgid "Wild rye sown by hand on moonlit nights and never ploughed; the deer are left their share."
+msgstr "Centeio selvagem semeado à mão em noites de lua e nunca arado; aos cervos fica a parte deles."
+
+msgid "Cliff granary"
+msgstr "Celeiro do penhasco"
+
+msgid "Grain hung in baskets from the crag, where neither rat nor army reaches it."
+msgstr "Grãos pendurados em cestos no penhasco, onde nem rato nem exército alcança."
+
+msgid "Trampled acres"
+msgstr "Campos pisoteados"
+
+msgid "Wide fields broken by hooves and no plough, and sown at a gallop."
+msgstr "Campos largos abertos por cascos, sem arado, e semeados a galope."
+
+msgid "Herds"
+msgstr "Rebanhos"
+
+msgid "Cattle and pigs on the common, a salting shed, and a dog that trusts nobody."
+msgstr "Gado e porcos no pasto comum, um galpão de salga e um cão que não confia em ninguém."
+
+msgid "Acorn woods"
+msgstr "Bosque das bolotas"
+
+msgid "Half-wild pigs fattened on acorns, and swineherds as shy as they are."
+msgstr "Porcos meio selvagens engordados com bolotas, e porqueiros tão ariscos quanto eles."
+
+msgid "Smokehouse"
+msgstr "Defumadouro"
+
+msgid "A long low house that never stops smoking, hung with hams by the hundred."
+msgstr "Uma casa baixa e comprida que nunca para de fumegar, com presuntos pendurados às centenas."
+
+msgid "Goat ledges"
+msgstr "Ressaltos das cabras"
+
+msgid "Stubborn goats on ledges a hand wide, milked by people on ropes."
+msgstr "Cabras teimosas em ressaltos de um palmo, ordenhadas por gente em cordas."
+
+msgid "Deer park"
+msgstr "Parque dos cervos"
+
+msgid "Tall woods where the deer know their keepers, and only the old ones are taken."
+msgstr "Matas altas onde os cervos conhecem seus guardas, e só os velhos são abatidos."
+
+msgid "Falcon mews"
+msgstr "Falcoaria"
+
+msgid "Great hawks, flown by people with wings of their own, bring hares down to the salting tubs."
+msgstr "Grandes falcões, soltos por gente que também tem asas, trazem lebres até as tinas de salga."
+
+msgid "Great herd"
+msgstr "Grande manada"
+
+msgid "A thousand head of long-horned cattle, which the centaurs run with rather than drive."
+msgstr "Mil cabeças de gado de chifres longos, com que os centauros correm em vez de tocar."
+
+msgid "Fishery"
+msgstr "Pesqueiro"
+
+msgid "Flat boats, nets on poles, and racks of split fish drying in the wind."
+msgstr "Barcos chatos, redes em varas e estendais de peixe aberto secando ao vento."
+
+msgid "Herring sheds"
+msgstr "Galpões de arenque"
+
+msgid "Tarred sheds on stilts where the catch is gutted, salted and barrelled the same night."
+msgstr "Galpões alcatroados sobre estacas, onde a pesca é limpa, salgada e embarrilada na mesma noite."
+
+msgid "Eel weirs"
+msgstr "Armadilhas de enguia"
+
+msgid "Wicker traps across the slow water, and eels as thick as a wrist."
+msgstr "Armadilhas de vime atravessadas na água lenta, e enguias da grossura de um pulso."
+
+msgid "Blind-fish pools"
+msgstr "Poços dos peixes cegos"
+
+msgid "Lightless pools under the hill, and white fish that never needed eyes."
+msgstr "Poços sem luz sob a colina, e peixes brancos que nunca precisaram de olhos."
+
+msgid "Heron stairs"
+msgstr "Escada das garças"
+
+msgid "A stream led down forty little falls; the herons fish the top ones, the elves the rest."
+msgstr "Um riacho levado por quarenta quedinhas; as garças pescam nas de cima, os elfos no resto."
+
+msgid "Diving perches"
+msgstr "Poleiros de mergulho"
+
+msgid "Posts in deep water, and winged fishers who fold themselves up and drop."
+msgstr "Postes em água funda, e pescadores alados que se dobram e caem."
+
+msgid "Ford nets"
+msgstr "Redes do vau"
+
+msgid "Long nets dragged between two centaurs, belly-deep in the shallows."
+msgstr "Redes longas arrastadas entre dois centauros, com água pela barriga."
+
+msgid "Herb garden"
+msgstr "Horta de ervas"
+
+msgid "Beds of yarrow, comfrey and poppy behind a wattle fence, and a drying loft."
+msgstr "Canteiros de milefólio, confrei e papoula atrás de uma cerca de varas, e um sótão de secagem."
+
+msgid "Cloister garden"
+msgstr "Jardim do claustro"
+
+msgid "Forty beds inside four walls, each with its painted saint and its cure."
+msgstr "Quarenta canteiros entre quatro muros, cada um com seu santo pintado e sua cura."
+
+msgid "Bog-cutters"
+msgstr "Cortadores do brejo"
+
+msgid "People on planks who cut moss for wounds and dig up roots nobody else dares to name."
+msgstr "Gente sobre tábuas que corta musgo para feridas e arranca raízes que mais ninguém ousa nomear."
+
+msgid "Salve kitchen"
+msgstr "Cozinha de unguentos"
+
+msgid "Kettles of bear grease, pine tar and ground stone. It stinks, and it closes a wound."
+msgstr "Caldeirões de banha de urso, alcatrão de pinho e pedra moída. Fede, e fecha uma ferida."
+
+msgid "Old grove"
+msgstr "Bosque antigo"
+
+msgid "Oaks that were old when the road was a deer path. What grows under them is cut with silver."
+msgstr "Carvalhos já velhos quando a estrada era trilha de cervos. O que cresce sob eles se corta com prata."
+
+msgid "Crag lichens"
+msgstr "Líquens do penhasco"
+
+msgid "Grey and orange lichens scraped from the high rocks by people who do not fear the drop."
+msgstr "Líquens cinzentos e laranja raspados das rochas altas por quem não teme a queda."
+
+msgid "Healers' camp"
+msgstr "Acampamento dos curandeiros"
+
+msgid "Painted tents that follow the flowering; the healers teach whoever can keep up."
+msgstr "Tendas pintadas que seguem a floração; os curandeiros ensinam quem conseguir acompanhar."
+
+msgid "Weavers"
+msgstr "Tecelões"
+
+msgid "Looms in every front room, sheep on the hill, and wool drying on all the hedges."
+msgstr "Teares em toda sala da frente, ovelhas na colina e lã secando em todas as sebes."
+
+msgid "Fulling sheds"
+msgstr "Pisões de lã"
+
+msgid "Wool trodden in tubs all day by people singing, until it turns the rain."
+msgstr "Lã pisada em tinas o dia todo por gente cantando, até que não passe chuva."
+
+msgid "Dye yards"
+msgstr "Pátios de tintura"
+
+msgid "Vats of madder, saffron and indigo sunk in the ground, and people blue to the elbow."
+msgstr "Tinas de garança, açafrão e índigo enterradas no chão, e gente azul até o cotovelo."
+
+msgid "Stone-wool pits"
+msgstr "Poços de lã de pedra"
+
+msgid "A grey thread spun out of the mountain itself: it itches, and it does not burn."
+msgstr "Um fio cinzento fiado da própria montanha: coça, e não queima."
+
+msgid "Nettle looms"
+msgstr "Teares de urtiga"
+
+msgid "Nettles softened in the dew and woven so fine that a cloak folds into a fist."
+msgstr "Urtigas amaciadas no orvalho e tecidas tão finas que uma capa cabe num punho."
+
+msgid "High loom"
+msgstr "Tear das alturas"
+
+msgid "Looms on a windy ledge, and a cloth of down and wool that weighs nothing."
+msgstr "Teares num ressalto ventoso, e um pano de penugem e lã que não pesa nada."
+
+msgid "Felt tents"
+msgstr "Tendas de feltro"
+
+msgid "Fleeces wetted, rolled and dragged at a gallop until they are felt."
+msgstr "Velos molhados, enrolados e arrastados a galope até virarem feltro."
+
+msgid "Tannery"
+msgstr "Curtume"
+
+msgid "Pits of oak bark and worse, downwind of everybody."
+msgstr "Tanques de casca de carvalho e coisa pior, longe do nariz de todos."
+
+msgid "Trappers' lodge"
+msgstr "Cabana dos caçadores de peles"
+
+msgid "Stretched pelts on every wall, and men who talk mostly to their dogs."
+msgstr "Peles esticadas em toda parede, e homens que falam mais com seus cães."
+
+msgid "Saddlers' row"
+msgstr "Rua dos seleiros"
+
+msgid "Red leather, brass studs, and the best harness under the sun."
+msgstr "Couro vermelho, tachas de latão e os melhores arreios sob o sol."
+
+msgid "Boiling vats"
+msgstr "Caldeiras de couro"
+
+msgid "Hide boiled in wax and pressed in iron moulds: it comes out hard as wood."
+msgstr "Couro fervido em cera e prensado em moldes de ferro: sai duro como madeira."
+
+msgid "Bark-tanners"
+msgstr "Curtidores de casca"
+
+msgid "They take only the hide of what died by itself, and ask a year to cure it."
+msgstr "Só aceitam o couro do que morreu por si, e pedem um ano para curti-lo."
+
+msgid "Eyrie furriers"
+msgstr "Peleiros do ninho"
+
+msgid "Marten and lynx from the high woods, sewn for people who sleep in the wind."
+msgstr "Marta e lince das matas altas, costurados para quem dorme ao vento."
+
+msgid "Harness camp"
+msgstr "Acampamento dos arreios"
+
+msgid "Straps, girths and barding, cut by those who have to wear them."
+msgstr "Correias, cilhas e bardas, cortadas por quem tem de usá-las."
+
+msgid "Woodcutters' camp"
+msgstr "Acampamento dos lenhadores"
+
+msgid "Stumps, a saw pit, and stacks of ash and oak seasoning under turf."
+msgstr "Tocos, um fosso de serrar, e pilhas de freixo e carvalho secando sob a turfa."
+
+msgid "Bowyers' yews"
+msgstr "Teixos dos arqueiros"
+
+msgid "A fenced stand of yews, older than the law that says who may cut them."
+msgstr "Um bosque cercado de teixos, mais velho que a lei que diz quem pode cortá-los."
+
+msgid "Log drive"
+msgstr "Descida das toras"
+
+msgid "Whole trunks sent down with the thaw, and people dancing on them to keep them straight."
+msgstr "Troncos inteiros mandados com o degelo, e gente dançando sobre eles para mantê-los retos."
+
+msgid "Prop-yard"
+msgstr "Pátio das escoras"
+
+msgid "Pit props squared to a hair: no dwarf will sleep under another's timber."
+msgstr "Escoras de mina esquadrejadas ao fio: nenhum anão dorme sob a madeira de outro."
+
+msgid "Singing wood"
+msgstr "Mata cantante"
+
+msgid "Boughs grown to shape over a lifetime, sung to, and asked before they are cut."
+msgstr "Galhos moldados ao longo de uma vida, com cantos, e consultados antes do corte."
+
+msgid "Crown-cutters"
+msgstr "Cortadores de copas"
+
+msgid "They fell a tree from the top down, and leave the stump for others."
+msgstr "Derrubam a árvore de cima para baixo, e deixam o toco para os outros."
+
+msgid "Lance-makers"
+msgstr "Fazedores de lanças"
+
+msgid "Long straight ash, turned and tried at full gallop. The cracked ones are firewood."
+msgstr "Freixo longo e reto, torneado e provado a pleno galope. As que racham viram lenha."
+
+msgid "Iron mine"
+msgstr "Mina de ferro"
+
+msgid "A timbered hole in the hill, a bell for the shifts, and a red stream running out."
+msgstr "Um buraco escorado na colina, um sino para os turnos e um riacho vermelho saindo dali."
+
+msgid "Bog-iron diggers"
+msgstr "Garimpeiros do brejo"
+
+msgid "Lumps of rust raked out of the marsh and smelted in clay chimneys."
+msgstr "Torrões de ferrugem arrancados do pântano e fundidos em chaminés de barro."
+
+msgid "Old empire's pits"
+msgstr "Poços do velho império"
+
+msgid "Shafts dug by a fallen empire; its numbers are still cut over every gallery."
+msgstr "Poços cavados por um império caído; seus números ainda estão talhados sobre cada galeria."
+
+msgid "Deep forge"
+msgstr "Forja profunda"
+
+msgid "The ore is smelted where it lies, a mile down, and comes up as steel already."
+msgstr "O minério é fundido onde está, uma légua abaixo, e já sobe como aço."
+
+msgid "Star-iron hollow"
+msgstr "Cova do ferro de estrela"
+
+msgid "A round hollow where a star came down. The elves gather its iron, and ask its pardon."
+msgstr "Uma cova redonda onde caiu uma estrela. Os elfos recolhem seu ferro, e lhe pedem perdão."
+
+msgid "Sky-mine"
+msgstr "Mina do céu"
+
+msgid "Ore hacked from the bare peak and sent down by the basket, on ropes that sing."
+msgstr "Minério arrancado do pico nu e descido em cestos, por cordas que cantam."
+
+msgid "Nail-makers"
+msgstr "Fazedores de pregos"
+
+msgid "Horseshoes and nails by the barrel; nobody knows more about either."
+msgstr "Ferraduras e pregos aos barris; ninguém entende mais de nenhum dos dois."

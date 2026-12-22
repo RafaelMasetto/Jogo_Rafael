@@ -5,7 +5,7 @@ extends RefCounted
 ## spoil, the day it does. Three **counters** add them up, by **type** (food, tools, medicine), for the top bar, the
 ## Company screen and the market.
 ##
-## 30a: the kinds, the entries, the counters, the market's stand-in prices, the save. What spends them comes in the next
+## 30a: the kinds, the entries, the counters, the market's prices (by the wares since step 32a), the save. What spends them comes in the next
 ## parts: eating and hunger (30b), mending with tools (30c), healing with medicine (30d), weight and carrying (30e).
 ##
 ## An entry (Game.supplies): {"kind": id, "units": units left, "spoils": the day it spoils, or -1 if it keeps}.
@@ -16,53 +16,42 @@ const TYPE_NAMES := {"food": "Food", "tools": "Tools", "medicine": "Medicine"}
 const TYPE_COLORS := {"food": Color(0.86, 0.72, 0.42), "tools": Color(0.68, 0.72, 0.78), "medicine": Color(0.9, 0.5, 0.48)}
 
 ## The kinds. "type"; "name" and "desc" (English, translated where shown); "units" a new one holds; "keeps", the days
-## before it spoils (0: it keeps); "price", what a whole one is worth in gold (the market's stand-in, see price());
+## before it spoils (0: it keeps); "price", what a whole one is worth in gold (see price());
 ## "sold_in", the kinds of settlement whose market has it ([] : never sold, it only comes from loot or the land);
-## "regions", if set, the only regions where it is sold; "weight", what a whole one weighs (step 30e; less as it empties).
+## "ware" (step 32a, Trade.WARES), what it is made of: its level in a settlement sets the price and whether it is on sale;
+## "needs", if set, the level the ware must have there to be sold (else any but None); "weight", what a whole one weighs (step 30e; less as it empties).
 const KINDS := {
-	"bread": {"type": "food", "name": "Bread and cheese", "units": 10, "keeps": 5, "price": 8, "weight": 4,
+	"bread": {"ware": "grain", "type": "food", "name": "Bread and cheese", "units": 10, "keeps": 5, "price": 8, "weight": 4,
 		"sold_in": ["village", "town"], "desc": "Coarse loaves and a wheel of hard cheese. Cheap and good, but stale in a few days."},
-	"grain": {"type": "food", "name": "Sack of grain", "units": 30, "keeps": 40, "price": 22, "weight": 15,
+	"grain": {"ware": "grain", "type": "food", "name": "Sack of grain", "units": 30, "keeps": 40, "price": 22, "weight": 15,
 		"sold_in": ["village", "castle"], "desc": "Oats and barley for porridge, morning and night. Cheap, plain, and heavy."},
-	"salt_pork": {"type": "food", "name": "Salt pork", "units": 20, "keeps": 60, "price": 22, "weight": 10,
+	"salt_pork": {"ware": "meat", "type": "food", "name": "Salt pork", "units": 20, "keeps": 60, "price": 22, "weight": 10,
 		"sold_in": ["town", "city"], "desc": "A side of pork packed in salt: dear, but it keeps on the march."},
-	"dried_fish": {"type": "food", "name": "Dried fish", "units": 20, "keeps": 60, "price": 18, "weight": 6,
-		"sold_in": ["village", "town", "city"], "regions": ["north", "west"],
-		"desc": "Split cod and herring, dried hard on the racks of the northern and western coasts."},
-	"hardtack": {"type": "food", "name": "Hardtack", "units": 25, "keeps": 120, "price": 34, "weight": 6,
+	"dried_fish": {"ware": "fish", "type": "food", "name": "Dried fish", "units": 20, "keeps": 60, "price": 18, "weight": 6,
+		"sold_in": ["village", "town", "city"], "needs": 2,
+		"desc": "Split fish, dried hard on the racks by the water: cheap where it is caught, and it keeps."},
+	"hardtack": {"ware": "grain", "type": "food", "name": "Hardtack", "units": 25, "keeps": 120, "price": 34, "weight": 6,
 		"sold_in": ["city", "castle"], "desc": "Ship's biscuit, baked twice: dear and joyless, light, and it keeps for months."},
-	"game": {"type": "food", "name": "Fresh meat", "units": 15, "keeps": 3, "price": 10, "weight": 10, "sold_in": [],
+	"game": {"ware": "meat", "type": "food", "name": "Fresh meat", "units": 15, "keeps": 3, "price": 10, "weight": 10, "sold_in": [],
 		"desc": "Venison, boar or whatever the hunters brought down. Free, and gone bad in three days."},
-	"forage": {"type": "food", "name": "Roots and berries", "units": 10, "keeps": 2, "price": 4, "weight": 3, "sold_in": [],
+	"forage": {"ware": "herbs", "type": "food", "name": "Roots and berries", "units": 10, "keeps": 2, "price": 4, "weight": 3, "sold_in": [],
 		"desc": "Wild garlic, nettles, hazelnuts and blackberries gathered round the camp. Thin fare, and it wilts in two days."},
-	"tool_roll": {"type": "tools", "name": "Tool roll", "units": 10, "keeps": 0, "price": 24, "weight": 5,
+	"tool_roll": {"ware": "iron", "type": "tools", "name": "Tool roll", "units": 10, "keeps": 0, "price": 24, "weight": 5,
 		"sold_in": ["village", "town", "city", "castle"],
 		"desc": "A leather roll of hammers, rivets, awls and waxed thread, for mending gear on the road."},
-	"smith_kit": {"type": "tools", "name": "Smith's kit", "units": 25, "keeps": 0, "price": 52, "weight": 15, "sold_in": ["town", "city"],
+	"smith_kit": {"ware": "iron", "type": "tools", "name": "Smith's kit", "units": 25, "keeps": 0, "price": 52, "weight": 15, "sold_in": ["town", "city"],
 		"desc": "A small anvil, tongs, files, a bag of rivets and plates of spare iron: a smithy on a mule's back."},
-	"scrap_iron": {"type": "tools", "name": "Scrap iron", "units": 5, "keeps": 0, "price": 8, "weight": 5, "sold_in": [],
+	"scrap_iron": {"ware": "iron", "type": "tools", "name": "Scrap iron", "units": 5, "keeps": 0, "price": 8, "weight": 5, "sold_in": [],
 		"desc": "Broken blades, rings of mail and bent rivets from the field: worth something to whoever mends."},
-	"bandages": {"type": "medicine", "name": "Bandages", "units": 10, "keeps": 0, "price": 16, "weight": 1,
+	"bandages": {"ware": "cloth", "type": "medicine", "name": "Bandages", "units": 10, "keeps": 0, "price": 16, "weight": 1,
 		"sold_in": ["village", "town", "city"], "desc": "Rolls of boiled linen and a pot of pine pitch for closing cuts."},
-	"herbs": {"type": "medicine", "name": "Herbs and salves", "units": 15, "keeps": 30, "price": 20, "weight": 2,
-		"sold_in": ["village", "town"], "regions": ["heartlands", "west", "south", "east"],
+	"herbs": {"ware": "herbs", "type": "medicine", "name": "Herbs and salves", "units": 15, "keeps": 30, "price": 20, "weight": 2,
+		"sold_in": ["village", "town"], "needs": 2,
 		"desc": "Yarrow, comfrey and willow bark, and salves of lard and honey. They lose their strength in a month."},
-	"surgeon_chest": {"type": "medicine", "name": "Surgeon's chest", "units": 30, "keeps": 0, "price": 75, "weight": 8,
+	"surgeon_chest": {"ware": "herbs", "type": "medicine", "name": "Surgeon's chest", "units": 30, "keeps": 0, "price": 75, "weight": 8,
 		"sold_in": ["city", "castle"], "desc": "Saws, needles, silk thread, poppy and strong wine in a brass-bound chest."},
 }
 
-## The stand-in prices (until step 32's production and trade): a kind's worth times its type's factor for the kind of
-## settlement and for the region, divided by the company's standing there (Game.price_factor).
-const SETTLEMENT_FACTOR := {
-	"food": {"village": 0.8, "town": 1.0, "city": 1.15, "castle": 1.1},
-	"tools": {"village": 1.25, "town": 0.95, "city": 1.0, "castle": 1.1},
-	"medicine": {"village": 1.1, "town": 1.0, "city": 0.9, "castle": 1.05},
-}
-const REGION_FACTOR := {
-	"food": {"heartlands": 0.85, "north": 1.2, "west": 1.0, "east": 0.95, "south": 0.9, "desert": 1.4},
-	"tools": {"heartlands": 1.0, "north": 0.85, "west": 1.1, "east": 1.05, "south": 1.0, "desert": 1.15},
-	"medicine": {"heartlands": 1.0, "north": 1.15, "west": 0.85, "east": 1.0, "south": 0.9, "desert": 1.1},
-}
 ## A sacked settlement sells no food, and asks this much more for the rest.
 const SACKED_FACTOR := 2.0
 ## The market pays this share of a supply's price, by the units left (as gear: half).
@@ -112,9 +101,9 @@ const OVERLOAD_PACE := 0.5
 ## "eats", units of food a night (it grazes when there are none); "sold_in", the settlements that sell it; "lost", the
 ## chance it is left behind when the company retreats from a battle.
 const BEASTS := {
-	"mule": {"name": "Pack mule", "carry": 40, "price": 90, "eats": 1, "sold_in": ["village", "town"], "lost": 0.25,
+	"mule": {"ware": "meat", "name": "Pack mule", "carry": 40, "price": 90, "eats": 1, "sold_in": ["village", "town"], "lost": 0.25,
 		"desc": "A grey mule with a scarred rump and a wooden pack saddle. Stubborn, sure-footed, and it bites."},
-	"cart": {"name": "Cart and horse", "carry": 120, "price": 220, "eats": 2, "sold_in": ["town", "city"], "lost": 0.5,
+	"cart": {"ware": "timber", "name": "Cart and horse", "carry": 120, "price": 220, "eats": 2, "sold_in": ["town", "city"], "lost": 0.5,
 		"desc": "A two-wheeled cart with a canvas cover and an old draught horse: slow to turn, slower to run from a fight."},
 }
 
@@ -284,15 +273,20 @@ static func days_left(e: Dictionary, day: int) -> int:
 	return -1 if int(e.get("spoils", -1)) < 0 else maxi(0, int(e["spoils"]) - day)
 
 
-## What the market of a settlement sells (kinds, in KINDS' order): its kind and region, and no food while sacked.
+## The ware a kind of supply or a beast is made of (step 32a).
+static func ware_of(id: String) -> String:
+	return str(KINDS.get(id, BEASTS.get(id, {})).get("ware", ""))
+
+
+## What the market of a settlement sells (kinds, in KINDS' order): what its kind of settlement sells, of the wares it has
+## (step 32a: nothing made of a ware it has none of), and no food while sacked.
 static func sold_at(town: Town, day: int) -> Array:
 	var out: Array = []
-	var region := WorldNames.region_key(town.region)
 	for id in KINDS:
 		var k: Dictionary = KINDS[id]
 		if not (k["sold_in"] as Array).has(town.kind):
 			continue
-		if k.has("regions") and not (k["regions"] as Array).has(region):
+		if Trade.level(town, str(k["ware"])) < int(k.get("needs", Trade.Level.SHORT)):
 			continue
 		if town.is_sacked(day) and k["type"] == "food":
 			continue
@@ -300,27 +294,25 @@ static func sold_at(town: Town, day: int) -> Array:
 	return out
 
 
-## The price factor of a type in a settlement (before the standing): its kind, its region, sacked or not.
-static func place_factor(town: Town, type: String, day: int) -> float:
-	var f := float(SETTLEMENT_FACTOR.get(type, {}).get(town.kind, 1.0))
-	f *= float(REGION_FACTOR.get(type, {}).get(WorldNames.region_key(town.region), 1.0))
-	if town.is_sacked(day):
-		f *= SACKED_FACTOR
-	if type == "food":
-		f *= Seasons.food_price(day)  # step 31b
+## The price factor of a kind in a settlement (before the standing): the level of its ware (step 32a), or a sacked place's;
+## food by the season too (step 31b, until step 32e has the seasons change what is made).
+static func place_factor(town: Town, id: String, day: int) -> float:
+	var f := SACKED_FACTOR if town.is_sacked(day) else Trade.price_factor(town, ware_of(id))
+	if type_of(id) == "food":
+		f *= Seasons.food_price(day)
 	return f
 
 
 ## What a whole one of a kind costs in a settlement, "standing" being Game.price_factor there.
 static func price(town: Town, id: String, day: int, standing: float) -> int:
-	return maxi(1, roundi(float(kind(id).get("price", 0)) * place_factor(town, type_of(id), day) / maxf(0.1, standing)))
+	return maxi(1, roundi(float(kind(id).get("price", 0)) * place_factor(town, id, day) / maxf(0.1, standing)))
 
 
 ## What the market pays for an entry: half the price there, by the units left.
 static func sell_price(town: Town, e: Dictionary, day: int, standing: float) -> int:
 	var id := str(e["kind"])
 	var share := float(e["units"]) / float(kind(id).get("units", 1))
-	return maxi(1, roundi(float(kind(id).get("price", 0)) * place_factor(town, type_of(id), day) * standing * SELL_SHARE * share))
+	return maxi(1, roundi(float(kind(id).get("price", 0)) * place_factor(town, id, day) * standing * SELL_SHARE * share))
 
 
 ## One line about an entry: "Salt pork: 14 of 20 food, spoils in 52 days".

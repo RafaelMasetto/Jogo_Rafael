@@ -42,6 +42,7 @@ func _ready() -> void:
 	_test_world_tips()
 	_test_young_world()  # step 23g
 	_test_supplies()  # step 30a
+	_test_trade()  # step 32a
 	_test_hunger()  # step 30b
 	_test_tools()  # step 30c
 	_test_medicine()  # step 30d
@@ -140,25 +141,30 @@ func _test_supplies() -> void:
 	Game.town_rep[village.id] = 0
 	Game.town_rep[city.id] = 0
 	var day := Game.day()
+	for t in [village, city]:  # step 32a: enough of everything, whatever stands around them
+		_stock(t, Trade.Level.ENOUGH)
 	var v_sold := Supplies.sold_at(village, day)
 	_check(v_sold.has("bread") and v_sold.has("grain") and not v_sold.has("hardtack") and not v_sold.has("game"), "a village sells bread and grain, no hardtack, never fresh meat (%s)" % str(v_sold))
 	_check(Supplies.sold_at(city, day).has("surgeon_chest") and not Supplies.sold_at(city, day).has("grain"), "a city sells the surgeon's chest, not grain")
-	var region := WorldNames.region_key(village.region)
-	_check(v_sold.has("dried_fish") == (region == "north" or region == "west"), "dried fish only in the North and the West")
-	# The stand-in prices: food cheaper in a village than in a city of the same region.
-	var same := village.region
-	var kept_region := city.region
-	city.region = same
-	_check(Supplies.place_factor(village, "food", day) < Supplies.place_factor(city, "food", day)
-		and Game.supply_price(village, "bread") == roundi(8 * Supplies.place_factor(village, "food", day)), "food is cheaper in a village than in a city")
-	_check(Supplies.place_factor(city, "medicine", day) < Supplies.place_factor(village, "medicine", day), "medicine is cheaper in a city")
-	city.region = kept_region
+	# Step 32a: the prices follow the level of what a thing is made of.
+	_check(v_sold.has("dried_fish"), "dried fish where there is enough fish")
+	village.stores["fish"] = 3.0
+	_check(not Supplies.sold_at(village, day).has("dried_fish"), "and not where fish is short")
+	var season := Seasons.food_price(day)
+	for l in 4:
+		village.stores["grain"] = Trade.LEVEL_DAYS[l]
+		_check(Trade.level(village, "grain") == l and is_equal_approx(Supplies.place_factor(village, "bread", day), Trade.PRICE[l] * season),
+			"grain at level %d: bread times %.2f" % [l, Trade.PRICE[l] * season])
+		_check(Supplies.sold_at(village, day).has("bread") == (l > 0), "bread on sale unless there is no grain (level %d)" % l)
+	_check(Game.supply_price(village, "bread") == roundi(8 * Trade.PRICE[3] * season), "what is plenty is cheap")
+	village.stores["meat"] = 0.0
+	_check(Game.beast_price(village, "mule") == 0 and Game.beast_price(city, "cart") == 220, "no mule where there is no meat; the cart at its worth where there is enough timber")
+	village.stores["meat"] = 13.0
+	_check(Game.beast_price(village, "mule") == 63, "a mule for less where the herds are (%d)" % Game.beast_price(village, "mule"))
 	var kept_sack := village.sacked_until
 	village.sacked_until = day + 5
 	_check(Supplies.sold_at(village, day).all(func(id): return Supplies.type_of(id) != "food"), "a sacked village sells no food")
-	_check(is_equal_approx(Supplies.place_factor(village, "tools", day),
-		float(Supplies.SETTLEMENT_FACTOR["tools"]["village"]) * float(Supplies.REGION_FACTOR["tools"][region]) * Supplies.SACKED_FACTOR),
-		"and asks twice as much for the rest")
+	_check(is_equal_approx(Supplies.place_factor(village, "tool_roll", day), Supplies.SACKED_FACTOR), "and asks twice as much for the rest")
 	village.sacked_until = kept_sack
 	# Buying and selling.
 	Game.gold = 1000
@@ -171,7 +177,7 @@ func _test_supplies() -> void:
 	_check(Supplies.days_left(Supplies.entry("tool_roll", day), day) == -1 and not Supplies.entry_text(Supplies.entry("tool_roll", day), day).contains("spoils"), "a tool roll keeps")
 	last["units"] = 15
 	var half := Game.supply_sell_price(village, Game.supplies.size() - 1)
-	_check(half == roundi(22 * Supplies.place_factor(village, "food", day) * 0.5 * 0.5), "half a sack sells for half of half its price (%d)" % half)
+	_check(half == roundi(22 * Supplies.place_factor(village, "grain", day) * 0.5 * 0.5), "half a sack sells for half of half its price (%d)" % half)
 	var gold := Game.gold
 	_check(Game.sell_supply(village, Game.supplies.size() - 1) and Game.gold == gold + half and Game.supply_total("food") == before, "sold: the gold in, the food out")
 	Game.gold = 0
@@ -203,6 +209,122 @@ func _test_supplies() -> void:
 	Game.town_rep = kept_town
 	Game.company = kept_company
 	Game.contracts = kept_contracts
+
+
+## Step 32a: puts a settlement at one level of every ware.
+func _stock(t: Town, level: int) -> void:
+	for ware in Trade.WARES:
+		t.stores[ware] = float(Trade.LEVEL_DAYS[level]) + 0.5
+
+
+## Step 32a (docs/trade.md): the attachments from the land, their varieties, the stores and their levels, the carts, the
+## sack, the save (and an older save given its own), the windows and the map's tooltips.
+func _test_trade() -> void:
+	# The catalogue: every ware an ordinary place, two of regions, one for each people; known races and regions.
+	var races := GameData.RACES.keys()
+	for ware in Trade.WARES:
+		var all: Array = Attachments.PLACES.keys().filter(func(id): return Attachments.ware_of(id) == ware)
+		_check(all.size() == 7 and all.filter(func(id): return Attachments.PLACES[id].has("race")).size() == 4, "%s: seven varieties, four of the peoples" % ware)
+		_check(Trade.WARE_NAMES.has(ware) and Trade.WARE_USES.has(ware) and PixelArt.ATTACHMENT_DRAWINGS.has(ware), "%s has a name, a use and a drawing" % ware)
+		var dwarves := Attachments.varieties(ware, "dwarf", "north")
+		_check(str(Attachments.PLACES[dwarves[0]].get("race", "")) == "dwarf" and dwarves.all(func(id): return ["", "dwarf"].has(str(Attachments.PLACES[id].get("race", "")))),
+			"%s in a dwarf town: the dwarves' own first, no other people's" % ware)
+	for id in Attachments.PLACES:
+		var pl: Dictionary = Attachments.PLACES[id]
+		_check(not pl.has("race") or races.has(pl["race"]), "%s: a known people" % id)
+		_check((pl.get("regions", []) as Array).all(func(x): return WorldNames.REGION_KEYS.has(x)), "%s: known regions" % id)
+	for id in Supplies.KINDS.keys() + Supplies.BEASTS.keys():
+		_check(Trade.WARES.has(Supplies.ware_of(id)), "%s is made of a ware" % id)
+	# The worlds: as many attachments as each kind of settlement holds, no ware twice in a place, on free tiles close by; the same
+	# map, the same attachments.
+	for preset in WorldSettings.PRESET_ORDER:
+		var w := _generate(WorldSettings.from_preset(preset), SEEDS[0])
+		var cells := {}
+		for t in w.towns:
+			_check(t.attachments.size() == int(Trade.PLACES[t.kind]), "%s: %s (%s) has its attachments (%d)" % [preset, t.display_name, t.kind, t.attachments.size()])
+			var wares := {}
+			for a in t.attachments:
+				var ware := Attachments.ware_of(a["id"])
+				_check(not wares.has(ware) and Trade.can_make(t.kind, ware), "%s: %s makes %s once, as its kind can" % [preset, t.display_name, ware])
+				wares[ware] = true
+				_check(not cells.has(a["cell"]) and w.is_walkable(a["cell"]) and Vector2(a["cell"]).distance_to(Vector2(t.cell)) <= Trade.RADIUS + 0.5,
+					"%s: %s stands on a free tile by %s" % [preset, a["id"], t.display_name])
+				cells[a["cell"]] = true
+				var race := str(Attachments.PLACES[a["id"]].get("race", ""))
+				_check(race == "" or (race == t.favored_race and t.kind != "castle"), "%s: %s is of the people of %s" % [preset, a["id"], t.display_name])
+		var before := w.towns.map(func(t): return t.attachments.duplicate(true))
+		Trade.assign(w)
+		_check(before == w.towns.map(func(t): return t.attachments), "%s: the same map gives the same attachments" % preset)
+	# The days: a month of trade, no store out of bounds, some of every level but None, the carts out.
+	var w := _generate(WorldSettings.from_preset("medium"), SEEDS[0])
+	var alone := _generate(WorldSettings.from_preset("medium"), SEEDS[0])
+	Trade.run_in(w, 1)
+	var with_carts := 0
+	var without := 0
+	for i in Trade.RUN_IN_DAYS:
+		for t in alone.towns:
+			Trade._make_and_use(t)
+	for i in w.towns.size():
+		for ware in Trade.WARES:
+			var s: float = w.towns[i].stores[ware]
+			_check(s >= Trade.LEVEL_DAYS[1] and s <= Trade.MOST_DAYS, "%s: %s in store within bounds (%.2f)" % [w.towns[i].display_name, ware, s])
+			with_carts += 1 if Trade.level(w.towns[i], ware) > Trade.Level.SHORT else 0
+			without += 1 if Trade.level(alone.towns[i], ware) > Trade.Level.SHORT else 0
+	_check(with_carts > without, "the carts bring what places lack (%d wares not short, %d without them)" % [with_carts, without])
+	var carts := 0
+	for t in w.towns:
+		carts += int(Trade.CARTS[t.kind])
+	_check(w.carts.size() == carts and w.carts.any(func(c): return c["to"] >= 0), "a cart a town, two a city, some on the road")
+	# A cart's goods leave one store and reach the other.
+	var a: Town = w.towns[0]
+	var b: Town = w.towns[1]
+	_stock(a, Trade.Level.SHORT)
+	_stock(b, Trade.Level.SHORT)
+	a.stores["iron"] = 18.0
+	var cargo := Trade._cargo(a, b)
+	var load := Trade._take(a, cargo)
+	_check(cargo == ["iron"] and is_equal_approx(18.0 - a.stores["iron"], snappedf(load["iron"] / Trade.USES[a.kind], 0.0001)) or absf(18.0 - a.stores["iron"] - load["iron"] / Trade.USES[a.kind]) < 0.01,
+		"a cart takes what one has and the other lacks")
+	var had: float = b.stores["iron"]
+	Trade._unload(b, load)
+	_check(b.stores["iron"] > had and Trade._cargo(a, a).is_empty(), "and the other has it when it arrives")
+	# A sack: no food, the rest short; it comes back to Short by itself in some days.
+	_stock(b, Trade.Level.PLENTY)
+	b.attachments = []
+	Trade.sack(b)
+	_check(Trade.level(b, "grain") == Trade.Level.NONE and Trade.level(b, "iron") == Trade.Level.SHORT, "sacked: no food, little of the rest")
+	for i in 8:
+		Trade._make_and_use(b)
+	_check(Trade.level(b, "grain") == Trade.Level.SHORT, "eight days later the food is only short")
+	# The save: the stores, the carts and what was seen come back; an older save gets its attachments from the map.
+	a.remember_wares(9)
+	var d: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict(), "", false, true))
+	var back := WorldState.from_dict(d)
+	_check(back.towns.map(func(t): return [t.stores, t.seen, t.seen_day]) == w.towns.map(func(t): return [t.stores, t.seen, t.seen_day]), "the stores and what was seen come back from the save")
+	_check(back.towns[2].attachments == w.towns[2].attachments and back.carts == w.carts, "and the attachments and the carts")
+	for td in d["towns"]:
+		for key in ["attachments", "stores", "seen", "seen_day"]:
+			td.erase(key)
+	d.erase("carts")
+	var old := WorldState.from_dict(d)
+	_check(old.towns.all(func(t): return t.attachments.size() == int(Trade.PLACES[t.kind]) and t.stores.size() == Trade.WARES.size() and t.seen_day == -1)
+		and not old.carts.is_empty(), "an older save's settlements get attachments, stores and carts")
+	_check(Trade.clean_carts([{"home": 99}], 3).is_empty() and Trade.clean_attachments([{"id": "nonsense"}]).is_empty() and Trade.clean_stores({"grain": 2}).is_empty(), "broken entries are dropped")
+	# The windows.
+	var kept_world = Game.world
+	Game.world = w
+	_stock(a, Trade.Level.ENOUGH)
+	a.stores["iron"] = 13.0
+	var row := MarketView.wares_row(a)
+	_check(row.get_child_count() == 8 and (row.find_child("Ware_iron", true, false) as Label).text == "Iron: plenty"
+		and (row.find_child("Ware_iron", true, false) as Label).tooltip_text.contains("cheap"), "the market says how much there is of each ware, and what it does")
+	row.free()
+	var around := WorldHUD.attachments_row(a)
+	_check(around.get_child_count() == 1 + a.attachments.size() and (around.get_child(1) as Label).tooltip_text.contains("Makes"), "the settlement's window lists what stands around it")
+	around.free()
+	_check(MarketView.supply_price_tip(a, "tool_roll", true).contains("Iron here: plenty (×0.70)"), "a price's tooltip names the ware behind it")
+	_check(Trade.seen_text({"grain": 3, "iron": 3, "fish": 0, "cloth": 1, "meat": 2}) == "plenty of grain, iron; short of cloth; no fish", "what was seen, in a line")
+	Game.world = kept_world
 
 
 ## Step 30b: eating at midnight (one each, spoiling first, kinds shared out), the variety's mood, spoiling, the warnings,

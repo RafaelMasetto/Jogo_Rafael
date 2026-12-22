@@ -8,11 +8,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
 - **Now: step 32, settlements' attachments, production and trade** (the owner's pick, 2026-12-22, as work that waits for no
-  painting): **the design is drafted** (`docs/trade.md`), its numbers tried on 48 generated worlds
-  (`tools/trade_sim.tscn`); nothing in the game yet. **Waiting for the owner's answers to its six questions** (carts on the
-  map, warbands burning attachments, gear by the wares, trade goods, robbing carts, the peoples' own attachments). **Next:
-  32a**, the attachments and the levels. Also open and free of painting: the elf woman's baked clips no action plays yet
-  (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse, break their nerve), step 36's design.
+  painting): **settled with the owner** (`docs/trade.md`: carts real on the map, warbands that burn and hold attachments, gear
+  by the wares too, trade goods and valuables also as loot, the peoples' own attachments many and varied). **32a is done**
+  (2026-12-22, save version 58): the attachments, the wares' levels, the supplies' prices by them. **Worth a look in play**: the
+  attachments' drawings on the map (in code until PixelLab's allowance is back, 2027-01-07), whether the levels are easy to read,
+  whether prices move enough to plan a march by. **Next: 32b**, the merchants' carts on the map. Also open and free of painting:
+  the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
+  break their nerve), step 36's design.
 - **The peoples' bodies at their right sizes: a pilot** (2026-12-20, the owner: dwarves and goblins far too big and
   thick, orcs thin and weak-looking). PixelLab drew every people at about 42-47 art pixels tall and the battle shows them
   at one scale. Targets: human 46, elf 47, dwarf about 36 (as broad), goblin about 33 (wiry), orc about 54 (half again a
@@ -490,6 +492,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 32a: settlements' attachments and what they have plenty of** (2026-12-22, save version 58). Around every settlement stand
+  its attachments (`Town.attachments`: a village and a castle one, a town two, a city three), chosen from the land with no dice
+  (`Trade.assign`: each ware first to the place that suits it best, then what suits each place, the common ones weighing less) and
+  drawn on the map in code (`PixelArt.attachment_texture`, or `attachment_<ware>.png` once there is one). Their **varieties** are
+  56 (`Attachments`): for each of the eight wares an ordinary one, two of certain regions and one for each people, the least used
+  in the world first; in the trial runs a medium world repeats 3% of them. Each settlement keeps a store of each ware
+  (`Town.stores`), shown as Plenty, Enough, Short or None; the merchants' carts trade out of sight (`WorldState.carts`). The
+  supplies' prices and what is on sale follow the levels (`Supplies.place_factor`, `sold_at`), in place of step 30a's stand-in by
+  kind of settlement and region; the mule's and the cart's too. A sack leaves no food behind it. The market shows the eight levels,
+  the settlement's window what stands around it, the map's tooltips both, with what the company saw on its last visit; a *Wares*
+  term in the glossary. Older saves get their attachments from the map and a month of trade. `tools/trade_sim.tscn` runs the game's
+  own code on generated worlds. A two-month march of six (`tools/march_sim.tscn`) spent 5.4 gold a day on supplies, 8% of its wages.
 - **Step 33f-2 (part): fourteen women's pieces, and the enemies' 94 weapons** (2026-12-22, no new save version). The weapon sheets I to P
   are cut: each has its own picture (`"picture"` in `GameData.WEAPONS`); four enemy
   weapons still borrow, and have a prompt now (**sheet Q**, in the queue: the Headtaker, the Bonesplitter, the Gutripper, the wraith bow). Fourteen
@@ -3985,14 +3999,15 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     many ways, which dictate what a settlement produces on its own, and that in turn the cost of things in settlements,
     together with trade): farms, mills, mines, fisheries, herb gardens, smithies... attached to each settlement; what it
     makes and lacks; trade between settlements (a caravan exists only as an escort contract's client today: none travels by
-    itself); the prices of supplies and gear from them, replacing step 30's stand-in (`Game.supply_price`). **Drafted** in
-    `docs/trade.md` (2026-12-22), with six questions for the owner. Parts (a draft):
-    - **32a.** The attachments and the levels: chosen from the map, drawn in code; the stores, prices and what is on sale.
+    itself); the prices of supplies and gear from them, replacing step 30's stand-in (`Game.supply_price`). **Settled** in
+    `docs/trade.md` (2026-12-22). Parts:
+    - ~~**32a.** The attachments and the levels: chosen from the map, drawn in code; the stores, prices and what is on sale~~ Done
+      (see *Done*);
     - **32b.** The carts on the map: they travel, trade and are robbed; the caravan contract's caravan is one of them.
     - **32c.** Trouble: attachments burnt and held, the news, the contracts to clear one and to bring a ware.
-    - **32d.** Gear by the wares, and the peoples' own attachments.
+    - **32d.** Gear by the wares, and the 32 gifts of the peoples' own attachments.
     - **32e.** Seasons and balance.
-    - **32f.** Trade goods, if the owner wants them.
+    - **32f.** Trade goods and valuables: their markets, the loot of every enemy, the events about trade.
 33. **Weapon grades and warbands by step** (the owner, 2026-12-18). Every weapon people make sits on a **path** of its own,
     a weapon at each of **five grades**: **Common, Quality, Professional, Masterwork, Named**. Every weapon type has a path
     for one hand and one for two hands where both make sense; the **cleaver** and the **flail** are types of their own, with

@@ -3,8 +3,8 @@
 The owner's ask (2026-12-18): settlements will have "attachments" in many ways, which dictate what a settlement produces
 on its own, and that in turn the cost of things in settlements, together with trade.
 
-**A draft** (2026-12-22), nothing in the game yet. **The questions for the owner are at the end.** The numbers come from
-trying the draft on 48 worlds made by the game's own generator (`tools/trade_sim.tscn`, *What the trial runs showed*).
+**Settled with the owner** (2026-12-22, the answers at the end). The numbers come from trying the draft on 48 worlds made by
+the game's own generator (`tools/trade_sim.tscn`, *What the trial runs showed*).
 
 ## In short
 
@@ -64,10 +64,30 @@ A village and a castle have **one**, a town **two**, a city **three**.
 - **On the map**: a small picture on a tile beside the settlement (a field, a pit head, drying racks), with a tooltip:
   what it makes, for whom, and how it fares. Drawn in code at first; its pixel art comes later from PixelLab, whose
   allowance is back on 2027-01-07. Nothing here waits for a painting.
-- **A people's own** (question 6): where a people lives (`Town.favored_race`), its attachment has its own name and does
-  a little more: the dwarves' *Deep forge* (iron, and a better grade of metal gear on sale now and then), the elves' *Old
-  grove* (herbs, and bows), the winged's *High loom* (cloth, and light armor), the centaurs' *Great herd* (meat, and the
-  mule and the cart for less).
+- **Many varieties of each** (the owner: "try to diversify these, a lot"): *The catalogue*, below.
+
+## The catalogue
+
+The ware comes from the land; **the variety comes from who lives there and where**. Each ware has seven: an ordinary one,
+two that belong to regions, and one for each people (`Town.favored_race`), **56 in all**. A settlement takes the variety
+used least in the world so far, its people's own first, then its region's, then the ordinary: so a medium world, with about
+thirty attachments, hardly ever shows the same one twice. In 32a a variety is its name, its words and its ware; **32d
+gives each people's one a gift of its own**, no two alike (a draft):
+
+| Ware | Dwarves | Elves | Winged | Centaurs |
+|---|---|---|---|---|
+| Grain | **Cellar fields**: as much in winter as in summer | **Moon-sown meadow**: its bread keeps twice as long | **Cliff granary**: a sack cannot empty it | **Trampled acres**: grain by the double sack, cheaper |
+| Meat | **Goat ledges**: goat's cheese, a kind of food of its own | **Deer park**: fresh venison on sale | **Falcon mews**: dried hare, light to carry | **Great herd**: the mule and the cart for less |
+| Fish | **Blind-fish pools**: never frozen | **Heron stairs**: smoked trout, a food that lifts the mood | **Diving perches**: Plenty even in a small village | **Ford nets**: fish carted farther than a cart's reach |
+| Herbs | **Salve kitchen**: a salve that halves one injury's days | **Old grove**: herbs that never lose their strength | **Crag lichens**: a draught against poison | **Healers' camp**: a healer treats the company's injuries for less |
+| Cloth | **Stone-wool pits**: a cloak that fire does not harm | **Nettle looms**: cloth armor that tires less | **High loom**: light armor of a better grade now and then | **Felt tents**: a felt tent: warm nights in a winter camp |
+| Hides | **Boiling vats**: boiled leather a point tougher | **Bark-tanners**: boots that march a little faster | **Eyrie furriers**: furs, a trade good | **Harness camp**: the mule and the cart carry more |
+| Timber | **Prop-yard**: shields that take more blows | **Singing wood**: bows of a better grade now and then | **Crown-cutters**: arrows by the double quiver | **Lance-makers**: spears of a better grade now and then |
+| Iron | **Deep forge**: metal gear of a better grade now and then | **Star-iron hollow**: once a year, a blade like no other | **Sky-mine**: chain and rings, metal armor for less | **Nail-makers**: tools by the barrel, cheaper |
+
+The regions' own: the *Tithe barn*, the *Terraced fields*; the *Acorn woods*, the *Smokehouse*; the *Herring sheds*, the *Eel weirs*;
+the *Cloister garden*, the *Bog-cutters*; the *Fulling sheds*, the *Dye yards*; the *Trappers' lodge*, the *Saddlers' row*; the
+*Bowyers' yews*, the *Log drive*; the *Bog-iron diggers*, the *Old empire's pits*. They may get gifts later too.
 
 ## Four words instead of a number
 
@@ -88,7 +108,7 @@ Each settlement has each ware at one of four levels, shown as a word in the mark
 - **Seasons** go through what is made instead of a price for all food alike: farms give most in autumn and nothing in
   winter, fisheries nothing where the water freezes, herbs little in winter. The prices should follow by themselves;
   32e checks that they stay near step 31's (dear in spring and winter, cheap in autumn).
-- **Gear follows gently** (question 3): from x0.9 at Plenty to x1.15 at Short, and more or fewer pieces of that kind in
+- **Gear follows gently** (the owner: yes): from x0.9 at Plenty to x1.15 at Short, and more or fewer pieces of that kind in
   the stock. The owner's rule stands: arming from the market is dear, loot is the way.
 
 ## The carts
@@ -96,7 +116,7 @@ Each settlement has each ware at one of four levels, shown as a word in the mark
 - **A town sends one cart, a city two.** Villages and castles send none: the towns' merchants come to them.
 - A cart goes to the place, up to three days away, where a round trip does the most good. It carries up to three wares
   out and three back, and the levels move **when it arrives**, not before.
-- **They are on the map** (question 1): a cart with its merchant and guards, at 10 tiles a day on open ground (the company
+- **They are on the map** (the owner: "yes, for sure"): a cart with its merchant and guards, at 10 tiles a day on open ground (the company
   makes 18, a warband 9 when it wanders and 16 when it chases). Hovering says whose it is, where it goes and what it carries.
 - **Warbands rob them**: one that meets a cart takes the load, and the place it was meant for goes without. The player
   may see it happen, and may step in: beating the band saves the cart (standing with both settlements, a small reward).
@@ -106,7 +126,7 @@ Each settlement has each ware at one of four levels, shown as a word in the mark
 
 ## What can go wrong, and the work it makes
 
-- **An attachment burnt** (question 2): a warband now and then falls on an attachment and not on the walls. It makes nothing
+- **An attachment burnt** (the owner: yes, for the contracts it opens too): a warband now and then falls on an attachment and not on the walls. It makes nothing
   for 10 days, smokes on the map, and the settlement's board asks for help.
 - **An attachment held**: a stronger band sits in the mine. It makes nothing until someone clears it.
 - **Contracts**, on top of today's:
@@ -116,62 +136,91 @@ Each settlement has each ware at one of four levels, shown as a word in the mark
 - **The journal tells it**: "The herb garden of Dunmore is burnt: herbs will be dear in the West." The news reaches the company
   in a settlement, by the talk of the tavern, and not from the other end of the map at once.
 
+- **Events in settlements** (the owner: trade "adds a lot of possibilities for events in settlements"), with 32c and 32f: a
+  merchant who must be rid of a load before nightfall; a short village hiding its grain from its lord; two weavers' guilds
+  and one contract; false amber; a cart come home with nobody on it.
+
 ## Trading for the company's own purse
 
-Question 4. Supplies alone cannot make a living, and should not: the market pays half. Within a cart's reach, the widest gap
+Supplies alone cannot make a living, and should not: the market pays half. Within a cart's reach, the widest gap
 between two places is Plenty against Short, 1.93 times. So a neutral company sells for 96% of what it paid (a small
 loss), and one **Honored** in both places for 151%. Trade pays among friends, on small sums.
 
-If the owner wants the company to trade in earnest, that is **trade goods**, made for nothing else: salt, wine, amber, furs,
-spices, silverwork, each from one or two regions, sold for 80% of the price and not half. A first guess: a load worth 60
-gold weighs 10, costs 42 where it is made and brings 65 where it is short. A company with a cart and room for eight loads would
-earn about **180 gold on a trip**, against 360 for a contract on a middling band of six: a reason to fill an empty cart on the way,
-never a way to live without fighting. It gives the mule and the cart a second use.
+**Trade goods** (32f; the owner: yes) are made for nothing else: salt, wine, amber, furs, spices, silverwork and more, each
+from one or two regions, sold for 80% of the price and not half. A first guess: a load worth 60 gold weighs 10, costs 42 where
+it is made and brings 65 where it is short. A company with a cart and room for eight loads would earn about **180 gold on a trip**,
+against 360 for a contract on a middling band of six: a reason to fill an empty cart on the way, never a way to live without
+fighting. It gives the mule and the cart a second use.
+
+## Loot: trade goods and valuables
+
+The owner (2026-12-22): "loot from monsters and other enemy factions in the form of trade goods, or simply valuables". Today
+a won battle leaves gold, gear and a few supplies; a pack of wolves leaves next to nothing worth carrying. Two kinds of thing, both in
+the stash with a weight and an icon:
+
+- **Trade goods**, what a band had robbed: the same goods the markets sell, so where they are sold matters.
+- **Valuables**, worth the same everywhere and good only for selling (or for an event, or somebody who wants just that one).
+
+| Whom | What they leave (a draft) |
+|---|---|
+| Bandits | trade goods off a robbed cart; rings, a silver spoon, somebody's wedding chain |
+| Orcs | hacked silver, tusk trophies, a lord's stolen banner (its house pays to have it back) |
+| Goblins | a sack of shiny rubbish with one true gem in it, church candlesticks |
+| Undead | grave goods: old coins, an arm ring, a king's comb (an elf or a dwarf town may dislike who sells them) |
+| Wolves | pelts, the finer the stronger the wolf; a warg's teeth |
+| Boars | tusks, bristle hides |
+| Spiders | silk by the skein (the weavers pay most), venom glands (the herb gardens do) |
+| Gold ants | gold dust from the nest, amber-coloured wax |
+
+- **The stronger the band, the finer the thing**, not more of them: a legendary one leaves one piece worth a story.
+- **What a robbed cart carried is on the band that robbed it**: beat them, and it is yours to keep, or to take home for standing.
+- The gold and gear of today's loot come down a little to make room; `tools/loot_stats.gd` measures it before and after.
 
 ## What the trial runs showed
 
-`tools/trade_sim.tscn`, 8 worlds of each of the six presets, 120 days each, the first 30 left out. 15% of the carts robbed:
+`tools/trade_sim.tscn` with 32a's code, 6 worlds of each of the six presets, 120 days each, the first 30 left out. 15% of the
+carts robbed:
 
-| World | Settlements | Carts on the road at a time | Short | Enough | Plenty |
-|---|---|---|---|---|---|
-| Small | 11 | 3.8 | 36% | 28% | 36% |
-| Medium | 19 | 6.1 | 39% | 27% | 34% |
-| Large | 33 | 10.0 | 44% | 24% | 32% |
-| Frozen North | 17 | 4.6 | 47% | 22% | 31% |
-| Civilized | 31 | 11.1 | 30% | 32% | 38% |
-| Wild Lands | 12 | 3.8 | 39% | 27% | 33% |
+| World | Settlements | Carts on the road at a time | Short | Enough | Plenty | Varieties repeated |
+|---|---|---|---|---|---|---|
+| Small | 11 | 3.7 | 31% | 26% | 44% | 1% |
+| Medium | 19 | 5.9 | 35% | 24% | 41% | 3% |
+| Large | 33 | 9.9 | 42% | 21% | 37% | 17% |
+| Frozen North | 17 | 4.6 | 43% | 22% | 35% | 3% |
+| Civilized | 31 | 11.0 | 24% | 30% | 45% | 18% |
+| Wild Lands | 12 | 3.6 | 36% | 24% | 40% | 0% |
 
-- **Every ware was made somewhere in all 48 worlds.** The rarest are herbs, timber and hides (one or two places in a small
-  world), the commonest fish, farms and mines: the weights want evening out.
+- **Every ware was made somewhere in all 36 worlds** (and in the first draft's 48), each by one place in twenty or more: the
+  draft's fish, farms and mines were too common, and were evened out.
 - **The carts matter**: with none, 82% of all wares are Short in a medium world, and nothing is ever at Enough.
-- **Robbers matter**: in a medium world, Short goes from 35% with no cart robbed to 44% with four in ten robbed (4 worlds).
+- **Robbers matter**: in the first draft's medium world, Short went from 35% with no cart robbed to 44% with four in ten robbed.
 - **The world presets come out different by themselves**: the Civilized is the best supplied, the Frozen North the worst.
-- A settlement's levels change about twice every three days (eight wares together): prices move between visits, not at every look.
+- A settlement's levels change about once every two days (eight wares together): prices move between visits, not at every look.
 - **Thrown out on the way**: people using a short ware at the full pace (half of everything ran out for good), and carts
   from the villages too (12 on the road in a medium world, too crowded beside its warbands).
 - **Not tried yet**: seasons, burnt attachments, and real warbands catching carts (the 15% is a guess).
 
 ## The parts (a draft)
 
-- **32a. The attachments and the levels**: chosen from the map, drawn in code beside their settlements, their tooltips;
+- **32a. The attachments and the levels** (done 2026-12-22, save version 58): chosen from the map, drawn in code beside their settlements, their tooltips;
   the stores and the four levels; `Supplies.price` and what is on sale from them; the market says each ware's level and
   why. The carts still work out of sight. A new save version.
 - **32b. The carts on the map**: they travel, trade and are robbed; the caravan contract's caravan is one of them.
 - **32c. Trouble**: attachments burnt and held, the news, the two new contracts.
-- **32d. Gear by the wares**, and the peoples' own attachments.
+- **32d. Gear by the wares**, and the 32 gifts of the peoples' own attachments.
 - **32e. Seasons and balance**: what is made by season, carts by season, `tools/march_sim.tscn` through a year against today's
   costs of supplies.
-- **32f. Trade goods**, if the owner wants them: the goods, their icons (a Gemini sheet for the owner, borrowed icons until then).
+- **32f. Trade goods and valuables**: the goods and their markets, the loot of every enemy, their icons (a Gemini sheet for the
+  owner, borrowed icons until then), the events about trade.
 
 Later, not in this step: pictures by a settlement's wealth (15g) could read how well supplied it is.
 
-## Questions for the owner
+## The owner's answers (2026-12-22)
 
-1. **Are the carts real, on the map?** *Suggested: yes.* They can be seen, robbed and saved, which is most of the fun. The other
-   way is trade out of sight, a good deal less work, where only the prices tell.
-2. **Can warbands burn or hold attachments?** *Suggested: yes*, 10 days burnt, and a contract to clear one that is held.
-3. **Do the wares change gear too, or only supplies?** *Suggested: gear too, gently* (x0.9 to x1.15, and what is in stock).
-4. **Trade goods for the company to buy and sell?** *Suggested: yes, last (32f)*, as a side earning at about half a contract.
-5. **Can the company rob a cart itself?** *Suggested: not in this step.* It wants its own consequences (standing, a price on the
-   company's head) and would be better designed alone.
-6. **A people's own attachments** (Deep forge, Old grove, High loom, Great herd)? *Suggested: yes.*
+1. **The carts are real, on the map**: "Yes, for sure."
+2. **Warbands burn and hold attachments**: yes, "that would even open up a lot of options as well. Including contracts".
+3. **The wares change gear too**, gently, as drafted.
+4. **Trade goods**: yes; they open events in settlements, and **trade goods and valuables come as loot** from monsters and every
+   enemy people (*Loot*, above).
+5. **The company does not rob carts** in this step: it wants its own design.
+6. **The peoples' own attachments**: yes, "try to diversify these, a lot. Not just a few" (*The catalogue*, above).

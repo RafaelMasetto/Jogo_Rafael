@@ -716,6 +716,11 @@ func _update_hover() -> void:
 	if not world.in_bounds(cell):
 		hud.set_tooltip("")
 		return
+	for t in world.towns:  # step 32a
+		for a in t.attachments:
+			if a["cell"] == cell:
+				hud.set_tooltip(Attachments.tip(str(a["id"]), t))
+				return
 	var text := world.terrain_description(cell)
 	if world.is_walkable(cell) or world.fords.has(cell) or world.bridges.has(cell):  # step 21c: the number behind "slow"
 		text += "\n" + tr("Travel: %s the time of open ground") % ("×" + Loc.decimal(world.travel_cost(cell)))
@@ -783,6 +788,11 @@ func settlement_tooltip(town: Town) -> String:
 	else:
 		lines.append(tr("Free settlement (no noble house)"))
 	lines.append(tr("Your standing: %s") % Reputation.text(Game.town_reputation(town)) + "  ·  " + tr("contract pay ×%.2f, prices ÷%.2f") % [Game.price_factor(town), Game.price_factor(town)])  # step 21c
+	if not town.attachments.is_empty():  # step 32a
+		lines.append(tr("Makes: %s") % ", ".join(town.attachments.map(func(a): return "%s (%s)" % [Attachments.place_name(str(a["id"])),
+			Trade.ware_name(Attachments.ware_of(str(a["id"]))).to_lower()])))
+	if town.seen_day >= 0 and Trade.seen_text(town.seen) != "":
+		lines.append(tr("When you were last here, day %d: %s") % [town.seen_day, Trade.seen_text(town.seen)])
 	for c in Game.contracts:
 		if ContractTypes.is_escort(c) and Game.escort_dest(c) == town:
 			lines.append(contract_line(c))
@@ -852,6 +862,8 @@ func _draw_terrain() -> void:
 	var clear := {}
 	for town in world.towns:
 		clear[town.cell] = true
+		for a in town.attachments:  # step 32a
+			clear[a["cell"]] = true
 	for lair in world.lairs:
 		clear[lair.cell] = true
 		terrain_layer.draw_set_transform(world.cell_center(lair.cell) + Vector2(0, 6), 0.0, Vector2(1.0, 0.5))
@@ -1132,6 +1144,15 @@ static func settlement_icon(w: WorldState, town: Town) -> Texture2D:
 
 
 func _build_towns() -> void:
+	for t in world.towns:  # step 32a: the attachments first, under every settlement and its name
+		for a in t.attachments:
+			var spot := Sprite2D.new()
+			var ware := Attachments.ware_of(str(a["id"]))
+			var painted := WorldArt.icon("attachment_" + ware)
+			spot.texture = painted if painted != null else PixelArt.attachment_texture(ware)
+			spot.scale = Vector2.ONE if painted != null else Vector2(2, 2)
+			spot.position = world.cell_center(a["cell"]) + Vector2(0, -2)
+			town_layer.add_child(spot)
 	for t in world.towns:
 		var town: Town = t
 		var center := world.cell_center(town.cell)

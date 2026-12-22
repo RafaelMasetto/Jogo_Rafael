@@ -135,6 +135,7 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 	list.add_child(head)
 	var count := 0
 	if buying:
+		list.add_child(wares_row(town))  # step 32a
 		# Step 30e: the beasts of burden, one of each at most.
 		for id in Supplies.BEASTS:
 			var cost := Game.beast_price(town, id)
@@ -143,7 +144,8 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 			var bb := _supply_row(list, id, Supplies.beast_name(id), Supplies.beast_tip(id), tr("Buy  %d") % cost)
 			bb.name = "BuyBeast_" + id
 			bb.disabled = Game.gold < cost
-			bb.tooltip_text = tr("Worth %d gold; your standing here divides it by %.2f.") % [int(Supplies.BEASTS[id]["price"]), Game.price_factor(town)]
+			bb.tooltip_text = tr("Worth %d gold; here times %.2f; your standing divides it by %.2f.") % [int(Supplies.BEASTS[id]["price"]),
+				Trade.price_factor(town, Supplies.ware_of(id)), Game.price_factor(town)] + "\n" + ware_line(town, Supplies.ware_of(id))
 			bb.pressed.connect(func():
 				Game.buy_beast(town, id)
 				_rebuild())
@@ -199,16 +201,38 @@ func _supply_row(list: VBoxContainer, id: String, text: String, tip: String, but
 	return b
 
 
-## Step 30a: where a supply's price comes from: its worth, the settlement's kind and region (the stand-in until
-## settlements make and trade their own), a sack, and the standing.
+## Step 32a: a settlement's eight wares, each with its level in a word and its colour; hover for what it means.
+static func wares_row(town: Town) -> Control:
+	var row := HFlowContainer.new()
+	row.name = "WaresRow"
+	row.add_theme_constant_override("h_separation", 12)
+	row.add_theme_constant_override("v_separation", 0)
+	for ware in Trade.WARES:
+		var l := UIStyle.label("%s: %s" % [Trade.ware_name(ware), Trade.level_name(Trade.level(town, ware)).to_lower()], 13,
+			Trade.LEVEL_COLORS[Trade.level(town, ware)])
+		l.name = "Ware_" + str(ware)
+		l.tooltip_text = Trade.ware_tip(town, ware)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(l)
+	return row
+
+
+## Step 32a: the ware behind a price: "Grain here: plenty (×0.70)."
+static func ware_line(town: Town, ware: String) -> String:
+	return Loc.t("%s here: %s (×%.2f).") % [Trade.ware_name(ware), Trade.level_name(Trade.level(town, ware)).to_lower(), Trade.price_factor(town, ware)]
+
+
+## Step 30a: where a supply's price comes from: its worth, how much of its ware the settlement has (step 32a), a sack, the
+## season, and the standing.
 static func supply_price_tip(town: Town, id: String, buying: bool) -> String:
 	var worth := int(Supplies.kind(id)["price"])
-	var place := Supplies.place_factor(town, Supplies.type_of(id), Game.day())
-	var text := Loc.t("Worth %d gold; here (%s, %s) times %.2f; your standing divides it by %.2f.") % [worth,
-		town.kind_name().to_lower(), WorldState.region_name(town.region), place, Game.price_factor(town)] if buying \
+	var place := Supplies.place_factor(town, id, Game.day())
+	var text := Loc.t("Worth %d gold; here times %.2f; your standing divides it by %.2f.") % [worth, place, Game.price_factor(town)] if buying \
 		else Loc.t("The market pays half of what it sells it for, by the units left.")
 	if town.is_sacked(Game.day()):
 		text += "\n" + Loc.t("Sacked: everything costs twice as much, and there is no food.")
+	else:
+		text += "\n" + ware_line(town, Supplies.ware_of(id))
 	if buying and Supplies.type_of(id) == "food" and not is_equal_approx(Seasons.food_price(Game.day()), 1.0):  # step 31b
 		text += "\n" + Loc.t("%s: food costs x%.2f (%s); counted in the factor above.") % [Seasons.season_name(Game.day()),
 			Seasons.food_price(Game.day()), Loc.t(Seasons.FOOD_PRICE_WHY[Seasons.season(Game.day())])]

@@ -36,11 +36,26 @@ var sacked_until := -1
 ## Step 28a: who hands out its contracts (Givers): {"name", "female", "role", "personality"}; rolled when first needed
 ## (Givers.of), then kept.
 var giver: Dictionary = {}
+## Step 32a (Trade): what stands around it and makes its wares, [{"id": Attachments.PLACES, "cell": where on the map}];
+## its store of each ware, in days of its needs, {ware: days}; and the levels the company saw on its last visit, {ware:
+## Trade.Level}, with the day (-1: never).
+var attachments: Array = []
+var stores: Dictionary = {}
+var seen: Dictionary = {}
+var seen_day := -1
 
 
 ## Still recovering from a raid that sacked it?
 func is_sacked(day: int) -> bool:
 	return day < sacked_until
+
+
+## Step 32a: the company sees its market: the levels it will remember (the map's tooltip).
+func remember_wares(day: int) -> void:
+	seen = {}
+	for ware in Trade.WARES:
+		seen[ware] = Trade.level(self, ware)
+	seen_day = day
 
 
 func kind_name() -> String:
@@ -224,6 +239,10 @@ func to_dict() -> Dictionary:
 		"market": market.duplicate(),
 		"market_day": market_day,
 		"giver": Givers.of(self).duplicate(),
+		"attachments": attachments.map(func(a): return {"id": a["id"], "cell": SaveSystem.cell_to_array(a["cell"])}),
+		"stores": stores.duplicate(),
+		"seen": seen.duplicate(),
+		"seen_day": seen_day,
 	}
 
 
@@ -259,4 +278,12 @@ static func from_dict(d: Dictionary) -> Town:
 	t.sacked_until = int(d.get("sacked_until", -1))
 	# Step 28a (save version 48): older saves have no giver; Givers.of rolls the one it would have had.
 	t.giver = Givers.clean(d.get("giver"))
+	# Step 32a (save version 58): older saves have no attachments nor stores; WorldState.from_dict gives them theirs.
+	t.attachments = Trade.clean_attachments(d.get("attachments"))
+	t.stores = Trade.clean_stores(d.get("stores"))
+	if d.get("seen") is Dictionary:
+		for ware in Trade.WARES:
+			if d["seen"].has(ware):
+				t.seen[ware] = clampi(int(d["seen"][ware]), 0, 3)
+	t.seen_day = int(d.get("seen_day", -1))
 	return t

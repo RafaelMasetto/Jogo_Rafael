@@ -63,6 +63,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _brood_start(unit)  # step 38b
 	await _pack_start(unit)  # step 38c
 	await _web_start(unit)  # step 38d
+	await _tusk_start(unit)  # step 38e
 	if unit.buried:
 		return
 	if not unit.is_fleeing() and _should_war_cry(unit):
@@ -156,6 +157,85 @@ func _web_start(unit: BattleUnit) -> void:
 		var front := silk_pick(unit)
 		if front != Battle.NO_CELL:
 			await battle.use_ability(unit, "silk_the_ground", null, front)
+
+
+## Step 38e, the boars before they fight: a razorback shakes off what holds it (or its weariness); a badly hurt great boar with two
+## or more coming at it stands at bay; a run through people when it is worth more than a gore.
+func _tusk_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	if battle.can_use_ability(unit, "shake_it_off") and (battle.mech.burdened(unit) or unit.fatigue * 3 > unit.max_fatigue * 2):
+		await battle.use_ability(unit, "shake_it_off")
+	if battle.can_use_ability(unit, "stand_at_bay") and unit.data.hp * 2 < unit.data.max_hp and battle.known_enemies(unit).filter(func(e): \
+			return battle.exerts_zoc(e) and BattleGrid.manhattan(e.cell, unit.cell) in [2, 3]).size() >= 2:
+		await battle.use_ability(unit, "stand_at_bay")
+	for id in ["trample", "gouging_run"]:
+		if unit.is_alive() and battle.units.has(unit) and battle.can_use_ability(unit, id):
+			var way := run_pick(unit, id)
+			if way != Battle.NO_CELL:
+				await battle.use_ability(unit, id, null, way)
+
+
+## Step 38e: the few steps that bring a boar into line for a charge or a run through somebody this turn, with the AP left for it;
+## [] when it has none of them ready, is in line already, or has an enemy at its side.
+func charge_setup(unit: BattleUnit) -> Array:
+	if Game.debug_plain_ai or _adjacent_enemies(unit, unit.cell) > 0:
+		return []
+	var best := unit.cell
+	var best_worth := 0.0
+	var ways := {}
+	for id in ["charge", "gouging_run", "trample"]:
+		if not unit.data.action_ids().has(id) or int(unit.cooldowns.get(id, 0)) > 0 or not battle.can_afford(unit, battle.action_fatigue(unit, id)):
+			continue
+		var steps := battle.move_steps(unit, unit.ap - battle.ability_ap(unit, id), battle.action_fatigue(unit, id))
+		if steps <= 0:
+			continue
+		var flood := battle.move_flood(unit, steps)
+		var home := unit.cell
+		for c in flood:
+			if c == home or _adjacent_enemies(unit, c) > 0:
+				continue
+			unit.cell = c  # as if it stood there (nothing is drawn in between)
+			var worth := _charge_worth(unit, id)
+			unit.cell = home
+			worth -= 0.3 * int(flood[c]["dist"])
+			if worth > best_worth:
+				best_worth = worth
+				best = c
+				ways = flood
+	return [] if best == unit.cell else BattleGrid.path_to(ways, best)
+
+
+## Step 38e: what a charge or a run is worth from where it stands: the longest run at the likeliest prey.
+func _charge_worth(unit: BattleUnit, id: String) -> float:
+	if id != "charge":
+		return 4.0 if run_pick(unit, id) != Battle.NO_CELL else 0.0
+	var most := 0.0
+	for e in battle.known_enemies(unit):
+		var way: Array = battle.mech.run_path(unit, e, int(GameData.ACTIONS[id]["range"]))
+		if not way.is_empty():
+			most = maxf(most, (1.0 + way.size() + battle.hit_chance(unit, e, unit.cell) / 50.0) * float(battle.path_risk(unit, way)["p_pass"]))
+	return most
+
+
+## Step 38e: the way a boar runs through people, or NO_CELL: two or more trampled; one gored on the run only from a tile or more away
+## (beside him it gores for less), or to come out beside an archer.
+func run_pick(unit: BattleUnit, id: String) -> Vector2i:
+	var best := Battle.NO_CELL
+	var best_worth := 1.5
+	var plans: Dictionary = battle.mech.run_plans(unit, id)
+	for c in plans:
+		var plan: Dictionary = plans[c]
+		if not plan["struck"].all(func(e): return battle.side_sees(unit.team, e)):
+			continue
+		var worth := float(plan["struck"].size()) + (0.8 if not plan["path"].is_empty() else 0.0)
+		if battle.known_enemies(unit).any(func(e): return e.data.weapon()["ranged"] and BattleGrid.manhattan(e.cell, plan["end"]) == 1):
+			worth += 0.7
+		worth *= float(battle.path_risk(unit, plan["path"])["p_pass"])
+		if worth > best_worth:
+			best_worth = worth
+			best = c
+	return best
 
 
 ## Step 38d: the tile farthest from its enemies a spitter can run to (nobody at its side there), still within its spit of one.
@@ -303,6 +383,8 @@ func take_stance(unit: BattleUnit) -> String:
 		and BattleGrid.manhattan(e.cell, unit.cell) <= SHIELD_WALL_THREAT + 2)
 	if not coming.is_empty() and battle.can_use_ability(unit, "spearwall") and stance_leaves_blow(unit, "spearwall"):
 		return "spearwall"
+	if not coming.is_empty() and battle.can_use_ability(unit, "stand_at_bay") and stance_leaves_blow(unit, "stand_at_bay"):
+		return "stand_at_bay"  # step 38e
 	if coming.size() >= 1 and battle.can_use_ability(unit, "whirl") and stance_leaves_blow(unit, "whirl"):
 		return "whirl"  # step 33b-2: a flail kept whirling against whoever comes on
 	var archers := battle.known_enemies(unit).any(func(e): return e.is_alive() and not e.is_fleeing() and e.data.weapon()["ranged"])
@@ -423,6 +505,9 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	if battle.grievous_min(unit, id) > 0 and target.bleeds_on() and target.bleed_turns <= 0 and avg >= battle.grievous_min(unit, id):
 		score += chance * GameData.BLEED_DAMAGE * GameData.BLEED_TURNS * 0.7  # step 33b-2: a grievous wound bleeds on
 	score += chance * avg
+	if id == "charge":  # step 38e: every tile adds to it, if nothing stops it on the way
+		var way: Array = battle.mech.run_path(unit, target, int(a["range"]))
+		score = (score + chance * mini(GameData.CHARGE_MAX, way.size()) + 2.0) * float(battle.path_risk(unit, way)["p_pass"])
 	if id == "harry":  # step 38c: the last bite of the turn, then out of reach
 		score += 2.5 if unit.ap - battle.ability_ap(unit, id) < unit.data.attack_ap() else -3.0
 	if avg >= target.data.hp:
@@ -457,6 +542,15 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"root", "hamstring", "grip":  # step 18b (step 29: the gold ants' grip): worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
+			"toss":  # step 38e: off balance, and behind it
+				if not battle.immovable(target):
+					score += chance * (battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE + battle.mates_beside(target).size())
+			"barge":
+				if not battle.immovable(target):
+					var dir: Vector2i = (target.cell - unit.cell).sign()
+					var row := [battle.unit_at(target.cell + dir), battle.unit_at(target.cell + dir * 2)]
+					var hit_one := row.any(func(o): return o != null and o.team != unit.team)
+					score += chance * (2.0 + (2.0 * battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE if hit_one else 0.0))
 			"cocoon":  # step 38d (mostly _web_start's)
 				score += chance * 18.0
 			"bone":  # step 38c: every turn from now on
@@ -681,6 +775,13 @@ func _fight(unit: BattleUnit) -> void:
 		# A unit already stopped by a free attack does not try to move again this turn.
 		if interrupted:
 			return
+		var line_up := charge_setup(unit)  # step 38e: a boar steps into line first
+		if not line_up.is_empty():
+			await battle.perform_move(unit, line_up)
+			interrupted = unit.cell != line_up[-1]
+			if not interrupted:
+				await _tusk_start(unit)
+			continue
 		if battle.garrison_holding(unit):
 			return  # step 34c: a lair's garrison holds its ground at first
 		var attack_path := path_to_attack_position(unit)

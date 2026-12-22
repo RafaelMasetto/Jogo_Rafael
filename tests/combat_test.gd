@@ -343,6 +343,7 @@ func _test_shared_mechanics() -> void:
 	_test_ant_kits()
 	_test_wolf_kits()
 	_test_spider_kits()
+	_test_boar_kits()
 
 	# Where the summoned come in, and which bodies can be raised.
 	var edges: Array = b.mech.edge_cells(Vector2i(3, 5), 3)
@@ -603,6 +604,83 @@ func _test_spider_kits() -> void:
 	b.mech.acid_spatter(spitter, Vector2i(14, 5))
 	_check(merc.data.hp < hp and merc.layer_condition(false) == 1 and b.grid.ground[Vector2i(14, 5)]["kind"] == "acid", "the spatter burns him, eats at his mail and stays on the ground")
 	_check(b.ability_block_reason(spitter, "acid_spatter") == "", "... with somebody in its reach")
+
+
+## Step 38e: the boars' kits by the rules: whom a charge and a run through reach, the bay, the bristles, the rage, the sire, what
+## it shakes off, and what the AI picks.
+func _test_boar_kits() -> void:
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	var merc := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var boar := _add_unit(b, "boar", GameData.TEAM_ENEMY, Vector2i(9, 5))
+	boar.ap = 9
+	_check(b.ability_targets(boar, "charge") == [merc], "a boar charges a man four tiles off")
+	boar.cell = Vector2i(9, 6)
+	_check(b.ability_targets(boar, "charge").is_empty(), "... not on a slant")
+	boar.cell = Vector2i(9, 5)
+	var plain: float = b.ai.action_score(boar, merc, "charge")
+	merc.spearwall = true
+	merc.data.set_gear("right_hand", "spear")
+	_check(b.ai.action_score(boar, merc, "charge") < plain, "a levelled spear makes it think twice")
+	merc.spearwall = false
+	merc.data.set_gear("right_hand", "sword")
+	boar.cell = Vector2i(10, 7)
+	var line_up: Array = b.ai.charge_setup(boar)
+	_check(not line_up.is_empty() and line_up.size() <= 2, "out of line, it steps into it first (%s)" % [line_up])
+	boar.cell = line_up[-1] if not line_up.is_empty() else boar.cell
+	_check(b.ability_targets(boar, "charge") == [merc], "... and can charge from there")
+	boar.cell = Vector2i(6, 5)
+	_check(b.ai.charge_setup(boar).is_empty(), "... not with somebody at its side")
+	boar.cell = Vector2i(9, 5)
+	# Bristling: the next blow after a wound.
+	var still := b.damage_range(boar, merc)
+	boar.bristled = true
+	_check(b.damage_range(boar, merc).y > still.y or b.wear_range(boar, merc).y > 0, "bristling, its next blow is harder")
+	_check(b.origin_damage(boar, merc) == 2, "... by 2")
+	boar.bristled = false
+	# The great boar: through two, never with somebody behind them; its bay; its sire's eye.
+	var great := _add_unit(b, "great_boar", GameData.TEAM_ENEMY, Vector2i(4, 5))
+	great.ap = 9
+	var mate := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(6, 5))
+	_check(b.pick_cells(great, "trample") == [Vector2i(5, 5)] and b.ai.run_pick(great, "trample") == Vector2i(5, 5), "it tramples through two to the free tile behind them")
+	boar.cell = Vector2i(7, 5)
+	_check(b.pick_cells(great, "trample").is_empty() and b.ability_block_reason(great, "trample") == "Nobody to run through that way.", "... not with that tile taken")
+	_check(b.mech.aura(boar, "hit") == 5 and b.mech.aura(great, "hit") == 0, "the sire: +5 to the boars near it")
+	boar.cell = Vector2i(20, 14)
+	great.at_bay = true
+	mate.cell = Vector2i(4, 8)
+	_check(b.whirl_threats(mate, Vector2i(4, 7), Vector2i(4, 6)) == [great] and great.stance() == "stand_at_bay", "at bay: whoever steps next to it is gored")
+	great.bay_struck.append(mate)
+	_check(b.whirl_threats(mate, Vector2i(4, 7), Vector2i(4, 6)).is_empty(), "... once each")
+	great.clear_stances()
+	_check(not great.at_bay and great.bay_struck.is_empty(), "... until its next turn")
+	b.units.erase(great)
+	# The razorback: one man on the run, its rage, and what it shakes off.
+	var razor := _add_unit(b, "razorback", GameData.TEAM_ENEMY, Vector2i(3, 5))
+	razor.ap = 9
+	mate.cell = Vector2i(12, 12)
+	_check(b.pick_cells(razor, "gouging_run") == [Vector2i(4, 5)] and b.ai.run_pick(razor, "gouging_run") == Vector2i(4, 5), "it gores one man on the run and comes out behind him")
+	mate.cell = Vector2i(6, 5)
+	_check(b.pick_cells(razor, "gouging_run").is_empty(), "... not two")
+	mate.cell = Vector2i(12, 12)
+	var guard := b.target_defense(merc, razor, false)
+	_check(not razor.enraged(), "whole, it keeps its head")
+	razor.data.hp = 19
+	_check(razor.enraged() and b.target_defense(merc, razor, false) == guard - 10, "below half its Health: enraged, 10 less Defense")
+	razor.data.resolve = -500
+	b.morale_check(razor, -500)
+	_check(razor.morale == GameData.Morale.STEADY, "... and it never wavers")
+	razor.rooted = true
+	razor.netted = true
+	razor.blinded = true
+	razor.reeled = 3
+	razor.ap = 3
+	razor.fatigue = 40
+	_check(b.mech.burdened(razor), "held, it has something to shake off")
+	b.mech.shake_off(razor)
+	_check(not b.mech.burdened(razor) and razor.ap == 6 and razor.fatigue == 25, "it shakes it all off: its AP and 15 fatigue back")
+	for pair in [[boar, "charge"], [boar, "toss"], [great, "trample"], [great, "stand_at_bay"], [great, "shoulder_barge"], [razor, "razor_sweep"], [razor, "gouging_run"], [razor, "shake_it_off"]]:
+		_check(b.action_desc(pair[0], pair[1]).length() > 60, "the tooltip says what %s does" % pair[1])
 
 
 func _under(b: Battle, u: BattleUnit) -> BattleUnit:
@@ -2260,10 +2338,11 @@ func _test_beast_actions(b: Battle, merc: BattleUnit) -> void:
 			["spider_broodmother", "spider_skullback", ["spawn", "cocoon", "silk_the_ground"]],
 			["boar", "boar_brown", ["bowl_over", "charge", "toss"]], ["boar", "boar_black", ["bowl_over", "charge", "toss"]],
 			["boar", "boar_grizzled", ["bowl_over", "charge", "toss"]], ["boar", "boar_red", ["bowl_over", "charge", "toss"]],
-			["great_boar", "boar_great", ["trample", "shoulder_barge", "stand_at_bay"]], ["great_boar", "boar_great_black", ["trample", "shoulder_barge"]],
-			["razorback", "boar_razorback", ["razor_sweep", "gouging_run", "shake_it_off"]],
-			["gold_ant", "ant_gold", ["formic_spray", "haul_away"]], ["ant_soldier", "ant_soldier", ["lock_jaws", "crushing_hold"]],
-			["ant_queen", "ant_queen", ["rally_scent", "call_the_brood"]]]:
+			["great_boar", "boar_great", ["trample", "shoulder_barge", "stand_at_bay"]], ["great_boar", "boar_great_black", ["trample", "shoulder_barge", "stand_at_bay"]],
+			["razorback", "boar_razorback", ["razor_sweep", "gouging_run", "shake_it_off"]], ["razorback", "boar_white", ["razor_sweep", "gouging_run", "shake_it_off"]],
+			["gold_ant", "ant_gold", ["formic_spray", "haul_away", "burrow"]], ["gold_ant", "ant_red", ["formic_spray", "haul_away", "burrow"]],
+			["ant_soldier", "ant_soldier", ["lock_jaws", "crushing_hold", "shield_the_brood"]],
+			["ant_queen", "ant_queen", ["rally_scent", "call_the_brood", "mark_for_the_brood"]]]:
 		var baked := PixelArt.beast_animations(t[1])
 		for clip in t[2]:
 			_check(baked.has(clip) and int(baked[clip]["frames"]) == 12, "%s has its %s, twelve frames" % [t[1], clip])
@@ -3081,7 +3160,7 @@ func _test_armor_holds() -> void:
 	for line in [["wolf", "warg", "dire_wolf"], ["giant_spider", "spitting_spider", "spider_broodmother"], ["boar", "great_boar", "razorback"],
 			["gold_ant", "ant_soldier", "ant_queen"]]:
 		_check(hide.call(line[0]) < hide.call(line[1]) and hide.call(line[1]) < hide.call(line[2]), "%s: the stronger, the more hide (%s)" % [line[0], line.map(hide)])
-	_check(hide.call("wolf") == 24 and int(GameData.SKILLS["thick_hide"]["mods"]["armor"]) == 18, "a wolf's hide 24, Thick hide +18")
+	_check(hide.call("wolf") == 24 and not GameData.SKILLS.has("thick_hide"), "a wolf's hide 24; Thick hide is in the numbers since step 38")
 	# Mending: a point of mending is three of armor, one of durability; old saves' armor wear tripled.
 	var m := foe.data
 	m.set_wear("chest", 30)

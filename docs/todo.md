@@ -60,8 +60,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   worth a look in play. **The women's pieces are to repaint** (2026-12-21, the owner: they came out as the men's, broad
   and boxy, sitting wrong on the women's narrower bodies): the generator now says the men's picture is for the design only,
   each piece made for each woman (narrower shoulders, shaped over the chest, taken in at the waist, wider at the hips,
-  within her outline). The 26 women's pictures painted so far are kept in `gear_layers/first_women/` and back in the
-  queue; their old layers stay in the game until each repaint is cut. **The orc pot plates are cut** (2026-12-21, the men's
+  within her outline). **The tunic and the leather armor are repainted and cut** (2026-12-21: they follow each woman's shape). The 26 women's pictures painted at first are kept in `gear_layers/first_women/` and back in the
+  queue; their old layers stay in the game until each repaint is cut. **The orc scrap mail is cut on the men** (2026-12-21). **The orc pot plates are cut** (2026-12-21, the men's
   and the first women's picture made for women: 24 layers). **Next**: cut each new picture as the owner paints (`cut` alone skips what is cut, about a minute
   a picture). **The ants' other figures are written** (2026-12-21, `art_source/gemini/ant_brood_prompts.md`, in the
   queue). **The red worker is in the game** (2026-12-21: its two sheets, a clean recolour of the gold ant's; sheet B came at half
@@ -73,11 +73,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   three actions of their own for every beast, passives, a role for each step up a kind; the undead, orcs and goblins one
   signature action and one passive each on top of their gear, their leaders full kits (settled with the owner; two of each
   left open if they feel samey in play). **Approved by the owner as written** (2026-12-21). **38a is done** (2026-12-21): the
-  shared mechanics. **38b, 38c and 38d are done** (2026-12-21): the ants', the wolves' and the spiders' kits, their icons
-  to paint for the last two (`monster_icons_prompts.md`, sheets B and C; the ants' sheet A is in).
+  shared mechanics. **38b, 38c and 38d are done** (2026-12-21): the ants', the wolves' and the spiders' kits, all
+  their icons painted and in (`monster_icons_prompts.md`, sheets A to C; C's last two cells are the boars' Bristling and Blind rage).
   **Worth a look in play**: whether a new company finds a Normal ant brood too hard (8 of 14 won in the runs, as with the old
   ants), whether a hold that lasts feels fair, and whether a dire wolf's broken bone (2 AP a turn, the whole battle) is too much,
-  and how much armor the spitters' acid ruins. **Next: 38e, the boars' kits.** 38i, step 37's prompts for the new kits,
+  how much armor the spitters' acid ruins, and whether the boars are too mild. **38e, the boars, is done too** (their icons: sheet
+  D). **Next: 38f, the undead** (one signature action and one passive each, the two lords' full kits). 38i, step 37's prompts for the new kits,
   is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
@@ -91,9 +92,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (2026-12-21): twenty-four more sheets cut and baked: the grey wolf and the pale dire wolf's A (both repaints hold), the cave and venom
   spiders, the broodmother (A, B), the four wild boars, the great boar and the razorback (A, B), the black great boar's A, the
   gold ant's, the soldier's and the queen's A. Those whose action is in the game play at once. The spiderling's two sheets and
-  the ants' icons (`monster_icons/sheet_a.jpeg`) are in too, with 38d. **Still to
-  paint**: the black great boar's B, the white razorback, the red ant, and the ants' B sheets.
-  **Next**: cut each new sheet (`tools/cut_beast_actions.gd`, the commands in the prompt file).
+  the ants' icons (`monster_icons/sheet_a.jpeg`) are in too, with 38d. **The last eight
+  are in too** (2026-12-21): the red ant and the white razorback (A, B), the black great boar's B, and the gold ant's, the soldier's and
+  the queen's B. **Every beast's own action sheets are painted, cut and baked**: nothing left to paint in this set. Burrow
+  plays the first half of its clip where the ant digs in and the second where it comes up. **Worth a look in play**: the clips'
+  pace, the burrow above all.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
@@ -471,19 +474,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 38e: the boars' kits, and so all the beasts** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section).
+  **Wild boar**: Bowl over, Charge, Toss; Headlong charge (its own now), Bristling. **Great boar**: Trample, Stand at bay, Shoulder
+  barge; Dies hard, Sire of the sounder. **Razorback**: Razor sweep, Gouging run, Shake it off; Ripping tusks, Dies hard, Blind
+  rage. The AI steps into line before it charges (`BattleAI.charge_setup`). The skill Thick hide is gone. Balance: still the
+  mildest of the beasts. Tests: `combat_test`, `battle_input_test`, `factions_test`. **Nine icons are to paint**
+  (`monster_icons_prompts.md`, sheet D, in the queue).
 - **Step 38d: the spiders' kits** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section). **Giant spider**:
   Web, Pounce, Reel in; Venom (the spiders' own), Eight eyes. **Spitting spider**: Blinding spit, Acid spatter, Scuttle back;
   Venom, Corrosive. **Broodmother**: Spawn spiderlings, Cocoon, Silk the ground; Venom a turn longer, Mother of the brood. **The
   spiderling** is a new creature, only ever spawned: the owner's two sheets are cut (17 pixels high) and animated. Thick hide is gone from them. A beast's sense goes by its kin now (`Battle.sense_of`). Balance: still won,
-  but no longer without a loss. Tests: `combat_test`, `battle_input_test`, `factions_test`. **The spiders' icons are to
-  paint** (`monster_icons_prompts.md`, sheet C, in the queue); **the ants' are in** (sheet A, painted 2026-12-21, sixteen with Cut
+  but no longer without a loss. Tests: `combat_test`, `battle_input_test`, `factions_test`. **The spiders' icons
+  are in** (`monster_icons_prompts.md`, sheet C, 2026-12-21), and **the ants'** (sheet A, painted 2026-12-21, sixteen with Cut
   them free).
 - **Step 38c: the wolves' kits** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section). **Wolf**: Hamstring,
   Harry, Circle the prey; Pack hunter (the wolves' alone), Scent of blood. **Warg**: Drag down, Lunge, Call the hunt; Tearing jaws
   (its own now), Pack leader. **Dire wolf**: Bone-breaker, Dread howl, Shake and fling; Bloodlust, Hide like iron. Their painted
   clips from step 37 play where they are in (Circle the prey walks); a howl or a scent plays its clip too. Thick hide is gone
   from them, into their armor. Balance: early packs as before, a legendary one now draws blood. Tests: `combat_test`,
-  `battle_input_test`, `factions_test`. **The icons are to paint** (`monster_icons_prompts.md`, sheet B, in the queue).
+  `battle_input_test`, `factions_test`. **The icons are in** (`monster_icons_prompts.md`, sheet B, 2026-12-21).
 - **Step 38b: the ants' kits** (2026-12-21, no new save version; `docs/monster_kits.md`, its last section says what changed on
   the way). **Worker**: Formic spray, Haul away, Burrow; Swarm, Alarm scent. **Soldier**: Lock jaws (now for as long as it stays
   beside him), Crushing hold, Shield the brood; Helmet head (a third less from a lone attacker), Soldier caste; the hardest
@@ -4108,3 +4117,4 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     - ~~**38b. The ants' kits**~~ Done (see *Done*).
     - ~~**38c. The wolves' kits**~~ Done (see *Done*).
     - ~~**38d. The spiders' kits**~~ Done (see *Done*).
+    - ~~**38e. The boars' kits**~~ Done (see *Done*).

@@ -1113,28 +1113,28 @@ const WEAPONS := {
 		"name": "Tusks",
 		"family": "natural",
 		"kind": "cut",
-		"min_dmg": 10, "max_dmg": 15,
+		"min_dmg": 11, "max_dmg": 17,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
 		"natural": true,
 		"price": 0, "sprite": "",
-		"actions": ["gore", "bowl_over"],
+		"actions": ["gore", "bowl_over", "charge", "toss"],  # step 38e
 		"desc": "Short tusks that rip upward from the lower jaw.",
 	},
 	"great_tusks": {
 		"name": "Great tusks",
 		"family": "natural",
 		"kind": "cut",
-		"min_dmg": 14, "max_dmg": 21,
+		"min_dmg": 15, "max_dmg": 23,
 		"ap": 4,
 		"min_range": 1, "max_range": 1,
 		"hit_bonus": 5,
 		"ranged": false,
 		"natural": true,
 		"price": 0, "sprite": "",
-		"actions": ["gore", "bowl_over"],
+		"actions": ["gore", "trample", "stand_at_bay", "shoulder_barge"],  # step 38e
 		"desc": "Tusks as long as daggers, behind a ton of muscle.",
 	},
 	"razor_tusks": {
@@ -1149,7 +1149,7 @@ const WEAPONS := {
 		"ranged": false,
 		"natural": true,
 		"price": 0, "sprite": "",
-		"actions": ["gore", "bowl_over"],
+		"actions": ["gore", "razor_sweep", "gouging_run", "shake_it_off"],  # step 38e
 		"desc": "Two pairs of old tusks, the lower ones curled into rings, that find the joints of plate: a fifth of the blow goes past the armor, where another beast's gets 15%.",
 	},
 	# Step 23h-3: thrown weapons ("family": "thrown"). They go in the left hand (item_slot), beside the weapon in the right,
@@ -2401,9 +2401,9 @@ const KITS := {
 		"title": "Wild boar", "plural": "Wild boars", "race": "beast",
 		"right_hand": "tusks", "chest": "", "head": "",
 		"level": [1, 2],
-		"endurance": [110, 125], "stats": {"max_hp": [30, 36], "melee_skill": [48, 56], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+		"endurance": [110, 125], "stats": {"max_hp": [30, 36], "melee_skill": [52, 60], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [10, 14], "initiative": [96, 112], "resolve": [50, 60]},
-		"natural_armor": 30, "loot": 8, "skills": ["headlong_charge"],
+		"natural_armor": 30, "loot": 8, "skills": ["headlong_charge", "bristling"],  # step 38e
 		"art": ["boar_brown", "boar_black", "boar_grizzled", "boar_red"],
 		"look": {},
 	},
@@ -2411,9 +2411,9 @@ const KITS := {
 		"title": "Great boar", "plural": "Great boars", "race": "beast",
 		"right_hand": "great_tusks", "chest": "", "head": "",
 		"level": [4, 6],
-		"endurance": [125, 140], "stats": {"max_hp": [48, 58], "melee_skill": [54, 60], "ranged_skill": [0, 0], "melee_defense": [4, 8],
+		"endurance": [125, 140], "stats": {"max_hp": [56, 66], "melee_skill": [64, 70], "ranged_skill": [0, 0], "melee_defense": [4, 8],
 			"ranged_defense": [8, 12], "initiative": [92, 106], "resolve": [70, 80]},
-		"natural_armor": 42, "loot": 30, "leader": true, "skills": ["headlong_charge", "thick_hide", "dies_hard"],
+		"natural_armor": 60, "loot": 30, "leader": true, "skills": ["dies_hard", "sire_of_the_sounder"],  # step 38e (Thick hide's 18 armor in the hide)
 		"art": ["boar_great", "boar_great_black"],
 		"look": {},
 	},
@@ -2421,9 +2421,9 @@ const KITS := {
 		"title": "Razorback", "plural": "Razorbacks", "race": "beast",
 		"right_hand": "razor_tusks", "chest": "", "head": "",
 		"level": [7, 9],
-		"endurance": [135, 150], "stats": {"max_hp": [70, 82], "melee_skill": [60, 66], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+		"endurance": [135, 150], "stats": {"max_hp": [84, 98], "melee_skill": [72, 78], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [10, 14], "initiative": [98, 112], "resolve": [85, 95]},
-		"natural_armor": 66, "loot": 70, "leader": true, "skills": ["headlong_charge", "thick_hide", "ripping_tusks", "dies_hard"],
+		"natural_armor": 84, "loot": 70, "leader": true, "skills": ["ripping_tusks", "dies_hard", "blind_rage"],  # step 38e
 		"art": ["boar_razorback", "boar_white"],
 		"look": {},
 	},
@@ -3707,7 +3707,6 @@ const SKILLS := {
 	# Step 23e: the beasts' (their kits' "skills").
 	"pack_hunter": {"branch": "beast", "tier": 1, "name": "Pack hunter", "desc": "+10 to hit when another of its pack is already next to the prey.", "mods": {"flank_hit": 10}},
 	"venom": {"branch": "beast", "tier": 1, "name": "Venom", "desc": "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
-	"thick_hide": {"branch": "beast", "tier": 1, "name": "Thick hide", "desc": "+18 armor: a hide, or a shell, that blades slide off.", "mods": {"armor": 18}},
 	# Step 23e-2: the late beasts against plate (the owner, 2026-12-15).
 	"tearing_jaws": {"branch": "beast", "tier": 1, "name": "Tearing jaws", "desc": "Its bites tear: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
 	# Step 23e-3: the orcs, a real threat at every strength (the owner, 2026-12-15).
@@ -3717,6 +3716,10 @@ const SKILLS := {
 	# Step 26: the boars'.
 	"headlong_charge": {"branch": "beast", "tier": 1, "name": "Headlong charge", "desc": "It charges with its head down: the first attack of a turn does 1 more damage for each tile it ran before it, up to +4."},
 	"ripping_tusks": {"branch": "beast", "tier": 1, "name": "Ripping tusks", "desc": "Its tusks rip: a wound bleeds 3 Health at the start of each of the target's next two turns, 3 more a turn for each new wound (at most 9), never the last one. Bind the wound stops it; the undead do not bleed."},
+	# Step 38e: the boars'.
+	"bristling": {"branch": "beast", "tier": 1, "name": "Bristling", "desc": "A wound only makes it angrier: its next blow does 2 more damage. Bring it down in one go, or be out of its reach once you have hurt it."},
+	"sire_of_the_sounder": {"branch": "beast", "tier": 1, "name": "Sire of the sounder", "desc": "The boars within 4 tiles have +5 to hit while it stands. Draw them away from it, or bring it down first."},
+	"blind_rage": {"branch": "beast", "tier": 1, "name": "Blind rage", "desc": "Below half its Health: 2 more AP a turn and it never wavers, but -10 Defense. Once it is hurt, everyone at it at once: do not leave it half dead."},
 	# Step 38d: the spiders'.
 	"eight_eyes": {"branch": "beast", "tier": 1, "name": "Eight eyes", "desc": "It sees all round itself: those beside it who strike together gain nothing from one another. Numbers do not help; a sure hand does."},
 	"corrosive": {"branch": "beast", "tier": 1, "name": "Corrosive", "desc": "Each of its spits that hits takes a condition off the body armor it lands on. Send the lightly dressed at it, and get there fast."},
@@ -3857,23 +3860,33 @@ const ACTIONS := {
 	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon", "icon": "gore"},
 	# Step 29: the gold ants' soldiers and queen: jaws that close on a leg and hold it (the stake's rule; its icon borrowed).
 	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "lock_jaws", "icon": "lock_jaws"},
+	# Step 38e, the boars' kits. "reach" "charge": whoever a straight run of "range" tiles ends beside. A "step" of theirs picks the
+	# tile beside it the way they run (Mechanics.run_through).
+	"charge": {"name": "Charge", "short": "Charge", "kind": "attack", "reach": "charge", "range": 4, "ap": 5, "cooldown": 2, "fatigue_extra": 6, "throws_back": true, "motion": "charge", "icon": "headlong_charge"},
+	"toss": {"name": "Toss", "short": "Toss", "kind": "attack", "reach": "adjacent", "ap": 5, "hit": -10, "on_hit": "toss", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "motion": "toss", "icon": "bowl_over"},
+	"trample": {"name": "Trample", "short": "Trample", "kind": "step", "range": 3, "ap": 6, "damage": 0.5, "on_hit": "off_balance", "throws_back": true, "cooldown": 3, "fatigue_extra": 8, "motion": "trample", "icon": "trample"},
+	"stand_at_bay": {"name": "Stand at bay", "short": "At bay", "kind": "stance", "ap": 4, "fatigue": 8, "motion": "stand_at_bay", "icon": "gore"},
+	"shoulder_barge": {"name": "Shoulder barge", "short": "Barge", "kind": "attack", "reach": "adjacent", "ap": 4, "damage": 0.5, "on_hit": "barge", "throws_back": true, "cooldown": 2, "fatigue_extra": 4, "motion": "shoulder_barge", "icon": "bowl_over"},
+	"razor_sweep": {"name": "Razor sweep", "short": "Razor", "kind": "around", "ap": 5, "hit": -10, "cooldown": 3, "fatigue_extra": 6, "motion": "razor_sweep", "icon": "ripping_tusks"},
+	"gouging_run": {"name": "Gouging run", "short": "Gouge", "kind": "step", "range": 3, "most": 1, "ap": 5, "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "motion": "gouging_run", "icon": "headlong_charge"},
+	"shake_it_off": {"name": "Shake it off", "short": "Shake", "kind": "guard", "ap": 3, "once": true, "fatigue": 0, "motion": "shake_it_off", "icon": "dies_hard"},
 	# Step 38d, the spiders' kits. "needs" "netted": in a net or a web, and there is room to drag them; "seized": held in any way.
-	"pounce": {"name": "Pounce", "short": "Pounce", "kind": "attack", "reach": "leap", "range": 4, "ap": 5, "hit": 15, "once": true, "fatigue_extra": 6, "motion": "pounce", "icon": "bite"},
-	"reel_in": {"name": "Reel in", "short": "Reel", "kind": "attack", "reach": "sight", "range": 3, "needs": "netted", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 6, "motion": "reel_in", "icon": "web"},
-	"acid_spatter": {"name": "Acid spatter", "short": "Spatter", "kind": "area", "reach": "weapon", "ap": 6, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 8, "motion": "acid_spatter", "icon": "spit"},
-	"scuttle_back": {"name": "Scuttle back", "short": "Scuttle", "kind": "step", "ap": 3, "cooldown": 2, "fatigue": 6, "icon": "slip_past"},
-	"spawn": {"name": "Spawn spiderlings", "short": "Spawn", "kind": "shout", "ap": 5, "uses": 2, "fatigue": 8, "motion": "spawn", "icon": "beast"},
-	"cocoon": {"name": "Cocoon", "short": "Cocoon", "kind": "attack", "reach": "adjacent", "needs": "seized", "ap": 6, "no_damage": true, "on_hit": "cocoon", "cooldown": 4, "fatigue": 10, "motion": "cocoon", "icon": "web"},
-	"silk_the_ground": {"name": "Silk the ground", "short": "Silk", "kind": "step", "ap": 4, "cooldown": 3, "fatigue": 8, "motion": "silk_the_ground", "icon": "web"},
+	"pounce": {"name": "Pounce", "short": "Pounce", "kind": "attack", "reach": "leap", "range": 4, "ap": 5, "hit": 15, "once": true, "fatigue_extra": 6, "motion": "pounce", "icon": "pounce"},
+	"reel_in": {"name": "Reel in", "short": "Reel", "kind": "attack", "reach": "sight", "range": 3, "needs": "netted", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 6, "motion": "reel_in", "icon": "reel_in"},
+	"acid_spatter": {"name": "Acid spatter", "short": "Spatter", "kind": "area", "reach": "weapon", "ap": 6, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 8, "motion": "acid_spatter", "icon": "acid_spatter"},
+	"scuttle_back": {"name": "Scuttle back", "short": "Scuttle", "kind": "step", "ap": 3, "cooldown": 2, "fatigue": 6, "icon": "scuttle_back"},
+	"spawn": {"name": "Spawn spiderlings", "short": "Spawn", "kind": "shout", "ap": 5, "uses": 2, "fatigue": 8, "motion": "spawn", "icon": "spawn"},
+	"cocoon": {"name": "Cocoon", "short": "Cocoon", "kind": "attack", "reach": "adjacent", "needs": "seized", "ap": 6, "no_damage": true, "on_hit": "cocoon", "cooldown": 4, "fatigue": 10, "motion": "cocoon", "icon": "cocoon"},
+	"silk_the_ground": {"name": "Silk the ground", "short": "Silk", "kind": "step", "ap": 4, "cooldown": 3, "fatigue": 8, "motion": "silk_the_ground", "icon": "silk_the_ground"},
 	# Step 38c, the wolves' kits. "reach" "leap": whoever a leap of "range" tiles lands beside ("in_line": straight, nothing in the
 	# way); "maims": the chance of a lasting injury times this.
-	"harry": {"name": "Harry", "short": "Harry", "kind": "attack", "reach": "weapon", "ap": 4, "cooldown": 2, "fatigue_extra": 2, "motion": "harry", "icon": "bite"},
-	"circle_the_prey": {"name": "Circle the prey", "short": "Circle", "kind": "step", "ap": 2, "cooldown": 1, "fatigue": 4, "icon": "slip_past"},
-	"lunge": {"name": "Lunge", "short": "Lunge", "kind": "attack", "reach": "leap", "range": 3, "in_line": true, "ap": 5, "hit": 10, "cooldown": 3, "fatigue_extra": 6, "motion": "lunge", "icon": "drag_down"},
-	"call_the_hunt": {"name": "Call the hunt", "short": "Hunt", "kind": "shout", "ap": 4, "once": true, "fatigue": 6, "motion": "call_the_hunt", "icon": "war_cry"},
-	"bone_breaker": {"name": "Bone-breaker", "short": "Break", "kind": "attack", "reach": "weapon", "ap": 5, "hit": -10, "on_hit": "bone", "maims": 2.0, "cooldown": 3, "fatigue_extra": 6, "motion": "bone_breaker", "icon": "hamstring"},
-	"dread_howl": {"name": "Dread howl", "short": "Howl", "kind": "shout", "ap": 4, "once": true, "fatigue": 8, "motion": "dread_howl", "icon": "war_cry"},
-	"shake_and_fling": {"name": "Shake and fling", "short": "Fling", "kind": "attack", "reach": "adjacent", "ap": 5, "on_hit": "fling", "throws_back": true, "cooldown": 2, "fatigue_extra": 6, "motion": "shake_and_fling", "icon": "bowl_over"},
+	"harry": {"name": "Harry", "short": "Harry", "kind": "attack", "reach": "weapon", "ap": 4, "cooldown": 2, "fatigue_extra": 2, "motion": "harry", "icon": "harry"},
+	"circle_the_prey": {"name": "Circle the prey", "short": "Circle", "kind": "step", "ap": 2, "cooldown": 1, "fatigue": 4, "icon": "circle_the_prey"},
+	"lunge": {"name": "Lunge", "short": "Lunge", "kind": "attack", "reach": "leap", "range": 3, "in_line": true, "ap": 5, "hit": 10, "cooldown": 3, "fatigue_extra": 6, "motion": "lunge", "icon": "lunge"},
+	"call_the_hunt": {"name": "Call the hunt", "short": "Hunt", "kind": "shout", "ap": 4, "once": true, "fatigue": 6, "motion": "call_the_hunt", "icon": "call_the_hunt"},
+	"bone_breaker": {"name": "Bone-breaker", "short": "Break", "kind": "attack", "reach": "weapon", "ap": 5, "hit": -10, "on_hit": "bone", "maims": 2.0, "cooldown": 3, "fatigue_extra": 6, "motion": "bone_breaker", "icon": "bone_breaker"},
+	"dread_howl": {"name": "Dread howl", "short": "Howl", "kind": "shout", "ap": 4, "once": true, "fatigue": 8, "motion": "dread_howl", "icon": "dread_howl"},
+	"shake_and_fling": {"name": "Shake and fling", "short": "Fling", "kind": "attack", "reach": "adjacent", "ap": 5, "on_hit": "fling", "throws_back": true, "cooldown": 2, "fatigue_extra": 6, "motion": "shake_and_fling", "icon": "shake_and_fling"},
 	# Step 38b, the ants' kits (docs/monster_kits.md). "reach" "sight": whoever it sees within "range"; "needs": only an enemy already
 	# "held" (gripped, netted or off balance) or in its own jaws ("my_hold"); "certain": it cannot miss; "past_armor": at least this
 	# share goes past the armor, whatever its condition. "motion", their clips' names.
@@ -3950,7 +3963,7 @@ const ACTIONS := {
 	# Step 38a: what the moment opens to anyone (Battle.actions_of): a friend in a cocoon beside them, an enemy's bones underfoot.
 	# Their icons are borrowed. ("reach" "sight", for the kits: an enemy in sight, no farther than "range".)
 	"cut_free": {"name": "Cut them free", "short": "Free", "kind": "ally", "ap": 4, "fatigue": 6, "icon": "cut_free"},
-	"scatter_bones": {"name": "Scatter the bones", "short": "Scatter", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "bash"},
+	"scatter_bones": {"name": "Scatter the bones", "short": "Scatter", "kind": "guard", "ap": 3, "fatigue": 6, "icon": "scatter_bones"},
 	"catch_breath": {"name": "Catch breath", "short": "Breathe", "kind": "rest", "ap": 0, "fatigue": 0, "icon": "catch_breath"},
 	# Step 23h-1: swaps an item of the bag with what is held (a window asks which: Battle.swap_from_bag). No picture yet.
 	"use_bag": {"name": "Bag", "short": "Bag", "kind": "bag", "ap": BAG_SWAP_AP, "fatigue": 3, "icon": "use_bag"},
@@ -4124,6 +4137,13 @@ const BONDS := {
 ## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
 const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}}
 const ACID_DAMAGE := Vector2i(2, 4)
+## Step 38e, the boars: Bristling's damage, the tiles a Shoulder barge pushes, the fatigue Shake it off gives back, and a Blind
+## rage's AP and what it costs in Defense.
+const BRISTLING_DAMAGE := 2
+const BARGE_TILES := 2
+const SHAKE_FATIGUE := 15
+const RAGE_AP := 2
+const RAGE_DEFENSE := 10
 ## Step 38d, the spiders: how many a Spawn brings, how far one scuttles back, the turns a mother's venom works longer.
 const SPAWN_COUNT := 2
 const SCUTTLE_TILES := 3

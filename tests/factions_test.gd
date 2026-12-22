@@ -914,21 +914,21 @@ func _test_beast_actions() -> void:
 		for id in own[kit_id]:
 			_check(GameData.ACTIONS.has(id) and GameData.ACTIONS[id].has("on_hit"), "... %s does something besides its damage" % id)
 	# Thick hide adds to the hide's armor; Pack hunter is a flanker's bonus.
-	var sire := Combatant.create("great_boar", _rng, true)
-	_check(sire.total_armor() == int(GameData.KITS["great_boar"]["natural_armor"]) + 18, "a great boar's thick hide: 18 more armor (%d)" % sire.total_armor())
 	# Steps 38c and 38d: three actions of its own for each of the wolves and the spiders, no other monster's, and passives nobody
 	# else has (the spiders share their Venom).
 	var packs := {"wolf": ["hamstring", "harry", "circle_the_prey"], "warg": ["drag_down", "lunge", "call_the_hunt"],
 		"dire_wolf": ["bone_breaker", "dread_howl", "shake_and_fling"], "giant_spider": ["web", "pounce", "reel_in"],
-		"spitting_spider": ["blinding_spit", "acid_spatter", "scuttle_back"], "spider_broodmother": ["spawn", "cocoon", "silk_the_ground"]}
+		"spitting_spider": ["blinding_spit", "acid_spatter", "scuttle_back"], "spider_broodmother": ["spawn", "cocoon", "silk_the_ground"],
+		"boar": ["bowl_over", "charge", "toss"], "great_boar": ["trample", "stand_at_bay", "shoulder_barge"],
+		"razorback": ["razor_sweep", "gouging_run", "shake_it_off"]}
 	for kit_id in packs:
 		var one := Combatant.create(kit_id, _rng, true)
-		_check(one.action_ids().slice(1, 4) == packs[kit_id] and ["bite", "spit"].has(one.action_ids()[0]), "%s: a bite and three actions of its own (%s)" % [kit_id, one.action_ids()])
+		_check(one.action_ids().slice(1, 4) == packs[kit_id] and ["bite", "spit", "gore"].has(one.action_ids()[0]), "%s: a bite and three actions of its own (%s)" % [kit_id, one.action_ids()])
 		for w in GameData.WEAPONS:
 			if w != one.gear("right_hand"):
 				_check(not packs[kit_id].any(func(id): return GameData.WEAPONS[w].get("actions", []).has(id)), "%s has none of the %s's" % [w, kit_id])
-		_check(GameData.KITS[kit_id]["skills"].size() == 2 and GameData.KITS[kit_id]["skills"].all(func(s): return s == "venom" or GameData.KITS.keys().all(func(k): \
-			return k == kit_id or not GameData.KITS[k].get("skills", []).has(s))), "%s: two passives, its own" % kit_id)
+		_check(GameData.KITS[kit_id]["skills"].size() in [2, 3] and GameData.KITS[kit_id]["skills"].all(func(s): return ["venom", "dies_hard"].has(s) or GameData.KITS.keys().all(func(k): \
+			return k == kit_id or not GameData.KITS[k].get("skills", []).has(s))), "%s: two or three passives, its own (but the spiders' Venom, the big boars' Dies hard)" % kit_id)
 	_check(Combatant.create("wolf", _rng, true).skill_mod("flank_hit") == 10, "a wolf hunts as a pack: +10 to hit beside a packmate")
 	# The spiderling: tiny, quick, of the spiders' kin, in no brood that comes by itself.
 	var tiny := Combatant.create("spiderling", _rng, true)
@@ -936,7 +936,7 @@ func _test_beast_actions() -> void:
 	_check(not str(GameData.FACTIONS).contains("spiderling"), "... only ever spawned")
 	# Nobody in the company can learn them.
 	var merc := Combatant.create_recruit("hunter", _rng, "human")
-	_check(not ["pack_hunter", "venom", "thick_hide", "tearing_jaws", "elder", "bloodlust", "pack_leader", "swarm"].any(func(id): return merc.in_pool(id)), "no mercenary learns the beasts' skills")
+	_check(not ["pack_hunter", "venom", "tearing_jaws", "elder", "bloodlust", "pack_leader", "swarm"].any(func(id): return merc.in_pool(id)), "no mercenary learns the beasts' skills")
 	# Step 23e-2: a deadly or legendary pack's beasts are Elders: harder bites, that go for the gaps.
 	for tier in [3, 4, 5]:
 		var beast := Combatant.create("wolf", _seeded(7), true, "beast", tier)
@@ -1176,7 +1176,7 @@ func _test_ants() -> void:
 		_check(army.has("ant_queen") == (tier >= 3), "a tier %d brood %s a queen" % [tier, "has" if tier >= 3 else "has no"])
 	# Each kind: its jaws, its skills, and a figure drawn in code until painted.
 	var soldier := Combatant.create("ant_soldier", _seeded(4), true, "human", 2)
-	_check(soldier.is_beast() and soldier.action_ids().has("lock_jaws") and not soldier.knows("thick_hide"), "a soldier's jaws lock on")
+	_check(soldier.is_beast() and soldier.action_ids().has("lock_jaws"), "a soldier's jaws lock on")
 	_check(GameData.ACTIONS["lock_jaws"]["on_hit"] == "grip", "Lock jaws grips")
 	var worker := Combatant.create("gold_ant", _seeded(4), true)
 	_check(worker.weapon()["ap"] == 3 and worker.knows("swarm") and not worker.action_ids().has("lock_jaws"), "a worker bites quickly, in a swarm")
@@ -1314,8 +1314,8 @@ func _test_late_beasts() -> void:
 
 func _test_boars() -> void:
 	# Three kits with their tusks, looks, skills and actions.
-	var skills := {"boar": ["headlong_charge"], "great_boar": ["headlong_charge", "thick_hide", "dies_hard"],
-		"razorback": ["headlong_charge", "thick_hide", "ripping_tusks", "dies_hard"]}
+	var skills := {"boar": ["headlong_charge", "bristling"], "great_boar": ["dies_hard", "sire_of_the_sounder"],
+		"razorback": ["ripping_tusks", "dies_hard", "blind_rage"]}
 	var tusks := {"boar": "tusks", "great_boar": "great_tusks", "razorback": "razor_tusks"}
 	for kit_id in skills:
 		var boar := Combatant.create(kit_id, _rng, true)
@@ -1325,15 +1325,15 @@ func _test_boars() -> void:
 			"... has one of its looks, and is named by it (%s)" % boar.display_name)
 		_check((skills[kit_id] as Array).all(func(id): return boar.knows(id)), "... knows %s" % [skills[kit_id]])
 		var acts := boar.action_ids()
-		_check(acts.has("gore") and acts.has("bowl_over") and not acts.has("bite"), "... can Gore and Bowl over (%s)" % [acts])
+		_check(acts.has("gore") and acts.has("bowl_over") == (kit_id == "boar") and not acts.has("bite"), "... can Gore, and only the wild boar Bowls over (%s)" % [acts])
 	var boar := Combatant.create("boar", _rng, true)
 	var great := Combatant.create("great_boar", _rng, true)
 	var razor := Combatant.create("razorback", _rng, true)
 	_check(GameData.KITS["boar"]["stats"]["max_hp"][0] > GameData.KITS["wolf"]["stats"]["max_hp"][0] and boar.total_armor() > int(GameData.KITS["wolf"]["natural_armor"]),
 		"a wild boar is harder to kill than a wolf")
 	_check(GameData.KITS["boar"]["stats"]["initiative"][1] < GameData.KITS["wolf"]["stats"]["initiative"][0], "... and slower")
-	_check(razor.max_hp > great.max_hp and great.max_hp > boar.max_hp and great.total_armor() == int(GameData.KITS["great_boar"]["natural_armor"]) + 18,
-		"the great boar and the razorback: bigger, and a thick hide (%d armor)" % great.total_armor())
+	_check(razor.max_hp > great.max_hp and great.max_hp > boar.max_hp and great.total_armor() > boar.total_armor() and razor.total_armor() > great.total_armor(),
+		"the great boar and the razorback: bigger, and a thicker hide (%d armor)" % great.total_armor())
 	_check(is_equal_approx(GameData.WEAPONS["razor_tusks"].get("through", 0.0), 0.20), "the razor tusks: a fifth past the armor")
 	_check(PixelArt.unit_texture(razor, GameData.TEAM_ENEMY).get_height() > PixelArt.unit_texture(boar, GameData.TEAM_ENEMY).get_height(),
 		"a razorback stands taller than a wild boar")

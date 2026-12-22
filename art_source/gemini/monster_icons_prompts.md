@@ -112,10 +112,10 @@ names in the table's order; then each action's `icon` in `GameData.ACTIONS` take
 >    the chest, and in the slit a dim living face under a mail coif, gasping, and a strip of his **sky-blue** tabard. Silk in
 >    thick threads, not bandages: never a mummy.
 
-## Sheet B: the wolves (12 cells, 4 across and 3 down)
+## Sheet B: the wolves (12 cells, 4 across and 3 down; painted and in, 2026-12-21)
 
 38c's: the wolf, the warg and the dire wolf, and the last of the actions the moment opens to anyone (*Scatter the bones*, 38a).
-**To cut**: `--grid=4x3 --size=48`, then as sheet A; the four passives come off `TO_PAINT`.
+**Cut** with `--grid=4x3 --size=48` (Hide like iron with `--bg=1b1b1b`, its scene covers the corners), then as sheet A; the four passives come off `TO_PAINT`.
 
 | Cell | Name | File |
 |---|---|---|
@@ -177,10 +177,10 @@ names in the table's order; then each action's `icon` in `GameData.ACTIONS` take
 >    a **moss-green** wrapping round its shin, kicking through a heap of yellowed bones; a jawless skull, two ribs and a finger
 >    bone fly to the right, a rusted sword hilt stays in the dust. Bones only: not a snake, not a whole skeleton.
 
-## Sheet C: the spiders, and two of the boars' (12 cells, 4 across and 3 down)
+## Sheet C: the spiders, and two of the boars' (12 cells, 4 across and 3 down; painted and in, 2026-12-21)
 
 38d's: the giant spider, the spitting spider, the broodmother and her young; the last two cells are the boars' (38e), so that
-sheet comes out even. **To cut**: `--grid=4x3 --size=48`, then as sheet A; the passives come off `TO_PAINT`.
+sheet comes out even. **Cut** with `--grid=4x3 --size=48` (Scuttle back and Blind rage with `--bg=1d1d1d`), then as sheet A; the passives come off `TO_PAINT`.
 
 | Cell | Name | File |
 |---|---|---|
@@ -241,3 +241,59 @@ sheet comes out even. **To cut**: `--grid=4x3 --size=48`, then as sheet A; the p
 > 12. **Blind rage** (hurt, it stops at nothing; accent: burnt orange). The razorback's head from the front, crashing through a wall
 >    of split wooden palings straight at us, both eyes screwed shut and streaming, its curled tusks full of splinters, its
 >    breath a cloud lit **burnt orange**. The broken wood flies out toward the edges.
+
+## Sheet D: the boars (9 cells, 3 across and 3 down)
+
+38e's, all but *Bristling* and *Blind rage* (sheet C). **To cut**: `--grid=3x3 --size=48`, then as sheet A; `sire_of_the_sounder`
+comes off `TO_PAINT`. The boar's Trample is saved as **`boar_trample`** (`trample` is the centaurs' skill, painted already), and
+`GameData.ACTIONS["trample"]`'s `icon` takes that name.
+
+| Cell | Name | File |
+|---|---|---|
+| 1-3 | Charge, Toss, Trample | `charge`, `toss`, `boar_trample` |
+| 4-6 | Stand at bay, Shoulder barge, Sire of the sounder | `stand_at_bay`, `shoulder_barge`, `sire_of_the_sounder` |
+| 7-9 | Razor sweep, Gouging run, Shake it off | `razor_sweep`, `gouging_run`, `shake_it_off` |
+
+<!-- paint: art_source/gemini/monster_icons/sheet_d.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/action_icons/sheet_e.jpeg; art_source/gemini/beasts/boar_brown.png; art_source/gemini/beasts/boar_great.png; art_source/gemini/beasts/boar_razorback.png | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 3x3 | note: the boars' icons; the last three attachments only show what the beasts look like -->
+> [the monster icon style above]
+>
+> **This sheet has 9 icons, not 16: exactly 3 across and 3 down**, equal square cells, everything else as said above. The first
+> two attached sheets are the **style**. The last three are figures of three beasts, attached **only to show what each looks
+> like**: paint them in the style of the first two, larger and in full detail, never as pixels and never in rows of poses.
+> The three must never be taken for one another:
+> - the **wild boar**: brown, compact, a short bristly ridge, short yellow tusks; an ordinary boar of the woods;
+> - the **great boar**: twice its bulk, dark brown, a thick neck, a mane of coarse bristles, old scars, **tusks as long as
+>   daggers**;
+> - the **razorback**: as high as a man's chest, slate-grey and half bald, a ridge of **long stiff bristles like iron blades**
+>   down the whole spine, two pairs of yellowed tusks, the lower ones curling back almost into rings.
+> None is a rhinoceros, a warthog, a pink pig or a demon with glowing eyes; all have tusks, never horns.
+>
+> The 9 icons, left to right, top to bottom:
+>
+> 1. **Charge** (a straight run that ends in the tusks; accent: bright orange). The wild boar from the side at full gallop from left
+>    to right, head down, all four feet bunched under it, clods flying behind; before it, at the right edge, the lower half of
+>    a man bracing, one boot sliding back, a **bright orange** sash whipping from his belt. A long furrow behind the boar.
+> 2. **Toss** (throws a man over its back; accent: turquoise blue). The wild boar from the side, front legs braced, the head just flung
+>    up and back; above it, in the air over its back, a man in a leather jack and an iron nasal helmet turns heels over head, his
+>    **turquoise blue** neck cloth hanging upward past his face. The boar small and low, the man high.
+> 3. **Trample** (straight through a line of men; accent: mustard yellow). The great boar from the front and a little above, coming at
+>    us out of its own dust between two men who fall away to the two sides, each cut off by a side edge, a kite shield painted
+>    **mustard yellow** split under its front hoof. It does not look at either of them.
+> 4. **Stand at bay** (whoever steps up is gored first; accent: forest green). The great boar backed against a fallen, **forest-green**
+>    mossy trunk, facing us low, hooves dug in, foam on its tusks; in the dirt before it three spearheads point in from the
+>    bottom edge and stop short, none touching it. It stands and waits: nothing moves.
+> 5. **Shoulder barge** (its whole weight sends a man back; accent: brick red). Seen from the side: the great boar's shoulder, turned
+>    sideways, has just struck a man in mail whose helmeted body bends round it, both feet off the ground, driven to the right
+>    into a second man's **brick-red** shield behind him. The shoulder strikes, not the tusks: the head is turned away from us.
+> 6. **Sire of the sounder** (the others strike surer near it; accent: hazel gold). The great boar standing in profile, huge and still,
+>    on a small rise; pressed along its flank and under its chin three wild boars less than half its height, all facing the same
+>    way as it, their eyes and its eye one **hazel gold**. A family, not a fight.
+> 7. **Razor sweep** (slashes everyone round it; accent: carmine). Seen from straight above: the razorback's long grey back with its
+>    ridge of blades in the middle, its head swung hard to the right, and round it from left to right a broad half ring of cut
+>    grass and **carmine** drops, with the toes of three men's boots just outside it. The curve of the slash is the picture.
+> 8. **Gouging run** (through one man and out behind him; accent: ultramarine). The razorback from behind, running **away** from us into
+>    the dark, its ridge standing; in front of us, where it has passed, a man on his knees seen from behind, helmet bowed, one
+>    hand to his side, his long **ultramarine** cloak ripped from hem to shoulder.
+> 9. **Shake it off** (breaks every net and grip; accent: seafoam). The razorback from the front, its whole body twisted in a violent
+>    shake, water and mud flying in a ring; a torn rope net the pale green of **seafoam** bursts into pieces round it, one shred
+>    still on a tusk, a snapped wooden stake in the air. Its eyes shut, its ears flung out.

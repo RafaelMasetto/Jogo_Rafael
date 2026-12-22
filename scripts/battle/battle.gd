@@ -1025,10 +1025,13 @@ func _next_turn() -> void:
 	if current.rooted:
 		hud.log_message(tr("%s is held fast in the jaws of %s and cannot move.") % [_name_bb(current), _name_bb(current.held_by)] if current.held_by != null else (tr("%s struggles in the net and cannot move this turn.") if current.netted \
 			else tr("%s is staked to the ground and cannot move this turn.")) % _name_bb(current))
+	current.reeled = mini(current.ap, current.ap_penalty)  # step 38e
 	if current.ap_penalty > 0:  # dazed or knocked off balance (17b)
 		current.ap = maxi(0, current.ap - current.ap_penalty)
 		hud.log_message(tr("%s is still reeling: %d AP lost.") % [_name_bb(current), current.ap_penalty])
 		current.ap_penalty = 0
+	if current.enraged():  # step 38e
+		current.ap += GameData.RAGE_AP
 	var weak := mech.pay_weakness(current)  # step 38a
 	if weak > 0:
 		current.ap = maxi(0, current.ap - weak)
@@ -2026,7 +2029,7 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		lines.append("   " + tr("(%s: the first shot always misses)") % GameData.skill_name("sees_it_coming"))
 	if not target.opened:
 		for bonus in role_defenses(target, ranged, NO_CELL, attacker):
-			lines.append("   " + tr("(%s: −%d%%)") % [GameData.skill_name(bonus[0]), bonus[1]])
+			lines.append("   " + (tr("(%s: −%d%%)") if bonus[1] >= 0 else tr("(%s: +%d%%)")) % [GameData.skill_name(bonus[0]), absi(bonus[1])])
 	if target.data.has_shield():
 		if breaks_shield(attacker):
 			lines.append("   " + tr("(%s splits the shield: its defense doesn't count)") % GameData.item_name(attacker.data.gear("right_hand")).to_lower())
@@ -2633,6 +2636,8 @@ func role_defenses(u: BattleUnit, ranged: bool, at_cell := NO_CELL, attacker: Ba
 			list.append(["wall_of_one", more])
 	list.append_array(origin_defenses(u, attacker, ranged, at_cell))  # step 18g
 	list.append_array(mech.aura_lines(u, "defense"))  # step 38a
+	if u.enraged():
+		list.append(["blind_rage", -GameData.RAGE_DEFENSE])  # step 38e
 	return list
 
 
@@ -2922,6 +2927,8 @@ func origin_damage(u: BattleUnit, target: BattleUnit) -> int:
 		more += mini(GameData.CHARGE_MAX, u.steps_taken)
 	if u.attacks_done == 0 and u.dived and d.knows("diving_strike"):
 		more += GameData.DIVE_DAMAGE
+	if u.bristled:
+		more += GameData.BRISTLING_DAMAGE  # step 38e
 	if u.fury > 0 and d.knows("blood_fury"):  # step 23e-3
 		more += u.fury * GameData.FURY_DAMAGE
 	if round_number <= GameData.SHARPENED_ROUNDS and units.any(func(o): return o.team == u.team and o.is_alive() and o.data.knows("sharpened_last_night")):
@@ -3156,6 +3163,8 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 	target.ward_spent = true
 	if u.team == target.team:
 		return
+	if target.is_alive() and target.data.knows("bristling"):
+		target.bristled = true  # step 38e
 	if target.is_alive() and target.data.knows("alarm_scent"):
 		mech.alarm(target)  # step 38b
 	if target.is_alive() and target.data.knows("blood_fury") and target.fury < GameData.FURY_MOST:  # step 23e-3: angrier
@@ -3669,7 +3678,7 @@ func path_risk(unit: BattleUnit, path: Array) -> Dictionary:
 				continue
 			if not risky.has(step):
 				risky.append(step)
-			var chance := hit_chance(e, unit, e.cell, step, true, "whirl_blow")
+			var chance := hit_chance(e, unit, e.cell, step, true, "" if e.at_bay else "whirl_blow")  # (step 38e)
 			threats.append([e, chance])
 			damage += p_pass * chance / 100.0 * expected_damage(e, unit)
 			p_pass *= 1.0 - chance / 100.0
@@ -3693,8 +3702,8 @@ func spearwall_threats(unit: BattleUnit, from: Vector2i, to: Vector2i) -> Array:
 ## Step 33b-2: the enemies whose flail is whirling (Whirl, or Never still after an attack) that "unit" steps next to, stepping
 ## from "from" to "to": next to it at "to", not at "from", not yet struck by it since its turn.
 func whirl_threats(unit: BattleUnit, from: Vector2i, to: Vector2i) -> Array:
-	return enemies_of(unit).filter(func(e): return (e.whirling or e.whirl_free) and e.data.weapon_family() == "flail" \
-		and exerts_zoc(e) and not e.whirl_struck.has(unit) \
+	return enemies_of(unit).filter(func(e): return (((e.whirling or e.whirl_free) and e.data.weapon_family() == "flail" \
+		and not e.whirl_struck.has(unit)) or (e.at_bay and not e.bay_struck.has(unit))) and exerts_zoc(e) \
 		and BattleGrid.manhattan(e.cell, to) == 1 and BattleGrid.manhattan(e.cell, from) != 1)
 
 
@@ -3883,6 +3892,8 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 		return  # the undead feel no fear
 	if u.out_of_it() or mech.steadfast(u):
 		return  # step 38a: in a cocoon, under the ground, or beside a queen
+	if u.enraged():
+		return  # step 38e
 	if u.data.knows("soldier_caste") and units.any(func(o): return o.team == u.team and o.is_alive() and o.data.knows("heart_of_the_hill")):
 		return  # step 38b
 	if u.vip and u.morale == GameData.Morale.SHAKEN:
@@ -4036,6 +4047,13 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 			for e in whirl_threats(unit, from_cell, unit.cell):
 				if not unit.is_alive() or not units.has(e):
 					break
+				if e.at_bay:  # step 38e
+					e.bay_struck.append(unit)
+					_float_text(e, tr("At bay!"), Color(0.85, 0.9, 1.0), 26.0)
+					if await free_attack(e, unit):
+						stopped = true
+						break
+					continue
 				e.whirl_struck.append(unit)
 				_float_text(e, tr("Whirl!"), Color(0.85, 0.9, 1.0), 26.0)
 				if await _blow_with(e, unit, "right_hand", true, "whirl_blow"):
@@ -4341,6 +4359,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 				await _answer(target, attacker)  # step 18b
 				await _push_back(target, attacker)
 			await _step_aside(target, attacker)  # step 20a-3
+	attacker.bristled = false  # step 38e: that was its next blow
 	hud.refresh()
 	return hit
 
@@ -4591,6 +4610,10 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 	match effect:
 		"off_balance" when target.data.knows("heavy_with_eggs"):
 			_stands_firm(target)  # step 38b
+		"toss":  # step 38e
+			await mech.toss(attacker, target)
+		"barge":
+			await mech.barge(attacker, target)
 		"cocoon":  # step 38d
 			mech.wrap(target)
 		"bone":  # step 38c
@@ -4828,6 +4851,22 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("A bite at the legs, for %d%% of the damage at %d%% less to hit: a hit keeps the target from moving on its next turn.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
 		"lock_jaws":  # step 29: the gold ants'
 			text = tr("Jaws that close on a leg and hold it, for %d%% of the damage at %d%% less to hit: whoever they hold cannot move while it stays beside them. It lets go if it is killed, pushed off, dazed or knocked off balance.") % [roundi(action_damage_share(u, id) * 100.0), -action_hit(u, id)]
+		"charge":  # step 38e: the boars'
+			text = tr("Runs up to %d tiles in a straight line at an enemy and gores them at the end; every tile it runs adds 1 damage. Free attacks, a levelled spear, a snare or anything in the way stop it.") % int(a["range"])
+		"toss":
+			text = tr("Gets its tusks under the target and throws them over its back, at %d%% less to hit: a hit leaves them on the other side of it and costs them %d AP on their next turn. Whoever keeps their feet stays put.") % [-action_hit(u, id), ap_lost(u, "sweep")]
+		"trample":
+			text = tr("Runs up to %d tiles in a straight line through whoever stands there: each is struck for %d%% of the damage and loses %d AP on their next turn, and it stops on the first free tile behind them. Leave no free tile behind you.") % [int(a["range"]), roundi(action_damage_share(u, id) * 100.0), ap_lost(u, "sweep")]
+		"stand_at_bay":
+			text = tr("Until its next turn, every enemy who steps next to it is gored first, once each. Shoot it, or let it come to you.")
+		"shoulder_barge":
+			text = tr("A shove of its whole weight, for %d%% of the damage: a hit pushes the target back up to %d tiles; into someone, and both lose %d AP on their next turn.") % [roundi(action_damage_share(u, id) * 100.0), GameData.BARGE_TILES, ap_lost(u, "sweep")]
+		"razor_sweep":
+			text = tr("Slashes from side to side at every enemy next to it, each at %d%% less to hit; every wound bleeds.") % -action_hit(u, id)
+		"gouging_run":
+			text = tr("Runs up to %d tiles in a straight line, gores the one enemy in its way and ends on the free tile behind them.") % int(a["range"])
+		"shake_it_off":
+			text = tr("Breaks free of every net, grip, stake and handful of dirt, takes back the AP a blow cost it this turn, and gets %d fatigue back. Once per battle.") % GameData.SHAKE_FATIGUE
 		"pounce":  # step 38d: the spiders'
 			text = tr("Leaps up to %d tiles, over whoever is in the way, onto an enemy and bites, at %d%% more to hit, with no free attack. It needs a free tile beside its prey. Once per battle.") % [int(a["range"]), action_hit(u, id)]
 		"reel_in":
@@ -5042,6 +5081,8 @@ func step_cells(u: BattleUnit) -> Array:
 
 ## Step 18g-2: the tiles a "step" action can be used on: where Slip past can go, or the free tiles with no snare yet.
 func pick_cells(u: BattleUnit, id: String) -> Array:
+	if id == "trample" or id == "gouging_run":  # step 38e
+		return mech.run_plans(u, id).keys()
 	if id == "scuttle_back":  # step 38d
 		return mech.scuttle_cells(u).keys()
 	if id == "silk_the_ground":
@@ -5178,6 +5219,8 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 			if str(a.get("reach", "weapon")) == "thrown":  # step 18g-2
 				return enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) <= GameData.NET_RANGE \
 					and (BattleGrid.manhattan(e.cell, u.cell) <= 1 or grid.clear_line(u.cell, e.cell)) and (not fog or sees(u, e.cell)))
+			if str(a.get("reach", "weapon")) == "charge":  # step 38e
+				return enemies_of(u).filter(func(e): return e.is_alive() and (not fog or side_sees(u.team, e)) and not mech.run_path(u, e, int(a["range"])).is_empty())
 			if str(a.get("reach", "weapon")) == "leap":  # step 38c: too far to bite, near enough to leap at
 				return enemies_of(u).filter(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) > 1 and (not fog or sees(u, e.cell)) \
 					and not mech.leap_cells(u, e, int(a["range"]), bool(a.get("in_line", false))).is_empty())
@@ -5258,7 +5301,7 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 				return tr("No enemy next to them.") if near else tr("No enemy in reach.")
 		"step":  # step 18e
 			if pick_cells(u, id).is_empty():
-				return tr("Staked to the ground.") if u.rooted and id == "slip_past" else tr("No free tile next to them.")
+				return tr("Nobody to run through that way.") if id == "trample" or id == "gouging_run" else tr("Staked to the ground.") if u.rooted and id == "slip_past" else tr("No free tile next to them.")
 		"ally":
 			if ability_targets(u, id).is_empty():
 				return tr("No friend in a cocoon next to them.") if id == "cut_free" \
@@ -5409,7 +5452,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			u.cooldowns[id] = action_cooldown(u, id)
 	if a["kind"] == "stance":
 		u.clear_stances()  # one stance at a time
-	if a.has("motion") and not strikes:
+	if a.has("motion") and not strikes and not ["trample", "gouging_run"].has(id):  # (those play it at each blow)
 		u.play_anim(str(a["motion"]))  # step 38c: a howl, a scent (when the figure has the clip)
 	match id:
 		"shield_wall":
@@ -5511,6 +5554,23 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 				else tr("%s binds their own wound: %d Health back.") % [_name_bb(u), back])
 			if stanched:
 				hud.log_message(tr("The bleeding stops."))
+		"charge":  # step 38e
+			_float_text(u, tr("Charge!"), Color(1.0, 0.82, 0.45), 26.0)
+			hud.log_message(tr("%s charges at %s.") % [_name_bb(u), _name_bb(target)])
+			await mech.charge_into(u, target, int(a["range"]), id)
+		"trample", "gouging_run":
+			_float_text(u, tr(str(a["name"])) + "!", Color(1.0, 0.82, 0.45), 26.0)
+			hud.log_message(tr("%s uses %s.") % [_name_bb(u), "[color=#f0d070]%s[/color]" % GameData.action_name(id)])
+			await mech.charge_through(u, mech.run_plans(u, id)[cell], id)
+		"stand_at_bay":
+			u.at_bay = true
+			u.bay_struck = []
+			u.queue_redraw()
+			_float_text(u, tr("At bay!"), Color(0.85, 0.9, 1.0), 26.0)
+			hud.log_message(tr("%s stands at bay: whoever steps next to it is gored first.") % _name_bb(u))
+		"shake_it_off":
+			_float_text(u, tr("Shakes it off!"), Color(0.85, 0.9, 1.0), 26.0)
+			mech.shake_off(u)
 		"pounce":  # step 38d
 			_float_text(u, tr("Pounce!"), Color(1.0, 0.82, 0.45), 26.0)
 			hud.log_message(tr("%s leaps at %s.") % [_name_bb(u), _name_bb(target)])

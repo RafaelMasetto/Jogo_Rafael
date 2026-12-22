@@ -102,7 +102,7 @@ func _test_skill_tree() -> void:
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			if branch == "beast":  # step 23e: all at tier 1, from birth (the kits' "skills"; step 23e-2: Tearing jaws, Elder)
-				wanted = 21 if tier == 1 else 0  # step 26: Headlong charge, Ripping tusks, Dies hard; 38b: the ants' six, 38c: the wolves' four, 38d: the spiders' three
+				wanted = 23 if tier == 1 else 0  # step 26: Headlong charge, Ripping tusks, Dies hard; 38b: the ants' six, 38c: the wolves' four, 38d: the spiders' three, 38e: the boars' three (and Thick hide gone)
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
@@ -840,7 +840,7 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
-	const TO_PAINT := ["scent_of_blood", "pack_leader", "bloodlust", "hide_like_iron", "eight_eyes", "corrosive", "mother_of_the_brood"]
+	const TO_PAINT: Array[String] = ["sire_of_the_sounder"]
 	for s in TO_PAINT:
 		_check(SkillIcons.picture(s) == null and SkillIcons.skill_icon(s) != null, "%s borrows its branch's emblem until it is painted (painted? take it off TO_PAINT)" % s)
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null and not TO_PAINT.has(s))
@@ -849,8 +849,9 @@ func _test_icons_and_missing_art() -> void:
 	_check(bad_size.is_empty(), "every skill's picture is %d px (not: %s)" % [SkillIcons.SIZE, ", ".join(bad_size)])
 	_check(SkillIcons.skill_icon("keep_at_bay") == SkillIcons.picture("keep_at_bay") and SkillIcons.skill_mark("keep_at_bay") == 0,
 		"Keep at bay shows its own picture, with no tier numeral")
-	for id in ["formic_spray", "haul_away", "burrow", "crushing_hold", "lock_jaws", "shield_the_brood", "rally_scent", "call_the_brood", "mark_for_the_brood", "cut_free"]:
-		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the monsters' sheet A)" % id)
+	for id in ["formic_spray", "haul_away", "burrow", "crushing_hold", "lock_jaws", "shield_the_brood", "rally_scent", "call_the_brood", "mark_for_the_brood", "cut_free",
+			"harry", "circle_the_prey", "lunge", "call_the_hunt", "bone_breaker", "dread_howl", "shake_and_fling", "scatter_bones", "pounce", "reel_in", "acid_spatter", "scuttle_back", "spawn", "cocoon", "silk_the_ground"]:
+		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the monsters' sheets A to C)" % id)
 	for b in ["cleavers", "flails", "polearms"]:  # sheet F (cleaver_flail_polearm_icons_prompts.md)
 		_check(SkillIcons.branch_picture(b) == SkillIcons.picture(b) and SkillIcons.picture(b) != null, "the branch %s has its own emblem (sheet F)" % b)
 	for id in ["strike", "open_the_wound", "hack_away", "whirl", "pull_down", "cleave_the_helm"]:

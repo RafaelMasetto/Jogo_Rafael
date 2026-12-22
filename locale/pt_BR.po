@@ -15950,3 +15950,118 @@ msgstr "Mãe da ninhada"
 
 msgid "The spiders within 5 tiles get +10 Resolve, and her venom works a turn longer. When she falls every spider tests its nerve, and her spiderlings run: go for her."
 msgstr "As aranhas a até 5 casas têm +10 de Determinação, e o veneno dela dura um turno a mais. Quando ela cai, toda aranha testa a coragem e seus filhotes fogem: vá atrás dela."
+
+#: step 38e (the boars' kits)
+msgid "Runs up to %d tiles in a straight line at an enemy and gores them at the end; every tile it runs adds 1 damage. Free attacks, a levelled spear, a snare or anything in the way stop it."
+msgstr "Corre até %d casas em linha reta contra um inimigo e lhe crava as presas no fim; cada casa corrida soma 1 de dano. Ataques livres, uma lança em riste, um laço ou qualquer coisa no caminho o param."
+
+msgid "Gets its tusks under the target and throws them over its back, at %d%% less to hit: a hit leaves them on the other side of it and costs them %d AP on their next turn. Whoever keeps their feet stays put."
+msgstr "Enfia as presas por baixo do alvo e o joga por cima do lombo, com %d%% a menos para acertar: um acerto o deixa do outro lado e custa a ele %d PA no próximo turno. Quem firma os pés não sai do lugar."
+
+msgid "Runs up to %d tiles in a straight line through whoever stands there: each is struck for %d%% of the damage and loses %d AP on their next turn, and it stops on the first free tile behind them. Leave no free tile behind you."
+msgstr "Corre até %d casas em linha reta por cima de quem estiver ali: cada um recebe %d%% do dano e perde %d PA no próximo turno, e ele para na primeira casa livre atrás. Não deixe casa livre atrás de você."
+
+msgid "Until its next turn, every enemy who steps next to it is gored first, once each. Shoot it, or let it come to you."
+msgstr "Até seu próximo turno, todo inimigo que pisar ao lado leva antes uma presada, uma vez cada um. Atire nele, ou deixe que venha até você."
+
+msgid "A shove of its whole weight, for %d%% of the damage: a hit pushes the target back up to %d tiles; into someone, and both lose %d AP on their next turn."
+msgstr "Um tranco com todo o peso, com %d%% do dano: um acerto empurra o alvo até %d casas; contra alguém, os dois perdem %d PA no próximo turno."
+
+msgid "Slashes from side to side at every enemy next to it, each at %d%% less to hit; every wound bleeds."
+msgstr "Rasga de um lado a outro todo inimigo ao lado, cada um com %d%% a menos para acertar; toda ferida sangra."
+
+msgid "Runs up to %d tiles in a straight line, gores the one enemy in its way and ends on the free tile behind them."
+msgstr "Corre até %d casas em linha reta, rasga com as presas o único inimigo no caminho e termina na casa livre atrás dele."
+
+msgid "Breaks free of every net, grip, stake and handful of dirt, takes back the AP a blow cost it this turn, and gets %d fatigue back. Once per battle."
+msgstr "Livra-se de toda rede, garra, estaca e punhado de terra, recupera os PA que um golpe lhe custou neste turno e %d de fadiga. Uma vez por batalha."
+
+msgid "Nobody to run through that way."
+msgstr "Ninguém para atropelar nessa direção."
+
+msgid "Charge!"
+msgstr "Investida!"
+
+msgid "%s charges at %s."
+msgstr "%s investe contra %s."
+
+msgid "At bay!"
+msgstr "Acuado!"
+
+msgid "%s stands at bay: whoever steps next to it is gored first."
+msgstr "%s se põe de frente, acuado: quem pisar ao lado leva antes uma presada."
+
+msgid "Shakes it off!"
+msgstr "Sacode tudo!"
+
+msgid "%s tosses %s over its back."
+msgstr "%s joga %s por cima do lombo."
+
+msgid "%s crashes into %s."
+msgstr "%s se choca com %s."
+
+msgid "%s shakes itself free of everything that holds it."
+msgstr "%s se sacode e se livra de tudo que o prende."
+
+msgid "At bay: gores whoever steps next to it"
+msgstr "Acuado: crava as presas em quem pisar ao lado"
+
+msgid "Bristling: its next blow does %d more damage"
+msgstr "Eriçado: o próximo golpe causa %d de dano a mais"
+
+msgid "Blind rage: %d more AP a turn, never wavers, -%d Defense"
+msgstr "Fúria cega: %d PA a mais por turno, nunca vacila, -%d de Defesa"
+
+msgid "Charge"
+msgstr "Investida"
+
+msgid "Toss"
+msgstr "Arremessar"
+
+msgid "Stand at bay"
+msgstr "Pôr-se acuado"
+
+msgid "At bay"
+msgstr "Acuado"
+
+msgid "Shoulder barge"
+msgstr "Tranco"
+
+msgid "Barge"
+msgstr "Tranco"
+
+msgid "Razor sweep"
+msgstr "Varrida de navalha"
+
+msgid "Gouging run"
+msgstr "Corrida dilacerante"
+
+msgid "Gouge"
+msgstr "Dilacerar"
+
+msgid "Shake it off"
+msgstr "Sacudir tudo"
+
+msgid "Shake"
+msgstr "Sacudir"
+
+msgid "Bristling"
+msgstr "Eriçado"
+
+msgid "A wound only makes it angrier: its next blow does 2 more damage. Bring it down in one go, or be out of its reach once you have hurt it."
+msgstr "Uma ferida só o enfurece: o próximo golpe causa 2 de dano a mais. Derrube-o de uma vez, ou saia do alcance depois de feri-lo."
+
+msgid "Sire of the sounder"
+msgstr "Pai da vara"
+
+msgid "The boars within 4 tiles have +5 to hit while it stands. Draw them away from it, or bring it down first."
+msgstr "Os javalis a até 4 casas têm +5 para acertar enquanto ele está de pé. Afaste-os dele, ou derrube-o primeiro."
+
+msgid "Blind rage"
+msgstr "Fúria cega"
+
+msgid "Below half its Health: 2 more AP a turn and it never wavers, but -10 Defense. Once it is hurt, everyone at it at once: do not leave it half dead."
+msgstr "Abaixo da metade da Vida: 2 PA a mais por turno e nunca vacila, mas -10 de Defesa. Quando estiver ferido, todos em cima dele de uma vez: não o deixe meio morto."
+
+msgid "Razor"
+msgstr "Navalha"

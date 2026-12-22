@@ -1,8 +1,8 @@
 # Monster kits: every monster its own actions and passives
 
 *A design sheet, **approved by the owner as written** (2026-12-21). **38a, the shared mechanics,
-is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **38b, the ants, 38c, the wolves, and
-38d, the spiders, are in** (2026-12-21); the others wait for their parts. Numbers are first guesses, to be tuned by the balance runs.*
+is built** (2026-12-21, `scripts/battle/battle_mechanics.gd`); **All the beasts are in**: 38b, the ants, 38c,
+the wolves, 38d, the spiders, and 38e, the boars (2026-12-21); the armed peoples wait for their parts. Numbers are first guesses, to be tuned by the balance runs.*
 
 ## Why
 
@@ -344,7 +344,7 @@ the walk.
 - ~~**38a**: the shared mechanics (summon, aura, bond, interpose, burrow, leap, charge in a line, ground, cocoon, taunt, rise
   again, armor wear), each with tests.~~ Done 2026-12-21 (see below).
 - ~~**38b**: the ants (they are the newest, and the clearest case).~~ Done 2026-12-21 (see below).
-- ~~**38c**: the wolves~~ (done 2026-12-21, see below), ~~**38d** the spiders~~ (done 2026-12-21, see below), **38e** the boars.
+- ~~**38c**: the wolves~~ (done 2026-12-21, see below), ~~**38d** the spiders, **38e** the boars~~ (done 2026-12-21, see below).
 - **38f**: the undead (signatures, passives, the two lords' kits).
 - **38g**: the orcs, **38h** the goblins (the same).
 - **38i**: the beast action prompts rewritten for the new kits; then balance runs per kind.
@@ -414,3 +414,19 @@ Each part: tooltips with the numbers and the answer, translations, the AI, tests
   surer, the spitter's Aim 64-72 and Health 50-60. The same battles: all won, as before, but a new company loses 0.4 men a
   battle to a Normal brood, a middle one 1.0 to a Very strong brood, a late one 0.6 to a Legendary one; the old spiders never
   killed anybody.
+
+## How 38e built the boars
+
+- **Headlong charge** is the wild boar's alone now, as the sheet has it; the great boar and the razorback have other ways to run.
+- **Charge**, **Trample** and **Gouging run** are straight, along a row or a column, and what stops a walk stops them: free attacks, a
+  Levelled spear, a snare. A run through people needs a free tile behind them: a second rank with no gap stops it.
+- **The AI steps into line** first when it has the AP (`BattleAI.charge_setup`): without that a boar charged less than once a battle.
+- **Toss** leaves the man on the boar's other side; if that tile is taken he only loses his balance.
+- **Shoulder barge** does half the damage besides its push.
+- **Stand at bay** is a stance: one gore for each enemy who steps up, and a hit stops them there.
+- **Shake it off** also gives back the AP a daze or a sweep cost it that turn, and clears dirt from its eyes.
+- **Tuned by the runs**: Razor sweep and Gouging run cost 5 AP (at 6 a plain gore was always the better deal); tusks 11-17, great
+  tusks 15-23; skill 52-60, 64-70 and 72-78; Health up for the two big ones. The same 15 battles: all won, as before, now with 0.2
+  dead a battle against a Normal and a Legendary sounder, none against a Very strong one (none at all before). **The boars are
+  still the mildest of the beasts.**
+- **Thick hide** is gone from the game with them (its 18 armor is in each hide).

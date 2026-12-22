@@ -176,6 +176,15 @@ var alarmed_round := -1
 ## Step 38c, the wolves. Whom it has just circled (its next blow at them this turn is surer). A bone broken by a Bone-breaker.
 var circled: BattleUnit = null
 var bone_broken := false
+## Step 38e, the boars. A stance until its next turn: whoever steps next to it is gored first (those already struck listed). Hurt
+## since its last blow (Bristling). The AP it lost at the start of this turn to a daze or a sweep (Shake it off gives them back).
+var at_bay := false:  # a stance taken or dropped changes the pose
+	set(value):
+		at_bay = value
+		refresh_pose()
+var bay_struck: Array = []
+var bristled := false
+var reeled := 0
 ## Step 18d: the share of its damage the blow under way does (the other hand's free blow).
 var blow_share := 1.0
 ## Step 17a: the actions used up for this battle ("once": War Cry), the turns each action still waits ("cooldown";
@@ -364,6 +373,8 @@ func clear_stances() -> void:
 	spearwall = false
 	answering = false
 	spearwall_struck = []
+	at_bay = false  # step 38e
+	bay_struck = []
 	whirling = false  # step 33b-2
 	whirl_free = false
 	whirl_struck = []
@@ -375,7 +386,7 @@ func clear_stances() -> void:
 ## Step 27: the pose its stances call for: a guard for Parry, Levelled spear and Answering steel, braced for Shield Wall and
 ## Heels in the mud, none otherwise.
 func wanted_pose() -> String:
-	if parrying or spearwall or answering or whirling:
+	if parrying or spearwall or answering or whirling or at_bay:
 		return "guard"
 	if shield_wall or heels:
 		return "brace"
@@ -406,6 +417,8 @@ func stance() -> String:
 		return "parry"
 	if answering:
 		return "answering_steel"
+	if at_bay:
+		return "stand_at_bay"  # step 38e
 	return "spearwall" if spearwall else ""
 
 
@@ -832,6 +845,11 @@ func bleeds() -> bool:
 	return data != null and not data.has_trait("undead") and not data.is_object()
 
 
+## Step 38e: in a Blind rage: below half its Health.
+func enraged() -> bool:
+	return data.hp * 2 < data.max_hp and data.knows("blind_rage")
+
+
 ## Step 38c: whether a wound can be made to bleed on (a grievous wound, Tearing jaws): not through a Hide like iron.
 func bleeds_on() -> bool:
 	return bleeds() and not data.knows("hide_like_iron")
@@ -980,8 +998,15 @@ func play_death() -> void:
 	await t.finished
 
 
-## Step 38b: digs itself in: it sinks and is gone. come_up() puts it back.
+## Step 38b: digs itself in: it sinks and is gone. come_up() puts it back. A look with the burrow clip (step 37) plays its first half
+## here, down to the bare mound, and the second where it comes up.
 func dig_in() -> void:
+	if play_anim("burrow"):
+		var dig := create_tween()
+		dig.tween_interval(_burrow_half() if visible else 0.01)
+		dig.tween_property(self, "modulate:a", 0.0, 0.05 if visible else 0.01)
+		await dig.finished
+		return
 	var t := create_tween().set_parallel(true)
 	t.tween_property(sprite, "position:y", rest_y + 16.0, 0.35 if visible else 0.01)
 	t.tween_property(self, "modulate:a", 0.0, 0.35 if visible else 0.01)
@@ -993,7 +1018,17 @@ func come_up() -> void:
 	if not is_inside_tree():
 		modulate.a = 1.0
 		return
+	if play_anim("burrow"):
+		_anim_clock = _burrow_half()
+		sprite.frame = sprite.hframes / 2
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.05)
+		return
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)
+
+
+## How long the burrow clip's digging in lasts: its first half.
+func _burrow_half() -> float:
+	return float(_anims["burrow"]["time"]) * int(_anims["burrow"]["frames"]) / 2.0
 
 
 ## Step 38a: up again after a fall: the standing pose, no blood under it, no tint.

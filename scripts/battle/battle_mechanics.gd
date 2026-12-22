@@ -14,6 +14,7 @@ extends RefCounted
 ##   Taunt       taunt() (as Call them out, from afar)
 ##   Rise again  GameData.REASSEMBLE: note_fall(), raise_bones(), scatter_bones()
 ##   Armor wear  knock_armor()
+##   The boars   toss(), barge(), run_plans(), shake_off() (step 38e)
 ##   The spiders reel_in(), acid_spatter(), burn(), scuttle_cells(), scuttle(), spawn(), silk_cells(), poison_turns() (step 38d)
 ##   The wolves  back_off(), circle_cells(), circle(), hunt_prey(), call_the_hunt(), break_bone(), fling() (step 38c)
 ##   The ants    grip(), check_holds(), haul_cell(), haul(), scent_hits(), rally(), rally_scent(), call_the_brood() (step 38b)
@@ -843,6 +844,79 @@ func silk_cells(u: BattleUnit, cell: Vector2i) -> Array:
 ## How many turns "u"'s venom works.
 func poison_turns(u: BattleUnit) -> int:
 	return GameData.POISON_TURNS + (GameData.MOTHER_VENOM_TURNS if u.data.knows("mother_of_the_brood") else 0)
+
+
+# ------------------------------------------------------------------ the boars (step 38e)
+
+## Toss: over its back to the tile behind it, off balance; if that tile is taken, only off balance.
+func toss(u: BattleUnit, target: BattleUnit) -> void:
+	if battle.immovable(target, true) or target.data.is_object():
+		battle._stands_firm(target)
+		return
+	var to := u.cell + (u.cell - target.cell)
+	if battle.grid.is_walkable(to) and battle.unit_at(to) == null:
+		_say(Loc.t("%s tosses %s over its back.") % [_name(u), _name(target)])
+		target.rooted = false
+		if target.wall_kept:
+			target.set_shield_wall(false)
+		await target.take_off()
+		await target.move_along([to], battle.grid, true)
+		await target.land(battle.perch_height(to))
+		_arrived(target)
+		check_holds()
+	_off_balance(u, target)
+
+
+func _off_balance(u: BattleUnit, target: BattleUnit) -> void:
+	if target.data.knows("heavy_with_eggs"):
+		return
+	if target.is_alive() and battle._lose_ap(target, battle.ap_lost(u, "sweep")):
+		_float(target, Loc.t("Off balance!"))
+
+
+## Shoulder barge: up to BARGE_TILES back, away from it; into someone, both are knocked off balance and it stops there.
+func barge(u: BattleUnit, target: BattleUnit) -> void:
+	var dir := (target.cell - u.cell).sign()
+	for _i in GameData.BARGE_TILES:
+		var there := battle.unit_at(target.cell + dir)
+		if there != null and not there.data.is_object():
+			_say(Loc.t("%s crashes into %s.") % [_name(target), _name(there)])
+			_off_balance(u, target)
+			_off_balance(u, there)
+			return
+		if not await battle._push(u, target):
+			return
+
+
+## The runs through somebody a boar's action can make now ("range" tiles, "most" people): the tile beside it that way -> the plan
+## (run_through).
+func run_plans(u: BattleUnit, id: String) -> Dictionary:
+	var a: Dictionary = GameData.ACTIONS[id]
+	var plans := {}
+	for dir in BattleGrid.DIRS:
+		var plan := run_through(u, dir, int(a["range"]), int(a.get("most", 99)))
+		if not plan.is_empty():
+			plans[u.cell + dir] = plan
+	return plans
+
+
+## Whether something holds or slows "u" that it could shake off.
+func burdened(u: BattleUnit) -> bool:
+	return u.rooted or u.netted or u.blinded or u.wrapped or u.reeled > 0
+
+
+## Shake it off: free of every net, grip, stake and dirt, the AP a blow cost it this turn back, and some breath.
+func shake_off(u: BattleUnit) -> void:
+	u.rooted = false
+	u.netted = false
+	u.held_by = null
+	u.blinded = false
+	u.wrapped = false
+	u.ap += u.reeled
+	u.reeled = 0
+	u.add_fatigue(-GameData.SHAKE_FATIGUE)
+	u.queue_redraw()
+	_say(Loc.t("%s shakes itself free of everything that holds it.") % _name(u))
 
 
 # ------------------------------------------------------------------ what the player reads

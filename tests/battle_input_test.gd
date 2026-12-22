@@ -1280,9 +1280,17 @@ func _test_shared_mechanics() -> void:
 	await _battle._on_hit_effect(us, queen, "off_balance")
 	_check(queen.ap_penalty == 0, "nothing knocks her off balance")
 	fresh.call(foe, Vector2i(8, 6))
+	var figure: Dictionary = foe._anims
+	foe._anims = PixelArt.beast_animations("ant_gold")  # (only its kit is an ant's here: the painted clip, for a moment)
 	await _battle.use_ability(foe, "burrow")
 	_check(foe.buried and foe.resting and foe.ap == 0, "a worker digs itself in, and its turn is over")
+	_check(is_zero_approx(foe.modulate.a), "... gone from sight")
 	mech.surface(foe, Vector2i(8, 6))
+	_check(foe.anim == "burrow" and foe.sprite.frame == 6, "... and it comes up with the second half of its clip")
+	await get_tree().create_timer(0.6).timeout
+	_check(foe.anim == "idle" and is_equal_approx(foe.modulate.a, 1.0), "... and stands there")
+	foe._anims = figure
+	foe.refresh_look()
 	foe.resting = false
 	# Step 38c, the wolves' at work: a bite and back, a circle, a lunge, the hunt, a bone, a fling, a howl, a kill that drives on.
 	us.data.melee_skill = -300
@@ -1390,6 +1398,63 @@ func _test_shared_mechanics() -> void:
 	openings = told.call("open guard")
 	await _battle.use_ability(other, "scuttle_back", null, Vector2i(10, 10))
 	_check(other.cell == Vector2i(10, 10) and told.call("open guard") == openings, "it scuttles back three tiles, with no free attack")
+	# Step 38e, the boars' at work: a charge, a toss, a barge into a friend, a trample, the bay, a sweep, a gouging run.
+	other.data.skills = ["headlong_charge", "bristling"]
+	other.data.kit_id = "boar"
+	other.data.set_gear("right_hand", "tusks")
+	other.data.melee_skill = 300
+	us.data.set_gear("right_hand", "sword")
+	fresh.call(us, Vector2i(5, 10))
+	hp = us.data.hp
+	fresh.call(other, Vector2i(9, 10))
+	await _battle.use_ability(other, "charge", us)
+	_check(other.cell == Vector2i(6, 10) and other.ap == 4, "it charges four tiles off to his side, for the action's AP alone")
+	_battle._origin_on_wound(us, other)
+	_check(other.bristled and _battle.hud._stance_text(other).contains("Bristling"), "wounded, it bristles, and the sheet says so")
+	await _battle._resolve_attack(other, us)
+	_check(not other.bristled, "... for one blow")
+	await _until(func():
+		fresh.call(us, Vector2i(5, 10))
+		fresh.call(other, Vector2i(6, 10))
+		us.ap_penalty = 0
+		await _battle.use_ability(other, "toss", us), func(): return us.cell == Vector2i(7, 10))
+	_check(us.cell == Vector2i(7, 10) and us.ap_penalty == GameData.SWEEP_AP, "tossed over its back, off balance")
+	other.data.skills = ["dies_hard"]
+	other.data.kit_id = "great_boar"
+	other.data.set_gear("right_hand", "great_tusks")
+	fresh.call(us, Vector2i(5, 10))
+	fresh.call(other, Vector2i(6, 10))
+	_place(mate, Vector2i(3, 10))
+	us.ap_penalty = 0
+	mate.ap_penalty = 0
+	await mech.barge(other, us)
+	_check(us.cell == Vector2i(4, 10) and us.ap_penalty == GameData.SWEEP_AP and mate.ap_penalty == GameData.SWEEP_AP, "barged a tile back into a friend: both off balance")
+	us.ap_penalty = 0
+	mate.ap_penalty = 0
+	fresh.call(other, Vector2i(5, 10))
+	await _battle.use_ability(other, "trample", null, Vector2i(4, 10))
+	_check(other.cell == Vector2i(2, 10) and other.ap == 3, "it tramples through both of them (%s)" % other.cell)
+	fresh.call(other, Vector2i(9, 12))
+	await _battle.use_ability(other, "stand_at_bay")
+	fresh.call(us, Vector2i(7, 12))
+	openings = told.call("open guard")
+	await _battle.perform_move(us, [Vector2i(8, 12)])
+	_check(told.call("open guard") == openings + 1 and other.bay_struck == [us], "at bay, it gores whoever steps up to it")
+	other.clear_stances()
+	other.data.kit_id = "razorback"
+	other.data.set_gear("right_hand", "razor_tusks")
+	fresh.call(us, Vector2i(7, 10))
+	fresh.call(other, Vector2i(5, 10))
+	await _battle.use_ability(other, "gouging_run", null, Vector2i(6, 10))
+	_check(other.cell == Vector2i(8, 10), "it gores him on the run and ends behind him")
+	fresh.call(other, Vector2i(6, 10))
+	_place(mate, Vector2i(6, 11))
+	blows = told.call("rolled")
+	await _battle.use_ability(other, "razor_sweep")
+	_check(told.call("rolled") >= blows + 2, "its sweep strikes everyone beside it")
+	other.data.melee_skill = -300
+	us.ap_penalty = 0
+	mate.ap_penalty = 0
 	us.poison = 0
 	_battle.turn_queue = _battle.turn_queue.filter(func(u): return _battle.units.has(u))
 	other.data.kit_id = "ant_soldier"

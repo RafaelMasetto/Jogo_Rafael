@@ -18613,3 +18613,26 @@ msgstr "À espreita: só é visto a %d casa(s) de distância (%s)"
 
 msgid "An enemy sees them all the same"
 msgstr "Um inimigo vê mesmo assim"
+
+# Step 36b: the first blow from hiding.
+
+msgid "from hiding"
+msgstr "de surpresa"
+
+msgid "From hiding!"
+msgstr "De surpresa!"
+
+msgid "%s strikes from hiding: %s never saw it coming."
+msgstr "%s ataca de surpresa: %s nem viu de onde veio."
+
+msgid "From hiding: +%d%% to hit, %d%% more damage, no parry."
+msgstr "De surpresa: +%d%% de acerto, %d%% a mais de dano, sem aparar."
+
+msgid "Walking out of hiding gives them away: no surprise."
+msgstr "Sair andando denuncia a posição: nada de surpresa."
+
+msgid "Their first blow or shot from there, at someone whose side does not see them, is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve. Walking first spoils it."
+msgstr "O primeiro golpe ou disparo dali, contra alguém cujo lado não o vê, pega de surpresa: +%d%% de acerto, %d%% a mais de dano, sem aparar, e um acerto testa a Determinação do alvo. Andar antes estraga a surpresa."
+
+msgid "Their first blow or shot from here is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve."
+msgstr "O primeiro golpe ou disparo daqui pega de surpresa: +%d%% de acerto, %d%% a mais de dano, sem aparar, e um acerto testa a Determinação do alvo."

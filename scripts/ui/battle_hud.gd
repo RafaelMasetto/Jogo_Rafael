@@ -483,6 +483,8 @@ func marks_tip(u: BattleUnit, shield := false) -> String:
 	var stance := _stance_text(u)
 	if stance != "":
 		lines.append_array(stance.split("  ·  "))
+	if u.low and not u.low_seen:  # step 36b
+		lines.append(tr("Their first blow or shot from here is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve.") % [GameData.SURPRISE_HIT, roundi(100.0 * GameData.SURPRISE_DAMAGE)])
 	if u.rhythm > 0:  # step 35b
 		lines.append(tr("Rhythm: %d attacks have missed them in a row: +%d to both Defenses (a Light armor skill, for its share at their Load); an attack that lands ends it.") % [u.rhythm, u.rhythm_defense()])
 	return "\n".join(lines)

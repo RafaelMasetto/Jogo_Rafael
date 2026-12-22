@@ -1418,6 +1418,107 @@ func _test_lying_low() -> void:
 	var more := b.search_cells(bow)
 	_check(not more.is_empty() and more.all(func(c): return not covers.has(c)), "low: then beside the others")
 	us.data.test_load = -1
+	_test_first_blow()
+
+
+## Step 36b: a blow from hiding: who is surprised and who is not, what it adds to the chance and the damage, no parry, the bigger of it and
+## Quick reflexes whole and the other for half, the tooltips' line, a shooter of the AI who waits rather than walk out.
+func _test_first_blow() -> void:
+	var b := _make_battle([Vector2i(8, 4), Vector2i(17, 4)])
+	b.fog = true
+	b.ai = BattleAI.new(b)
+	b.round_number = 2
+	Combatant.battle_place = []
+	Combatant.battle_faction = ""
+	var us := _add_unit(b, "archer", GameData.TEAM_PLAYER, Vector2i(8, 5))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(8, 9))
+	for u in [us, foe]:
+		u.data.traits = []
+		u.data.skills = []
+		u.data.background_id = "watchman"
+		u.data.set_gear("head", "")
+	us.data.test_load = 10
+	us.data.ranged_skill = 60  # away from the 95% the odds stop at
+	b.refresh_fog()
+	var odds := b.hit_chance(us, foe, us.cell)
+	var mult := b.damage_mult(us, foe)
+	_check(not b.from_hiding(us, foe) and b.surprise_line(us, foe) == "", "first blow: standing in sight, no surprise")
+	us.low = true
+	b.refresh_fog()
+	_check(b.from_hiding(us, foe), "first blow: lying low, unseen, a surprise")
+	_check(b.hit_chance(us, foe, us.cell) == odds + GameData.SURPRISE_HIT and GameData.SURPRISE_HIT == 15, "first blow: +15%% to hit (%d, was %d)" % [b.hit_chance(us, foe, us.cell), odds])
+	_check(is_equal_approx(b.damage_mult(us, foe), mult + 0.25), "first blow: a quarter more damage")
+	_check(b.role_hits(us, foe, us.cell, true).has(["from_hiding", 15]) and GameData.skill_name("from_hiding") == "from hiding", "first blow: named among the parts of the odds")
+	_check(b.hit_chance(us, foe, Vector2i(9, 5)) == b.hit_chance(us, foe, Vector2i(9, 5), Battle.NO_CELL, true), "first blow: not after a step")
+	_check(b.surprise_line(us, foe).contains("+15% to hit, 25% more damage, no parry") and b.surprise_line(us, foe).contains("to keep their nerve"),
+		"first blow: the tooltip's line (%s)" % b.surprise_line(us, foe))
+	_check(b._attack_tooltip(us, foe).contains("(from hiding: +15%)") and b._attack_tooltip(us, foe).contains("From hiding:") and not b.walking_there, "first blow: in the attack's tooltip")
+	b.walking_there = true
+	_check(not b.from_hiding(us, foe) and b.surprise_line(us, foe) == "", "first blow: nor in the odds of a walk")
+	b.walking_there = false
+
+	# No parry (The whole blade parries arrows too).
+	foe.data.set_gear("right_hand", "sword")
+	foe.data.skills = ["whole_blade"]
+	_check(foe.data.act_mod("parry", "arrows") > 0, "first blow: a sword that parries arrows")
+	var open_odds := b.hit_chance(us, foe, us.cell)
+	foe.parrying = true
+	_check(b.parry_bonus(foe) > 0 and b.hit_chance(us, foe, us.cell) == open_odds, "first blow: no parry")
+	us.low = false
+	b.refresh_fog()
+	_check(b.hit_chance(us, foe, us.cell) == open_odds - 15 - b.parry_bonus(foe), "first blow: seen, the parry counts again (%d, from hiding %d, a parry %d)" % [b.hit_chance(us, foe, us.cell), open_odds, b.parry_bonus(foe)])
+	foe.parrying = false
+	foe.data.skills = []
+
+	# With Quick reflexes: the bigger whole, the other for half.
+	us.data.skills = ["quick_reflexes"]
+	b.turn_queue = [foe]
+	_check(b.yet_to_act(foe) and is_equal_approx(b.damage_mult(us, foe), 1.0 + GameData.FIRST_STRIKE), "first blow: Quick reflexes alone, whole")
+	us.low = true
+	b.refresh_fog()
+	_check(is_equal_approx(b.damage_mult(us, foe), 1.0 + 0.25 + GameData.FIRST_STRIKE / 2.0), "first blow: with it, for half")
+	b.turn_queue = []
+	us.data.skills = []
+
+	# One blow, whoever strikes it: the mark goes with it out of hiding.
+	b._break_cover(us)
+	b.refresh_fog()
+	_check(not us.low and us.from_hiding and b.from_hiding(us, foe), "first blow: striking, still a surprise")
+	us.from_hiding = false
+	b._break_cover(us)
+	_check(not us.from_hiding, "first blow: from the open, none")
+
+	# Seen by one of theirs, or smelled: no surprise.
+	us.low = true
+	var scout := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(7, 6))
+	b.refresh_fog()
+	_check(not b.from_hiding(us, foe), "first blow: one of theirs near enough sees them, nobody is surprised")
+	b.units.erase(scout)
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(8, 8))
+	b.refresh_fog()
+	_check(b.from_hiding(us, foe) and not b.from_hiding(us, wolf), "first blow: a wolf that smells them is not surprised, the raider is")
+	b._break_cover(us)
+	_check(b.from_hiding(us, foe) and not b.from_hiding(us, wolf), "first blow: nor while they strike")
+	us.from_hiding = false
+	b.units.erase(wolf)
+
+	# The AI: a shooter with nobody in reach goes to cover on its way, where nobody it knows would see it; one in reach, or with no
+	# turns of waiting left, does not.
+	b.units.erase(foe)
+	b.revealed.clear()
+	var bow := _add_unit(b, "raider_archer", GameData.TEAM_ENEMY, Vector2i(18, 7))
+	bow.data.traits = []
+	bow.ap = bow.data.max_ap
+	b.refresh_fog()
+	var den: Vector2i = b.ai.cover_pick(bow)
+	_check(b.grid.cover_beside(den) and BattleGrid.manhattan(den, us.cell) > b.hide_distance(bow, den), "first blow: the AI's archer finds cover on its way (%s)" % den)
+	bow.low_rounds = BattleAI.LIE_LOW_ROUNDS
+	_check(b.ai.cover_pick(bow) == Battle.NO_CELL, "first blow: not once it has waited its turns")
+	bow.low_rounds = 0
+	bow.data.traits = ["undead"]
+	_check(b.ai.cover_pick(bow) == Battle.NO_CELL, "first blow: never the undead")
+	b.units.erase(bow)
+	us.data.test_load = -1
 
 
 # ------------------------------------------------------------------ the Load (step 35a)

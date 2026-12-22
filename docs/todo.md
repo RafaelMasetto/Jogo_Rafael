@@ -8,10 +8,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
 - **Now: step 36, hiding and surprise in battle** (`docs/hiding_and_surprise.md`, settled with the owner 2026-12-22: every suggested answer
-  accepted). **36a, lying low, is done** (2026-12-22, no new save version). **Next: 36b, the first blow from hiding**; then 36c the bands'
+  accepted). **36a, lying low, and 36b, the first blow from hiding, are done** (2026-12-22, no new save version). **Next: 36c**, the bands'
   ambushes, 36d the camp at night, 36e the company's own ambush, 36f the balance. **To paint**: one icon,
-  `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Worth a look in play**: whether lying low is
-  worth its 3 points before 36b rewards the first blow, whether finding a hidden shooter is tense or only slow.
+  `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Open, the owner to choose** before 36c: whether a
+  short rush out of hiding is a surprise too (today only shots, in practice). **Worth a look in play**: whether a turn spent lying low is
+  worth the first shot, whether finding a hidden shooter is tense or only slow.
 - **Step 39, a tutorial: the design is drafted** (2026-12-22, `docs/tutorial.md`): one-time tips in the campaign, a short first fight told by
   an old mercenary, a Help window. Nothing in the game yet. **Waiting for the owner's answers to its five questions**; no painting needed.
 - **Step 40, playing together: settled with the owner** (2026-12-22, `docs/coop.md`, every suggested answer accepted): one shared company, each fighter with a player of their
@@ -532,6 +533,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 36b, the first blow from hiding** (2026-12-22, no new save version). A blow or shot by someone lying low, at a target whose side does not see
+  them: +15 to hit, a quarter more damage, no parry, and a hit tests the target's Resolve. One blow only, spent hit or miss; not after a
+  walk, not at a beast that smells or feels them; with Quick reflexes the smaller bonus counts for half.
+  - Code: `Battle.from_hiding`, `_break_cover` (the mark goes with the blow, since striking ends lying low before the roll), `surprise_line`
+    for the tooltips; the odds shown are the odds rolled. The AI's shooters with nobody in reach go into cover on their way
+    and wait there for the first shot (`BattleAI.cover_pick`): lying low only where they happened to stand, they never got one in 24 battles.
+    Only cover that costs them a tile of ground at most: at first they fell a turn behind their line, and hiding made their bands weaker.
+  - Tests: combat (who is surprised, the odds, the damage, no parry, Quick reflexes, a wolf's nose), battle input (spent in one blow, the
+    nerve, the log). `--open-menu=first_blow`, `--no-hiding=company`, the `battle_first_blow` window shot.
+  - Balance (forest, the same seeds, the enemy lying low or not, the company never: `--no-hiding=company`): against Medium bands with
+    eight at level 3, 24 pairs of battles, all won both ways; 6.0 left standing with the enemy hiding, 5.75 without (+0.29, give or take
+    0.23: no telling it from chance), 15 surprises. **For 36f**: bands that can win, and whether the enemy gains anything by hiding.
 - **Step 33f-2 and 38h (part): 45 paintings looked at, cut and in the game** (2026-12-22, no new save version). The owner painted the last
   women's pieces, the orcs' and most of the goblins' gear, three of the undead's, the goblins' icons and weapon sheet Q:
   - **Gear**: 17 women's pieces, the orcs' eight, four of the goblins', and the barrow mail, barrow plate and deathless plate on the free men.

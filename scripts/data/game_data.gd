@@ -3356,6 +3356,10 @@ const HIDE_BACKGROUNDS := ["thief"]
 const HIDE_KITS := ["poacher"]
 ## The actions that do not give away whoever lies low (moving, striking and every other action do).
 const QUIET_ACTIONS := ["lie_low", "catch_breath", "use_bag", "bind_the_wound"]
+## Step 36b, the first blow from hiding, at someone whose side does not see it coming (Battle.from_hiding): more to hit, that share more
+## damage, no parry, and a hit tests their Resolve as a wound below half their Health does.
+const SURPRISE_HIT := 15
+const SURPRISE_DAMAGE := 0.25
 const ROOM_STEP := 5
 const ROOM_MAX := 5
 const LOAD_BANDS := ["light", "medium", "heavy"]
@@ -4733,6 +4737,8 @@ static func kind_word(kind: String) -> String:
 
 
 static func skill_name(id: String) -> String:
+	if id == "from_hiding":
+		return Loc.t("from hiding")  # step 36b, among the parts of the odds
 	if not SKILLS.has(id) and ACTIONS.has(id):
 		return action_name(id)  # step 38b: what an action left on someone, among the parts of the odds
 	var name := str(SKILLS.get(id, {}).get("name", ""))

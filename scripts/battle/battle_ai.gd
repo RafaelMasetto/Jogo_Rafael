@@ -1049,14 +1049,28 @@ func _fight(unit: BattleUnit) -> void:
 			return
 		if battle.garrison_holding(unit):
 			return  # step 34c: a lair's garrison holds its ground at first
+		# Step 36b: an unseen shooter with nobody it could walk to and shoot this turn stays down for the first shot; one who could, does (a shot
+		# now is worth more than a surer one a turn later: the balance runs). The others get up as soon as anybody is known.
+		var unseen := unit.low and waits_in_hiding(unit) and not battle.side_sees(GameData.TEAM_PLAYER if unit.team == GameData.TEAM_ENEMY else GameData.TEAM_ENEMY, unit)
 		var attack_path := path_to_attack_position(unit)
 		if not attack_path.is_empty():
 			await battle.perform_move(unit, attack_path)
 			interrupted = unit.cell != attack_path[-1]
 			continue
-		if unit.low and waits_in_hiding(unit) and not battle.side_sees(GameData.TEAM_PLAYER if unit.team == GameData.TEAM_ENEMY else GameData.TEAM_ENEMY, unit):
-			unit.low_rounds += 1  # step 36a: nobody to strike yet, and unseen: let them come
+		if unseen and unit.data.weapon()["ranged"]:
+			unit.low_rounds += 1
 			return
+		var den := cover_pick(unit) if not Game.debug_plain_ai else Battle.NO_CELL
+		if den != Battle.NO_CELL:  # step 36b: on its way, into cover
+			if den != unit.cell:
+				await battle.perform_move(unit, BattleGrid.path_to(battle.move_flood(unit, battle.move_steps(unit, unit.ap)), den))
+			if unit.is_alive() and battle.units.has(unit) and battle.can_use_ability(unit, "lie_low"):
+				await battle.use_ability(unit, "lie_low")
+				unit.low_rounds += 1
+				return
+			if unit.cell != den:
+				interrupted = true
+				continue
 		var approach := path_to_approach(unit)
 		if not approach.is_empty():
 			await battle.perform_move(unit, approach)
@@ -1070,11 +1084,58 @@ const LIE_LOW_ROUNDS := 3
 ## Step 36a: would "unit" lie low here (or stay so) rather than walk on? A shooter or a light Load, or anyone of a lair's garrison that
 ## still holds its ground; beside cover, for LIE_LOW_ROUNDS turns at most. Never the undead, who do not hide, nor beasts.
 func waits_in_hiding(unit: BattleUnit) -> bool:
-	if Game.debug_plain_ai or Game.debug_no_hiding or not battle.fog or unit.is_fleeing() or unit.vip or unit.data.has_trait("undead") or unit.low_rounds >= LIE_LOW_ROUNDS:
+	if not _may_hide(unit):
 		return false
 	if not battle.garrison_holding(unit) and not unit.data.weapon()["ranged"] and unit.data.load_band() != "light":
 		return false
 	return unit.low or (battle.can_hide_here(unit) and battle.can_use_ability(unit, "lie_low"))
+
+
+## Step 36b: the tile beside cover where a shooter with nobody in reach lies low for the first shot: one it can walk to with the AP to lie
+## low left, out of the near sight of every enemy it knows, and no more than HIDE_BEHIND tiles behind where it would have walked anyway:
+## a shooter who falls behind its line to hide costs its side more than the surprise is worth (the balance runs). NO_CELL if none.
+const HIDE_BEHIND := 1.0
+const HIDE_AT := 4  # as path_to_approach's archers
+
+
+func cover_pick(unit: BattleUnit) -> Vector2i:
+	var none := Battle.NO_CELL
+	if unit.low or not _may_hide(unit) or not unit.data.weapon()["ranged"] or battle.ammo_reason(unit) != "" or unit.rooted:
+		return none
+	var spare := unit.ap - battle.ability_ap(unit, "lie_low")
+	if spare < 0 or str(battle.revealed.get(unit, "")) == "this":
+		return none
+	var known := battle.known_enemies(unit).filter(func(e): return e.is_alive() and not e.data.is_object())
+	var sources: Array = known.map(func(e): return e.cell) if not known.is_empty() else battle.search_cells(unit)
+	if sources.is_empty():
+		return none
+	var field := battle.grid.distance_field(sources, unit.data.can_fly())
+	var flood := battle.move_flood(unit, battle.move_steps(unit, spare))
+	var best := none
+	var walk := path_to_approach(unit)
+	var best_score := _approach_score(field, unit.cell if walk.is_empty() else walk[-1], HIDE_AT) + HIDE_BEHIND + 0.01
+	for c in [unit.cell] + flood.keys():
+		var cell: Vector2i = c
+		if not battle.grid.cover_beside(cell):
+			continue
+		var from := battle.hide_distance(unit, cell)
+		if known.any(func(e): return BattleGrid.manhattan(e.cell, cell) <= from + 1):
+			continue
+		var risk := {"p_pass": 1.0, "damage": 0.0} if cell == unit.cell else _risk_of(unit, flood, cell)
+		var score := _approach_score(field, cell, HIDE_AT) + (1.0 - float(risk["p_pass"])) * 3.0 + float(risk["damage"]) * 0.3
+		if score < best_score - 0.001:
+			best_score = score
+			best = cell
+	return best
+
+
+## Step 36a: may "unit" lie low at all in this battle (whatever the ground where it stands)?
+func _may_hide(unit: BattleUnit) -> bool:
+	if Game.debug_no_company_hiding and unit.team == GameData.TEAM_PLAYER:
+		return false
+	if Game.debug_plain_ai or Game.debug_no_hiding or not battle.fog or unit.is_fleeing() or unit.vip or unit.data.has_trait("undead") or unit.low_rounds >= LIE_LOW_ROUNDS:
+		return false
+	return GameData.kit_race(unit.data.kit_id) != "beast"
 
 
 ## Step 33h: an action that only pushes and does no damage (the Shield shove).
@@ -1101,9 +1162,11 @@ func best_target(unit: BattleUnit, from_cell: Vector2i, available_ap: int) -> Ba
 
 ## Expected damage, with a bonus for the chance of bringing the target down.
 func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> float:
+	battle.walking_there = from_cell != unit.cell  # step 36b: no surprise after a walk
 	var chance := battle.hit_chance(unit, target, from_cell) / 100.0
 	var avg_dmg := battle.expected_damage(unit, target)
 	var worn := battle.wear_range(unit, target)  # step 20a-1
+	battle.walking_there = false
 	var score := chance * (avg_dmg + (worn.x + worn.y) / 2.0 * ARMOR_WEAR_VALUE)
 	if avg_dmg >= target.data.hp:
 		score += 12.0 * chance

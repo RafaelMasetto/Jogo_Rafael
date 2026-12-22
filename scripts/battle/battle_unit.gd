@@ -181,6 +181,8 @@ var low_seen := false:
 			low_seen = value
 			queue_redraw()
 var low_rounds := 0
+## Step 36b: striking out of hiding, unseen until now: for the one blow it is making (Battle._break_cover, _resolve_attack).
+var from_hiding := false
 var low_from := 1
 var low_why := ""
 var burrowed_at := Vector2i.ZERO

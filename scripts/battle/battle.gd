@@ -778,6 +778,34 @@ func _found_by(team: int, u: BattleUnit) -> bool:
 	return units.any(func(o): return o.team == team and o.is_alive() and not o.data.is_object() and not o.buried and sees_unit(o, u))
 
 
+## Step 36b: is a blow of "u" at "target" (from "from") a surprise: struck lying low, unseen by the target's side, nor smelled or felt by
+## the target? Walking first gives them away. While the blow is under way "u.from_hiding" says it.
+func from_hiding(u: BattleUnit, target: BattleUnit, from := NO_CELL) -> bool:
+	if walking_there or not (u.from_hiding or u.low) or target.team == u.team or target.data.is_object() or senses(target, u):
+		return false
+	return u.from_hiding or ((from == NO_CELL or from == u.cell) and not side_sees(target.team, u))
+
+
+## Step 36b: set while the odds of a blow after a walk, or of one that follows the first, are worked out: no surprise in it.
+var walking_there := false
+
+
+## Step 36b: "u" comes out of hiding to act: whether it was unseen until now goes with the blow it strikes.
+func _break_cover(u: BattleUnit) -> void:
+	u.from_hiding = u.low and not side_sees(GameData.TEAM_ENEMY if u.team == GameData.TEAM_PLAYER else GameData.TEAM_PLAYER, u)
+	u.low = false
+
+
+## Step 36b: the odds tooltips' line of a surprise ("" if it is none).
+func surprise_line(u: BattleUnit, target: BattleUnit) -> String:
+	if not from_hiding(u, target):
+		return ""
+	var line := tr("From hiding: +%d%% to hit, %d%% more damage, no parry.") % [GameData.SURPRISE_HIT, roundi(100.0 * GameData.SURPRISE_DAMAGE)]
+	if feels_no_fear(target):
+		return line
+	return line + " " + tr("After a hit, %d%% to keep their nerve.") % morale_chance(target, GameData.MORALE_BONUS_WOUNDED)
+
+
 ## Step 36a: the tiles "u" would be seen from lying low at their tile (hovering them shows them).
 func watch_cells(u: BattleUnit) -> Array:
 	var cells: Array = []
@@ -796,8 +824,9 @@ func can_hide_here(u: BattleUnit) -> bool:
 	return fog and not u.data.is_object() and GameData.kit_race(u.data.kit_id) != "beast" and grid.cover_beside(u.cell)
 
 
-## For the screenshots (--open-menu=lie_low): whoever acts goes to the nearest free tile beside cover and lies low there.
-func _show_lying_low() -> void:
+## For the screenshots (--open-menu=lie_low): whoever acts goes to the nearest free tile beside cover and lies low there. Step 36b
+## (--open-menu=first_blow): an enemy comes within their reach, the mouse over it.
+func _show_lying_low(aim := false) -> void:
 	var spots: Array = []
 	for x in grid.width:
 		for y in grid.height:
@@ -812,6 +841,16 @@ func _show_lying_low() -> void:
 	refresh_fog()
 	await use_ability(current, "lie_low")
 	Game.screenshot_mouse = board_to_screen(current.position)
+	if aim:
+		var foe: BattleUnit = enemies_of(current)[0]
+		for x in range(grid.width - 1, -1, -1):
+			for y in grid.height:
+				var c := Vector2i(x, y)
+				if grid.is_walkable(c) and unit_at(c) == null and reaches(current, c, current.cell) and BattleGrid.manhattan(c, current.cell) > hide_distance(current):
+					foe.cell = c
+		foe.position = grid.cell_to_world(foe.cell)
+		refresh_fog()
+		Game.screenshot_mouse = board_to_screen(foe.position)
 	_refresh_player_view()
 
 
@@ -975,8 +1014,9 @@ func reveal(u: BattleUnit) -> void:
 	if not fog or u == null:
 		return
 	var was := shown(u)
+	if u.low:
+		_break_cover(u)  # step 36a: a blow gives them away
 	revealed[u] = "this" if u == current else "next"
-	u.low = false  # step 36a: a blow gives them away
 	_rouse()  # step 34c: a blow struck either way rouses a lair's garrison
 	if not was:
 		refresh_fog()
@@ -1139,6 +1179,7 @@ func _next_turn() -> void:
 	if current.cocooned:
 		current.poison = maxi(current.poison, 1)  # step 38a: the cocoon poisons as long as it holds
 	current.interposing = false
+	current.from_hiding = false  # step 36b
 	current.ap = current.data.max_ap + current.gift_ap  # step 38f: given to it by a lord's command or a warden's oath
 	current.gift_ap = 0
 	current.set_heaped(false)
@@ -1230,9 +1271,10 @@ func _next_turn() -> void:
 		elif Game.open_menu == "sheet" and not enemies_of(current).is_empty():  # for screenshots
 			Game.open_menu = ""
 			hud.open_sheet(enemies_of(current)[0])
-		elif Game.open_menu == "lie_low":  # for screenshots (step 36a): beside the nearest cover, down, the mouse over them
+		elif Game.open_menu == "lie_low" or Game.open_menu == "first_blow":  # for screenshots (step 36a): beside the nearest cover, down, the
+			var aim := Game.open_menu == "first_blow"  # mouse over them; step 36b: over an enemy come within their reach
 			Game.open_menu = ""
-			_show_lying_low()
+			_show_lying_low(aim)
 		elif Game.open_menu == "keys":  # for screenshots
 			Game.open_menu = ""
 			hud.open_keys()
@@ -2007,6 +2049,10 @@ func _area_tooltip(u: BattleUnit, id: String, cell: Vector2i) -> String:
 		var dmg := damage_range(u, e, id)
 		var line := tr("%s: %d%% to hit, %d-%d damage") % [e.data.display_name, ability_chance(u, id, e), dmg.x, dmg.y]
 		lines.append(line + ("  " + tr("(your own side!)") if e.team == u.team else ""))
+		if surprise_line(u, e) != "":
+			lines.append(surprise_line(u, e))
+			walking_there = true  # step 36b: the first of them only
+	walking_there = false
 	if lines.size() == 1:
 		lines.append(tr("Nobody there to shoot at."))
 		return "\n".join(lines)
@@ -2040,6 +2086,8 @@ func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 		lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
 		if armor_line(u, target, id) != "":
 			lines.append(armor_line(u, target, id))  # step 20a-1
+	if not a.get("sure", false) and surprise_line(u, target) != "":
+		lines.append(surprise_line(u, target))  # step 36b
 	# Step 18b: what the third actions turn on.
 	if a.get("mercy", false):
 		lines.append(tr("Helpless: double damage.") if is_helpless(u, target) else tr("Not helpless: half the damage."))
@@ -2054,11 +2102,13 @@ func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 				lines.append(tr("They feel no fear: a hit only hurts."))
 			else:
 				lines.append(tr("After a hit, %d%% to keep their nerve.") % morale_chance(target, GameData.NERVE_BONUS))
+	walking_there = true  # step 36b: what follows the first blow is no surprise
 	var after := following_odds(u, target, id)  # step 18d
 	if not after.is_empty():
 		lines.append(tr("The other hand follows: %d%% to hit, %d-%d damage") % [after[0], after[1].x, after[1].y])
 	for e in behind(u, target, id):
 		lines.append(tr("Behind them: %s, %d%% to hit if the bolt goes through") % [e.data.display_name, through_chance(u, id, target, e)])
+	walking_there = false
 	var reason := ability_block_reason(u, id)
 	lines.append(tr("Cost: %d AP") % ability_ap(u, id) if reason == "" else reason)
 	if reason == "":
@@ -2075,10 +2125,14 @@ func _approach_tooltip(attacker: BattleUnit, target: BattleUnit, plan: Dictionar
 	var path: Array = plan["path"]
 	var lines: Array = [tr("Attack %s") % target.data.display_name]
 	lines.append(tr("Reach them in %d tile(s), then strike: %d%% to hit") % [path.size(), int(plan["chance"])])
+	walking_there = true  # step 36b: a step gives them away
 	var dmg := damage_range(attacker, target)
 	lines.append(tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp])
 	if armor_line(attacker, target) != "":
 		lines.append(armor_line(attacker, target))  # step 20a-1
+	walking_there = false
+	if attacker.low:
+		lines.append(tr("Walking out of hiding gives them away: no surprise."))
 	var cost := attacker.ap - int(plan["ap_left"])
 	lines.append(tr("Cost: %d AP (%d left after the blow)") % [cost, int(plan["ap_left"])])
 	var tiring := fatigue_line(attacker, walk_fatigue(attacker, path.size()) + blow_fatigue(attacker))  # step 19c
@@ -2230,18 +2284,22 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 	var dmg_line := tr("Damage: %d-%d  (target health: %d)") % [dmg.x, dmg.y, target.data.hp]
 	if attacker.data.has_skill("executioner") and target.data.hp * 2 < target.data.max_hp:
 		dmg_line += "  " + tr("Mercy stroke!")
-	var first := roundi(100.0 * GameData.FIRST_STRIKE * attacker.data.skill_strength("quick_reflexes"))
+	var first := roundi(100.0 * GameData.FIRST_STRIKE * attacker.data.skill_strength("quick_reflexes") * (0.5 if from_hiding(attacker, target) else 1.0))
 	if first > 0 and yet_to_act(target):  # step 35b
 		dmg_line += "  " + tr("First strike: +%d%% (Quick reflexes; they have not acted yet this round)") % first
 	lines.append(dmg_line)
 	if armor_line(attacker, target) != "":
 		lines.append(armor_line(attacker, target))  # step 20a-1
+	if surprise_line(attacker, target) != "":
+		lines.append(surprise_line(attacker, target))  # step 36b
+	walking_there = true  # (what follows the first blow is no surprise)
 	var after := following_odds(attacker, target, "")  # step 18d
 	if not after.is_empty():
 		lines.append(tr("The other hand follows: %d%% to hit, %d-%d damage") % [after[0], after[1].x, after[1].y])
 	var second := second_target(attacker, target)  # step 18c: Two at a swing
 	if second != null:
 		lines.append(tr("And on into %s: %d%% to hit") % [second.data.display_name, clampi(hit_chance(attacker, second, attacker.cell) + GameData.SECOND_FOE_HIT, 5, 95)])
+	walking_there = false
 	lines.append(tr("Cost: %d AP") % ap_cost)
 	var tiring := fatigue_line(attacker, blow_fatigue(attacker))  # step 19c
 	if tiring != "":
@@ -2739,6 +2797,8 @@ func _chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, at_c
 		chance += attacker.data.skill_mod("free_hit")  # Keep at bay
 	chance -= GameData.MORALE_HIT_PENALTY[attacker.morale]
 	chance += GameData.MORALE_DEFENSE_PENALTY[target.morale]
+	if not target.opened and target.parrying and (not ranged or target.data.act_mod("parry", "arrows") > 0) and not free and from_hiding(attacker, target, from_cell):
+		chance += parry_bonus(target)  # step 36b: nobody parries what they do not see coming
 	if ranged and mech.shot_stopped(target, from_cell):
 		return 0  # step 38f: a locked rank
 	if first_shot_misses(target, ranged):
@@ -2793,6 +2853,8 @@ func target_defense(attacker: BattleUnit, target: BattleUnit, ranged: bool, at_c
 ## measure of the target, an ally's Watchful eye beside them, and an ally who has marked the target (That one first).
 func role_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged: bool, free := false) -> Array:
 	var list: Array = []
+	if not free and from_hiding(u, target, from_cell):
+		list.append(["from_hiding", GameData.SURPRISE_HIT])  # step 36b
 	if not ranged and not free and u.data.knows("running_start") \
 			and u.steps_taken + BattleGrid.manhattan(u.cell, from_cell) >= GameData.RUN_TILES:
 		list.append(["running_start", GameData.RUNNING_START_HIT])
@@ -3551,9 +3613,11 @@ func damage_mult(attacker: BattleUnit, target: BattleUnit) -> float:
 	var mult := 1.0
 	if attacker.data.has_skill("executioner") and target.data.hp * 2 < target.data.max_hp:
 		mult += GameData.EXECUTIONER_BONUS
-	if yet_to_act(target):  # step 35b, Quick reflexes: a foe who has not acted yet this round, for its strength at the Load
-		mult += GameData.FIRST_STRIKE * attacker.data.skill_strength("quick_reflexes")
-	return mult
+	# Step 35b, Quick reflexes: a foe who has not acted yet this round, for its strength at the Load. Step 36b: a blow from hiding; of the
+	# two the bigger counts whole and the other for half.
+	var first := GameData.FIRST_STRIKE * attacker.data.skill_strength("quick_reflexes") if yet_to_act(target) else 0.0
+	var hidden := GameData.SURPRISE_DAMAGE if from_hiding(attacker, target) else 0.0
+	return mult + maxf(first, hidden) + minf(first, hidden) / 2.0
 
 
 ## Damage of a blow (x = minimum, y = maximum), with armor already subtracted; of that action, if one is given.
@@ -4485,7 +4549,13 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			await free_attack(guard, attacker)
 		return landed
 	var a: Dictionary = GameData.ACTIONS.get(action, {})
+	var surprised := not free and from_hiding(attacker, target)  # step 36b
 	var chance := hit_chance(attacker, target, attacker.cell, NO_CELL, free, action)
+	attacker.from_hiding = false  # one blow: whatever follows it is seen coming
+	if surprised:
+		tally(attacker, "from_hiding")
+		_float_text(attacker, tr("From hiding!"), Color(0.72, 0.86, 0.78), 26.0)
+		hud.log_message(tr("%s strikes from hiding: %s never saw it coming.") % [_name_bb(attacker), _name_bb(target)])
 	if bonus != 0 and chance > 0:  # (0: a first shot seen coming)
 		chance = clampi(chance + bonus, 5, 95)
 	if target.opened and not str(a.get("on_hit", "")) == "opened":
@@ -4549,7 +4619,9 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		await _origin_on_hit(attacker, target, w["ranged"], free, false)  # step 18g
 	elif hit:
 		var head := _roll_head(attacker, target, action)  # step 20b: where it lands
+		attacker.from_hiding = surprised  # step 36b: its damage too
 		var outcome := _armor_skills_on_hit(attacker, target, _blow_outcome(attacker, target, rng.randi_range(raw.x, raw.y), action, head), roll, chance, head)
+		attacker.from_hiding = false
 		var dmg := outcome.x
 		if head:
 			_float_text(target, tr("Head!"), Color(1.0, 0.8, 0.45), 24.0)
@@ -4618,7 +4690,8 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			var effect := str(a.get("on_hit", ""))
 			var injured := _injure(attacker, target, dmg, head, action)  # step 20c: it tests Resolve itself
 			# Break their nerve rolls once, the action's own roll, not the wound's besides.
-			if not injured and target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("stubborn") and effect != "nerve":
+			# Step 36b: a blow from hiding tests it whatever the wound, once.
+			if not injured and (surprised or (target.data.hp * 2 < target.data.max_hp and not target.data.has_trait("stubborn"))) and effect != "nerve":
 				morale_check(target, GameData.MORALE_BONUS_WOUNDED)
 			await _on_hit_effect(attacker, target, effect)
 			await _style_on_hit(attacker, target, action, free)
@@ -5253,6 +5326,8 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("A throw at a shield, for %d%% of the damage: a hit leaves the pilum hanging in it, and the shield counts for nothing until its bearer wrenches it free (%d AP).") % [roundi(action_damage_share(u, id) * 100.0), int(GameData.ACTIONS["wrench_free"]["ap"])]
 		"lie_low":  # step 36a
 			text = tr("Beside a tree, a rock, a hut or crates: seen only from %d tile(s) away here (%s), until they move, strike, are hit or do anything but catch their breath, use the bag or bind a wound. Wolves and boars still smell them, spiders feel those who move.") % [hide_distance(u), hide_text(u)]
+			text += "\n" + tr("Their first blow or shot from there, at someone whose side does not see them, is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve. Walking first spoils it.") \
+				% [GameData.SURPRISE_HIT, roundi(100.0 * GameData.SURPRISE_DAMAGE)]  # step 36b
 		"wrench_free":
 			text = tr("Wrenches the pilum out of the shield, which counts again.")
 		"none_shall_pass":
@@ -5914,8 +5989,9 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			u.cooldowns[id] = action_cooldown(u, id)
 	if a["kind"] == "stance":
 		u.clear_stances()  # one stance at a time
-	if u.low and not GameData.QUIET_ACTIONS.has(id):
-		u.low = false  # step 36a: anything else gives them away
+	if not GameData.QUIET_ACTIONS.has(id):
+		_break_cover(u)  # step 36a: anything else gives them away
+		u.from_hiding = u.from_hiding and strikes  # step 36b: after a shout nobody is surprised
 	if a.has("motion") and not strikes and not ["trample", "gouging_run"].has(id):  # (those play it at each blow)
 		u.play_anim(str(a["motion"]))  # step 38c: a howl, a scent (when the figure has the clip)
 	match id:

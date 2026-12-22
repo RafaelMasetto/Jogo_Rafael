@@ -54,7 +54,7 @@ extends Node
 ##   --battle-zoom=Z      a battle opens close up (1) instead of on the whole board (step 34-0; screenshots)
 ##   --company-armor=B    (standalone battle) the company in a light, medium or heavy build (step 35b; balance runs)
 ##   --no-fog             battles without the fog of war (step 34a; tests only, not a player's option)
-##   --no-hiding          the AI never lies low (step 36a; tests only: the balance runs compare)
+##   --no-hiding          the AI never lies low (step 36a; tests only: the balance runs compare); --no-hiding=company: the enemy still does
 ##   --battle-hour=H      (standalone battle) the hour it is fought at, 0-23 (step 34d: 22 for a night battle; noon by default)
 ##   --window-size=WxH    opens a window of that size this time only (to test screen sizes; see
 ##                        tools/window_shots.ps1), ignoring the saved display settings
@@ -234,6 +234,7 @@ var debug_battle_zoom := 0.0
 var debug_no_fog := false
 ## --no-hiding: the AI never lies low (step 36a), to compare the same battles with and without it. Tests only.
 var debug_no_hiding := false
+var debug_no_company_hiding := false  # (step 36b: only the company's side does not)
 ## --battle-hour=H: the standalone battle's hour (step 34d; a campaign's battle takes the world's).
 var debug_battle_hour := 12
 ## --grant-xp=N: XP every mercenary of a new campaign starts with.
@@ -379,6 +380,8 @@ func _ready() -> void:
 			debug_battle_hour = clampi(int(arg.get_slice("=", 1)), 0, 23)
 		elif arg == "--no-fog":
 			debug_no_fog = true
+		elif arg == "--no-hiding=company":
+			debug_no_company_hiding = true
 		elif arg == "--no-hiding":
 			debug_no_hiding = true
 		elif arg.begins_with("--battle-zoom="):

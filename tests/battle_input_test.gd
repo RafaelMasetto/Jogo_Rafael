@@ -268,6 +268,40 @@ func _test_lie_low() -> void:
 	b.reveal(us)
 	_check(not us.low and b.side_sees(foe.team, us), "lie low: a blow gives them away")
 	_check(b.hide_block_reason(us).contains("struck this turn"), "lie low: nobody strikes and vanishes in the same turn")
+	# Step 36b: the first blow from hiding, for one attack.
+	b.revealed.clear()
+	b.last_seen.clear()
+	us.data.set_gear("right_hand", "bow")
+	us.data.set_gear("left_hand", "")
+	us.data.set_gear("usable", "arrow_quiver")
+	us.data.skills = []
+	us.shots = 0
+	foe.data.max_hp = 500
+	foe.data.hp = 500
+	foe.data.resolve = -200  # sure to fail the test
+	foe.set_morale(GameData.Morale.STEADY)
+	_place(foe, Vector2i(x, 6))
+	var shaken := false
+	var spent := true
+	for i in 40:
+		us.low = false
+		b.revealed.clear()
+		b.refresh_fog()
+		us.low = true
+		b.refresh_fog()
+		us.ap = us.data.max_ap
+		us.fatigue = 0
+		us.shots = 0
+		var hp := foe.data.hp
+		await b.use_ability(us, us.data.action_ids()[0], foe)
+		spent = spent and not us.low and not us.from_hiding
+		if foe.data.hp < hp:
+			shaken = foe.morale != GameData.Morale.STEADY
+			break
+	_check(b.hud._log.get_parsed_text().contains("strikes from hiding"), "first blow: said in the log")
+	_check(spent, "first blow: spent, hit or miss")
+	_check(shaken, "first blow: a hit tests the Resolve of someone hardly hurt")
+	_check(int(b._tally["company"].get("from_hiding", 0)) > 0, "first blow: counted for the balance runs")
 	b.revealed.clear()
 	us.low = true
 	b.refresh_fog()

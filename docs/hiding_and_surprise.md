@@ -3,7 +3,7 @@
 The owner (2026-12-19), a step of its own after the fog of war: a fighter standing still by trees seen only from nearer; a band
 that ambushes the company starting unseen in cover; a camp caught asleep.
 
-**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, is in the game.** The numbers about the ground come
+**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, and 36b, the first blow, are in the game.** The numbers about the ground come
 from 300 battlefields made by the game's own generator (60 of each kind).
 
 ## In short
@@ -74,6 +74,10 @@ that many nearly always, even in the open.
 
 - A blow or a shot by someone lying low, **at a target whose side did not see them**, is a **surprise** (question 2): **+15 to hit, a
   quarter more damage**, no parry, and the target tests Resolve as after a heavy blow. One blow: it gives them away.
+- **As built** (36b): a hit tests Resolve with the bonus of a wound below half Health (+30). Whoever the beasts' noses or feet have
+  found is no surprise to them. **Walking first spoils it**, as moving ends lying low; an action that charges out of hiding does not. So
+  today it is the shooters' (and a long spear's, at night): an enemy near enough for a sword has seen them. **Open**: whether a short
+  rush out of hiding should count too, which the bands' melee fighters would need in 36c.
 - It adds to nothing else that already rewards a first strike by more than half (Quick reflexes, Pounce): the bigger of the two counts
   whole, the other for half, so that nobody is felled out of nowhere at full Health by a plain weapon.
 

@@ -1689,9 +1689,18 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   - **On the board**: they are half clear, with a **closed eye** beside the health bar; the eye is open and red once an enemy
     the company knows of sees them. Hovering them marks in orange the tiles they are seen from; the side panel and the mark's
     tooltip say from how far and why. An enemy lying low and not found is simply not there, as in the fog.
+  - **The first blow from hiding** (step 36b) at someone whose side does not see them is a **surprise**: **+15% to hit, a quarter more
+    damage, no parry**, and a hit tests the target's Resolve as a wound below half their Health does (`Battle.from_hiding`,
+    `GameData.SURPRISE_*`). One blow: a second target, the other hand or another shot is seen coming. Walking first spoils it (an
+    action that charges out of hiding does not). A wolf that smells them, or a spider that feels them, is not surprised. With Quick
+    reflexes the bigger of the two bonuses counts whole and the other for half. The odds' tooltip names it and says how likely the
+    target is to keep their nerve; the log says "never saw it coming".
   - **The enemy does it too** (`BattleAI.waits_in_hiding`): a shooter or a light fighter who knows of nobody and stands beside cover
     lies in wait, three turns a battle at most; a lair's garrison that holds its ground holds it lying low, whatever the Load;
-    never the undead. It plays fair: it looks where it last saw someone, then along their side of the field, then beside every
+    never the undead. **A shooter with nobody in reach goes into cover on its way** (step 36b,
+    `cover_pick`), if that costs it no more than a tile of ground, and lies low there for the first shot; it stays down while there is
+    nobody it could walk to and shoot. The others get up as soon as they
+    know of anybody. It plays fair: it looks where it last saw someone, then along their side of the field, then beside every
     cover none of its own has stood next to lately (`search_cells`), so nobody hides for ever.
 
 #### Zone of control
@@ -2181,7 +2190,8 @@ tests/combat_test.tscn        automated test of line of sight, the Load (35a: th
                               edges, strength never taking a tree, a skill's share and chance), the fog of war (34a: sight and where it comes from, what a
                               fighter and the side see, the hidden, a shot only at what the shooter sees, a striker
                               seen), lying low (36a: from how near by the Load, the ground, who they are and the dark, the
-                              cover, each seeing for themselves, the AI in wait and its search), zone of control, morale,
+                              cover, each seeing for themselves, the AI in wait and its search; 36b: who is surprised, the
+                              odds, the damage, no parry, Quick reflexes), zone of control, morale,
                               injuries, shields, skills,
                               the battle's tooltips (21d: every stat, the Shield Wall, marks, the weapon, the tile, the
                               end window's columns),
@@ -2222,7 +2232,8 @@ tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab,
                               the camera (34-0: the wheel, a right drag, a right click, the follow, Z) and the fog in a
                               real battle (34a: the veil, the hidden not drawn, the hooded ? in the turn order; 34b: a
                               walk stopped where an enemy comes into sight, its AP kept, the log's Spotted; 36a: Lie low's
-                              button, cost and mark, found from near, what gives them away),
+                              button, cost and mark, found from near, what gives them away; 36b: the first blow spent, the
+                              nerve it tests),
                               the Bag action and its window (step 23h-1: armor greyed, a swap's AP and fatigue, Esc),
                               a real shot spending an arrow and the side panel's count (23h-2), real throws emptying
                               the hand, the spare from the bag and the weapons given back (23h-3),
@@ -2761,12 +2772,14 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `lair` or `settlement` (a village's fences, huts and crates)
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn; `--open-menu=sheet`, the first
   enemy's full sheet; `--open-menu=keys`, the list of battle keys; `--open-menu=lie_low`, whoever acts lying low beside the nearest
-  cover, the mouse over them (step 36a: the `battle_low` window shot)
+  cover, the mouse over them (step 36a: the `battle_low` window shot); `--open-menu=first_blow`, the same with an enemy come within
+  their reach and the mouse over it (step 36b: `battle_first_blow`)
 - `--battle-hour=H`: (standalone battle) the hour it is fought at, 0 to 23 (step 34d; noon by default, 22 for a night
   battle: the `battle_night` window shot)
 - `--no-fog`: (battle) no fog of war (step 34a): every fighter sees the whole field, as before. For tests only; the
   player has no such option (the owner: the fog is a feature of the game)
-- `--no-hiding`: (battle) the AI never lies low (step 36a), to compare the same battles with and without it
+- `--no-hiding`: (battle) the AI never lies low (step 36a), to compare the same battles with and without it;
+  `--no-hiding=company`, only the enemy does (step 36b)
 - `--battle-zoom=Z`: (battle) opens close up (`1`) instead of on the whole board (step 34-0: the `battle_close` window shot)
 - `--hold-alt`: (battle) acts as if `Alt` were held: the odds over the enemies and their reach, for screenshots
 - `--take-contract[=N]`: a new campaign starts with N contracts already taken (1 by default, at most 3: the

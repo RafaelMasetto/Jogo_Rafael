@@ -2138,7 +2138,7 @@ func to_dict() -> Dictionary:
 	d["practice"] = practice.duplicate()
 	d["practice_deeds"] = practice_deeds.duplicate()
 	d["level_lessons"] = level_lessons.duplicate()
-	d["injuries"] = injuries.map(func(inj): return inj.duplicate())
+	d["injuries"] = injuries.map(func(inj): return inj.merged({"treated": false}))  # (step 20e; said even when it is not: step 40c)
 	d["scars"] = scars.duplicate()  # step 20d, save version 43
 	d["skills"] = skills.duplicate()
 	d["skill_pool"] = skill_pool.duplicate()

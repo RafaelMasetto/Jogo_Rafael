@@ -65,6 +65,20 @@ static func after(player: int) -> int:
 	return (player + 1) % maxi(1, Game.players.size())
 
 
+## Whoever is at this PC: on one PC the game refuses nobody.
+const HERE := -1
+
+
+## Step 40c: whether "player" may give this order of a battle (BattleOrder) for fighter "m". Their own fighters only; the retreat, and the word to
+## begin once the company is placed, are the captain's.
+static func may_order(player: int, what: String, m: Combatant) -> bool:
+	if player == HERE or not shared():
+		return true
+	if what == "retreat" or what == "begin":
+		return player == 0
+	return m != null and m.player == player
+
+
 ## What a fighter's mark says on hover.
 static func tip(m: Combatant) -> String:
 	return Loc.t("Player: %s") % name_of(m.player) + "\n" \

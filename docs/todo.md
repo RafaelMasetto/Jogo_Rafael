@@ -30,7 +30,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   there are too many in the first week or the first battle, whether time waiting for one ever feels like the game stuck.
 - **Step 40, playing together: settled with the owner** (2026-12-22, `docs/coop.md`, every suggested answer accepted): one shared company, each fighter with a player of their
   own; local co-op first, then online battles, then the online map. **40a, local co-op for two, is done** (2026-12-22, save version 66).
-  **Next is the owner's**: play it with a friend (beside you, or through Parsec) and decide whether to go on to online battles (40c, 40d); 40b, the
+  **40c, the same battle on every PC, is done too** (2026-12-22, no new save version; nothing of it shows in the game). **Left of it, on the work PC**:
+  `git pull`, then `& .\tools\coop_check.ps1` (about a minute): it plays thirteen battles recorded on the home PC again and must say all came out the
+  same. If one came apart it says at which turn and in what: put that in front of Claude. If the battle's scripts changed in between, record again first
+  (`-Record`, at home) and push.
+  **Next is the owner's**: play it with a friend (beside you, or through Parsec) and decide whether to go on to online battles (40d); 40b, the
   gamepad, stays set aside. **Worth a look in play**: whether a second is enough to read whose turn it is, whether the blue and the pink
   tell the fighters apart at a glance, whether two fighters each is enough to do at the start. No painting needed.
 - **To paint: ten of the seventeen second scenes of fourteen events** (seven are painted and in, 2026-12-22) (the owner, 2026-12-22: "if you feel an event needs more than one art, just write
@@ -547,6 +551,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 40c, the same battle on every PC** (2026-12-22, no new save version; `docs/coop.md`, the README's *Playing together*). What online battles
+  stand on; nothing of it shows in the game. Every order of the player's goes through `Battle.give_order` as plain data (`BattleOrder`), checked there
+  whoever sends it. A battle is written down as it goes (`BattleRecord`: its start, the orders, a fingerprint at each turn's end) and can be
+  played again (`BattleReplay`, `--replay=FILE`); the last one played by hand stays in `last_battle.json`.
+  - **What made two PCs differ**, now gone: the fog worked out on the frame; who goes for a cargo's wagon chosen by a name, which is in each PC's
+    language; the option to end turns by itself. The tester option `--company-level` grew fighters by their name too: **its battles are no longer
+    the ones of the same seed before today** (compare balance runs with runs from now on).
+  - **Tests**: `coop_test` plays thirteen battles and a campaign's again, the same turn by turn; the suite takes about a minute and a half now. `tools\coop_check.ps1`
+    does it between two PCs. **The work PC's run is still to do** (*Where things stand*).
 - **Step 40a, local co-op for two** (2026-12-22, **save version 66**; `docs/coop.md`, the README's *Playing together*). *New campaign* asks how many
   players and their names; the menu's *Players* window shares a campaign already begun, or gives it back to one. Each fighter has a player
   (`Combatant.player`, `Game.players`, `Players`): shared out in turn, a new one to whoever has the fewest, handed over on the Company screen.
@@ -4446,9 +4459,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     words again.
 40. **Playing together, on one PC and online** (the owner, 2026-12-22: "Can we make it coop? Online and local coop"): one company, its fighters
     shared out between the players, the captain with the last word. **Settled** in `docs/coop.md` (2026-12-22, every suggested
-    answer accepted). Parts: ~~**40a** local co-op~~ (done 2026-12-22), **40b** the gamepad (set aside until the owner wants it), **40c** every order through one function and the same battle on two PCs,
+    answer accepted). Parts: ~~**40a** local co-op~~ (done 2026-12-22), **40b** the gamepad (set aside until the owner wants it), ~~**40c** every order through one function and the same battle on two PCs~~ (done 2026-12-22, the second PC's run left),
     **40d** online battles, **40e** the map for all, **40f** the others' hands on it, **40g** Steam. Tried already: two battles of the AI's, the
-    same line by line at two speeds; the fog, brought up to date on every frame, has to change first (40c).
+    same line by line at two speeds.
 41. **The world map, made rich** (the owner, 2026-12-22: "We need to actually improve our map A LOT... loads of new tiles for everything... we need swamps, we need forest tiles
     to work well and seamless"). **A plan, its first prompts written**: `docs/world_map_overhaul.md`. Parts: **41a** the first try, five pictures; **41b** the new drawing (a ground under each
     terrain, pieces of many sizes that overlap); **41c** the temperate lands; **41d** swamps, a new terrain; **41e** the snow and the desert; **41f** water and ways;

@@ -67,6 +67,7 @@ func summon(kit_id: String, team: int, cell: Vector2i) -> BattleUnit:
 	(battle.entities if battle.entities != null else battle).add_child(u)
 	u.setup(c, team, cell, battle.grid.cell_to_world(cell), not enemy)
 	u.summoned = true
+	battle.number_of(u)
 	battle.units.append(u)
 	battle.refresh_fog()
 	if u.is_inside_tree():

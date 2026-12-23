@@ -10,6 +10,9 @@ var ally := false
 ## An ally who must survive (an escort's client): a gold ring; never flees; the enemies go for them.
 var vip := false
 var cell := Vector2i.ZERO
+## Step 40c: its number in this battle, the same on every PC (Battle.number_of; 0: none yet), and what the battle does when it has changed tiles.
+var number := 0
+var on_moved := Callable()
 var ap := 0
 ## Tiles it can still move for free this turn (the centaurs' Gallop).
 var free_steps := 0
@@ -855,6 +858,8 @@ func move_along(path: Array, grid: BattleGrid, flying := false) -> void:
 			hop.tween_property(sprite, "position:y", rest_y, 0.08)
 		await t.finished
 		cell = next_cell
+		if on_moved.is_valid():
+			on_moved.call()  # step 40c: the fog, at once and not on the next frame
 	_moving = false
 
 

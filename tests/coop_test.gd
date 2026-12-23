@@ -2,14 +2,18 @@ extends Node
 ## Step 40a: two people playing one company on the same PC. Fighters shared out, handed over and hired; who plays what
 ## in the save, in older saves and in broken ones; the names asked for on the new campaign's screen and in the Players
 ## window; the colours and the call of the next player in a real battle; the level ups by player; and nothing of it for
-## somebody playing alone.
+## somebody playing alone. Step 40c: a battle's orders, checked and refused; and recorded battles played again, at another
+## speed, in another language and with the mouse wandering, the same turn by turn (tests/battle_bot.gd plays them).
 ## Run: godot --headless --path . res://tests/coop_test.tscn
 
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 const PAIR := ["Ana", "Bia"]
+const Bot := preload("res://tests/battle_bot.gd")
 
 var _checks := 0
 var _failures: Array = []
+## Step 40c: the kinds of order the recorded battles gave.
+var _kinds := {}
 
 
 func _ready() -> void:
@@ -30,6 +34,12 @@ func _ready() -> void:
 	_test_windows()
 	await _test_battle(PAIR)
 	await _test_battle([])
+	_test_order_forms()
+	await _test_orders_refused()
+	for name in Bot.BATTLES:
+		await _test_played_again(name)
+	await _test_campaign_battle()
+	_check(BattleOrder.KINDS.keys().all(func(k): return _kinds.has(k)), "every kind of order was played and played again: %s" % [_kinds.keys()])
 	for slot in SaveSystem.all_slots():
 		SaveSystem.delete(slot)
 	if _failures.is_empty():
@@ -327,3 +337,140 @@ func _player_turn(b: Battle) -> bool:
 		if b.state == Battle.State.PLAYER_INPUT:
 			return true
 	return false
+
+
+# ------------------------------------------------------------------ orders and recorded battles (step 40c)
+
+## What is no order at all: whatever a file or another PC may bring.
+func _test_order_forms() -> void:
+	for raw in [null, 7, "end", [], {}, {"do": "win"}, {"do": 3}, {"do": "move", "unit": 1}, {"do": "move", "unit": 1, "cell": [1]},
+			{"do": "move", "unit": 1, "cell": [1.5, 2]}, {"do": "move", "unit": 1, "cell": ["a", 2]}, {"do": "strike", "unit": "x", "target": 2},
+			{"do": "strike", "unit": 1, "target": INF}, {"do": "strike", "unit": 1, "target": NAN}, {"do": "use", "unit": 1, "id": "no_such_action"},
+			{"do": "use", "unit": 1, "id": "shield_wall", "cell": {}}, {"do": "bag", "unit": 1}, {"do": "end"}]:
+		_check(BattleOrder.clean(raw).is_empty(), "no order: %s" % [raw])
+	_check(BattleOrder.clean({"do": "move", "unit": 2.0, "cell": [3.0, 4.0], "script": "x"}) == {"do": "move", "unit": 2, "cell": [3, 4]},
+		"numbers from a file are whole again, and unknown fields are dropped")
+	Game.players = PAIR.duplicate()
+	var hers := Combatant.new()
+	hers.player = 1
+	_check(Players.may_order(1, "move", hers) and not Players.may_order(0, "move", hers), "each orders their own fighters")
+	_check(Players.may_order(0, "retreat", hers) and not Players.may_order(1, "retreat", hers), "the retreat is the captain's")
+	_check(Players.may_order(0, "begin", null) and not Players.may_order(1, "begin", null), "and the word to begin")
+	_check(Players.may_order(Players.HERE, "retreat", hers), "on one PC nobody is refused")
+	Game.players = []
+
+
+## Orders that cannot be played change nothing and are not written down.
+func _test_orders_refused() -> void:
+	Bot.set_up("bandits", 4)
+	Engine.time_scale = 20.0
+	var b: Battle = Bot.BATTLE_SCENE.instantiate()
+	add_child(b)
+	_check(await _player_turn(b), "a player's turn comes")
+	var u := b.current
+	var other: BattleUnit = b.units.filter(func(o): return o.is_company() and o != u)[0]
+	var foe: BattleUnit = b.enemies_of(u)[0]
+	var before := BattleRecord.parts_of(b)
+	var far := Vector2i(Battle.MAP_W - 1, 0)
+	for pair in [[{"do": "end", "unit": other.number}, "not their turn"], [{"do": "end", "unit": foe.number}, "no such fighter"],
+			[{"do": "end", "unit": 99}, "no such fighter"], [{"do": "end", "unit": -1}, "no such fighter"], [{"do": "begin"}, "not now"],
+			[{"do": "place", "unit": u.number, "cell": [3, 3]}, "not now"], [{"do": "move", "unit": u.number, "cell": [far.x, far.y]}, "cannot walk there"],
+			[{"do": "move", "unit": u.number, "cell": [-5, 900]}, "cannot walk there"], [{"do": "move", "unit": u.number, "cell": [u.cell.x, u.cell.y]}, "cannot walk there"],
+			[{"do": "strike", "unit": u.number, "target": foe.number}, "cannot reach them"], [{"do": "strike", "unit": u.number, "target": other.number}, "cannot reach them"],
+			[{"do": "bag", "unit": u.number, "index": 7}, "cannot take that out"], [{"do": "use", "unit": u.number, "id": "gather_the_clans"}, "cannot use that"],
+			[{"do": "use", "unit": u.number, "id": GameData.BAG_ACTION}, "cannot use that"], [{"do": "dance"}, "not an order"]]:
+		var why := b.order_refusal(BattleOrder.clean(pair[0]))
+		_check(why == pair[1] and not b.give_order(pair[0]), "%s: refused as \"%s\" (%s)" % [pair[0], pair[1], why])
+	_check(b.order_refusal({"do": "end", "unit": u.number}, 1 - u.data.player) == "not this player's", "nor another player's fighter")
+	_check(b.order_refusal({"do": "end", "unit": u.number}, u.data.player) == "", "their own, they may")
+	_check(BattleRecord.parts_of(b) == before and b.record.orders.is_empty(), "nothing has changed and nothing is written down")
+	_check(b.give_order({"do": "end", "unit": u.number}) and b.record.orders.size() == 1 and b.current != u, "an order that can be played is")
+	_check(b.numbered.map(func(o): return o.number) == range(1, b.numbered.size() + 1), "everyone has a number of their own")
+	b.queue_free()
+	await get_tree().process_frame
+	Bot.tidy()
+
+
+## A battle against each people, and each way one begins: recorded, written as a file would hold it, and played again faster or
+## slower, in Portuguese, with the option to end turns by itself the other way round, and every other one with the mouse all over the board.
+func _test_played_again(name: String) -> void:
+	var place: int = Bot.BATTLES.keys().find(name)
+	Bot.set_up(name, 20 + place)
+	Engine.time_scale = 40.0 if place % 2 == 0 else 200.0
+	BattleSettings.auto_end_turn = place % 2 == 0
+	var b: Battle = await Bot.play(self, 7 + place, 2)
+	var record: Dictionary = JSON.parse_string(JSON.stringify(b.record.to_dict(), "", false, true))
+	_check(b.state == Battle.State.ENDED and b.stale_fog == 0, "%s: played to its end, the fog never found out of date on a frame (%d)" % [name, b.stale_fog])
+	_check(b.record.orders.size() > 8 and b.record.prints.size() > 8, "%s: %d orders and %d turns written down" % [name, b.record.orders.size(), b.record.prints.size()])
+	for o in b.record.orders:
+		_kinds[o["do"]] = true
+	await _again(name, record, 200.0 if place % 2 == 0 else 40.0, b, place % 2 == 1)
+	if name == "bandits":
+		await _test_comes_apart(record)
+	Bot.tidy()
+
+
+func _again(name: String, record: Dictionary, speed: float, first: Battle, poke := true) -> void:
+	var outcome := first._outcome
+	first.queue_free()
+	await get_tree().process_frame
+	Bot.tidy()
+	Loc.set_language("pt_BR", false)
+	BattleSettings.auto_end_turn = not BattleSettings.auto_end_turn
+	Engine.time_scale = speed
+	var c: Battle = await Bot.play_again(self, record, poke)
+	_check(c.replay.done and c.replay.fault == "", "%s: played again, the same turn by turn: %s" % [name, c.replay.fault])
+	_check(c.state == Battle.State.ENDED and c._outcome == outcome and c.stale_fog == 0, "%s: and the same end" % name)
+	_check(not c.give_order({"do": "end", "unit": 1}), "%s: over, it takes no more orders" % name)
+	c.queue_free()
+	await get_tree().process_frame
+	Loc.set_language("en", false)
+	BattleSettings.auto_end_turn = true
+	Engine.time_scale = 1.0
+
+
+## A record that does not hold is found out, and the report says where.
+func _test_comes_apart(record: Dictionary) -> void:
+	var twisted: Dictionary = record.duplicate(true)
+	twisted["prints"][5]["parts"]["dice"] = "00000000"
+	Bot.tidy()
+	Engine.time_scale = 200.0
+	var c: Battle = await Bot.play_again(self, twisted)
+	_check(c.replay.fault_at == 5 and c.replay.fault.contains("dice"), "a turn with other dice is found: %s" % c.replay.fault)
+	c.queue_free()
+	await get_tree().process_frame
+	twisted = record.duplicate(true)
+	twisted["orders"].remove_at(0)
+	Bot.tidy()
+	c = await Bot.play_again(self, twisted)
+	_check(c.replay.done and c.replay.fault != "", "so is an order left out: %s" % c.replay.fault.get_slice("\n", 0))
+	c.queue_free()
+	await get_tree().process_frame
+	Engine.time_scale = 1.0
+
+
+## A campaign's battle needs what the campaign knows: all of it goes with the record.
+func _test_campaign_battle() -> void:
+	Bot.set_up_campaign(42)
+	Engine.time_scale = 40.0
+	var before: Array = Game.company.map(func(m): return m.to_dict())
+	var b: Battle = await Bot.play(self, 3, 3)
+	var record: Dictionary = JSON.parse_string(JSON.stringify(b.record.to_dict(), "", false, true))
+	for o in b.record.orders:
+		_kinds[o["do"]] = true
+	_check(b.state == Battle.State.ENDED and b.campaign and b.vip_unit_any() != null, "a campaign's battle, somebody to keep alive in it")
+	_check(record["start"]["company"].size() == before.size() and int(record["start"]["company"][0]["hp"]) == before[0]["hp"], "written down as it began, not as it ended")
+	Game.world = null
+	Game.company = []
+	Game.found_uniques = []
+	Game.stash = []
+	Game.time_days = 1.0
+	await _again("a campaign's battle", record, 200.0, b)
+	var path := "user://coop_test_record.json"
+	var kept := BattleRecord.new()
+	kept.start = record["start"]
+	_check(kept.write(path) and not BattleRecord.read(path).is_empty() and BattleRecord.read(path)["rules"] == BattleRecord.rules_version(), "a record goes to a file and back")
+	DirAccess.remove_absolute(path)
+	_check(BattleRecord.read(path).is_empty() and BattleRecord.read("res://project.godot").is_empty(), "what is no record is none")
+	Bot.tidy()
+	Game.company = []

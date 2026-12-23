@@ -30,7 +30,11 @@ What it should feel like: two people running one band of killers, arguing over t
 | Input | Mouse and keyboard only | A gamepad is work of its own |
 
 **Tried** (2026-12-22): two battles played by the AI on both sides (goblins, seed 11, 16 rounds; undead, seed 12, 13 rounds), each run at two speeds.
-The logs came out the same line by line. That is one PC, and the log only; two PCs are still to be tried (40c).
+The logs came out the same line by line. That is one PC, and the log only.
+
+**Tried again with 40c** (2026-12-22): thirteen battles against every people and with every way of beginning, the company played by orders, recorded
+and played again: the same at every turn, down to each fighter's fatigue, at speeds from x20 to x1000, in the other language, with and without the
+panels, the mouse wandering. Still one PC (the home one): **the work PC's turn is `tools\coop_check.ps1`**.
 
 ## The company of several
 
@@ -84,12 +88,17 @@ and more with each new action.
 **If the fingerprints differ**, the battle goes on at the captain's PC alone, with all the fighters in the captain's hands, and the game says so. The
 orders are kept in a file, so the battle can be played again and the fault found. **The campaign is never at risk**: only the captain's result counts.
 
-**What has to be put right first** (40c)
+**What had to be put right first** (40c, done 2026-12-22)
 - **The fog is brought up to date on every frame** (`_fog_tick`), and it changes rules, not only the picture: where each side last saw the other, and
   who is still lying low. Two PCs do not draw the same frames. It has to happen at fixed points of the turn.
-- ***End the turn by itself*** is an option of each player's. The end of a turn has to be an order, sent by the PC of whoever is acting.
+  *Now: right where something changes (`settle_fog`).*
+- ***End the turn by itself*** is an option of each player's. The end of a turn has to be an order, sent by the PC of whoever is acting. *Now it is.*
 - **Orders name fighters by a number** given at the start (and to those who arrive later: spawn, the raised), never by a place in a list.
-- **The same game on every PC**: another version of the rules is refused when joining, with the two versions named.
+- **The same game on every PC**: another version of the rules is refused when joining, with the two versions named. *`BattleRecord.rules_version` is
+  the version, made from the battle's scripts; the refusal comes with joining (40d).*
+- **Found on the way**: half the melee fighters chose whether to go for a cargo's wagon by their **name**, and names are written in each PC's language:
+  by their number now. A battle also reads the campaign (the region, the hour, last night's watch, the named pieces already found): all of it goes
+  with the battle's start.
 
 ## The online campaign
 
@@ -123,7 +132,8 @@ The code that sends the orders does not care which one it is, so Steam can come 
 
 - **`Combatant.player`** (0 for the captain): saved. **A new save version**; older saves are all the captain's.
 - **`Players`** (`scripts/data/players.gd`): the names, the colours, the sharing out (40a). Who is at this PC and
-  `may(player, what)`, the table above in one place, come with the first part that has to refuse something (40c): on one PC nothing does.
+  `may(player, what)`, the table above in one place, are for the first part with more than one PC. For battles it is there: `may_order` (40c)
+  lets each order their own fighters, and the captain alone the retreat.
 - **`BattleOrder`**: every order of the player goes through one function, from the mouse, the keys, the gamepad or the network. The AI keeps
   calling the battle directly, because it decides the same on every PC.
 - **`Requests`**: the 28 places and the map's own orders, each with a name and its values. Alone, they are carried out at once: a campaign without
@@ -142,7 +152,7 @@ frames or on what is drawn. The test above is what catches it.
 - ~~**40a. Local co-op**~~ (done 2026-12-22): whose fighter is whose, the colours, the name at each turn, the Company screen, the save. **Small**, and already a game for two.
 - **40b. The gamepad**, in battle. **Medium.** **Set aside** until the owner wants to play on a sofa; nothing else waits for it.
 - **After 40a the owner decides** whether to go on, having played it with a friend.
-- **40c. The orders**: one function for them all, the fog off the frames, the fingerprint, the recorded battle, the same battle on the owner's two PCs.
+- ~~**40c. The orders**~~ (done 2026-12-22, but for the run on the second PC): one function for them all, the fog off the frames, the fingerprint, the recorded battle, the same battle on the owner's two PCs.
   Nothing to see in the game. **Medium.** It decides whether 40d works.
 - **40d. An online battle**: joining by address, the captain's campaign, the others there in its battles and on a waiting screen in between. **Medium.**
 - **40e. The map for all**: the others see the road, the settlements and the company, without touching. **Large.**

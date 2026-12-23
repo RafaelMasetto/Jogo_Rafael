@@ -1321,9 +1321,9 @@ func _safety_score(unit: BattleUnit, cell: Vector2i, steps: int, risk: int) -> f
 
 
 ## The enemy's cargo wagon this unit goes after (see path_to_approach), or null: half of the melee
-## fighters (by name, so a seeded battle plays the same) go for it while it stands.
+## fighters (by their number: step 40c, their names are in each PC's own language) go for it while it stands.
 func _wagon_for(unit: BattleUnit) -> BattleUnit:
-	if unit.data.weapon()["ranged"] or absi(unit.data.display_name.hash()) % 2 == 1:
+	if unit.data.weapon()["ranged"] or battle.number_of(unit) % 2 == 1:
 		return null
 	for e in battle.known_enemies(unit):
 		if e.vip and e.data.is_object() and e.is_alive():

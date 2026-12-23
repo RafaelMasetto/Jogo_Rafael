@@ -410,6 +410,21 @@ Step 40a (`docs/coop.md`): **two people can play one company on the same PC**, p
 - **After a battle** the end window lists the level ups by player.
 - To play with a friend who is not there, share the screen and the mouse with a program such as Parsec.
 
+**The same battle everywhere** (step 40c; nothing of it shows in the game). Online battles will be played by every PC by itself, with only the
+orders sent between them, so a battle has to come out the same on each from the same start and the same orders:
+
+- **Every order of the player's goes through one function** (`Battle.give_order`), as plain data (`BattleOrder`: move, strike, use an action, the
+  bag, wait, end, retreat, place, begin). It is checked again there, whoever sends it, and refused without changing anything: not an order, not
+  their turn, another player's fighter, a tile or an enemy out of reach. The AI calls the battle directly: it decides the same everywhere.
+- **Fighters have numbers** (`Battle.number_of`), given as they come onto the field. Orders name them by it.
+- **The fog is worked out where something changes** (`Battle.settle_fog`: a step, a push, a fall, a fighter found), never on the frame.
+- ***End the turn by itself*** gives the order to end; it is not a rule.
+- **A battle is written down as it goes** (`BattleRecord`): how it began (the company, the band, the allies, the seed and what else it reads of the
+  campaign), the orders, and a fingerprint of all the rules read at the end of each turn. The last battle played by hand stays in
+  `last_battle.json`, beside the saves folder; `--replay=FILE` plays one again and says at which turn, and in what, it came apart, if it does.
+- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes thirteen battles into `tests/coop_records/` (every people, every way a battle
+  begins); committed and pulled, `tools\coop_check.ps1` on the other plays them again and compares every turn. About a minute each.
+
 ### Progression
 
 - **Experience (XP)**: each mercenary earns 1 XP per point of damage dealt, 20 per enemy slain
@@ -2073,6 +2088,9 @@ scripts/
   battle/battle_mechanics.gd  the monsters' shared mechanics (step 38a, *The monsters' mechanics*; Battle.mech)
   battle/battle_camp.gd       a battle at a camp by night (36d): the fire, the sleepers, the attackers, waking
   battle/battle_ambush.gd     a battle that begins with an ambush (36c): the column, the hidden enemy, caught off guard
+  battle/battle_order.gd      the player's orders as plain data (step 40c): their kinds, and what is no order
+  battle/battle_record.gd     a battle written down (40c): its start, the orders, each turn's fingerprint, the file
+  battle/battle_replay.gd     plays a written battle again and finds where it comes apart (40c)
   battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing, the actions weighed per AP, stances)
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
@@ -2266,6 +2284,7 @@ tools/balance_runs.ps1        plays standalone battles with the AI on both sides
                               (--company-level) and every action and passive skill counted per side (the ACTIONS line);
                               since 23e a late company with -CompanySize N and -CompanyGear N
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
+tools/coop_check.ps1          whether battles come out the same on two PCs (step 40c): records them on one, plays them again on the other
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
@@ -2329,7 +2348,11 @@ tests/combat_test.tscn        automated test of line of sight, the Load (35a: th
 tests/coop_test.tscn          automated test of playing together (step 40a): names, fighters shared out, handed over and hired, a campaign
                               shared halfway and back, the save, older and broken saves, the new campaign's question, the
                               Players window, the marks in a real battle, the call of the next player, the level ups by
-                              player; and none of it for somebody alone
+                              player; and none of it for somebody alone; orders that are none, or refused (40c); thirteen
+                              battles, and a campaign's, recorded and played again the same turn by turn (tests/battle_bot.gd
+                              gives the orders), at other speeds, in Portuguese and with the mouse wandering
+tests/coop_check.tscn         not a suite: what tools/coop_check.ps1 runs (step 40c)
+tests/coop_records/           the battles recorded for the other PC
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the camera (34-0: the wheel, a right drag, a right click, the follow, Z) and the fog in a
                               real battle (34a: the veil, the hidden not drawn, the hooded ? in the turn order; 34b: a
@@ -2830,6 +2853,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--show-tip=NAME`: shows the tooltip of the visible control of that name, as if hovered, in the HUD's own panel
   under it (Godot draws a real tooltip only for a real mouse); the window shots `tip_standing`, `tip_glory`, `tip_stat`
   and `tip_battle` use it for the longest tooltips
+- `--replay=FILE`: with `res://scenes/battle.tscn`, plays a recorded battle again (step 40c) and prints whether it came out the same
 - `--players=NAME,NAME`: a new campaign, or the standalone battle, shared between them (step 40a; in a screenshot the call of the next
   player stays up); `--open-menu=players` opens the Players window
 - `--stash=IDS`: with `--new-game`, the stash starts with these items (comma-separated ids, e.g.

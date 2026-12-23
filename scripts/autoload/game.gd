@@ -38,6 +38,7 @@ extends Node
 ##   --world=PRESET       world preset for new campaigns: small, medium (default), large,
 ##                        frozen_north, civilized, wild_lands
 ##   --players=NAME,NAME  a new campaign, or the standalone battle, shared between them (step 40a)
+##   --replay=FILE        (standalone battle) plays a recorded battle again and says whether it came out the same (step 40c)
 ##   --cart-attack        a merchant's cart near the company, bandits upon it (for screenshots, step 32b)
 ##   --trouble            the start settlement's first attachments held by a band and burnt (for screenshots, step 32c)
 ##   --world-seed=N       generates the same world every time (like --seed, for the map only)
@@ -273,6 +274,8 @@ var debug_day := 0
 var debug_stash: Array = []
 ## --players=NAME,NAME: a new campaign, or the standalone battle, is shared between them (step 40a).
 var debug_players: Array = []
+## --replay=FILE: the battle scene plays a recorded battle again (BattleRecord, step 40c).
+var debug_replay := ""
 ## --bag=IDS: items a new campaign's first member carries in the bag (step 23h-1).
 var debug_bag: Array = []
 ## --show-tip=NAME: the control whose tooltip the HUD shows as if hovered (window shots).
@@ -355,6 +358,8 @@ func _ready() -> void:
 			debug_show_tip = arg.get_slice("=", 1)
 		elif arg.begins_with("--stash="):
 			debug_stash = Array(arg.get_slice("=", 1).split(",", false)).filter(func(id): return Goods.is_known(str(id)) or not GameData.item(str(id)).is_empty())
+		elif arg.begins_with("--replay="):  # step 40c
+			debug_replay = arg.get_slice("=", 1)
 		elif arg.begins_with("--players="):  # step 40a
 			debug_players = Players.clean(Array(arg.get_slice("=", 1).split(",")))
 		elif arg.begins_with("--bag="):

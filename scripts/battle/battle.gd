@@ -157,6 +157,12 @@ const VIP_COLOR := "#f0d070"
 func _ready() -> void:
 	_base_time_scale = Engine.time_scale / maxf(BattleUnit.time_factor, 0.01)  # another battle may still be on (tests)
 	_apply_speed()
+	if Game.debug_replay != "" and replay == null:  # step 40c: --replay=FILE
+		var what := BattleRecord.read(Game.debug_replay)
+		if what.is_empty():
+			push_error("No recorded battle in %s" % Game.debug_replay)
+		else:
+			play_again(what)
 	campaign = not Game.pending_battle.is_empty()
 	autoplay = Game.autoplay
 	if campaign:
@@ -164,7 +170,10 @@ func _ready() -> void:
 	elif Game.debug_seed >= 0:
 		rng.seed = Game.debug_seed
 	else:
-		rng.randomize()
+		rng.seed = randi()  # step 40c: a seed that can be written down
+	if keep_record or not Game.debug_fast:
+		record = BattleRecord.new()
+		record.start = BattleRecord.take(rng.seed, campaign)
 
 	if campaign:
 		_build_scene(Game.pending_battle.get("terrain", "field"))
@@ -223,7 +232,7 @@ func _ready() -> void:
 		if Game.debug_company_level > 1:  # --company-level=N (step 18h): grown and their points spent from their pool
 			for c in company:
 				var growth := RandomNumberGenerator.new()
-				growth.seed = hash([rng.seed, c.display_name, "company_level"])
+				growth.seed = hash([rng.seed, company.find(c), "company_level"])  # (step 40c: not by name, which is in each PC's language)
 				c.grow_to(Game.debug_company_level, GameData.kit_focus("", c.gear("right_hand")), growth)
 				c.learn_as_kit(growth)
 				if Game.debug_company_armor != "":
@@ -287,6 +296,7 @@ func _ready() -> void:
 
 ## The first round, after whatever comes before it.
 func _begin_fight() -> void:
+	_note_print()  # step 40c: as it stands before the first round
 	if ambush != null:
 		var caught := ambush.catch_off_guard()
 		var ours := ambush.hiders == GameData.TEAM_PLAYER
@@ -339,8 +349,7 @@ func _place_click(cell: Vector2i) -> void:
 	if why != "":
 		hud.set_hint(why)
 		return
-	ambush.place(current, cell)
-	_pick_to_place(current)
+	_order({"do": "place", "cell": [cell.x, cell.y]})
 
 
 ## Tab: the next of the company.
@@ -350,6 +359,10 @@ func _next_to_place(step: int) -> void:
 
 
 func _end_placing() -> void:
+	_order({"do": "begin"})
+
+
+func _placed() -> void:
 	state = State.BUSY
 	current.set_active(false)
 	current = null
@@ -666,6 +679,7 @@ func put(combatant: Combatant, team: int, cell: Vector2i, allies := false) -> Ba
 	var u := BattleUnit.new()
 	entities.add_child(u)
 	u.setup(combatant, team, cell, grid.cell_to_world(cell), allies)
+	number_of(u)
 	_fought_by[combatant] = u  # step 20a-1: whose armor wore how much (_keep_wear)
 	units.append(u)
 	return u
@@ -1219,8 +1233,8 @@ func reveal(u: BattleUnit) -> void:
 		_break_cover(u)  # step 36a: a blow gives them away
 	revealed[u] = "this" if u == current else "next"
 	_rouse()  # step 34c: a blow struck either way rouses a lair's garrison
+	settle_fog()
 	if not was:
-		refresh_fog()
 		if hud != null:
 			hud.log_message("[color=#e0b060]%s[/color]" % tr("%s is seen as they strike.") % _name_bb(u))
 
@@ -1233,6 +1247,7 @@ func _end_reveal(u: BattleUnit) -> void:
 		revealed[u] = "next"
 	else:
 		revealed.erase(u)
+	settle_fog()
 
 
 ## Works the fog out again: what the company's side sees, the veil, the enemies shown or hidden (the fallen too: once
@@ -1318,10 +1333,16 @@ func _spot(unit: BattleUnit, before: Array) -> bool:
 	return true
 
 
-## Each frame: whatever moved anyone (pushes and pulls too) brings the fog up to date.
-func _fog_tick() -> void:
+## Brings the fog up to date if anything it depends on has changed. Step 40c: called where the change is made (a step taken, a push, a
+## fall, a fighter found or seen striking, gear from the bag), never on the frame: the fog changes rules, and two PCs do not draw the same frames.
+func settle_fog() -> void:
 	if fog and grid != null and _fog_signature() != _fog_key:
 		refresh_fog()
+
+
+## Step 40c, for the tests: the frames that found the fog out of date (a change nobody settled). Looked for only when asked.
+var watch_fog := false
+var stale_fog := 0
 
 
 func _notification(what: int) -> void:
@@ -1559,6 +1580,7 @@ func _end_turn() -> void:
 			current.queue_redraw()
 		if units.has(current) and not turn_queue.has(current) and not grid.ground.is_empty():
 			mech.end_on_ground(current, held)  # step 38a: on a web or in acid
+	_note_print()  # step 40c
 	reachable = {}
 	_key_target = null
 	grid.clear_highlights()
@@ -1590,7 +1612,8 @@ func _can_still_act(u: BattleUnit) -> bool:
 
 func _process(delta: float) -> void:
 	_pan_by_keys(delta)
-	_fog_tick()  # step 34a
+	if watch_fog and fog and state != State.ENDED and _fog_signature() != _fog_key:
+		stale_fog += 1
 	_tip_tick(delta / maxf(Engine.time_scale, 0.01))  # step 39b
 	# Alt is polled, not caught as an event: letting go of it over another window still hides the overlay.
 	var alt := Game.debug_hold_alt or (Input.is_key_pressed(KEY_ALT) and state != State.ENDED)
@@ -1707,7 +1730,7 @@ func _set_trait_place(terrain_kind: String) -> void:
 		place.append("people")
 	Combatant.battle_place = place
 	Combatant.battle_faction = faction
-	Combatant.battle_region = Game.region_here() if campaign else -1
+	Combatant.battle_region = int(Game.pending_battle.get("region", Game.region_here())) if campaign else -1
 
 
 ## Step 22a: allies next to "u" at "cell" (people only, not fleeing), for Lone wolf and Shoulder to shoulder.
@@ -1847,9 +1870,7 @@ func _on_board_click(cell: Vector2i) -> void:
 		_strike(target)  # with the picked action; none picked, it only says so
 		return
 	if target == null and reachable.has(cell) and cell != current.cell:
-		state = State.BUSY
-		await perform_move(current, BattleGrid.path_to(reachable, cell))
-		_after_player_action()
+		_order({"do": "move", "cell": [cell.x, cell.y]})
 
 
 ## The attack the player picked for the acting unit (step 17a), if it still has it; "" if none.
@@ -1880,9 +1901,7 @@ func _strike(target: BattleUnit) -> void:
 		if kind_of(id) == "ally":
 			_use_at(id, target)
 			return
-		state = State.BUSY
-		await use_ability(current, id, target)
-		_after_player_action()
+		_use_at(id, target)
 		return
 	if not is_main_blow(current, id):
 		hud.set_hint(tr("%s: pick one of their own side next to them.") % GameData.action_name(id) if kind_of(id) == "ally" \
@@ -1893,7 +1912,7 @@ func _strike(target: BattleUnit) -> void:
 		return
 	var threats: Array = plan["risk"]["threats"]
 	if threats.is_empty():
-		_move_and_strike(target, plan)
+		_order_strike(target)
 		return
 	var parts: Array = []
 	for t in threats:
@@ -1901,7 +1920,7 @@ func _strike(target: BattleUnit) -> void:
 	hud.ask(tr("Walk into a free attack?"),
 		tr("On the way to %s, a free attack comes from %s. If it hits, the move stops there and the blow may not happen.") \
 			% [target.data.display_name, ", ".join(parts)] + "".join(_hold_lines(threats).map(func(line): return "\n" + line)),
-		tr("Go anyway"), tr("Stay"), _move_and_strike.bind(target, plan))
+		tr("Go anyway"), tr("Stay"), _order_strike.bind(target))
 
 
 ## Step 18b: shoots the picked area action at this tile, asking first if it would fall on the company's own side. The pick
@@ -1927,25 +1946,169 @@ func _aim_area(cell: Vector2i) -> void:
 		tr("Shoot anyway"), tr("Hold"), _use_at.bind(id, null, cell))
 
 
-## Uses an action picked once at a tile or at one of their own side (step 18e), and takes the pick back.
+## Orders the action at a fighter or at a tile.
 func _use_at(id: String, target: BattleUnit, cell := NO_CELL) -> void:
-	if state != State.PLAYER_INPUT:
+	var o := {"do": "use", "id": id}
+	if target != null:
+		o["target"] = number_of(target)
+	if cell != NO_CELL:
+		o["cell"] = [cell.x, cell.y]
+	_order(o)
+
+
+func _order_strike(target: BattleUnit) -> void:
+	_order({"do": "strike", "target": number_of(target)})
+
+
+# ------------------------------------------------------------------ orders (step 40c, BattleOrder)
+
+## The battle written down as it goes (BattleRecord; null: --fast, and the tests' bare battles), and the record it is
+## playing again (null: played by hand).
+var record: BattleRecord = null
+var keep_record := false  # (the tests: with --fast too)
+var replay: BattleReplay = null
+## Every fighter who has stood on this field, in the order they came: number 1 is the first.
+var numbered: Array = []
+
+
+## A fighter's number: given as they come (put, Mechanics.summon), so it is the same on every PC.
+func number_of(u: BattleUnit) -> int:
+	if u.number == 0:
+		numbered.append(u)
+		u.number = numbered.size()
+		u.on_moved = settle_fog
+	return u.number
+
+
+func unit_numbered(n: int) -> BattleUnit:
+	return numbered[n - 1] if n >= 1 and n <= numbered.size() and is_instance_valid(numbered[n - 1]) else null
+
+
+## Before the battle begins: it will be this record played again.
+func play_again(what: Dictionary) -> void:
+	BattleRecord.restore(what["start"])
+	replay = BattleReplay.new(self, what)
+	add_child(replay)
+
+
+## An order from the mouse or the keyboard, for whoever acts. None while a record is playing.
+func _order(o: Dictionary) -> void:
+	if replay != null:
 		return
+	if current != null and not o.has("unit"):
+		o["unit"] = number_of(current)
+	give_order(o)
+
+
+## The one way in for every order of a player's, wherever it comes from: checked, written down, played. "by": who gives it
+## (Players.HERE: whoever sits at this PC). False: refused, and nothing has changed.
+func give_order(raw: Dictionary, by := Players.HERE) -> bool:
+	var o := BattleOrder.clean(raw)
+	if order_refusal(o, by) != "":
+		return false
+	if record != null:
+		record.orders.append(o)
+	_play_order(o)
+	return true
+
+
+## Why an order cannot be played now ("" = it can). Not shown to the player: the board and the buttons say so in their own words, before.
+func order_refusal(o: Dictionary, by := Players.HERE) -> String:
+	if o.is_empty():
+		return "not an order"
+	var kind := str(o["do"])
+	var placing := kind == "place" or kind == "begin"
+	if state != (State.PLACING if placing else State.PLAYER_INPUT):
+		return "not now"
+	var u := unit_numbered(int(o.get("unit", 0)))
+	if kind != "begin" and (u == null or not units.has(u) or not u.is_company()):
+		return "no such fighter"
+	if not placing and u != current:
+		return "not their turn"
+	if not Players.may_order(by, kind, u.data if u != null else null):
+		return "not this player's"
+	var cell := BattleOrder.cell_of(o)
+	var target := unit_numbered(int(o.get("target", 0)))
+	match kind:
+		"place":
+			return ambush.place_block_reason(u, cell)
+		"move":
+			return "" if cell != u.cell and _walkable_now(u).has(cell) else "cannot walk there"
+		"strike":
+			return "" if target != null and units.has(target) and side_sees(u.team, target) and not strike_plan(u, target).is_empty() else "cannot reach them"
+		"bag":
+			var index := int(o["index"])
+			return "" if index >= 0 and index < u.data.bag.size() and can_use_ability(u, GameData.BAG_ACTION) \
+				and u.data.bag_swap_block_reason(index, true) == "" else "cannot take that out"
+		"wait":
+			return "" if _can_wait(u) else "cannot wait"
+		"use":
+			return _use_refusal(u, str(o["id"]), target, cell)
+	return ""
+
+
+func _use_refusal(u: BattleUnit, id: String, target: BattleUnit, cell: Vector2i) -> String:
+	if kind_of(id) == "bag" or not can_use_ability(u, id):
+		return "cannot use that"
+	if is_area(id):
+		return "" if in_range(u, cell, u.cell) and (not fog or sees(u, cell)) and not area_targets(u, cell).is_empty() else "cannot aim there"
+	if kind_of(id) == "step":
+		return "" if pick_cells(u, id).has(cell) else "not that tile"
+	if ability_needs_target(id):
+		return "" if target != null and units.has(target) and ability_targets(u, id).has(target) else "not at them"
+	return ""
+
+
+func _walkable_now(u: BattleUnit) -> Dictionary:
+	return move_flood(u, move_steps(u, u.ap))
+
+
+## Plays an order that has been checked: the same on every PC, from what the rules know and nothing of the screen's.
+func _play_order(o: Dictionary) -> void:
+	var u := unit_numbered(int(o.get("unit", 0)))
+	var cell := BattleOrder.cell_of(o)
+	var target := unit_numbered(int(o.get("target", 0)))
+	match str(o["do"]):
+		"place":
+			ambush.place(u, cell)
+			_pick_to_place(u)
+			return
+		"begin":
+			_placed()
+			return
+		"retreat":
+			_retreat()
+			return
 	state = State.BUSY
-	await use_ability(current, id, target, cell)
-	current.picked = ""
+	match str(o["do"]):
+		"wait":
+			u.has_waited = true
+			turn_queue.append(u)
+			hud.log_message(tr("%s waits for the right moment.") % _name_bb(u))
+			_end_turn()
+			return
+		"end":
+			_end_turn()
+			return
+		"move":
+			await perform_move(u, BattleGrid.path_to(_walkable_now(u), cell))
+		"strike":  # walks the plan's path, then strikes if the target is still in reach (a free attack may have stopped it)
+			await perform_move(u, strike_plan(u, target)["path"])
+			if u.is_alive() and units.has(u) and units.has(target) and can_attack(u, target, u.cell):
+				await perform_attack(u, target)
+		"bag":
+			swap_from_bag(u, int(o["index"]))
+		"use":
+			var id := str(o["id"])
+			await use_ability(u, id, target, cell)
+			if is_area(id) or ["step", "ally"].has(kind_of(id)):
+				u.picked = ""  # picked for once: the next click on an empty tile walks again
 	_after_player_action()
 
 
-## Walks the plan's path, then strikes if the target is still in reach (a free attack may have stopped it).
-func _move_and_strike(target: BattleUnit, plan: Dictionary) -> void:
-	if state != State.PLAYER_INPUT:
-		return
-	state = State.BUSY
-	await perform_move(current, plan["path"])
-	if current.is_alive() and units.has(current) and units.has(target) and can_attack(current, target, current.cell):
-		await perform_attack(current, target)
-	_after_player_action()
+func _note_print() -> void:
+	if record != null:
+		record.note_print(self)
 
 
 ## The enemies "u" can strike this turn, the best first: those in reach now (by hit chance), then those it
@@ -2015,9 +2178,15 @@ func _after_player_action() -> void:
 		return
 	if not _can_still_act(current):
 		# Fallen, fled or panicking: the turn always ends. Otherwise, only if the option says so.
-		if BattleSettings.auto_end_turn or not current.is_alive() or not units.has(current) or current.is_fleeing():
+		var must := not current.is_alive() or not units.has(current) or current.is_fleeing()
+		if must or (BattleSettings.auto_end_turn and replay == null):
 			await get_tree().create_timer(0.25).timeout
-			_end_turn()
+			if must:
+				_end_turn()
+				return
+			# Step 40c: the option is this player's own, so what it does is an order like any other.
+			state = State.PLAYER_INPUT
+			_order({"do": "end"})
 			return
 		state = State.PLAYER_INPUT
 		hud.set_player_controls(true, false)
@@ -2035,25 +2204,20 @@ func _on_end_turn_requested() -> void:
 		return
 	if state != State.PLAYER_INPUT or hud.is_dialog_open():
 		return
-	state = State.BUSY
-	_end_turn()
+	_order({"do": "end"})
 
 
 func _on_wait_requested() -> void:
 	if state != State.PLAYER_INPUT or not _can_wait(current) or hud.is_dialog_open():
 		return
-	current.has_waited = true
-	turn_queue.append(current)
-	hud.log_message(tr("%s waits for the right moment.") % _name_bb(current))
-	state = State.BUSY
-	_end_turn()
+	_order({"do": "wait"})
 
 
 ## The player confirmed the retreat in the UI dialog.
 func _on_retreat_requested() -> void:
 	if state != State.PLAYER_INPUT:
 		return
-	await _retreat()
+	_order({"do": "retreat"})
 
 
 ## Action button (or key 1, 2...) on the player's turn. An attack is picked (step 17a): it stays picked, also on
@@ -2078,21 +2242,22 @@ func _on_ability_requested(id: String) -> void:
 	if kind_of(id) == "bag":  # step 23h-1: a window asks which item
 		hud.open_bag(current.data.display_name, bag_entries(current), ability_ap(current, id))
 		return
-	state = State.BUSY
-	await use_ability(current, id)
-	_after_player_action()
+	_order({"do": "use", "id": id})
 
 
 ## Step 23h-1: an item picked in the Bag window.
 func _on_bag_swap_requested(index: int) -> void:
 	if state != State.PLAYER_INPUT:
 		return
-	state = State.BUSY
-	swap_from_bag(current, index)
-	_after_player_action()
+	_order({"do": "bag", "index": index})
 
 
 func _on_restart_requested() -> void:
+	if replay != null:  # step 40c: a recorded battle belongs to no campaign
+		Game.debug_replay = ""
+		Game.pending_battle = {}
+		get_tree().change_scene_to_file.call_deferred(Game.MENU_SCENE)
+		return
 	if campaign:
 		Game.finish_battle(_outcome, {
 			"items": _loot_items,
@@ -4903,6 +5068,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 	_take_measure(attacker, target)  # step 18f
 	if hit:
 		target.low = false  # step 36a: found by a blow
+		settle_fog()
 	if attacker.oath_foe == target:
 		attacker.oath_foe = null  # step 38f: one blow for the fallen
 	if w["ranged"] and attacker.data.knows("ranked_volley"):
@@ -5443,6 +5609,7 @@ func feels_no_fear(u: BattleUnit) -> bool:
 func lay_down(u: BattleUnit) -> void:
 	units.erase(u)
 	turn_queue.erase(u)
+	settle_fog()
 	if corpses != null and u.get_parent() != corpses:
 		u.reparent(corpses)
 
@@ -5477,6 +5644,7 @@ func escape(u: BattleUnit) -> void:
 	units.erase(u)
 	turn_queue.erase(u)
 	_escaped.append(u)
+	settle_fog()
 	hud.update_queue(current, turn_queue)
 	hud.log_message("%s [color=#f0e0a0]%s[/color]" % [_name_bb(u), tr("escaped the battlefield.")])
 	await u.play_escape(-1.0 if u.team == GameData.TEAM_PLAYER else 1.0)
@@ -6231,6 +6399,7 @@ func swap_from_bag(u: BattleUnit, index: int) -> bool:
 	if u.picked != "" and not u.data.action_ids().has(u.picked):
 		u.picked = ""
 	u.refresh_look()
+	settle_fog()  # a closed helmet put on, or taken off
 	hud.log_message((tr("%s takes %s out of the bag and puts %s away.") % [_name_bb(u), GameData.item_name(id), GameData.item_name(old)]) if old != "" \
 		else tr("%s takes %s out of the bag.") % [_name_bb(u), GameData.item_name(id)])
 	return true
@@ -6325,6 +6494,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 		u.clear_stances()  # one stance at a time
 	if not GameData.QUIET_ACTIONS.has(id):
 		_break_cover(u)  # step 36a: anything else gives them away
+		settle_fog()
 		u.from_hiding = u.from_hiding and strikes  # step 36b: after a shout nobody is surprised
 	if a.has("motion") and not strikes and not ["trample", "gouging_run"].has(id):  # (those play it at each blow)
 		u.play_anim(str(a["motion"]))  # step 38c: a howl, a scent (when the figure has the clip)
@@ -6825,6 +6995,7 @@ func _shield_bash(u: BattleUnit, target: BattleUnit) -> void:
 func _shield_wound(u: BattleUnit, target: BattleUnit, dmg: int) -> void:
 	dmg = _propped(target, dmg)  # step 18g
 	target.low = false  # step 36a
+	settle_fog()
 	var dealt := mini(dmg, target.data.hp)
 	target.data.hp = maxi(0, target.data.hp - dmg)
 	if dmg > 0 and target.bleeds():
@@ -7156,6 +7327,9 @@ func _check_battle_end() -> bool:
 	if campaign and _bounty > 0 and _outcome != GameData.Outcome.DEFEAT:
 		body += "\n" + tr("Paid by the head: %d gold") % _bounty  # step 18g
 
+	_note_print()  # step 40c: with the dead, the hurt and the XP
+	if record != null and replay == null and not autoplay and DisplayServer.get_name() != "headless" and Game.screenshot_path == "":
+		record.write(BattleRecord.LAST_PATH)
 	hud.refresh()  # the sheet on the side shows the new level
 	after = (after + body).strip_edges()
 	hud.show_end(title, _outcome == GameData.Outcome.VICTORY, intro, tr("Back to map") if campaign else tr("New battle"),
@@ -7167,7 +7341,7 @@ func _check_battle_end() -> bool:
 	print("FATIGUE: %s" % fatigue_summary())
 	print("PRACTICE: %s" % practice_summary())
 	print("ACTIONS: %s" % tally_summary())
-	if campaign and autoplay:
+	if campaign and autoplay and replay == null:
 		get_tree().create_timer(1.0).timeout.connect(_on_restart_requested)
 	elif Game.quit_on_end and not Game.debug_seeds.is_empty():
 		Game.debug_seed = Game.debug_seeds.pop_front()  # step 36f: the next one

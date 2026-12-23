@@ -49,8 +49,6 @@ var tip_town: Town = null
 ## A tip read a moment ago: the next one over the map waits this long (real seconds), so it is seen to be another.
 const TIP_PAUSE := 1.5
 var _tip_pause := 0.0
-## Moving on (a journey, another window) counts as having read a tip once it has been up this long (real seconds).
-const TIP_READ_AFTER := 1.0
 
 
 func _ready() -> void:
@@ -106,10 +104,7 @@ func _update_tip(real_delta: float) -> void:
 	_tip_pause = maxf(0.0, _tip_pause - real_delta)
 	var here := _window_tip if map.modal_open else "map"
 	if _tip.id != "" and Tips.where(_tip.id) != here:
-		if _tip.up_for >= TIP_READ_AFTER:
-			_tip.got_it()
-		else:
-			_tip.hide_tip()  # hardly seen: it comes back
+		_tip.moved_on()
 	if _tip.id == "":
 		var due := map.due_tip(here) if _tip_pause <= 0.0 or here != "map" else ""
 		if due != "":
@@ -139,7 +134,7 @@ func got_tip() -> bool:
 
 ## An order on the map (a journey, camp) while a tip is up: it has been read, unless it came just now.
 func tip_moved_on() -> void:
-	if tip_holds_time() and _tip.up_for >= TIP_READ_AFTER:
+	if tip_holds_time() and _tip.up_for >= TipView.READ_AFTER:
 		_tip.got_it()
 
 

@@ -1,8 +1,8 @@
 # A tutorial: tips along the way (step 39)
 
 The owner (2026-12-22): "a simple tutorial to explain the basics of the game", and then: **no tutorial battle, "just the tutorial windows
-explaining things here and there"**. **39a, the first six tips, and 39c, ten more and the Help window, are in
-the game** (2026-12-22). The seven in battle (39b) are left.
+explaining things here and there"**. **All twenty-three tips and the Help window are in
+the game** (39a to 39c, 2026-12-22). Left: 39d, a new player watched.
 
 ## In short
 
@@ -31,7 +31,7 @@ every midnight. Nothing says that a contract is what pays them.
 
 ## The tips along the way
 
-**The window**: small, at the lower left of the map or the battle, over nothing that matters: a title, two or three lines, *Got it* and
+**The window**: small, at the lower left of the map, in battle over the foot of the side panel (the log), clear of what matters: a title, two or three lines, *Got it* and
 *No more tips*. **Time stops on the map while one is up.** Never over another window's choices: it waits until that window closes, or
 sits beside what it is about. If two are due, the more urgent goes first (as built, one that answers what has just happened comes a
 breath later; the others wait half a day), and in battle the other waits until another turn of the company's, **four at most in one battle**.
@@ -87,7 +87,7 @@ campaign (*Decided*), so a second campaign is quiet.
 - **`Tips`** (`scripts/data/tips.gd`): the table (id, group, title, text, how urgent), what has been read, the queue; kept in `user://settings.cfg`
   as `BattleSettings` is. **No new save version.**
 - **As built** (39a): nothing is queued. The map asks which tip's moment it is now (`WorldMap._tip_due`: a contract held, a battle won, a
-  warband near), so none is lost on the way through a battle or a save; a window says which tip is its own (`WorldHUD._window_tip`).
+  warband near), so none is lost on the way through a battle or a save; a battle asks the same on each turn of the player's (`Battle.due_tip`); a window says which tip is its own (`WorldHUD._window_tip`).
 - **Off by itself** in the tests, with `--autoplay` and with the screenshot options, or a tip would sit over every picture; `--tips=ID` shows one, for the
   pictures.
 - **Tests**: every tip has a text, a group and a translation; each comes once; none comes with tips off; two at once wait for each
@@ -96,7 +96,7 @@ campaign (*Decided*), so a second campaign is quiet.
 ## The parts (a draft)
 
 - ~~**39a. The tips**: the window, Options, and the six of the first steps.~~ Done (2026-12-22).
-- **39b. The seven in battle.** Step 36 is over, so nothing holds it.
+- ~~**39b. The seven in battle.**~~ Done (2026-12-22).
 - ~~**39c. The other ten**, and the Help window.~~ Done (2026-12-22).
 - **39d. A new player**: someone who has never played, twenty minutes, nobody helping. Where they stop is what the tips are missing. Then the
   words again.

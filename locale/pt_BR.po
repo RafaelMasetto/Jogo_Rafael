@@ -19160,3 +19160,49 @@ msgstr "Todas as dicas, para reler."
 
 msgid "The tips, all of them, those you have not met yet too."
 msgstr "Todas as dicas, também as que você ainda não encontrou."
+
+# Step 39b: the tips in battle.
+msgid "In battle"
+msgstr "Na batalha"
+
+msgid "Nobody in sight"
+msgstr "Ninguém à vista"
+
+msgid "You see only what one of yours sees, and trees and rocks block the view. Blue tiles are where this fighter can walk. Every step costs action points; they all come back next turn."
+msgstr "Você só vê o que um dos seus vê, e árvores e pedras tapam a vista. As casas azuis são aonde este lutador pode andar. Cada passo custa pontos de ação; todos voltam no próximo turno."
+
+msgid "Your turn"
+msgstr "Sua vez"
+
+msgid "Pick an action first (1, 2... or its button), then click an enemy. Hover over one for the chance to hit and what lowers it. Blue tiles are for walking. It all costs action points."
+msgstr "Escolha primeiro uma ação (1, 2... ou o botão dela), depois clique num inimigo. Passe o mouse sobre um para ver a chance de acertar e o que a diminui. As casas azuis são para andar. Tudo custa pontos de ação."
+
+msgid "An amber edge"
+msgstr "Uma borda âmbar"
+
+msgid "An enemy stands beside this fighter. Walking away from a tile edged in amber gives them a free attack. Strike them down or hold your ground; leave only when it is worth a blow."
+msgstr "Há um inimigo ao lado deste lutador. Sair de uma casa de borda âmbar dá a ele um ataque livre. Derrube-o ou aguente firme; só saia quando valer um golpe."
+
+msgid "Armor takes the blow"
+msgstr "A armadura leva o golpe"
+
+msgid "Armor is a second layer of health: it takes most of a blow until it is worn through. Hover over an enemy with an attack picked: it says how much armor they have left."
+msgstr "A armadura é uma segunda camada de vida: leva a maior parte do golpe até se gastar. Passe o mouse sobre um inimigo com um ataque escolhido: ali diz quanta armadura lhe resta."
+
+msgid "What the hands hold"
+msgstr "O que as mãos seguram"
+
+msgid "Actions come from the gear: this one's shield gives Shield Wall, and every weapon has its own. The tired can Catch breath. Space ends the turn; W waits until later in the round."
+msgstr "As ações vêm do equipamento: o escudo deste lutador dá Parede de escudos, e cada arma tem as suas. Os cansados podem Recuperar o fôlego. Espaço encerra o turno; W espera até mais tarde na rodada."
+
+msgid "A clear shot"
+msgstr "Um tiro limpo"
+
+msgid "Trees and rocks stop a shot, and everyone standing in its path, friend or foe, makes it less sure. Every shot spends an arrow or a bolt from the quiver or the case."
+msgstr "Árvores e pedras param um disparo, e cada um que estiver no caminho, amigo ou inimigo, o torna menos certo. Cada disparo gasta uma flecha ou um virote da aljava ou do estojo."
+
+msgid "Nerves break"
+msgstr "Os nervos cedem"
+
+msgid "Somebody's nerve has gone. The shaken strike less surely and are hit more often; the fleeing run and obey nobody. Friends beside them steady them; a chief's death shakes a whole band."
+msgstr "Alguém perdeu a coragem. Os abalados acertam menos e são mais atingidos; os que fogem correm e não obedecem a ninguém. Amigos ao lado os firmam; a morte de um chefe abala o bando inteiro."

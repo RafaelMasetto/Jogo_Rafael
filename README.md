@@ -1482,7 +1482,10 @@ the map of a new campaign, a settlement, a contract giver's talk, a contract hel
 the first battle won. Step 39c added ten more: something to choose after a level, the wounded, those who fall, an event, food for
 three days or less, gold for two days of wages or less, somebody unhappy, a market with goods to trade, the first change of season,
 the first change of standing. Each comes once for the player, not once a campaign (`settings.cfg` keeps those read); those that do
-not answer what has just happened wait half a day after the last one read, so they never come in a row. Over the map it stands
+not answer what has just happened wait half a day after the last one read, so they never come in a row. Step 39b added seven in
+battle, on a turn of yours, over the foot of the side panel: an enemy in sight, one beside the fighter (the amber edge), a nerve
+gone, armor struck, a clear shot, a shield from the second round on, nobody in sight; one a turn and four a battle at most
+(`Tips.BATTLE_MOST`), taken away by a blow, a step or the turn's end. Over the map it stands
 at the lower left and **time waits for it**; a settlement's or a talk's stands beside the window. `Space` or *Got it* closes it; so
 does moving on (a journey, camp, another window) once it has been up a second. *No more tips* turns them off. The tests, the AI
 playing by itself and the screenshots show none, but for `--tips=ID`. **Help** (`HelpView`: `F1` on the map, the pause menu, or its
@@ -1551,7 +1554,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 | The whole board, or close up (step 34-0) | The mouse wheel (up: close up, where the mouse is; down: the whole board) or `Z` |
 | Move the view, close up | The arrow keys, dragging with the right or middle mouse button, or the mouse at the window's edge |
 | Wait (move your turn to the end of the round) | `W` or the *Wait* button |
-| End turn | `Space` or the *End turn* button |
+| End turn (or close the tip shown) | `Space` or the *End turn* button |
 | Hurry the enemies' and allies' turns | Hold `Space` while they act |
 | Retreat from battle | *Retreat* button (asks for confirmation; `Esc` cancels) |
 | Every battle key, and Help | `F1` or the `?` button by the hint |
@@ -2792,7 +2795,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `company_hungry`)
 - `--day=N`: with `--new-game`, the campaign starts on day N (step 31a; the window shots' `map_snowfall` 187, `map_winter`
   210, `map_autumn` 130); the warbands and stages are as on day 1 until time passes
-- `--tips=ID`: shows only that tip, at once (any over the map: `map`, `warband`, `signed`, `won`, `hurt`, `food`...; `town` and
+- `--tips=ID`: shows only that tip, at once (any over the map: `map`, `warband`, `signed`, `won`, `hurt`, `food`...; `strike`, `edge`, `gear`... in a battle; `town` and
   `goods` with `--open-town`; `contract` with `--open-town --open-menu=contract_offer`; `event` with `--event=ID`); a screenshot shows none otherwise (step 39a)
 - `--show-tip=NAME`: shows the tooltip of the visible control of that name, as if hovered, in the HUD's own panel
   under it (Godot draws a real tooltip only for a real mouse); the window shots `tip_standing`, `tip_glory`, `tip_stat`

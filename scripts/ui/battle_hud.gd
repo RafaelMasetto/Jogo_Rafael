@@ -62,6 +62,8 @@ var _skill_label: Label
 var _injury_label: Label
 var _confirm_overlay: ColorRect
 var _tooltip: PanelContainer
+## Step 39b: a tip (Tips), over the foot of the side panel (Battle._tip_tick opens it and takes it away).
+var tip: TipView
 var _tooltip_label: Label
 var _end_overlay: ColorRect
 var _end_title: Label
@@ -120,6 +122,8 @@ func _ready() -> void:
 	_tooltip_label = UIStyle.label("", 15)
 	_tooltip.add_child(_tooltip_label)
 	_root.add_child(_tooltip)
+	tip = TipView.new()
+	_root.add_child(tip)
 	_build_confirm_panel()
 	_build_ask_panel()
 	_build_bag_panel()
@@ -1062,6 +1066,21 @@ func layout(board: Rect2) -> void:
 	_bottom_bar.position = Vector2(board.position.x - 6.0, board.end.y + 12.0)
 	_bottom_bar.size = Vector2(board.size.x + 12.0, 106)
 	bar_width = board.size.x + 12.0
+
+
+## Step 39b: the tip stands at the foot of the side panel, over the combat log: the board and the actions stay clear.
+func place_tip() -> void:
+	var screen := UIStyle.screen_size()
+	var wide := SIDE_PANEL_WIDTH - 24.0 - 16.0
+	tip.place(Vector2(screen.x - SIDE_PANEL_WIDTH + 8.0, screen.y - 24.0), wide, wide)
+
+
+## Space: closes the tip shown; false when there is none.
+func got_tip() -> bool:
+	if tip.id == "":
+		return false
+	tip.got_it()
+	return true
 
 
 ## The width layout() gives the bottom bar (the board's): its buttons must fit in it (a container would grow past it).

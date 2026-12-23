@@ -1,7 +1,7 @@
 class_name TipView
 extends PanelContainer
 ## Step 39a: the small window of a tip (Tips): a title, two or three lines, *Got it* and *No more tips*. It only shows
-## one; whoever holds it (WorldHUD) opens it, says where it stands (place()) and hears when it is done with.
+## one; whoever holds it (WorldHUD, BattleHUD) opens it, says where it stands (place()) and hears when it is done with.
 
 ## "Got it", or "No more tips" (Tips.on is off by then).
 signal closed
@@ -9,6 +9,9 @@ signal closed
 const WIDTH := 330.0
 ## Beside a window, in what room is left, but never narrower than this.
 const NARROW := 228.0
+
+## Moving on (a journey, another window, a blow) counts as having read a tip once it has been up this long (real seconds).
+const READ_AFTER := 1.0
 
 ## The tip shown ("" = none).
 var id := ""
@@ -34,6 +37,7 @@ func open(tip_id: String) -> void:
 	UIStyle.clear_children(_box)
 	var head := UIStyle.header(Tips.title(id), 16)
 	head.name = "TipTitle"
+	Tips.explain_title(head, id)
 	_box.add_child(head)
 	_text = UIStyle.term_text(Tips.text(id), 15)
 	_text.name = "TipText"
@@ -63,6 +67,16 @@ func got_it() -> void:
 	closed.emit()
 
 
+## The player went on to something else: read, unless it came just now (then it comes back).
+func moved_on() -> void:
+	if id == "":
+		return
+	if up_for >= READ_AFTER:
+		got_it()
+	else:
+		hide_tip()
+
+
 ## Takes it away without counting it as read.
 func hide_tip() -> void:
 	id = ""
@@ -78,9 +92,9 @@ static func fit_text(text: RichTextLabel, wide: float) -> void:
 	text.custom_minimum_size.y = text.get_content_height()
 
 
-## Stands with its lower left corner here, this wide (kept between NARROW and WIDTH), as tall as its text needs.
-func place(corner: Vector2, wide: float) -> void:
-	var width := clampf(wide, NARROW, WIDTH)
+## Stands with its lower left corner here, this wide (kept between NARROW and "most"), as tall as its text needs.
+func place(corner: Vector2, wide: float, most := WIDTH) -> void:
+	var width := clampf(wide, NARROW, most)
 	if not is_equal_approx(custom_minimum_size.x, width) or _text.custom_minimum_size.y <= 0.0:
 		custom_minimum_size.x = width
 		var inner := width - get_theme_stylebox("panel").get_minimum_size().x

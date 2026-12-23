@@ -28,9 +28,7 @@ func _init(wide := 700.0, with_close := true) -> void:
 		for id in Tips.in_group(group):
 			var head := UIStyle.label(Tips.title(id), 16, UIStyle.GOLD)
 			head.name = "HelpTitle_" + id
-			if Glossary.TERMS.has(id):  # food, gold, goods
-				head.tooltip_text = Glossary.tip(id)
-				head.mouse_filter = Control.MOUSE_FILTER_PASS
+			Tips.explain_title(head, id)
 			add_child(head)
 			var text := UIStyle.term_text(Tips.text(id), 14)
 			text.name = "HelpText_" + id

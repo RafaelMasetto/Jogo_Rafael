@@ -1,16 +1,16 @@
 class_name Tips
 extends RefCounted
-## Steps 39a and 39c (docs/tutorial.md): the tips, small windows that explain a thing the first time it matters. Here: their
+## Step 39 (docs/tutorial.md): the tips, small windows that explain a thing the first time it matters. Here: their
 ## texts, which have been read, and whether they are on, kept in user://settings.cfg (section "tips"), apart from the
-## saves: each comes once for the player, not once a campaign. TipView draws one; WorldHUD decides when one is due.
+## saves: each comes once for the player, not once a campaign. TipView draws one; WorldMap and Battle (due_tip) decide when one is due.
 
 const SECTION := "tips"
 
 ## The groups, in the order the Help window lists them.
-const GROUPS := {"first": "First steps", "company": "The company", "trouble": "Trouble", "later": "Later on"}
+const GROUPS := {"first": "First steps", "battle": "In battle", "company": "The company", "trouble": "Trouble", "later": "Later on"}
 
-## Each tip, in the order the Help window lists them: its group, where it comes ("map": over the map, which waits; else the
-## window it stands beside), its title and text (35 words at most: what to do and why; the numbers stay in the tooltips).
+## Each tip, in the order the Help window lists them: its group, where it comes ("map": over the map, which waits; "battle":
+## on a turn of the player's; else the window it stands beside), its title and text (35 words at most: what to do and why; the numbers stay in the tooltips).
 ## "soon": it answers what has just happened, so it does not wait its turn (GAP_DAYS).
 const TIPS := {
 	"map": {"group": "first", "where": "map", "soon": true, "title": "Where to begin",
@@ -25,6 +25,20 @@ const TIPS := {
 		"text": "Hover over it for what they are, how many and how strong. A click on it attacks. If they look too strong, keep your distance: come close enough, and they will hunt you."},
 	"won": {"group": "first", "where": "map", "soon": true, "title": "After a battle",
 		"text": "What you won is in the stash: press I to put it on someone, or sell it in a market. Tools mend worn gear on the road and in camp; a smith at once."},
+	"sight": {"group": "battle", "where": "battle", "title": "Nobody in sight",
+		"text": "You see only what one of yours sees, and trees and rocks block the view. Blue tiles are where this fighter can walk. Every step costs action points; they all come back next turn."},
+	"strike": {"group": "battle", "where": "battle", "title": "Your turn",
+		"text": "Pick an action first (1, 2... or its button), then click an enemy. Hover over one for the chance to hit and what lowers it. Blue tiles are for walking. It all costs action points."},
+	"edge": {"group": "battle", "where": "battle", "title": "An amber edge",
+		"text": "An enemy stands beside this fighter. Walking away from a tile edged in amber gives them a free attack. Strike them down or hold your ground; leave only when it is worth a blow."},
+	"armor": {"group": "battle", "where": "battle", "title": "Armor takes the blow",
+		"text": "Armor is a second layer of health: it takes most of a blow until it is worn through. Hover over an enemy with an attack picked: it says how much armor they have left."},
+	"gear": {"group": "battle", "where": "battle", "title": "What the hands hold",
+		"text": "Actions come from the gear: this one's shield gives Shield Wall, and every weapon has its own. The tired can Catch breath. Space ends the turn; W waits until later in the round."},
+	"shoot": {"group": "battle", "where": "battle", "title": "A clear shot",
+		"text": "Trees and rocks stop a shot, and everyone standing in its path, friend or foe, makes it less sure. Every shot spends an arrow or a bolt from the quiver or the case."},
+	"morale": {"group": "battle", "where": "battle", "title": "Nerves break",
+		"text": "Somebody's nerve has gone. The shaken strike less surely and are hit more often; the fleeing run and obey nobody. Friends beside them steady them; a chief's death shakes a whole band."},
 	"level": {"group": "company", "where": "map", "title": "Ready to grow",
 		"text": "An arrow marks whoever has something to choose. Press I: pick the stats to raise (the flames mark a gift) and spend the skill points. New skills open new ways to fight."},
 	"hurt": {"group": "company", "where": "map", "title": "The wounded",
@@ -48,6 +62,9 @@ const TIPS := {
 }
 ## Over the map several may be due at once: the most pressing first.
 const PRESSING := ["warband", "signed", "fallen", "won", "map", "food", "gold", "hurt", "level", "unhappy", "standing", "season"]
+## The same for a battle (step 39b), where one turn brings one at most, and one battle BATTLE_MOST.
+const IN_BATTLE := ["strike", "edge", "morale", "armor", "shoot", "gear", "sight"]
+const BATTLE_MOST := 4
 ## Those not "soon" wait this long (days of the game) after the last tip read, so they never come in a row.
 const GAP_DAYS := 0.5
 
@@ -101,8 +118,10 @@ static func wants(id: String) -> bool:
 	return on and not read.has(id) and (forced or not _nobody_watches())
 
 
-## The tips of a place ("map", or a window's), in the order they are offered.
+## The tips of a place ("map", "battle" or a window's), in the order they are offered.
 static func at(place: String) -> Array:
+	if place == "battle":
+		return IN_BATTLE
 	return PRESSING if place == "map" else TIPS.keys().filter(func(id): return where(id) == place)
 
 
@@ -126,6 +145,13 @@ static func where(id: String) -> String:
 
 static func title(id: String) -> String:
 	return Loc.t(str(TIPS[id]["title"]))
+
+
+## A label with a tip's title: hovering one that is a game term too (food, gold, goods, armor, morale) explains the term.
+static func explain_title(l: Label, id: String) -> void:
+	if Glossary.TERMS.has(id):
+		l.tooltip_text = Glossary.tip(id)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 static func text(id: String) -> String:

@@ -1576,6 +1576,7 @@ func _can_still_act(u: BattleUnit) -> bool:
 func _process(delta: float) -> void:
 	_pan_by_keys(delta)
 	_fog_tick()  # step 34a
+	_tip_tick(delta / maxf(Engine.time_scale, 0.01))  # step 39b
 	# Alt is polled, not caught as an event: letting go of it over another window still hides the overlay.
 	var alt := Game.debug_hold_alt or (Input.is_key_pressed(KEY_ALT) and state != State.ENDED)
 	if alt != _alt_shown:
@@ -1586,6 +1587,74 @@ func _process(delta: float) -> void:
 	if hurry != hurrying:
 		hurrying = hurry
 		_apply_speed()
+
+
+# ---- step 39b: the tips (Tips, docs/tutorial.md)
+
+## The tips read in this battle, and the turn the last one was read in: one a turn, Tips.BATTLE_MOST a battle.
+var _tips_read := 0
+var _tip_turn := ""
+## A blow has worn somebody's armor in this battle, in the player's sight.
+var _armor_struck := false
+
+
+## A tip is up only on a turn of the player's with no window open; whatever they do next takes it away.
+func _tip_tick(real_delta: float) -> void:
+	if hud == null or hud.tip == null:
+		return
+	if not hud.tip.closed.is_connected(_on_tip_read):
+		hud.tip.closed.connect(_on_tip_read)
+	if state != State.PLAYER_INPUT or hud.is_dialog_open():
+		hud.tip.moved_on()
+		return
+	if hud.tip.id == "":
+		var due := due_tip()
+		if due == "":
+			return
+		hud.tip.open(due)
+	hud.tip.up_for += real_delta
+	hud.place_tip()
+
+
+func _on_tip_read() -> void:
+	_tips_read += 1
+	_tip_turn = _turn_key()
+
+
+func _turn_key() -> String:
+	return "%d:%d" % [round_number, current.get_instance_id() if current != null else 0]
+
+
+## The tip whose moment it is, on the turn of "current" ("" = none).
+func due_tip() -> String:
+	if Tips.only != "":  # --tips=ID: whether or not its moment is here
+		return Tips.only if Tips.where(Tips.only) == "battle" and Tips.wants(Tips.only) else ""
+	if current == null or _tips_read >= Tips.BATTLE_MOST or _tip_turn == _turn_key():
+		return ""
+	for id in Tips.at("battle"):
+		if Tips.wants(id) and _tip_due(id):
+			return id
+	return ""
+
+
+func _tip_due(id: String) -> bool:
+	var foes := enemies_of(current).filter(func(e): return shown(e))
+	match id:
+		"sight":
+			return foes.is_empty()
+		"strike":
+			return not foes.is_empty()
+		"edge":
+			return not zoc_threats(current, current.cell).is_empty()
+		"armor":
+			return _armor_struck
+		"gear":
+			return round_number >= 2 and can_use_ability(current, "shield_wall")
+		"shoot":
+			return bool(current.data.weapon().get("ranged", false)) and foes.any(func(e): return can_attack(current, e, current.cell))
+		"morale":
+			return units.any(func(u): return u.is_alive() and u.morale > GameData.Morale.STEADY and not u.data.is_object() and shown(u))
+	return false
 
 
 ## Engine.time_scale for this battle: the base times the option's speed, times HURRY while Space is held.
@@ -1708,7 +1777,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if state != State.ENDED:
 				hud.toggle_keys()
 		elif event.keycode == KEY_SPACE:
-			_on_end_turn_requested()
+			if not hud.got_tip():  # step 39b: Space closes a tip first
+				_on_end_turn_requested()
 		elif event.keycode == KEY_W:
 			_on_wait_requested()
 		elif event.keycode == KEY_Z:
@@ -5152,6 +5222,8 @@ func _wear_armor(attacker: BattleUnit, target: BattleUnit, wear: int, hand: Stri
 	else:
 		target.armor_lost += wear
 	target.queue_redraw()
+	if shown(target):
+		_armor_struck = true  # step 39b
 	if target.layer_now(head) <= 0:
 		tally(attacker, "armor_broken")  # (the balance runs' count)
 		_float_text(target, tr("Helmet broken!") if head else tr("Armor broken!"), Color(0.75, 0.78, 0.82), 24.0)

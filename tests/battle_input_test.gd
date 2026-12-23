@@ -37,6 +37,7 @@ func _ready() -> void:
 	await _test_throw()
 	await _test_spotted()
 	await _test_lie_low()
+	await _test_battle_tips()
 	_test_tooltip_audit()
 	_battle.queue_free()
 	await get_tree().process_frame
@@ -369,6 +370,128 @@ func _test_placing() -> void:
 	Game.debug_enemy_tier = kept[1]
 	Game.debug_battle_terrain = kept[2]
 	Game.debug_seed = kept[3]
+
+
+## Step 39b: the tips in battle: each at its moment, one a turn, BATTLE_MOST a battle; Space closes one before it ends the turn;
+## none on the enemies' turns or under a window.
+func _test_battle_tips() -> void:
+	var ready := await _wait_for_turn()
+	_check(ready, "tips: a player's turn comes")
+	if not ready or _battle.current.team != GameData.TEAM_PLAYER:
+		return
+	var b := _battle
+	var tip := b.hud.tip
+	_check(tip.id == "" and b._tips_read == 0, "no tip has come in a headless battle")
+	var us := b.current
+	var foe: BattleUnit = null
+	for u in b.units:
+		if u.team != us.team and not u.data.is_object():
+			foe = u
+			break
+	if foe == null:
+		return
+	var kept := [Tips.on, Tips.read, Tips.forced, Tips.only, Tips.last_read, b.units.duplicate(), us.cell, foe.cell, b.round_number, us.morale, foe.morale, us.data.equipment.duplicate()]
+	b.set_process(false)  # the tips move on only when the test says so
+	Tips.on = true
+	Tips.read = {}
+	Tips.only = ""
+	Tips.forced = true
+	b.units = [us, foe]
+	var x := 12
+	for dx in [-1, 0, 1]:
+		for y in b.grid.height:
+			b.grid.blocked.erase(Vector2i(x + dx, y))
+			b.grid.obstacles.erase(Vector2i(x + dx, y))
+	foe.low = false
+	foe.playing_dead = false
+	foe.set_morale(GameData.Morale.STEADY)
+	us.set_morale(GameData.Morale.STEADY)
+	us.data.set_gear("right_hand", "spear")
+	us.data.set_gear("left_hand", "")
+	foe.data.set_gear("right_hand", "club")
+	b._armor_struck = false
+	b.round_number = 1
+	var see := func(distance: int) -> void:
+		_place(us, Vector2i(x, 1))
+		_place(foe, Vector2i(x, 1 + distance))
+		b.revealed.clear()
+		b.refresh_fog()
+
+	see.call(b.sight_of(us) + 3)
+	_check(b.due_tip() == "sight", "nobody in sight: the tip about seeing (%s)" % b.due_tip())
+	see.call(3)
+	_check(b.due_tip() == "strike", "an enemy in sight: how to strike (%s)" % b.due_tip())
+	Tips.read = {"strike": true}
+	_check(b.due_tip() == "", "... and nothing more to say yet (%s)" % b.due_tip())
+	see.call(1)
+	_check(b.due_tip() == "edge", "an enemy beside them: the amber edge (%s)" % b.due_tip())
+	see.call(3)
+	b._armor_struck = true
+	_check(b.due_tip() == "armor", "armor struck: the armor's (%s)" % b.due_tip())
+	b._armor_struck = false
+	foe.set_morale(GameData.Morale.SHAKEN)
+	_check(b.due_tip() == "morale", "a nerve gone: the morale's (%s)" % b.due_tip())
+	foe.set_morale(GameData.Morale.STEADY)
+	us.data.set_gear("left_hand", "wooden_shield")
+	us.ap = us.data.max_ap
+	us.fatigue = 0
+	_check(b.due_tip() == "", "a shield in the first round: not yet")
+	b.round_number = 2
+	_check(b.due_tip() == "gear", "a shield from the second round on: the gear's (%s)" % b.due_tip())
+	b.round_number = 1
+	us.data.set_gear("left_hand", "")
+	us.data.set_gear("right_hand", "bow")
+	us.data.set_gear("usable", "arrow_quiver")
+	_check(b.due_tip() == "shoot" or not b.can_attack(us, foe, us.cell), "a bow with somebody to shoot: the shot's (%s)" % b.due_tip())
+	_check(b.can_attack(us, foe, us.cell), "... and there is somebody")
+	us.data.set_gear("right_hand", "spear")
+
+	# Shown, hidden under a window and while others act, closed by Space, one a turn, so many a battle.
+	Tips.read = {}
+	b._tip_tick(0.2)
+	_check(tip.visible and tip.id == "strike", "the tip shows")
+	var end_button := b.hud._bottom_bar.get_global_rect()
+	_check(not tip.get_global_rect().intersects(end_button) and tip.size.y < 260.0, "... clear of the actions (%s)" % tip.get_global_rect())
+	b.hud.open_keys()
+	b._tip_tick(0.2)
+	_check(tip.id == "" and not Tips.read.has("strike"), "a window takes it away; hardly seen, it is not read")
+	_press(KEY_ESCAPE)
+	b._tip_tick(0.2)
+	_check(tip.id == "strike", "... and it is back")
+	_press(KEY_SPACE)
+	_check(tip.id == "" and Tips.read.has("strike") and b.state == Battle.State.PLAYER_INPUT and b.current == us, "Space closes it, and the turn goes on")
+	b._armor_struck = true
+	_check(b.due_tip() == "", "one a turn")
+	b._tip_turn = ""
+	_check(b.due_tip() == "armor", "on another turn the next")
+	b._tips_read = Tips.BATTLE_MOST
+	_check(b.due_tip() == "", "and only so many in a battle")
+	b._tips_read = 0
+	b._tip_tick(TipView.READ_AFTER)
+	b.state = Battle.State.BUSY
+	b._tip_tick(0.1)
+	_check(tip.id == "" and Tips.read.has("armor"), "acting counts as having read it")
+	b._tip_turn = ""
+	Tips.read = {}
+	b._tip_tick(0.1)
+	_check(tip.id == "", "none while somebody acts")
+	b.state = Battle.State.PLAYER_INPUT
+
+	b.units = kept[5]
+	_place(us, kept[6])
+	_place(foe, kept[7])
+	b.round_number = kept[8]
+	us.set_morale(kept[9])
+	foe.set_morale(kept[10])
+	us.data.equipment = kept[11]
+	b._armor_struck = false
+	b.refresh_fog()
+	Tips.on = kept[0]
+	Tips.read = kept[1]
+	Tips.forced = kept[2]
+	Tips.only = kept[3]
+	Tips.last_read = kept[4]
+	b.set_process(true)
 
 
 ## Step 36a: lying low in a real battle: the button only beside cover, its cost, the half-clear figure and the mark's tooltip, the enemy

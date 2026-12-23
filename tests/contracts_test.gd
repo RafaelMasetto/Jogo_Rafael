@@ -3333,7 +3333,7 @@ func _test_tips() -> void:
 	var then := Game.time_days
 	map._process(0.5)
 	_check(is_equal_approx(Game.time_days, then), "time waits while a tip is up over the map")
-	hud._update_tip(WorldHUD.TIP_READ_AFTER)
+	hud._update_tip(TipView.READ_AFTER)
 	map._on_left_click(Game.world.cell_center(goal))
 	_check(tip.id == "" and not tip.visible and Tips.read.has("map"), "an order after that counts as having read it")
 	map._process(0.1)
@@ -3425,7 +3425,8 @@ func _test_later_tips() -> void:
 		places[Tips.where(id)] = true
 		_check(Tips.GROUPS.has(str(Tips.TIPS[id]["group"])), "the tip %s has a group" % id)
 		_check((Tips.where(id) == "map") == Tips.PRESSING.has(id), "the tip %s has its turn over the map, if it is one of those" % id)
-	_check(places.keys().all(func(p): return ["map", "town", "contract", "event"].has(p)), "every tip has a place the HUD knows")
+		_check((Tips.where(id) == "battle") == Tips.IN_BATTLE.has(id), "... or in a battle (%s)" % id)
+	_check(places.keys().all(func(p): return ["map", "town", "contract", "event", "battle"].has(p)), "every tip has a place the HUD knows")
 	Game.world.parties = []
 	Game.contracts = []
 	Game.battles_won = 0

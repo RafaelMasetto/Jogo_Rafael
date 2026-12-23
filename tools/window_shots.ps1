@@ -34,7 +34,7 @@ param(
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, map_snowfall, map_winter, map_autumn (31a), map_cart and encounter_cart (32b), town_trouble and quest_goods (32c), market_goods (32f), pause, options, save, company, company_misfit (whose armor fits whom), company_away, levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, company_hungry (30b), contract_offer, contract_paid, contract_sign, contract_signed, contract_table, castle, quartermaster,
-    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, event_supply (30f-2), battle, battle_mid, battle_close (34-0: close up), battle_night (34d), retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c; tutorial_map, tutorial_warband, tutorial_signed, tutorial_won, tutorial_town, tutorial_contract: the tips, 39a; tutorial_event, tutorial_goods, tutorial_hurt, help, battle_help: 39c); all by default.
+    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, event_supply (30f-2), battle, battle_mid, battle_close (34-0: close up), battle_night (34d), retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c; tutorial_map, tutorial_warband, tutorial_signed, tutorial_won, tutorial_town, tutorial_contract: the tips, 39a; tutorial_event, tutorial_goods, tutorial_hurt, help, battle_help: 39c; battle_tip_strike, battle_tip_gear: 39b); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -131,6 +131,8 @@ $allWindows = @(
     @("tutorial_event", "", 3, @("--new-game", $world, "--event=town_fair", "--tips=event")),  # step 39c: the last ten
     @("tutorial_goods", "", 3, @("--new-game", $world, "--open-town", "--tips=goods")),
     @("tutorial_hurt", "", 3, @("--new-game", $world, "--tips=hurt")),
+    @("battle_tip_strike", "res://scenes/battle.tscn", 3, @("--seed=5", "--tips=strike")),  # step 39b
+    @("battle_tip_gear", "res://scenes/battle.tscn", 3, @("--seed=5", "--tips=gear")),
     @("help", "", 3, @("--new-game", $world, "--open-menu=help")),
     @("battle_help", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=help")),
     @("battle", "res://scenes/battle.tscn", 2, @("--seed=5", "--mouse=700,330")),

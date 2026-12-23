@@ -135,6 +135,6 @@ The kennel comes with the pets (43a).
 ## The owner's answers (2026-12-23)
 
 1. **The common market drops to Common gear**: yes, with something better extremely rarely, and dear.
-2. **Smith and surgeon always there?** Open: the owner asked what the smith is (above: one who mends everything and sells nothing). *Suggested still: a smith in every town and city, a surgeon in every city and castle; elsewhere drawn.*
+2. **Smith and surgeon always there?** Yes: a smith in every town and city, a surgeon in every city and castle; elsewhere drawn.
 
 Not answered in so many words, and going ahead as suggested unless the owner says otherwise: the company discovers what a settlement has, by a visit or by asking in a tavern; houses open and close slowly, by wealth; the fifteen kinds as listed.

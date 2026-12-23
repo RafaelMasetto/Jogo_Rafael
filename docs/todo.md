@@ -9,7 +9,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 - **Steps 42, 43 and 44: settlements' houses, pets, and a company without a limit** (the owner, 2026-12-23): `docs/facilities.md`, `docs/pets.md`, `docs/company_size.md`. The first two are settled in their main lines
   (a pet goes in the **usable-item slot**, a quiver or an animal; no limit to them; dead when it falls; the common market only Common gear, anything better extremely rare and dear). **Step 44 is new**: no limit to the company, held back
-  by money and food alone, and warbands whose numbers scale with it; three questions at its end, and one left about the smith in `docs/facilities.md`. **Nothing of any is in the game.** The order: **44a, 44b**, then **42a**, then **43a**.
+  by money and food alone; warbands whose numbers scale with it, some less and some far more; a battlefield sized by the battle. **All three are settled with the owner.** **Nothing of any is in the game.** The order: **44a, 44b**, then **42a**, then **43a**.
   All touch files step 40e has open, so they wait until its code is committed.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (`docs/world_map_overhaul.md`; the
   owner: "way too bare bones... loads of new tiles for everything"): mountains of many sizes that join into ranges, seamless woods, swamps as a new terrain, all from Gemini.
@@ -4504,5 +4504,5 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     first two dogs; **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order of 42, 43 and 44
     is in `docs/pets.md`.
 44. **A company without a limit** (the owner, 2026-12-23: "as big as he wants, with the only constraints being supplies and money... hostile warbands also should NOT have fixed number of units and scale with the company", as in
-    Wartales). **Drafted** in `docs/company_size.md`. Parts (a draft): **44a** warbands that scale; **44b** the limit gone, bigger boards, the lists and windows; **44c** pay, loot and wages at every size; **44d** choosing who fights, and fighters
+    Wartales). **Settled** in `docs/company_size.md`. Parts: **44a** warbands that scale, each with a size of its own; **44b** the limit gone, a board sized by the battle, the lists and windows; **44c** pay, loot and wages at every size; **44d** choosing who fights, and fighters
     handed to the AI. Before the pets and the shops, whose numbers rest on it.

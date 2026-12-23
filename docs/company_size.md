@@ -3,7 +3,7 @@
 The owner (2026-12-23): no limit at all to how many the company holds: "as big as he wants, with the only constraints being supplies and money", as in Wartales; and **hostile warbands with no fixed
 number of fighters, but scaled to the company**.
 
-**The direction is the owner's; the numbers below are first guesses. Nothing of it is in the game yet.**
+**Settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. Nothing of it is in the game yet.
 
 ## How it is today
 
@@ -14,22 +14,42 @@ number of fighters, but scaled to the company**.
 
 ## Warbands that scale
 
-**One rule**: a warband's list is multiplied by the company's size over the size it was tuned for.
+"As a general rule, everything scales, but there will still be ones that scale more or less" (the owner): weaker bands and **way** stronger ones go on roaming. So a band's number comes from two things.
 
-> fighters = the list's number × company ÷ expected, where expected is 5 up to Strong and 8 above
+**1. The rule**: its list, multiplied by the company's size over the size the list was tuned for.
 
-| | List | Company of 4 | 8 | 12 | 20 | 30 |
-|---|---|---|---|---|---|---|
-| Raiders (Strong) | 7 | 6 | 11 | 17 | 28 | 42 |
-| Robber knights (Deadly) | 8 | 4 | 8 | 12 | 20 | 30 |
+> even number = the list's number × company ÷ expected, where expected is 5 up to Strong and 8 above
+
+**2. Its own size**, rolled when it appears and kept for life:
+
+| The band | Of the even number | How often | Raiders (list 7) against 8 | against 20 |
+|---|---|---|---|---|
+| **Stragglers** | half | 15 in 100 | 6 | 14 |
+| **Small** | three quarters | 20 | 8 | 21 |
+| **Even** | as many | 30 | 11 | 28 |
+| **Large** | half again | 15 | 17 | 42 |
+| **Host** | twice to two and a half times | 5 | 22 to 28 | 56 to 70 |
+| **Its own number** | does not scale at all: 3 to 40, by its strength | 15 | the same for everyone | the same for everyone |
+
+The last kind is the measure of how far the company has come: the horde of forty that a company of six hides from is the one a company of thirty goes looking for.
+
+This goes crosswise with strength: a Weak host is a mob of thugs, Legendary stragglers are a barrow king with his last few men.
+
+**A strong band must be seen coming, and be escaped**, or it is only bad luck:
+
+- The map says its size beside its strength, in the word and in colour, and hovering gives a rough count against the company's: "about 28 of them, 12 of you".
+- **The larger, the slower**: a large band marches a tenth slower, a host a quarter. The company outruns any host.
+- Hosts begin to roam on day 10, never near the settlement where the campaign starts, and never fall on a sleeping camp in the early days.
+- **It pays**: loot comes from each of them, and a contract against a host says so and pays for its size.
+
+And the rest:
 
 - **Only numbers scale, never levels or gear.** Those still come from the band's strength, and that from the days and the Glory, as now. So growing stronger still feels like growing stronger.
 - **The rank and file multiply, the leaders hardly**: one more leader for each doubling. Three barrow kings raising the dead at once would be another game. What a leader calls up stays as it is.
 - **Counted when the fight begins**, not when the band appears: nobody gains by hiring after they have seen it. The map tells the band's name and strength; the number shown is the one the company would meet now.
 - **Who counts**: everyone who goes into the battle. A pet counts as half. The militia that comes to help does not: it is a reward.
-- **Smaller than expected, fewer enemies**, but never under half the list. So a company of four of the best is a way to play too.
-- **This makes some of today's fights harder**: eight or ten people meet 11 to 14 Raiders, not 7. Outnumbering a weak band is what goes; outgrowing it by level and gear stays. The balance runs of 44a say whether it is too much.
-- Lairs, raids, night attacks, ambushes and events' fights by the same rule.
+- **A small company meets fewer**: the even number goes down with it, to half the list at the least, and the band's own size counts on top. So a company of four of the best is a way to play too.
+- Raids, ambushes, night attacks and events' fights by the same rule. A lair has a size of its own too, but never keeps to a number: it is what the company goes looking for.
 
 ## Money and food do the limiting
 
@@ -44,10 +64,18 @@ If enemies, loot and pay all grew with the company, a big one would be as easy t
 
 ## The battle with many
 
-- **A board by numbers**: up to 15 a side as today; up to 30, 32 by 20 tiles; above, 40 by 26, with deeper lines.
-- **More than the board holds** (about 50 a side): the rest wait behind and come in at their edge as room is made. Nobody is left out in silence.
-- **Choosing who fights.** Before a battle the player picks who goes; the rest guard the camp. The enemies scale to those who go, so a company of thirty can fight a short battle of eight when the player wants one, and nobody sits through
-  sixty turns against rabble. Those left behind learn nothing, and in an ambush or at night there is no choosing.
+- **The board is sized by the battle** (the owner), not by steps: about **12 tiles for each fighter** on the field at the start, both sides, allies and all, three wide to two high, and never smaller than today's 24 by 16, on which sight, hiding and ambushes were tuned.
+
+  | Fighters in all | up to 32 | 40 | 60 | 80 | 120 | 160 |
+  |---|---|---|---|---|---|---|
+  | Board | 24 × 16 | 28 × 18 | 34 × 22 | 38 × 26 | 46 × 32 | 54 × 36 |
+
+- **The lines still start as far apart as now** (`BattleGrid.DEPLOY_GAP`), so a big battle does not open with three rounds of walking. The room goes to the sides and behind, for flanking and falling back, and the lines stand deeper.
+- **It can be done**: the land is already laid for any width and height (`BattleGrid.generate`), with trees and rocks by the tile. What is fixed is two numbers in `Battle` (`MAP_W`, `MAP_H`), used in about twenty places of the battle and thirty of the tests.
+- **The view** shows the whole board at half size today. From about 34 by 22 that no longer fits a small screen, so it needs one step farther out, and a way to jump to whoever acts.
+- **Nobody is left out in silence.** If a PC cannot bear more than some number at once, to be measured, the rest wait behind and come in at their edge as room is made.
+- **Choosing who fights is the player's choice each time** (the owner): the window before a battle has *Fight*, with everyone, and *Choose who fights*. Those left out guard the camp and learn nothing; the enemies scale to those who go. In an ambush or at night there is no
+  choosing. In co-op the captain chooses.
 - **On their own**: a button that hands a fighter to the AI, for one turn or the whole battle (the same as the pets').
 - To measure: the time of a round with 40 and 80 on the field, on the work PC's weak card too.
 
@@ -60,15 +88,17 @@ Co-op messages keep a bound (200), only so that nonsense from afar is refused.
 
 ## The parts
 
-- **44a. Warbands that scale**: the rule, lairs and events, the rough number on the map; the limit still 10. Balance runs with 4, 8 and 10 against today's.
-- **44b. The limit goes**: every place that looks at it; the bigger boards and the reserve; nobody left out; the lists and windows.
+- **44a. Warbands that scale**: the rule, each band's own size, lairs and events, the map's words and counts, the hosts' slower march; the limit still 10. Balance runs with 4, 8 and 10 against today's.
+- **44b. The limit goes**: every place that looks at it; the board sized by the battle and the farther view; nobody left out; the lists and windows.
 - **44c. Money**: pay, loot and wages at 5, 10, 20 and 30, by the march simulator and balance runs.
 - **44d. Choosing who fights**, and *On their own*.
 
 **Why first**: every number of the pets, the shops and the trophy prices is tuned against how many fight and what a fight pays. Doing this after them would mean tuning them twice.
 
-## Questions for the owner
+## The owner's answers (2026-12-23)
 
-1. **Do enemies also shrink for a small company?** *Suggested: yes*, down to half the list.
-2. **May the player choose who goes into a battle, the enemies scaling to those?** *Suggested: yes.* Otherwise a company of thirty has a battle of seventy every time.
-3. **Do enemies' levels follow the company's too?** *Suggested: no*, only their numbers.
+1. **Harder than today?** Liked, with a middle ground: everything scales as a rule, but some bands less and some more, weak ones and way stronger ones roaming (*its own size*, above).
+2. **A small company meets fewer?** Yes, through the same sizes.
+3. **The battlefield** grows with the battle itself, not a fixed size.
+4. **Choosing who fights**: the player may, or goes with everyone.
+5. **Levels**: only numbers scale for now; otherwise bands of different strength would mean nothing.

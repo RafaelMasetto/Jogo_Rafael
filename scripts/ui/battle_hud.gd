@@ -15,6 +15,8 @@ signal ability_requested(id: String)
 signal bag_swap_requested(index: int)
 ## The mouse went over a portrait in the turn order (null: it left it).
 signal queue_hovered(unit: BattleUnit)
+## Step 44b: a click on a portrait in the turn order: the view goes to them.
+signal queue_clicked(unit: BattleUnit)
 ## Right click on a portrait in the turn order: that unit's full sheet.
 signal sheet_requested(unit: BattleUnit)
 
@@ -290,7 +292,7 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 			stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			box.add_child(stripe)
 			box.tooltip_text += "\n" + tr("Player: %s") % Players.name_of(u.data.player)
-		box.tooltip_text += "\n" + tr("Right click: full sheet")
+		box.tooltip_text += "\n" + tr("Click: shows where they stand. Right click: full sheet")
 		box.mouse_entered.connect(func():
 			_queue_hover = u
 			queue_hovered.emit(u))
@@ -300,7 +302,9 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 				queue_hovered.emit(null))
 		box.gui_input.connect(func(event: InputEvent):
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-				sheet_requested.emit(u))
+				sheet_requested.emit(u)
+			elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				queue_clicked.emit(u))  # step 44b
 		_queue_entries.append([u, sb, sb.border_color, sb.get_border_width(SIDE_TOP)])
 		_queue_box.add_child(box)
 	_light_queue()
@@ -1537,6 +1541,7 @@ func open_keys() -> void:
 		[tr("Hover"), tr("The odds, the cost and the way")],
 		[tr("Right click"), tr("Anyone's full sheet")],
 		[tr("Mouse wheel, Z"), tr("The whole board, or close up where the mouse is")],
+		["C", tr("The view goes to whoever acts (a click on the turn order: to that one)")],
 		[tr("Arrows, drag, edge"), tr("Close up: move the view (the arrow keys, dragging with the right or middle button, or the mouse at the window's edge)")],
 		[tr("Alt (hold)"), tr("Every enemy's odds and the tiles they can strike next turn")],
 		[tr("Tab / Shift+Tab"), tr("Pick the next / previous enemy you can strike this turn")],

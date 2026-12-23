@@ -545,7 +545,7 @@ func _hear_company(message: Dictionary) -> void:
 		day = int(_number(message.get("day")))
 		gold = int(_number(message.get("gold")))
 		sheets = []
-		for d in message["members"].slice(0, Game.MAX_COMPANY):
+		for d in message["members"].slice(0, Game.MOST_TOLD):
 			var m: Combatant = BattleRecord.sheet_from_afar(d)
 			if m != null:
 				sheets.append(m)

@@ -92,7 +92,7 @@ static func restore(s: Dictionary) -> void:
 ## Step 40d: whether what another PC sent can be a battle's start: every field of its type, none too long.
 static func can_start(s) -> bool:
 	if not s is Dictionary or s.get("campaign") != true or not str(s.get("seed")).is_valid_int() or not s.get("options") is Dictionary \
-			or not s.get("battle") is Dictionary or not s.get("company") is Array or s["company"].is_empty() or s["company"].size() > Game.MAX_COMPANY:
+			or not s.get("battle") is Dictionary or not s.get("company") is Array or s["company"].is_empty() or s["company"].size() > Game.MOST_TOLD:
 		return false
 	for name in s["options"]:
 		if OPTIONS.has(name) and not _alike(s["options"][name], Game.get(name)):
@@ -101,7 +101,7 @@ static func can_start(s) -> bool:
 		if not s.get(key) is Array or s[key].size() > 200:
 			return false
 	var b: Dictionary = s["battle"]
-	if not b.get("enemies") is Array or b["enemies"].is_empty() or b["enemies"].size() > 60 or not b["enemies"].all(func(k): return GameData.KITS.has(k)) \
+	if not b.get("enemies") is Array or b["enemies"].is_empty() or b["enemies"].size() > Game.MOST_TOLD or not b["enemies"].all(func(k): return GameData.KITS.has(k)) \
 			or not b.get("allies") is Array or b["allies"].size() > 40 or not b["allies"].all(func(a): return a is Dictionary):
 		return false
 	for key in ["battle_seed", "region", "vip"]:

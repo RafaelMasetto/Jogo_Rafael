@@ -1571,7 +1571,7 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 		return false
 	if e.has("returns") and _due(str(e["returns"])) == null:
 		return false
-	if e.get("kept", false) and (_kept_ready() == null or Game.company.size() >= Game.MAX_COMPANY):
+	if e.get("kept", false) and _kept_ready() == null:
 		return false
 	for key in e.get("needs", {}):
 		var want = e["needs"][key]
@@ -1590,8 +1590,7 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 				if not (_terrain_near(world, cell, ["hills", "mountains"]) or str(ctx.get("faction", "")) == "goblins"):
 					return false
 			"room":
-				if Game.company.size() >= Game.MAX_COMPANY:
-					return false
+				pass  # (step 44b: there always is)
 			"water":
 				# Step 15e: a river, a ford or a bridge within a cell (the Nøkk).
 				if not _near_cells(world, cell, 1, func(c): return world.river.has(c) or world.fords.has(c) or world.bridges.has(c)):
@@ -2322,9 +2321,6 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 		"back":
 			# One away (or a kept deserter) rejoins with that mood.
 			if m != null:
-				if Game.company.size() >= Game.MAX_COMPANY and not Game.company.has(m):
-					lines.append(Loc.t("The company is full: nobody can join."))
-					return
 				Game.bring_back(m, int(effect[1]))
 				lines.append(Loc.t("%s is back with the company") % m.display_name)
 		"stay_gone":
@@ -2472,9 +2468,6 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 			var stranger = ev.get("recruit")
 			if not stranger is Combatant:
 				return
-			if Game.company.size() >= Game.MAX_COMPANY:
-				lines.append(Loc.t("The company is full: nobody can join."))
-				return
 			if str(effect[1]) == "price":
 				_gold(-stranger.hire_price, lines)
 			Game.join_company(stranger)
@@ -2511,16 +2504,13 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 			Game.advance_time(float(effect[1]), false)
 			lines.append(Loc.t("Time lost: %s days") % String.num(float(effect[1]), 2))
 		"recruit":
-			if Game.company.size() < Game.MAX_COMPANY:
-				var r := Combatant.create_recruit(str(effect[1]), rng)
-				if effect.size() > 2:
-					_injure(r, str(effect[2]), [], rng)
-				r.hire_price = 0
-				Game.join_company(r)
-				Game.add_log(Loc.t("%s (%s) joined the company.") % [r.display_name, r.full_title()])
-				lines.append(Loc.t("%s (%s) joins the company") % [r.display_name, r.full_title()])
-			else:
-				lines.append(Loc.t("The company is full: nobody can join."))
+			var r := Combatant.create_recruit(str(effect[1]), rng)
+			if effect.size() > 2:
+				_injure(r, str(effect[2]), [], rng)
+			r.hire_price = 0
+			Game.join_company(r)
+			Game.add_log(Loc.t("%s (%s) joined the company.") % [r.display_name, r.full_title()])
+			lines.append(Loc.t("%s (%s) joins the company") % [r.display_name, r.full_title()])
 		"fight":
 			var kits: Array = effect[1]
 			if effect.size() > 3 and Game.world != null:

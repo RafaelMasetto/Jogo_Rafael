@@ -22,7 +22,7 @@ static func build() -> Control:
 	box.add_theme_constant_override("separation", 4)
 	var head := UIStyle.label(Loc.t("Away (%d)") % Game.away.size(), 14, UIStyle.MUTED)
 	head.mouse_filter = Control.MOUSE_FILTER_PASS
-	head.tooltip_text = Loc.t("Members away for a while: they keep their gear, level and skills, and are not paid. They rejoin on their day if the company has room (at most %d).") % Game.MAX_COMPANY
+	head.tooltip_text = Loc.t("Members away for a while: they keep their gear, level and skills, and are not paid. They rejoin on their day.")
 	box.add_child(head)
 	for a in Game.away:
 		box.add_child(_row(a))
@@ -37,7 +37,7 @@ static func when_text(a: Dictionary) -> String:
 		return Loc.t("due back any day")
 	var left := int(a["back"]) - Game.day()
 	if left <= 0:
-		return Loc.t("waiting for room") if Game.company.size() >= Game.MAX_COMPANY else Loc.t("due back any day")
+		return Loc.t("due back any day")
 	if left == 1:
 		return Loc.t("back tomorrow")
 	return Loc.t("back in %d days") % left

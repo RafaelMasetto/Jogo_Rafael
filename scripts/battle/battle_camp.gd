@@ -37,7 +37,7 @@ func light_fire(at: Vector2i) -> void:
 ## A side asleep round a fire in the middle of the board, "watch" of them on their feet at the edge of its light. "groups": [[combatants,
 ## allies], ...].
 func lay_down(groups: Array, team: int, watch: Array) -> void:
-	light_fire(Vector2i(Battle.MAP_W / 2, Battle.MAP_H / 2))
+	light_fire(Vector2i(battle.map_size.x / 2, battle.map_size.y / 2))
 	var near: Array = []
 	var edge: Array = []
 	for x in battle.grid.width:

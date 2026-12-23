@@ -87,7 +87,9 @@ signal log_added(text: String)
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const WORLD_SCENE := "res://scenes/world_map.tscn"
 const BATTLE_SCENE := "res://scenes/battle.tscn"
-const MAX_COMPANY := 10
+## Step 44b (the owner, 2026-12-23): the company has no limit but what it can pay and feed. This is only how many another PC's message, or a
+## tester's option, may speak of.
+const MOST_TOLD := 200
 const START_GOLD := 350
 ## Fraction of max health recovered per day (traveling / camping).
 const HEAL_PER_DAY := 0.2
@@ -229,7 +231,7 @@ var debug_allies: Array = []
 var debug_skills: Array = []
 ## --company-level=N (step 18h): the standalone battle's company grows to level N and spends its points from its pool.
 var debug_company_level := 1
-## --company-size=N (step 23e): the standalone battle's company has N people (the five backgrounds over again), up to MAX_COMPANY.
+## --company-size=N (step 23e): the standalone battle's company has N people (the five backgrounds over again), up to MOST_TOLD.
 var debug_company_size := 0
 ## --band-size=KIND (step 44a): the standalone battle's enemies are as many as a band of that size (BandSize.KINDS) against its company; "":
 ## the list as it is.
@@ -407,7 +409,7 @@ func _ready() -> void:
 		elif arg.begins_with("--company-level="):
 			debug_company_level = maxi(1, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--company-size="):
-			debug_company_size = clampi(int(arg.get_slice("=", 1)), 1, MAX_COMPANY)
+			debug_company_size = clampi(int(arg.get_slice("=", 1)), 1, MOST_TOLD)
 		elif arg.begins_with("--band-size="):
 			debug_band_size = arg.get_slice("=", 1)
 		elif arg.begins_with("--company-gear="):
@@ -509,6 +511,7 @@ func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 	start_dice.seed = hash([rng.seed, "start_company"])
 	for background_id in GameData.roll_start_company(WorldNames.region_key(region_here()), start_dice):
 		company.append(Combatant.create_recruit(background_id, rng))
+		company[-1].display_name = _own_name(company[-1])  # step 44b
 	for m in company:
 		m.home_region = region_here()  # step 22a: where the Homesick long to be
 	players = Players.clean(names if not names.is_empty() else debug_players)
@@ -569,6 +572,11 @@ func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 	if not company.is_empty():
 		for id in debug_bag:
 			company[0].bag_put(str(id))
+	while debug_company_size > company.size():  # --company-size=N with --new-game (step 44b): a large company at once
+		var ids: Array = GameData.BACKGROUNDS.keys()
+		var more := Combatant.create_recruit(str(ids[rng.randi() % ids.size()]), rng)
+		more.gain_xp(rng.randi_range(0, 2500), rng)
+		join_company(more)
 	if debug_away != "" and company.size() > 1:
 		var last: Combatant = company.pop_back()
 		if debug_away == "keep":
@@ -849,8 +857,22 @@ func _pay_wages(on_day: int) -> void:
 		_mood(m, Mood.UNPAID, "pay")
 
 
+## Step 44b: a name nobody else in the company has: "Simon Lightfoot II" for the second of them. A large company has such pairs, and what a battle
+## reports of its people (who was hurt, who rose a level) goes by their names.
+func _own_name(m: Combatant) -> String:
+	var taken: Array = company.filter(func(o): return o != m).map(func(o): return o.display_name)
+	if not taken.has(m.display_name):
+		return m.display_name
+	const NUMERALS := ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+	for n in NUMERALS:
+		if not taken.has("%s %s" % [m.display_name, n]):
+			return "%s %s" % [m.display_name, n]
+	return "%s %d" % [m.display_name, company.size() + 1]
+
+
 ## Someone joins the company (hired, or brought by an event): from today.
 func join_company(m: Combatant) -> void:
+	m.display_name = _own_name(m)
 	m.joined_day = day()
 	m.home_region = region_here()  # step 22a: where the Homesick long to be
 	m.days_from_home = 0
@@ -903,12 +925,12 @@ func lose_member(m: Combatant, keep := false) -> void:
 		game_over = true
 
 
-## Each new day: those away whose day has come rejoin, if there is room (else they wait for it). Step 15d: one who
+## Each new day: those away whose day has come rejoin. Step 15d: one who
 ## left for a reason with a return event (Events.has_return) waits for it instead ("due"), at the next camp, and
 ## rejoins plainly after RETURN_WAIT days if it never comes. Kept deserters are forgotten after KEPT_DAYS.
 func _come_back(on_day: int) -> void:
 	for a in away.duplicate():
-		if int(a["back"]) > on_day or company.size() >= MAX_COMPANY:
+		if int(a["back"]) > on_day:
 			continue
 		if Events.has_return(str(a["why"])) and on_day - int(a["back"]) < RETURN_WAIT:
 			a["due"] = true
@@ -928,6 +950,7 @@ func bring_back(m: Combatant, mood_back: int) -> void:
 	if company.has(m):
 		return
 	m.mood = clampi(mood_back, 0, Mood.MAX)
+	m.display_name = _own_name(m)  # step 44b
 	company.append(m)
 	_store_misfits(m)
 	add_log("[color=#a0e0a0]%s[/color]" % tr("%s is back with the company.") % m.display_name)
@@ -1132,7 +1155,7 @@ func hire(town: Town, index: int) -> void:
 		return
 	var recruit: Combatant = town.recruits[index]
 	var cost := hire_cost(town, recruit)
-	if gold < cost or company.size() >= MAX_COMPANY:
+	if gold < cost:
 		return
 	gold -= cost
 	join_company(recruit)

@@ -1137,10 +1137,6 @@ msgid "Camp  [R]"
 msgstr "Acampar  [R]"
 
 #: scripts/ui/world_hud.gd
-msgid "Company  (%d/%d)"
-msgstr "Companhia  (%d/%d)"
-
-#: scripts/ui/world_hud.gd
 msgid "View company  [I]"
 msgstr "Ver companhia  [I]"
 
@@ -1167,10 +1163,6 @@ msgstr "(sede)"
 #: scripts/ui/world_hud.gd
 msgid "free settlement"
 msgstr "povoado livre"
-
-#: scripts/ui/world_hud.gd
-msgid "People: %s   ·   Gold: %d   ·   Company: %d/%d   ·   Wages: %d/day"
-msgstr "Povo: %s   ·   Ouro: %d   ·   Companhia: %d/%d   ·   Salários: %d/dia"
 
 #: scripts/ui/world_hud.gd
 msgid "Barracks — the garrison serves the house, not the highest bidder."
@@ -4032,10 +4024,6 @@ msgid "Cost: %d AP (%d left after the blow)"
 msgstr "Custo: %d PA (sobram %d depois do golpe)"
 
 #: scripts/ui/battle_hud.gd
-msgid "Right click: full sheet"
-msgstr "Clique direito: ficha completa"
-
-#: scripts/ui/battle_hud.gd
 msgid "Gear"
 msgstr "Equipamento"
 
@@ -5344,9 +5332,6 @@ msgstr "%s (%s) entrou na companhia."
 
 msgid "%s (%s) joins the company"
 msgstr "%s (%s) entra na companhia"
-
-msgid "The company is full: nobody can join."
-msgstr "A companhia está cheia: ninguém pode entrar."
 
 msgid "A fight!"
 msgstr "Uma luta!"
@@ -7514,17 +7499,11 @@ msgstr "Cavalgando com a Caçada Selvagem"
 msgid "Away (%d)"
 msgstr "Ausentes (%d)"
 
-msgid "Members away for a while: they keep their gear, level and skills, and are not paid. They rejoin on their day if the company has room (at most %d)."
-msgstr "Membros ausentes por um tempo: mantêm o equipamento, o nível e as habilidades, e não recebem soldo. Voltam no dia deles se houver vaga na companhia (no máximo %d)."
-
 msgid "nobody knows when"
 msgstr "ninguém sabe quando"
 
 msgid "due back any day"
 msgstr "volta a qualquer dia"
-
-msgid "waiting for room"
-msgstr "esperando vaga"
 
 msgid "back tomorrow"
 msgstr "volta amanhã"
@@ -10689,9 +10668,6 @@ msgstr "Uma vila ou uma cidade: uma taverna, uma estalagem, um mercado, um ferre
 
 msgid "People: who live here; the recruits in the tavern are mostly of them."
 msgstr "Povos: quem vive aqui; os recrutas da taverna são quase todos deles."
-
-msgid "Company: at most %d members."
-msgstr "Companhia: no máximo %d membros."
 
 msgid "Their stats now; the flames mark Prowess."
 msgstr "Os atributos de agora; as chamas marcam a Proeza."
@@ -19664,3 +19640,51 @@ msgstr "Uma hoste: pelo menos o dobro do número de costume. Marcha um quarto ma
 #: scripts/world/band_size.gd
 msgid "A band of the usual size. Warbands grow with the company."
 msgstr "Um bando do tamanho de costume. Os bandos crescem com a companhia."
+
+#: scripts/ui/battle_hud.gd
+msgid "Click: shows where they stand. Right click: full sheet"
+msgstr "Clique: mostra onde estão. Clique direito: ficha completa"
+
+#: scripts/ui/battle_hud.gd
+msgid "The view goes to whoever acts (a click on the turn order: to that one)"
+msgstr "A vista vai até quem está agindo (um clique na ordem dos turnos: até aquele)"
+
+#: scripts/ui/world_hud.gd
+msgid "Company  (%d)"
+msgstr "Companhia  (%d)"
+
+#: scripts/ui/world_hud.gd
+msgid "People: %s   ·   Gold: %d   ·   Company: %d   ·   Wages: %d/day   ·   Food: %d days"
+msgstr "Povo: %s   ·   Ouro: %d   ·   Companhia: %d   ·   Salários: %d/dia   ·   Comida: %d dias"
+
+#: scripts/ui/world_hud.gd
+msgid "Company: as many as you can pay and feed. Warbands grow with it."
+msgstr "Companhia: quantos você puder pagar e alimentar. Os bandos crescem com ela."
+
+#: scripts/ui/away_list.gd
+msgid "Members away for a while: they keep their gear, level and skills, and are not paid. They rejoin on their day."
+msgstr "Membros ausentes por um tempo: mantêm o equipamento, o nível e as habilidades, e não recebem soldo. Voltam no dia deles."
+
+#: scripts/ui/company_screen.gd
+msgid "The order of this list. The company itself stays as it is."
+msgstr "A ordem desta lista. A companhia em si fica como está."
+
+#: scripts/ui/company_screen.gd
+msgid "As they joined"
+msgstr "Por ordem de chegada"
+
+#: scripts/ui/company_screen.gd
+msgid "By level"
+msgstr "Por nível"
+
+#: scripts/ui/company_screen.gd
+msgid "The wounded first"
+msgstr "Os feridos primeiro"
+
+#: scripts/ui/company_screen.gd
+msgid "By weapon"
+msgstr "Por arma"
+
+#: scripts/ui/company_screen.gd
+msgid "By player"
+msgstr "Por jogador"

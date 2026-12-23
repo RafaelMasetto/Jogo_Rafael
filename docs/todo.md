@@ -10,8 +10,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Steps 42, 43 and 44: settlements' houses, pets, and a company without a limit** (the owner, 2026-12-23): `docs/facilities.md`, `docs/pets.md`, `docs/company_size.md`. The first two are settled in their main lines
   (a pet goes in the **usable-item slot**, a quiver or an animal; no limit to them; dead when it falls; the common market only Common gear, anything better extremely rare and dear). **Step 44 is new**: no limit to the company, held back
   by money and food alone; warbands whose numbers scale with it, some less and some far more; a battlefield sized by the battle. **All three are settled with the owner.** The order: **44a, 44b**, then **42a**, then **43a** (40g, Steam, is left for later).
-  **44a, warbands that scale, is done** (2026-12-23, save version 67). **Next: 44b**, the limit of ten gone and a battlefield sized by the battle (until then no side has more than 30: `BandSize.MOST`).
-  **Worth a look in play**: whether the sizes are told well enough to choose one's fights, whether Orcs at *Strong* are too hard now for eight or ten (2 of 4 won in the runs), whether a host is fun to run from.
+  **44a, warbands that scale, is done** (2026-12-23, save version 67). **44b, the limit of ten gone and a battlefield sized by the battle, is done too** (2026-12-23, no new save version).
+  **Next: 42a**, the houses a settlement has drawn at random and its new front page, then 43a, the first dogs. 44c (pay, loot and wages at every size, not tuned yet for more than ten) and 44d (choosing who fights, fighters
+  handed to the AI) come after them.
+  **Worth a look in play**: whether the sizes are told well enough to choose one's fights, whether Orcs at *Strong* are too hard now for eight or ten (2 of 4 won in the runs), whether a host is fun to run from; a battle of forty or more, how long it takes and whether it stays clear, on the work PC too.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (`docs/world_map_overhaul.md`; the
   owner: "way too bare bones... loads of new tiles for everything"): mountains of many sizes that join into ranges, seamless woods, swamps as a new terrain, all from Gemini.
   **Nothing of it is in the game yet**: the plan is a draft (the swamps' rules are suggestions for the owner), and the temperate lands' eleven pictures are written
@@ -47,7 +49,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Step 40, playing together: settled with the owner** (2026-12-22, `docs/coop.md`, every suggested answer accepted): one shared company, each fighter with a player of their
   own; local co-op first, then online battles, then the online map. **40a, local co-op for two, is done** (2026-12-22, save version 66).
   **40c, the same battle on every PC, is done too** (2026-12-22, no new save version; nothing of it shows in the game). **Left of it, on the work PC**:
-  `git pull`, then `& .\tools\coop_check.ps1` (about a minute): it plays thirteen battles recorded on the home PC again and must say all came out the
+  `git pull`, then `& .\tools\coop_check.ps1` (about a minute): it plays fourteen battles recorded on the home PC again and must say all came out the
   same. If one came apart it says at which turn and in what: put that in front of Claude. If the battle's scripts changed in between, record again first
   (`-Record`, at home) and push.
   **40d, online battles, is done** (2026-12-23, no new save version): a friend joins by address (the README's *Playing together*), is let in, and plays
@@ -574,6 +576,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 44b, a company without a limit, and a battlefield sized by the battle** (2026-12-23, no new save version; `docs/company_size.md`, the README's *The company has no limit* and *A larger battle has a larger board*).
+  - **The limit is gone** everywhere it was asked for: hiring, those who come back, events, the windows, another PC's messages (which may speak of 200). A settlement's window tells the food days beside the wages, the true limits.
+  - **The board**: 24 by 16 up to 32 fighters, then 12 tiles for each (`BattleGrid.size_for`); the lines as far apart as ever, deeper when they must be; ambushes and camps on the larger ones too, a host lying farther off when the
+    near cover is full. A band has 80 at the most.
+  - **The view**: a large board opens at half size, with a step farther out and one closer; a click on the turn order, or `C`, brings the view to a fighter.
+  - **The windows**: the side panel's list scrolls past two fifths of the screen; the Company screen's list has five orders and stays where it was scrolled; long lines of names are cut short. Looked at with thirty people, in Portuguese.
+  - **Found on the way**: two of a large company often had the same name, and what a battle reports of its people goes by names: the second is "Simon Lightfoot II" now. The pause menu's tooltip spoke of recruits; it speaks of gold and wages.
+  - **Speed**: with eighty on the field half of every turn went to the fog asking everybody about whoever lies low; it asks only those near enough, with the same answer (tested), and a turn takes about 0.1 s of the machine's time.
+  - `--company-size=N` works with `--new-game` too. The coop records are recorded again, with a fourteenth battle on a larger board.
+  - **Tests**: the combat test (the sizes, up to 160 fighters lined up, ambushed and asleep, the quicker look), the battle input test (the wheel's three steps, the turn order's click, `C`), the progression test (thirty hired, names, orders, the save).
 - **Step 44a, warbands that scale with the company** (2026-12-23, save version 67; `docs/company_size.md`, the README's *Warbands grow with the company*). A band's list of fighters is multiplied by the company's size over
   the size it was tuned for (5 up to Strong, 8 above), counted when they meet, and by a size of its own: stragglers, small, usual, large, a host, or a number that does not scale. Lairs, raids, escorts' ambushes and events'
   fights by the same rule. Only numbers grow; leaders one for each doubling. Whoever is left after a fight is not joined by others.
@@ -4541,5 +4553,5 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     first two dogs; **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order of 42, 43 and 44
     is in `docs/pets.md`.
 44. **A company without a limit** (the owner, 2026-12-23: "as big as he wants, with the only constraints being supplies and money... hostile warbands also should NOT have fixed number of units and scale with the company", as in
-    Wartales). **Settled** in `docs/company_size.md`. Parts: ~~**44a** warbands that scale, each with a size of its own~~ (done 2026-12-23); **44b** the limit gone, a board sized by the battle, the lists and windows; **44c** pay, loot and wages at every size; **44d** choosing who fights, and fighters
+    Wartales). **Settled** in `docs/company_size.md`. Parts: ~~**44a** warbands that scale, each with a size of its own~~ (done 2026-12-23); ~~**44b** the limit gone, a board sized by the battle, the lists and windows~~ (done 2026-12-23); **44c** pay, loot and wages at every size; **44d** choosing who fights, and fighters
     handed to the AI. Before the pets and the shops, whose numbers rest on it.

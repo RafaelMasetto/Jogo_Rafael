@@ -44,6 +44,7 @@ func _ready() -> void:
 	await _test_third_actions()
 	await _test_fighting_styles()
 	await _test_shared_mechanics()
+	await _test_big_board()  # step 44b
 	await _test_ambushed()
 	await _test_camp_at_night()
 	await _test_placing()
@@ -205,6 +206,54 @@ func _test_spotted() -> void:
 	_check(mover.cell == Vector2i(x, 4), "spotted: an enemy already in sight stops nobody")
 	b.units = kept
 	b.refresh_fog()
+
+## Step 44b: a battle of sixty: a larger board, opened at half size with a step of the wheel each way; a click on the turn order and C move the view.
+func _test_big_board() -> void:
+	var kept := [Game.debug_enemy_faction, Game.debug_enemy_tier, Game.debug_seed, Game.debug_company_size, Game.debug_band_size]
+	Game.debug_enemy_faction = "bandits"
+	Game.debug_enemy_tier = 3
+	Game.debug_seed = 44
+	Game.debug_company_size = 30
+	Game.debug_band_size = "even"
+	var b: Battle = BATTLE_SCENE.instantiate()
+	b.set_process(false)
+	add_child(b)
+	var small := _battle
+	_battle = b
+	_check(b.units.size() >= 58 and b.map_size == BattleGrid.size_for(b._debug_fighters(), Vector2i(24, 16)) and b.map_size.x > 24
+		and b.grid.width == b.map_size.x and b.board_pixels() == Vector2(b.map_size) * BattleGrid.TILE, "big board: %d fighters on %s" % [b.units.size(), b.map_size])
+	if b.fit_zoom < 0.45:
+		_check(b.zoom_steps() == [b.fit_zoom, 0.5, 1.0] and b.zoom == 0.5 and b.close_up(), "big board: opened at half size (%s)" % [b.zoom_steps()])
+		var at := b.view_rect.get_center()
+		_mouse_button(MOUSE_BUTTON_WHEEL_DOWN, at, true)
+		_check(is_equal_approx(b.zoom, b.fit_zoom) and not b.close_up(), "big board: the wheel down shows all of it")
+		_check(b.board_to_screen(b.board_pixels()).x <= b.view_rect.end.x + 1.5 and b.board_to_screen(b.board_pixels()).y <= b.view_rect.end.y + 1.5, "big board: to its corners")
+		_mouse_button(MOUSE_BUTTON_WHEEL_DOWN, at, true)
+		_check(is_equal_approx(b.zoom, b.fit_zoom), "big board: and no farther")
+		_mouse_button(MOUSE_BUTTON_WHEEL_UP, at, true)
+		_check(b.zoom == 0.5, "big board: the wheel up, a step closer")
+		_mouse_button(MOUSE_BUTTON_WHEEL_UP, at, true)
+		_check(b.zoom == 1.0, "big board: and close up")
+		_mouse_button(MOUSE_BUTTON_WHEEL_DOWN, at, true)
+		var who: BattleUnit = b.units.filter(func(u): return u.is_company() and u != b.current)[-1]
+		b.hud.queue_clicked.emit(who)
+		for _i in 90:
+			await get_tree().process_frame
+		_check(b.cam_center.distance_to(b._clamp_center(who.position, b.zoom)) < 2.0, "big board: a click on the turn order brings the view to them")
+		if b.current != null and b.shown(b.current):
+			_press(KEY_C)
+			for _i in 90:
+				await get_tree().process_frame
+			_check(b.cam_center.distance_to(b._clamp_center(b.current.position, b.zoom)) < 2.0, "big board: C, to whoever acts")
+	_battle = small
+	b.queue_free()
+	await get_tree().process_frame
+	Game.debug_enemy_faction = kept[0]
+	Game.debug_enemy_tier = kept[1]
+	Game.debug_seed = kept[2]
+	Game.debug_company_size = kept[3]
+	Game.debug_band_size = kept[4]
+
 
 ## Step 36c: a battle that begins with an ambush: the company in a column in the middle, the enemy on both sides, beside cover and lying low
 ## out of their near sight, the slow caught off guard and last to act.

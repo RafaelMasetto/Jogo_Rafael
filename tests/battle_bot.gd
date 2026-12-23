@@ -5,7 +5,7 @@ extends RefCounted
 
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
 
-## The battles played: Game's tester options for each. Every people, and every way a battle begins.
+## The battles played: Game's tester options for each. Every people, every way a battle begins, and one on a larger board.
 const BATTLES := {
 	"bandits": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2},
 	"orcs": {"debug_enemy_faction": "orcs", "debug_enemy_tier": 3, "debug_company_level": 6, "debug_company_gear": 2},
@@ -20,6 +20,7 @@ const BATTLES := {
 	"asleep": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 1, "debug_camp": "asleep", "debug_battle_hour": 23, "debug_battle_terrain": "forest"},
 	"lair": {"debug_enemy_faction": "undead", "debug_enemy_tier": 1, "debug_camp": "lair", "debug_battle_hour": 23, "debug_battle_terrain": "lair"},
 	"allies": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_allies": ["militia", "militia", "militia_archer"], "debug_vip": true},
+	"large": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_company_size": 16, "debug_band_size": "even", "debug_company_level": 5},  # step 44b: a larger board
 }
 
 ## Real seconds a battle may take before it counts as stuck.
@@ -125,7 +126,7 @@ static func play_again(host: Node, record: Dictionary, poke := false) -> Battle:
 static func look_around(b: Battle, rng: RandomNumberGenerator) -> void:
 	match rng.randi_range(0, 30):
 		0, 1, 2, 3:
-			var c := Vector2i(rng.randi_range(0, Battle.MAP_W - 1), rng.randi_range(0, Battle.MAP_H - 1))
+			var c := Vector2i(rng.randi_range(0, b.map_size.x - 1), rng.randi_range(0, b.map_size.y - 1))
 			Game.screenshot_mouse = b.board_to_screen(b.grid.cell_to_world(c))
 			b._update_hover()
 		4:

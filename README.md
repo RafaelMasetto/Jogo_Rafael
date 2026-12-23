@@ -111,8 +111,8 @@ or just open `project.godot` in an installed Godot 4.7.
     like any outcome, and the traits play in (a Grasping one listens to gold, a Brave one to shame, a Skittish one to
     threats). If it fails they **desert**: gone for good, with what they wear.
   - **Leaving for a while**: a blessing (the harvest, a marriage) or the watch taking someone away sends a member
-    off for some days, kept with their gear, level and skills; not paid while away. When their day comes (and the
-    company has room), their **return event** comes at the next camp, before any other (step 15d): back from the
+    off for some days, kept with their gear, level and skills; not paid while away. When their day comes,
+    their **return event** comes at the next camp, before any other (step 15d): back from the
     harvest with a gift from home; word from the married one's village (half the time they come back, half the time
     a brother or sister comes in their place, with their old kit for the stash); out of the lockup (bitter, maybe a
     lair revealed, or Cautious, Steady or Hot-headed); the sword-master's pupil (a skill point and the first skill of
@@ -252,9 +252,11 @@ or just open `project.godot` in an installed Godot 4.7.
   warband on the map, in the tooltips (with the kinds of fighters, never how many of each), in the encounter
   windows and in the contracts (`GameData.SIZE_WORDS`). Beside it, how they stand to the company ("about twice the company"),
   and the word on the map is pale, amber (more than the company) or red (twice as many or more).
+- **The company has no limit** (step 44b, the owner): as many as it can pay and feed. A fighter who joins with a name already taken is told apart by a
+  number ("Simon Lightfoot II"). The side panel's list scrolls, and the Company screen's stands as they joined, by level, the wounded first, by weapon or by player.
 - **Warbands grow with the company** (step 44a, `BandSize`, `docs/company_size.md`): a band's list of fighters is multiplied by the
-  company's size over the size it was tuned for (5 up to Strong, 8 above), counted when they meet; half the list at the least, 30 at the
-  most until the battlefield grows (44b). **Only their number grows, never their level or gear**, and a band has hardly more
+  company's size over the size it was tuned for (5 up to Strong, 8 above), counted when they meet; half the list at the least, 80 at the
+  most in one battle (`BandSize.MOST`). **Only their number grows, never their level or gear**, and a band has hardly more
   leaders: one for each doubling. Each band also has **a size of its own**, rolled when it appears and told by its tooltip:
 
   | Size | Of the usual number | How often | On the march |
@@ -482,7 +484,7 @@ orders sent between them, so a battle has to come out the same on each from the 
 - **A battle is written down as it goes** (`BattleRecord`): how it began (the company, the band, the allies, the seed and what else it reads of the
   campaign), the orders, and a fingerprint of all the rules read at the end of each turn. The last battle played by hand stays in
   `last_battle.json`, beside the saves folder; `--replay=FILE` plays one again and says at which turn, and in what, it came apart, if it does.
-- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes thirteen battles into `tests/coop_records/` (every people, every way a battle
+- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes fourteen battles into `tests/coop_records/` (every people, every way a battle
   begins); committed and pulled, `tools\coop_check.ps1` on the other plays them again and compares every turn. About a minute each.
 
 ### Progression
@@ -1651,7 +1653,8 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 | See hit chance / damage | Hover over the enemy (out of reach: the path to strike it from, and the AP left) |
 | Everyone's odds and the enemies' reach | Hold `Alt` |
 | A unit's full sheet (gear, trait, skills, wounds) | Right click on it or on its portrait in the turn order (`Esc` or any click closes it) |
-| The whole board, or close up (step 34-0) | The mouse wheel (up: close up, where the mouse is; down: the whole board) or `Z` |
+| The whole board, or close up (step 34-0) | The mouse wheel (up: a step closer, where the mouse is; down: a step back, to the whole board) or `Z`; a large battle's board has a step between the two (44b) |
+| Bring the view to a fighter (step 44b) | A click on their portrait in the turn order; `C` for whoever acts |
 | Move the view, close up | The arrow keys, dragging with the right or middle mouse button, or the mouse at the window's edge |
 | Wait (move your turn to the end of the round) | `W` or the *Wait* button |
 | End turn (or close the tip shown) | `Space` or the *End turn* button |
@@ -1799,6 +1802,10 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   where the mouse is, and back. Close up, the view follows whoever acts (when they stand outside its middle) and moves
   with the arrow keys, a right or middle drag, or the mouse at the window's edge. The labels over the fighters (the odds
   under `Alt`, the floating words) keep their size at either zoom.
+- **A larger battle has a larger board** (step 44b, the owner; `BattleGrid.size_for`, `Battle.map_size`): 24 by 16 up to 32 fighters, both sides and
+  allies together, and about 12 tiles for each beyond that: 28 by 18 for 40, 34 by 22 for 60, 38 by 26 for 80, 54 by 36 for 160, 72 by 48 at the most. The front
+  lines start as far apart as ever; the room goes to the sides and behind. It opens at half size on its middle, and the wheel has a step farther out, to
+  the whole of it. Lines that three columns do not hold stand deeper.
 - **Deploying** (step 34-0): each army stands **nearer the middle**, three columns deep (`BattleGrid.front_column`): the
   melee in the front column, the shooters behind, the reserve a step ahead; the front lines start **11 tiles apart**
   (`BattleGrid.DEPLOY_GAP`), so they meet in the second or third round, and behind each army is room to flank, fall
@@ -2420,7 +2427,7 @@ tests/combat_test.tscn        automated test of line of sight, the Load (35a: th
 tests/coop_test.tscn          automated test of playing together (step 40a): names, fighters shared out, handed over and hired, a campaign
                               shared halfway and back, the save, older and broken saves, the new campaign's question, the
                               Players window, the marks in a real battle, the call of the next player, the level ups by
-                              player; and none of it for somebody alone; orders that are none, or refused (40c); thirteen
+                              player; and none of it for somebody alone; orders that are none, or refused (40c); fourteen
                               battles, and a campaign's, recorded and played again the same turn by turn (tests/battle_bot.gd
                               gives the orders), at other speeds, in Portuguese and with the mouse wandering; what comes from
                               another PC looked at before it is used, and who gets in (40d); a friend looking on (40e): the
@@ -2963,7 +2970,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   with `-File` a list arrives as one number
 - `--company-level=N`: (standalone battle) the company grows to level N and spends its skill points from its pools, as an
   enemy of a kit does, so the balance runs try the trees on both sides (`tools\balance_runs.ps1 -CompanyLevel 11`)
-- `--company-size=N`: (standalone battle) the company has N people (1 to 10), the five backgrounds over again (step 23e;
+- `--company-size=N`: (standalone battle) the company has N people (1 to 200), the five backgrounds over again; with `--new-game`, a campaign that begins with N (step 44b) (step 23e;
   `tools\balance_runs.ps1 -CompanySize 8`)
 - `--band-size=KIND`: (standalone battle) the enemies are as many as a band of that size against this company (`stragglers`, `small`, `even`,
   `large`, `host`; without it, the list as it is; step 44a, `tools\balance_runs.ps1 -BandSize even`)

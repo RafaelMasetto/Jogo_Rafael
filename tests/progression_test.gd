@@ -23,6 +23,7 @@ func _ready() -> void:
 	_test_art()
 	_test_company_ui()
 	_test_breakdowns()
+	_test_large_company()  # step 44b
 	if OS.get_cmdline_user_args().has("--showcase"):
 		_make_showcase()
 	if _failures.is_empty():
@@ -1801,6 +1802,60 @@ func _find_button(root: Node, prefix: String) -> Button:
 		if b.text.begins_with(prefix) and b.is_inside_tree() and not b.is_queued_for_deletion():
 			return b
 	return null
+
+
+## Step 44b: a company of any size: hired past ten, whoever was away comes back to it, saved whole; the list's orders, and where it was scrolled.
+func _test_large_company() -> void:
+	_new_campaign(44)
+	var town: Town = Game.world.towns[0]
+	Game.visit_town(town)
+	Game.gold = 1000000
+	while Game.company.size() < 30:
+		if town.recruits.is_empty():
+			town.recruits.append(Combatant.create_recruit("farmer", Game.rng))
+		var before := Game.company.size()
+		Game.hire(town, 0)
+		if Game.company.size() != before + 1:
+			break
+	_check(Game.company.size() == 30, "thirty hired (%d)" % Game.company.size())
+	var twin := Combatant.create_recruit("farmer", Game.rng)
+	twin.display_name = Game.company[2].display_name
+	Game.join_company(twin)
+	var third := Combatant.create_recruit("farmer", Game.rng)
+	third.display_name = Game.company[2].display_name
+	Game.join_company(third)
+	_check(twin.display_name == Game.company[2].display_name + " II" and third.display_name == Game.company[2].display_name + " III", "nobody shares a name: %s" % third.display_name)
+	var names := {}
+	for m in Game.company:
+		names[m.display_name] = true
+	_check(names.size() == Game.company.size(), "all of them apart")
+	Game.company.resize(30)
+	Game.send_away(Game.company[3], 1, "training", 60)
+	Game.away[0]["why"] = "none"
+	Game.advance_time(2.1, false)
+	_check(Game.company.size() == 30 and Game.away.is_empty(), "whoever was away comes back, however many there are")
+	var again := Game.to_save_dict()
+	_check(Game.apply_save_dict(JSON.parse_string(JSON.stringify(again))) and Game.company.size() == 30, "and all of them are saved")
+	for i in Game.company.size():
+		Game.company[i].level = 1 + (i * 7) % 11
+	Game.company[20].hp = 1
+	var by_level := CompanyScreen.in_order("level")
+	_check(range(29).all(func(i): return Game.company[by_level[i]].level >= Game.company[by_level[i + 1]].level) and by_level.size() == 30, "by level, the highest first")
+	_check(CompanyScreen.in_order("health")[0] == 20 or not Game.company[CompanyScreen.in_order("health")[0]].injuries.is_empty(), "the wounded first")
+	_check(CompanyScreen.in_order("joined") == range(30), "as they joined")
+	var by_weapon := CompanyScreen.in_order("weapon").map(func(i): return Game.company[i].weapon()["ranged"])
+	_check(by_weapon.rfind(false) < by_weapon.find(true) or not by_weapon.has(true), "by weapon, the shooters last")
+	for by in CompanyScreen.ORDERS:
+		_check(CompanyScreen.order_name(by) != "", "%s: a name" % by)
+	CompanyScreen.order_by = "level"
+	var screen := CompanyScreen.new(by_level[0])
+	var first := screen.find_child("Member_*", true, false) as Button
+	_check(first != null and first.name == "Member_%d" % by_level[0] and screen.find_children("Member_*", "Button", true, false).size() == 30, "the screen lists them all, in that order")
+	screen._select(by_level[5])
+	_check(screen.selected == by_level[5], "a click still picks the fighter it shows")
+	screen.free()
+	CompanyScreen.order_by = "joined"
+	_check(UIStyle.some_names(["A", "B"]) == "A, B" and UIStyle.some_names(["A", "B", "C", "D", "E", "F", "G", "H"]) == "A, B, C, D, E and 3 more", "a line of names, cut short")
 
 
 # ------------------------------------------------------------------ showcase for screenshots

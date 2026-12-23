@@ -3,7 +3,7 @@
 The owner (2026-12-23): no limit at all to how many the company holds: "as big as he wants, with the only constraints being supplies and money", as in Wartales; and **hostile warbands with no fixed
 number of fighters, but scaled to the company**.
 
-**Settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **44a is in the game** (2026-12-23, save version 67); the rest is not yet.
+**Settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **44a and 44b are in the game** (2026-12-23, save version 67); the rest is not yet.
 
 ## How it is today
 
@@ -49,7 +49,7 @@ And the rest:
 - **Counted when the fight begins**, not when the band appears: nobody gains by hiring after they have seen it. The map tells the band's name and strength; the number shown is the one the company would meet now.
 - **Who counts**: everyone who goes into the battle. A pet counts as half. The militia that comes to help does not: it is a reward.
 - **A small company meets fewer**: the even number goes down with it, to half the list at the least, and the band's own size counts on top. So a company of four of the best is a way to play too.
-- Until 44b no side has more than 30: the board has no room for more.
+- A band has 80 at the most in one battle (`BandSize.MOST`): past that the turns take too long (below).
 - Raids, ambushes, night attacks and events' fights by the same rule. A lair has a size of its own too, but never keeps to a number: it is what the company goes looking for.
 
 ## Money and food do the limiting
@@ -69,16 +69,17 @@ If enemies, loot and pay all grew with the company, a big one would be as easy t
 
   | Fighters in all | up to 32 | 40 | 60 | 80 | 120 | 160 |
   |---|---|---|---|---|---|---|
-  | Board | 24 × 16 | 28 × 18 | 34 × 22 | 38 × 26 | 46 × 32 | 54 × 36 |
+  | Board | 24 × 16 | 28 × 18 | 34 × 22 | 38 × 26 | 48 × 32 | 54 × 36 |
 
 - **The lines still start as far apart as now** (`BattleGrid.DEPLOY_GAP`), so a big battle does not open with three rounds of walking. The room goes to the sides and behind, for flanking and falling back, and the lines stand deeper.
 - **It can be done**: the land is already laid for any width and height (`BattleGrid.generate`), with trees and rocks by the tile. What is fixed is two numbers in `Battle` (`MAP_W`, `MAP_H`), used in about twenty places of the battle and thirty of the tests.
 - **The view** shows the whole board at half size today. From about 34 by 22 that no longer fits a small screen, so it needs one step farther out, and a way to jump to whoever acts.
-- **Nobody is left out in silence.** If a PC cannot bear more than some number at once, to be measured, the rest wait behind and come in at their edge as room is made.
+- **Nobody is left out in silence.** Lines deeper than three columns stand behind, and a board of 72 by 48 holds more than two bands of 80. So nobody waits for room, as first drafted.
 - **Choosing who fights is the player's choice each time** (the owner): the window before a battle has *Fight*, with everyone, and *Choose who fights*. Those left out guard the camp and learn nothing; the enemies scale to those who go. In an ambush or at night there is no
   choosing. In co-op the captain chooses.
 - **On their own**: a button that hands a fighter to the AI, for one turn or the whole battle (the same as the pets').
-- To measure: the time of a round with 40 and 80 on the field, on the work PC's weak card too.
+- **Measured** on the home PC, the AI on both sides (44b): a turn takes the machine under 0.1 s with 40 on the field, about 0.1 s with 80 and 0.3 s with 120, besides what is seen of it; opening a battle of 80 takes about 6 s (everybody's figure is made up from its layers, once).
+  Half of each turn was the fog asking every fighter about whoever lies low; it asks only those near enough now. **The work PC is still to be tried.**
 
 ## The windows
 
@@ -90,7 +91,7 @@ Co-op messages keep a bound (200), only so that nonsense from afar is refused.
 ## The parts
 
 - ~~**44a. Warbands that scale**~~ (done 2026-12-23): the rule, each band's own size, lairs and events, the map's words and counts, the hosts' slower march; the limit still 10. Balance runs with 4, 8 and 10 against today's.
-- **44b. The limit goes**: every place that looks at it; the board sized by the battle and the farther view; nobody left out; the lists and windows.
+- ~~**44b. The limit goes**~~ (done 2026-12-23): every place that looks at it; the board sized by the battle and the farther view; nobody left out; the lists and windows.
 - **44c. Money**: pay, loot and wages at 5, 10, 20 and 30, by the march simulator and balance runs.
 - **44d. Choosing who fights**, and *On their own*.
 

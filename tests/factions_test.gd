@@ -83,7 +83,7 @@ func _test_band_sizes() -> void:
 		"Raiders against 5, 8, 20 and 4")
 	_check(BandSize.count(8, 4, 8) == 8 and BandSize.count(8, 4, 4) == 4 and BandSize.count(8, 4, 1) == 4, "Robber knights are tuned for 8; half the list at the least")
 	_check(BandSize.count(7, 2, 8, 0.5) == 6 and BandSize.count(7, 2, 8, 2.0) == 22, "stragglers and a host of them")
-	_check(BandSize.count(13, 2, 30, 2.5) == BandSize.MOST, "never more than the board has room for")
+	_check(BandSize.count(13, 2, 60, 2.5) == BandSize.MOST, "never more than a battle can bear")
 	_check(BandSize.count(7, 2, 5, 1.0, 12) == 12 and BandSize.count(7, 2, 20, 1.0, 12) == 12, "a number of its own does not scale")
 	_check(BandSize.count(3, 0, 4, 0.5) == 2 and BandSize.count(1, 0, 4, 0.5) == 1 and BandSize.count(7, 2, 0) == 7, "two at the least; no company: the list")
 	# Its size: every kind turns up about as often as it should; hosts only where they may be; a garrison never keeps to a number.

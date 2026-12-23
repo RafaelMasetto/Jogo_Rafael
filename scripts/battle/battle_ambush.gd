@@ -31,8 +31,10 @@ func marchers() -> int:
 ## The column: two rows in the middle (on the road, where there is one near it), filled from the middle out: a wagon, whoever must live
 ## and the shooters inside, the rest at its two ends. "groups": [[combatants, allies], ...].
 func march(groups: Array) -> void:
-	var mid := Battle.MAP_W / 2
-	for y in range(6, 9):
+	var mid := battle.map_size.x / 2
+	var half := battle.map_size.y / 2  # step 44b: the middle of this battle's board
+	rows = Vector2i(half - 1, half)
+	for y in range(half - 2, half + 1):
 		if str(battle.grid.terrain.get(Vector2i(mid, y), "")) == "road":
 			rows = Vector2i(y, y + 1)
 	var all: Array = []
@@ -42,7 +44,7 @@ func march(groups: Array) -> void:
 	var order := range(all.size())
 	order.sort_custom(func(a, b): return all[a][2] < all[b][2] or (all[a][2] == all[b][2] and a < b))
 	var slots: Array = []
-	for i in Battle.MAP_W:
+	for i in battle.map_size.x:
 		var x := mid + (ceili(i / 2.0) if i % 2 == 1 else -i / 2)
 		for y in [rows.x, rows.y]:
 			var c := Vector2i(x, y)
@@ -58,14 +60,21 @@ func march(groups: Array) -> void:
 func hide(enemies: Array, allies := false) -> void:
 	var column := battle.units.filter(func(u): return u.team == marchers()).map(func(u): return u.cell)
 	var spots: Array = [[], []]
-	for x in Battle.MAP_W:
-		for y in Battle.MAP_H:
+	var out: Array = []  # step 44b: farther off, for a host too large to lie so near
+	for x in battle.map_size.x:
+		for y in battle.map_size.y:
 			var c := Vector2i(x, y)
 			if not battle.grid.is_walkable(c) or battle.unit_at(c) != null or (y >= rows.x and y <= rows.y):
 				continue
 			var d: int = column.map(func(o): return BattleGrid.manhattan(o, c)).min()
 			if d >= NEAR and d <= FAR + 2:
 				spots[0 if y < rows.x else 1].append([c, d])
+			elif d > FAR + 2:
+				out.append([c, d])
+	out.sort_custom(func(a, b): return [a[1], a[0].x, a[0].y] < [b[1], b[0].x, b[0].y])
+	while mini(spots[0].size(), spots[1].size()) < ceili(enemies.size() / 2.0) + 1 and not out.is_empty():
+		var far: Array = out.pop_front()
+		spots[0 if far[0].y < rows.x else 1].append(far)
 	var order := range(enemies.size())
 	order.sort_custom(func(a, b):
 		var ra := _rank(enemies[a])
@@ -96,7 +105,7 @@ func hide(enemies: Array, allies := false) -> void:
 			continue
 		u.cell = spots[side][best][0]
 		u.position = battle.grid.cell_to_world(u.cell)
-		u.face_towards(battle.grid.cell_to_world(Vector2i(Battle.MAP_W / 2, rows.x)))
+		u.face_towards(battle.grid.cell_to_world(Vector2i(battle.map_size.x / 2, rows.x)))
 		spots[side].remove_at(best)
 		placed[side] += 1
 		u.low = battle.fog and battle.grid.cover_beside(u.cell) and not GameData.kin_of(c.kit_id) == "undead"
@@ -137,8 +146,8 @@ func place_block_reason(u: BattleUnit, c: Vector2i) -> String:
 ## Step 36e: every tile where "u" may lie in wait.
 func places_for(u: BattleUnit) -> Array:
 	var cells: Array = []
-	for x in Battle.MAP_W:
-		for y in Battle.MAP_H:
+	for x in battle.map_size.x:
+		for y in battle.map_size.y:
 			if place_block_reason(u, Vector2i(x, y)) == "":
 				cells.append(Vector2i(x, y))
 	return cells
@@ -150,7 +159,7 @@ func place(u: BattleUnit, c: Vector2i) -> bool:
 	u.low = false
 	u.cell = c
 	u.position = battle.grid.cell_to_world(c)
-	u.face_towards(battle.grid.cell_to_world(Vector2i(Battle.MAP_W / 2, rows.x)))
+	u.face_towards(battle.grid.cell_to_world(Vector2i(battle.map_size.x / 2, rows.x)))
 	u.low = battle.fog
 	battle.refresh_fog()
 	return true

@@ -23,6 +23,11 @@ const NODE_FONT := 12
 ## Step 40a: the width of the stripe in the player's colour on a fighter's button.
 const PLAYER_STRIPE := 5.0
 
+## Step 44b: the orders the list may stand in, for a company of any size; the company itself keeps the order they joined in.
+const ORDERS := ["joined", "level", "health", "weapon", "player"]
+static var order_by := "joined"
+var _roster_scroll: ScrollContainer
+
 var selected := 0
 var _picks: Array = []   # stats chosen in the level-up in progress
 var _skill_pick := ""   # skill selected on the tree (learned or not)
@@ -43,6 +48,7 @@ func look_again() -> void:
 
 
 func _rebuild() -> void:
+	var was_at := _roster_scroll.scroll_vertical if _roster_scroll != null and is_instance_valid(_roster_scroll) else -1
 	UIStyle.clear_children(self)
 	if Game.company.is_empty():
 		add_child(UIStyle.label(tr("Nobody in the company."), 18))
@@ -74,6 +80,7 @@ func _rebuild() -> void:
 	else:
 		body.add_child(_build_detail(Game.company[selected]))
 	_add_close_button()
+	_keep_place.call_deferred(was_at)
 
 
 func _add_close_button() -> void:
@@ -85,17 +92,89 @@ func _add_close_button() -> void:
 
 # ------------------------------------------------------------------ list on the left
 
+## Step 44b: the list stays where it was scrolled to; opened on somebody far down it, it shows them.
+func _keep_place(was_at: int) -> void:
+	if _roster_scroll == null or not is_instance_valid(_roster_scroll) or not _roster_scroll.is_inside_tree():
+		return
+	await get_tree().process_frame  # the list has its height only then
+	if _roster_scroll == null or not is_instance_valid(_roster_scroll):
+		return
+	if was_at >= 0:
+		_roster_scroll.scroll_vertical = was_at
+		return
+	var b := _roster_scroll.find_child("Member_%d" % selected, true, false) as Control
+	if b != null:
+		_roster_scroll.ensure_control_visible(b)
+
+
+## The places in the company, in the list's order ("by": ORDERS). Whoever is alike stays in the order they joined.
+static func in_order(by: String) -> Array:
+	var places := range(Game.company.size())
+	var key := func(i: int):
+		var m: Combatant = Game.company[i]
+		match by:
+			"level":
+				return -m.level
+			"health":  # the worst off first
+				return float(m.hp) / maxi(1, m.max_hp) - (1.0 if not m.injuries.is_empty() else 0.0)
+			"weapon":  # with a bow last, and alike together
+				return "%d%s" % [1 if m.weapon()["ranged"] else 0, m.weapon_family()]
+			"player":
+				return m.player
+		return 0
+	places.sort_custom(func(a, b):
+		var ka = key.call(a)
+		var kb = key.call(b)
+		return ka < kb if ka != kb else a < b)
+	return places
+
+
+static func order_name(by: String) -> String:
+	match by:
+		"level":
+			return Loc.t("By level")
+		"health":
+			return Loc.t("The wounded first")
+		"weapon":
+			return Loc.t("By weapon")
+		"player":
+			return Loc.t("By player")
+	return Loc.t("As they joined")
+
+
 func _build_roster() -> Control:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	if Game.company.size() > 1:
+		var pick := OptionButton.new()
+		pick.name = "RosterOrder"
+		pick.focus_mode = Control.FOCUS_NONE
+		pick.add_theme_font_size_override("font_size", 13)
+		pick.tooltip_text = tr("The order of this list. The company itself stays as it is.")
+		var orders: Array = ORDERS.filter(func(o): return o != "player" or Players.shared())
+		if not orders.has(order_by):
+			order_by = "joined"
+		for o in orders:
+			pick.add_item(order_name(o))
+		pick.select(orders.find(order_by))
+		pick.item_selected.connect(func(i: int):
+			order_by = orders[i]
+			_rebuild())
+		col.add_child(pick)
 	var scroll := ScrollContainer.new()
+	_roster_scroll = scroll
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(scroll)
 	scroll.custom_minimum_size = Vector2(250, 0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 4)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
-	for i in Game.company.size():
+	for i in in_order(order_by):
 		var m: Combatant = Game.company[i]
 		var b := Button.new()
+		b.name = "Member_%d" % i
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(0, 48)
 		if i == selected:
@@ -155,7 +234,7 @@ func _build_roster() -> Control:
 	var away := AwayList.build()
 	if away != null:
 		list.add_child(away)
-	return scroll
+	return col
 
 
 func _select(index: int) -> void:

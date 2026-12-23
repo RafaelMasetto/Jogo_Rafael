@@ -255,7 +255,7 @@ func refresh_roster() -> void:
 		return
 	_roster_signature = sig
 	UIStyle.clear_children(_roster_box)
-	_roster_title.text = tr("Company  (%d/%d)") % [Game.company.size(), Game.MAX_COMPANY]
+	_roster_title.text = tr("Company  (%d)") % Game.company.size()
 	var pending := Game.pending_level_ups()
 	_btn_company.text = tr("View company  [I]") if pending == 0 else tr("▲ Level up (%d)  [I]") % pending
 	_btn_company.add_theme_color_override("font_color", UIStyle.GOLD if pending > 0 else Color(0.95, 0.89, 0.75))
@@ -296,6 +296,15 @@ func refresh_roster() -> void:
 	_wages_label.text = tr("Wages: %d gold per day") % Game.total_wages()
 	if map != null:
 		map.refresh_player_token()
+
+
+## Step 44b: the roster is as high as it needs, to ROSTER_MOST of the window.
+const ROSTER_MOST := 0.42
+var _roster_scroll: ScrollContainer
+
+
+func _fit_roster() -> void:
+	_roster_scroll.custom_minimum_size.y = minf(_roster_box.get_combined_minimum_size().y, floorf(UIStyle.screen_size().y * ROSTER_MOST))
 
 
 ## Step 21c: a company member on the side panel: who, level and wage, Health, injuries and mood; the Company screen for more.
@@ -470,10 +479,10 @@ func show_town(town: Town) -> void:
 	where_label.tooltip_text = kind_tip(town)  # step 21c
 	where_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	_modal_box.add_child(where_label)
-	var sub := UIStyle.wrapped_label(tr("People: %s   ·   Gold: %d   ·   Company: %d/%d   ·   Wages: %d/day") % [
-		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.MAX_COMPANY, Game.total_wages()], 14, UIStyle.MUTED)
+	var sub := UIStyle.wrapped_label(tr("People: %s   ·   Gold: %d   ·   Company: %d   ·   Wages: %d/day   ·   Food: %d days") % [
+		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.total_wages(), Game.food_days()], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.tooltip_text = tr("People: who live here; the recruits in the tavern are mostly of them.") + "\n" + tr("Company: at most %d members.") % Game.MAX_COMPANY \
+	sub.tooltip_text = tr("People: who live here; the recruits in the tavern are mostly of them.") + "\n" + tr("Company: as many as you can pay and feed. Warbands grow with it.") \
 		+ "\n" + Glossary.tip("wages")  # step 21c
 	sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	_modal_box.add_child(sub)
@@ -545,7 +554,7 @@ func show_town(town: Town) -> void:
 		price.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(price)
 		var b := UIStyle.button(tr("Hire"), 120)
-		b.disabled = Game.gold < Game.hire_cost(town, r) or Game.company.size() >= Game.MAX_COMPANY
+		b.disabled = Game.gold < Game.hire_cost(town, r)
 		b.pressed.connect(map.hire.bind(town, i))
 		UIStyle.deed(b)
 		row.add_child(b)
@@ -1588,8 +1597,7 @@ func show_pause_menu() -> void:
 	_modal_box.add_child(title)
 	var sub := UIStyle.label(tr("Day %d, %02d:00  ·  %d gold") % [Game.day(), Game.hour(), Game.gold], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.tooltip_text = tr("People: who live here; the recruits in the tavern are mostly of them.") + "\n" + tr("Company: at most %d members.") % Game.MAX_COMPANY \
-		+ "\n" + Glossary.tip("wages")  # step 21c
+	sub.tooltip_text = Glossary.tip("gold") + "\n" + Glossary.tip("wages")  # (step 44b: it spoke of the people and the company, which are not on it)
 	sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	_modal_box.add_child(sub)
 	var entries := [
@@ -1906,7 +1914,7 @@ static func supplies_tip() -> String:
 			Supplies.VARIETY_DAYS, kinds, Supplies.variety_mood(kinds)])
 	var hungry := Game.company.filter(func(m): return m.hungry_days > 0)
 	if not hungry.is_empty():
-		lines.append(Loc.t("Hungry: %s. Without food the mood falls, wounds do not heal, and after days they tire, waste away, desert or die.") % ", ".join(
+		lines.append(Loc.t("Hungry: %s. Without food the mood falls, wounds do not heal, and after days they tire, waste away, desert or die.") % UIStyle.some_names(
 			hungry.map(func(m): return "%s (%d)" % [m.display_name, m.hungry_days])))
 	if Game.food_days() < Supplies.LOW_DAYS:
 		lines.append(Loc.t("The food is running out."))
@@ -1927,9 +1935,15 @@ func _build_side_panel() -> void:
 	panel.add_child(col)
 	_roster_title = UIStyle.header(tr("Company"), 16)
 	col.add_child(_roster_title)
+	# Step 44b: a company of any size: the list scrolls past ROSTER_MOST high, and the journal keeps its place.
+	_roster_scroll = ScrollContainer.new()
+	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(_roster_scroll)
 	_roster_box = VBoxContainer.new()
+	_roster_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_roster_box.add_theme_constant_override("separation", 4)
-	col.add_child(_roster_box)
+	_roster_box.minimum_size_changed.connect(_fit_roster)
+	_roster_scroll.add_child(_roster_box)
 	_wages_label = UIStyle.label("", 13, UIStyle.MUTED)
 	_wages_label.tooltip_text = Glossary.tip("wages")  # step 21a
 	_wages_label.mouse_filter = Control.MOUSE_FILTER_PASS

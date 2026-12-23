@@ -119,6 +119,19 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 const DEPLOY_GAP := 11
 
 
+## Step 44b (the owner, 2026-12-23): the board grows with the battle: TILES_EACH tiles for each fighter on it at the start, both sides, three
+## wide to two high, and never smaller than "least" (Battle.MAP_W by MAP_H, which sight, hiding and ambushes were tuned on) nor larger than MOST_TILES.
+const TILES_EACH := 12.0
+const MOST_TILES := Vector2i(72, 48)
+
+
+static func size_for(fighters: int, least: Vector2i) -> Vector2i:
+	if fighters * TILES_EACH <= least.x * least.y:
+		return least
+	var w := ceili(sqrt(fighters * TILES_EACH * 1.5) / 2.0) * 2
+	return Vector2i(clampi(w, least.x, MOST_TILES.x), clampi(roundi(w / 3.0) * 2, least.y, MOST_TILES.y))
+
+
 ## The front column of the side on the left (the company's) or on the right (the enemy's), on a board "w" wide.
 static func front_column(w: int, left: bool) -> int:
 	var f := maxi(1, floori((w - 1 - DEPLOY_GAP) / 2.0))

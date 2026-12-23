@@ -29,6 +29,7 @@ func _ready() -> void:
 	_test_allies()
 	_test_campaign_results()
 	_test_militia()
+	_test_big_battles()  # step 44b
 	_test_feedback()
 	_test_attack_and_fall()
 	_test_battle_pieces()
@@ -2574,6 +2575,90 @@ func _test_allies() -> void:
 	_check(allied.all(func(u): return u.cell.x <= front + 1) and d.units.filter(func(u): return u.cell.x == front + 1).size() == 2,
 		"the allies take the company's side, and a third column once its two are full")
 	_check(d.units.filter(func(u): return u.is_company()).size() == 20, "the company stays the company")
+
+
+## Step 44b: the board grows with the battle, and everybody finds a place on it, in every kind of opening; the lines start as far apart as on
+## the small one; the quicker look for whoever lies low finds the same as the plain one.
+func _test_big_battles() -> void:
+	var least := Vector2i(Battle.MAP_W, Battle.MAP_H)
+	_check(BattleGrid.size_for(0, least) == least and BattleGrid.size_for(32, least) == least, "up to 32 fighters: the board as it was")
+	_check(BattleGrid.size_for(40, least) == Vector2i(28, 18) and BattleGrid.size_for(60, least) == Vector2i(34, 22)
+		and BattleGrid.size_for(80, least) == Vector2i(38, 26) and BattleGrid.size_for(160, least) == Vector2i(54, 36), "40, 60, 80 and 160: larger")
+	_check(BattleGrid.size_for(5000, least) == BattleGrid.MOST_TILES, "and never more than a PC can bear")
+	var last := least
+	for n in range(33, 280):
+		var size := BattleGrid.size_for(n, least)
+		if size.x < last.x or size.y < last.y or size.x % 2 != 0 or size.y % 2 != 0 or size.x * size.y < n * BattleGrid.TILES_EACH * 0.93:
+			_check(false, "%d fighters: a board of %s" % [n, size])
+			break
+		last = size
+	# Lined up: both sides whole, each on a tile of its own, their fronts as far apart as ever.
+	for run in [[10, 30, "forest"], [40, 40, "lair"], [80, 80, "settlement"], [5, 80, "hills"]]:
+		var b := _big_battle(run[0] + run[1], run[2], 440 + run[0])
+		b._spawn_army(_crowd(run[0], false), GameData.TEAM_PLAYER)
+		b._spawn_army(_crowd(run[1], true), GameData.TEAM_ENEMY)
+		_check(b.units.size() == run[0] + run[1] and _stand_apart(b), "%s: everybody has a tile (%d)" % [run, b.units.size()])
+		var left := BattleGrid.front_column(b.map_size.x, true)
+		_check(BattleGrid.front_column(b.map_size.x, false) - left == BattleGrid.DEPLOY_GAP + (b.map_size.x - 1 - BattleGrid.DEPLOY_GAP) % 2, "%s: the lines as far apart as on the small board" % [run])
+		_check(b.units.all(func(u): return (u.cell.x <= left + 1) if u.team == GameData.TEAM_PLAYER else (u.cell.x >= b.map_size.x - 2 - left)), "%s: each on its own side" % [run])
+	# On the march, and asleep in camp.
+	for run in [[12, 60], [40, 80]]:
+		var b := _big_battle(run[0] + run[1], "forest", 450)
+		b.ambush = BattleAmbush.new(b)
+		b.ambush.march([[_crowd(run[0], false), false]])
+		b.ambush.hide(_crowd(run[1], true))
+		_check(b.units.size() == run[0] + run[1] and _stand_apart(b), "ambush, %s: everybody has a tile (%d)" % [run, b.units.size()])
+		var rows := b.ambush.rows
+		_check(absi(rows.x - b.map_size.y / 2) <= 2, "ambush, %s: the column in the middle of the board" % [run])
+		var c := _big_battle(run[0] + run[1], "forest", 451)
+		c.camp = BattleCamp.new(c)
+		var ours := _crowd(run[0], false)
+		c.camp.lay_down([[ours, false]], GameData.TEAM_PLAYER, ours.slice(0, NightWatch.quarter(ours.size())))
+		c.camp.come_upon([[_crowd(run[1], true), false]], GameData.TEAM_ENEMY)
+		_check(c.units.size() == run[0] + run[1] and _stand_apart(c), "camp, %s: everybody has a tile (%d)" % [run, c.units.size()])
+	# Whoever lies low: found by the same fighters as when each is asked in full.
+	var f := _big_battle(60, "forest", 460)
+	f._spawn_army(_crowd(30, false), GameData.TEAM_PLAYER)
+	f._spawn_army(_crowd(30, true), GameData.TEAM_ENEMY)
+	f.fog = true
+	var same := true
+	var found := 0
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 44
+	for round in 30:
+		for u in f.units:  # anywhere, near each other
+			u.cell = Vector2i(dice.randi_range(8, 20), dice.randi_range(4, 16))
+			u.low = dice.randf() < 0.5
+		for u in f.units:
+			var team := GameData.TEAM_ENEMY if u.team == GameData.TEAM_PLAYER else GameData.TEAM_PLAYER
+			var plain := f.units.any(func(o): return o.team == team and o.is_alive() and f.sees_unit(o, u))
+			same = same and f._found_by(team, u) == plain
+			found += 1 if plain else 0
+	_check(same and found > 100 and found < 1700, "whoever lies low is found by the same eyes (%d of 1800)" % found)
+
+
+func _big_battle(fighters: int, kind: String, seed_value: int) -> Battle:
+	var b := _make_battle()
+	b.entities = Node2D.new()
+	b.add_child(b.entities)
+	b.map_size = BattleGrid.size_for(fighters, Vector2i(Battle.MAP_W, Battle.MAP_H))
+	b.rng.seed = seed_value
+	b.grid.generate(b.rng, b.map_size.x, b.map_size.y, kind, "temperate")
+	return b
+
+
+func _crowd(count: int, enemies: bool) -> Array:
+	var kits: Array = ["raider", "raider_archer", "thug"] if enemies else ["swordsman", "archer", "spearman"]
+	return range(count).map(func(i): return Combatant.create(kits[i % 3], _rng, enemies))
+
+
+func _stand_apart(b: Battle) -> bool:
+	var taken := {}
+	for u in b.units:
+		if not b.grid.in_bounds(u.cell) or b.grid.blocked.has(u.cell) or taken.has(u.cell):
+			return false
+		taken[u.cell] = true
+	return true
 
 
 ## Settlements that like the company send their militia (Allies, Game.militia_town).

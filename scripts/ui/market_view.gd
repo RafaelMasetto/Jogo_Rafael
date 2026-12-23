@@ -318,7 +318,7 @@ static func company_compare(id: String) -> String:
 		if lines.size() >= 4:
 			lines.append(Loc.t("...and others."))
 			break
-		lines.append("%s: %s" % [", ".join(by_worn[worn]), GameData.item_compare(id, str(worn))])
+		lines.append("%s: %s" % [UIStyle.some_names(by_worn[worn]), GameData.item_compare(id, str(worn))])
 	return "\n".join(lines)
 
 

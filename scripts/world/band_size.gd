@@ -12,8 +12,8 @@ const EXPECTED := [5, 5, 5, 8, 8, 8]
 ## A small company meets fewer, down to this share of the list.
 const LEAST_SCALE := 0.5
 const LEAST := 2
-## The most on one side, until the battlefield grows with the battle (step 44b): the board has no room for more.
-const MOST := 30
+## The most of them in one battle, however large the company: past this the turns take too long (measured in step 44b).
+const MOST := 80
 ## "share": of the usual number (a range); "weight": how often; "pace": its speed on the map.
 const KINDS := {
 	"stragglers": {"share": [0.5, 0.5], "weight": 15, "pace": 1.0},

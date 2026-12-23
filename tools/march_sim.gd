@@ -47,7 +47,7 @@ func _ready() -> void:
 		var value := str(arg).get_slice("=", 1)
 		match str(arg).get_slice("=", 0):
 			"--days": days = int(value)
-			"--company": company_size = clampi(int(value), 1, Game.MAX_COMPANY)
+			"--company": company_size = clampi(int(value), 1, Game.MOST_TOLD)
 			"--seed": seed_value = int(value)
 			"--terrain": terrain = value
 			"--hunter", "--herbalist", "--blacksmith", "--mule", "--cart": with[str(arg).trim_prefix("--")] = true

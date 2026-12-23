@@ -37,8 +37,10 @@ enum State { BUSY, PLAYER_INPUT, ENDED, PLACING }  # (PLACING: step 36e, before 
 const BOARD_MIN_ORIGIN := Vector2(32, 84)
 ## Step 34-0 (the owner, 2026-12-19): the board is twice as wide and twice as tall as the old 12 by 8, for the late fights'
 ## many fighters. A camera shows it (see *The camera*): the whole board at half size, or close up at full size.
+## Step 44b: this is the smallest board now; a battle of more than 32 has a larger one (BattleGrid.size_for): this battle's is map_size.
 const MAP_W := 24
 const MAP_H := 16
+var map_size := Vector2i(MAP_W, MAP_H)
 const NO_CELL := Vector2i(-1000, -1000)
 
 ## The standalone battle's company: backgrounds, as a new campaign would hire them.
@@ -176,7 +178,9 @@ func _ready() -> void:
 		record.start = BattleRecord.take(rng.seed, campaign)
 
 	if campaign:
-		_build_scene(Game.pending_battle.get("terrain", "field"))
+		var there: int = Game.company.filter(func(m): return m.hp > 0).size() + (Game.pending_battle.get("allies", []) as Array).size() \
+			+ (Game.pending_battle["enemies"] as Array).size()
+		_build_scene(Game.pending_battle.get("terrain", "field"), there)
 		if Game.pending_battle.get("ambush", false):
 			ambush = BattleAmbush.new(self)  # step 36c
 		elif Game.pending_battle.get("laid", false):
@@ -207,7 +211,7 @@ func _ready() -> void:
 				str(Game.pending_battle.get("allies_from", "")))])
 		_log_vip()
 	else:
-		_build_scene(Game.debug_battle_terrain)  # --battle-terrain=K
+		_build_scene(Game.debug_battle_terrain, _debug_fighters())  # --battle-terrain=K
 		var backgrounds: Array = PLAYER_ARMY
 		var races: Array = PLAYER_RACES
 		if Game.debug_company_size > 0:  # --company-size=N (step 23e): the five over again
@@ -536,7 +540,21 @@ func _log_vip() -> void:
 
 # ------------------------------------------------------------------ setup
 
-func _build_scene(terrain_kind: String) -> void:
+## How many the standalone battle will put on the board, told before any dice are rolled (step 44b).
+func _debug_fighters() -> int:
+	var company := Game.debug_company_size if Game.debug_company_size > 0 else PLAYER_ARMY.size()
+	var enemies := ENEMY_ARMY.size()
+	if GameData.FACTIONS.has(Game.debug_enemy_faction):
+		var tier := Game.debug_enemy_tier
+		enemies = (GameData.FACTIONS[Game.debug_enemy_faction]["tiers"][clampi(tier, 0, GameData.MAX_TIER)] as Array).size()
+		if BandSize.KINDS.has(Game.debug_band_size):
+			enemies = BandSize.count(enemies, tier, company, float(BandSize.KINDS[Game.debug_band_size]["share"][0]))
+	return company + Game.debug_allies.size() + enemies
+
+
+## "fighters": how many will stand on the board, for its size (step 44b).
+func _build_scene(terrain_kind: String, fighters := 0) -> void:
+	map_size = BattleGrid.size_for(fighters, Vector2i(MAP_W, MAP_H))
 	_set_trait_place(terrain_kind)
 	fog = not Game.debug_no_fog  # step 34a
 	battle_hour = Game.hour() if campaign else Game.debug_battle_hour  # step 34d
@@ -550,7 +568,7 @@ func _build_scene(terrain_kind: String) -> void:
 
 	grid = BattleGrid.new()
 	board.add_child(grid)
-	grid.generate(rng, MAP_W, MAP_H, terrain_kind, Game.pending_battle.get("climate", Game.debug_battle_climate),
+	grid.generate(rng, map_size.x, map_size.y, terrain_kind, Game.pending_battle.get("climate", Game.debug_battle_climate),
 		str(Game.pending_battle.get("faction", Game.debug_enemy_faction)))
 
 	# The fallen lie on the ground, under everyone still standing (see _kill_unit).
@@ -606,6 +624,7 @@ func _build_scene(terrain_kind: String) -> void:
 	hud.restart_requested.connect(_on_restart_requested)
 	hud.play_on_requested.connect(_on_play_on_requested)  # step 40d
 	hud.queue_hovered.connect(_on_queue_hovered)
+	hud.queue_clicked.connect(look_at_unit)  # step 44b
 	hud.sheet_requested.connect(hud.open_sheet)
 	_layout()
 	get_viewport().size_changed.connect(_layout)
@@ -620,15 +639,15 @@ func _build_scene(terrain_kind: String) -> void:
 ## the middle fill first, so a small band stands in the centre and a big one spreads up and down.
 func _spawn_army(combatants: Array, team: int, allies := false) -> void:
 	var left := team == GameData.TEAM_PLAYER
-	var front_col := BattleGrid.front_column(MAP_W, left)
+	var front_col := BattleGrid.front_column(map_size.x, left)
 	var back_col := front_col - 1 if left else front_col + 1
 	var reserve_col := front_col + 1 if left else front_col - 1
 
 	var rows: Array = []
 	var keys := {}
-	for r in MAP_H:
+	for r in map_size.y:
 		rows.append(r)
-		keys[r] = absf(r - (MAP_H - 1) / 2.0) + rng.randf() * 1.5
+		keys[r] = absf(r - (map_size.y - 1) / 2.0) + rng.randf() * 1.5
 	rows.sort_custom(func(a, b): return keys[a] < keys[b])
 	var front_rows := rows.duplicate()
 	var back_rows := rows.duplicate()
@@ -652,9 +671,30 @@ func _spawn_army(combatants: Array, team: int, allies := false) -> void:
 			if cell.x >= 0:
 				break
 		if cell.x < 0:
-			push_warning("No room on the board for %s: left out of the battle." % combatant.display_name)  # (BandSize.MOST keeps it from happening; step 44b)
+			cell = _room_behind(back_col, left)  # step 44b: a line deeper than three
+		if cell.x < 0:
+			push_warning("No room on the board for %s: left out of the battle." % combatant.display_name)
 			continue
 		put(combatant, team, cell, allies)
+
+
+## Step 44b: a free tile behind a side's lines, the nearest column first and in it the row nearest the middle; with none left on its side of the
+## board, ahead of them. NO_CELL when the whole board is full.
+func _room_behind(back_col: int, left: bool) -> Vector2i:
+	var middle := (map_size.y - 1) / 2.0
+	var cols := range(map_size.x)
+	cols.sort_custom(func(a, b):  # behind before ahead, then the nearest
+		var behind_a: bool = a <= back_col if left else a >= back_col
+		var behind_b: bool = b <= back_col if left else b >= back_col
+		return absi(a - back_col) < absi(b - back_col) if behind_a == behind_b else behind_a)
+	for col in cols:
+		var rows := range(map_size.y)
+		rows.sort_custom(func(a, b): return [absf(a - middle), a] < [absf(b - middle), b])
+		for row in rows:
+			var c := Vector2i(col, row)
+			if grid.is_walkable(c) and unit_at(c) == null:
+				return c
+	return NO_CELL
 
 
 ## Step 36c: how the battle began, when the company was ambushed (null otherwise).
@@ -721,12 +761,13 @@ func _layout() -> void:
 	board_clip.size = view_rect.size
 	if not _camera_set:
 		_camera_set = true
-		# The battle opens on the whole board (or close up with --battle-zoom, for the screenshots).
-		zoom = fit_zoom
+		# The battle opens on the whole board (or close up with --battle-zoom, for the screenshots); step 44b: a board too large to be read so,
+		# at half size, on its middle.
+		zoom = HALF if zoom_steps().size() == 3 else fit_zoom
 		cam_center = board_size / 2.0
 		if Game.debug_battle_zoom > 0.0:
-			zoom = 1.0 if Game.debug_battle_zoom >= 1.0 else fit_zoom
-	elif zoom < 1.0 or fit_zoom >= 1.0:
+			zoom = 1.0 if Game.debug_battle_zoom >= 1.0 else HALF if Game.debug_battle_zoom >= HALF and fit_zoom < HALF else fit_zoom
+	elif not zoom_steps().has(zoom):
 		zoom = fit_zoom  # a new fit (the window changed) replaces the old one
 	_apply_camera()
 	queue_redraw()
@@ -753,9 +794,43 @@ const DRAG_START := 6.0
 const FOLLOW_BORDER := 0.22
 
 
+## Step 44b: half size, where each art pixel is one of the screen's: the whole of a small board, the middle step of a large one.
+const HALF := 0.5
+
+
+## The board's scales, from all of it to close up: two on a small board, three on one that half size does not hold (step 44b).
+func zoom_steps() -> Array:
+	var steps: Array = [fit_zoom]
+	for z in [HALF, 1.0]:
+		if z > fit_zoom * 1.1 or (z == 1.0 and fit_zoom < 1.0):  # (no step for a hair's difference)
+			steps.append(z)
+	return steps
+
+
+## A step closer (1) or farther (-1) from where the view is (step 44b). "focus": as set_zoom's.
+func step_zoom(way: int, focus := Vector2(-1, -1)) -> void:
+	var steps := zoom_steps()
+	var at := 0
+	for i in steps.size():
+		if zoom >= float(steps[i]) - 0.001:
+			at = i
+	set_zoom(steps[clampi(at + way, 0, steps.size() - 1)], focus)
+
+
+## Brings "u" to the middle of the view, wherever the view was (step 44b: a click on the turn order, or C for whoever acts).
+func look_at_unit(u: BattleUnit) -> void:
+	if u == null or not is_instance_valid(u) or board == null or not shown(u):
+		return
+	if not close_up():
+		if zoom_steps().size() < 3:
+			return  # a small board shows them already
+		set_zoom(HALF)
+	_glide_to(u.position)
+
+
 ## The board's size in its own pixels (full size).
 func board_pixels() -> Vector2:
-	return Vector2(MAP_W, MAP_H) * BattleGrid.TILE
+	return Vector2(map_size) * BattleGrid.TILE
 
 
 ## Is the view close up (part of the board), not the whole board?
@@ -795,10 +870,13 @@ func board_to_screen(p: Vector2) -> Vector2:
 	return view_rect.position + board.position + p * zoom
 
 
-## Close up or the whole board: "z" at least 1 is close up. "focus" (a canvas point) stays where it is on screen, as
-## under the mouse wheel; without it, the view's centre.
+## To the zoom step nearest under "z" (zoom_steps): 1 is close up, 0 the whole board. "focus" (a canvas point) stays where it is on
+## screen, as under the mouse wheel; without it, the view's centre.
 func set_zoom(z: float, focus := Vector2(-1, -1)) -> void:
-	var new_zoom := 1.0 if z >= 1.0 and fit_zoom < 1.0 else fit_zoom
+	var new_zoom := fit_zoom
+	for s in zoom_steps():
+		if z >= float(s) - 0.001:
+			new_zoom = s
 	if is_equal_approx(new_zoom, zoom):
 		return
 	var anchor := view_rect.size / 2.0 if focus.x < 0.0 else focus - view_rect.position
@@ -831,7 +909,12 @@ func follow(u: BattleUnit) -> void:
 	var top_left := cam_center - seen / 2.0 + seen * FOLLOW_BORDER
 	if Rect2(top_left, seen * (1.0 - 2.0 * FOLLOW_BORDER)).has_point(u.position):
 		return
-	var target := _clamp_center(u.position, zoom)
+	_glide_to(u.position)
+
+
+## Moves the view's centre to "to" (a board point), in a third of a second.
+func _glide_to(to: Vector2) -> void:
+	var target := _clamp_center(to, zoom)
 	if _cam_tween != null:
 		_cam_tween.kill()
 	_cam_tween = create_tween()
@@ -983,7 +1066,11 @@ func sees_unit(u: BattleUnit, e: BattleUnit, from := NO_CELL) -> bool:
 
 ## Step 36a: does anyone of the side "team" see "u" by themselves? For whoever lies low (for the rest, the side's tiles are enough).
 func _found_by(team: int, u: BattleUnit) -> bool:
-	return units.any(func(o): return o.team == team and o.is_alive() and not o.data.is_object() and not o.buried and not o.asleep and sees_unit(o, u))
+	if not u.low:
+		return units.any(func(o): return o.team == team and o.is_alive() and not o.data.is_object() and not o.buried and not o.asleep and sees(o, u.cell))
+	var near := hide_distance(u)  # step 44b: sees_unit's answer, the cheap half of it first: with eighty on the field this was half of every turn
+	return units.any(func(o): return o.team == team and BattleGrid.manhattan(o.cell, u.cell) <= near and o.is_alive() and not o.data.is_object() \
+		and not o.buried and not o.asleep and sees(o, u.cell))
 
 
 ## Step 36b: is a blow of "u" at "target" (from "from") a surprise: struck lying low, unseen by the target's side, nor smelled or felt by
@@ -1174,7 +1261,7 @@ func search_cells(u: BattleUnit) -> Array:
 			cells.append(last_seen[e])
 	if not cells.is_empty():
 		return cells
-	var col := BattleGrid.front_column(MAP_W, u.team != GameData.TEAM_PLAYER)
+	var col := BattleGrid.front_column(map_size.x, u.team != GameData.TEAM_PLAYER)
 	if absi(u.cell.x - col) <= 1 or (u.cell.x < col) == (u.team != GameData.TEAM_PLAYER):
 		# Step 38f: there already, and still nobody: whatever part of that side of the field none of its own sees (a last man
 		# hiding at the edge had a host stand still for a hundred rounds).
@@ -1298,7 +1385,8 @@ func refresh_fog() -> void:
 			u.low_from = hide_distance(u)
 			u.low_why = hide_text(u)
 			u.low_seen = u.team != GameData.TEAM_PLAYER or revealed.has(u) \
-				or enemies_of(u).any(func(e): return e.is_alive() and not e.data.is_object() and shown(e) and sees_unit(e, u))
+				or enemies_of(u).any(func(e): return BattleGrid.manhattan(e.cell, u.cell) <= u.low_from and e.is_alive() and not e.data.is_object() \
+					and shown(e) and sees(e, u.cell))
 	if corpses != null:
 		for c in corpses.get_children():
 			if c is BattleUnit and not c.visible and seen_cells.has(c.cell):
@@ -1852,9 +1940,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_key_target = null  # the mouse takes over again
 		_update_hover()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
-		set_zoom(1.0, (event as InputEventMouseButton).position)  # step 34-0: close up, where the mouse is
+		step_zoom(1, (event as InputEventMouseButton).position)  # step 34-0: closer, where the mouse is
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		set_zoom(0.0)  # the whole board
+		step_zoom(-1, (event as InputEventMouseButton).position)  # farther, to the whole board
 	elif event is InputEventMouseButton and (event.button_index == MOUSE_BUTTON_RIGHT or event.button_index == MOUSE_BUTTON_MIDDLE):
 		if event.pressed:
 			_drag_button = event.button_index
@@ -1884,7 +1972,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_M and grid.in_bounds(_mouse_cell()):
 			Game.net.point_at(Vector2(_mouse_cell()))  # step 40f
 		elif event.keycode == KEY_Z:
-			set_zoom(0.0 if close_up() else 1.0)  # step 34-0: the whole board or close up
+			set_zoom(0.0 if close_up() else float(zoom_steps()[1]) if zoom_steps().size() > 1 else 1.0)  # step 34-0: the whole board, or a step closer
+		elif event.keycode == KEY_C:
+			look_at_unit(current)  # step 44b
 		elif event.keycode >= KEY_0 and event.keycode <= KEY_9 and my_turn():
 			var list := abilities_for(current)
 			var index: int = event.keycode - KEY_1 if event.keycode != KEY_0 else 9  # 0: the tenth (step 18e)
@@ -4869,7 +4959,7 @@ func _morale_after_death(dead: BattleUnit, killer: BattleUnit = null) -> void:
 
 ## Map edge each side flees through.
 func flee_edge_x(team: int) -> int:
-	return 0 if team == GameData.TEAM_PLAYER else MAP_W - 1
+	return 0 if team == GameData.TEAM_PLAYER else map_size.x - 1
 
 
 # ------------------------------------------------------------------ actions

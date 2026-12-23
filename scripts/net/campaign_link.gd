@@ -419,7 +419,7 @@ func _open(d) -> void:
 
 
 static func _sheets_hold(members) -> bool:
-	return members is Array and members.size() <= Game.MAX_COMPANY and members.all(func(m): return BattleRecord.sheet_from_afar(m) != null)
+	return members is Array and members.size() <= Game.MOST_TOLD and members.all(func(m): return BattleRecord.sheet_from_afar(m) != null)
 
 
 func _hear_part(message: Dictionary) -> void:

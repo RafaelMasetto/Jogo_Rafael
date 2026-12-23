@@ -121,6 +121,13 @@ static func label(text: String, font_size: int = 16, color: Color = TEXT) -> Lab
 	return l
 
 
+## Step 44b: names in a line, of a company of any size: the first "most", and how many more.
+static func some_names(names: Array, most := 5) -> String:
+	if names.size() <= most + 1:
+		return ", ".join(names)
+	return Loc.t("%s and %d more") % [", ".join(names.slice(0, most)), names.size() - most]
+
+
 static func wrapped_label(text: String, font_size: int = 14, color: Color = MUTED) -> Label:
 	var l := label(text, font_size, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

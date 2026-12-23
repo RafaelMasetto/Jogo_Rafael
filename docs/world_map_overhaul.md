@@ -30,6 +30,8 @@ for the map too, in place of PixelLab, if it works as well.
    - **Forests tree by tree**: four to six single trees and small clumps to a tile, close enough to close the canopy inside, thinning to bushes and
      single trees at the rim. A wood has its own mix (firs, broadleaf, half dead), which changes slowly across the map.
    - **Hills** in several sizes, low ones at the rim, running together.
+   - **Continuity** (the owner, 2026-12-23): a range is one family of rock, so near each other that each peak stands on the last one's shoulder and hides its foot; side valleys run up into it; **between any two lands there is a third** (stones and firs between hill
+     and rock, scrub between wood and grass, reeds and alders round a bog); and **one height lies under everything**, which lights whole flanks together, tints the turf as it climbs and whitens the crest.
 3. **The open land gets things on it**, a few to a screen: boulders, gorse, a lone tree, a standing stone, a ruined wall, a wayside shrine.
 4. **The map stays the same from one look to the next**: every choice comes from the tile and the map's seed, as today, and nothing is saved.
 5. **What must be read stays readable**: roads, settlements, lairs, tokens and rings above it all; a road through the woods vanishes under the trees
@@ -57,7 +59,7 @@ Suggested, for the owner to change:
   Claude cuts them and lays out a range and a wood, to look at beside today's. **Nothing more is painted until these join.**
 - **41b. The new drawing** in the game: the grounds under the terrains, the pieces of many sizes, the order from back to front. It can be built with today's pictures while the first
   ones are painted.
-- **41c. The big set** (the owner, 2026-12-23: perfection in quality and variety): `art_source/gemini/world_map_2_prompts.md`, 41 pictures, a land of its own for each of the six regions: great mountains, peaks and crags, woods,
+- **41c. The big set** (the owner, 2026-12-23: perfection in quality and variety): `art_source/gemini/world_map_2_prompts.md`, 49 pictures, a land of its own for each of the six regions: great mountains, peaks and crags, woods,
   hills, landmarks, grounds; the Heartlands first. With it the map picks its pieces by **region**, not only by climate.
 - **41d. Swamps**: the terrain, its travel, its battlefield, its pictures.
 - **41e. The snow and the desert** in the game (their pictures are in the big set).

@@ -151,7 +151,9 @@ ROAD = curve([(-1, 15.2), (4, 14.2), (8.5, 15.4), (13, 13.4), (18.3, 12.6), (23,
 TRACK = curve([(8.5, 15.4), (9.4, 18), (8, 20.4)])
 far, _ = along(SPINE)
 wide = 2.7 + noise(12, 5) * 0.9
-mount = wide - far + rough * 0.55                                       # tiles inside the range
+# Side valleys run up into the range from its foot, never through its crest; there the hills and the firs go in and the rock steps back.
+glen = np.clip(1 - np.abs(noise(73, 8) * 0.8 + noise(74, 19) * 0.3) / 0.17, 0, 1) * np.clip((far - 0.55) / 0.9, 0, 1)
+mount = wide + 0.25 - far + rough * 0.5 - glen * 2.1                      # tiles inside the range
 lake = np.maximum(2.0 - np.hypot((gx - 25.0) * 0.55, (gy - 18.4) * 1.05), 1.25 - np.hypot((gx - 28.4) * 0.6, gy - 16.9)) + rough * 0.5 + noise(13, 14) * 0.5
 river, _ = along(RIVER)
 river = 0.34 - river + noise(5, 60) * 0.08
@@ -167,6 +169,18 @@ places = {"town_north": (18.3, 12.6 - 1.2), "village": (8.5, 15.1), "village_wes
 clear = np.min([np.hypot(gx - x, (gy - y) * 1.3) for x, y in places.values()], axis=0)
 wood = np.minimum(wood, (clear - 1.5) * 1.5)
 hill = np.maximum(2.25 - np.abs(far - wide - 1.1) + noise(8, 7) * 0.9, noise(9, 6) * 2.4 + noise(10, 15) * 0.6 - 1.2) - np.maximum(0, wood) - np.maximum(0, water + 0.8) * 2 - np.maximum(0, 1.7 - clear)
+
+# **One land, not many things** (the owner, 2026-12-23: "continuity"): one height under everything, rising from the plain through the hills to the crest of
+# the range, with spurs running down from it. All that lies or stands on it is lit by its slopes and tinted by its height, so nothing is an island.
+spurs = np.abs(noise(70, 17) * 0.75 + noise(71, 36) * 0.35)
+ridges = 1 - np.clip(spurs * 1.7, 0, 1)
+rise = 1 / (1 + np.exp(-(wide - far + 0.4 + rough * 0.25) * 1.5))                # 0 on the plain, 1 on the crest
+high = rise * (0.72 + 0.5 * ridges) + np.clip(hill * 0.12, 0, 0.18) * (1 - rise) + noise(72, 9) * 0.035
+soft_h = np.asarray(Image.fromarray(high.astype(np.float32)).resize((PW // 22, PH // 22), Image.BOX).resize((PW, PH), Image.BICUBIC))
+sy, sx = np.gradient(soft_h * T * 3.4)
+slope = np.clip((sx * 0.8 + sy * 0.6) / np.sqrt(1 + sx ** 2 + sy ** 2), -1, 1)      # lit from the upper left: ground rising away from the light is in shade
+slope = -slope
+
 
 moor = ground(P + "ground_moor.jpeg", 256)
 rock = ground(M + "ground_rock.jpeg", 128, 1.05)
@@ -201,8 +215,12 @@ lay(land, land * 0.80, wood + 0.45, 0.35)                                 # the 
 lay(land, floor, wood + 0.02, 0.22)
 lay(land, mud * 0.86, np.where(bog > -0.3, bog + 0.22, -1), 0.2)
 lay(land, mire, bog, 0.12)
-lay(land, rock * 1.12, mount + 0.28, 0.5)
-lay(land, rock, mount, 0.2)
+# Up to the range the turf dries, thins and breaks into stones before it is rock; the rock is the mountains' own middle grey, not a dark floor between them.
+climb = np.clip((mount + 1.5) / 1.5, 0, 1)
+land = land * (1 - 0.35 * levels(climb, 5)[..., None]) + np.array([104, 96, 78]) * 0.35 * levels(climb, 5)[..., None]
+grey = rock * 0.62 + np.array([112, 108, 104]) * 0.42
+lay(land, grey * 0.92, mount + 0.45, 0.95)
+lay(land, grey, mount + 0.1, 0.3)
 # Water: a wet bank, a dark lip, then the water, lighter in the shallows.
 lay(land, mud * 0.80, water + 0.14, 0.10)
 deep = levels(np.clip(water * 0.9, 0, 1), 4)[..., None]
@@ -246,7 +264,7 @@ def put(p, x, y, melt=0.0, shadow=0.32, light=1.0, flip=True):
 
 def scatter(tries, ok, pick, gap, squash=0.55, taken=None, **how):
     """Throws pieces at the land; each stays if the land wants it there and no other stands within its share (gap) of their widths."""
-    taken = [] if taken is None else taken
+    taken = {} if taken is None else taken  # (by squares of three tiles, so only neighbours are looked at)
     for _ in range(tries):
         x, y = rng.uniform(-1, W + 1), rng.uniform(-0.5, H + 1.5)
         v = ok(x, y)
@@ -256,20 +274,34 @@ def scatter(tries, ok, pick, gap, squash=0.55, taken=None, **how):
         if p is None:
             continue
         r = p.shape[1] / T * gap
-        if any(abs(x - a) < (r + c) / 2 and abs(y - b) < (r + c) / 2 * squash for a, b, c in taken):
+        cx, cy = int(x // 3), int(y // 3)
+        if any(abs(x - a) < (r + c) / 2 and abs(y - b) < (r + c) / 2 * squash for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b, c in taken.get((cx + i, cy + j), ())):
             continue
-        taken.append((x, y, r))
+        taken.setdefault((cx, cy), []).append((x, y, r))
         put(p, x, y, **{k: (f(x, y, v) if callable(f) else f) for k, f in how.items()})
     return taken
 
 
 # (the light faces away from us are lit from the left, so a mirrored mountain would be lit from the wrong side: rock is never flipped)
-taken = []
-scatter(2500, lambda x, y: value(mount, x, y - 0.5) - 1.35, lambda *a: rng.choice(massif), 0.74, 0.62, taken, melt=0.16, flip=False)
-scatter(5000, lambda x, y: value(mount, x, y - 0.4) - 0.65, lambda *a: rng.choice([peak[i] for i in (0, 1, 1, 3, 4, 5, 6, 7, 10, 10, 11)]), 0.66, 0.60, taken, melt=0.18, flip=False)
-scatter(7000, lambda x, y: value(mount, x, y) - 0.05, lambda *a: rng.choice([crag[i] for i in (0, 2, 4, 5, 6, 8)] + [peak[1]]), 0.62, 0.55, taken, melt=0.2, flip=False)
-scatter(9000, lambda x, y: value(mount, x, y) + 0.35, lambda *a: rng.choice([rubble[i] for i in (0, 1, 2, 4, 5, 6, 7, 8, 12, 13)]), 0.62, 0.5, taken, melt=0.12, flip=False)
-scatter(4000, lambda x, y: value(hill, x, y) - 0.3 if value(road, x, y) < -0.5 else 0, lambda *a: rng.choice([down[i] for i in (0, 0, 1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)] + [crag[3]]), 0.62, 0.5, taken, melt=0.42, shadow=0.16, light=0.93, flip=False)
+# A range is **one family of rock**: only peaks that could be each other's neighbours, set so close that each stands on the last one's shoulder; its height falls evenly from the
+# crest to the rim, and the rim runs out in crags, stones and the hills that carry them. (The odd ones, the table, the ribs, the egg, the arch, belong to ranges of their own.)
+taken = {}
+
+
+def crest(x, y):
+    return value(mount, x, y - 0.35)
+
+
+scatter(5000, lambda x, y: crest(x, y) - 1.15, lambda *a: rng.choice([massif[i] for i in (0, 3, 3, 0, 2)]), 0.62, 0.46, taken, melt=0.3, shadow=0.14, flip=False)
+scatter(14000, lambda x, y: crest(x, y) - 0.45, lambda *a: rng.choice([peak[i] for i in (0, 0, 1, 1, 3, 5, 6, 10, 10, 11, 7)]), 0.50, 0.50, taken, melt=0.34, shadow=0.14, flip=False)
+low = [halve(massif[3]), halve(massif[0])] + [halve(peak[i]) for i in (0, 1, 1, 3, 10)] + [rubble[i] for i in (2, 7, 7, 8)]
+scatter(20000, lambda x, y: value(mount, x, y) + 0.25, lambda *a: rng.choice(low), 0.52, 0.5, taken, melt=0.34, shadow=0.16, flip=False)
+strewn = {}
+scatter(9000, lambda x, y: 1 if -1.15 < value(mount, x, y) < 0.3 and rng.random() < 1.2 + value(mount, x, y) else 0, lambda *a: halve(rng.choice([rubble[i] for i in (0, 1, 4, 4, 7, 9, 12)] + [thing[0], thing[0]])), 1.0, 0.8, strewn, melt=0.2, shadow=0.14, flip=False)
+hills = {}
+quiet = noise(80, 10) * 0.9 + noise(81, 24) * 0.4                          # where the hills lie down and leave open slopes between them
+scatter(9000, lambda x, y: value(hill, x, y) - 0.25 - 0.9 * max(0, value(quiet, x, y)) if value(road, x, y) < -0.4 and value(mount, x, y) < -0.05 else 0, lambda *a: rng.choice([down[i] for i in (0, 0, 0, 1, 2, 2, 8, 6, 3, 10)] + ([crag[3]] if rng.random() < 0.3 else [])), 0.56, 0.44, hills, melt=0.75,
+        shadow=0.08, light=lambda x, y, v: 0.90 + 0.07 * value(quiet, x, y) + rng.uniform(-0.03, 0.03), flip=False)
 
 mix = noise(50, 7) * 0.9 + noise(51, 22) * 0.55
 DARK = [0, 0, 1, 1, 2, 4, 4, 5, 5, 6, 7, 8, 9, 10, 11, 11]
@@ -285,14 +317,19 @@ def tree(x, y, v):
 
 
 crown = noise(60, 13)
+timber = noise(61, 11) * 0.9 + noise(62, 30) * 0.4
+scatter(9000, lambda x, y: 1 if -1.7 < value(mount, x, y) < 0.45 and value(wood, x, y) < 0 and value(timber, x, y) > 0.05 + abs(value(mount, x, y) + 0.5) * 0.35 and value(water, x, y) < -0.2 else 0,
+        lambda x, y, v: fir[rng.choice([0, 1, 12, 13, 12, 13, 0, 6, 4] if value(mount, x, y) < -0.3 else [12, 13, 13, 6])], 0.62, 0.7, shadow=0.24, light=1.12)
 scatter(60000, lambda x, y: value(wood, x, y) + 0.12 if value(road, x, y - 0.1) < -0.12 else 0, tree, 0.43, 0.60, melt=0.0,
         shadow=lambda x, y, v: 0.30 if v < 0.5 else 0.16,
         light=lambda x, y, v: 1.16 + 0.16 * value(crown, x, y) + rng.uniform(-0.07, 0.07))
 scatter(900, lambda x, y: 1 if -1.6 < value(wood, x, y) < -0.1 and value(water, x, y) < -0.3 and value(road, x, y) < -0.3 and value(mount, x, y) < -0.4 else 0,
         lambda *a: rng.choice([fir[0], fir[1], fir[12], fir[13], leaf[0], leaf[12], leaf[13], leaf[9]]), 1.7, 0.8, light=1.12)
-wet = []
+wet = {}
 scatter(5000, lambda x, y: value(bog, x, y) - 0.05 if value(water, x, y) < -0.15 else 0,
         lambda *a: rng.choice([fen[i] for i in (0, 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6, 8, 9, 11, 13, 13, 14)]), 0.78, 0.6, wet, melt=0.05, shadow=0.2, light=1.08)
+scatter(1500, lambda x, y: 1 if -0.75 < value(bog, x, y) < 0.15 and value(water, x, y) < -0.2 and value(road, x, y) < -0.3 else 0,
+        lambda *a: rng.choice([fen[1], fen[5], fen[0], leaf[12], leaf[5], leaf[9], thing[9], thing[8]]), 1.0, 0.7, wet, melt=0.05, shadow=0.18)
 scatter(1500, lambda x, y: 1 if -0.22 < value(lake, x, y) < -0.02 else 0, lambda *a: fen[rng.choice((0, 1, 0))], 0.9, 0.7, wet, shadow=0.15)
 open_ = -np.maximum.reduce([mount + 0.4, wood + 0.7, bog + 0.4, water + 0.4, hill, road + 0.5, 1.5 - clear])
 scatter(420, lambda x, y: value(open_, x, y) - 0.05,
@@ -308,8 +345,8 @@ for y, x, p, melt, dark, light in sorted(stand, key=lambda s: s[0]):
     left, top = int(round(x - w / 2)), int(round(y - h))
     alpha = p[..., 3] > 0
     if melt:  # its foot breaks up into the ground instead of ending in a line
-        rise = (np.arange(h)[::-1] / (h * melt))[:, None]
-        alpha = alpha & (dither[:h, :w] < 0.15 + rise * 0.95)
+        up = (np.arange(h)[::-1] / (h * melt))[:, None]
+        alpha = alpha & (dither[:h, :w] < 0.15 + up * 0.95)
     if dark:  # its shadow lies to the right of it, along the ground, as long as half its height
         sh = np.zeros((h, w + h), bool)
         for r in range(0, h, 1):
@@ -325,6 +362,17 @@ for y, x, p, melt, dark, light in sorted(stand, key=lambda s: s[0]):
     ys, xs = ys[k], xs[k]
     img[ys + top, xs + left] = np.clip(p[ys, xs, :3] * light, 0, 255)
 
+# The land's own light over everything on it: whole flanks brighter or darker together, in flat steps; far summits paler, valleys deeper and bluer.
+tone = levels(np.clip(slope * 0.5 + 0.5, 0, 1), 11)[..., None]
+img = img * (0.66 + 0.68 * tone)
+# Old snow on whatever catches the light high up, thinning downward: the crest is one white-flecked line from end to end.
+bright = img.mean(2)
+snowy = (bright > 142 - 60 * np.clip(soft_h - 0.72, 0, 0.5)) & (grain < np.clip((soft_h - 0.70) * 3.2, 0, 0.92)) & (mount > 0.6)
+img[snowy] = img[snowy] * 0.35 + np.array([206, 211, 214]) * 0.65
+haze = levels(np.clip((soft_h - 0.75) * 1.6, 0, 1), 5)[..., None] * 0.16
+img = img * (1 - haze) + np.array([176, 182, 186]) * haze
+hollow = levels(np.clip((0.62 - ridges) * 1.6, 0, 1) * np.clip((rise - 0.45) * 2.4, 0, 1), 5)[..., None] * 0.30
+img = img * (1 - hollow) + np.array([34, 40, 54]) * hollow
 out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 out.save(M + "layout.png")
 out.crop((60, 90, 700, 450)).resize((1280, 720), Image.NEAREST).save("%s/za.png" % sys.argv[2]) if len(sys.argv) > 2 else None

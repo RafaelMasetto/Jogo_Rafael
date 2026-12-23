@@ -30,6 +30,8 @@ def main(sex):
     ref = Image.open(folder + "refs/" + sex + "_top_half.png").convert("RGB").resize((N, N), Image.NEAREST)
     horse = [rgb(h) for h in HORSE] + [WHITE]
     palette = [rgb(h) for h in SKIN] + horse
+    if sex == "female":
+        palette += [rgb(h) for h in ("9a9892", "747370", "4c4b4b")]  # (her shirt's greys, down to its hem)
     skin = {rgb(h) for h in SKIN}
     cell = src.width / N
     out = Image.new("RGB", (N, N), WHITE)
@@ -41,7 +43,7 @@ def main(sex):
             for i in range(5):
                 for j in range(5):
                     p = src.getpixel((int((x + 0.26 + 0.12 * i) * cell), int((y + 0.26 + 0.12 * j) * cell)))
-                    votes[min(palette if r != WHITE or (32 <= y <= 34 and 43 <= x <= 52) else horse, key=lambda c: dist(c, p))] += 1  # (skin only where the human half is, and down the ragged line at the waist)
+                    votes[min(palette if r != WHITE or (31 <= y <= 34 and 42 <= x <= 52) else horse, key=lambda c: dist(c, p))] += 1  # (skin only where the human half is, and down the ragged line at the waist)
             c = votes.most_common(1)[0][0]
             if r != WHITE:
                 human += 1

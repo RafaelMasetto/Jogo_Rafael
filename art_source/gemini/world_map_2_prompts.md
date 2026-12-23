@@ -12,18 +12,20 @@ enough to rule a range**, water that is painted, tilled land, and **a different 
 - Rock is never mirrored in the game (the light would come from the wrong side): variety has to be painted.
 - Pale rubble skirts under the mountains read as a line between two peaks: the foot is **the same dark rock breaking up**, not sand.
 - A ground's prompt never attaches a repeated tile.
+- **Continuity** (the owner, 2026-12-23: "certainly not giving continuity feel"): single splendid mountains side by side stay single. A range became one only when its peaks were **one family of rock, set shoulder to shoulder, their feet hidden**. So
+  every mountain sheet now carries that (*one range*), and there are two new kinds: **whole stretches of range** whose ends lie over each other, and **slopes** that are half mountain and half plain.
 
-**In what order**: the Heartlands first (sheets 1 to 10), all of it; Claude cuts it and lays it out before the other regions are painted, so what it teaches goes into them. After that the regions in any order.
+**In what order**: the Heartlands first (sheets 1 to 12), all of it; Claude cuts it and lays it out before the other regions are painted, so what it teaches goes into them. After that the regions in any order.
 
 | Region | Its land | Sheets |
 |---|---|---|
-| The Heartlands, and everywhere temperate | dark forests, walled towns, tilled strips, grey ranges | 1 to 10 |
-| The West | misty moors, tors, mossy oakwoods, standing stones | 11 to 14 |
-| The East | long wooded ridges, birch and larch, steppe, burial mounds | 15 to 18 |
-| The South | pale limestone, cypress and olive, a fallen empire | 19 to 23 |
-| The North | ice peaks, snow-laden firs, frozen bog, barrows | 24 to 32 |
-| The Desert | red rock, dunes, palms, buried tombs | 33 to 40 |
-| Swamps again | the drowned wood, at the trees' own size | 41 |
+| The Heartlands, and everywhere temperate | dark forests, walled towns, tilled strips, grey ranges | 1 to 12 |
+| The West | misty moors, tors, mossy oakwoods, standing stones | 13 to 16 |
+| The East | long wooded ridges, birch and larch, steppe, burial mounds | 17 to 21 |
+| The South | pale limestone, cypress and olive, a fallen empire | 22 to 27 |
+| The North | ice peaks, snow-laden firs, frozen bog, barrows | 28 to 38 |
+| The Desert | red rock, dunes, palms, buried tombs | 39 to 48 |
+| Swamps again | the drowned wood, at the trees' own size | 49 |
 
 If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big square pixels across, each one flat colour, no shades between them."* If two pieces are alike, name them and ask for one again from its own words.
 
@@ -42,6 +44,14 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > and no neighbour. **Its foot is ragged**, breaking up into a few loose dark bits of the same stuff it is made of, never a straight line, a disc, a pale skirt of sand or a tile of earth: in the game the pieces stand close and overlap, and the foot of one must vanish behind the next.
 > **No two share a silhouette, a height, a lean or a shade**: if two could be taken for the same one, one of them is wrong. No people, no animals, no text, no letters, no numbers, no frames.
 
+<!-- paint-style: one range -->
+> **These are parts of one range, not single mountains to look at.** In the game they are set shoulder to shoulder and one behind another until nobody
+> can tell where one ends, so they are **one family**: the same rock, the same direction of its strata (falling from the upper right to the lower left),
+> the same way of breaking, the same steepness, the same few tones. **Each runs out low at both its sides** in ridges and broken shoulders that a
+> neighbour can stand on: never an upright wall at the side, never a round or square outline, never a thing alone on a base. **Their lower third is
+> plainer and darker than their top**, only slopes and gullies, for the next one in front will hide it. They differ in their summits, their gullies,
+> their snow and the run of their ridges.
+
 <!-- paint-style: even ground -->
 > **One even patch of ground seen from straight above**, filling the whole square from edge to edge, as if cut out of a land that goes on in every direction. Things stand on it and it repeats across a map, so it is **calm and the same everywhere**: every part as light, as dark and as
 > busy as every other, no lighter middle, no darker corners, no light falling from one side, no big shape the eye goes to. **Nothing in it is ever drawn twice**: no tuft, stone or clump is a copy of another, and nothing comes back at even distances, in rows or in columns.
@@ -57,6 +67,8 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > [the piece sheet above]
 >
+> [the one range above]
+>
 > **2 columns by 2 rows, 4 pieces, each in the middle of its own cell of 128 by 128 pixels and about 113 pixels wide** (unless its line says it is
 > smaller). These are **the kings of a range**, two or three to a whole map: vast, many-summited masses, much wider than high, built of dozens of
 > separate ribs, gullies, ledges and hanging snowfields, so that the eye can wander in them. The rock is slate grey and brown grey, pale and cold where
@@ -66,10 +78,10 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > 1. **The Old King.** One huge blunt summit with a broken crown of rock teeth, its shoulders falling in five long ridges like the folds of a cloak; two
 >    glaciers, dirty grey, hang in the folds and end in black rubble.
-> 2. **The Gate.** Two towering walls of unequal height facing each other over a deep black cleft that runs from top to foot, a thread of white water at
->    its bottom; the left wall lit in slabs, the right one nearly black.
-> 3. **The Anvil.** A colossal flat-topped block, its upper half a sheer cliff of vertical flutes, its lower half long fans of dark scree; a single
->    broken tower of rock stands apart from its right end.
+> 2. **The Gate.** Two leaning summits of unequal height over a deep black gorge that runs down between them, a thread of white water at its bottom;
+>    long broken ridges fall away from both, out to the sheet's left and right.
+> 3. **The Anvil.** A massive summit cut off slantwise, its broken top a long tilted snowfield; under it a cliff of vertical flutes that sinks into ribs
+>    and dark scree on both sides.
 > 4. **The Hounds.** A long row of seven leaning, fang-like peaks, all bent the same way as if by one wind, climbing in height toward the right; snow
 >    only in the notches between them.
 >
@@ -85,6 +97,8 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > [the piece sheet above]
 >
+> [the one range above]
+>
 > **2 columns by 2 rows, 4 pieces, each in the middle of its own cell of 128 by 128 pixels and about 113 pixels wide** (unless its line says it is
 > smaller). These are **the kings of a range**, two or three to a whole map: vast, many-summited masses, much wider than high, built of dozens of
 > separate ribs, gullies, ledges and hanging snowfields, so that the eye can wander in them. The rock is slate grey and brown grey, pale and cold where
@@ -96,10 +110,10 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >    round it like arms.
 > 2. **The Stair.** A mountain broken into six giant steps going up from the lower left to a sharp summit at the upper right; every step a ledge of dull
 >    brown turf over a dark cliff.
-> 3. **The Drowned Ship.** A long narrow ridge like an upturned keel, its flank a hundred slanting strata, all tilted the same way; one end buried in
->    its own landslide, raw brown.
-> 4. **The Three Judges.** Three massive round-shouldered domes of bare, ice-scraped rock, close together, the middle one lowest, deep shadow between
->    them, a high waterfall coming down the left gap.
+> 3. **The Drowned Ship.** One long narrow ridge like an upturned keel, many-toothed, sinking at both its ends into its own ribs; a raw brown landslide
+>    in its middle.
+> 4. **The Three Judges.** Three heavy, hunched summits close together, ice-scraped but still sharp along their crests, the middle one lowest, deep
+>    shadow between them, a high waterfall coming down the left gap.
 >
 > They must **not** look like: any mountain of the attached sheets, neat triangles, postcard Alps, a volcano, eggs or boulders, a castle, crystals.
 
@@ -111,6 +125,8 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > [the true pixels above]
 >
 > [the piece sheet above]
+>
+> [the one range above]
 >
 > **3 columns by 3 rows, 9 pieces, each in the middle of its own cell of 85 by 85 pixels and about 75 pixels wide** (unless its line says it is
 > smaller). Middle mountains, lower and older than the grey ones, **with black fir forest climbing their sides** and bare rock only at the top.
@@ -129,7 +145,59 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: green hills, broccoli, Christmas trees, snow-capped peaks, bare grey mountains.
 
-### 4. The broadleaf wood in its dull summer green
+### 4. Whole stretches of the grey range
+
+`world_map/ranges_a`, 1x3, 3 pieces: `ranges_a_1` to `ranges_a_3`, left to right, top to bottom.
+
+<!-- paint: art_source/gemini/world_map/ranges_a.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 1x3 -->
+> [the true pixels above]
+>
+> [the piece sheet above]
+>
+> [the one range above]
+>
+> **1 column by 3 rows: three long pieces, one under another, each about 236 pixels wide and 60 to 78 high**, filling the picture's width but touching
+> no edge. Each is **a whole stretch of mountain range**, a dozen summits and more on one unbroken crest that wanders up and down across the picture,
+> spurs running down from it toward us with dark valleys between. **At its left and at its right end it sinks and breaks up into low ridges and loose
+> rock**, so that two stretches can be laid over each other's ends and go on as one.
+>
+> Slate grey and brown grey, old snow in the high gullies. The three:
+>
+> 1. A crest highest at its left third, falling in five uneven steps toward the right; two broad spurs come down toward us.
+> 2. A sagging crest: two high groups of summits and between them a long low saddle, a pass, with a dark valley winding down from it.
+> 3. A ragged, nearly level crest of many small teeth, one great summit standing over them right of the middle, a hanging glacier under it.
+>
+> They must **not** look like: three separate mountains in a row, a zigzag line, a wall, one mountain copied along, neat triangles, a skyline cut off
+> flat below.
+
+### 5. Where the range comes down into the plain
+
+`world_map/slopes_a`, 3x3, 9 pieces: `slopes_a_1` to `slopes_a_9`, left to right, top to bottom.
+
+<!-- paint: art_source/gemini/world_map/slopes_a.png | attach: art_source/gemini/world_map/mountains_b.png; art_source/gemini/world_map/hills_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 3x3 -->
+> [the true pixels above]
+>
+> [the piece sheet above]
+>
+> **3 columns by 3 rows, 9 pieces, each about 76 pixels wide and low.** Each is **half mountain and half hill**: its upper, back part is the grey rock
+> of the first attached sheet, its lower, front part the dull olive turf of the second, and **the one turns into the other raggedly, without a line**:
+> turf climbing the ledges, rock breaking out of the turf. Their foot fades out into single tufts.
+>
+> These are what joins a range to the land. The nine:
+>
+> 1. A long spur, rock at its back, a tame green nose in front.
+> 2. A scree slope running out into grass, boulders thinning down it.
+> 3. A shelf of turf under a low cliff, three firs on it.
+> 4. A dry stream bed coming down between two rocky knees.
+> 5. A hillside broken by five ribs of stone, all slanting the same way.
+> 6. A green shoulder with a raw landslip on it.
+> 7. Firs climbing in a broken line up between rocks.
+> 8. A hollow with a small bog under a crag.
+> 9. A grassy ridge with a stone spine that sinks out of sight toward us.
+>
+> They must **not** look like: a mountain, a plain hill, a rock lying on a lawn, a sharp border between green and grey, bright green.
+
+### 6. The broadleaf wood in its dull summer green
 
 `world_map/broad_a`, 5x5, 25 pieces: `broad_a_1` to `broad_a_25`, left to right, top to bottom.
 
@@ -154,7 +222,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: green balls on sticks, broccoli, an orchard, a park, palm trees, autumn reds, 25 copies of five trees.
 
-### 5. Small things that grow and lie on open land
+### 7. Small things that grow and lie on open land
 
 `world_map/small_a`, 5x5, 25 pieces: `small_a_1` to `small_a_25`, left to right, top to bottom.
 
@@ -177,7 +245,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: trees, a garden, bright flowers, mushrooms from a fairy tale, treasure, things to click on.
 
-### 6. Tilled land
+### 8. Tilled land
 
 `world_map/fields_a`, 3x3, 9 pieces: `fields_a_1` to `fields_a_9`, left to right, top to bottom.
 
@@ -204,7 +272,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: a chessboard, bright green lawns, a modern farm, tractor lines, a garden with paths, a house.
 
-### 7. Great hills
+### 9. Great hills
 
 `world_map/hills_b`, 3x3, 9 pieces: `hills_b_1` to `hills_b_9`, left to right, top to bottom.
 
@@ -231,7 +299,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: mountains, loaves lying on grass, golf-course green, burial mounds with doors, anything of the attached sheet.
 
-### 8. Lake water
+### 10. Lake water
 
 <!-- paint: art_source/gemini/world_map/ground_water.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
@@ -246,7 +314,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > It must **not** have: waves in rows, a shore, fish, lily pads, a reflection of the sun, bright blue, wavy lines running across the whole picture.
 
-### 9. What lies along water
+### 11. What lies along water
 
 `world_map/shore_a`, 4x4, 16 pieces: `shore_a_1` to `shore_a_16`, left to right, top to bottom.
 
@@ -280,7 +348,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: a tropical beach, blue sea, a harbour, a pretty pond, a sailing ship.
 
-### 10. The floor of a broadleaf wood
+### 12. The floor of a broadleaf wood
 
 <!-- paint: art_source/gemini/world_map/ground_leaf.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
@@ -297,7 +365,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 
 ## The West: misty moors, tors, mossy oaks, standing stones
 
-### 11. Moors and tors
+### 13. Moors and tors
 
 `world_map/west_hills`, 3x3, 9 pieces: `west_hills_1` to `west_hills_9`, left to right, top to bottom.
 
@@ -324,7 +392,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: Heartlands hills, purple heather, mountains, golf courses, anything of the attached sheet.
 
-### 12. Mossy oakwood and thorn
+### 14. Mossy oakwood and thorn
 
 `world_map/west_trees`, 5x5, 25 pieces: `west_trees_1` to `west_trees_25`, left to right, top to bottom.
 
@@ -349,7 +417,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: an ordinary green wood, jungle, palm trees, a tree with a face, Heartlands oaks.
 
-### 13. What the old people left
+### 15. What the old people left
 
 `world_map/west_marks`, 4x4, 16 pieces: `west_marks_1` to `west_marks_16`, left to right, top to bottom.
 
@@ -382,7 +450,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: a graveyard with crosses in rows, Stonehenge complete, glowing runes, a village, anything new.
 
-### 14. Wet heath
+### 16. Wet heath
 
 <!-- paint: art_source/gemini/world_map/ground_heath.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
@@ -399,7 +467,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 
 ## The East: wooded ridges, birch and larch, the steppe
 
-### 15. Long ridges of the East
+### 17. Long ridges of the East
 
 `world_map/east_mountains`, 3x3, 9 pieces: `east_mountains_1` to `east_mountains_9`, left to right, top to bottom.
 
@@ -407,6 +475,8 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > [the true pixels above]
 >
 > [the piece sheet above]
+>
+> [the one range above]
 >
 > **3 columns by 3 rows, 9 pieces, each in the middle of its own cell of 85 by 85 pixels and about 75 pixels wide** (unless its line says it is
 > smaller). **Old, rounded, endless mountains**: long dark backs one behind another, forest on their flanks and bald yellow-brown pastures on their
@@ -426,7 +496,32 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: sharp grey peaks, snow, green lawns, neat triangles, the wooded mountains of the Heartlands.
 
-### 16. Birch, larch and lime
+### 18. Whole stretches of the eastern ridges
+
+`world_map/east_ranges`, 1x3, 3 pieces: `east_ranges_1` to `east_ranges_3`, left to right, top to bottom.
+
+<!-- paint: art_source/gemini/world_map/east_ranges.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 1x3 -->
+> [the true pixels above]
+>
+> [the piece sheet above]
+>
+> [the one range above]
+>
+> **1 column by 3 rows: three long pieces, one under another, each about 236 pixels wide and 60 to 78 high**, filling the picture's width but touching
+> no edge. Each is **a whole stretch of mountain range**, a dozen summits and more on one unbroken crest that wanders up and down across the picture,
+> spurs running down from it toward us with dark valleys between. **At its left and at its right end it sinks and breaks up into low ridges and loose
+> rock**, so that two stretches can be laid over each other's ends and go on as one.
+>
+> Not sharp: **long rounded backs, forest on their flanks like fur, bald yellow-brown pasture along the crest**, rock only in the steepest places. The
+> three:
+>
+> 1. One very long back, its line hardly rising, seven dark spurs like the legs of a sleeping beast.
+> 2. Three ridges overlapping like waves, each further one greyer and bluer.
+> 3. A crest broken by a river gorge, black walls, forest hanging over them.
+>
+> They must **not** look like: grey sharp peaks, snow, separate hills in a row, a wall, green lawns.
+
+### 19. Birch, larch and lime
 
 `world_map/east_trees`, 5x5, 25 pieces: `east_trees_1` to `east_trees_25`, left to right, top to bottom.
 
@@ -450,7 +545,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: autumn postcard colours, palm trees, firs only, Christmas trees, cherry blossom.
 
-### 17. What stands on the steppe
+### 20. What stands on the steppe
 
 `world_map/east_marks`, 4x4, 16 pieces: `east_marks_1` to `east_marks_16`, left to right, top to bottom.
 
@@ -483,7 +578,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: a village, a camp with people, a circus, totem poles, anything new or bright.
 
-### 18. The steppe
+### 21. The steppe
 
 <!-- paint: art_source/gemini/world_map/ground_steppe.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
@@ -500,7 +595,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 
 ## The South: pale limestone, cypress and olive, a fallen empire
 
-### 19. The great mountains of the South
+### 22. The great mountains of the South
 
 `world_map/south_giants`, 2x2, 4 pieces: `south_giants_1` to `south_giants_4`, left to right, top to bottom.
 
@@ -508,6 +603,8 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > [the true pixels above]
 >
 > [the piece sheet above]
+>
+> [the one range above]
 >
 > **2 columns by 2 rows, 4 pieces, each in the middle of its own cell of 128 by 128 pixels and about 113 pixels wide** (unless its line says it is
 > smaller). **Sun-bleached limestone**: bone white and warm grey where lit, ochre and dull warm brown in the shade, dotted with dark
@@ -522,7 +619,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: snowy peaks, the grey mountains of the attached sheet, a desert butte, a marble palace.
 
-### 20. Mountains and crags of the South
+### 23. Mountains and crags of the South
 
 `world_map/south_mountains`, 3x3, 9 pieces: `south_mountains_1` to `south_mountains_9`, left to right, top to bottom.
 
@@ -530,6 +627,8 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > [the true pixels above]
 >
 > [the piece sheet above]
+>
+> [the one range above]
 >
 > **3 columns by 3 rows, 9 pieces, each in the middle of its own cell of 85 by 85 pixels and about 75 pixels wide** (unless its line says it is
 > smaller). **Sun-bleached limestone**: bone white and warm grey where lit, ochre and dull warm brown in the shade, dotted with dark
@@ -549,7 +648,31 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: grey northern rock, snow, desert red rock, clouds, teeth or bones.
 
-### 21. Cypress, olive and pine
+### 24. Whole stretches of the southern range
+
+`world_map/south_ranges`, 1x3, 3 pieces: `south_ranges_1` to `south_ranges_3`, left to right, top to bottom.
+
+<!-- paint: art_source/gemini/world_map/south_ranges.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 1x3 -->
+> [the true pixels above]
+>
+> [the piece sheet above]
+>
+> [the one range above]
+>
+> **1 column by 3 rows: three long pieces, one under another, each about 236 pixels wide and 60 to 78 high**, filling the picture's width but touching
+> no edge. Each is **a whole stretch of mountain range**, a dozen summits and more on one unbroken crest that wanders up and down across the picture,
+> spurs running down from it toward us with dark valleys between. **At its left and at its right end it sinks and breaks up into low ridges and loose
+> rock**, so that two stretches can be laid over each other's ends and go on as one.
+>
+> **Sun-bleached limestone**, bone white and warm grey, ochre in the shade, dark round scrub like pepper up to its waist. The three:
+>
+> 1. A crest of pale broken towers with dry gullies between, scrub climbing in them.
+> 2. A long tilted scarp: cliff toward us, its strata one long slanting band from end to end.
+> 3. A low tired range with one high white summit left of the middle, a dry white river bed coming out of it.
+>
+> They must **not** look like: snow, grey northern rock, desert red, separate rocks in a row, a wall.
+
+### 25. Cypress, olive and pine
 
 `world_map/south_trees`, 5x5, 25 pieces: `south_trees_1` to `south_trees_25`, left to right, top to bottom.
 
@@ -573,7 +696,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: Christmas trees, palms, a tidy garden, lavender fields, bright green.
 
-### 22. What the empire left
+### 26. What the empire left
 
 `world_map/south_marks`, 4x4, 16 pieces: `south_marks_1` to `south_marks_16`, left to right, top to bottom.
 
@@ -606,7 +729,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: a whole white temple, a palace, bright marble, people, statues with faces in detail.
 
-### 23. Dry southern ground
+### 27. Dry southern ground
 
 <!-- paint: art_source/gemini/world_map/ground_dry.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
@@ -623,7 +746,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 
 ## The North: ice peaks, laden firs, barrows
 
-### 24. The great mountains of the North
+### 28. The great mountains of the North
 
 `world_map/north_giants`, 2x2, 4 pieces: `north_giants_1` to `north_giants_4`, left to right, top to bottom.
 
@@ -631,6 +754,8 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > [the true pixels above]
 >
 > [the piece sheet above]
+>
+> [the one range above]
 >
 > **2 columns by 2 rows, 4 pieces, each in the middle of its own cell of 128 by 128 pixels and about 113 pixels wide** (unless its line says it is
 > smaller). **Black rock under deep dirty snow**: the snow is grey-white, blue-grey in the shade, never pure white over large areas; it lies on ledges
@@ -647,7 +772,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > They must **not** look like: neat white triangles, postcard Alps, crystals, ice palaces, clouds, the grey mountains of the attached sheet with white
 > paint on them.
 
-### 25. Peaks of the North
+### 29. Peaks of the North
 
 `world_map/north_peaks`, 3x3, 9 pieces: `north_peaks_1` to `north_peaks_9`, left to right, top to bottom.
 
@@ -655,6 +780,8 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > [the true pixels above]
 >
 > [the piece sheet above]
+>
+> [the one range above]
 >
 > **3 columns by 3 rows, 9 pieces, each in the middle of its own cell of 85 by 85 pixels and about 75 pixels wide** (unless its line says it is
 > smaller). **Black rock under deep dirty snow**: the snow is grey-white, blue-grey in the shade, never pure white over large areas; it lies on ledges
@@ -674,7 +801,57 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: neat white triangles, postcard Alps, a volcano, ice crystals, green slopes.
 
-### 26. Crags, drifts and ice
+### 30. Whole stretches of the northern range
+
+`world_map/north_ranges`, 1x3, 3 pieces: `north_ranges_1` to `north_ranges_3`, left to right, top to bottom.
+
+<!-- paint: art_source/gemini/world_map/north_ranges.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 1x3 -->
+> [the true pixels above]
+>
+> [the piece sheet above]
+>
+> [the one range above]
+>
+> **1 column by 3 rows: three long pieces, one under another, each about 236 pixels wide and 60 to 78 high**, filling the picture's width but touching
+> no edge. Each is **a whole stretch of mountain range**, a dozen summits and more on one unbroken crest that wanders up and down across the picture,
+> spurs running down from it toward us with dark valleys between. **At its left and at its right end it sinks and breaks up into low ridges and loose
+> rock**, so that two stretches can be laid over each other's ends and go on as one.
+>
+> **Black rock under deep dirty snow**, grey-white and blue-grey. The three:
+>
+> 1. A crest of black fangs, snow packed between them, two glaciers coming down toward us and ending in dark rubble.
+> 2. A heavy, rounded, snow-loaded crest with black cliffs only where it is steepest.
+> 3. A torn crest with a great snow bowl in its middle, avalanche tracks down every spur.
+>
+> They must **not** look like: neat white triangles, postcard Alps, clouds, separate mountains in a row, a white wall.
+
+### 31. Where the snow mountains come down
+
+`world_map/north_slopes`, 3x3, 9 pieces: `north_slopes_1` to `north_slopes_9`, left to right, top to bottom.
+
+<!-- paint: art_source/gemini/world_map/north_slopes.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 3x3 -->
+> [the true pixels above]
+>
+> [the piece sheet above]
+>
+> **3 columns by 3 rows, 9 pieces, each about 76 pixels wide and low.** Each is **half black mountain and half snowfield**: rock at its back, breaking
+> up forward into boulders and then into plain wind-packed grey-white snow, with no line between. Their foot fades into broken drifts.
+>
+> These join the northern range to the snow plain. The nine:
+>
+> 1. A spur running out under the snow, its spine showing in four places.
+> 2. A fan of avalanche snow with rocks in it.
+> 3. A frozen stream between two black knees.
+> 4. Laden firs climbing a gully.
+> 5. A shelf with a drift curling over it.
+> 6. Boulders thinning out down a white slope.
+> 7. A brown patch of blown-clear turf under a crag.
+> 8. A glacier's dirty snout and its rubble.
+> 9. A long low ridge sinking away to nothing.
+>
+> They must **not** look like: a snowy mountain, a plain snow hill, a rock on a white disc, clouds.
+
+### 32. Crags, drifts and ice
 
 `world_map/north_crags`, 4x4, 16 pieces: `north_crags_1` to `north_crags_16`, left to right, top to bottom.
 
@@ -709,7 +886,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: snowmen, igloos, crystals, pure white blobs, gravel, coal.
 
-### 27. Firs under snow
+### 33. Firs under snow
 
 `world_map/north_trees`, 5x5, 25 pieces: `north_trees_1` to `north_trees_25`, left to right, top to bottom.
 
@@ -733,7 +910,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: Christmas trees with decorations, pure white trees, green trees with white dots, blue trees.
 
-### 28. Fells
+### 34. Fells
 
 `world_map/north_hills`, 3x3, 9 pieces: `north_hills_1` to `north_hills_9`, left to right, top to bottom.
 
@@ -760,7 +937,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: pure white blobs, clouds, dunes, igloos, green hills with white paint.
 
-### 29. What the North left standing
+### 35. What the North left standing
 
 `world_map/north_marks`, 4x4, 16 pieces: `north_marks_1` to `north_marks_16`, left to right, top to bottom.
 
@@ -793,7 +970,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: a village, glowing runes, readable letters, Santa's things, people.
 
-### 30. Snow
+### 36. Snow
 
 <!-- paint: art_source/gemini/world_map/ground_snow.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
@@ -808,7 +985,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > It must **not** have: footprints, ski tracks, pure white, a path, sparkles, snowflakes, ripples in even rows.
 
-### 31. Ice
+### 37. Ice
 
 <!-- paint: art_source/gemini/world_map/ground_ice.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
@@ -823,7 +1000,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > It must **not** have: a crack across the whole picture, spider-web stars, open water, bright cyan, a skating rink.
 
-### 32. The frozen bog
+### 38. The frozen bog
 
 `world_map/north_swamp`, 4x4, 16 pieces: `north_swamp_1` to `north_swamp_16`, left to right, top to bottom.
 
@@ -858,7 +1035,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 
 ## The Desert: red rock, dunes, buried tombs
 
-### 33. The great rocks of the Desert
+### 39. The great rocks of the Desert
 
 `world_map/desert_giants`, 2x2, 4 pieces: `desert_giants_1` to `desert_giants_4`, left to right, top to bottom.
 
@@ -866,6 +1043,8 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > [the true pixels above]
 >
 > [the piece sheet above]
+>
+> [the one range above]
 >
 > **2 columns by 2 rows, 4 pieces, each in the middle of its own cell of 128 by 128 pixels and about 113 pixels wide** (unless its line says it is
 > smaller). **Red-brown and dull ochre rock in level bands**, rust, brick, tan and dark brown, sand-blasted smooth and undercut at the foot; the shade
@@ -880,7 +1059,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: orange cartoon canyons, cactus country, snow, grey rock, a real sphinx, a castle.
 
-### 34. Buttes and ridges
+### 40. Buttes and ridges
 
 `world_map/desert_peaks`, 3x3, 9 pieces: `desert_peaks_1` to `desert_peaks_9`, left to right, top to bottom.
 
@@ -907,7 +1086,57 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: orange cartoon canyons, grey mountains, neat triangles, pyramids.
 
-### 35. Small rocks of the Desert
+### 41. Whole stretches of the red range
+
+`world_map/desert_ranges`, 1x3, 3 pieces: `desert_ranges_1` to `desert_ranges_3`, left to right, top to bottom.
+
+<!-- paint: art_source/gemini/world_map/desert_ranges.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 1x3 -->
+> [the true pixels above]
+>
+> [the piece sheet above]
+>
+> [the one range above]
+>
+> **1 column by 3 rows: three long pieces, one under another, each about 236 pixels wide and 60 to 78 high**, filling the picture's width but touching
+> no edge. Each is **a whole stretch of mountain range**, a dozen summits and more on one unbroken crest that wanders up and down across the picture,
+> spurs running down from it toward us with dark valleys between. **At its left and at its right end it sinks and breaks up into low ridges and loose
+> rock**, so that two stretches can be laid over each other's ends and go on as one.
+>
+> **Red-brown and dull ochre rock in level bands**, dark brown shade, sand lying up against its feet. The three:
+>
+> 1. A long banded cliff front, notched by nine dry ravines, towers standing out before it.
+> 2. A crest of leaning red fins, all tilted one way.
+> 3. A worn-out range, half drowned in sand: humps, ribs and single towers on one line.
+>
+> They must **not** look like: orange cartoon canyons, one flat-topped block, pyramids, separate buttes in a row.
+
+### 42. Where the red rock goes under the sand
+
+`world_map/desert_slopes`, 3x3, 9 pieces: `desert_slopes_1` to `desert_slopes_9`, left to right, top to bottom.
+
+<!-- paint: art_source/gemini/world_map/desert_slopes.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 3x3 -->
+> [the true pixels above]
+>
+> [the piece sheet above]
+>
+> **3 columns by 3 rows, 9 pieces, each about 76 pixels wide and low.** Each is **half red rock and half sand**: banded rock at its back, breaking
+> forward into ledges and blocks and then drowned in pale dull sand, with no line between. Their foot fades out in fine ripples.
+>
+> These join the rock to the dunes. The nine:
+>
+> 1. A ledge with sand poured over it like a tongue.
+> 2. Blocks thinning out down a sand slope.
+> 3. A dry wash coming out between two knees, pebbles in it.
+> 4. A low red spine diving under.
+> 5. A drift climbing a cliff's corner.
+> 6. Thorn scrub along the foot of a ledge.
+> 7. A buried terrace: three edges showing.
+> 8. A gravel fan, dark on pale.
+> 9. A cracked clay hollow under an overhang.
+>
+> They must **not** look like: a butte, a plain dune, a rock on a disc of sand, orange.
+
+### 43. Small rocks of the Desert
 
 `world_map/desert_crags`, 4x4, 16 pieces: `desert_crags_1` to `desert_crags_16`, left to right, top to bottom.
 
@@ -941,7 +1170,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: cactus, bones, coins, orange blobs, grey northern stones.
 
-### 36. Dunes
+### 44. Dunes
 
 `world_map/dunes_a`, 3x3, 9 pieces: `dunes_a_1` to `dunes_a_9`, left to right, top to bottom.
 
@@ -968,7 +1197,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: bright yellow or orange sand, a beach, clouds, mountains, soft smooth blobs with no crest.
 
-### 37. Palms, acacia and thorn
+### 45. Palms, acacia and thorn
 
 `world_map/desert_trees`, 5x5, 25 pieces: `desert_trees_1` to `desert_trees_25`, left to right, top to bottom.
 
@@ -992,7 +1221,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: a tropical beach, coconuts, saguaro cactus, bright green, a jungle.
 
-### 38. What the sand gives back
+### 46. What the sand gives back
 
 `world_map/desert_marks`, 4x4, 16 pieces: `desert_marks_1` to `desert_marks_16`, left to right, top to bottom.
 
@@ -1025,7 +1254,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > They must **not** look like: whole pyramids, a real sphinx, gold, a palace, readable hieroglyphs, people.
 
-### 39. Sand
+### 47. Sand
 
 <!-- paint: art_source/gemini/world_map/ground_sand.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
@@ -1040,7 +1269,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 >
 > It must **not** have: dunes, footprints, a beach, shells, bright yellow or orange, ripples across the whole picture.
 
-### 40. Cracked clay
+### 48. Cracked clay
 
 <!-- paint: art_source/gemini/world_map/ground_cracked.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
@@ -1057,7 +1286,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 
 ## Swamps again
 
-### 41. The drowned wood
+### 49. The drowned wood
 
 `world_map/swamp_trees`, 5x5, 25 pieces: `swamp_trees_1` to `swamp_trees_25`, left to right, top to bottom.
 

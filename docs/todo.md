@@ -7,10 +7,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Steps 42 and 43, settlements' houses and pets: drafted, waiting for the owner's answers** (the owner, 2026-12-23: war dogs and the like in a slot of their own, loosed and commanded in
-  battle, with levels and skill trees; taming; kennels; and settlements whose facilities are drawn at random, more of them with size and wealth). `docs/facilities.md` and `docs/pets.md`, five and six
-  questions at their ends, each with a suggested answer. **Nothing of either is in the game.** Once answered, **42a** comes first (the houses drawn and the settlement's new front page: the
-  kennel needs it), then **43a** (the slot, loosing, the war dog and the bull mastiff). Both touch the settlement window and the save, so they wait until step 40e's code is committed.
+- **Steps 42, 43 and 44: settlements' houses, pets, and a company without a limit** (the owner, 2026-12-23): `docs/facilities.md`, `docs/pets.md`, `docs/company_size.md`. The first two are settled in their main lines
+  (a pet goes in the **usable-item slot**, a quiver or an animal; no limit to them; dead when it falls; the common market only Common gear, anything better extremely rare and dear). **Step 44 is new**: no limit to the company, held back
+  by money and food alone, and warbands whose numbers scale with it; three questions at its end, and one left about the smith in `docs/facilities.md`. **Nothing of any is in the game.** The order: **44a, 44b**, then **42a**, then **43a**.
+  All touch files step 40e has open, so they wait until its code is committed.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (`docs/world_map_overhaul.md`; the
   owner: "way too bare bones... loads of new tiles for everything"): mountains of many sizes that join into ranges, seamless woods, swamps as a new terrain, all from Gemini.
   **Nothing of it is in the game yet**: the plan is a draft (the swamps' rules are suggestions for the owner), and the temperate lands' eleven pictures are written
@@ -4500,6 +4500,9 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     **42a** the draw and the new window; **42b** the four arms houses, the common market down to Common; **42c** church, bathhouse, alchemist and the first flasks; **42d** trophy house, merchants' hall,
     goldsmith, stables, training ground; **42e** wealth that moves; **42f** the fighting pit.
 43. **Pets** (the owner, 2026-12-23: "wardogs and stuff... their own actions, passives and skill trees", controlled by the player once loosed, "a taming system... not easy, and specific to a few specific
-    backgrounds"). **Drafted** in `docs/pets.md`: a Companion slot, the leash and the loosing, a war dog everywhere and a breed a region, taming in battle and on the road. Parts (a draft): **43a** the slot, loosing, the kennel, the
-    first two dogs; **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order between 42 and 43
-    is in `docs/pets.md`: 42a, then 43a.
+    backgrounds"). **Drafted** in `docs/pets.md`: the usable-item slot, the leash and the loosing, a war dog everywhere and a breed a region, taming in battle and on the road. Parts (a draft): **43a** the slot, loosing, the kennel, the
+    first two dogs; **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order of 42, 43 and 44
+    is in `docs/pets.md`.
+44. **A company without a limit** (the owner, 2026-12-23: "as big as he wants, with the only constraints being supplies and money... hostile warbands also should NOT have fixed number of units and scale with the company", as in
+    Wartales). **Drafted** in `docs/company_size.md`. Parts (a draft): **44a** warbands that scale; **44b** the limit gone, bigger boards, the lists and windows; **44c** pay, loot and wages at every size; **44d** choosing who fights, and fighters
+    handed to the AI. Before the pets and the shops, whose numbers rest on it.

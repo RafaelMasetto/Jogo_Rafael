@@ -4,7 +4,7 @@ The owner's ask (2026-12-23): a settlement's facilities are drawn at random. Eve
 (armor, weapons, a kennel, a church, training grounds, an alchemist...) differs from place to place. Bigger settlements have more, and wealth gives more room. A house that deals in
 one thing pays or sells better than the common market: monster parts, for one.
 
-**A draft, nothing of it is in the game yet.** The numbers are first guesses. The questions for the owner are at the end, each with a suggested answer.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. Nothing of it is in the game yet.
 
 *In this file a "house" is a facility: a building with a trade of its own, and a window of its own.*
 
@@ -33,9 +33,11 @@ What it should feel like: "the only good armourer we know is in Hrafnheim, four 
 | City | the same, a smith and a **surgeon** |
 | Castle | quartermaster, the house's surgeon, contract board |
 
-- **The common market** sells supplies, trade goods, clothes, plain arrows and bolts, and gear of the **Common** grade only, whatever the settlement. It buys everything, as today.
+- **The common market** sells supplies, trade goods, clothes, plain arrows and bolts, and **Common** gear, whatever the settlement. **Now and then something better** (the owner: extremely rare and often pricey): about one visit in twelve a
+  single Quality piece, far more seldom a Professional one, at one and a half times its price elsewhere. It buys everything, as today.
 - **The quartermaster** of a castle keeps today's stock: arms are what a castle is about.
-- Mending stays with the smith, in one button. Sending the player to three shops to mend one fighter would be a chore, not a choice.
+- **The smith mends and sells nothing**: armor, weapons and shields alike, everything worn, in one button, as in the game today. The *weaponsmith* and the *armourer* below are shops, drawn by chance; they sell, and mend nothing. Sending the player to three shops to
+  mend one fighter would be a chore, not a choice.
 - The gifts that stand in for a smith or a surgeon (32d) work on.
 
 ## Wealth, and room for houses
@@ -130,10 +132,9 @@ One sheet of 15 icons (5 by 3), and a picture for each house's window, 16:9 (fif
 
 The kennel comes with the pets (43a).
 
-## Questions for the owner
+## The owner's answers (2026-12-23)
 
-1. **Smith and surgeon: always there, or drawn too?** *Suggested: a smith in every town and city, a surgeon in every city and castle; elsewhere drawn.* The harsh way: both drawn, and a broken shield may be a week from help.
-2. **Does the common market drop to Common gear everywhere?** *Suggested: yes.* It is what makes finding a weaponsmith matter. The mild way: cities keep some Quality.
-3. **Must the company discover what a settlement has?** *Suggested: yes*, by a visit or by asking in a tavern. The mild way: the map shows it all from the first day.
-4. **Do houses open and close during a campaign?** *Suggested: yes*, slowly, by wealth.
-5. **Is anything missing from the fifteen, or not wanted?**
+1. **The common market drops to Common gear**: yes, with something better extremely rarely, and dear.
+2. **Smith and surgeon always there?** Open: the owner asked what the smith is (above: one who mends everything and sells nothing). *Suggested still: a smith in every town and city, a surgeon in every city and castle; elsewhere drawn.*
+
+Not answered in so many words, and going ahead as suggested unless the owner says otherwise: the company discovers what a settlement has, by a visit or by asking in a tavern; houses open and close slowly, by wealth; the fifteen kinds as listed.

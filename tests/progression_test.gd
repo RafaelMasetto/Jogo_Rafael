@@ -702,6 +702,46 @@ func _test_breakdowns() -> void:
 	screen.queue_free()
 	Game.stash.clear()
 
+## 2026-12-23: the centaurs, painted in Gemini, their human half the humans' own (tools/import_centaurs.gd).
+func _test_centaurs(rng: RandomNumberGenerator) -> void:
+	var sexes := {}
+	for i in 40:
+		sexes[Combatant.create_recruit("steppe_runner", rng, "centaur").sex] = true
+	_check(sexes.size() == 2, "centaurs are men and women")
+	for sex in ["male", "female"]:
+		var c := Combatant.create("spearman", rng, false, "centaur")
+		c.sex = sex
+		c.hair_look = 0
+		for slot in ["chest", "head", "left_hand"]:
+			c.set_gear(slot, "")
+		c.set_gear("right_hand", "")
+		var set_id := "centaur_" + str(sex)
+		_check(Paperdoll.set_for(c) == set_id, "a %s centaur is drawn from its own layers" % sex)
+		var bare := PixelArt.unit_texture(c, 0)
+		var human := Combatant.create("spearman", rng, false, "human")
+		human.sex = sex
+		_check(bare.get_height() > PixelArt.unit_texture(human, 0).get_height() and bare.get_width() > 50, "a centaur is taller than a man, and long")
+		var anims := PixelArt.unit_animations(c, 0)
+		_check(["idle", "walk", "hit"].all(func(a): return int(anims.get(a, {}).get("frames", 0)) == 12), "a centaur breathes, gallops and flinches in twelve frames")
+		var pictures := {bare.get_image().get_data(): true}
+		for gear in [["chest", "chainmail"], ["head", "kettle_hat"], ["right_hand", "spear"], ["left_hand", "wooden_shield"]]:
+			c.set_gear(gear[0], gear[1])
+			pictures[PixelArt.unit_texture(c, 0).get_image().get_data()] = true
+		_check(pictures.size() == 5, "what a centaur wears and holds shows")
+		# The humans' helmets sit on them pixel for pixel.
+		var hat := Paperdoll._layer(set_id, "head-kettle-hat", "")
+		var human_hat := Paperdoll._layer("human_" + str(sex), "head-kettle-hat", "")
+		_check(hat.get_region(hat.get_used_rect()).get_data() == human_hat.get_region(human_hat.get_used_rect()).get_data(), "a centaur's kettle hat is the human's own")
+		# In a small portrait: not the whole horse made small.
+		var bust := PixelArt.bust(PixelArt.unit_texture(c, 0))
+		_check(bust is AtlasTexture and bust.get_width() < bust.get_height() and bust.get_height() == PixelArt.unit_texture(c, 0).get_height(), "a centaur's portrait is upright")
+		_check(PixelArt.bust(PixelArt.unit_texture(human, 0)) == PixelArt.unit_texture(human, 0), "a man's is his picture")
+	var missing := Paperdoll.missing_layers()
+	_check(missing.get("chainmail", {}).has("centaur_male") and not missing.get("chainmail", {}).has("human_male"), "their chest pieces are lent, and still to paint")
+	_check(not missing.get("sabatons", {}).has("centaur_male") and not missing.get("kettle_hat", {}).has("centaur_male"),
+		"nobody asks for a centaur's boots, nor for the helmets he has")
+
+
 ## Step 8d: every item has an icon, and the list of art still missing is right.
 func _test_icons_and_missing_art() -> void:
 	for id in GameData.WEAPONS.keys() + GameData.ARMORS.keys():
@@ -731,7 +771,7 @@ func _test_icons_and_missing_art() -> void:
 		_check(Paperdoll.set_layers(set_id, "", "chest", "chainmail") == ([["top-chainmail", ""]] if own else [["top-gambeson", "mail"]]),
 			"the %s wears its own chainmail when it has one, else the gambeson recoloured" % set_id)
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
-		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
+		_check(missing.get(id, {}).keys().all(func(s): return str(s).begins_with("centaur_")), "%s has its own art wherever it is worn (but lent to the centaurs)" % id)
 	var other := Paperdoll.missing_other_art()
 	# Step 33f-2: Gemini's armor sheets A to D gave every accessory, glove and market shield its own picture; only the
 	# goblins' pot lid (a buckler's look, drawn in code) is left.
@@ -1117,13 +1157,16 @@ func _test_art() -> void:
 		var img := PixelArt.unit_texture(plain, GameData.TEAM_PLAYER).get_image()
 		heights[race_id] = img.get_used_rect().size.y
 		images[race_id] = img
-	_check(PixelArt.unit_texture(Combatant.create("spearman", rng, false, "centaur"), 0).get_width() == 20, "a centaur has a wider drawing")
+	_test_centaurs(rng)
 	_check(int(heights["dwarf"]) < int(heights["human"]), "a dwarf is shorter than a human")
 	for race_id in GameData.other_races():
 		_check(images[race_id].get_data() != images["human"].get_data(), "%s does not look the same as a human" % race_id)
-	var drawn := PixelArt.unit_texture(Combatant.create("spearman", rng, false, "centaur"), 0)
+	var code_drawn := Combatant.create("spearman", rng, false, "human")
+	code_drawn.sex = "nobody"  # (since the centaurs are painted, 2026-12-23, everybody has art: the code drawing is for a people to come)
+	var drawn := PixelArt.unit_texture(code_drawn, 0)
 	_check(PixelArt.pixel_scale(drawn) == PixelArt.SCALE, "the code drawing uses the normal scale")
-	_check(PixelArt.unit_idle_strip(Combatant.create("spearman", rng, false, "centaur"), 0) == null, "a code-drawn figure does not breathe")
+	_check(PixelArt.unit_idle_strip(code_drawn, 0) == null, "a code-drawn figure does not breathe")
+	_check(PixelArt.unit_animations(code_drawn, 0).is_empty(), "nor has it animations")
 
 	# Paper-doll figures (PixelLab layers): every race and sex with art, every hair look, and the gear shows.
 	var doll := Combatant.create("swordsman", rng, false, "human")
@@ -1459,7 +1502,9 @@ func _test_art() -> void:
 			"the %s's barrow plate is asked for until it is painted on them" % set_id)
 	var described: Dictionary = gear.pieces()
 	var undescribed: Array = []
-	for id in Paperdoll.missing_layers():
+	for id in lacks:
+		if lacks[id].keys().all(func(s): return str(s).begins_with("centaur_")):
+			continue  # theirs are asked for in a file of their own (art_source/gemini/centaur_gear_prompts.md)
 		if not described.has(id):
 			undescribed.append(id)
 	_check(undescribed.is_empty(), "every piece still without art has its description for the Gemini prompts (%s)" % [undescribed])
@@ -1602,7 +1647,6 @@ func _test_art() -> void:
 		_check(PixelArt.unit_animations(_dwarf("sword", shield), GameData.TEAM_PLAYER).has("attack"), "... a dwarf with a %s" % shield)
 	var dual := _armed("sword", "sword")
 	_check(not PixelArt.unit_animations(dual, GameData.TEAM_PLAYER).has("attack"), "two weapons: not drawn in the clips yet")
-	_check(PixelArt.unit_animations(Combatant.create("spearman", rng, false, "centaur"), 0).is_empty(), "a code-drawn figure has no animations")
 	# The beasts' own animations (tools/import_beast_animations.gd): the looks made so far, on the standing figure's feet.
 	for look in ["wolf_grey", "wolf_black", "warg"]:
 		var beast := Combatant.create("warg" if look == "warg" else "wolf", rng, true)

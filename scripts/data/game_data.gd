@@ -2843,6 +2843,9 @@ const RACES := {
 		"first_names": ["Arcadius", "Boreas", "Chrysanthus", "Euric", "Galen", "Theodosius", "Sixtus",
 			"Leontius", "Philotheus"],
 		"epithets": ["Hardhoof", "Blackmane", "the Swift", "Fourwinds", "Longstride", "the Bold"],
+		"female_share": 0.5,
+		"female_first_names": ["Hippolyta", "Melanippe", "Chrysanthe", "Eudoxia", "Galene", "Thaleia", "Leontia", "Philothea", "Arcadia"],
+		"female_epithets": ["Hardhoof", "Blackmane", "the Swift", "Fourwinds", "Longstride", "the Bold"],
 	},
 	"winged": {
 		"name": "Winged", "plural": "Winged folk", "adjective": "Winged",

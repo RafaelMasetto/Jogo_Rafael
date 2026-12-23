@@ -1324,7 +1324,7 @@ AP taken back.
 - The starting company is human; so are the bandits. Orcs, goblins, skeletons and draugr are enemy races only.
 - **Men and women**: half of the recruits of every race are women (40% of orcs and goblins), with their own
   names, and in Portuguese their titles and epithets take the woman's form (*Pescadora*, *Lavradora Anã*,
-  *a Ruiva*). Centaurs and the undead are all men until they have a woman's art. Each person also has one of
+  *a Ruiva*). The undead are all men until they have a woman's art. Each person also has one of
   their race's looks (hair, beard, feathers or war paint): see *Figures* below.
 
 ### Enemies
@@ -2403,6 +2403,7 @@ tools/coop_check.ps1          whether battles come out the same on two PCs (step
 tools/net_try.ps1             two games on this PC playing one company together (step 40d), and all that can go wrong; -Shots for pictures
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tools/clean_centaur_still.py  reads a centaur's still from Gemini back onto its 72 by 72 grid and lays the human half back (Python)
+tools/import_centaurs.gd      puts the centaurs' bodies, their three moves and the gear lent by the humans into the paper dolls
 tools/cut_centaur_sheets.py  cuts the centaurs' sheets (4 by 3, twelve frames of one move) into frames of true pixels, with a moving preview (Python)
 tools/world_map_layout.py    cuts the world map's sheets from Gemini and lays out a range, a wood, a swamp and hills to look at (step 41a, Python)
 tests/save_roundtrip.tscn     automated save and load test
@@ -2572,7 +2573,7 @@ tests/contracts_test.tscn     automated test of ambushes (36c: the chance, the e
 To create a new weapon or armor, all it takes is an entry in `GameData.WEAPONS` or `GameData.ARMORS`
 (and, for its look, `"art"`: the PixelLab weapon picture in `assets/units/weapons/` the figures hold, or a
 line in `Paperdoll.BODY_ART` / `HEAD_ART` for armor; the code drawings in `PixelArt.WEAPON_SPRITES` /
-`BODY_ARMOR_SPRITES` / `SHIELD_SPRITES` are used by centaurs).
+`BODY_ARMOR_SPRITES` / `SHIELD_SPRITES` are for a people with no figures yet).
 A weapon with `"two_handed": true` is two-handed; with `"ignores_shield": true`, it splits shields.
 A new skill is an entry in `GameData.SKILLS` with its branch and tier. A bonus that is only a number goes in
 its `"mods"` (the keys in `GameData.SKILL_MOD_KEYS`, applied through `Combatant.skill_mod()`); anything else
@@ -2608,7 +2609,8 @@ for every unit animated or not: a blow winds up (a step back, leaning away), lun
 follows through a little past and settles back; the fallen stagger, topple ever faster onto their back, bounce once
 and stay where they fell for the rest of the battle, darkened, under the living, with a pool of blood (not the
 undead, nor the wagon), and no ring or bars. Every paper-doll set
-is animated (idle 4 frames, walk 8, hit 7); the code-drawn figures (centaurs, women of the undead) are not,
+is animated (idle 4 frames, walk 8, hit 7; **the centaurs** 12 each: they breathe, gallop and flinch, and until their own death is painted
+their legs give and they lie on their bellies, as they do asleep); a code-drawn figure (a people with no art yet) is not,
 and every beast look (idle 6, a run for the walk 6, hit 6, a bite 6 and a death 4: painted in Gemini as sheets of 30 frames (the gold ant in 12-frame clips at half the time a frame, from two sheets),
 the look's still being the sheet's first frame, cut by `tools/cut_beast_sheet.gd`; PixelLab's first animations of the grey
 and black wolves and the warg are replaced). A figure with an **attack** clip plays it instead of the lunge (the blow lands on its middle
@@ -2675,7 +2677,9 @@ the hood as a mail coif; leather leggings and mail chausses are the people's tro
 hobnailed boots their boots in iron grey;
 the buckler is drawn in code. A weapon's `"picture"` (with `"picture_tint"`), when it has one, is what the still figure holds and its icon (`Paperdoll.still_art`); its `"art"` stays the layer the painted attack clips swing, so the woodcutter's axe, the orc great cleaver and the legion bow (PixelLab Pixflux pictures, 2026-12-16, sources in `art_source/pixellab/weapons_pixflux/`) hold their own picture but still attack with the bearded axe, war axe and horn bow until painted; since 2026-12-17 the eleven masterwork and late market weapons (broadsword to arbalest) hold their own Gemini picture (`art_source/gemini/weapons_prompts.md`, sheet A) and attack with their borrowed art too, and since 2026-12-19 68 more do (sheets B to H: the seven named weapons, the seven mauls, step 33c's fifty-two); a crossbow is held level by its family, whatever its picture is called (the war axe, greatsword, wooden and reinforced shields have their own PixelLab pictures since 2026-12-11; a shield's is `assets/units/weapons/<look>_shield.png`). Accessories are not shown on the figure; their icons are Pixel Engine pictures (2026-12-13; the Tusk of the First Chief 2026-12-16),
 `assets/ui/item_icons/<item id>.png`, used as they come (not snapped, so the ring keeps its blue stone), with the old code
-drawing for an accessory without one. Centaurs, and women of the undead, keep the 16x20 code drawing until their art exists.
+drawing for an accessory without one. **The centaurs** (2026-12-23) were painted in Gemini, their human half being the humans' own, pixel for pixel: they
+wear the humans' helmets, hair and, down to the waist, chest pieces (lent, until painted for them: `Paperdoll.missing_layers`), laid on their own bodies
+by `tools/import_centaurs.gd`. In small portraits they show their human half and the horse's front (`PixelArt.bust`).
 
 **Adding art**: weapons are painted in Gemini since 2026-12-17 (`art_source/gemini/weapons_prompts.md`): cut a sheet with
 `tools/cut_weapon_sheet.gd` (the command is in that file), let Godot import the pictures, and give each weapon
@@ -3011,6 +3015,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   with `-File` a list arrives as one number
 - `--company-level=N`: (standalone battle) the company grows to level N and spends its skill points from its pools, as an
   enemy of a kit does, so the balance runs try the trees on both sides (`tools\balance_runs.ps1 -CompanyLevel 11`)
+- `--company-race=R`: (standalone battle) the whole company of one people (`centaur`...); with `--new-game`, those `--company-size` adds
 - `--company-size=N`: (standalone battle) the company has N people (1 to 200), the five backgrounds over again; with `--new-game`, a campaign that begins with N (step 44b) (step 23e;
   `tools\balance_runs.ps1 -CompanySize 8`)
 - `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the

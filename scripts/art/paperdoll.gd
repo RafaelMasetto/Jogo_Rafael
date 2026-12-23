@@ -9,7 +9,8 @@ extends RefCounted
 ## Gear with no art of its own yet borrows the nearest layer, recoloured (BODY_ART, HEAD_ART); shields
 ## are drawn here. The picture is cropped around the body with its bottom row on the feet, like every
 ## other unit picture, so battle units, portraits and map tokens place it the same way.
-## Races and sexes with no art yet (centaurs, women of the undead) are drawn by PixelArt instead.
+## Races and sexes with no art yet (women of the undead) are drawn by PixelArt instead. The centaurs (2026-12-23,
+## tools/import_centaurs.gd) stand on a canvas of their own; from the waist up they wear what was painted on the humans.
 
 const DIR := "res://assets/units/paperdoll/"
 const WEAPON_DIR := "res://assets/units/weapons/"
@@ -481,6 +482,10 @@ static func _frames(c: Combatant) -> Array:
 	for i in BREATH.size():
 		strip_frames.append(still if BREATH[i] == 0 else second)
 	var result := [_texture(still), _texture(_side_by_side(strip_frames))]
+	if info.has("bust_x"):  # (a centaur in a small portrait: the human half and the horse's front, PixelArt.bust)
+		var wide := mini(still.get_width(), roundi(still.get_height() * 0.8))
+		var left := clampi(int(info["bust_x"]) + MARGIN - crop.position.x - wide / 2, 0, still.get_width() - wide)
+		result[0].set_meta("bust", Rect2(left, 0, wide, still.get_height()))
 	_cache[key] = result
 	return result
 
@@ -593,6 +598,8 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 static func _hands(set_id: String, info: Dictionary) -> Array:
 	if HANDS.has(set_id):
 		return HANDS[set_id]
+	if info.has("hands"):  # (the centaurs': their arms are not the outermost thing about them)
+		return info["hands"].map(func(p): return Vector2i(int(p[0]), int(p[1])))
 	var key := "hands|" + set_id
 	if _images.has(key):
 		return _images[key]
@@ -886,6 +893,8 @@ static func missing_layers() -> Dictionary:
 				continue  # nobody of this people is born in it, and it is never sold or looted
 			if not GameData.fits_race(id, race_id):
 				continue  # an orc's armor on a man, a man's on an orc: never worn
+			if not GameData.BODY_TYPES[str(GameData.race(race_id).get("body", "humanoid"))].has(slot):
+				continue  # a centaur has no legs or feet to dress
 			var parts := set_layers(set_id, _kind(race_id), slot, id)
 			var lacking := "" if not parts.is_empty() else "nothing"
 			for part in parts:
@@ -899,6 +908,8 @@ static func missing_layers() -> Dictionary:
 			if slot == "head" and lacking == "" and look != "" and look != id and parts.size() == 1 \
 					and str(parts[0][0]) == "head-" + look.replace("_", "-"):
 				lacking = "%s (its look's)" % parts[0][0]
+			if lacking == "" and (sets[set_id].get("lent", []) as Array).has(parts[0][0]):
+				lacking = "%s (the humans', cut at the waist)" % parts[0][0]
 			if lacking == "" and wears_own_make(set_id, id) and not has_own_layer(set_id, id):
 				lacking = "%s (their people's one look)" % parts[0][0]
 			if lacking != "":

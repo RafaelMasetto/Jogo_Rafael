@@ -235,6 +235,8 @@ var debug_skills: Array = []
 var debug_company_level := 1
 ## --company-size=N (step 23e): the standalone battle's company has N people (the five backgrounds over again), up to MOST_TOLD.
 var debug_company_size := 0
+## --company-race=R (2026-12-23): the standalone battle's company are all of this people ("centaur"...); with --new-game, those --company-size adds.
+var debug_company_race := ""
 ## --band-size=KIND (step 44a): the standalone battle's enemies are as many as a band of that size (BandSize.KINDS) against its company; "":
 ## the list as it is.
 var debug_band_size := ""
@@ -416,6 +418,8 @@ func _ready() -> void:
 			debug_company_level = maxi(1, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--company-size="):
 			debug_company_size = clampi(int(arg.get_slice("=", 1)), 1, MOST_TOLD)
+		elif arg.begins_with("--company-race="):
+			debug_company_race = arg.get_slice("=", 1)
 		elif arg.begins_with("--pets="):
 			debug_pets = Array(arg.get_slice("=", 1).split(",", false)).filter(func(k): return Pets.is_kind(k))
 		elif arg.begins_with("--band-size="):
@@ -582,7 +586,7 @@ func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 			company[0].bag_put(str(id))
 	while debug_company_size > company.size():  # --company-size=N with --new-game (step 44b): a large company at once
 		var ids: Array = GameData.BACKGROUNDS.keys()
-		var more := Combatant.create_recruit(str(ids[rng.randi() % ids.size()]), rng)
+		var more := Combatant.create_recruit(str(ids[rng.randi() % ids.size()]), rng, debug_company_race if debug_company_race != "" else "human")
 		more.gain_xp(rng.randi_range(0, 2500), rng)
 		join_company(more)
 	give_debug_pets(company, rng.seed)

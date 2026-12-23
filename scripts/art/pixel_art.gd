@@ -11,7 +11,7 @@ extends RefCounted
 ## Each drawing pixel becomes SCALE x SCALE pixels on screen.
 const SCALE := 4
 
-## Humanoids with PixelLab paper-doll art (every race and sex but centaurs and undead women) are
+## Humanoids with paper-doll art (every race and sex but undead women) are
 ## stacked from layers by Paperdoll, so their gear shows; the 16x20 drawings below are the fallback.
 
 ## Beasts (wolves, wargs, giant spiders): PixelLab figures, one PNG per look ("wolf_black.png"; its animations in anim/),
@@ -223,23 +223,6 @@ const WINGS := [
 	"..vV............",
 	"...V............",
 ]
-
-# Centaurs: horse body (o/O coat, n tail, f hooves) in a 20-wide drawing;
-# the human torso goes on top, shifted CENTAUR_OFFSET forward.
-const HORSE := [
-	"....................", "....................", "....................", "....................",
-	"....................", "....................", "....................", "....................",
-	"....................", "....................", "....................", "....................",
-	"..ooooo.............",
-	".ooooooooooooooo....",
-	"noooooooooooooooo...",
-	"n.OOooooooooooOO....",
-	"n.OO.oo....OO.oo....",
-	"..OO.oo....OO.oo....",
-	"..ff.ff....ff.ff....",
-]
-const CENTAUR_OFFSET := Vector2i(4, 0)
-const CENTAUR_SIZE := Vector2i(20, 20)
 
 # w/W wood, x bowstring
 const SWORD := [
@@ -622,7 +605,7 @@ const SPIT := [
 
 
 ## A combatant's sprite, assembled in layers according to race, class and team.
-## Humans, dwarves, elves and winged: 16x20. Centaurs: 20x20 (the horse body is longer).
+## The code drawing (16x20) is for whoever has no paper-doll art: the women of the undead.
 static func unit_texture(c: Combatant, team: int) -> Texture2D:
 	if c.look_id != "" and ResourceLoader.exists(BEAST_DIR + c.look_id + ".png"):
 		return _beast_art(c.look_id)
@@ -650,32 +633,25 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 		pal["U"] = Color("362d25")
 	_race_palette(pal, c)
 
-	var centaur := c.race_id == "centaur"
-	var size := CENTAUR_SIZE if centaur else Vector2i(16, 20)
-	# Where the "human" sits inside the drawing (further forward on the centaur).
-	var off := CENTAUR_OFFSET if centaur else Vector2i.ZERO
+	var size := Vector2i(16, 20)
 	var layers: Array = []
-	if centaur:
-		layers.append(HORSE)
-		layers.append(_at(BODY.slice(0, 15), off))  # torso only: the legs belong to the horse
-	else:
-		if c.race_id == "winged":
-			layers.append(WINGS)
-		layers.append(BODY)
-		if c.race_id == "skeleton":
-			layers.append(SKELETON_BONES)
+	if c.race_id == "winged":
+		layers.append(WINGS)
+	layers.append(BODY)
+	if c.race_id == "skeleton":
+		layers.append(SKELETON_BONES)
 	if BODY_ARMOR_SPRITES.has(c.gear("chest")):
-		layers.append(_at(BODY_ARMOR_SPRITES[c.gear("chest")], off))
+		layers.append(BODY_ARMOR_SPRITES[c.gear("chest")])
 	if c.race_id == "dwarf":
 		layers.append(DWARF_BEARD)
 	var head_look: String = GameData.item(c.gear("head")).get("look", "")
 	match head_look:
 		"helmet":
-			layers.append(_at(HELMET, off))
+			layers.append(HELMET)
 		"closed_helmet", "great_helm":
-			layers.append(_at(CLOSED_HELMET, off))
+			layers.append(CLOSED_HELMET)
 		"hood":
-			layers.append(_at(HOOD, off))
+			layers.append(HOOD)
 	if head_look != "closed_helmet" and head_look != "great_helm":
 		if c.race_id == "elf":
 			layers.append(ELF_EARS)
@@ -686,13 +662,13 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 		elif c.race_id == "orc":
 			layers.append(ORC_TUSKS)
 	if look.get("mask", false):
-		layers.append(_at(MASK, off))
+		layers.append(MASK)
 	if look.get("plume", false):
-		layers.append(_at(PLUME, off))
+		layers.append(PLUME)
 	var shield_look: String = GameData.item(c.gear("left_hand")).get("look", "")
 	if SHIELD_SPRITES.has(shield_look):
-		layers.append(_at(SHIELD_SPRITES[shield_look], off))
-	layers.append(_at(WEAPON_SPRITES.get(c.weapon()["sprite"], SWORD), off))
+		layers.append(SHIELD_SPRITES[shield_look])
+	layers.append(WEAPON_SPRITES.get(c.weapon()["sprite"], SWORD))
 
 	var img := _draw_layers(layers, pal, size)
 	if c.race_id == "dwarf":
@@ -708,6 +684,19 @@ static func unit_texture(c: Combatant, team: int) -> Texture2D:
 ## On-screen scale of a combatant sprite (PixelLab art has smaller pixels than the 16x20 drawings).
 static func pixel_scale(tex: Texture2D) -> float:
 	return float(tex.get_meta("pixel_scale", SCALE))
+
+
+## A figure's picture for a small portrait: a wide one (a centaur) shows the part that tells who it is (its "bust",
+## Paperdoll._frames) instead of shrinking whole; any other is itself.
+static func bust(tex: Texture2D) -> Texture2D:
+	if tex == null or not tex.has_meta("bust"):
+		return tex
+	if not tex.has_meta("bust_texture"):
+		var part := AtlasTexture.new()
+		part.atlas = ImageTexture.create_from_image(tex.get_image())  # (not tex itself: it would hold itself through its meta)
+		part.region = tex.get_meta("bust")
+		tex.set_meta("bust_texture", part)
+	return tex.get_meta("bust_texture")
 
 
 ## Breathing frames of a paper-doll figure, side by side, each the size of unit_texture(), or null
@@ -884,13 +873,6 @@ static func _race_palette(pal: Dictionary, c: Combatant) -> void:
 			pal["s"] = Color("8fa0a6")
 			pal["k"] = Color("67787f")
 			pal["e"] = Color("8fe8ff")  # the cold glow of the barrow
-
-
-## Shifted layer (for the centaur's torso and whatever goes on top of it).
-static func _at(rows: Array, offset: Vector2i):
-	if offset == Vector2i.ZERO:
-		return rows
-	return {"rows": rows, "offset": offset}
 
 
 ## Removes "count" rows starting at "from_row"; the rows above move down (the figure gets shorter).

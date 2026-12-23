@@ -220,6 +220,8 @@ func _ready() -> void:
 			for i in Game.debug_company_size:
 				backgrounds.append(PLAYER_ARMY[i % PLAYER_ARMY.size()])
 				races.append(PLAYER_RACES[i % PLAYER_RACES.size()])
+		if GameData.playable_races().has(Game.debug_company_race):  # --company-race=R: all of one people, to look at them
+			races = races.map(func(_r): return Game.debug_company_race)
 		var company := _create_recruits(backgrounds, races)
 		Game.players = Game.debug_players.duplicate()  # --players=NAME,NAME (step 40a)
 		Players.share_out(company)

@@ -191,7 +191,7 @@ func _build_roster() -> Control:
 		row.offset_left = 8
 		row.add_theme_constant_override("separation", 8)
 		var pic := TextureRect.new()
-		pic.texture = PixelArt.unit_texture(m, GameData.TEAM_PLAYER)
+		pic.texture = PixelArt.bust(PixelArt.unit_texture(m, GameData.TEAM_PLAYER))
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art, sharp (the interface's text is smoothed)
 		pic.custom_minimum_size = Vector2(28, 36)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

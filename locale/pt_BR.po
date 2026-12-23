@@ -2784,6 +2784,34 @@ msgid "the Hawk"
 msgstr "a Gaviã"
 
 msgctxt "female"
+msgid "Centaur"
+msgstr "Centaura"
+
+msgctxt "female"
+msgid "the Swift"
+msgstr "a Veloz"
+
+msgctxt "female"
+msgid "the Bold"
+msgstr "a Brava"
+
+msgctxt "female"
+msgid "Hardhoof"
+msgstr "Casco-Duro"
+
+msgctxt "female"
+msgid "Blackmane"
+msgstr "Crina-Negra"
+
+msgctxt "female"
+msgid "Fourwinds"
+msgstr "Quatro-Ventos"
+
+msgctxt "female"
+msgid "Longstride"
+msgstr "Galope-Largo"
+
+msgctxt "female"
 msgid "Sharpclaw"
 msgstr "Garra-Fina"
 

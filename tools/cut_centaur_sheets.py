@@ -102,6 +102,43 @@ def biggest(mask):
     return best
 
 
+def patches(mask):
+    """The pieces of a mask that hang together, corners too."""
+    seen = np.zeros_like(mask)
+    for y, x in zip(*np.where(mask)):
+        if seen[y, x]:
+            continue
+        todo, part = [(y, x)], []
+        seen[y, x] = True
+        while todo:
+            b, a = todo.pop()
+            part.append((b, a))
+            for i in range(max(0, b - 1), min(mask.shape[0], b + 2)):
+                for j in range(max(0, a - 1), min(mask.shape[1], a + 2)):
+                    if mask[i, j] and not seen[i, j]:
+                        seen[i, j] = True
+                        todo.append((i, j))
+        yield part
+
+
+def mend(c, m):
+    """Skin belongs to the human half: a few pixels of it alone on the coat or the outline take the commonest colour round them. White belongs to an eye: elsewhere it is
+    the empty ground seen through a gap."""
+    c, m = c.copy(), m.copy()
+    v = c.astype(int)
+    skin = m & (v[..., 0] > 130) & (v[..., 0] - v[..., 2] > 45) & (v[..., 1] < v[..., 0] * 0.74) & (v[..., 0] - v[..., 1] > 40)
+    top = np.where(m.any(1))[0].min()
+    for part in patches(skin):
+        if len(part) > 7 or max(y for y, x in part) < top + 14:
+            continue
+        for y, x in part:
+            near = [tuple(c[i, j]) for i in range(max(0, y - 1), min(c.shape[0], y + 2)) for j in range(max(0, x - 1), min(c.shape[1], x + 2)) if m[i, j] and not skin[i, j]]
+            if near:
+                c[y, x] = max(set(near), key=near.count)
+    m[(v.sum(-1) > 700) & (np.arange(len(m))[:, None] > top + 13)] = False
+    return c, m
+
+
 os.makedirs(D + "frames", exist_ok=True)
 for sex in ("male", "female"):
     still = np.asarray(Image.open(D + sex + "_still_clean.png").convert("RGB").resize((72, 72), Image.NEAREST))
@@ -113,7 +150,7 @@ for sex in ("male", "female"):
     for move in ("idle", "gallop", "hit"):
         path = glob.glob(D + "%s_%s.jpeg" % (sex, move)) + glob.glob(D + "%s_%s.png" % (sex, move))
         cells, size = read(path[0], palette, head_width(body))
-        cells, masks = zip(*[trim(c, biggest((c != 255).any(-1))) for c in cells])
+        cells, masks = zip(*[mend(*trim(c, biggest((c != 255).any(-1)))) for c in cells])
         ys, xs = np.where(masks[0])
         first_head = np.where(masks[0][ys.min():ys.min() + 8])[1].mean()
         # The gallop's first frame is not standing: its head's height above the ground is taken from the still.

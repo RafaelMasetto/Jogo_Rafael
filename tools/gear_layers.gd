@@ -222,7 +222,8 @@ static func wearers(id: String, missing: Dictionary, record: Dictionary) -> Arra
 	for s in record.get(id, []):
 		if not s in sets:
 			sets.append(s)
-	return sets.filter(func(s): return GameData.fits_race(id, Paperdoll._race_of(s)))
+	# (The centaurs' have sheets of their own: art_source/gemini/centaur_gear_prompts.md.)
+	return sets.filter(func(s): return WHO.has(s) and GameData.fits_race(id, Paperdoll._race_of(s)))
 
 
 ## Sheets of one people or two in several pieces, a piece a figure ([set, piece], in order): for armor few wear.

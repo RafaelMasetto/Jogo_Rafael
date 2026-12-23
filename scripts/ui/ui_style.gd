@@ -316,7 +316,7 @@ static func portrait(texture: Texture2D, size: Vector2) -> PanelContainer:
 	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tr := TextureRect.new()
-	tr.texture = texture
+	tr.texture = PixelArt.bust(texture)  # (a centaur's rider and forehand, not the whole horse made small)
 	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art, sharp (the interface's text is smoothed)
 	tr.custom_minimum_size = size
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

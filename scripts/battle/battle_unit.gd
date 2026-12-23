@@ -651,7 +651,31 @@ func play_anim(anim_name: String) -> bool:
 	sprite.frame = 0
 	# The animations' frames may be cropped wider or taller than the portrait: the bottom centre stays on the feet.
 	sprite.offset = Vector2(-tex.get_width() / float(sprite.hframes) / 2.0, -tex.get_height())
+	_set_down(_down)
 	return true
+
+
+## A centaur does not topple like a man: his horse's legs give, and he lies on his belly where he stood (2026-12-23, until his
+## own death is painted). How far down he is, 0 to 1: the legs fold away from the foot of the picture.
+const FOLDED_LEGS := 20
+## The frame of the blow taken in which he is bent the lowest: he lies dead like that.
+const SLUMPED := 8
+var _down := 0.0
+
+
+func horse_bodied() -> bool:
+	return data != null and data.body_type() == "centaur" and _anims.has("hit")
+
+
+func _set_down(value: float) -> void:
+	_down = value
+	var tex := sprite.texture
+	var folded := roundi(value * FOLDED_LEGS)
+	sprite.region_enabled = folded > 0
+	if folded > 0:
+		sprite.region_rect = Rect2(0, 0, tex.get_width(), tex.get_height() - folded)
+	if horse_bodied():
+		sprite.offset.y = -(tex.get_height() - folded)
 
 
 ## Back to where it rests: the stance's held frames when it holds one (step 27), the idle otherwise.
@@ -1119,6 +1143,17 @@ func play_death() -> void:
 			lie.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
 		await lie.finished
 		return
+	if horse_bodied():
+		play_anim("hit")
+		sprite.position = _rest()
+		var sink := create_tween()
+		sink.tween_property(sprite, "frame", mini(SLUMPED, sprite.hframes - 1), FALL_TIME)
+		sink.parallel().tween_method(_set_down, _down, 1.0, FALL_TIME * 0.6).set_delay(FALL_TIME * 0.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		sink.tween_property(sprite, "modulate", CORPSE_TINT, 0.5)
+		if bleeds():
+			sink.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
+		await sink.finished
+		return
 	if anim != "":
 		play_anim("idle")  # falls from the standing pose, not from the middle of a recoil
 	var fall := fall_angle()
@@ -1139,7 +1174,9 @@ func set_asleep(value: bool) -> void:
 	if asleep == value:
 		return
 	asleep = value
-	if sprite != null:
+	if sprite != null and horse_bodied():
+		_set_down(1.0 if value else 0.0)  # lies on his belly, breathing
+	elif sprite != null:
 		sprite.rotation = fall_angle() if value else 0.0
 		sprite.position = Vector2(-signf(fall_angle()) * 20.0, 0.0) if value else _rest()
 	queue_redraw()

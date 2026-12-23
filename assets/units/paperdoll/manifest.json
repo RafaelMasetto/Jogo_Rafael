@@ -455,6 +455,110 @@
 					"top-gambeson"
 				]
 			}
+		},
+		"centaur_male": {
+			"canvas": [
+				120,
+				88
+			],
+			"center_x": 59,
+			"top": 22,
+			"feet": 80,
+			"bust_x": 66,
+			"hands": [
+				[
+					64,
+					52
+				],
+				[
+					82,
+					51
+				]
+			],
+			"hair": [
+				"hair-hair-1-short-beard",
+				"hair-hair-2-ponytail-full-beard",
+				"hair-hair-3-bald-moustache",
+				"hair-hair-4-curly-blond",
+				"hair-hair-5-grey-veteran",
+				"hair-hair-6-long-braided-beard",
+				"hair-hair-7-messy-shaven",
+				"hair-hair-8-topknot-goatee"
+			],
+			"items": {},
+			"lent": [
+				"top-barrow-mail",
+				"top-barrow-plate",
+				"top-boiled-jack",
+				"top-chainmail",
+				"top-coat-of-plates",
+				"top-deathless-plate",
+				"top-duellists-brigandine",
+				"top-full-plate",
+				"top-gambeson",
+				"top-gilded-hauberk",
+				"top-leather-armor",
+				"top-old-breastplate",
+				"top-plate-armor",
+				"top-ring-jerkin",
+				"top-riveted-mail",
+				"top-scale-coat",
+				"top-the-iron-saint",
+				"top-the-red-jack",
+				"top-tunic"
+			]
+		},
+		"centaur_female": {
+			"canvas": [
+				120,
+				88
+			],
+			"center_x": 59,
+			"top": 23,
+			"feet": 80,
+			"bust_x": 66,
+			"hands": [
+				[
+					65,
+					53
+				],
+				[
+					79,
+					52
+				]
+			],
+			"hair": [
+				"hair-hair-1-long-braid",
+				"hair-hair-2-short-cropped",
+				"hair-hair-3-long-wavy",
+				"hair-hair-4-high-ponytail",
+				"hair-hair-5-twin-braids",
+				"hair-hair-6-bun",
+				"hair-hair-7-warrior-braid",
+				"hair-hair-8-long-straight"
+			],
+			"items": {},
+			"lent": [
+				"top-barrow-mail",
+				"top-barrow-plate",
+				"top-boiled-jack",
+				"top-chainmail",
+				"top-coat-of-plates",
+				"top-deathless-plate",
+				"top-duellists-brigandine",
+				"top-full-plate",
+				"top-gambeson",
+				"top-gilded-hauberk",
+				"top-leather-armor",
+				"top-old-breastplate",
+				"top-plate-armor",
+				"top-ring-jerkin",
+				"top-riveted-mail",
+				"top-scale-coat",
+				"top-the-iron-saint",
+				"top-the-red-jack",
+				"top-tunic"
+			]
 		}
 	},
 	"weapons": {

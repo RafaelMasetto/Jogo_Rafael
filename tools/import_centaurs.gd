@@ -1,0 +1,412 @@
+extends SceneTree
+## Puts the centaurs into the paper dolls (2026-12-23): their bodies and their three moves come from Gemini
+## (art_source/gemini/centaur/frames/<sex>_<idle|gallop|hit>.png, tools/cut_centaur_sheets.py: twelve frames of 120 by 88,
+## the feet on row 80), and **their human half is the human man's or woman's own top half, pixel for pixel**, so what was
+## painted on the humans from the waist up sits on them as it is: helmets and hoods, hair, and the chest pieces down to
+## the waist (their skirts would have to fall over a horse's shoulders: stand-ins, "lent" in the manifest, until they are
+## painted for them).
+##
+## It writes, like tools/import_paperdoll.gd and tools/import_animations.gd together:
+##   assets/units/paperdoll/centaur_<sex>/bare.png and the lent layers, still
+##   assets/units/paperdoll/centaur_<sex>/anim/<idle|walk|hit>/<layer>.png, strips of twelve, and anim/anims.json ("walk"
+##     is the gallop)
+##   their entries in assets/units/paperdoll/manifest.json
+## What is on the head goes with the head, whole (it is found on each frame). The chest pieces are pulled along with the body
+## (tools/anim_fit.gd) while the arms hang as they did; where the arms leave the body (POSES: a blow taken, the woman's
+## gallop) the piece's body leans with the back, from the waist to the neck, and each sleeve is laid along its own arm. Run after either of those, then import the new pictures:
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_centaurs.gd
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
+
+const AnimFit := preload("res://tools/anim_fit.gd")
+const FRAMES := "res://art_source/gemini/centaur/frames/"
+const OUT := "res://assets/units/paperdoll/"
+const CANVAS := Vector2i(120, 88)
+const FEET := 80
+## The middle of what stands on the ground: between the fore and the hind hooves, not under the man.
+const CENTRE := 59
+## The game's names for their moves, and the seconds a frame.
+const MOVES := {"idle": ["idle", 0.11], "walk": ["gallop", 0.045], "hit": ["hit", 0.035]}
+## Where the human's canvas lies on theirs, the row his waist is on (his canvas), and the columns between which his chest
+## piece stops there: outside them hang the arms, whose sleeves and gloves go on down.
+const HUMAN := {
+	"male": {"at": Vector2i(35, 7), "waist": 40, "torso": [33, 44]},
+	"female": {"at": Vector2i(34, 8), "waist": 39, "torso": [34, 44]},
+}
+## How far below the waist a chest piece's hem may hang, ragged, over the coat.
+const HEM := 3
+## The moves whose arms leave the body: on each frame how far the waist has gone from the rest pose, and where the two hands
+## are (read off the frames by eye). The far hand is where a shield is held: in the gallop it does not swing with the arm.
+const POSES := {
+	"male hit": {
+		"waist": [[0, 0], [0, 0], [0, 0], [0, 1], [0, -1], [0, 2], [0, 2], [0, 2], [0, 4], [0, 1], [0, 0], [0, 0]],
+		"near": [[66, 52], [66, 52], [54, 36], [64, 52], [65, 47], [66, 50], [67, 53], [67, 53], [67, 55], [67, 52], [66, 53], [66, 53]],
+		"elbow": [[64, 44], [62, 43], [58, 41], [60, 45], [59, 45], [62, 43], [63, 45], [63, 45], [64, 44], [64, 42], [64, 42], [64, 42]],  # (his bare chest hides the near one from _elbow)
+		"far": [[82, 49], [87, 47], [89, 35], [88, 44], [87, 42], [86, 48], [88, 52], [86, 52], [85, 52], [85, 49], [83, 50], [83, 50]],
+	},
+	"female hit": {
+		"waist": [[0, 0], [0, -1], [-1, -1], [-1, 0], [0, 0], [0, 5], [1, 8], [1, 4], [1, 1], [1, 0], [0, 0], [0, 0]],
+		"near": [[66, 53], [64, 53], [73, 32], [71, 40], [70, 49], [68, 57], [61, 59], [64, 54], [64, 52], [67, 52], [67, 53], [66, 53]],
+		"far": [[81, 50], [85, 45], [88, 41], [85, 44], [85, 46], [85, 53], [87, 58], [84, 53], [84, 51], [84, 49], [83, 50], [81, 50]],
+	},
+	"female walk": {
+		"waist": [[-6, 1], [-7, 0], [-6, 0], [-5, 0], [-4, 0], [-6, 1], [-5, 1], [-6, 2], [-2, 0], [-2, 0], [-5, 0], [-6, 1]],
+		"near": [[60, 52], [60, 51], [58, 49], [55, 49], [56, 47], [82, 45], [83, 45], [80, 48], [76, 50], [74, 49], [68, 51], [64, 52]],
+		"far": [[77, 51], [78, 49], [81, 46], [85, 44], [85, 43], [59, 43], [63, 42], [62, 42], [63, 42], [64, 43], [75, 49], [75, 49]],
+		"shield": [[77, 50], [77, 49], [79, 47], [80, 46], [80, 46], [79, 46], [78, 46], [77, 47], [76, 47], [76, 48], [76, 49], [76, 50]],
+	},
+}
+## The arms at rest, on the centaur's canvas: shoulder, elbow, hand.
+const ARMS := {
+	"male": {"near": [Vector2(67, 36), Vector2(64.5, 44), Vector2(66, 52)], "far": [Vector2(79, 36), Vector2(81, 43), Vector2(82.5, 50)]},
+	"female": {"near": [Vector2(67, 37), Vector2(65, 45), Vector2(66.5, 52.5)], "far": [Vector2(78, 38), Vector2(79.5, 44.5), Vector2(80.5, 50.5)]},
+}
+## The row of the neck, on the human's canvas.
+const NECK := 28
+## The head, neck and all, on the human's canvas.
+const HEAD := Rect2i(33, 14, 13, 13)
+
+
+func _init() -> void:
+	var path := ProjectSettings.globalize_path(OUT + "manifest.json")
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for sex in HUMAN:
+		var info := _import(str(sex), manifest["sets"]["human_" + sex])
+		if info.is_empty():
+			quit(1)
+			return
+		manifest["sets"]["centaur_" + sex] = info
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(_whole(manifest), "\t", false) + "\n")
+	quit(0)
+
+
+## JSON gives every number back as a float: whole ones are written whole again, as the rest of the file is.
+func _whole(v: Variant) -> Variant:
+	if v is Dictionary:
+		var d := {}
+		for k in v:
+			d[k] = _whole(v[k])
+		return d
+	if v is Array:
+		return v.map(_whole)
+	return int(v) if v is float and v == floorf(v) else v
+
+
+func _import(sex: String, human: Dictionary) -> Dictionary:
+	var set_id := "centaur_" + sex
+	var dir := ProjectSettings.globalize_path(OUT + set_id)
+	var from := ProjectSettings.globalize_path(OUT + "human_" + sex)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var fit_info: Dictionary = HUMAN[sex]
+	var at: Vector2i = fit_info["at"]
+	var moves := {}
+	for move in MOVES:
+		var strip := _load(ProjectSettings.globalize_path("%s%s_%s.png" % [FRAMES, sex, MOVES[move][0]]))
+		if strip == null:
+			push_error("%s: no %s" % [set_id, move])
+			return {}
+		var list: Array = []
+		for i in strip.get_width() / CANVAS.x:
+			list.append(strip.get_region(Rect2i(i * CANVAS.x, 0, CANVAS.x, CANVAS.y)))
+		moves[move] = list
+	var rest: Image = moves["idle"][0]
+	rest.save_png(dir.path_join("bare.png"))
+	_rest = rest
+	# The human's layers from the waist up, on the centaur's canvas.
+	var layers := {}
+	var lent: Array = []
+	for file in DirAccess.get_files_at(from):
+		var layer := file.get_basename()
+		var kind := layer.get_slice("-", 0)
+		if not file.ends_with(".png") or not ["head", "hair", "top"].has(kind) or layer.contains("-orc-"):  # (no orc's armor fits them)
+			continue
+		var piece := _load(from.path_join(file))
+		if kind == "top":
+			_cut_at_waist(piece, fit_info)
+			lent.append(layer)
+		var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+		img.blit_rect(piece, Rect2i(Vector2i.ZERO, piece.get_size()), at)
+		img.save_png(dir.path_join(layer + ".png"))
+		layers[layer] = img
+	var hands: Array = Paperdoll._hands("human_" + sex, human).map(func(p): return p + at)
+	var fit = AnimFit.new(rest)
+	var head := Rect2i(HEAD.position + at, HEAD.size)
+	var anims := {}
+	for move in moves:
+		var frames: Array = moves[move]
+		var out := dir.path_join("anim").path_join(move)
+		DirAccess.make_dir_recursive_absolute(out)
+		var fields: Array = []
+		var heads: Array = []
+		var frame_hands: Array = []
+		var pose: Dictionary = POSES.get("%s %s" % [sex, move], {})
+		for f in frames:
+			var fld: Array = fit.field(f)
+			fields.append(fld)
+			heads.append(_find(rest, head, f))
+			if pose.is_empty():
+				var near: Vector2i = fit.moved_point(f, fld, hands[0])
+				var far: Vector2i = fit.moved_point(f, fld, hands[1])
+				frame_hands.append([[near.x, near.y], [far.x, far.y]])
+			else:
+				var i := frame_hands.size()
+				frame_hands.append([pose["near"][i], (pose.get("shield", pose["far"]) as Array)[i]])
+		_strip(frames).save_png(out.path_join("bare.png"))
+		for layer in layers:
+			var moved: Array = []
+			for i in frames.size():
+				if str(layer).begins_with("top") and not pose.is_empty():
+					moved.append(_dress(layers[layer], frames[i], sex, heads[i], pose, i))
+				elif str(layer).begins_with("top"):
+					moved.append(fit.warp(layers[layer], fields[i]))
+				else:
+					var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+					img.blend_rect(layers[layer], Rect2i(Vector2i.ZERO, CANVAS), heads[i])
+					moved.append(img)
+			_strip(moved).save_png(out.path_join(layer + ".png"))
+		anims[move] = {"frames": frames.size(), "time": MOVES[move][1], "hands": frame_hands}
+		print("%s %s: %d frames, %d layers, the head moves %s" % [set_id, move, frames.size(), layers.size(), heads])
+	var file := FileAccess.open(dir.path_join("anim/anims.json"), FileAccess.WRITE)
+	file.store_string(JSON.stringify(anims, "\t", false) + "\n")
+	return {"canvas": [CANVAS.x, CANVAS.y], "center_x": CENTRE, "top": rest.get_used_rect().position.y, "feet": FEET, "bust_x": 66,
+		"hands": [[hands[0].x, hands[0].y], [hands[1].x, hands[1].y]], "hair": human["hair"], "items": {}, "lent": lent}
+
+
+## A chest piece without what hangs below the waist: between the arms it ends in a short ragged hem.
+func _cut_at_waist(piece: Image, info: Dictionary) -> void:
+	var waist: int = info["waist"]
+	for y in range(waist, piece.get_height()):
+		for x in piece.get_width():
+			if x < int(info["torso"][0]) or x > int(info["torso"][1]):
+				continue
+			var hem := waist + HEM - (absi(hash(Vector2i(x / 2, 7))) % 3)
+			if y >= hem:
+				piece.set_pixel(x, y, Color(0, 0, 0, 0))
+
+
+## A chest piece on a frame whose arms leave the body (POSES). Its body first: each row between the neck and the waist moves as
+## far as its share of the way between them; then the far sleeve and the near one, each along its arm.
+func _dress(piece: Image, frame: Image, sex: String, head: Vector2i, pose: Dictionary, i: int) -> Image:
+	var info: Dictionary = HUMAN[sex]
+	var at: Vector2i = info["at"]
+	var neck := NECK + at.y
+	var waist := int(info["waist"]) + at.y
+	var low := Vector2(pose["waist"][i][0], pose["waist"][i][1])
+	var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+	var left := int(info["torso"][0]) + at.x - 1
+	var right := int(info["torso"][1]) + at.x + 1
+	var from := neck - 3
+	var to := waist + HEM
+	for y in range(from + head.y - 1, to + int(low.y) + 1):
+		# The row of the rest pose that lands here.
+		var share := clampf((y - (neck + head.y)) / maxf(1.0, (waist + low.y) - (neck + head.y)), -0.3, 1.3)
+		var src := roundi(lerpf(neck, waist, share))
+		var by := roundi(lerpf(head.x, low.x, clampf(share, 0.0, 1.0)))
+		if src < from or src >= to:
+			continue
+		for x in range(left, right + 1):
+			var p := piece.get_pixel(x, src)
+			var on := x + by
+			if p.a > 0.5 and on >= 0 and on < CANVAS.x and y >= 0 and y < CANVAS.y:
+				if _near_body(frame, on, y):
+					img.set_pixel(on, y, p)
+	for side in ["far", "near"]:
+		var rest: Array = ARMS[sex][side]
+		var hand := Vector2(pose[side][i][0], pose[side][i][1])
+		var share: float = clampf((rest[0].y - neck) / float(waist - neck), 0.0, 1.0)
+		var shoulder: Vector2 = rest[0] + Vector2(head).lerp(low, share)
+		var elbow := _elbow(frame, shoulder, hand)
+		if side == "near" and pose.has("elbow"):
+			elbow = Vector2(pose["elbow"][i][0], pose["elbow"][i][1])
+		_sleeve(img, piece, frame, rest, [shoulder, elbow, hand], side == "near", at, Rect2i(HEAD.position + at + head, HEAD.size))
+	return img
+
+
+## The elbow between a shoulder and a hand: the point from which both halves of the arm lie on skin and are about as long.
+var _elbows := {}
+var _rest: Image  # the body at rest
+
+
+func _elbow(frame: Image, shoulder: Vector2, hand: Vector2) -> Vector2:
+	var key := [frame.get_instance_id(), hand]
+	if _elbows.has(key):
+		return _elbows[key]
+	var mid := (shoulder + hand) / 2.0
+	var best := mid
+	var most := -INF
+	for dy in range(-12, 13):
+		for dx in range(-12, 13):
+			var e := mid + Vector2(dx, dy)
+			var score := -absf(shoulder.distance_to(e) - 8.5) * 0.35 - absf(e.distance_to(hand) - 8.0) * 0.35
+			for k in 9:
+				for q in [shoulder.lerp(e, k / 8.0), e.lerp(hand, k / 8.0)]:
+					score += 1.0 if _is_skin(frame, Vector2i(q.round())) else -1.0
+			if score > most:
+				most = score
+				best = e
+	_elbows[key] = best
+	return best
+
+
+func _is_skin(frame: Image, p: Vector2i) -> bool:
+	if not Rect2i(Vector2i.ZERO, frame.get_size()).has_point(p):
+		return false
+	var c := frame.get_pixelv(p)
+	return c.a > 0.5 and c.r > 0.5 and c.r - c.b > 0.17 and c.g < c.r * 0.75
+
+
+func _near_body(frame: Image, x: int, y: int) -> bool:
+	for by in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		var p: Vector2i = Vector2i(x, y) + by
+		if Rect2i(Vector2i.ZERO, frame.get_size()).has_point(p) and frame.get_pixelv(p).a > 0.5:
+			return true
+	return false
+
+
+## Dresses this frame's arm as the arm at rest is dressed: every pixel of bare skin near it takes the colour the piece has as far
+## down the arm on skin as light as that (_worn); where the piece leaves the arm bare, so does this. The outline is the frame's own.
+func _sleeve(img: Image, piece: Image, frame: Image, rest: Array, now: Array, near: bool, at: Vector2i, face: Rect2i) -> void:
+	var worn := _worn(piece, rest, near, at)
+	var reach := Rect2(now[0], Vector2.ZERO).expand(now[1]).expand(now[2]).grow(5.0)
+	for y in range(maxi(0, int(reach.position.y)), mini(CANVAS.y, int(reach.end.y) + 1)):
+		for x in range(maxi(0, int(reach.position.x)), mini(CANVAS.x, int(reach.end.x) + 1)):
+			if face.has_point(Vector2i(x, y)) or not _is_skin(frame, Vector2i(x, y)):
+				continue
+			var down := _down(Vector2(x, y), now, 5.2)
+			if down < 0.0:
+				continue
+			var c: Color = worn[mini(int(down * BINS), BINS - 1)][_shade(frame.get_pixel(x, y))]
+			if c.a > 0.5:
+				img.set_pixel(x, y, c)
+
+
+const BINS := 14
+
+
+## How far down an arm (shoulder, elbow, hand) a point is, 0 to 1; -1 if it is farther from it than "within".
+func _down(p: Vector2, arm: Array, within: float) -> float:
+	var least := within
+	var down := -1.0
+	for k in 2:
+		var a: Vector2 = arm[k]
+		var d: Vector2 = arm[k + 1] - a
+		var t := clampf((p - a).dot(d) / maxf(0.01, d.length_squared()), 0.0, 1.0)
+		var gap := p.distance_to(a + d * t)
+		if gap < least:
+			least = gap
+			down = (k + t) / 2.0
+	return down
+
+
+## Skin's three tones: lit, shaded, deep.
+func _shade(c: Color) -> int:
+	return 0 if c.r > 0.86 else 1 if c.r > 0.66 else 2
+
+
+var _worn_cache := {}
+
+
+## What a piece looks like down one arm at rest: by the stretch of the arm and the tone of the skin under it, its commonest colour
+## there; clear where it leaves the arm bare. A stretch with no skin of that tone takes the nearest that has.
+func _worn(piece: Image, rest: Array, near: bool, at: Vector2i) -> Array:
+	var key := [piece.get_instance_id(), near]
+	if _worn_cache.has(key):
+		return _worn_cache[key]
+	var seen: Array = []
+	for i in BINS:
+		seen.append([{}, {}, {}])
+	for y in CANVAS.y:
+		for x in CANVAS.x:
+			if y > NECK + at.y + 6 and (x > 33 + at.x if near else x < 45 + at.x):
+				continue  # the body beside the arm
+			if not _is_skin(_rest, Vector2i(x, y)):
+				continue
+			var down := _down(Vector2(x, y), rest, 3.6)
+			if down < 0.0:
+				continue
+			var c := piece.get_pixel(x, y)
+			var tones: Dictionary = seen[mini(int(down * BINS), BINS - 1)][_shade(_rest.get_pixel(x, y))]
+			var col := c if c.a > 0.5 else Color(0, 0, 0, 0)
+			tones[col] = int(tones.get(col, 0)) + 1
+	var out: Array = []
+	for i in BINS:
+		var row: Array = []
+		for tone in 3:
+			var best := Color(0, 0, 0, 0)
+			var found := false
+			for off in [0, -1, 1, -2, 2, -3, 3]:
+				for other in [tone, 1, 0, 2]:
+					if found or i + off < 0 or i + off >= BINS:
+						continue
+					var tones: Dictionary = seen[i + off][other]
+					var most := 0
+					for c in tones:
+						if tones[c] > most:
+							most = tones[c]
+							best = c
+					found = most > 0
+			row.append(best)
+		out.append(row)
+	_worn_cache[key] = out
+	return out
+
+
+## How far the head has gone from the rest pose to this frame: it is the top of the figure, whatever the body does; then
+## where its picture fits best close by.
+func _find(rest: Image, box: Rect2i, frame: Image) -> Vector2i:
+	var near := _crown(frame) - _crown(rest)
+	var best := near
+	var least := INF
+	for dy in range(-1, 3):
+		for dx in range(-2, 3):
+			var by := near + Vector2i(dx, dy)
+			var cost := (absf(dx) + absf(dy)) * 0.5
+			for y in range(box.position.y, box.end.y):
+				for x in range(box.position.x, box.end.x):
+					var p := rest.get_pixel(x, y)
+					if p.a < 0.5:
+						continue
+					var to := Vector2i(x, y) + by
+					if not Rect2i(Vector2i.ZERO, frame.get_size()).has_point(to):
+						cost += 2.0
+						continue
+					var q := frame.get_pixelv(to)
+					cost += 1.5 if q.a < 0.5 else absf(p.r - q.r) + absf(p.g - q.g) + absf(p.b - q.b)
+			if cost < least:
+				least = cost
+				best = by
+	return best
+
+
+## The middle of the figure's topmost four rows (over the human half: a tail may fly high too).
+func _crown(img: Image) -> Vector2i:
+	for y in img.get_height():
+		var from := -1
+		var to := -1
+		for row in range(y, mini(y + 4, img.get_height())):
+			for x in range(CENTRE - 9, img.get_width()):
+				if img.get_pixel(x, row).a > 0.5:
+					from = x if from < 0 else mini(from, x)
+					to = maxi(to, x)
+		var here := false
+		for x in range(CENTRE - 9, img.get_width()):
+			here = here or img.get_pixel(x, y).a > 0.5
+		if here:
+			return Vector2i((from + to) / 2, y)
+	return Vector2i.ZERO
+
+
+func _strip(frames: Array) -> Image:
+	var strip := Image.create(CANVAS.x * frames.size(), CANVAS.y, false, Image.FORMAT_RGBA8)
+	for i in frames.size():
+		strip.blit_rect(frames[i], Rect2i(Vector2i.ZERO, CANVAS), Vector2i(CANVAS.x * i, 0))
+	return strip
+
+
+func _load(path: String) -> Image:
+	if not FileAccess.file_exists(path):
+		return null
+	var img := Image.load_from_file(path)
+	if img != null:
+		img.convert(Image.FORMAT_RGBA8)
+	return img

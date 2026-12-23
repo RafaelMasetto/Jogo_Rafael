@@ -276,7 +276,7 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 			box.modulate = Color(1, 1, 1, 0.5)
 			box.tooltip_text += " — " + tr("fleeing")
 		var pic := TextureRect.new()
-		pic.texture = u.portrait
+		pic.texture = PixelArt.bust(u.portrait)
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art, sharp (the interface's text is smoothed)
 		pic.custom_minimum_size = Vector2(32, 40)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -338,7 +338,7 @@ func show_unit(u: BattleUnit) -> void:
 		return
 	_shown_unit = u
 	var d := u.data
-	_portrait.texture = u.portrait
+	_portrait.texture = PixelArt.bust(u.portrait)
 	_name_label.text = d.display_name
 	_player_tag.visible = u.is_company() and Players.shared()  # step 40a
 	if _player_tag.visible:

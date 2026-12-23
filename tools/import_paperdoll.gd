@@ -51,6 +51,11 @@ func _init() -> void:
 		img.save_png(out_dir.path_join(weapon + ".png"))
 		manifest["weapons"][weapon] = [img.get_width(), img.get_height()]
 		print("weapon %s: %dx%d" % [weapon, used.size.x, used.size.y])
+	# The sets made elsewhere (the centaurs', tools/import_centaurs.gd) keep their entries.
+	var before = JSON.parse_string(FileAccess.get_file_as_string(OUT + "manifest.json")) if FileAccess.file_exists(OUT + "manifest.json") else {}
+	for set_name in (before.get("sets", {}) if before is Dictionary else {}):
+		if str(set_name).begins_with("centaur_") and not manifest["sets"].has(set_name):
+			manifest["sets"][set_name] = before["sets"][set_name]
 	var file := FileAccess.open(ProjectSettings.globalize_path(OUT + "manifest.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(manifest, "\t", false) + "\n")
 	print("%d sets, %d weapons" % [manifest["sets"].size(), manifest["weapons"].size()])

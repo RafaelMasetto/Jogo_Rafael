@@ -105,7 +105,15 @@ goblin **caught in the net**.
 the thing ("a human knight, never a goblin"), and say the state the object is **not** in ("a tied bundle, never open"). No reflections that
 carry the meaning, and nobody known only by a body cut off at the neck.
 
-## 11. What did work (keep doing it)
+## 11. "The shape of a..." paints that thing
+
+**What happened** (the goods' sheet C, 2026-12-22): "a black horn cone the shape of a big thimble" came out as a **sewing thimble**; "one
+pelt draped whole over a log, the four paws hanging" as a **dead wolf** on a log.
+
+**The rule:** never compare an icon's object to a common household thing: Gemini paints the household thing. Say its own parts and
+what it grew on. A skin is **stretched flat in a frame, rolled or folded**, with no head, never draped with its paws.
+
+## 12. What did work (keep doing it)
 
 - One strong accent colour per cell, named in the cell, different on every cell of the sheet: the sheets read at 48 pixels.
 - Small whole scenes on the dark charcoal ground, lit from the upper left, attached earlier sheets as the style: every

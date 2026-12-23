@@ -8,8 +8,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
 - **Step 36, hiding and surprise in battle, is done** (2026-12-22, `docs/hiding_and_surprise.md`, save version 65): lying low, the first blow, the
-  bands' ambushes, the camp at night, the company's own ambush, the balance. **To paint**: one icon, `art_source/gemini/lie_low_icon_prompts.md` (in the
-  queue; a closed eye drawn in code until then); *Shake awake* has none, its button shows its name. **Worth a look in play**: whether a turn spent
+  bands' ambushes, the camp at night, the company's own ambush, the balance. Lie low's icon is painted and in; *Shake awake* has none, its button shows its name. **Worth a look in play**: whether a turn spent
   lying low is worth the first shot, whether an ambush feels fair, whether placing the fighters by hand beats the AI's placing, how often the
   watch matters. **Next: step 39b** (below), or 40a, local co-op.
 - **Step 39, a tutorial** (`docs/tutorial.md`): small windows that explain a thing the first time it matters, and a Help window; **no
@@ -20,7 +19,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Step 40, playing together: settled with the owner** (2026-12-22, `docs/coop.md`, every suggested answer accepted): one shared company, each fighter with a player of their
   own; local co-op first, then online battles, then the online map. Nothing in the game yet. **40a, local co-op
   for two, comes after step 36**; then the owner plays it with a friend and decides on online battles. No painting needed.
-- **To paint: seventeen second scenes of fourteen events** (the owner, 2026-12-22: "if you feel an event needs more than one art, just write
+- **To paint: ten of the seventeen second scenes of fourteen events** (seven are painted and in, 2026-12-22) (the owner, 2026-12-22: "if you feel an event needs more than one art, just write
   the prompts, I'll paint it"): `art_source/gemini/event_pictures_scenes_prompts.md`, in the queue after the trade events' pictures (four
   wait for one of those, which they attach). The game asks for each already and shows the event's first picture until it is in: once
   painted, only `tools\cut_places.ps1 -Set events` and `--import` are left.
@@ -35,26 +34,25 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   burnt and held, the news of the road, the contracts *Drive them out* and *Bring goods*. **Worth a look in play**: whether a new
   company finds a Medium band in an attachment too hard (1 of 2 won in the runs), whether *Bring goods* pays enough for the trip,
   how often trouble comes. The events about trade moved to 32f, with the trade goods. **32d is done** (2026-12-22, save
-  version 61): gear by the wares, the 32 gifts, the company's kit; **its twelve icons are to paint** (sheet D of
-  `art_source/gemini/supply_icons_prompts.md`, in the queue; drawn in code until then). **Worth a look in play**: whether the gifts are
+  version 61): gear by the wares, the 32 gifts, the company's kit; its twelve icons are painted and in (2026-12-22). **Worth a look in play**: whether the gifts are
   worth a detour, whether the kit's prices (90 to 160 gold) are right. **32e is done** (2026-12-22, no new save
   version): the seasons change what is made, in place of 31b's food prices; a year's march costs what it did. **Worth a look in play**:
   the first winter's markets. **32f-1 is done** (2026-12-22, save version
-  62): trade goods in the markets, valuables as loot from every enemy; **their 48 icons are to paint** (three sheets,
-  `art_source/gemini/goods_icons_prompts.md`, in the queue). **Worth a look in play**: whether a trade run is worth planning, whether the
+  62): trade goods in the markets, valuables as loot from every enemy; 46 of their 48 icons are painted and in; **the black wolf pelt and the spinneret are to paint
+  again** (sheet D of `art_source/gemini/goods_icons_prompts.md`, in the queue, two tries of each). **Worth a look in play**: whether a trade run is worth planning, whether the
   loot feels richer. **32f-2 is done** (2026-12-22,
-  no new save version): seven events about trade and about what the company carries, **their pictures to paint**
-  (`art_source/gemini/event_pictures_trade_prompts.md`, in the queue). **And so all of step 32 is done.** **The paintings
+  no new save version): seven events about trade and about what the company carries, five of their pictures painted and in, **two to paint again**
+  (the grave goods and the stolen silver, `art_source/gemini/event_pictures_trade_prompts.md`, in the queue: what mattered lay outside the strip
+  the game shows). **And so all of step 32 is done.** **The paintings
   the owner saved up to 2026-12-22 are cut and in** (see *Done*). **Next: the
   owner's call** (step 36 now; or the paintings). Also open and free of painting:
   the elf woman's baked clips no action plays yet (parry, hook shield, ring the helm, find the gap, last kindness, roundhouse,
   break their nerve).
 - **Whose armor fits whom** (the owner, 2026-12-22, see *Done*): the company wears the free peoples' armor and the undead's, never the
-  orcs' or goblins'. **Everything painted is cut and in** (2026-12-22). **Left to paint, 13 pictures, all in the queue**: the
-  women's barbute; the barrow mail, barrow plate and deathless plate on the free women (the men's are in), and the three on the skeleton and
-  the draugr in one picture (`dead_chest`, the first **mixed sheet**, several pieces on one people: **it is the pilot** of the orcs' and
-  goblins' sheets to come); the undead's four helmets (the free men with the dead, then the free women). The goblins' last five (the pot helm's women, the
-  spiked and crowned helms) **wait for the new bodies**, then a sheet of goblins alone with several pieces (to pilot); the same for
+  orcs' or goblins'. **Every gear picture in the queue is painted, cut and in** (2026-12-22): the free peoples', the undead's on
+  everyone, the orcs' and most of the goblins'. **The mixed sheet works** (`dead_chest`, three pieces on the skeleton and the draugr in one
+  picture): the orcs' and goblins' sheets to come are made so (`MIXED` in `tools/gear_layers.gd`). The goblins' last five (the pot helm's women, the
+  spiked and crowned helms) **wait for the new bodies**, then a sheet of goblins alone with several pieces; the same for
   catching the orcs' and goblins' own gear up on their new bodies: only their own, not every piece. The orc pieces cut on the
   free peoples earlier (hide jerkin, scrap mail, pot plates) are no longer drawn on anyone; their files are still in
   `assets/units/paperdoll/` and **stay there** (the owner, 2026-12-22). **Worth a look in play**: whether loot from orcs and goblins still
@@ -138,9 +136,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   needed after all, whether a Very strong host (a draugr lord's) is too hard (1 of 5 won in the runs, 0 before), and whether a
   slain mercenary rising against the company feels right. **38g, the orcs, is done** (2026-12-22; icons painted
   and in, sheets G and H): worth a look in play whether a Very strong horde is too hard (0 of 5 won in the runs, as before) and a Deadly one too easy
-  (4 of 5, 1 before). **38h, the goblins, is done** (2026-12-22; their icons painted and in, sheets I and J, but for two), **and so every monster has its kit**. Worth
-  a look in play whether the goblins are too mild (every battle below Legendary won in the runs, as before). Left of step 38: *Shiny ones first*
-  and *Net them!* again (sheet K, in the queue; two tries of each to pick from). 38i, step 37's prompts for the new kits,
+  (4 of 5, 1 before). **38h, the goblins, is done** (2026-12-22; their icons painted and in, sheets I to K), **and so every monster has its kit**. Worth
+  a look in play whether the goblins are too mild (every battle below Legendary won in the runs, as before). *Shiny ones first* and
+  *Net them!*, painted again, are in too (sheet K). 38i, step 37's prompts for the new kits,
   is done (2026-12-21).
 - **Step 37, the monsters' own actions animated** (2026-12-21, the owner): **the prompts are rewritten for step 38's
   kits** (2026-12-21, `beast_actions_prompts.md`, back in the paint queue after the ant brood): 50 pictures, every beast's
@@ -535,6 +533,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Art: 33 more paintings looked at, 31 cut and in the game** (2026-12-22, no new save version). The last thirteen gear pictures (the
+  women's barbute, the undead's armor and four helmets on the free peoples and the dead, the first mixed sheet); the goblin leaders' last two
+  icons; Lie low; the twelve supplies and kit of 32d; 46 of the 48 trade goods and valuables; five trade events and seven second scenes.
+  - **To paint again**: *What the dead keep* and *Names scratched in silver* (the treasures and the spoon lay at the picture's foot, the heads at
+    its top; the game shows a strip of three fifths of the height), the black pelt (a dead wolf) and the spinneret (a sewing thimble).
+  - **Carried forward**: every event prompt's shared style now says the strip and where heads and things may lie; `icon_lessons.md`
+    11, *"The shape of a..." paints that thing*.
+  - `tools/gear_layers.gd` has `SHIFTS`, for a picture whose figures stand off their places but are otherwise true (the women's deathless plate).
 - **Step 39b, the seven tips in battle** (2026-12-22, no new save version; `docs/tutorial.md`). *Your turn* (an enemy in sight), *An amber edge*, *Nerves
   break*, *Armor takes the blow*, *A clear shot*, *What the hands hold* (a shield, from the second round on), *Nobody in sight*. On the player's own
   turns only, one a turn and four a battle at most, over the combat log, so the board and the actions stay clear; `Space` closes one before it

@@ -4,19 +4,43 @@
 		"dwarf_male",
 		"elf_male",
 		"winged_male",
-		"goblin_male"
+		"goblin_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"barrow_mail": [
 		"human_male",
 		"dwarf_male",
 		"elf_male",
-		"winged_male"
+		"winged_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"barrow_plate": [
 		"human_male",
 		"dwarf_male",
 		"elf_male",
-		"winged_male"
+		"winged_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
+	],
+	"barrow_visor": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"skeleton",
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"bascinet": [
 		"human_male",
@@ -81,11 +105,39 @@
 		"orc_female",
 		"goblin_female"
 	],
+	"crown_helm_of_hrafn": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"skeleton",
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
+	],
+	"death_mask_helm": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"skeleton",
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
+	],
 	"deathless_plate": [
 		"human_male",
 		"dwarf_male",
 		"elf_male",
-		"winged_male"
+		"winged_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"duellists_brigandine": [
 		"human_male",
@@ -234,6 +286,18 @@
 		"winged_female",
 		"orc_female",
 		"goblin_female"
+	],
+	"legion_helm": [
+		"human_male",
+		"dwarf_male",
+		"elf_male",
+		"winged_male",
+		"skeleton",
+		"draugr_male",
+		"human_female",
+		"dwarf_female",
+		"elf_female",
+		"winged_female"
 	],
 	"mail_chausses": [
 		"dwarf_male",

@@ -2087,9 +2087,9 @@ assets/world/                 world map art from PixelLab: ground tilesets, fore
                               the bridge and ford from Pixel Engine
 assets/ui/item_icons/         the accessories' and gloves' icons, one PNG per item id, 32x32 (Gemini, armor sheets A and
                               B, step 33f-2; the Tusk of the First Chief from Pixel Engine)
-assets/ui/goods_icons/        step 32f: the trade goods' and valuables' painted icons (by id; until painted, drawn)
+assets/ui/goods_icons/        step 32f: the trade goods' and valuables' painted icons (by id; until painted, drawn): 46 of 48 in
 assets/ui/supply_icons/       step 30g: the supplies' painted icons (kinds, types, load, beasts by id; until painted, drawn):
-                              all 19 are in (2026-12-19, sheets A to C)
+                              all 31 are in (sheets A to D)
 assets/illustrations/         large pictures (the main menu backdrop)
 assets/illustrations/places/  the painted pictures of the places you enter, 1080x360 JPEG strips (painted in
                               Gemini, cut from art_source/gemini/places/ by tools/cut_places.ps1)

@@ -346,6 +346,7 @@ func _test_goods() -> void:
 	for thing in Goods.GOODS.keys() + Goods.RAW.keys() + Goods.VALUABLES.keys():
 		var icon := Goods.icon(thing)
 		_check(icon != null and not Goods.tip(thing).contains("%"), "%s has an icon and a whole tooltip" % thing)
+		_check(Goods.icon_texture(thing) != null or thing in ["black_pelt", "spinneret"], "%s has its painted icon (two wait for sheet D)" % thing)
 		icon.free()
 	Game.world = kept["world"]
 	Game.gold = kept["gold"]
@@ -1434,7 +1435,7 @@ func _test_living_off_the_land() -> void:
 ## name the prompts ask for is one the game shows.
 func _test_supply_icons() -> void:
 	var names: Array = Supplies.KINDS.keys() + Supplies.TYPES + ["load"] + Supplies.BEASTS.keys() + Gifts.KIT.keys()
-	# Step 32d: the peoples' own supplies and the kit, sheet D of the prompts, drawn in code until it is painted.
+	# Step 32d: the peoples' own supplies and the kit, sheet D of the prompts (painted 2026-12-22).
 	var sheet_d: Array = Supplies.KINDS.keys().filter(func(id): return Supplies.KINDS[id].has("gift")) + Gifts.KIT.keys()
 	_check(names.size() == 31 and sheet_d.size() == 12, "31 supply icons, as the prompts list (%d, %d of them new)" % [names.size(), sheet_d.size()])
 	var painted := 0
@@ -1451,7 +1452,7 @@ func _test_supply_icons() -> void:
 		for file in DirAccess.get_files_at(Supplies.ICON_DIR):
 			if file.ends_with(".png"):
 				_check(names.has(file.get_basename()), "the supply icon %s is one the game asks for" % file)
-	_check(names.all(func(id): return sheet_d.has(id) or Supplies.icon_texture(id) != null), "every icon of the first sheets is painted (%d of %d)" % [painted, names.size()])
+	_check(names.all(func(id): return Supplies.icon_texture(id) != null), "every icon of the four sheets is painted (%d of %d)" % [painted, names.size()])
 
 
 ## Step 31a: the calendar (four seasons of 60 days from early spring), winter's snow creeping south over the temperate

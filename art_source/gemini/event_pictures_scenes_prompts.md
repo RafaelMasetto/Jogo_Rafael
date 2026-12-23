@@ -45,7 +45,8 @@ is said (`icon_lessons.md`, 1 and 7: never a flat black hole in a hood or a helm
 > Cold overcast daylight unless the scene says firelight. Grim, bleak, weathered, muddy, crooked, sagging, cold;
 > nothing lush, bright, cheerful or heroic. A plain, worn medieval world with a little folklore, no high magic.
 > Keep the main subject in the middle band of the picture, with calm sky or ground above and below it that
-> can be cropped away. No text, no letters, no signs with writing, no borders, no frames, no interface. Any
+> can be cropped away: the game shows **only a strip three times as wide as it is high**, so every head and every
+> thing that matters lies between a fifth and four fifths of the picture's height, and nobody standing is taller than that. No text, no letters, no signs with writing, no borders, no frames, no interface. Any
 > banners or flags are plain undyed cloth with no emblem.
 >
 > **This is a later moment of the story in the first attached picture.** Take from it the painting style, the palette, and the

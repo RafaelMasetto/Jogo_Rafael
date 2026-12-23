@@ -215,10 +215,41 @@ in its own cell and not touching the edges."* One icon wrong: ask for that cell 
 >     sand with the prints of many feet round it, throwing a warm yellow light on the sand. Must **not** look like: a gold bar,
 >     an egg with a shell, a potato, cheese.
 
+## Sheet D: two of the beasts' again (2x2, 4 cells: two tries of each)
+
+Sheet C's second and twelfth came out wrong (2026-12-22): the black pelt was a **dead wolf** over a log, the spinneret a **sewing
+thimble** (a witch's hat at 32 pixels; the prompt said "the shape of a big thimble"). The better try of each is cut.
+
+<!-- paint: art_source/gemini/goods_icons/sheet_d.png | attach: art_source/gemini/goods_icons/sheet_a.jpeg; art_source/gemini/goods_icons/sheet_c.jpeg | prefix: Create an image, square 1:1, in exactly the same painted style as the attached sheets. | grid: 2x2 | note: two goods icons again, two tries of each -->
+> [the goods style above]
+>
+> **This sheet has 4 icons, not 16: exactly 2 across and 2 down**, equal square cells, everything else as said above. The attached sheets
+> are for the **style** alone: copy nothing from them.
+>
+> **Top row: two different tries of one icon, "Black wolf pelt"** (colour: glossy blue-black). One splendid pelt, **skinned, scraped and
+> stretched flat to dry: a flat skin, with no body in it**, laced by its edges with rawhide thongs into a **square frame of four peeled
+> pale poles**, the frame leaning back a little on a short prop. The skin fills the frame, its outline that of a hide spread out flat: a
+> neck stump above (no head, no ears, no face), four short flat leg-flaps drawn out to the corners, the tail hanging down in the middle.
+> The long guard hairs shine, a cold blue light along each ridge; one lower corner has come loose and curls over, showing the pale
+> scraped leather of the inside. The first try is seen straight from the front; the second a little from the side, the frame's far poles
+> foreshortened. It must **not** look like: a wolf, a dog or any animal alive or dead, anything lying over a log, a cloak, a bear rug
+> with a head, the folded grey pelts.
+>
+> **Bottom row: two different tries of one icon, "Broodmother's spinneret"** (colour: jet black with bright silver threads). The silk organ
+> cut from a giant spider, a thing of **horn and gristle, plainly part of a creature**: from one thick, torn, dark-red stump, tied
+> round with a cord, grow **three fat, curved, jointed black fingers of glossy horn**, spread and bent toward each other like a claw
+> about to pick something up, thinly bristled, each ending in a pale pad pricked with tiny holes. **From each of the three tips runs a
+> shining silver thread**, and the three are drawn together before it and twisted into one bright cord, wound on a bone bobbin lying on
+> the ground. The first try is seen from the side, the claw pointing left; the second from above at a slant, the three fingers open toward
+> us like a flower. It must **not** look like: a thimble, a bell, a hat, a cone, a beehive, a whole spider, a bird's foot, a hand.
+
 ## Cutting them (Claude)
 
     tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=4x4 --inset=12 --trim --size=48 res://art_source/gemini/goods_icons/sheet_a.png res://assets/ui/goods_icons salt wine mead amber furs spices incense silverwork dyed_cloth glass walrus_ivory beeswax tin fine_linen hide_bundle seasoned_timber
     tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=4x4 --inset=12 --trim --size=48 res://art_source/gemini/goods_icons/sheet_b.png res://assets/ui/goods_icons tin_rings silver_spoons wedding_chain bishops_ring hacked_silver tusk_trophy lords_banner chiefs_torque shiny_rubbish church_candlesticks true_gem childs_crown old_coins arm_ring kings_comb burial_mask
     tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_icon_sheet.gd -- --grid=4x4 --inset=12 --trim --size=48 res://art_source/gemini/goods_icons/sheet_c.png res://assets/ui/goods_icons wolf_pelts black_pelt warg_teeth dire_hide bristle_hide boar_tusks great_tusks iron_ridge silk_skein venom_gland silk_bolt spinneret gold_dust nest_wax queens_scent heart_nugget
+
+**Sheets A, B and C are painted and in the game** (2026-12-22, as above, sheets B and C with `--inset=6` as they came at 1024 pixels;
+C without `black_pelt` and `spinneret`: sheet D, `--grid=2x2`, "-" for the tries left out).
 
 Then `--import`. The names are `Goods`' ids; a picture missing keeps the drawn icon.

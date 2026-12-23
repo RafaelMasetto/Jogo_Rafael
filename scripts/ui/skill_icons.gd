@@ -25,7 +25,7 @@ static func picture(pic_name: String) -> Texture2D:
 	return _cache[pic_name]
 
 
-## Step 36a: Lie low's icon until it is painted (art_source/gemini/lie_low_icon_prompts.md): a closed eye over dark leaves.
+## Step 36a: Lie low's icon should its painted one (2026-12-22, art_source/gemini/lie_low_icon_prompts.md) be missing: a closed eye over dark leaves.
 static func _closed_eye() -> Texture2D:
 	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.1, 0.14, 0.12))

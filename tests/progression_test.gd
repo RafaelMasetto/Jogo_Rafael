@@ -859,8 +859,8 @@ func _test_icons_and_missing_art() -> void:
 			"harry", "circle_the_prey", "lunge", "call_the_hunt", "bone_breaker", "dread_howl", "shake_and_fling", "scatter_bones", "pounce", "reel_in", "acid_spatter", "scuttle_back", "spawn", "cocoon", "silk_the_ground"]:
 		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the monsters' sheets A to C)" % id)
 	for id in ["stab_and_scurry", "shoot_from_behind", "eye_shot", "leg_cut", "whip_them_on", "behind_you_lads", "crack_the_whip", "loose",
-			"throne_of_shields", "bring_me_its_head", "the_kings_teeth"]:  # (Shiny ones first and Net them! wait for sheet K)
-		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the goblins' sheets I and J)" % id)
+			"throne_of_shields", "bring_me_its_head", "the_kings_teeth", "shiny_ones_first", "net_them"]:
+		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the goblins' sheets I to K)" % id)
 	_check(SkillIcons.branch_picture("goblin") == SkillIcons.picture("goblin_branch") and SkillIcons.picture("goblin_branch") != null, "the goblins have their own emblem (sheet I)")
 	for b in ["cleavers", "flails", "polearms"]:  # sheet F (cleaver_flail_polearm_icons_prompts.md)
 		_check(SkillIcons.branch_picture(b) == SkillIcons.picture(b) and SkillIcons.picture(b) != null, "the branch %s has its own emblem (sheet F)" % b)

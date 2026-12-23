@@ -1033,7 +1033,7 @@ Cut for: goblin_female, goblin_male (as `head-goblin-crowned-helm`).
 
 ### 50. Barrow mail (`barrow_mail`, chest, quality)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `top-barrow-mail`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-barrow-mail`).
 
 <!-- paint: art_source/gemini/gear_layers/barrow_mail_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Barrow mail, men -->
 
@@ -1055,7 +1055,7 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_fema
 
 ### 51. Barrow plate (`barrow_plate`, chest, professional)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `top-barrow-plate`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-barrow-plate`).
 
 <!-- paint: art_source/gemini/gear_layers/barrow_plate_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Barrow plate, men -->
 
@@ -1077,7 +1077,7 @@ Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_fema
 
 ### 52. Deathless plate (`deathless_plate`, chest, masterwork)
 
-Cut for: draugr_male, dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, skeleton, winged_female, winged_male (as `top-deathless-plate`).
+Cut for: dwarf_female, dwarf_male, elf_female, elf_male, human_female, human_male, winged_female, winged_male (as `top-deathless-plate`).
 
 <!-- paint: art_source/gemini/gear_layers/deathless_plate_men.png | attach: art_source/gemini/gear_layers/mannequins_men.png; art_source/gemini/gear_layers/dressed_men.png | prefix: Create an image, 16:9. | note: Deathless plate, men -->
 

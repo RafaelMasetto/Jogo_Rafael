@@ -232,6 +232,13 @@ const MIXED := {
 }
 
 
+## Pictures whose figures Gemini drew off their places, each otherwise true to its mannequin: how far, in art pixels.
+const SHIFTS := {
+	"deathless_plate_free_women": {"human_female": Vector2(-17.25, 0), "dwarf_female": Vector2(17.25, 0),
+		"elf_female": Vector2(-17.25, 0), "winged_female": Vector2(17.25, 0)},
+}
+
+
 ## An orcs' or goblins' picture not painted yet waits for their new bodies (docs/todo.md): painted then on a sheet of that
 ## people alone, several pieces a picture, as nobody else wears it.
 static func waits_for_bodies(id: String, sheet: String) -> bool:
@@ -438,7 +445,8 @@ func _cut(only: Array) -> void:
 				check.blend_rect(bare, Rect2i(Vector2i.ZERO, bare.get_size()), at)
 				if not set_id in sets:
 					continue
-				if StillLayer.cut(painted, set_id, layer_name(id), -Vector2(at), stretch, "", known) > 0:
+				var shift: Vector2 = SHIFTS.get("%s_%s" % [id, sheet], {}).get(set_id, Vector2.ZERO)
+				if StillLayer.cut(painted, set_id, layer_name(id), -(Vector2(at) + shift), stretch, "", known) > 0:
 					var layer := StillLayer.load_image(ProjectSettings.globalize_path("%s%s/%s.png" % [StillLayer.OUT, set_id, layer_name(id)]))
 					check.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), at)
 					var cut_sets: Array = record.get(id, [])

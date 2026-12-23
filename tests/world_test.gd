@@ -346,7 +346,7 @@ func _test_goods() -> void:
 	for thing in Goods.GOODS.keys() + Goods.RAW.keys() + Goods.VALUABLES.keys():
 		var icon := Goods.icon(thing)
 		_check(icon != null and not Goods.tip(thing).contains("%"), "%s has an icon and a whole tooltip" % thing)
-		_check(Goods.icon_texture(thing) != null or thing in ["black_pelt", "spinneret"], "%s has its painted icon (two wait for sheet D)" % thing)
+		_check(Goods.icon_texture(thing) != null, "%s has its painted icon" % thing)
 		icon.free()
 	Game.world = kept["world"]
 	Game.gold = kept["gold"]

@@ -15,6 +15,9 @@ tips and the creatures' design sheet are in `event_pictures_prompts.md`.
 > can be cropped away: the game shows **only a strip three times as wide as it is high**, so every head and every
 > thing that matters lies between a fifth and four fifths of the picture's height, and nobody standing is taller than that. No text, no letters, no signs with writing, no borders, no frames, no interface. Any
 > banners or flags are plain undyed cloth with no emblem.
+> **Everything is its true size**, measured against the hands and faces nearest to it: a comb is as long as a hand, a spoon as long as a hand, a coin as wide as a thumb, a ring fits
+> a finger, a mask covers one face, a crow is as long as a forearm. A small thing that matters is made plain by **looking at it from close by**, or by a hand or a foot beside it: never by painting it bigger
+> than it is, not even in the foreground.
 
 **`town_late_load`** (Before the gates close)
 <!-- paint: art_source/gemini/event_pictures/town_late_load.png | attach: art_source/gemini/places/encounter_bandits.jpeg | prefix: Create an image, 16:9, in exactly the same painting style, palette and light as the attached picture. -->
@@ -98,50 +101,40 @@ tips and the creatures' design sheet are in `event_pictures_prompts.md`.
 > **It must not look like a ghost story, a battlefield or an attack going on**: no bodies, no enemies, no speed; silence, and a horse
 > going home.
 
-**`camp_grave_goods`** (What the dead keep; again, 2026-12-22: the first, kept in `event_pictures/first/`, had the treasures at the
-picture's foot and a standing woman's head at its top, and the game's strip cannot hold both)
-<!-- paint: art_source/gemini/event_pictures/camp_grave_goods.png | attach: art_source/gemini/places/tavern.jpeg | prefix: Create an image, 16:9, in exactly the same painting style and palette as the attached picture. -->
+**`camp_grave_goods`** (What the dead keep; a third time, 2026-12-23. The first had the treasures at the picture's foot and a head at its top; the second
+painted a comb and a mask as big as people, because the prompt asked for each "as big in the picture as a man's head". Both are kept in `event_pictures/first/`)
+<!-- paint: art_source/gemini/event_pictures/camp_grave_goods.png | attach: art_source/gemini/places/tavern.jpeg | prefix: Create an image, 16:9, in exactly the same painting style and palette as the attached picture. | note: the third try: a close view, everything its true size -->
 > [the style above]
 >
-> **Composition first, for this picture will be cut to a wide strip.** We look from low down, near the ground, a few steps from a
-> camp fire. **The row of treasures lies exactly across the middle of the picture's height**, large and near, the picture's subject; the
-> people are all **low**: sitting, lying or crouching close behind and beside it, their heads no higher than a quarter of the way
-> down from the top. **Nobody stands.** Below the row only bare frosted ground; above the heads only sky.
+> **This is a close view, a still life on the ground, not a wide view of a camp.** We are lying on our side on the frozen earth, our eye a hand's breadth above it, an arm's length from what we look at. The whole width of
+> the picture is no more than **a sleeping man's length of ground**. No whole person is seen anywhere: of the people only what is down here at the ground's height, and by their feet and hands we know at once how small the treasures are.
 >
-> A camp in open moorland an hour before dawn, the sky a deep bottle-green with one paler streak, black standing stones small on
-> the horizon. In the middle a dying fire, only a low bed of red embers; and right before it on the trampled frost, **laid out in a
-> perfectly straight, evenly spaced row, the treasures of the dead, polished until they shine**, each as big in the picture as a
-> man's head: an ivory comb with garnets and a few long white hairs, a spiral bronze arm-ring with beasts' heads, four green-black
-> coins, and at the right end a thin gold mask of a bearded man with closed eyes, set upright against a stone **and turned to look
-> out of the picture to the right, along the road**. The red of the embers runs along every polished edge. The sacking they were
-> tied in lies at the left end of the row, **folded as neatly as an altar cloth**.
-> Around, at a distance nobody wants to shorten, the company has just been woken: behind the embers a big bearded man up on one
-> elbow in his blankets; at the right a woman **crouching barefoot in the frost**, a knife held the wrong way in her fist, her loose
-> hair over one eye; beyond her two others sitting pressed together under one cloak; and at the left, sitting on a stone with a
-> spear across his knees, the one who had the watch, a boy, **bone-white, staring not at the row but at his own clean hands**.
+> An hour before dawn on open moorland. Across the middle of the picture, from left to right, on trampled, frost-whitened grass and close before a low bed of dying red embers, lie **the treasures of the dead in a perfectly straight,
+> evenly spaced row, polished until they shine**. From the left: the square of brown sacking they had been tied in, **folded as neatly as an altar cloth, no bigger than a folded shirt**; an **ivory comb, as long as a hand**, a row of tiny garnets along its back, three long white hairs
+> still in its teeth; a **bronze arm-ring that would close round a wrist**, its two ends small beasts' heads; **four green-black coins, each as wide as a thumb**, laid edge to edge like a sentence; and last, at the right, a **thin gold mask of a bearded man with closed eyes, just large
+> enough to cover one human face**, propped upright against a stone and **turned away from us to the right, looking down the road**. The red of the embers runs along every polished edge.
+>
+> Round this small, exact row, nobody dares to come nearer. At the left edge of the picture, just behind the sacking, **a woman's bare foot, blue with cold, has stopped in the frost, the toes curled back** from the comb it almost trod on: the foot is plainly longer than the comb. Beyond the embers,
+> out of the light and soft, **a big man's hand and bearded chin at the edge of his blankets**, the hand pushed flat on the ground as he starts up. At the far right, behind the mask, **a boy's two boots and the butt of his spear**, the boots pressed tight together. Between and behind them only
+> darkness, one strip of deep bottle-green sky low at the top, and on it, tiny, three black standing stones.
 > Colours: bottle green and frost grey, ember red, cold old gold.
-> **It must not show any ghost, skeleton, glowing eyes or walking dead**, nor a treasure chest, nor anybody standing: only things, put in
-> order, by nobody.
+> **It must not show**: any treasure larger than said here beside that foot and those hands; a whole person or a group round a fire; a ghost, a skeleton, glowing eyes, the walking dead; a treasure chest, a heap of gold. Only small
+> things, put in order, by nobody.
 
-**`town_stolen_silver`** (Names scratched in silver; again, 2026-12-22: the first, a fine picture kept in `event_pictures/first/`, had the spoon
-at its foot and the heads at its top, so the game's strip lost the spoon)
-<!-- paint: art_source/gemini/event_pictures/town_stolen_silver.png | attach: art_source/gemini/places/encounter_bandits.jpeg | prefix: Create an image, 16:9, in exactly the same painting style, palette and light as the attached picture. -->
+**`town_stolen_silver`** (Names scratched in silver; a third time, 2026-12-23. The first had the spoon at the picture's foot and the heads at its top; the second painted a spoon
+as long as a man's leg, because the prompt asked for it "as long in the picture as a man's forearm". Both are kept in `event_pictures/first/`)
+<!-- paint: art_source/gemini/event_pictures/town_stolen_silver.png | attach: art_source/gemini/places/encounter_bandits.jpeg | prefix: Create an image, 16:9, in exactly the same painting style, palette and light as the attached picture. | note: the third try: a close view, the spoon its true size -->
 > [the style above]
 >
-> **Composition first, for this picture will be cut to a wide strip.** We look from **the level of the gutter itself, close to the wet
-> stones**, so that the silver spoon is near, large and **exactly in the middle of the picture**, and the people round it are **low or far**: no head
-> is higher than a quarter of the way down from the top. Below the spoon only wet cobbles; above the heads only house-fronts and rain.
+> **This is a close view of a face, a hand and a spoon, not a view of a street.** We crouch in the wet gutter ourselves, an arm's length from the old man. His **bowed head and shoulders fill the left half of the picture**, his hand and the spoon lie just right of the middle, and the
+> top of his head is a quarter of the way down from the picture's top. The street behind is only soft shapes in the rain.
 >
-> The foot of the front steps of a half-timbered inn on a steep, wet, cobbled street, soft grey rain just ending. A leather pack has burst its
-> strap and lies open at the right of the middle, and out of it, among a rolled shirt and a heel of bread, **a single silver spoon, as long
-> in the picture as a man's forearm, its handle engraved with small scratched marks, has slid into the running gutter**, where the point of **an old
-> man's blackthorn stick pins it gently against the kerb**. The water parts round the silver and is the brightest thing in the picture.
-> At the left the old man has **lowered himself onto one knee, both hands on the stick**, his face an arm's length above the spoon: very tall
-> once and now bent, a long clean-shaven face with deep folds, thin white hair flat with rain, a threadbare black coat brushed for church, a
-> mourning ribbon gone grey on the sleeve. He does not touch it. **He looks down at it as one looks at a sleeping child.** On the right,
-> **sitting on the lowest step where he had been mending the strap**, one of the company, a big pock-marked man in a wolfskin collar,
-> has stopped moving altogether with the broken strap in his fist, the grin just leaving his face; behind him, small in the warm yellow doorway,
-> two others come out laughing at something and have not seen yet. A little girl with a hoop watches from across the street, small and far.
-> Colours: rain grey, black, slate; warm yellow only in the inn's doorway; the cold flash of silver in the middle.
-> **It must not look like a theft being caught, a quarrel or a beggar asking for money**, and nobody stands near us: nobody is
-> angry; that is the trouble.
+> He has gone down on one knee at the foot of an inn's steps and bent low, lower than his back likes, so that **his face is hardly two hands' breadths above the kerb**: a very old man, once very tall, a long clean-shaven face with deep folds, pale eyes, thin white hair flat with rain and dripping,
+> a threadbare black coat brushed for church, a mourning ribbon gone grey on the sleeve. His left hand holds a blackthorn stick close to its foot. His **right hand, big-knuckled and spotted with age, lies open on the wet kerbstone, and the tip of its middle finger stops just short of
+> a small silver spoon**. The spoon has slid into the running gutter and the stick's iron tip pins it there against the stone. **It is an ordinary table spoon, no longer than that hand**: a plain egg-shaped bowl, a thin handle with **a few faint childish scratches near its end**, which are not letters.
+> The water parts round it, and it is the brightest thing in the picture, though it is one of the smallest. He does not touch it. **He looks down at it as one looks at a sleeping child.**
+>
+> At the right edge, near and cut off by the frame, **one of the company sits on the lowest step**: we see a wolfskin collar, a pock-marked jaw from which a grin is just leaving, a knee, and a big fist in which the broken strap of a pack has stopped moving. Beside his boot the burst leather pack lies on its side,
+> a rolled shirt and a heel of bread half out of it. Far behind, small and blurred by the rain, the yellow light of the inn's doorway and two people laughing in it who have not seen yet.
+> Colours: rain grey, black, slate; a little warm yellow far off; the cold flash of silver.
+> **It must not look like** a theft being caught, a quarrel, or a beggar asking for money; and there must be **no spoon larger than the hand beside it**, no second spoon, no crowd. Nobody is angry; that is the trouble.

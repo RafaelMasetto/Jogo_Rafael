@@ -16,11 +16,15 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Nothing of it is in the game yet**: the plan is a draft (the swamps' rules are suggestions for the owner), and the temperate lands' eleven pictures are written
   (`art_source/gemini/world_map_1_prompts.md`, first in the queue). **The owner paints the first five and stops** (two sheets of mountains, one of firs, two grounds); Claude cuts them and shows
   whether they join. **Next for Claude: 41b**, the new drawing in the game, which can be built with today's pictures meanwhile.
-- **The centaurs' bodies** (the owner, 2026-12-23: "as crisp as possible. I want perfection"): eight pictures written, first in the queue (`art_source/gemini/centaur_prompts.md`): the man's still, his idle,
-  gallop and hit, then the woman's. The stills start from the human man's and woman's own top halves, pixel for pixel (`centaur/refs/`). **After each still Claude cleans it by hand** (`<sex>_still_clean.png`, onto its 72 by 72
-  grid) and the sheets wait for that. In the game they are still the drawing in code, all men; no tool cuts these sheets yet, and `Paperdoll` has no centaur set.
-- **The world map's first paintings** (2026-12-23): the massifs are in (`world_map/mountains_a.jpeg`: crisp, all six unlike) and so are the firs; the bog is to paint again
-  (`ground_bog_b`: the first was soft and repeated like wallpaper, because a repeated tile was attached to it). The pilot's attachments and lair litter are painted too. Nothing is cut yet.
+- **The centaurs' bodies** (the owner, 2026-12-23: "as crisp as possible. I want perfection"; `art_source/gemini/centaur_prompts.md`): **the man's still is painted, holds and is cleaned** (`centaur/male_still_clean.png`, by
+  `tools/clean_centaur_still.py male`: 59 tall, 53 wide, the human half exactly the human man's). **To paint now**: his idle, gallop and hit, and the woman's still; then Claude cleans hers (`... female`: its rule for the
+  waist's rows is the man's, look at it) and her three sheets follow. In the game they are still the drawing in code, all men; no tool cuts the sheets yet, and `Paperdoll` has no centaur set.
+- **Step 41a, the world map's first try, holds** (2026-12-23): all eleven pictures of the temperate lands are painted, and laid out they join: `art_source/gemini/world_map/first_layout.png` (a range, a wood, a swamp, hills), made by
+  `tools/world_map_layout.py`, which cuts the sheets, makes the grounds repeat and holds the sizes, gaps and mixes that looked right. **Nothing of it is in the game yet: 41b, the new drawing, is next.** To settle there: the ranges read well at once; the firs are
+  very dark in a mass; the wood's floor and the bog end in a hard line on the grass; copses and swamps need thinning toward their rims; the roads and rivers go over it all.
+- **Three event pictures to paint again** (the owner, 2026-12-23: "messed objects proportions"): `camp_grave_goods`, `town_stolen_silver` and `road_gallows_crow_grave`, each now a close view with everything its true size (`icon_lessons.md`, 12; the rule is
+  in the events' shared style too). The tries that failed are in `event_pictures/first/`; the game keeps the big crow until then. **Seven more are cut and in** (the wet sack, the rats, the farmer's cart, the smuggler, the hungry village, the empty cart's
+  two scenes), with Shake awake's icon and the black pelt's and the spinneret's.
 - **Gemini in PixelLab's place for the map too: a pilot** (the owner, 2026-12-22): `art_source/gemini/map_pilot_prompts.md`, four pictures in the queue: nine attachments and the
   cart, the ants' and the boars' litter on the battlefield, the moor and the road as even patches that Claude makes seamless. No tool cuts them yet.
 - **Also written and in the queue** (2026-12-22): the five events about supplies, which were never in the queue (`event_pictures_supplies_prompts.md`); Shake awake's icon; the elf woman's sheets

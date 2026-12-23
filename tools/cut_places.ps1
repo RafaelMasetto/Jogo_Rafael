@@ -25,6 +25,8 @@ $Centers = @{
     road_nokk = 0.52; camp_alp = 0.455; camp_wild_hunt = 0.455
     town_late_load = 0.62; town_hidden_grain = 0.65; town_two_guilds = 0.45; town_amber_seller = 0.53; road_empty_cart = 0.54
     battle_widow_son_dead = 0.54; town_widow_return_dead = 0.48; return_married_back = 0.58; road_gallows_crow_grave = 0.58
+    camp_rats = 0.57; camp_wet_sack = 0.56; road_empty_cart_alive = 0.53; road_empty_cart_robbers = 0.55; road_farmers_cart = 0.58
+    road_smuggler = 0.57; town_hungry_village = 0.62
     road_man_in_ditch_ambush = 0.4; road_man_in_ditch_carter = 0.59; road_nokk_rescue = 0.59
 }
 $Names = @{ lair_wolf_den_snow = 'lair_wolf_den' }

@@ -48,6 +48,9 @@ is said (`icon_lessons.md`, 1 and 7: never a flat black hole in a hood or a helm
 > can be cropped away: the game shows **only a strip three times as wide as it is high**, so every head and every
 > thing that matters lies between a fifth and four fifths of the picture's height, and nobody standing is taller than that. No text, no letters, no signs with writing, no borders, no frames, no interface. Any
 > banners or flags are plain undyed cloth with no emblem.
+> **Everything is its true size**, measured against the hands and faces nearest to it: a comb is as long as a hand, a spoon as long as a hand, a coin as wide as a thumb, a ring fits
+> a finger, a mask covers one face, a crow is as long as a forearm. A small thing that matters is made plain by **looking at it from close by**, or by a hand or a foot beside it: never by painting it bigger
+> than it is, not even in the foreground.
 >
 > **This is a later moment of the story in the first attached picture.** Take from it the painting style, the palette, and the
 > people and places named below as "from the attached picture", so that they are recognised at once. **Do not repeat its
@@ -164,23 +167,22 @@ is said (`icon_lessons.md`, 1 and 7: never a flat black hole in a hood or a helm
 > Cold teal and black-green, silver water, the pale hands the brightest thing.
 > **It must not show the Nøkk himself, a ghoul, a drowned corpse, or a sea storm**: he has gone, he is not angry, and he can wait.
 
-**`road_gallows_crow_grave`** (The gallows: "Thank you")
-<!-- paint: art_source/gemini/event_pictures/road_gallows_crow_grave.png | attach: art_source/gemini/event_pictures/road_gallows_crow.jpeg | prefix: Create an image, 16:9, in exactly the same painting style and palette as the attached picture. -->
+**`road_gallows_crow_grave`** (The gallows: "Thank you"; again, 2026-12-23: the first, kept in `event_pictures/first/`, has a crow as big as the grave-digger's chest, as the prompt asked
+for it "large")
+<!-- paint: art_source/gemini/event_pictures/road_gallows_crow_grave.png | attach: art_source/gemini/event_pictures/road_gallows_crow.jpeg | prefix: Create an image, 16:9, in exactly the same painting style and palette as the attached picture. | note: again: the crow its true size, on the spade -->
 > [the style above]
 >
-> The crossroads of the attached picture toward evening, seen from close to the ground on the far side of the gallows, whose post stands at
-> the left edge with **a cut end of rope turning in the wind and nobody on it**. The cloud has lifted a finger's breadth along the
-> horizon, and one low band of tarnished yellow light runs through under it and along the grass. In the middle of the picture is
-> **a new grave, narrow and well made**: dark, wet, neatly heaped earth with flat stones set along the edge, and at its head, instead of a
-> cross, the dead man's two broken shoes, placed side by side. On top of the mound, **exactly in the centre of the frame and large,
-> stands the crow from the attached picture**, glossy blue-black, a white scar in the beak; it has lowered its head and
-> half opened one wing toward the digger, **like a man making a bow with his hat**. Facing it, at the right, on both knees and level
-> with it, is the grave-digger: one of the company in a long earth-coloured hooded coat, sleeves rolled over
-> strong, muddy forearms, a short iron-shod wooden spade laid across the thighs, a bone charm on a cord at the wrist; the hood hides
-> the brow and eyes, and the yellow light catches the mouth and chin, perfectly serious, as one listens to a neighbour. Far back
-> on the road the rest of the company waits by the mule, and not one of them has come any nearer.
-> **It must not show the hanged body, a skeleton, glowing eyes, a flock of crows or a churchyard**: one grave, one bird with
-> good manners, one person who is not surprised.
+> The crossroads of the attached picture toward evening. **We are close to the two who are talking**, no further than the other side of a small grave, our eye at the height of a kneeling person's chest. The cloud has lifted a finger's breadth along the horizon, and one low band of
+> tarnished yellow light runs through under it and along the grass.
+>
+> On the right of the middle, seen from the waist up behind a **new, narrow, well-made mound of dark wet earth edged with flat stones**, kneels the grave-digger: one of the company in a long earth-coloured hooded coat, sleeves rolled over strong, muddy forearms, a bone charm on a cord at the wrist; the hood hides the brow and
+> eyes, and the yellow light catches the mouth and chin, perfectly serious, as one listens to a neighbour. The digger's hands hold **the short iron-shod wooden spade upright in front of them, its blade in the earth**; and **on the top of its handle, face to face with the hood, a forearm's length away, sits the crow
+> from the attached picture**. It is **a crow of a crow's size: from beak to tail as long as the digger's forearm, its head no bigger than the digger's fist**; its feet just close round the handle. Glossy blue-black, a white scar in the beak. It has lowered its head and half opened one wing toward
+> the hood, **like a man making a bow with his hat**. The bright band of sky lies exactly behind the bird, so that, small as it is, its black shape is the first thing we see.
+>
+> At the head of the grave, at the left, instead of a cross, the dead man's two broken shoes stand side by side. Beyond them, at the left edge and further off, the foot of the gallows and **a cut end of rope turning in the wind, nobody on it**. Far back on the road the rest of the company waits by the mule, very small, and not
+> one of them has come any nearer.
+> **It must not show** a giant bird: no crow as big as a head, a chest or a dog; nor the hanged body, a skeleton, glowing eyes, a flock of crows or a churchyard: one grave, one bird with good manners, one person who is not surprised.
 
 **`road_empty_cart_alive`** (Nobody on the box: the hat's owner)
 <!-- paint: art_source/gemini/event_pictures/road_empty_cart_alive.png | attach: art_source/gemini/event_pictures/road_empty_cart.png | prefix: Create an image, 16:9, in exactly the same painting style and palette as the attached picture. -->

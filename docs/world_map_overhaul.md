@@ -4,7 +4,7 @@ The owner, 2026-12-22: "We need to actually improve our map A LOT. It's still wa
 improved A LOT, with LOADS of new tiles. We need swamps, we need forest tiles to work well and seamless. Everything." And, the same day: Gemini
 for the map too, in place of PixelLab, if it works as well.
 
-**A plan with its first prompts written; nothing of it is in the game yet.**
+**The first try holds** (2026-12-23: `art_source/gemini/world_map/first_layout.png`, made by `tools/world_map_layout.py`); nothing of it is in the game yet.
 
 ## Why it looks bare today
 
@@ -53,7 +53,7 @@ Suggested, for the owner to change:
 
 ## The parts
 
-- **41a. The first try** (the owner paints, `art_source/gemini/world_map_1_prompts.md`): five pictures, the mountains' largest and smallest, the firs, and the two grounds under them.
+- ~~**41a. The first try**~~ Done 2026-12-23: the pieces join, and the owner has painted all eleven pictures. (the owner paints, `art_source/gemini/world_map_1_prompts.md`): five pictures, the mountains' largest and smallest, the firs, and the two grounds under them.
   Claude cuts them and lays out a range and a wood, to look at beside today's. **Nothing more is painted until these join.**
 - **41b. The new drawing** in the game: the grounds under the terrains, the pieces of many sizes, the order from back to front. It can be built with today's pictures while the first
   ones are painted.

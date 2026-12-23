@@ -290,7 +290,7 @@ Left to right, top to bottom: `boulders`, `standing_stone`, `stone_ring`, `gorse
 
 ## 10. The ground of the swamps (one even patch)
 
-**First try** (`world_map/ground_bog.jpeg`, 2026-12-23): the right mood and colours, but **soft between its pixels**, and its tufts come back every 32 pixels like wallpaper: the picture attached was the
+**First try** (`world_map/first/ground_bog.jpeg`, 2026-12-23): the right mood and colours, but **soft between its pixels**, and its tufts come back every 32 pixels like wallpaper: the picture attached was the
 game's moor, one small tile repeated, and Gemini copied the repeating. **Never attach a repeated tile to a ground's prompt.** This is the second try.
 
 <!-- paint: art_source/gemini/world_map/ground_bog_b.png | attach: art_source/gemini/world_map/mountains_a.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached sheet: take from it ONLY how crisp it is and the size of its pixels; draw no mountain, no rock of it and no magenta. -->

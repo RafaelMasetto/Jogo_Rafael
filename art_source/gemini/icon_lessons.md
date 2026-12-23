@@ -113,7 +113,15 @@ pelt draped whole over a log, the four paws hanging" as a **dead wolf** on a log
 **The rule:** never compare an icon's object to a common household thing: Gemini paints the household thing. Say its own parts and
 what it grew on. A skin is **stretched flat in a frame, rolled or folded**, with no head, never draped with its paws.
 
-## 12. What did work (keep doing it)
+## 12. "As big in the picture as..." paints a giant
+
+**What happened** (three event pictures, 2026-12-23; the owner: "messed objects proportions"): so that small things would show in the game's narrow strip, the prompts asked for treasures "each as big in the picture as a man's
+head", a spoon "as long in the picture as a man's forearm", a crow "large, exactly in the centre", all in views with whole people in them. Gemini painted a comb as big as a sitting woman, a spoon as long as a leg, a crow like a dog.
+
+**The rule:** never give a thing's size **in the picture**; give its **true size against a hand, a foot or a face that is beside it** ("no longer than the hand next to it"). If it must be seen, **bring the eye closer** and let the
+people be cut off by the frame: a still life with a bare foot in it, a face and a hand, never a whole group with a big object in front. Say in the *must not* line what it must not be larger than. The words are in the events' shared style.
+
+## 13. What did work (keep doing it)
 
 - One strong accent colour per cell, named in the cell, different on every cell of the sheet: the sheets read at 48 pixels.
 - Small whole scenes on the dark charcoal ground, lit from the upper left, attached earlier sheets as the style: every

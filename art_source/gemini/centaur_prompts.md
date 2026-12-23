@@ -268,8 +268,8 @@ from us than the chest: shorten the barrel and set the hind hooves a little high
 
 ## Once they are in (Claude)
 
-- **Clean each still**: the grid read back (72 by 72), the most common colour of each square taken, snapped to the colours named above, the human half laid back over it from `centaur/refs/`, the outline and the legs looked over by hand, saved 28 times
-  enlarged as `<sex>_still_clean.png`. A tool for it is to write when the first still is in.
+- **Clean each still**: the grid read back (72 by 72), the most common colour of each square taken, snapped to the colours named above, the human half laid back over it from `centaur/refs/`, saved 28 times
+  enlarged as `<sex>_still_clean.png`: `python tools/clean_centaur_still.py male`. **The man's is done** (2026-12-23: he came back untouched at the first try).
 - **Cut the sheets**: 4 by 3 cells, the waist's middle as the anchor (not the feet: they gallop), one scale for all three, held to the clean still's colours. `tools/cut_body_sheet.gd` knows only the 6 by 4 sheets of the two-legged and has to learn this.
 - **A centaur set** in `Paperdoll`: a canvas wider than the peoples' 76, no legs or feet slots, the helmets' and gloves' layers taken from the humans' sets, moved to where the human half stands. Then the hair, then the chest pieces, which must be painted for them: a coat's skirts
   end on a horse's shoulders.

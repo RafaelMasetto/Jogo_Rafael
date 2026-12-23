@@ -2315,6 +2315,8 @@ tools/gemini_image.ps1        paints a large illustration with Google's Gemini A
 tools/coop_check.ps1          whether battles come out the same on two PCs (step 40c): records them on one, plays them again on the other
 tools/net_try.ps1             two games on this PC playing one company together (step 40d), and all that can go wrong; -Shots for pictures
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
+tools/clean_centaur_still.py  reads a centaur's still from Gemini back onto its 72 by 72 grid and lays the human half back (Python)
+tools/world_map_layout.py    cuts the world map's sheets from Gemini and lays out a range, a wood, a swamp and hills to look at (step 41a, Python)
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
                               level and taught skills; step 18a: levels to 99, the points' rhythm, veterans,

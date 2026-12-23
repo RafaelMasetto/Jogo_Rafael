@@ -55,6 +55,9 @@ event (`road_man_in_ditch.jpeg`, `town_fair.png`...). Several tries of one: `tow
 > can be cropped away: the game shows **only a strip three times as wide as it is high**, so every head and every
 > thing that matters lies between a fifth and four fifths of the picture's height, and nobody standing is taller than that. No text, no letters, no signs with writing, no borders, no frames, no interface. Any
 > banners or flags are plain undyed cloth with no emblem.
+> **Everything is its true size**, measured against the hands and faces nearest to it: a comb is as long as a hand, a spoon as long as a hand, a coin as wide as a thumb, a ring fits
+> a finger, a mask covers one face, a crow is as long as a forearm. A small thing that matters is made plain by **looking at it from close by**, or by a hand or a foot beside it: never by painting it bigger
+> than it is, not even in the foreground.
 ## The creatures: a design sheet (read before painting any of them)
 
 The first paintings of the Nøkk, the Alp, the Banshee and the Wild Hunt all came out as **the same creature**: a

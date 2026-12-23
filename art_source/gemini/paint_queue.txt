@@ -6,10 +6,6 @@
 mode: a new chat for each picture, Helium, thinking on High
 
 centaur_prompts.md
-world_map_1_prompts.md
-map_pilot_prompts.md
-event_pictures_supplies_prompts.md
-shake_awake_icon_prompts.md
 gemini_figures_pilot_prompts.md
 bodies_prompts.md
 ant_brood_prompts.md
@@ -17,7 +13,6 @@ monster_icons_prompts.md
 gear_layers_prompts.md
 armor_prompts.md
 supply_icons_prompts.md
-goods_icons_prompts.md
 lie_low_icon_prompts.md
 event_pictures_trade_prompts.md
 event_pictures_scenes_prompts.md

@@ -1,0 +1,167 @@
+# Pets: war dogs, war hogs and tamed beasts (step 43)
+
+The owner's ask (2026-12-23): animals a mercenary leads in **a slot of their own**, let loose in battle and **controlled by the player**, with levels, actions, passives and skill trees of
+their own; a few different ones by region (war dogs, war hounds, perhaps war hogs); kennels in some settlements that sell them; and a **taming** system for beasts and perhaps monsters, not easy, and only for a few
+backgrounds.
+
+**A draft, nothing of it is in the game yet.** The numbers are first guesses. The questions for the owner are at the end, each with a suggested answer.
+
+## In short
+
+1. A new **Companion** slot. In it goes not an item but **an animal of its own**: a name, a level, Health, injuries, skills.
+2. **On the leash** it gives its handler a small, steady help. **Loosed**, it is a fighter on the field, on its own turn, under the player's orders.
+3. **Bought** in kennels: a war dog anywhere, and in each region a breed found nowhere else.
+4. **Tamed**: caught alive in battle by one who knows how, then broken in over weeks. Wolves and boars are hard; monsters are harder.
+
+What sets it apart from Battle Brothers' war dogs (`docs/identity.md`): theirs is an item that runs off and fights by itself. Ours is a member of the company that grows, that you command, and that you can call back.
+
+## What the game has already
+
+- Beasts are `Combatant`s with a kit, natural weapons, natural armor and skills, so a pet can be one too: Health, wounds, XP and saving come with it.
+- `BattleMechanics.summon` puts a fighter on the field in the middle of a battle, with a number that is the same on every PC.
+- Every wolf, boar, spider and ant has its painted sheets and its kit of three actions (step 38). **A tamed beast needs no new figure.**
+- The animals the company owns now (the mule, the cart) are carriers. They stay apart.
+
+What is missing: a sheet for an animal in the Company screen, animals that belong to a person, skill branches for animals, and the player's hand on a loosed beast.
+
+## The slot and the leash
+
+- The slot is there for all the free peoples. The accessory slot stays as it is.
+- **One animal to a handler, four to the company.** Ten fighters with ten dogs would make every battle twice as long. More can be carried at rest in the wagon, up to eight in all.
+- **A leashed animal is not on the field**: it stands at its handler's heel, cannot be hit, and gives its **leash gift** (the table below). So keeping it back is a choice too.
+- One of the winged cannot fly with a hound on the leash. Loosed, they can.
+
+## In battle
+
+- **Loose** (the handler, 3 AP): the animal runs to a free tile within 3. It acts from the next round on, by its own Initiative, with 9 AP like everyone.
+- **The player commands it** as any fighter: moves, bites, actions. A button on its card, **On its own**, hands it to the AI for those who want quick battles.
+- **Call to heel** (the handler, 2 AP, the animal next to them): back on the leash, out of harm. The way to save a wounded dog.
+- It surrounds, guards and holds tiles like a fighter. It carries nothing, opens nothing, holds no line by itself.
+- **Its handler falls**: it tests its nerve, hard. If it holds, it fights on under the player's orders with +10 to hit whoever did it.
+- **It falls**: its handler tests their nerve, and nobody else. After the battle it may live, as a person may, with an injury; if not, the handler mourns it (mood).
+- **A retreat**: an animal on the leash, or next to its handler, leaves with them. One left behind may be lost, as the mule may today.
+- **The company's last people fall**: the battle is lost, whatever animals still stand.
+- In co-op it belongs to its handler's player.
+
+## The kennel's animals
+
+Each has a plain bite, **two actions no other fighter in the game has**, a passive of its own, and a third action at the end of its own branch. The owner's rule for monsters holds: none is another with bigger numbers.
+
+| Animal | Where | Price | Role |
+|---|---|---|---|
+| **War dog** | every kennel | 120 | cheap, willing, useful |
+| **Bull mastiff** | the Heartlands | 300 | takes hold and does not let go |
+| **Elkhound** | the North | 260 | finds and warns |
+| **Wolfhound** | the West | 320 | runs down whoever breaks |
+| **Steppe sheepdog** | the East | 300 | guards one person |
+| **War hog** | the South | 380 | breaks a line |
+| **Caracal** | the Desert | 340 | gets at the archers |
+
+**War dog.** *Leash*: the camp is surprised less often. **Worry the heels**: a bite, and the target's next step costs 2 AP more. **Fetch**: runs to a body within 5 and brings its handler what lies there: 4 arrows or bolts, or the
+fallen's weapon into the bag. *Underfoot*: an enemy that steps away from it gives its handler a free attack too, if near.
+
+**Bull mastiff.** *Leash*: enemies' free attacks on its handler are 10% less sure. **Take the arm**: hangs on the weapon arm; while it holds, the target's attacks cost 1 AP more. **Bring him to his knees**: only on one it holds: off balance, and the next blow on him goes to the
+head. *Dead weight*: nothing makes it let go but a blow that wounds it.
+
+**Elkhound.** *Leash*: its handler sees 1 tile farther. **Bay**: an enemy within 6 is seen by the whole company until its next turn, fog or no, and shots at him are 5% surer. **Nose down**: everyone hidden within 6 is found.
+*Smells the grave*: the undead never shake it, and it does 2 more damage to them.
+
+**Wolfhound.** *Leash*: its handler has +10 Initiative. **Run down**: up to 6 tiles in a straight line, and a bite with 1 more damage for each tile; the more so on the fleeing. **Turn the quarry**: snaps at a flank and drives the target one tile toward its
+handler. *Long legs*: the first 2 tiles of a turn are free.
+
+**Steppe sheepdog.** *Leash*: its handler has +5 Defense. **Watch over**: chooses a friend within 2; until its next turn, the first who strikes them is bitten at once. **Stand him off**: a growl at an enemy next to it: he cannot come nearer to the one it guards next
+turn. *Thick ruff*: the first hit on it each round does half.
+
+**War hog.** *Leash*: none; it eats for two, and its handler is never pushed. **Shoulder a gap**: pushes two enemies who stand side by side apart and takes the ground between. **Squeal**: beasts within 3 test their nerve, tame ones too. (The Megarians
+sent pigs against war elephants.) *Lard*: a hit never takes AP from it nor dazes it.
+
+**Caracal.** *Leash*: its handler moves off without a sound: hidden from 1 tile nearer. **Over their heads**: leaps up to 3 tiles over anyone in between and claws. **Go for the hand**: an archer it hits cannot shoot on his next turn. *Lies flat*: loosed
+beside cover, it starts hidden.
+
+**The peoples' own**, later: the dwarves' badger, which digs; the elves' white hound with red ears; the eagle of the winged, let fly from the fist; the centaurs' pair of coursers, two in one slot.
+
+## Growing
+
+- The people's XP table, for damage, kills and won battles, **up to level 11**. Its handler gets none of it.
+- **Its numbers rise by themselves**, by its breed. No choosing three of eight for a dog: the choice is in the skills.
+- **A skill point every second level**, five in all, for fifteen skills in three branches. So two mastiffs can differ.
+
+| Branch | Whose | What is in it |
+|---|---|---|
+| **Bond** | every animal's | *Two on one* (its handler +5 to hit an enemy next to it), *Comes when called* (to heel from 3 tiles away, 1 AP), *One temper* (tests its nerve with its handler's Resolve if that is higher), *Eats from the hand* (its handler's mood falls half as much), *Will not leave them* (a fallen handler it stands beside lives more often) |
+| **Drill** | every animal's | *Loosed running* (acts in the round it is loosed), *Low to the ground* (shots 10% less sure), *Used to steel* (coats do not slow it), *Knows the word* (its actions wait a turn less), *Old campaigner* (+15 Resolve, and heals faster) |
+| **Its own** | each kind's | five that change how its own actions work; the fifth is its third action |
+
+**Gear**: a collar and a coat (spiked collar, quilted coat, boiled leather, mail for a hog), from the kennel or the leatherworker. They count in full from the start; they show on the figure only when painted.
+
+**Keep**: a mouth more to feed, two for a hog. No wages. Wounds heal by days like a person's; a kennel tends them at once, for gold.
+
+## Taming
+
+**Who can.** Anyone may lead a bought animal. Only these can catch and break in a wild one:
+
+| Background | What they tame |
+|---|---|
+| **Hunter**, **Trapper** | wolves, boars |
+| **Houndsman** (new; towns, cities) | the same; and animals they lead learn a quarter faster. Joins with a war dog |
+| **Bear-leader** (new; the East and the South, rare) | the same, and **monsters** |
+
+**1. Catch it alive.** The company needs a *catch-pole and cage* (its kit, from a kennel). In battle, a beast under a third of its Health that is also held, netted or off balance can be **noosed** by a tamer next to it (5 AP). The chance is shown
+before: about 25% for a wolf by a tamer of its level, 5 more or less for each level between them. A miss gets the tamer bitten. Killing it is always easier, and that is the point.
+
+**2. Break it in.** It travels caged, eats double and fights for nobody. About 12 days for a wolf, 30 for a warg, less in camp. Every few days something happens: it bites (an injury), it will not eat, it howls and draws its kin at night. At the end, a last throw: it
+takes the leash, needs more days, or is gone one morning. **Or sell it caged**: a kennel pays well for it, a trade in itself.
+
+**3. Never quite tame.** It keeps its own kit of step 38, its three actions and passives, with *Bond* and a branch of its kind. But it is **half wild**: badly wounded, it tests its nerve, and if it fails, it acts for itself for a turn and goes for whoever is
+nearest. Gone at level 6.
+
+**The young.** A cleared den sometimes has a litter, a clutch or a grub. Raised over 40 days by a tamer, it is never half wild. It is the only way to the strongest.
+
+| | Caught | Raised from young |
+|---|---|---|
+| Wolf, boar | hard | yes |
+| Giant spider, gold ant | a bear-leader, very hard | a bear-leader |
+| Warg, great boar, spitting spider, ant soldier | no | a bear-leader, late in the game |
+| Dire wolf, razorback, broodmother, queen | never | never |
+
+**People do not like it.** Dogs, hogs and cats go anywhere. A wolf is stared at. A spider waits outside the gate, with a guard who is paid extra. Room for events: a child who is not afraid of it; a lord who wants to buy it; a village whose sheep are gone.
+
+## Balance
+
+- Animals come on top of ten fighters, so they make the company stronger. What holds them back: the price, the food, four at most, the AP to loose them, and that they die.
+- To aim at: **a dog is worth about half a fighter of its level**, a breed two thirds. Balance runs with none, two and four, at three strengths.
+- Enemies do not get dogs in this step. Later the houndsmen of bandits, and goblins with wolves on chains.
+
+## To paint
+
+- **Four pictures an animal** (a design still, sheets A and B in 12-frame clips, a sheet of its two actions): 28 for the seven. The war dog and the bull mastiff first. Until then a wolf's or a boar's sheet stands in.
+- Skill icons: 10 shared and 5 a kind, 45 for the seven: three sheets of 15. The tamed kinds' own come with 43d and 43e. A portrait each on one sheet.
+- Tamed beasts: nothing.
+
+Each gets its line in the creatures' design sheet first (`event_pictures_prompts.md`), so no two dogs look alike: by build, coat, ears, tail and scars.
+
+## Saves and co-op
+
+Bumps the save version. The animal is saved inside its handler, those at rest in a list. Loosing, calling and noosing are actions, so they go through the *use* order as it is. `coop_test` plays battles with animals.
+
+## The parts
+
+- **43a. The leash**: the slot, the animal's sheet, loosing, commanding and calling back; the kennel; the war dog and the bull mastiff.
+- **43b. The breeds**: the other five; collars and coats.
+- **43c. Growing**: levels, the shared branches and the kinds' own; balance runs.
+- **43d. Taming**: the two backgrounds, the noose, the cage, wolves and boars; then their young.
+- **43e. Monsters** on the leash, how settlements take it, events.
+- **43f. The peoples' own animals.**
+
+## The order with the settlements (step 42)
+
+42a (the houses drawn, the new window) → 43a → 42b → 43b, 43c → 42c, 42d → 43d, 43e → 42e, 42f, 43f. The kennel needs 42a, so that comes first; after it the pets are in the game at once.
+
+## Questions for the owner
+
+1. **How many animals in one battle?** *Suggested: four.* Two would keep battles short; ten would double them.
+2. **Can anyone lead a bought animal, or only some backgrounds?** *Suggested: anyone; taming only the four.*
+3. **Can an animal die for good?** *Suggested: yes*, with a person's chances of living.
+4. **Monsters too, or only beasts?** *Suggested: monsters too, late and rare*, by the bear-leader alone.
+5. **Is a tamed beast ever out of hand?** *Suggested: yes, half wild until level 6.* It is what a tamed wolf has that a bought dog has not. The mild way: always obeys.
+6. **The breeds**: is one a region right, with the war dog everywhere, and a caracal for the Desert in place of another dog?

@@ -1,0 +1,139 @@
+# What a settlement has: its houses (step 42)
+
+The owner's ask (2026-12-23): a settlement's facilities are drawn at random. Every one has the simple things, a main market with supplies and low-grade gear; the rest
+(armor, weapons, a kennel, a church, training grounds, an alchemist...) differs from place to place. Bigger settlements have more, and wealth gives more room. A house that deals in
+one thing pays or sells better than the common market: monster parts, for one.
+
+**A draft, nothing of it is in the game yet.** The numbers are first guesses. The questions for the owner are at the end, each with a suggested answer.
+
+*In this file a "house" is a facility: a building with a trade of its own, and a window of its own.*
+
+## In short
+
+1. **Every settlement keeps the basics**, by its kind. Nobody is ever stuck for food, a bed or work.
+2. Above them it has **room for a few houses**, drawn at random when the world is made. How many depends on its kind and its **wealth**.
+3. The draw leans on the land and the people: a mine makes an armourer likely, never certain. Two campaigns never have the same map of shops.
+4. **The company learns what is where** by going there, or by asking in a tavern.
+
+What it should feel like: "the only good armourer we know is in Hrafnheim, four days north, and there is a kennel on the way".
+
+## How it is today
+
+- The kind of settlement decides everything: a smith in every town and city, a surgeon everywhere but the villages, grades of gear by kind (`Town.MARKET_GRADES`), heavy body armor in cities
+  and castles only (35c). Two towns differ only in stock, attachments and gifts.
+- Settlements have no wealth. What comes nearest is the store of each ware (32a).
+- Everything stands in one long window (`WorldHUD.show_town`). It has no room for ten more services: the window has to change first.
+
+## The basics
+
+| Kind | Always there |
+|---|---|
+| Village | tavern, inn, common market, contract board |
+| Town | the same, and a **smith** who mends |
+| City | the same, a smith and a **surgeon** |
+| Castle | quartermaster, the house's surgeon, contract board |
+
+- **The common market** sells supplies, trade goods, clothes, plain arrows and bolts, and gear of the **Common** grade only, whatever the settlement. It buys everything, as today.
+- **The quartermaster** of a castle keeps today's stock: arms are what a castle is about.
+- Mending stays with the smith, in one button. Sending the player to three shops to mend one fighter would be a chore, not a choice.
+- The gifts that stand in for a smith or a surgeon (32d) work on.
+
+## Wealth, and room for houses
+
+Four words, as with the wares:
+
+| | Poor | Getting by | Well off | Rich |
+|---|---|---|---|---|
+| Village | 0 | 0 | 1 | 2 |
+| Town | 2 | 3 | 4 | 5 |
+| City | 4 | 5 | 6 | 7 |
+| Castle | 1 | 2 | 2 | 3 |
+
+- **It begins** from the attachments, the ways that meet there and a throw of the dice.
+- **It moves slowly**, looked at every 20 days (a third of a season). Up: merchants' carts that arrive, wares in plenty, contracts done for the place. Down: a sack, a burnt or held attachment, robbed
+  carts, wares it lacks. One step at a time.
+- **Up a step**: a new house is built, open 20 days later, and the taverns talk of it. **Down a step**: the newest house closes its shutters, and opens again if things mend. So the company's own contracts
+  build a town up, and it shows.
+- Wealth also raises the grades its houses sell (below).
+
+A world with 2 cities, 4 towns, 9 villages and 4 castles gets about 35 houses, so each of the fifteen kinds stands two or three times on the map.
+
+**Fairness, over the dice**: every kind stands at least once in the world; no settlement has two alike; the settlement where a campaign starts has a weaponsmith or a leatherworker.
+
+## The houses
+
+### Arms
+
+| House | What it does | Where | Likelier with |
+|---|---|---|---|
+| **Weaponsmith** | swords, axes, maces, daggers, spears, polearms, Quality and up | town, city, castle | a mine; dwarves |
+| **Armourer** | mail, plate, metal helms and shields; the only house with heavy body armor, and that in cities and castles only, as now | town, city, castle | a mine; dwarves; the Heartlands |
+| **Leatherworker** | leather, hide, gambesons, hoods, boots, gloves; light and medium armor, later coats for pets | any but castles | a tannery, weavers |
+| **Bowyer** | bows, crossbows, great quivers, throwing weapons | any | woodcutters; elves, the winged |
+
+Each lays out 4 to 7 pieces of its own trade. Grades: Quality always, Professional when Well off, the late game's gear when Rich (from Hard times on, as now). **Prices stay as they are**: gear is dear to buy, and
+looting is still the way to arm (the owner's rule).
+
+### Body and soul
+
+| House | What it does | Where | Likelier with |
+|---|---|---|---|
+| **Surgeon** | as today; a basic of cities and castles, a house in towns and villages | village, town | a herb garden |
+| **Church** | a **blessing** for the next battle (Resolve, more against the undead); a mass for the fallen, which mends the mood after a death; alms, which raise the standing. Its look and name are the region's own: a church, a stave hall, a stone circle, a temple | any | the Heartlands, the South |
+| **Bathhouse** | mood and rest for the whole company, for a price a head: an evening, not a night | town, city | the South, the Desert |
+| **Alchemist** | flasks for the *usable* slot, which holds only quivers today: an oil that makes a blade poison, a smoke pot, a fire pot, a waking salt. Buys venom glands and scent glands dear | town, city | a herb garden; the Desert |
+
+### Men and beasts
+
+| House | What it does | Where | Likelier with |
+|---|---|---|---|
+| **Training ground** | a member stays some days and pays: experience, up to the company's best level less two; or **learns anew**, every skill point back (the code can do it already, `Combatant.reset_skills`, and no button does) | town, city, castle | castles |
+| **Kennel** | war dogs and the region's own beasts, their collars and coats, care for wounded ones; buys tamed beasts (`docs/pets.md`) | any | herds; the North, the East |
+| **Stables** | the mule and the cart at any time, and bigger ones: an ox wagon, a pair of pack ponies | any | herds; centaurs |
+
+### Money
+
+| House | What it does | Where | Likelier with |
+|---|---|---|---|
+| **Trophy house** | deals in monster parts: **half again the common market's price** for whatever beasts leave (as the makers of a ware pay today for theirs; not both together); and **orders**, "three venom glands by day 40", for twice. Later makes things of them | town, city | wild land close by |
+| **Merchants' hall** | more kinds of trade goods, bought and sold; tells the wares' levels and the prices of the settlements its carts go to | town, city | where ways meet |
+| **Goldsmith** | the best price for valuables that people and the dead leave; sells accessories, Quality and up | town, city | wealth |
+| **Fighting pit** | a bout for a wager, one fighter against one, nobody dies of it; dogs too | town, city | the South, the East |
+
+That is fifteen. **Kept for later**: a mapmaker (marks lairs), a hiring hall (recruits with levels), a moneylender, a black market (for companies of low standing), an antiquary (grave goods without the
+offence); and the company **paying for a house** of its choice in a settlement that honours it, a use for late gold.
+
+## The window
+
+The long page becomes a **front page**: the picture, the standing, the wealth, news and contracts, and under them a street of tiles, one a house, each with its icon, name and a line of what is worth knowing ("3 to
+heal", "Mail hauberk, Professional"). A tile opens its house's own window. A shuttered house shows grey, with the day it opens.
+
+On the map, a settlement's tooltip lists the houses the company has seen. For the others it says "not visited yet". In a tavern, **asking the way** names the nearest house of a kind you choose.
+
+## Saves and co-op
+
+Bumps the save version. An older save draws its houses from the world's seed and the settlement's place, so loading twice gives the same ones; nothing bought is lost. No dice of the battle's are touched. The visiting player's PC gets the
+houses with the rest of the settlement (40e).
+
+## To paint
+
+One sheet of 15 icons (5 by 3), and a picture for each house's window, 16:9 (fifteen). Until then a house shows the settlement's picture. The prompts are written once the list is settled.
+
+## The parts
+
+- **42a. The draw**: basics, wealth (standing still), houses drawn, the front page and its tiles; the smith and the surgeon moved into it; the map's tooltip.
+- **42b. The four arms houses**, and the common market down to Common. Balance: what a company can buy by day 20 and day 60, before and after.
+- **42c. Body and soul**, with the first flasks.
+- **42d. Money, stables, training**: the trophy house and its orders, the merchants' hall, the goldsmith.
+- **42e. Wealth that moves**: houses opening and closing, the talk of it.
+- **42f. The fighting pit.**
+
+The kennel comes with the pets (43a).
+
+## Questions for the owner
+
+1. **Smith and surgeon: always there, or drawn too?** *Suggested: a smith in every town and city, a surgeon in every city and castle; elsewhere drawn.* The harsh way: both drawn, and a broken shield may be a week from help.
+2. **Does the common market drop to Common gear everywhere?** *Suggested: yes.* It is what makes finding a weaponsmith matter. The mild way: cities keep some Quality.
+3. **Must the company discover what a settlement has?** *Suggested: yes*, by a visit or by asking in a tavern. The mild way: the map shows it all from the first day.
+4. **Do houses open and close during a campaign?** *Suggested: yes*, slowly, by wealth.
+5. **Is anything missing from the fifteen, or not wanted?**

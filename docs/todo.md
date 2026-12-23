@@ -7,6 +7,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **Steps 42 and 43, settlements' houses and pets: drafted, waiting for the owner's answers** (the owner, 2026-12-23: war dogs and the like in a slot of their own, loosed and commanded in
+  battle, with levels and skill trees; taming; kennels; and settlements whose facilities are drawn at random, more of them with size and wealth). `docs/facilities.md` and `docs/pets.md`, five and six
+  questions at their ends, each with a suggested answer. **Nothing of either is in the game.** Once answered, **42a** comes first (the houses drawn and the settlement's new front page: the
+  kennel needs it), then **43a** (the slot, loosing, the war dog and the bull mastiff). Both touch the settlement window and the save, so they wait until step 40e's code is committed.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (`docs/world_map_overhaul.md`; the
   owner: "way too bare bones... loads of new tiles for everything"): mountains of many sizes that join into ranges, seamless woods, swamps as a new terrain, all from Gemini.
   **Nothing of it is in the game yet**: the plan is a draft (the swamps' rules are suggestions for the owner), and the temperate lands' eleven pictures are written
@@ -4487,3 +4491,11 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     to work well and seamless"). **A plan, its first prompts written**: `docs/world_map_overhaul.md`. Parts: **41a** the first try, five pictures; **41b** the new drawing (a ground under each
     terrain, pieces of many sizes that overlap); **41c** the temperate lands; **41d** swamps, a new terrain; **41e** the snow and the desert; **41f** water and ways;
     **41g** settlements, lairs, attachments and tokens.
+42. **What a settlement has: its houses** (the owner, 2026-12-23: "settlements facilities must be randomized... bigger settlements having more facilities and a settlement wealth even
+    allowing it to gain more facility slots"). **Drafted** in `docs/facilities.md`: the basics everywhere, fifteen kinds of houses drawn by land, people and wealth, a front page with a tile for each. Parts (a draft):
+    **42a** the draw and the new window; **42b** the four arms houses, the common market down to Common; **42c** church, bathhouse, alchemist and the first flasks; **42d** trophy house, merchants' hall,
+    goldsmith, stables, training ground; **42e** wealth that moves; **42f** the fighting pit.
+43. **Pets** (the owner, 2026-12-23: "wardogs and stuff... their own actions, passives and skill trees", controlled by the player once loosed, "a taming system... not easy, and specific to a few specific
+    backgrounds"). **Drafted** in `docs/pets.md`: a Companion slot, the leash and the loosing, a war dog everywhere and a breed a region, taming in battle and on the road. Parts (a draft): **43a** the slot, loosing, the kennel, the
+    first two dogs; **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order between 42 and 43
+    is in `docs/pets.md`: 42a, then 43a.

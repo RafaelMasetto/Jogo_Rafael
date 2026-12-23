@@ -10,7 +10,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Steps 42, 43 and 44: settlements' houses, pets, and a company without a limit** (the owner, 2026-12-23): `docs/facilities.md`, `docs/pets.md`, `docs/company_size.md`. The first two are settled in their main lines
   (a pet goes in the **usable-item slot**, a quiver or an animal; no limit to them; dead when it falls; the common market only Common gear, anything better extremely rare and dear). **Step 44 is new**: no limit to the company, held back
   by money and food alone; warbands whose numbers scale with it, some less and some far more; a battlefield sized by the battle. **All three are settled with the owner.** **Nothing of any is in the game.** The order: **44a, 44b**, then **42a**, then **43a**.
-  All touch files step 40e has open, so they wait until its code is committed.
+  **They wait until all of step 40 is finished, 40f and 40g included** (the owner, 2026-12-23): they touch the same files.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (`docs/world_map_overhaul.md`; the
   owner: "way too bare bones... loads of new tiles for everything"): mountains of many sizes that join into ranges, seamless woods, swamps as a new terrain, all from Gemini.
   **Nothing of it is in the game yet**: the plan is a draft (the swamps' rules are suggestions for the owner), and the temperate lands' eleven pictures are written

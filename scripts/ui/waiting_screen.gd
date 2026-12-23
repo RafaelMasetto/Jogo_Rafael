@@ -1,7 +1,7 @@
 class_name WaitingScreen
 extends Node2D
 ## Step 40d: where a friend waits between the captain's battles: the company as it stands, whose fighter is whose, and what the captain is
-## doing. The next battle opens by itself (Net). When the captain has left, it says so.
+## doing. The captain's map (step 40e, CampaignLink) and the next battle open by themselves. When the captain has left, it says so.
 
 const WIDTH := 720.0
 
@@ -31,6 +31,7 @@ func _ready() -> void:
 	_box.minimum_size_changed.connect(func(): _panel.reset_size.call_deferred())
 	get_viewport().size_changed.connect(_place)
 	Game.net.changed.connect(_rebuild)
+	Game.net.campaign.ask()  # step 40e: the captain's map, as soon as the captain is on it
 	_rebuild()
 
 
@@ -57,8 +58,8 @@ func _rebuild() -> void:
 		why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_box.add_child(why)
 	if here:
-		var doing := UIStyle.wrapped_label(tr("The company is fighting: you came in the middle of it, and join the next battle.") if net.fighting \
-			else tr("On the road with the captain, who has the map, the markets and the contracts. The next battle opens here by itself."), 15, UIStyle.TEXT)
+		var doing := UIStyle.wrapped_label(tr("The company is fighting without you. The captain's map opens here once the battle is over, and you join the next one.") if net.fighting \
+			else tr("Opening the captain's map..."), 15, UIStyle.TEXT)
 		doing.name = "WaitingFor"
 		doing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_box.add_child(doing)

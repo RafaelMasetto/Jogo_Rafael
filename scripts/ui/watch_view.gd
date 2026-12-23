@@ -61,6 +61,7 @@ func _rebuild() -> void:
 	auto.pressed.connect(func():
 		Game.leave_watch_to_company()
 		_rebuild())
+	UIStyle.deed(auto)
 	row.add_child(auto)
 	var close := UIStyle.button(tr("Close  [Esc]"), 200)
 	close.pressed.connect(func(): closed.emit())
@@ -88,4 +89,5 @@ func _row(m: Combatant, on: bool, ground: String) -> Button:
 	b.pressed.connect(func():
 		Game.set_on_watch(m, not on)
 		_rebuild())
+	UIStyle.deed(b)
 	return b

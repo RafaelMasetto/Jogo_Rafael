@@ -199,7 +199,7 @@ func _show_join() -> void:
 	var title := UIStyle.title(tr("Join a friend"), 26)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(title)
-	_box.add_child(UIStyle.wrapped_label(tr("Your friend is the captain: the campaign is theirs. You play your own fighters in its battles, and wait here in between. In their campaign they press Esc, Players, Let a friend join, and give you the address they see there."), 14))
+	_box.add_child(UIStyle.wrapped_label(tr("Your friend is the captain: the campaign is theirs. You see their map on your screen, and play your own fighters in the battles. In their campaign they press Esc, Players, Let a friend join, and give you the address they see there."), 14))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)

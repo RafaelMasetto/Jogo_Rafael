@@ -106,6 +106,8 @@ const OFFER_DAYS := 5
 
 var rng := RandomNumberGenerator.new()
 var world: WorldState = null
+## Step 40e: the campaign open here is the captain's, on a friend's PC (CampaignLink): only looked at, and never saved.
+var borrowed := false
 var company: Array = []
 ## Step 40a: the names of the people playing this company together (Players), the captain first; empty when somebody plays alone.
 var players: Array = []
@@ -484,6 +486,7 @@ func _ready() -> void:
 ## A fixed seed in the settings (or --seed) gives the same world every time.
 ## "names": the people playing it together (step 40a; none: somebody alone, or the --players flag's).
 func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
+	borrowed = false
 	if settings == null:
 		settings = debug_world_settings()
 	if settings.world_seed > 0:
@@ -606,7 +609,11 @@ func debug_world_settings() -> WorldSettings:
 
 
 func add_log(text: String) -> void:
-	var line := "[color=#9a8a70]%s[/color]  %s" % [tr("Day %d") % day(), text]
+	write_line("[color=#9a8a70]%s[/color]  %s" % [tr("Day %d") % day(), text])
+
+
+## A line of the journal, ready made.
+func write_line(line: String) -> void:
 	log_lines.append(line)
 	if log_lines.size() > 200:
 		log_lines.pop_front()
@@ -3974,7 +3981,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 
 ## Saving is only possible on the world map, with the company alive and out of battle.
 func can_save() -> bool:
-	return world != null and not game_over and pending_battle.is_empty()
+	return world != null and not borrowed and not game_over and pending_battle.is_empty()
 
 
 func save_game(slot: String) -> bool:
@@ -3996,13 +4003,14 @@ func load_game(slot: String, go_to_map := true) -> bool:
 	var data := SaveSystem.read(slot)
 	if data.is_empty() or not apply_save_dict(data):
 		return false
+	borrowed = false
 	if go_to_map:
 		get_tree().change_scene_to_file.call_deferred(WORLD_SCENE)
 	return true
 
 
 ## Snapshot of the whole campaign, ready to become JSON.
-func to_save_dict() -> Dictionary:
+func to_save_dict(with_world := true) -> Dictionary:
 	var members: Array = []
 	for m in company:
 		members.append(m.to_dict())
@@ -4011,7 +4019,7 @@ func to_save_dict() -> Dictionary:
 		# It goes as text because JSON would lose precision on such big numbers.
 		"rng_seed": str(rng.seed),
 		"rng_state": str(rng.state),
-		"world": world.to_dict(),
+		"world": world.to_dict() if with_world else {},
 		"company": members,
 		"players": players.duplicate(),  # step 40a (version 66)
 		"gold": gold,
@@ -4051,11 +4059,12 @@ func to_save_dict() -> Dictionary:
 	}
 
 
-func apply_save_dict(d: Dictionary) -> bool:
+## "with_world": false keeps the world that is open and reads only the rest (step 40e).
+func apply_save_dict(d: Dictionary, with_world := true) -> bool:
 	var world_data = d.get("world")
-	if not world_data is Dictionary:
+	if with_world and not world_data is Dictionary:
 		return false
-	var new_world := WorldState.from_dict(world_data)
+	var new_world := WorldState.from_dict(world_data) if with_world else world
 	if new_world == null:
 		return false
 	var new_company: Array = []
@@ -4281,6 +4290,7 @@ func leave_to_menu() -> void:
 
 func clear_campaign() -> void:
 	world = null
+	borrowed = false
 	company.clear()
 	players = []
 	pending_battle = {}

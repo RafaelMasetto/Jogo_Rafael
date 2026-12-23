@@ -19356,8 +19356,8 @@ msgstr "Entrar no jogo de um amigo"
 msgid "Play your own fighters in the battles of a friend's campaign, from this PC."
 msgstr "Jogue com os seus próprios lutadores nas batalhas da campanha de um amigo, deste PC."
 
-msgid "Your friend is the captain: the campaign is theirs. You play your own fighters in its battles, and wait here in between. In their campaign they press Esc, Players, Let a friend join, and give you the address they see there."
-msgstr "Seu amigo está no comando: a campanha é dele. Você joga com os seus lutadores nas batalhas e espera aqui entre uma e outra. Na campanha dele, é Esc, Jogadores, Deixar um amigo entrar, e ele passa a você o endereço que aparece ali."
+msgid "Your friend is the captain: the campaign is theirs. You see their map on your screen, and play your own fighters in the battles. In their campaign they press Esc, Players, Let a friend join, and give you the address they see there."
+msgstr "Seu amigo está no comando: a campanha é dele. Você vê o mapa dele na sua tela e joga com os seus lutadores nas batalhas. Na campanha dele, é Esc, Jogadores, Deixar um amigo entrar, e ele passa a você o endereço que aparece ali."
 
 msgid "Your name"
 msgstr "Seu nome"
@@ -19393,8 +19393,8 @@ msgstr "Procura o jogo de quem comanda nesse endereço e pede para entrar."
 msgid "A friend from another PC"
 msgstr "Um amigo em outro PC"
 
-msgid "They join from their own copy of the game (Join a friend, in the main menu) and play their fighters in your battles. The campaign, the map and the save stay yours."
-msgstr "Ele entra pela própria cópia do jogo (Entrar no jogo de um amigo, no menu principal) e joga com os lutadores dele nas suas batalhas. A campanha, o mapa e o jogo salvo continuam seus."
+msgid "They join from their own copy of the game (Join a friend, in the main menu), see your map on their screen, and play their fighters in your battles. The campaign, the map and the save stay yours."
+msgstr "Ele entra pela própria cópia do jogo (Entrar no jogo de um amigo, no menu principal), vê o seu mapa na tela dele e joga com os lutadores dele nas suas batalhas. A campanha, o mapa e o jogo salvo continuam seus."
 
 msgid "Let a friend join"
 msgstr "Deixar um amigo entrar"
@@ -19454,11 +19454,11 @@ msgstr "A companhia de %s"
 msgid "The campaign waits"
 msgstr "A campanha espera"
 
-msgid "The company is fighting: you came in the middle of it, and join the next battle."
-msgstr "A companhia está em batalha: você chegou no meio dela, e entra na próxima."
+msgid "The company is fighting without you. The captain's map opens here once the battle is over, and you join the next one."
+msgstr "A companhia está em batalha sem você. O mapa de quem comanda abre aqui quando ela acabar, e você entra na próxima."
 
-msgid "On the road with the captain, who has the map, the markets and the contracts. The next battle opens here by itself."
-msgstr "Na estrada com quem comanda, que tem o mapa, os mercados e os contratos. A próxima batalha abre aqui sozinha."
+msgid "Opening the captain's map..."
+msgstr "Abrindo o mapa de quem comanda..."
 
 msgid "Day %d · %d gold"
 msgstr "Dia %d · %d de ouro"
@@ -19486,3 +19486,51 @@ msgstr "%s é seu: você dá as ordens na batalha."
 
 msgid "%s is played by the captain."
 msgstr "Quem comanda joga com %s."
+
+#: scripts/ui/ui_style.gd
+msgid "The captain decides this: you see it as it is."
+msgstr "Quem comanda decide isto: você só vê como está."
+
+#: scripts/ui/world_hud.gd
+msgid "This campaign is the captain's: it is saved on their PC, and your own saves stay as they are."
+msgstr "Esta campanha é de quem comanda: ela é salva no PC dessa pessoa, e os seus jogos salvos ficam como estão."
+
+msgid "%s is in %s: click it to look around."
+msgstr "%s está em %s: clique no lugar para dar uma olhada."
+
+msgid "%s is in the market of %s: click it to look around."
+msgstr "%s está no mercado de %s: clique no lugar para dar uma olhada."
+
+msgid "%s is talking about a contract in %s."
+msgstr "%s está conversando sobre um contrato em %s."
+
+msgid "Something has happened: %s is deciding what to do."
+msgstr "Aconteceu alguma coisa: %s está decidindo o que fazer."
+
+msgid "%s has come upon a warband, and is deciding what to do."
+msgstr "%s encontrou um bando e está decidindo o que fazer."
+
+msgid "%s stands before a lair, and is deciding what to do."
+msgstr "%s está diante de um covil e está decidindo o que fazer."
+
+msgid "%s is looking after the company."
+msgstr "%s está cuidando da companhia."
+
+msgid "%s is in a menu."
+msgstr "%s está em um menu."
+
+msgid "The company is no more. The captain may begin another."
+msgstr "A companhia acabou. Quem comanda pode começar outra."
+
+msgid "%s leads the way; you look on."
+msgstr "%s mostra o caminho; você acompanha."
+
+msgid "I: company · J: contracts · H: relations · T: watch · B: house lands · wheel: zoom · C: center · Esc: menu"
+msgstr "I: companhia · J: contratos · H: relações · T: vigia · B: terras das casas · roda: zoom · C: centralizar · Esc: menu"
+
+#: scripts/world/world_map.gd
+msgid "The captain leads the way. You can look around the settlement the company is in, and open every window to look."
+msgstr "Quem comanda escolhe o caminho. Você pode dar uma olhada no povoado onde a companhia está, e abrir todas as janelas para ver."
+
+msgid "Click to look around: the company is here"
+msgstr "Clique para dar uma olhada: a companhia está aqui"

@@ -2,7 +2,8 @@
 
 The owner (2026-12-22): "Can we make it coop? Online and local coop". **Settled with the owner**
 (2026-12-22: every suggested answer accepted, at the end). **40a, local co-op, is in the game** (2026-12-22, save version 66; the README's
-*Playing together*); the owner plays it with a friend before anything else begins. **40c and 40d, online battles, are in too** (2026-12-22 and 23).
+*Playing together*); the owner plays it with a friend before anything else begins. **40c and 40d, online battles, are in too** (2026-12-22 and 23), **and 40e, the
+map on the friend's screen** (2026-12-23).
 
 ## In short
 
@@ -122,6 +123,15 @@ orders are kept in a file, so the battle can be played again and the fault found
   captain's; so would any name the save keeps in words.
 - **The negotiator's AI** (step 28d) runs only on the captain's PC, so the others need neither the plugin nor the model.
 
+**As the map was built** (40e, 2026-12-23)
+- **The friend's PC gets the campaign as a save holds it** (about 60 KB), and from then on only what is no longer as last sent: the hour and where everybody is
+  seven times a second (`tick`), a part when it changes (the company and the purse, a settlement, a band, the carts, the lairs), each line of the
+  journal as it is written. Some 10 KB a second on the road, nothing while the captain stands still.
+- **It is looked at, never played**: no time runs there and no dice are rolled, so nothing can come apart. It is **never saved** there (`Game.borrowed`).
+- **Every button that changes the campaign is marked** (`UIStyle.deed`): greyed out for a friend. In 40f the same ones become requests.
+- Left for 40f: the events' and encounters' own windows (the friend reads that the captain is deciding), time stopping while a friend has a window open,
+  the marks on the map.
+
 **Someone leaves**: their fighters pass to the captain at once, in the middle of a battle too, and go back to them when they return. Whoever comes back during a
 battle watches the waiting screen until it ends. **The captain leaves**: the others are told, and the campaign waits in its save.
 
@@ -165,7 +175,7 @@ frames or on what is drawn. The test above is what catches it.
 - ~~**40c. The orders**~~ (done 2026-12-22, but for the run on the second PC): one function for them all, the fog off the frames, the fingerprint, the recorded battle, the same battle on the owner's two PCs.
   Nothing to see in the game. **Medium.** It decides whether 40d works.
 - ~~**40d. An online battle**~~ (done 2026-12-23, but for two real PCs): joining by address, the captain's campaign, the others there in its battles and on a waiting screen in between. **Medium.**
-- **40e. The map for all**: the others see the road, the settlements and the company, without touching. **Large.**
+- ~~**40e. The map for all**~~ (done 2026-12-23, but for two real PCs): the others see the road, the settlements and the company, without touching. **Large.**
 - **40f. Hands on**: their requests, the marks, the events, time and its windows. **Large.**
 - **40g. Steam**: invitations. Only once the game goes there.
 

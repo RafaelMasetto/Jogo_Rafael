@@ -64,7 +64,7 @@ func _refresh_online() -> void:
 	_online.add_child(UIStyle.header(tr("A friend from another PC")))
 	_picker.keep_shared(net.is_host() and not net.inside().is_empty())
 	if not net.is_host():
-		_online.add_child(UIStyle.wrapped_label(tr("They join from their own copy of the game (Join a friend, in the main menu) and play their fighters in your battles. The campaign, the map and the save stay yours."), 14))
+		_online.add_child(UIStyle.wrapped_label(tr("They join from their own copy of the game (Join a friend, in the main menu), see your map on their screen, and play their fighters in your battles. The campaign, the map and the save stay yours."), 14))
 		if _problem != "":
 			_online.add_child(UIStyle.wrapped_label(_problem, 14, UIStyle.BAD))
 		var open := UIStyle.button(tr("Let a friend join"), 260)

@@ -37,6 +37,11 @@ func _init(start_index := 0, open_tree := false) -> void:
 	_rebuild()
 
 
+## Step 40e: as the captain's company is now, on the same fighter and page.
+func look_again() -> void:
+	_rebuild()
+
+
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
 	if Game.company.is_empty():
@@ -287,6 +292,7 @@ func _name_row(m: Combatant) -> Control:
 	give.pressed.connect(func():
 		Game.give_fighter(m, next)
 		_rebuild())
+	UIStyle.deed(give)
 	row.add_child(give)
 	return row
 
@@ -429,10 +435,12 @@ func _build_gear(m: Combatant) -> Control:
 				bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), GameData.BAG_SIZE] if bag.disabled \
 					else tr("Puts it in %s's bag, to swap in battle (%d AP).") % [m.display_name, GameData.BAG_SWAP_AP]
 				bag.pressed.connect(_wear_to_bag.bind(slot))
+				UIStyle.deed(bag)
 				row.add_child(bag)
 			var off := UIStyle.small_button(tr("Remove"), 80)
 			off.tooltip_text = tr("Puts it in the stash.")
 			off.pressed.connect(_unequip.bind(slot))
+			UIStyle.deed(off)
 			row.add_child(off)
 		box.add_child(row)
 	if m.has_bag():
@@ -492,6 +500,7 @@ func _build_bag(m: Combatant) -> Control:
 		menu.id_pressed.connect(_bag_menu.bind(i))
 		b.add_child(menu)
 		b.pressed.connect(func(): menu.popup(Rect2i(Vector2i(b.get_screen_position() + Vector2(0, b.size.y)), Vector2i.ZERO)))
+		UIStyle.deed(b)
 		row.add_child(b)
 	return row
 
@@ -526,6 +535,7 @@ func _build_level_up(m: Combatant) -> Control:
 	var confirm := UIStyle.small_button(tr("Confirm (%d/%d)") % [_picks.size(), GameData.LEVEL_UP_PICKS], 150)
 	confirm.disabled = _picks.size() != GameData.LEVEL_UP_PICKS
 	confirm.pressed.connect(_confirm_level_up)
+	UIStyle.deed(confirm)
 	title_row.add_child(confirm)
 	col.add_child(title_row)
 	var grid := GridContainer.new()
@@ -815,6 +825,7 @@ func _tree_info(m: Combatant) -> Control:
 		learn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		learn.disabled = not m.can_learn_skill(id)
 		learn.pressed.connect(_confirm_skill)
+		UIStyle.deed(learn)
 		row.add_child(learn)
 	return panel
 
@@ -873,6 +884,7 @@ func _build_stash(m: Combatant) -> Control:
 		b.disabled = not m.can_equip(id)
 		b.tooltip_text = m.equip_block_reason(id)
 		b.pressed.connect(_equip.bind(i))
+		UIStyle.deed(b)
 		row.add_child(b)
 		if m.can_hold_second() and GameData.fits_left_hand(id):  # step 18d
 			var left := UIStyle.small_button(tr("Left hand"), 100)
@@ -881,6 +893,7 @@ func _build_stash(m: Combatant) -> Control:
 				else tr("Wields it in the left hand, beside the other weapon. Replaces: %s.") \
 					% (GameData.item_name(m.gear("left_hand")) if m.gear("left_hand") != "" else tr("nothing"))
 			left.pressed.connect(_equip.bind(i, "left_hand"))
+			UIStyle.deed(left)
 			row.add_child(left)
 		if m.has_bag():  # step 23h-1
 			var bag := UIStyle.small_button(tr("To bag"), 90)
@@ -889,6 +902,7 @@ func _build_stash(m: Combatant) -> Control:
 			bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), GameData.BAG_SIZE] if bag.disabled \
 				else tr("Puts it in %s's bag, to swap in battle (%d AP).") % [m.display_name, GameData.BAG_SWAP_AP]
 			bag.pressed.connect(_stash_to_bag.bind(i))
+			UIStyle.deed(bag)
 			row.add_child(bag)
 		list.add_child(row)
 	_add_supply_rows(list)

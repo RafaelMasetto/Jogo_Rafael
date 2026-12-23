@@ -410,8 +410,8 @@ Step 40a (`docs/coop.md`): **two people can play one company on the same PC**, p
 - **After a battle** the end window lists the level ups by player.
 - A friend who is not there joins from their own PC (below), or shares the screen and the mouse with a program such as Parsec.
 
-**With a friend on another PC** (step 40d): the campaign is the captain's; the friend plays their own fighters in its battles, and waits in
-between.
+**With a friend on another PC** (steps 40d and 40e): the campaign is the captain's; the friend sees it live on a map of their own, and plays their
+own fighters in its battles.
 
 1. **The captain**, in the campaign: `Esc`, *Players*, **Let a friend join**. The window shows the address to give them. Windows may ask whether
    to allow the game on the network: it has to be allowed.
@@ -425,14 +425,20 @@ between.
   turned away with both named. A copy packed by `tools/build_release.ps1` and the project it was made from count as the same.
 - **In battle** each gives the orders of their own fighters, on their own screen, at their own speed and in their own language. In the other's turn the
   bar says whose orders are awaited. **The retreat**, and the word to spring an ambush, are the captain's, in anybody's turn.
-- **In between** the friend sees the waiting screen: the company, whose fighter is whose, the day and the gold. The next battle opens by itself.
+- **On the road** (step 40e) the friend's map shows the captain's campaign as it goes: the company and its way, the bands, the carts, the hour, the
+  settlements, the journal. The bar says what the captain is doing. The friend **looks and touches nothing**: every window opens (the company and
+  its skill trees, contracts, relations, the watch), and the settlement the company is in with a click on it, its market too; what would
+  change something is greyed out and says so. The road's keys are the captain's. A battle opens by itself, and the map comes back after it.
+- Each reads it in their own language, but for what the campaign keeps as finished text: the journal and the names are in the captain's.
+- **The captain's campaign is never saved on the friend's PC**, and the friend's own saves stay as they are (`Game.borrowed`).
+- **The waiting screen** is there only when there is no map to show: a battle the friend is not in, or the captain gone.
 - **The friend leaves**, or the connection falls: their fighters are the captain's to play at once, in the middle of a battle too, until they
   are back; whoever comes back during a battle joins the next. **The captain leaves**: the friend is told, and the campaign waits in its save.
 - **A friend who gives no orders** (gone from their PC): in their turn the captain has *Play on without them*, and plays their fighters to the end of that
   battle.
 - **If the two games stop agreeing** about a battle (they compare every turn), the captain's goes on with the whole company and the friend waits for the
   next; both keep the battle in `came_apart.json`, beside the saves folder, to find the fault. The campaign is never touched.
-- Levels, gear, the map and the settlements are the captain's for now (40e, 40f).
+- Levels, gear, trade and the road are the captain's to decide for now (40f).
 
 **The same battle everywhere** (step 40c; nothing of it shows in the game). An online battle is played by every PC by itself, with only the
 orders sent between them, so a battle has to come out the same on each from the same start and the same orders:
@@ -2063,7 +2069,7 @@ project.godot                 settings (starting scene: main menu; Game autoload
 scenes/main_menu.tscn         main menu
 scenes/world_map.tscn         world map
 scenes/battle.tscn            battle
-scenes/waiting.tscn           a friend's screen between the captain's battles (step 40d)
+scenes/waiting.tscn           a friend's screen while there is no map of the captain's to show (step 40d)
 scripts/
   autoload/game.gd            campaign state: company, gold, time, contracts, scene changes, save/load
   data/game_data.gd           weapons, armor, shields, backgrounds, kits, races, enemy factions, XP, skills, morale,
@@ -2117,6 +2123,7 @@ scripts/
   battle/battle_record.gd     a battle written down (40c): its start, the orders, each turn's fingerprint, the file
   battle/battle_replay.gd     plays a written battle again and finds where it comes apart (40c)
   net/net.gd                  playing with a friend on another PC (step 40d): the door, joining, the messages, the waiting company
+  net/campaign_link.gd        the captain's campaign on a friend's map (40e): the whole of it, then what changes, and the ticks
   net/battle_link.gd          one battle on two PCs (40d): the orders asked, numbered and played, the fingerprints compared
   battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing, the actions weighed per AP, stances)
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
@@ -2129,7 +2136,7 @@ scripts/
   ui/help_view.gd             the Help window: every tip, by group (step 39c)
   ui/players_picker.gd        *How many players?* and their names (step 40a): the new campaign's screen, the Players window
   ui/players_view.gd          the Players window, from the menu (step 40a), and the door for a friend (40d)
-  ui/waiting_screen.gd        what a friend sees between battles (step 40d)
+  ui/waiting_screen.gd        what a friend sees when there is no map to show (step 40d)
   ui/flames.gd                the mark of Prowess: a flame drawn in code and added to the font, for any text (22c)
   ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
                               a tooltip (with ui/icon_tooltip_button.gd)
@@ -2382,7 +2389,8 @@ tests/coop_test.tscn          automated test of playing together (step 40a): nam
                               player; and none of it for somebody alone; orders that are none, or refused (40c); thirteen
                               battles, and a campaign's, recorded and played again the same turn by turn (tests/battle_bot.gd
                               gives the orders), at other speeds, in Portuguese and with the mouse wandering; what comes from
-                              another PC looked at before it is used, and who gets in (40d)
+                              another PC looked at before it is used, and who gets in (40d); a friend looking on (40e): the
+                              buttons of every window pressed and nothing changed, the captain's campaign never saved
 tests/coop_check.tscn         not a suite: what tools/coop_check.ps1 runs (step 40c)
 tests/net_try.tscn            not a suite: one side of what tools/net_try.ps1 runs (step 40d)
 tests/coop_records/           the battles recorded for the other PC

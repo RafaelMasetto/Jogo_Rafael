@@ -9,7 +9,7 @@
 # Neither game touches the saves nor the settings of this PC: each has a user folder of its own, in the temporary folder.
 # Exit code: 0 when every case went well, 1 otherwise.
 param(
-    [string[]]$Cases = @("whole", "leaves", "apart", "laid", "liar", "taken", "captain", "version", "no"),
+    [string[]]$Cases = @("map", "whole", "leaves", "apart", "laid", "liar", "taken", "captain", "version", "no"),
     [int]$Most = 3,
     [string]$Shots = "",
     [int]$TimeoutSec = 130
@@ -44,12 +44,14 @@ while ($queue.Count -gt 0 -or $running.Count -gt 0) {
         $case = $queue.Dequeue()
         $port++
         $games = @()
+        New-Item -ItemType Directory -Force "$logs\$case" | Out-Null
+        Remove-Item "$logs\$case\map.*" -ErrorAction SilentlyContinue
         foreach ($side in @("captain", "friend")) {
             $dir = Join-Path $logs "$case-$side"
             New-Item -ItemType Directory -Force "$dir\appdata" | Out-Null
             $env:APPDATA = "$dir\appdata"
             $more = if ($Shots -ne "") { " --window-size=1280x720 `"--shots=$Shots`"" } else { "" }
-            $p = Start-Process -FilePath $godot -ArgumentList "$headless--path `"$root`" res://tests/net_try.tscn -- --side=$side --case=$case --port=$port$more" `
+            $p = Start-Process -FilePath $godot -ArgumentList "$headless--path `"$root`" res://tests/net_try.tscn -- --side=$side --case=$case --port=$port `"--share=$logs\$case`"$more" `
                 -NoNewWindow -PassThru -RedirectStandardOutput "$dir\out.txt" -RedirectStandardError "$dir\err.txt"
             $env:APPDATA = $appdata
             $games += [pscustomobject]@{ Process = $p; Dir = $dir; Side = $side }

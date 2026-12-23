@@ -173,6 +173,9 @@ started, prints the script errors and failed checks, and ends with one line per 
   `Battle.number_of`). Whatever moves, hides or fells a fighter calls `settle_fog()` right after. A new thing the player can do in battle is a kind of
   `BattleOrder`. `coop_test` plays battles again and says where they come apart. After changing how a battle takes orders, or `scripts/net/`, run
   `tools\net_try.ps1` too (two games playing together on this PC, about a minute; only this PC can reach them).
+- **A button that changes the campaign** is marked with `UIStyle.deed(button)`, last, after its text, tooltip and wiring (step 40e): a friend who looks
+  at the captain's campaign sees it greyed out. `coop_test` presses the buttons of every window as such a friend, and fails if anything
+  changes. Nothing may save the campaign without asking `Game.can_save()`: the friend's PC would write the captain's over their own.
 - **Stage and commit only your own files** (`git add PATH`, never `git add -A` or `git commit -a`), and look at
   `git diff --cached --stat` before committing: another session may be working in the same folder, and a plain
   `git commit` takes whatever it has staged.

@@ -35,9 +35,13 @@ static var last_address := ""
 var role := Role.OFF
 ## The battle being shared (null: none).
 var link: BattleLink = null
+## The captain's campaign on a friend's map (step 40e).
+var campaign: CampaignLink = null
 var _peer: ENetMultiplayerPeer = null
 var _battles := 0
 var _clock := 0.0
+## How much has been sent, for the tests.
+var sent_bytes := 0
 
 # The captain's side.
 ## Whoever is connected: peer -> {"stage": "new" (has not said who), "asking", "in" or "out" (turned away), "name", "seat", "since"}.
@@ -111,6 +115,13 @@ static func parse_address(text: String) -> Array:
 ## This PC's addresses in its own network (and in a private network of the players', like Hamachi or Tailscale).
 static func own_addresses() -> Array:
 	return Array(IP.get_local_addresses()).filter(func(a): return a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254."))
+
+
+func _ready() -> void:
+	campaign = CampaignLink.new(self)
+	campaign.name = "CampaignLink"
+	add_child(campaign)
+	Game.log_added.connect(campaign.line_written)
 
 
 # ------------------------------------------------------------------ opening and closing
@@ -231,7 +242,9 @@ func send(to: int, message: Dictionary) -> void:
 		return
 	_peer.set_target_peer(to)
 	_peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE
-	_peer.put_packet(JSON.stringify(message, "", false, true).to_utf8_buffer())
+	var bytes := JSON.stringify(message, "", false, true).to_utf8_buffer()
+	sent_bytes += bytes.size()
+	_peer.put_packet(bytes)
 
 
 func _process(delta: float) -> void:
@@ -270,6 +283,8 @@ func _receive(from: int, message: Dictionary) -> void:
 		var stage: String = guests[from]["stage"]
 		if stage == "new" and kind == "hello":
 			_hello(from, message)
+		elif stage == "in" and kind == "look":
+			campaign.asks[from] = true
 		elif stage == "in" and link != null and _of_this_battle(message):
 			link.hear_guest(from, message)
 	elif role == Role.GUEST and from == 1:
@@ -289,6 +304,9 @@ func _receive(from: int, message: Dictionary) -> void:
 			"company":
 				if status == "in":
 					_hear_company(message)
+			"campaign", "part", "tick", "log":
+				if status == "in":
+					campaign.hear(message)
 			"battle":
 				if status == "in" and BattleRecord.can_start(message.get("start")):
 					_next = message
@@ -440,14 +458,15 @@ func _look_after_guests() -> void:
 		return
 	_clock_back()
 	_take_seats()
-	if not inside().is_empty() and (Game.world != null or link != null):
+	var waiting := inside().filter(func(id): return not campaign.viewers.has(id))  # (whoever sees the map knows it all already)
+	if not waiting.is_empty() and (Game.world != null or link != null):
 		var now := {"m": "company", "fighting": not Game.pending_battle.is_empty()}
 		if Game.pending_battle.is_empty():  # (in a battle their wounds change at every blow: only that it is on)
 			now.merge({"day": Game.day(), "gold": Game.gold, "members": Game.company.map(func(m): return m.to_dict())})
 		var text := JSON.stringify(now)
 		if text != _told:
 			_told = text
-			for id in inside():
+			for id in waiting:
 				send(id, now)
 
 
@@ -482,6 +501,7 @@ func _open_next(real: float) -> void:
 		_next_for += real
 		if _next_for < NEXT_BATTLE_TIME:
 			return
+	freeze_scene()
 	var start: Dictionary = _next["start"]
 	_next = {}
 	note = ""
@@ -489,7 +509,7 @@ func _open_next(real: float) -> void:
 		for name in BattleRecord.OPTIONS:
 			_own_options[name] = Game.get(name)
 	BattleRecord.restore(start)
-	get_tree().change_scene_to_file(Game.BATTLE_SCENE)
+	go_to(Game.BATTLE_SCENE)
 
 
 ## A battle begins (Battle._ready): the captain's is sent to whoever is in; a friend's is the one that was just sent. The battle keeps the link.
@@ -512,15 +532,40 @@ func battle_opens(b: Battle) -> void:
 func back_to_waiting(why := "") -> void:
 	if why != "":
 		note = why
+	freeze_scene()
 	Game.clear_campaign()
 	if _next.is_empty():
-		get_tree().change_scene_to_file.call_deferred(WAITING_SCENE)
+		go_to(WAITING_SCENE)
 	else:
 		_next_for = NEXT_BATTLE_TIME
 
 
+## Changes the scene at the end of this frame. Several asked for in one (the campaign and a battle arrive together, or the connection
+## ends as the map opens): the last one it is.
+func go_to(scene: String) -> void:
+	if _going == "":
+		_go.call_deferred()
+	_going = scene
+
+
+var _going := ""
+
+
+func _go() -> void:
+	var scene := _going
+	_going = ""
+	get_tree().change_scene_to_file(scene)
+
+
+## The scene on show stops where it is: the campaign under it is about to change or go, and it stays one more frame.
+func freeze_scene() -> void:
+	if get_tree().current_scene != null:
+		get_tree().current_scene.process_mode = Node.PROCESS_MODE_DISABLED
+
+
 func _leave_battle() -> void:
 	_next = {}
-	if get_tree().current_scene is Battle:
+	if get_tree().current_scene is Battle or get_tree().current_scene is WorldMap or _going != "":
+		freeze_scene()
 		Game.clear_campaign()
-		get_tree().change_scene_to_file.call_deferred(WAITING_SCENE)
+		go_to(WAITING_SCENE)

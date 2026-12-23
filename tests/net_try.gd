@@ -1,9 +1,10 @@
 extends Node
 ## Step 40d: one of two games on this PC playing together through the real windows. Not a suite: tools/net_try.ps1 starts both, the
 ## captain's and the friend's, for each case, and reads what they print. Only this PC can reach the port.
-## Options after --: --side=captain|friend, --case=NAME, --port=N, --shots=FOLDER (pictures, when not headless).
+## Options after --: --side=captain|friend, --case=NAME, --port=N, --share=FOLDER (where the two compare notes), --shots=FOLDER (pictures, when
+## not headless).
 ##
-## The cases: "whole" (two battles from start to end), "laid" (the company's own ambush: both place their fighters), "leaves" (the friend's
+## The cases: "map" (the captain travels, buys, hires and camps while the friend looks on: step 40e), "whole" (two battles from start to end), "laid" (the company's own ambush: both place their fighters), "leaves" (the friend's
 ## game closes in the middle and comes back), "apart" (the friend's battle is tampered with), "captain" (the captain leaves in the
 ## middle), "taken" (the friend gives no orders: the captain plays on without them), "liar" (a friend's game that sends orders it may not, and nonsense), "version" (another version of the game), "no" (turned away).
 
@@ -14,6 +15,7 @@ var side := ""
 var case := ""
 var port := 0
 var shots := ""
+var share := ""
 var rng := RandomNumberGenerator.new()
 var _ok := true
 
@@ -26,6 +28,8 @@ func _ready() -> void:
 			case = arg.get_slice("=", 1)
 		elif arg.begins_with("--port="):
 			port = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--share="):
+			share = arg.get_slice("=", 1)
 		elif arg.begins_with("--shots="):
 			shots = arg.get_slice("=", 1)
 	SaveSystem.save_dir = "user://saves_net_%s" % side
@@ -48,7 +52,15 @@ func _step_out() -> void:
 	_end()
 
 
+var _own_save := ""
+## What the friend was told when a battle ended without them.
+var _why := ""
+
+
 func _end() -> void:
+	if side == "friend":
+		Game.autosave()
+		_check(_own_save != "" and FileAccess.get_md5(SaveSystem.slot_path(SaveSystem.AUTOSAVE)) == _own_save, "the friend's own save is untouched")
 	print("NET %s %s: %s" % [case, side, "OK" if _ok else "FAILED"])
 	get_tree().quit(0 if _ok else 1)
 
@@ -114,7 +126,10 @@ func _captain() -> void:
 	map.hud.find_child("LetIn", true, false).pressed.emit()
 	_check(Players.shared() and Players.name_of(1) == "Bia" and Game.company.map(func(m): return m.player) == [0, 1, 0, 1], "let in: the company is shared out")
 	await _shot("here")
-	await get_tree().create_timer(2.5, true, false, true).timeout
+	_check(await _until(func(): return not Game.net.campaign.viewers.is_empty()), "the friend sees the campaign")
+	if case == "map":
+		await _captains_road(map)
+	await get_tree().create_timer(1.5, true, false, true).timeout
 	var rounds := 3 if case != "laid" else 2
 	await _captains_battle(fight.duplicate(), rounds)
 	if case == "captain":
@@ -135,6 +150,56 @@ func _captain() -> void:
 		await _until(func(): return _scene(WorldMap))
 	await get_tree().create_timer(2.0, true, false, true).timeout  # the friend sees the end
 	Game.net.close()
+
+
+## The captain's days on the road: everything a friend can see changes at least once.
+func _captains_road(map: WorldMap) -> void:
+	map.close_pause_menu()
+	var w := Game.world
+	Game.days_since_event = -1000.0  # no event, and nobody in the way: they have their own windows
+	Game.encounter_grace = 1000.0
+	Game.gold = 5000
+	print("NET map captain: the campaign is %d KB" % (Game.net.sent_bytes / 1024))
+	var before := Game.net.sent_bytes
+	var began := Time.get_ticks_msec()
+	var towns := w.towns.slice(1)
+	towns.sort_custom(func(a, b): return w.cell_center(a.cell).distance_to(w.player_pos) < w.cell_center(b.cell).distance_to(w.player_pos))
+	var to: Town = towns[0]
+	map.target_town = to
+	w.player_path = w.find_path(w.player_pos, to.cell)
+	map.paused = false
+	Game.stash_add("axe")
+	Game.stash_add("helmet")
+	Game.equip_from_stash(Game.company[0], Game.stash.find("helmet"))
+	Game.add_log("The captain writes a line.")
+	await get_tree().create_timer(5.0, true, false, true).timeout  # (at the game's own pace: the friend watches them walk)
+	Engine.time_scale = 5.0
+	await _shot("road")
+	_check(await _until(func(): return map.hud.modal_kind == "town", 60.0), "the company arrives")
+	Engine.time_scale = 1.0
+	await get_tree().create_timer(1.5, true, false, true).timeout
+	if not to.recruits.is_empty():
+		map.hire(to, 0)
+	map.hud.show_market(to)
+	Game.buy_supply(to, "grain")
+	if not to.market.is_empty():
+		Game.buy_item(to, 0)
+	await get_tree().create_timer(2.0, true, false, true).timeout
+	map.hud.show_town(to)
+	map.leave_town()
+	map.toggle_camp()
+	Engine.time_scale = 8.0
+	await get_tree().create_timer(3.0, true, false, true).timeout
+	map.toggle_camp()
+	Engine.time_scale = 1.0
+	map.paused = true
+	var seconds := (Time.get_ticks_msec() - began) / 1000.0
+	print("NET map captain: %.1f KB a second on the road" % ((Game.net.sent_bytes - before) / 1024.0 / seconds))
+	await get_tree().create_timer(2.5, true, false, true).timeout
+	var f := FileAccess.open(share.path_join("map.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(Game.to_save_dict(), "", false, true))
+	f.close()
+	_check(await _until(func(): return FileAccess.file_exists(share.path_join("map.seen")), 25.0), "the friend has compared the two")
 
 
 func _captains_battle(fight: Dictionary, rounds: int, again := false) -> void:
@@ -195,6 +260,11 @@ func _friend() -> void:
 	if case == "version":
 		BattleRecord._version = "another"
 	Loc.set_language("pt_BR", false)
+	# A campaign of the friend's own, saved: whatever happens, it must still be there afterwards, the same to the byte.
+	Game.debug_seed = 5
+	Game.new_campaign()
+	_own_save = FileAccess.get_md5(SaveSystem.slot_path(SaveSystem.AUTOSAVE))
+	Game.clear_campaign()
 	await get_tree().create_timer(1.0, true, false, true).timeout
 	get_tree().change_scene_to_file(Game.MENU_SCENE)
 	await _until(func(): return _scene(MainMenu))
@@ -207,23 +277,89 @@ func _friend() -> void:
 		_check(menu.find_child("JoinStatus", true, false).text == Game.net.note, "on the screen")
 		await _shot("refused")
 		return
-	_check(await _until(func(): return _scene(WaitingScreen)), "let in, to the waiting screen")
-	_check(await _until(func(): return Game.net.sheets.size() == 4), "which shows the captain's company")
-	await _shot("waiting")
+	_check(await _until(func(): return _scene(WorldMap)), "let in, to the captain's map")
+	_check(Game.borrowed and not Game.can_save() and Game.company.size() == 4 and Game.world.towns.size() > 5, "which is the captain's campaign, not to be saved here")
+	if case == "map":
+		await _friend_looks_on()
 	await _friends_battle(1)
 	if case == "captain":
 		_check(await _until(func(): return _scene(WaitingScreen)), "the captain left: back to the waiting screen")
 		_check(Game.net.note.contains("comanda"), "and told so: %s" % Game.net.note)
 		await _shot("captain_left")
 		return
-	_check(await _until(func(): return _scene(WaitingScreen)), "back to the waiting screen")
-	_check(Game.pending_battle.is_empty() and Game.company.is_empty() and Game.world == null, "with nothing of the battle left behind")
 	if case == "apart" or case == "taken":
-		_check(Game.net.note != "" and Game.net.status == "in", "told why, and still in: %s" % Game.net.note)
+		_check(_why != "" and Game.net.status == "in", "told why, and still in: %s" % _why)
+	_check(await _until(func(): return _scene(WorldMap)), "back on the captain's map")
+	_check(Game.borrowed and not Game.can_save() and Game.pending_battle.is_empty(), "which is still not to be saved here")
 	if case in ["whole", "leaves", "apart", "taken"]:
 		await _friends_battle(2)
-		await _until(func(): return _scene(WaitingScreen))
+		await _until(func(): return _scene(WorldMap))
 	_check(await _until(func(): return Game.net.role == Net.Role.OFF), "the captain closed: told so")
+	_check(await _until(func(): return _scene(WaitingScreen)) and Game.world == null and not Game.borrowed, "and nothing of the campaign is left here")
+
+
+func _friend_looks_on() -> void:
+	var map: WorldMap = get_tree().current_scene
+	var w := Game.world
+	_check(await _until(func(): return not w.player_path.is_empty()), "sees the captain set out")
+	var from := w.player_pos
+	var steps: Array = []
+	for i in 40:
+		var was := w.player_pos
+		await get_tree().process_frame
+		steps.append(w.player_pos.distance_to(was))
+	_check(steps.max() < CampaignLink.LEAP and steps.filter(func(s): return s > 0.0).size() > 20, "the company walks, it does not jump (%.1f at most in a frame)" % steps.max())
+	map.toggle_camp()
+	map.toggle_pause()
+	map._on_left_click(w.cell_center(w.towns[0].cell))
+	_check(not map.modal_open and map.hud._hint.text.contains("comanda"), "the road is not the friend's to choose: %s" % map.hud._hint.text)
+	map.open_company()
+	await _shot("company")
+	map.close_company()
+	await _shot("road")
+	_check(await _until(func(): return map.town_here() != null and Game.net.campaign.doing != "", 60.0) and w.player_pos.distance_to(from) > 20.0, "sees the company arrive")
+	map._on_left_click(w.cell_center(map.town_here().cell))
+	_check(map.hud.modal_kind == "town", "and looks around the settlement")
+	await _shot("town")
+	map.hud.show_market(map.town_here())
+	await _shot("market")
+	_check(await _until(func(): return Game.net.campaign.doing == "market"), "the captain is in the market: %s" % map.hud._default_hint())
+	map.hud.close_modal()
+	map.modal_open = false
+	_check(await _until(func(): return map.camping), "sees the camp")
+	_check(await _until(func(): return FileAccess.file_exists(share.path_join("map.json")), 40.0), "the captain has written down the campaign")
+	await get_tree().create_timer(0.5, true, false, true).timeout
+	var theirs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(share.path_join("map.json")))
+	var mine: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict(), "", false, true))
+	var apart: Array = []
+	_differ(theirs, mine, "", apart)
+	_check(apart.is_empty(), "the campaign seen is the captain's, all of it (%d differences: %s)" % [apart.size(), "; ".join(apart.slice(0, 12))])
+	_check(Game.log_lines.any(func(l): return l.contains("The captain writes a line.")) and map.hud._log.get_parsed_text().contains("The captain writes a line."), "the journal too")
+	FileAccess.open(share.path_join("map.seen"), FileAccess.WRITE).close()
+
+
+## Where two campaigns differ, but for what is not sent (CampaignLink) and fractions of a step.
+func _differ(a, b, path: String, out: Array) -> void:
+	var key := path.get_slice(".", path.get_slice_count(".") - 1)
+	if (CampaignLink.NOT_SENT.has(key) and key != "world") or (path.contains("parties") or path.contains("carts")) and CampaignLink.ON_THE_MOVE.has(key) \
+			or ["heal_buffer", "days_left", "next_party_id", "next_spawn_day", "next_lair_id", "next_lair_day", "meta"].has(key):
+		return
+	if (a is float or a is int) and (b is float or b is int):
+		if absf(a - b) > (0.6 if path.contains("player_pos") or path.contains("player_path") else 0.0001):
+			out.append("%s: %s here %s" % [path, a, b])
+	elif typeof(a) != typeof(b):
+		out.append("%s: another type" % path)
+	elif a is Dictionary:
+		for k in a:
+			_differ(a[k], b.get(k), "%s.%s" % [path, k], out)
+	elif a is Array:
+		if a.size() != b.size():
+			out.append("%s: %d here %d" % [path, a.size(), b.size()])
+			return
+		for i in a.size():
+			_differ(a[i], b[i], "%s[%d]" % [path, i], out)
+	elif a != b:
+		out.append("%s: %s here %s" % [path, str(a).left(60), str(b).left(60)])
 
 
 func _join() -> bool:
@@ -248,6 +384,7 @@ func _friends_battle(which: int) -> void:
 	while is_instance_valid(b) and b.state != Battle.State.ENDED and get_tree().current_scene == b:
 		await get_tree().process_frame
 		if not is_instance_valid(b) or b.link == null or b.link.battle == null:
+			_why = Game.net.note  # (noted now: with the captain back on the map already, the waiting screen may last one frame)
 			return
 		if case == "taken" and which == 1:
 			continue  # gone for a coffee
@@ -301,7 +438,8 @@ func _leave_and_return() -> void:
 	await _until(func(): return _scene(MainMenu))
 	await _join()
 	_check(await _until(func(): return Game.net.status == "in", 10.0), "back, and let in without asking again")
-	await _until(func(): return _scene(WaitingScreen))
+	_check(await _until(func(): return _scene(WaitingScreen)) and await _until(func(): return Game.net.fighting), "waits: the captain is still fighting")
+	await _shot("waiting")
 
 
 ## What a game that has been tampered with might send.

@@ -63,6 +63,10 @@ var _ping_left := 0.0
 
 func _ready() -> void:
 	if Game.world == null:
+		if Game.net.is_guest():  # step 40e: never a campaign of their own begun by accident, over their own autosave
+			process_mode = Node.PROCESS_MODE_DISABLED
+			Game.net.go_to(Net.WAITING_SCENE)
+			return
 		Game.new_campaign()
 	world = Game.world
 
@@ -122,6 +126,9 @@ func _ready() -> void:
 	hud.map = self
 	add_child(hud)
 	Game.net.said.connect(hud.net_said)  # step 40d
+	if Game.borrowed and Game.net.note != "":  # step 40e: why the last battle ended without them
+		hud.flash_hint(Game.net.note, 10.0)
+		Game.net.note = ""
 
 	if Game.debug_trouble:  # --trouble
 		_stage_trouble()
@@ -133,7 +140,7 @@ func _ready() -> void:
 	if Game.debug_event != "":  # --event=ID
 		Game.start_event(Game.debug_event, {"town": world.towns[0] if not world.towns.is_empty() else null})
 		Game.debug_event = ""
-	if Game.game_over:
+	if Game.game_over and not Game.borrowed:
 		_show_game_over()
 	elif not Game.event_now.is_empty():
 		_open_event()  # an event after a battle, or --event
@@ -226,7 +233,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_pan_camera_with_keys(delta)
 	_ping_left = maxf(0.0, _ping_left - delta / maxf(Engine.time_scale, 0.01))
-	if not modal_open and not Game.game_over:
+	if Game.borrowed:
+		Game.net.campaign.glide(delta)  # step 40e: time and the road are the captain's
+	elif not modal_open and not Game.game_over:
 		if Game.auto_travel:
 			_auto_travel_step()
 		var moving := not world.player_path.is_empty()
@@ -490,7 +499,7 @@ func _begin_lair_encounter(lair: Lair) -> void:
 func toggle_pause() -> void:
 	if hud.got_tip():  # step 39a: Space closes a tip first
 		return
-	if modal_open or Game.game_over:
+	if modal_open or Game.game_over or _only_looking():
 		return
 	if world.player_path.is_empty() and not camping and not lying:
 		return
@@ -498,7 +507,7 @@ func toggle_pause() -> void:
 
 
 func toggle_camp() -> void:
-	if modal_open or Game.game_over:
+	if modal_open or Game.game_over or _only_looking():
 		return
 	hud.tip_moved_on()
 	camping = not camping
@@ -513,7 +522,7 @@ func toggle_camp() -> void:
 
 ## Step 36e: lies in wait where the company stands, or gets up.
 func toggle_ambush() -> void:
-	if modal_open or Game.game_over:
+	if modal_open or Game.game_over or _only_looking():
 		return
 	if lying:
 		lying = false
@@ -536,6 +545,8 @@ func toggle_ambush() -> void:
 func leave_town() -> void:
 	modal_open = false
 	hud.close_modal()
+	if Game.borrowed:
+		return
 	Game.encounter_grace = maxf(Game.encounter_grace, 0.1)
 
 
@@ -786,6 +797,8 @@ const LOW_FOOD_TIP := 3
 
 ## The tip due over the map ("map") or beside a window (Tips.where), the pressing ones first ("" = none).
 func due_tip(place: String) -> String:
+	if Game.borrowed:
+		return ""  # step 40e: they tell the captain what to do
 	if Tips.only != "":  # --tips=ID: whether or not its moment is here
 		return Tips.only if Tips.where(Tips.only) == place and Tips.wants(Tips.only) else ""
 	for id in Tips.at(place):
@@ -888,8 +901,55 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_help()  # step 39c
 
 
+## Step 40e: the settlement the company is in, or null.
+func town_here() -> Town:
+	for t in world.towns:
+		if world.player_pos.distance_to(world.cell_center(t.cell)) < 4.0:
+			return t
+	return null
+
+
+## Step 40e: which window the captain has open, for the friend who looks on ("": none).
+func doing() -> String:
+	if Game.game_over:
+		return "over"
+	if hud == null or hud.modal_kind == "":
+		return ""
+	return hud.modal_kind if ["town", "market", "contract", "event", "encounter", "laid", "lair", "company"].has(hud.modal_kind) else "menu"
+
+
+## Step 40e: on a friend's PC the road is not theirs to choose: says so. False for the captain.
+func _only_looking() -> bool:
+	if Game.borrowed:
+		hud.flash_hint(tr("The captain leads the way. You can look around the settlement the company is in, and open every window to look."), 4.0)
+	return Game.borrowed
+
+
+var _look_queued := false
+
+
+## Step 40e: something of the captain's campaign has changed: the token, and the window open, a moment later (much may change at once).
+func look_again() -> void:
+	if _look_queued:
+		return
+	_look_queued = true
+	await get_tree().create_timer(0.3, true, false, true).timeout
+	_look_queued = false
+	refresh_player_token()
+	if modal_open:
+		hud.look_again()
+
+
 func _on_left_click(pos: Vector2) -> void:
-	if modal_open or Game.game_over:
+	if modal_open or (Game.game_over and not Game.borrowed):
+		return
+	if Game.borrowed:
+		var there := _town_at(pos)
+		if there != null and there == town_here():
+			modal_open = true
+			hud.show_town(there)
+		else:
+			_only_looking()
 		return
 	camping = false
 	lying = false
@@ -999,7 +1059,8 @@ func _update_hover() -> void:
 		var lurk := Ambush.line(Game.ambush_odds(party))  # step 36c
 		if lurk != "":
 			lines.append(lurk)
-		lines.append(tr("Click to attack"))
+		if not Game.borrowed:
+			lines.append(tr("Click to attack"))
 		hud.set_tooltip("\n".join(lines))
 		return
 	var lair := _lair_at(pos)
@@ -1050,7 +1111,8 @@ func lair_tooltip(lair: Lair) -> String:
 	var against := Game.open_contract_at(lair.id)
 	if not against.is_empty():
 		lines.append(contract_line(against))
-	lines.append(tr("Click to attack (destroying it wins its hoard)"))
+	if not Game.borrowed:
+		lines.append(tr("Click to attack (destroying it wins its hoard)"))
 	return "\n".join(lines)
 
 
@@ -1107,7 +1169,12 @@ func settlement_tooltip(town: Town) -> String:
 	if Reputation.level(Game.town_reputation(town)) >= Reputation.LIKED:
 		lines.append(tr("Its militia fight beside the company within a league of its walls") if town.kind != "castle" \
 			else tr("Its men-at-arms fight beside the company within a league of its walls"))
-	if town.kind == "castle":
+	if Game.borrowed and town.kind != "castle":
+		lines.append(tr("People: %s") % town.people_text().to_lower())
+	if Game.borrowed:
+		if town == town_here():
+			lines.append(tr("Click to look around: the company is here"))
+	elif town.kind == "castle":
 		lines.append(tr("Click to visit: quartermaster and contracts"))
 	else:
 		lines.append(tr("People: %s") % town.people_text().to_lower())

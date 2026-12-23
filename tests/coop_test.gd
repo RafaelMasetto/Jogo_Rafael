@@ -5,6 +5,7 @@ extends Node
 ## somebody playing alone. Step 40c: a battle's orders, checked and refused; and recorded battles played again, at another
 ## speed, in another language and with the mouse wandering, the same turn by turn (tests/battle_bot.gd plays them).
 ## Step 40d: what comes from another PC, looked at before it is used, and who gets in. Two whole games playing together are tools/net_try.ps1's.
+## Step 40e: a friend who looks at the captain's campaign: every button of every window pressed, and nothing changes; never saved.
 ## Run: godot --headless --path . res://tests/coop_test.tscn
 
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
@@ -36,6 +37,9 @@ func _ready() -> void:
 	_test_words_from_afar()
 	_test_starts_from_afar()
 	await _test_at_the_door()
+	await _test_only_looking()
+	_test_never_saved()
+	_test_parts_from_afar()
 	await _test_battle(PAIR)
 	await _test_battle([])
 	_test_order_forms()
@@ -606,3 +610,147 @@ func _until(what: Callable, seconds := 6.0) -> bool:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
+
+
+# ------------------------------------------------------------------ looking on (step 40e)
+
+## Every window a friend can open, and every button in them that can still be pressed: the campaign stays as it was. A new button that
+## changes it and is not marked (UIStyle.deed) is found here.
+func _test_only_looking() -> void:
+	Bot.set_up_campaign(42)
+	Game.pending_battle = {}
+	Game.gold = 100000
+	for id in ["axe", "helmet", "buckler", "greatsword"]:
+		Game.stash_add(id, 3)
+	Game.gain_goods({"amber": 2})
+	Game.company[0].level_ups = maxi(1, Game.company[0].level_ups)
+	Game.company[0]._roll_level_up(Game.rng)
+	Game.company[1].level_ups = 0
+	Game.company[1].skill_points = 3
+	Game.company[1].hp = 5
+	var town: Town = Game.world.towns[0]
+	town.kind = "city"
+	Game.world.player_pos = Game.world.cell_center(town.cell)
+	Game.visit_town(town)
+	if Game.accept_contract(town, 0):
+		Game.contracts[0]["done"] = true
+		Game.contracts[0]["town_id"] = town.id
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	var windows := {"town": func(): hud.show_town(town), "market": func(): hud.show_market(town), "company": func(): map.open_company(),
+		"wounded": func(): hud.show_company(map.close_company, 1), "skills": func(): hud.show_company(map.close_company, 1, true),
+		"journal": func(): map.open_quest(), "relations": func(): map.open_relations(), "watch": func(): map.toggle_watch(), "menu": func(): map.open_pause_menu()}
+	# The captain's own windows do have deeds in them: the same search finds them.
+	var could := 0
+	for name in windows:
+		map.modal_open = false
+		windows[name].call()
+		could += _buttons(hud).size()
+	Game.borrowed = true
+	var before := JSON.stringify(Game.to_save_dict(false))
+	var whole := JSON.stringify(Game.to_save_dict())
+	var pressed := 0
+	var greyed := 0
+	for name in windows:
+		map.modal_open = false
+		windows[name].call()
+		greyed += hud._modal_box.find_children("*", "Button", true, false).filter(func(b): return b.disabled and b.tooltip_text.begins_with("The captain decides this")).size()
+		# The same button over and over (a skill of the tree, a fighter of the list) is pressed three times: they do the same thing.
+		var kinds := {}
+		var chosen: Array = []
+		var there := _buttons(hud)
+		for i in there.size():
+			var kind := str(there[i].pressed.get_connections().map(func(c): return str(c["callable"].get_method())))
+			kinds[kind] = int(kinds.get(kind, 0)) + 1
+			if kinds[kind] <= 3:
+				chosen.append(i)
+		for i in chosen:
+			map.modal_open = false
+			windows[name].call()
+			var all := _buttons(hud)
+			if i >= all.size():
+				break
+			var b: Button = all[i]
+			var what := b.text
+			if ["Leave", "Quit game"].has(what) and name == "menu":
+				continue  # (they leave the captain's campaign: that is theirs to do)
+			b.pressed.emit()
+			pressed += 1
+			for menu in hud._modal_box.find_children("*", "PopupMenu", true, false):
+				menu.hide()
+			var after := JSON.stringify(Game.to_save_dict(false))
+			_check(after == before, "looking on, \"%s\" in the %s window changes nothing" % [what if what != "" else str(b.name), name])
+			before = after
+		_check(JSON.stringify(Game.to_save_dict()) == whole, "looking on, nothing in the %s window changes the world" % name)
+	_check(pressed > 20 and greyed > 15 and could > pressed + 15, "looking on: %d buttons pressed, %d greyed out, %d for the captain" % [pressed, greyed, could])
+	map.modal_open = false
+	hud.close_modal()
+	for key in [KEY_SPACE, KEY_R, KEY_L]:
+		var press := InputEventKey.new()
+		press.keycode = key
+		press.pressed = true
+		map._unhandled_input(press)
+	map._on_left_click(Game.world.cell_center(Game.world.towns[1].cell))
+	_check(map.paused and not map.camping and not map.lying and Game.world.player_path.is_empty() and not map.modal_open, "nor do the road's keys and a click on the map")
+	map._on_left_click(Game.world.cell_center(town.cell))
+	_check(hud.modal_kind == "town", "but the settlement the company is in can be looked at")
+	map.free()
+	await get_tree().process_frame
+	Game.clear_campaign()
+	Bot.tidy()
+
+
+func _buttons(hud: WorldHUD) -> Array:
+	return hud._modal_box.find_children("*", "Button", true, false).filter(func(b): return not b.disabled and b.is_visible_in_tree())
+
+
+## The captain's campaign never goes into a friend's saves: not by itself, not by the menu, not when the window is closed.
+func _test_never_saved() -> void:
+	Game.new_campaign()
+	_check(SaveSystem.exists(SaveSystem.AUTOSAVE), "a campaign of one's own saves itself")
+	var path := SaveSystem.slot_path(SaveSystem.AUTOSAVE)
+	var own := FileAccess.get_md5(path)
+	var theirs := Game.to_save_dict()
+	theirs["gold"] = 7
+	_check(Game.apply_save_dict(theirs), "the captain's, opened here")
+	Game.borrowed = true
+	Game.autosave()
+	Game._notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	Game.visit_town(Game.world.towns[0])
+	_check(not Game.can_save() and not Game.save_game("slot_2") and not SaveSystem.exists("slot_2") and FileAccess.get_md5(path) == own, "is never saved")
+	_check(Game.load_game(SaveSystem.AUTOSAVE, false) and not Game.borrowed and Game.gold != 7 and Game.can_save(), "one's own, loaded again, is one's own")
+	Game.borrowed = true
+	Game.new_campaign()
+	_check(not Game.borrowed, "and so is a new one")
+
+
+## What comes about the campaign, whatever it holds: the true parts are taken, and nothing else breaks it.
+func _test_parts_from_afar() -> void:
+	Game.new_campaign(null, PAIR)
+	var link: CampaignLink = Game.net.campaign
+	link._told = JSON.parse_string(JSON.stringify(Game.to_save_dict(false)))
+	Game.borrowed = true
+	var w := Game.world
+	var town: Dictionary = w.towns[1].to_dict()
+	town["sacked_until"] = 99
+	link.hear({"m": "part", "what": "town", "i": 1.0, "d": JSON.parse_string(JSON.stringify(town))})
+	_check(Game.world == w and w.towns[1].sacked_until == 99 and w.towns[1].id == 1, "a settlement is replaced where it stands")
+	link.hear({"m": "part", "what": "game", "d": {"gold": 12.0, "glory": "x", "unknown": 5.0}})
+	_check(Game.gold == 12 and Game.glory == 0 and Game.company.size() == 4 and Players.shared(), "the purse is, and a glory that is none is not")
+	var band: EnemyParty = w.parties[0]
+	var was := band.pos
+	link.hear({"m": "part", "what": "bands", "ids": [float(band.id)], "d": []})
+	_check(w.parties == [band], "bands that are gone go")
+	link.hear({"m": "tick", "t": 3.5, "p": [w.player_pos.x + 10.0, w.player_pos.y], "on": [false, true, false], "do": "market", "b": [[float(band.id), was.x + 20.0, was.y]], "c": [], "way": [[1.0, 2.0]]})
+	link.glide(0.05)
+	_check(Game.day() == 3 and link.doing == "market" and w.player_path == [Vector2(1, 2)] and band.pos.x > was.x and band.pos.x < was.x + 20.0, "the hour, the way, and a band walking on")
+	var before := JSON.stringify(Game.to_save_dict())
+	for odd in [{"m": "part"}, {"m": "part", "what": 5}, {"m": "part", "what": "town", "i": 900.0, "d": {}}, {"m": "part", "what": "town", "i": 0.0, "d": 4}, {"m": "part", "what": "game", "d": []},
+			{"m": "part", "what": "game", "d": {"company": [5]}}, {"m": "part", "what": "game", "d": {"company": range(400)}}, {"m": "part", "what": "bands", "ids": 3, "d": []}, {"m": "part", "what": "lairs", "d": "x"},
+			{"m": "log"}, {"m": "log", "line": 5}, {"m": "campaign"}, {"m": "campaign", "d": {"world": {}, "company": []}}, {"m": "campaign", "d": {"world": 3}}]:
+		link.hear(odd)
+		_check(JSON.stringify(Game.to_save_dict()) == before and process_mode != PROCESS_MODE_DISABLED, "nothing comes of %s, and the screen is not left frozen" % [odd])
+	link.hear({"m": "tick", "t": "x", "p": 5, "on": 3, "b": [[1], "x", [{}, [], null]], "c": 9, "left": "y"})
+	_check(Game.world == w and Game.time_days >= 0.0, "nor does a broken tick break it")
+	Game.clear_campaign()

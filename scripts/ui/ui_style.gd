@@ -128,6 +128,15 @@ static func wrapped_label(text: String, font_size: int = 14, color: Color = MUTE
 	return l
 
 
+## Step 40e: marks a button that changes the campaign. On the PC of a friend who only looks at the captain's, it is greyed out and says
+## why. Called last, once the button is as it would be for the captain.
+static func deed(b: Button) -> Button:
+	if Game.borrowed:
+		b.disabled = true
+		b.tooltip_text = Loc.t("The captain decides this: you see it as it is.") + ("\n" + b.tooltip_text if b.tooltip_text != "" else "")
+	return b
+
+
 ## Button background in each state (normal, hovered, pressed, disabled): step 24b, a slab of brass-bound leather
 ## (painted), lit under the mouse, shaded and sunk when pressed, dim and sunk when it cannot be used.
 static func _button_boxes() -> Dictionary:

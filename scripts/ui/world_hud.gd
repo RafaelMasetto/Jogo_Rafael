@@ -186,6 +186,12 @@ func update_status() -> void:
 	_btn_pause.visible = map.lying or not _btn_ambush.visible
 	_btn_watch.visible = not map.lying  # (room for the hints; R still makes camp)
 	_btn_camp.visible = not map.lying
+	if Game.borrowed:  # step 40e: the road is the captain's
+		_btn_ambush.visible = false
+		_btn_pause.visible = false
+		_btn_camp.visible = false
+		if _hint_timer <= 0.0 and _hint.text != _default_hint():
+			_hint.text = _default_hint()
 	_btn_ambush.text = tr("Get up  [L]") if map.lying else tr("Ambush  [L]")
 	_btn_ambush.tooltip_text = tr("Lies in wait here: time passes, and a band that comes within %d tiles, or was chasing the company, may walk into the ambush. Then you place your fighters, hidden on both sides of it. Whoever knows how to hide helps (a thief, a trapper, the Woods-wise, the Hill-bred), heavy armor does not; bands with sharp eyes or noses are harder to catch.") % int(Ambush.REACH) \
 		+ "\n" + tr("Bandits here: %d%%, goblins %d%%, orcs %d%%.") % ["bandits", "goblins", "orcs"].map(func(f): return int(Ambush.laid_odds(Game.where_now(), f, Game.company)["chance"]))
@@ -400,6 +406,8 @@ static func attachments_row(town: Town) -> Control:
 
 
 func show_town(town: Town) -> void:
+	if Game.borrowed:
+		town = Game.world.towns[town.id]  # step 40e: as it is now, not as it was when the window opened
 	_open_modal(Vector2(760, 620), "town")
 	_window_tip = "town"
 	tip_town = town
@@ -507,6 +515,7 @@ func show_town(town: Town) -> void:
 		var b := UIStyle.button(tr("Hire"), 120)
 		b.disabled = Game.gold < Game.hire_cost(town, r) or Game.company.size() >= Game.MAX_COMPANY
 		b.pressed.connect(map.hire.bind(town, i))
+		UIStyle.deed(b)
 		row.add_child(b)
 		_modal_box.add_child(row)
 
@@ -523,6 +532,7 @@ func show_town(town: Town) -> void:
 	var rest_btn := UIStyle.button(tr("Rest (%d gold)") % cost, 220)
 	rest_btn.disabled = cost <= 0 or Game.gold < cost
 	rest_btn.pressed.connect(map.rest_in_town.bind(town))
+	UIStyle.deed(rest_btn)
 	inn.add_child(rest_btn)
 	_modal_box.add_child(inn)
 	# Step 20a-1: a smith, in towns and cities, mends every worn piece at once.
@@ -537,6 +547,7 @@ func show_town(town: Town) -> void:
 		var mend_btn := UIStyle.button(tr("Mend (%d gold)") % mend, 220)
 		mend_btn.disabled = mend <= 0 or Game.gold < mend
 		mend_btn.pressed.connect(map.mend_in_town.bind(town))
+		UIStyle.deed(mend_btn)
 		smith.add_child(mend_btn)
 		_modal_box.add_child(smith)
 	if Game.has_surgeon(town):  # step 20e
@@ -563,6 +574,7 @@ func show_town(town: Town) -> void:
 		var claim := UIStyle.button(tr("Collect %d gold") % pay, 220)
 		claim.tooltip_text = tr("Meet %s, who pays for each contract done.") % town.giver_title()
 		claim.pressed.connect(show_contract_paid.bind(town))  # step 28a: the closing talk
+		UIStyle.deed(claim)
 		claim_row.add_child(claim)
 		_modal_box.add_child(claim_row)
 	# Step 32c: goods this settlement asked for, handed over here.
@@ -583,6 +595,7 @@ func show_town(town: Town) -> void:
 		give.pressed.connect(func():
 			Game.hand_over(town, id)
 			show_town(town))
+		UIStyle.deed(give)
 		bring_row.add_child(give)
 		_modal_box.add_child(bring_row)
 	# Stolen treasures owed to another settlement: a buyer here pays more, and the owner never forgets.
@@ -596,6 +609,7 @@ func show_town(town: Town) -> void:
 		var sell := UIStyle.button(tr("Sell (%d gold)") % price, 220)
 		sell.tooltip_text = tr("%s would never forget it: your standing there would drop hard.") % str(c.get("town", ""))
 		sell.pressed.connect(map.sell_treasure.bind(town, int(c.get("id", -1))))
+		UIStyle.deed(sell)
 		sell_row.add_child(sell)
 		_modal_box.add_child(sell_row)
 	if not Reputation.offers_work(Game.town_reputation(town)):
@@ -676,12 +690,14 @@ func _add_surgeon(town: Town) -> void:
 		halve_btn.disabled = halve <= 0 or Game.gold < halve
 		halve_btn.tooltip_text = tr("Halves the days left, once: %d gold.") % halve if halve > 0 else tr("Already halved: only healing it at once is left.")
 		halve_btn.pressed.connect(map.treat_in_town.bind(town, m, i, false))
+		UIStyle.deed(halve_btn)
 		row.add_child(halve_btn)
 		var now := Game.surgeon_cost(town, m, i, true)
 		var now_btn := UIStyle.button(tr("Heal now (%d)") % now, 150)
 		now_btn.disabled = now <= 0 or Game.gold < now
 		now_btn.tooltip_text = tr("Heals it at once, its penalty gone: %d gold.") % now
 		now_btn.pressed.connect(map.treat_in_town.bind(town, m, i, true))
+		UIStyle.deed(now_btn)
 		row.add_child(now_btn)
 		_modal_box.add_child(row)
 
@@ -716,6 +732,7 @@ func _offer_row(town: Town, index: int) -> Control:
 	accept.disabled = refusal != ""
 	accept.tooltip_text = refusal if refusal != "" else tr("Meet %s about this contract: hear it out, then accept it as offered or decline it.") % town.giver_title()
 	accept.pressed.connect(show_contract_offer.bind(town, index))
+	UIStyle.deed(accept)
 	row.add_child(accept)
 	return row
 
@@ -1526,6 +1543,9 @@ func show_pause_menu() -> void:
 		[tr("Main menu"), map.go_to_main_menu],
 		[tr("Quit game"), map.quit_game],
 	]
+	if Game.borrowed:  # step 40e: the campaign is the captain's to save, load and share
+		entries = entries.filter(func(e): return not [tr("Save game"), tr("Load game"), tr("Players"), tr("Main menu")].has(e[0]))
+		entries.insert(3, [tr("Leave"), map.go_to_main_menu])
 	for entry in entries:
 		var b := UIStyle.button(entry[0], 300)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1533,7 +1553,8 @@ func show_pause_menu() -> void:
 		if entry[0] == tr("Players"):
 			b.tooltip_text = tr("Share this company with somebody beside you, or play it alone again: how many play, their names, and whose fighter is whose.")
 		_modal_box.add_child(b)
-	var note := UIStyle.wrapped_label(tr("The game also saves by itself every new day, when entering a town, before and after battles and when quitting."), 13)
+	var note := UIStyle.wrapped_label(tr("The game also saves by itself every new day, when entering a town, before and after battles and when quitting.") if not Game.borrowed \
+		else tr("This campaign is the captain's: it is saved on their PC, and your own saves stay as they are."), 13)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_modal_box.add_child(note)
 
@@ -1564,7 +1585,55 @@ func _on_language_chosen(code: String) -> void:
 	get_tree().change_scene_to_file.call_deferred(Game.WORLD_SCENE)
 
 
+## Step 40e: shows the window that is open again, as the captain's campaign is now, where it was scrolled to.
+func look_again() -> void:
+	var at := _modal_scroll.scroll_vertical
+	match modal_kind:
+		"town":
+			show_town(tip_town)
+		"market":
+			show_market(tip_town)
+		"company":
+			(_modal_box.get_child(0) as CompanyScreen).look_again()
+		"quest":
+			show_quest(_back)
+		"relations":
+			show_relations(_back)
+		"watch":
+			show_watch(_back)
+	_modal_scroll.set_deferred("scroll_vertical", at)
+
+
+## Step 40e: what the captain is doing, for the friend who looks on.
+func _captain_does() -> String:
+	var who := Players.name_of(0)
+	var town := map.town_here()
+	var where := town.display_name if town != null else ""
+	match Game.net.campaign.doing:
+		"town":
+			return tr("%s is in %s: click it to look around.") % [who, where]
+		"market":
+			return tr("%s is in the market of %s: click it to look around.") % [who, where]
+		"contract":
+			return tr("%s is talking about a contract in %s.") % [who, where]
+		"event":
+			return tr("Something has happened: %s is deciding what to do.") % who
+		"encounter", "laid":
+			return tr("%s has come upon a warband, and is deciding what to do.") % who
+		"lair":
+			return tr("%s stands before a lair, and is deciding what to do.") % who
+		"company":
+			return tr("%s is looking after the company.") % who
+		"menu":
+			return tr("%s is in a menu.") % who
+		"over":
+			return tr("The company is no more. The captain may begin another.")
+	return tr("%s leads the way; you look on.") % who
+
+
 func _default_hint() -> String:
+	if Game.borrowed:
+		return _captain_does() + "\n" + tr("I: company · J: contracts · H: relations · T: watch · B: house lands · wheel: zoom · C: center · Esc: menu")
 	return tr("Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · J: contracts · H: relations · F1: help · Esc: menu")
 
 
@@ -1638,6 +1707,8 @@ func show_help(back: Callable) -> void:
 
 
 func show_market(town: Town) -> void:
+	if Game.borrowed:
+		town = Game.world.towns[town.id]
 	_open_modal(MarketView.PANEL_SIZE, "market")
 	_back = show_town.bind(town)
 	_add_picture(PlacePictures.market(town), MARKET_PICTURE)

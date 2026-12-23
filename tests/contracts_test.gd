@@ -76,6 +76,7 @@ func _ready() -> void:
 	_test_givers()
 	_test_town_pages()  # step 42a
 	_test_kennel()  # step 43a
+	_test_camp_followers()  # step 44c
 	_test_giver_talks()
 	_test_signing()
 	_test_deal_labels()
@@ -3672,6 +3673,51 @@ func _test_town_pages() -> void:
 	map._on_escape()
 	_check(hud.modal_kind == "" and not map.modal_open, "and Esc on the front page leaves")
 	map.queue_free()
+
+
+## Step 44c: past ten members, whoever follows the camp asks for pay too: how much, who is paid first, and where it is told.
+func _test_camp_followers() -> void:
+	var town := _start(4403)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 44
+	while Game.company.size() < Game.COMPANY_ALONE:
+		Game.join_company(Combatant.create_recruit("farmer", dice, "human"))
+	_check(Game.followers_pay() == 0 and Game.total_wages() == Game.member_wages() and not CompanyScreen.wages_tip().contains("Now, each day"), "ten look after themselves")
+	var new_one := Combatant.create_recruit("farmer", dice, "human")
+	var more := Game.joining_cost(new_one.wage)
+	var before := Game.total_wages()
+	_check(more == new_one.wage + roundi((before + new_one.wage) * Game.FOLLOWERS_SHARE), "the eleventh brings the first followers (%d for a wage of %d)" % [more, new_one.wage])
+	Game.join_company(new_one)
+	_check(Game.total_wages() == before + more, "and costs what was told")
+	_check(str(Game.log_lines).contains("follow its camp now"), "the journal says so")
+	while Game.company.size() < 30:
+		Game.join_company(Combatant.create_recruit("farmer", dice, "human"))
+	_check(Game.followers_pay() == roundi(Game.member_wages() * 0.4), "thirty: two fifths of the wages on top")
+	_check(CompanyScreen.wages_tip().contains("%d for the camp followers (40%% of it" % Game.followers_pay()), "the tooltip has the sum (%s)" % CompanyScreen.wages_tip())
+	# Payday: all of it, or the followers first and the members while it lasts.
+	Game.gold = Game.total_wages() + 7
+	Game._pay_wages(2)
+	_check(Game.gold == 7, "paid in full")
+	for m in Game.company:
+		m.mood = 60
+	Game.gold = Game.followers_pay() + Game.company[0].wage
+	Game._pay_wages(3)
+	_check(Game.gold == 0 and Game.company[0].mood >= 60 and Game.company[-1].mood < 60, "short of gold: the followers first, then the members in their order")
+	Game.gold = 3
+	Game._pay_wages(4)
+	_check(Game.gold == 0, "never into debt")
+	# The tavern tells what one more would cost.
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	town.recruits = [Combatant.create_recruit("farmer", dice, "human")]
+	map.hud.show_place(town, "tavern")
+	_check(_has_tip(map.hud, "for more camp followers"), "the tavern's price has it on hover")
+	_check(map.hud._wages_label.text.contains(str(Game.total_wages())), "the map's list shows the whole sum")
+	map.queue_free()
+
+
+func _has_tip(root: Node, words: String) -> bool:
+	return root.find_children("*", "Control", true, false).any(func(c): return c.tooltip_text.contains(words))
 
 
 ## Step 43a: the company's animals on the map: bought, led in place of a quiver, fed, mended, sold, saved; what a battle does to them; the kennel's page and the

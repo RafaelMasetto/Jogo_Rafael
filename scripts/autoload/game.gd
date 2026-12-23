@@ -669,11 +669,29 @@ func period_name() -> String:
 	return tr("night")
 
 
+## Step 44c (docs/company_size.md, *Money and food*): a company of up to COMPANY_ALONE looks after itself; past that, cooks, wagoners and grooms follow
+## it, and ask FOLLOWERS_SHARE of the members' wages for each member more. What keeps a large company from paying for itself, with the contracts.
+const COMPANY_ALONE := 10
+const FOLLOWERS_SHARE := 0.02
+
+
+## What the company pays a day: its members, and whoever follows its camp.
 func total_wages() -> int:
-	var total := 0
-	for m in company:
-		total += m.wage
-	return total
+	return member_wages() + followers_pay()
+
+
+func member_wages() -> int:
+	return company.reduce(func(sum, m): return sum + m.wage, 0)
+
+
+## The camp followers' pay a day; with somebody more ("wage"), what it would be.
+func followers_pay(joining := 0, wage := 0) -> int:
+	return roundi((member_wages() + wage) * FOLLOWERS_SHARE * maxi(0, company.size() + joining - COMPANY_ALONE))
+
+
+## What each day costs more once somebody who asks "wage" has joined, the followers they bring with them included.
+func joining_cost(wage: int) -> int:
+	return wage + followers_pay(1, wage) - followers_pay()
 
 
 func wounded_count() -> int:
@@ -845,14 +863,17 @@ func _pay_wages(on_day: int) -> void:
 	if company.is_empty():
 		return
 	var total := total_wages()
+	var followers := followers_pay()  # step 44c
 	if gold >= total:
 		gold -= total
-		add_log(tr("Wages for day %d paid: %d gold.") % [on_day, total])
+		add_log(tr("Wages for day %d paid: %d gold.") % [on_day, total] if followers <= 0
+			else tr("Wages for day %d paid: %d gold, %d of it to the camp followers.") % [on_day, total, followers])
 		for m in company:
 			_mood(m, Mood.PAID, "pay")
 		return
 	var unpaid: Array = []
-	var paid := 0
+	var paid := mini(gold, followers)  # they take theirs first, or nobody cooks
+	gold -= paid
 	for m in company:
 		var merc: Combatant = m
 		if gold >= merc.wage:
@@ -888,6 +909,8 @@ func join_company(m: Combatant) -> void:
 	m.days_from_home = 0
 	m.player = Players.fewest()  # step 40a
 	company.append(m)
+	if company.size() == COMPANY_ALONE + 1:
+		add_log(tr("The company has grown past %d: cooks, wagoners and grooms follow its camp now, and ask for pay.") % COMPANY_ALONE)  # step 44c
 
 
 ## Step 40a: who plays this campaign from now on (the Players window). Another number of players shares everybody out
@@ -2633,7 +2656,7 @@ func _make_defense_offer(town: Town) -> Dictionary:
 	var size := BandSize.count(list, tier, strength_in_numbers(), its_size["share"])
 	var paid := BandSize.paid_count(list, tier, strength_in_numbers(), its_size["share"])
 	var info: Dictionary = ContractTypes.TYPES["defense"]
-	var reward := int(round(((90 + 45 * paid + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
+	var reward := contract_gold(paid, tier, info, town)
 	var est := rough_estimate(tier, size, key)
 	var days := ContractTypes.RAID_DAYS.x + key % (ContractTypes.RAID_DAYS.y - ContractTypes.RAID_DAYS.x + 1)
 	return {
@@ -3476,6 +3499,11 @@ func _target_key(d: Dictionary) -> String:
 	return "p%d" % int(d.get("party_id", -1))
 
 
+## The gold a contract against "paid" fighters (BandSize.paid_count) of a strength pays, by its kind, the settlement's standing and the Glory.
+func contract_gold(paid: int, tier: int, info: Dictionary, town: Town) -> int:
+	return int(round(((90 + 45 * paid + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
+
+
 ## An offer of a kind (ContractTypes) against a warband or a lair; the pay grows with the target's
 ## size and strength and the kind's pay.
 func _make_offer(town: Town, party: EnemyParty, type := "warband", lair: Lair = null) -> Dictionary:
@@ -3488,7 +3516,7 @@ func _make_offer(town: Town, party: EnemyParty, type := "warband", lair: Lair = 
 	var info: Dictionary = ContractTypes.TYPES.get(type, ContractTypes.TYPES["warband"])
 	var leagues := maxi(1, int(round(pos.distance_to(town_pos) / WorldState.TILE / 3.0)))
 	# Standing with the settlement changes the pay (Reputation.factor).
-	var reward := int(round(((90 + 45 * paid + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
+	var reward := contract_gold(paid, tier, info, town)
 	# The text is written when it is shown (contract_offer_text), in the player's language.
 	# Only rumours about its strength and size (see rough_estimate), the same each time it is read.
 	var est := rough_estimate(tier, size, hash([target_id, town.id, type]))

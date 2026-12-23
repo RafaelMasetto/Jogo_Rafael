@@ -62,7 +62,7 @@ func _rebuild() -> void:
 	head.add_child(UIStyle.title(tr("Company"), 28))
 	var sub := UIStyle.label(tr("Gold: %d   ·   Wages: %d/day   ·   Stash: %d %s") % [
 		Game.gold, Game.total_wages(), Game.stash.size(), tr("item") if Game.stash.size() == 1 else tr("items")], 14, UIStyle.MUTED)
-	sub.tooltip_text = Glossary.tip("gold") + "\n" + Glossary.tip("wages") + "\n" + tr("Stash: what the company carries and nobody wears; give it to someone with Equip.")  # step 21f
+	sub.tooltip_text = Glossary.tip("gold") + "\n" + wages_tip() + "\n" + tr("Stash: what the company carries and nobody wears; give it to someone with Equip.")  # step 21f
 	sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	var fame := UIStyle.label("★ %s  (%s)" % [Glory.tier_name(Game.glory), tr("Glory: %d") % Game.glory], 14, UIStyle.GOLD)
 	fame.tooltip_text = Glossary.tip("glory") + "\n" + tr("Glory and relations: how the houses and settlements see the company  [H]")
@@ -1292,6 +1292,15 @@ static func stat_tip(m: Combatant, stat: String) -> String:
 			lines.append(Loc.t("In battle, %+d to hit: %s.") % [total, ", ".join(words)])
 	lines.append(Glossary.tip(stat))
 	return "\n".join(lines)
+
+
+## Step 44c: what wages are, and how much of them goes to whoever follows the camp.
+static func wages_tip() -> String:
+	var tip := Glossary.tip("wages")
+	if Game.followers_pay() > 0:
+		tip += "\n" + Loc.t("Now, each day: %d for the %d members and %d for the camp followers (%d%% of it, for the %d past ten).") % [Game.member_wages(), Game.company.size(),
+			Game.followers_pay(), roundi(Game.FOLLOWERS_SHARE * 100 * (Game.company.size() - Game.COMPANY_ALONE)), Game.company.size() - Game.COMPANY_ALONE]
+	return tip
 
 
 ## Step 21b: the wage's tooltip on the sheet's title line: how much, where it came from, what changes it.

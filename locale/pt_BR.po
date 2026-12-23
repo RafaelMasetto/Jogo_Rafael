@@ -20269,3 +20269,23 @@ msgstr "Só o próprio animal, ao lado."
 #: scripts/battle/battle.gd
 msgid "Back on the leash (Health %d of %d): off the field, to be loosed again later."
 msgstr "De volta à coleira (Vida %d de %d): fora do campo, para ser solto de novo depois."
+
+#: scripts/autoload/game.gd
+msgid "Wages for day %d paid: %d gold, %d of it to the camp followers."
+msgstr "Soldos do dia %d pagos: %d de ouro, %d deles à gente do acampamento."
+
+#: scripts/autoload/game.gd
+msgid "The company has grown past %d: cooks, wagoners and grooms follow its camp now, and ask for pay."
+msgstr "A companhia passou de %d: cozinheiros, carroceiros e cavalariços agora seguem o acampamento, e pedem pagamento."
+
+#: scripts/autoload/game.gd
+msgid "Past ten members, camp followers (cooks, wagoners, grooms) ask for pay too: 2% of the members' wages for each member more. They are paid first."
+msgstr "Acima de dez membros, a gente do acampamento (cozinheiros, carroceiros, cavalariços) também pede pagamento: 2% dos soldos dos membros por membro a mais. Ela recebe primeiro."
+
+#: scripts/autoload/game.gd
+msgid "Now, each day: %d for the %d members and %d for the camp followers (%d%% of it, for the %d past ten)."
+msgstr "Agora, por dia: %d para os %d membros e %d para a gente do acampamento (%d%% disso, pelos %d acima de dez)."
+
+#: scripts/autoload/game.gd
+msgid "With them, the company pays %d gold a day more: their wage, and %d for more camp followers."
+msgstr "Com essa pessoa, a companhia paga mais %d de ouro por dia: o soldo dela, e %d por mais gente no acampamento."

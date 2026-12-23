@@ -271,6 +271,8 @@ or just open `project.godot` in an installed Godot 4.7.
   Hosts roam from day 10, never with their home within 14 tiles of the settlement where the campaign began, and never take a sleeping camp by
   surprise in the Early days. Garrisons scale too, with a size of their own, but none keeps to a number. **Whoever is left after a fight
   is not joined by others.** A contract pays for its band's size, but only for half of what the company's own adds. Events' fights scale without a size.
+- **Camp followers** (step 44c, `Game.followers_pay`): a company of up to 10 looks after itself. Past that, cooks, wagoners and grooms follow it, and ask for **2% of the members' wages for each member more**: a fifth more with 20, two fifths with 30. They are paid
+  with the wages, first when gold is short. The wages' tooltips have the sum, and a recruit's price in the tavern says what one more would cost in all. So ten live well, twenty is hard work, and thirty are for a famous company that fights often.
 - **Settlements** come in four kinds:
 
   | Kind | Tavern | Market | Notes |
@@ -2375,7 +2377,7 @@ tools/march_sim.tscn          step 30g: a month's march of a new company through
                               spoiling, mending, healing, hunting and foraging), a battle every few days and a market
                               topping up; a line a day and what each supply cost a day against the wages; `-- --days=30
                               --company=8 --terrain=forest --hunter --mule --battle-every=4 --hurt=0.7 --wear=0.6
-                              --faction=undead --market-every=7 --quiet`, `--start-day=181` to start in winter (31e:
+                              --faction=undead --market-every=7 --quiet`, `--money=early|middle|late|famous` for a company's gold in and out by its size (44c), `--start-day=181` to start in winter (31e:
                               a line for each season in the summary; a few seconds a run, a year about a minute; saves
                               in user://saves_march)
 tools/trade_sim.tscn          step 32: settlements' attachments and trade (the game's own Trade) on generated worlds: how many

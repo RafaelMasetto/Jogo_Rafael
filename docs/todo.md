@@ -15,8 +15,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **43a, the kennel and the first two dogs, is done** (2026-12-23, save version 69): the README's *The company's animals* and *Animals*. **To paint** (in the queue, after the settlements' icons): ten pictures, `pets_prompts.md`, the two design stills first; until then
   **a company's dog looks like an enemy wolf** on the board. Not in it: levels (43c), handing a dog to the AI (44d). **Worth a look in play**: whether 3 AP to loose one is worth it, whether losing one hurts enough to call it back in time, whether *Fetch* is ever used,
   whether 120 and 300 gold are right.
-  **Next: 44c, then 44d.** 44c (pay, loot and wages at every size, not tuned yet for more than ten) and 44d (choosing who fights, fighters
-  handed to the AI) come after them.
+  **44c, money at every size, is done** (2026-12-23, no new save version): past ten members, camp followers ask for pay too, 2% of the wages for each member more.
+  **Next: 44d**, choosing who fights, fighters (and dogs) handed to the AI. **Worth a look in play**: whether twenty is hard work but worth it, whether the followers' pay is clear when it begins.
   **Worth a look in play**: whether the sizes are told well enough to choose one's fights, whether Orcs at *Strong* are too hard now for eight or ten (2 of 4 won in the runs), whether a host is fun to run from; a battle of forty or more, how long it takes and whether it stays clear, on the work PC too.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (below; `docs/world_map_overhaul.md`).
 - **The centaurs' bodies are painted and cut** (2026-12-23; the owner: "as crisp as possible. I want perfection"; `art_source/gemini/centaur_prompts.md`): the man and the woman, a still and twelve frames each of the idle, the gallop and the hit,
@@ -576,6 +576,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 44c, money at every size** (2026-12-23, no new save version; `docs/company_size.md`, *Money and food do the limiting*). Measured first: loot grows with the bands as fast as wages with the company, so thirty kept themselves better than ten, and money
+  limited nothing. **Now a company past ten has camp followers** (cooks, wagoners, grooms): 2% of the members' wages for each member more, paid with the wages and before them. Ten or fewer pay what they always did; loot, contracts and wages are as they were.
+  - Told in the journal when the eleventh joins and each payday, in the wages' tooltips with the sum, and on a recruit's price in the tavern: what one more would really cost.
+  - `tools/march_sim.tscn` has `--money=early|middle|late|famous`: a company's gold in and out by size. `Game.contract_gold` is the one place that works out a contract's pay against fighters.
 - **Step 43a, the leash: a kennel, a war dog and a bull mastiff** (2026-12-23, save version 69; `docs/pets.md`, the README's *The company's animals* and *Animals*). Anybody may lead an animal in the usable-item slot, a quiver or an animal; loosed, it is a fighter
   under the player's orders; it can be called back; when it falls it is dead.
   - **In battle**: `BattleUnit.leashed`, `pet_unit` and `handler`; loosing, calling and fetching go through the *use* order, so a friend on another PC plays the animals of their own fighters. Each dog has two actions and a passive nobody else has, and both are Faithful.
@@ -4568,5 +4572,5 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     first two dogs~~ (done 2026-12-23); **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order of 42, 43 and 44
     is in `docs/pets.md`.
 44. **A company without a limit** (the owner, 2026-12-23: "as big as he wants, with the only constraints being supplies and money... hostile warbands also should NOT have fixed number of units and scale with the company", as in
-    Wartales). **Settled** in `docs/company_size.md`. Parts: ~~**44a** warbands that scale, each with a size of its own~~ (done 2026-12-23); ~~**44b** the limit gone, a board sized by the battle, the lists and windows~~ (done 2026-12-23); **44c** pay, loot and wages at every size; **44d** choosing who fights, and fighters
+    Wartales). **Settled** in `docs/company_size.md`. Parts: ~~**44a** warbands that scale, each with a size of its own~~ (done 2026-12-23); ~~**44b** the limit gone, a board sized by the battle, the lists and windows~~ (done 2026-12-23); ~~**44c** pay, loot and wages at every size~~ (done 2026-12-23); **44d** choosing who fights, and fighters
     handed to the AI. Before the pets and the shops, whose numbers rest on it.

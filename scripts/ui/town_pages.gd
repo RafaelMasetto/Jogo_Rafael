@@ -69,7 +69,7 @@ func front() -> void:
 		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.total_wages(), Game.food_days()], 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.tooltip_text = tr("People: who live here; the recruits in the tavern are mostly of them.") + "\n" + tr("Company: as many as you can pay and feed. Warbands grow with it.") \
-		+ "\n" + Glossary.tip("wages")  # step 21c
+		+ "\n" + CompanyScreen.wages_tip()  # step 21c
 	sub.mouse_filter = Control.MOUSE_FILTER_PASS
 	box.add_child(sub)
 	box.add_child(hud._standing_row(town))
@@ -363,7 +363,7 @@ func _tavern() -> void:
 		var price := UIStyle.label(tr("%d gold\n%d/day") % [Game.hire_cost(town, r), r.wage], 13, UIStyle.GOLD)
 		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		price.tooltip_text = tr("To hire: %d gold, their asking price of %d divided by your standing here (×%.2f). Then %d gold a day in wages.") % [
-			Game.hire_cost(town, r), r.hire_price, Game.price_factor(town), r.wage] + "\n" + CompanyScreen.wage_tip(r)  # step 21c
+			Game.hire_cost(town, r), r.hire_price, Game.price_factor(town), r.wage] + "\n" + CompanyScreen.wage_tip(r) + _followers_line(r)  # step 21c
 		price.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(price)
 		var b := UIStyle.button(tr("Hire"), 120)
@@ -551,3 +551,11 @@ func _surgeon() -> void:
 		UIStyle.deed(now_btn)
 		row.add_child(now_btn)
 		box.add_child(row)
+
+
+## Step 44c: past ten, somebody new costs more than their wage.
+func _followers_line(r: Combatant) -> String:
+	var more := Game.joining_cost(r.wage)
+	if more <= r.wage:
+		return ""
+	return "\n" + tr("With them, the company pays %d gold a day more: their wage, and %d for more camp followers.") % [more, more - r.wage]

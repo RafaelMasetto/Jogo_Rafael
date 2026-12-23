@@ -294,6 +294,7 @@ func refresh_roster() -> void:
 			l.mouse_filter = Control.MOUSE_FILTER_PASS
 		_roster_box.add_child(row)
 	_wages_label.text = tr("Wages: %d gold per day") % Game.total_wages()
+	_wages_label.tooltip_text = CompanyScreen.wages_tip()  # step 44c
 	if map != null:
 		map.refresh_player_token()
 
@@ -1698,7 +1699,7 @@ func _build_side_panel() -> void:
 	_roster_box.minimum_size_changed.connect(_fit_roster)
 	_roster_scroll.add_child(_roster_box)
 	_wages_label = UIStyle.label("", 13, UIStyle.MUTED)
-	_wages_label.tooltip_text = Glossary.tip("wages")  # step 21a
+	_wages_label.tooltip_text = CompanyScreen.wages_tip()  # step 21a
 	_wages_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	col.add_child(_wages_label)
 	_btn_company = UIStyle.button(tr("View company  [I]"), 0)

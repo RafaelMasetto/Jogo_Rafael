@@ -3,7 +3,7 @@
 The owner (2026-12-23): no limit at all to how many the company holds: "as big as he wants, with the only constraints being supplies and money", as in Wartales; and **hostile warbands with no fixed
 number of fighters, but scaled to the company**.
 
-**Settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **44a and 44b are in the game** (2026-12-23, save version 67); the rest is not yet.
+**Settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **44a, 44b and 44c are in the game** (2026-12-23, save version 67); 44d is not yet.
 
 ## How it is today
 
@@ -61,6 +61,17 @@ If enemies, loot and pay all grew with the company, a big one would be as easy t
 - **Does not grow**: hoards, rewards of events, Named gear, what the land gives to foragers.
 - So each new member earns the company a little less than the last, and at some size the wages win. To aim at: **eight to twelve comfortable, twenty hard work, thirty only for a rich and famous company**. `tools/march_sim.gd` can tell,
   once it knows about pay.
+- **As it is in the game (44c)**: those three were not enough. By the march simulator a company of 30 had more left each day (114 gold) than one of 10 (78): loot grows as fast as wages. So past **ten** members, **camp followers** (cooks, wagoners,
+  grooms) ask for pay too: **2% of the members' wages for each member more** (`Game.followers_pay`). Nothing changes up to ten. What is left a day for gear, a battle won every four days, every other one on a contract (`march_sim.tscn -- --money=PHASE --company=N`):
+
+  | Left a day, in gold | 5 | 10 | 20 | 30 |
+  |---|---|---|---|---|
+  | Early days (Medium bands) | 9 | 21 | -30 | -138 |
+  | Hard times (Strong) | 49 | 78 | 49 | -48 |
+  | Dark times (Very strong) | 84 | 116 | 63 | -83 |
+  | A legend (Deadly) | 150 | 191 | 165 | 9 |
+
+  How often it fights matters more than anything: one battle in six days loses money at ten too, in Hard times; one in three keeps thirty. The battles themselves are as hard at every size: against an even band of bandits at the company's strength, 36 won of 36 with 5, 10, 20 and 30.
 - Carrying: 15 each as now, so many mouths need carts; the stables (`docs/facilities.md`) sell bigger ones, and the company may own more than one of each.
 
 ## The battle with many
@@ -92,7 +103,7 @@ Co-op messages keep a bound (200), only so that nonsense from afar is refused.
 
 - ~~**44a. Warbands that scale**~~ (done 2026-12-23): the rule, each band's own size, lairs and events, the map's words and counts, the hosts' slower march; the limit still 10. Balance runs with 4, 8 and 10 against today's.
 - ~~**44b. The limit goes**~~ (done 2026-12-23): every place that looks at it; the board sized by the battle and the farther view; nobody left out; the lists and windows.
-- **44c. Money**: pay, loot and wages at 5, 10, 20 and 30, by the march simulator and balance runs.
+- ~~**44c. Money**~~ (done 2026-12-23): pay, loot and wages at 5, 10, 20 and 30, by the march simulator and balance runs; the camp followers.
 - **44d. Choosing who fights**, and *On their own*.
 
 **Why first**: every number of the pets, the shops and the trophy prices is tuned against how many fight and what a fight pays. Doing this after them would mean tuning them twice.

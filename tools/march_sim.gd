@@ -13,6 +13,10 @@ extends Node
 ##       [--company=4] [--seed=1] [--terrain=grass|forest|hills|desert] [--hunter] [--herbalist] [--blacksmith]
 ##       [--mule] [--cart] [--battle-every=5] [--hurt=0.4] [--wear=0.3] [--foes=6] [--faction=bandits]
 ##       [--market-every=7] [--no-market] [--quiet] [--start-day=181]
+## Step 44c: --money=early|middle|late|famous: what a company of that size earns and spends (docs/company_size.md, *Money and food*). It meets bands of
+## the phase's strength, as many as such a band has against it (BandSize), sells what they leave, is paid for every other one, hires in place of its
+## dead, and the summary ends with a MONEY line: gold a day in and out, and what is left for gear. MONEY_PHASES has the phases, with the losses the
+## balance runs showed.
 ## Step 31e: the march goes through the seasons (it starts in early spring, or on --start-day), and the summary has a
 ## line for each season it saw: food eaten and from the land, supplies' gold, hungry nights, days overloaded, the pace.
 
@@ -35,6 +39,16 @@ const FOOD_LOW := 4
 const FOOD_GOAL := 10
 const TOOLS_LOW := 10
 const MEDICINE_LOW := 10
+## Step 44c. "day" it begins, "tier" of the bands, "level" of the company, its "glory"; "hurt" and "dead": the share of the company's Health, and of its
+## people, a won battle costs.
+const MONEY_PHASES := {
+	"early": {"day": 5, "tier": 1, "level": 2, "glory": 30, "hurt": 0.3, "dead": 0.03},
+	"middle": {"day": 40, "tier": 2, "level": 5, "glory": 120, "hurt": 0.35, "dead": 0.05},
+	"late": {"day": 85, "tier": 3, "level": 8, "glory": 400, "hurt": 0.35, "dead": 0.05},
+	"famous": {"day": 130, "tier": 4, "level": 11, "glory": 1100, "hurt": 0.35, "dead": 0.05},
+}
+var phase := ""
+var money := {"gold": 0.0, "items": 0.0, "contracts": 0.0, "hires": 0.0}
 ## A day's share on the road; the rest in camp (the night).
 const ROAD_SHARE := 0.65
 const STEP := 0.05
@@ -59,7 +73,11 @@ func _ready() -> void:
 			"--market-every": market_every = int(value)
 			"--no-market": market_every = 0
 			"--quiet": quiet = true
+			"--money": phase = value if MONEY_PHASES.has(value) else "middle"
 			"--start-day": start_day = maxi(1, int(value))
+	if phase != "":
+		start_day = int(MONEY_PHASES[phase]["day"])
+		hurt = float(MONEY_PHASES[phase]["hurt"])
 	_run()
 	get_tree().quit()
 
@@ -89,6 +107,11 @@ func _run() -> void:
 	Game.time_days = float(start_day) + 7.0 / 24.0  # 7:00: the road until evening, then camp through midnight
 	Game.update_season()
 	Game.start_supplies()  # on the start day, so its food keeps from then
+	if phase != "":
+		Game.glory = int(MONEY_PHASES[phase]["glory"])
+		for m in Game.company:
+			m.wage += GameData.WAGE_PER_LEVEL * (int(MONEY_PHASES[phase]["level"]) - m.level)
+			m.level = int(MONEY_PHASES[phase]["level"])
 	var by_season := {}
 	var town: Town = Game.world.towns[0]
 	Game.town_rep[town.id] = 0
@@ -117,6 +140,8 @@ func _run() -> void:
 			for m in Game.company:
 				m.hp = maxi(1, m.hp - roundi(m.max_hp * hurt))
 				m.wear_armor(roundi(m.total_armor() * wear), 0)
+			if phase != "":
+				foes = _fight_for_money(rng, town, day / battle_every)
 			var haul := Game.take_battle_supplies(faction, foes)
 			for id in haul:
 				looted[Supplies.type_of(id)] += int(haul[id])
@@ -188,9 +213,37 @@ func _run() -> void:
 		print("  %-7s %3d days: food %4.1f a day (land %4.1f) | supplies %4.1f gold a day | hungry %d | overloaded %d | load pace %.2f | ground x%.2f" % [
 			name, int(r["days"]), r["food"] / n, r["land"] / n, r["gold"] / n, int(r["hungry"]), int(r["overloaded"]),
 			r["pace"] / n, r["cost"] / n])
+	if phase != "":
+		var supplies := float(spent["food"] + spent["tools"] + spent["medicine"])
+		var income: float = money["gold"] + money["items"] + money["contracts"]
+		var left: float = (income - wages - supplies - money["hires"]) / d
+		print("MONEY: phase=%s company=%d foes=%d | in %.0f a day (loot %.0f, gear sold %.0f, contracts %.0f) | out %.0f (wages %.0f, supplies %.0f, hires %.0f) | left %.0f, %.1f each | hungry=%d overloaded=%d" % [
+			phase, company_size, foes, income / d, money["gold"] / d, money["items"] / d, money["contracts"] / d,
+			(wages + supplies + money["hires"]) / d, wages / d, supplies / d, money["hires"] / d, left, left / company_size, hungry_nights, overloaded])
 	print("MARCH-RESULT: food=%.1f tools=%.1f medicine=%.1f land=%.1f supplies_gold=%.1f wages=%.1f hungry=%d no_tools=%d no_medicine=%d overloaded=%d" % [
 		used["food"] / d, used["tools"] / d, used["medicine"] / d, land / d,
 		(spent["food"] + spent["tools"] + spent["medicine"]) / d, wages / d, hungry_nights, no_tools, no_medicine, overloaded])
+
+
+## Step 44c: a won battle's gold, as the game would give it; returns how many they were. Every other battle is on a contract.
+func _fight_for_money(rng: RandomNumberGenerator, town: Town, number: int) -> int:
+	var p: Dictionary = MONEY_PHASES[phase]
+	var tier := int(p["tier"])
+	var list: Array = GameData.FACTIONS[faction]["tiers"][tier]
+	var there := BandSize.count(list.size(), tier, Game.strength_in_numbers())
+	var army := BandSize.field(GameData.roll_army(faction, tier, rng), there)
+	money["gold"] += Game._roll_gold_loot(army)
+	for kit_id in army:
+		var c := Combatant.create(kit_id, rng, true, GameData.kit_race(kit_id), tier)
+		for slot in Battle.ITEM_DROP_CHANCE:
+			var id := c.gear(slot)
+			if id == "" or GameData.is_natural(id) or GameData.is_basic(id) or GameData.is_unique(id) or rng.randf() >= float(Battle.ITEM_DROP_CHANCE[slot]):
+				continue
+			money["items"] += Game.sell_price(town, id, roundi(GameData.item_points(id) * rng.randf_range(Game.LOOT_WEAR.x, Game.LOOT_WEAR.y)))
+	if number % 2 == 0:
+		money["contracts"] += Game.contract_gold(BandSize.paid_count(list.size(), tier, Game.strength_in_numbers()), tier, ContractTypes.TYPES["warband"], town)
+	money["hires"] += company_size * float(p["dead"]) * Game.company.reduce(func(sum, m): return sum + m.hire_price, 0) / company_size
+	return there
 
 
 ## Puts the company on a cell of that terrain (and climate, for "desert"), off the roads.

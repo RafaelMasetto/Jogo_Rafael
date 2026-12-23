@@ -128,7 +128,9 @@ extends RefCounted
 ## "player"; older saves are played alone.
 ## v67: warbands and garrisons that scale with the company (step 44a, BandSize): each one's "size", "share", "own" and "numbered"; older saves' keep
 ## the fighters they had (new ones scale).
-const SAVE_VERSION := 67
+## v68: what settlements have (step 42a, Facilities): each one's "wealth", "facilities" and "heard"; an older save draws them from the land, the same
+## every time. Its towns' surgeons are drawn too: some have none now.
+const SAVE_VERSION := 68
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

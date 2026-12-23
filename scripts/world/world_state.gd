@@ -139,6 +139,7 @@ func generate(rng: RandomNumberGenerator, new_settings: WorldSettings = null) ->
 	next_spawn_day = 4.0
 	_place_lairs(rng)
 	Trade.assign(self)  # step 32a
+	Facilities.draw(self)  # step 42a
 	# Each lair whose people roam from the first day starts with one band of rabble out (step 23g: the others wait for their
 	# day); free bandits and wolf packs fill up the rest.
 	for lair in lairs:
@@ -862,6 +863,8 @@ static func from_dict(d: Dictionary) -> WorldState:
 		w.carts = []
 		Trade.assign(w)
 		Trade.run_in(w, 1)
+	if w.towns.any(func(t): return t.wealth < 0):  # step 42a (save version 68)
+		Facilities.draw(w)
 	return w
 
 

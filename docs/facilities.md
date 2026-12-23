@@ -4,9 +4,9 @@ The owner's ask (2026-12-23): a settlement's facilities are drawn at random. Eve
 (armor, weapons, a kennel, a church, training grounds, an alchemist...) differs from place to place. Bigger settlements have more, and wealth gives more room. A house that deals in
 one thing pays or sells better than the common market: monster parts, for one.
 
-**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. Nothing of it is in the game yet.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **42a is in the game** (2026-12-23, save version 68): the draw, the front page, asking the way. Of the drawn places only the surgeon has a window yet; the others are drawn, saved and not spoken of.
 
-*In this file a "house" is a facility: a building with a trade of its own, and a window of its own.*
+*In this file a "house" is a facility: a building with a trade of its own, and a window of its own. In the code and on the screen it is a **place** (`Facilities`): the game's houses are the noble families.*
 
 ## In short
 
@@ -58,7 +58,7 @@ Four words, as with the wares:
   build a town up, and it shows.
 - Wealth also raises the grades its houses sell (below).
 
-A world with 2 cities, 4 towns, 9 villages and 4 castles gets about 35 houses, so each of the fifteen kinds stands two or three times on the map.
+A world with 2 cities, 4 towns, 9 villages and 4 castles gets about 35 houses, so each of the fifteen kinds stands two or three times on the map. (As built, over 18 worlds: 19 settlements in a hundred are poor, 47 getting by, 27 well off, 7 rich; every kind stands in every world; half the towns have a surgeon.)
 
 **Fairness, over the dice**: every kind stands at least once in the world; no settlement has two alike; the settlement where a campaign starts has a weaponsmith or a leatherworker.
 
@@ -119,11 +119,11 @@ houses with the rest of the settlement (40e).
 
 ## To paint
 
-One sheet of 15 icons (5 by 3), and a picture for each house's window, 16:9 (fifteen). Until then a house shows the settlement's picture. The prompts are written once the list is settled.
+One sheet of 15 icons (5 by 3), and a picture for each house's window, 16:9 (fifteen). Until then a house shows the settlement's picture. **Written and in the queue** (`art_source/gemini/settlement_places_prompts.md`): the icons on two sheets, and the pictures of the inn, the smith and the surgeon; the others' come with the step that builds each.
 
 ## The parts
 
-- **42a. The draw**: basics, wealth (standing still), houses drawn, the front page and its tiles; the smith and the surgeon moved into it; the map's tooltip.
+- ~~**42a. The draw**~~ (done 2026-12-23): basics, wealth (standing still), houses drawn, the front page and its tiles; the smith and the surgeon moved into it; the map's tooltip.
 - **42b. The four arms houses**, and the common market down to Common. Balance: what a company can buy by day 20 and day 60, before and after.
 - **42c. Body and soul**, with the first flasks.
 - **42d. Money, stables, training**: the trophy house and its orders, the merchants' hall, the goldsmith.

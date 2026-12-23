@@ -201,6 +201,8 @@ var auto_travel := false
 var open_town := false
 ## --open-town=KIND: the first settlement of that kind (village, town, city, castle) rather than the first one.
 var open_town_kind := ""
+## --open-place=ID (step 42a): with --open-town, the page of that place ("tavern", "inn", "smith", "surgeon"...).
+var open_place := ""
 var quit_on_end := false
 ## Step 36f, for the balance runs: --seeds=1,2,3 plays the standalone battle again with each seed in one go (no starting the game each time);
 ## --fast draws nothing and keeps no side panel nor log window, which took most of a headless battle's time. The battles are the same.
@@ -324,6 +326,8 @@ func _ready() -> void:
 			NegotiatorAI.enabled = true
 		elif arg == "--open-town":
 			open_town = true
+		elif arg.begins_with("--open-place="):
+			open_place = arg.get_slice("=", 1)
 		elif arg.begins_with("--open-town="):
 			open_town = true
 			open_town_kind = arg.get_slice("=", 1)
@@ -1434,9 +1438,10 @@ const SURGEON_NOW_FACTOR := 2.0
 const SURGEON_MOOD := 3
 
 
-## Whether a settlement has a surgeon: towns, cities and castles (not villages).
+## Whether a settlement has a surgeon: cities and castles always, towns and villages when one was drawn (step 42a, Facilities), and where a
+## gift does a surgeon's work.
 static func has_surgeon(town: Town) -> bool:
-	return town.kind == "town" or town.kind == "city" or town.kind == "castle" or Gifts.has_key(town, "surgeon")  # step 32d
+	return town.kind == "city" or town.kind == "castle" or town.facilities.has("surgeon") or Gifts.has_key(town, "surgeon")  # step 32d
 
 
 ## Why the surgeon here will not treat the company ("" if it will): a castle's surgeon tends only a company Liked or better

@@ -16,7 +16,7 @@ const TIPS := {
 	"map": {"group": "first", "where": "map", "soon": true, "title": "Where to begin",
 		"text": "Click on the map to travel; Space stops and goes on. Start in a settlement, where contracts are paid work: every midnight your people eat and want their wages."},
 	"town": {"group": "first", "where": "town", "soon": true, "title": "In a settlement",
-		"text": "The contract board, further down, is how the company earns: press Talk to hear an offer. The tavern has people to hire, the market food and gear, and the inn heals the wounded."},
+		"text": "The contract board is how the company earns: press Talk to hear an offer. The tiles lead to the tavern, for hiring, the market, for food and gear, and the inn, for the wounded."},
 	"contract": {"group": "first", "where": "contract", "soon": true, "title": "Before you sign",
 		"text": "You hear who, how much and by when; hover over Accept for how strong they may be. Negotiate may raise the pay. Nothing binds you until you sign; failing then costs standing."},
 	"signed": {"group": "first", "where": "map", "soon": true, "title": "Your contract",

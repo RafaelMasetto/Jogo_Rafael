@@ -43,6 +43,11 @@ var attachments: Array = []
 var stores: Dictionary = {}
 var seen: Dictionary = {}
 var seen_day := -1
+## Step 42a (Facilities): its wealth (Facilities.Wealth; -1: not drawn yet), the places drawn for it besides the basics of its kind, and those the
+## company was told of before it ever came.
+var wealth := -1
+var facilities: Array = []
+var heard: Array = []
 ## Step 32d: the last season whose Star-iron blade was sold (Gifts.season_of), -1 for none.
 var blade_sold := -1
 ## Step 32f (Goods): the trade goods for sale, {id: loads}, and the day they were laid out; what the company has sold here lately,
@@ -258,6 +263,9 @@ func to_dict() -> Dictionary:
 		"stores": stores.duplicate(),
 		"seen": seen.duplicate(),
 		"seen_day": seen_day,
+		"wealth": wealth,  # step 42a (save version 68)
+		"facilities": facilities.duplicate(),
+		"heard": heard.duplicate(),
 		"blade_sold": blade_sold,
 		"goods": goods.duplicate(),
 		"goods_day": goods_day,
@@ -305,6 +313,9 @@ static func from_dict(d: Dictionary) -> Town:
 			if d["seen"].has(ware):
 				t.seen[ware] = clampi(int(d["seen"][ware]), 0, 3)
 	t.seen_day = int(d.get("seen_day", -1))
+	t.wealth = clampi(int(d.get("wealth", -1)), -1, Facilities.Wealth.RICH)  # step 42a (version 68): older saves', drawn by WorldState.from_dict
+	t.facilities = Facilities.clean(d.get("facilities"))
+	t.heard = Facilities.clean(d.get("heard"))
 	t.blade_sold = int(d.get("blade_sold", -1))
 	t.goods = Goods.clean(d.get("goods"))  # step 32f (version 62)
 	t.goods_day = int(d.get("goods_day", -100))

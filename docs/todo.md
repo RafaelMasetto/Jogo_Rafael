@@ -11,7 +11,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (a pet goes in the **usable-item slot**, a quiver or an animal; no limit to them; dead when it falls; the common market only Common gear, anything better extremely rare and dear). **Step 44 is new**: no limit to the company, held back
   by money and food alone; warbands whose numbers scale with it, some less and some far more; a battlefield sized by the battle. **All three are settled with the owner.** The order: **44a, 44b**, then **42a**, then **43a** (40g, Steam, is left for later).
   **44a, warbands that scale, is done** (2026-12-23, save version 67). **44b, the limit of ten gone and a battlefield sized by the battle, is done too** (2026-12-23, no new save version).
-  **Next: 42a**, the houses a settlement has drawn at random and its new front page, then 43a, the first dogs. 44c (pay, loot and wages at every size, not tuned yet for more than ten) and 44d (choosing who fights, fighters
+  **42a, what a settlement has, drawn at random, and its front page, is done** (2026-12-23, save version 68). **To paint** (in the queue, after the centaurs): two icon sheets and three pictures, `settlement_places_prompts.md`; the tiles borrow the supplies' icons until then.
+  **Next: 43a**, the kennel and the first dogs. 44c (pay, loot and wages at every size, not tuned yet for more than ten) and 44d (choosing who fights, fighters
   handed to the AI) come after them.
   **Worth a look in play**: whether the sizes are told well enough to choose one's fights, whether Orcs at *Strong* are too hard now for eight or ten (2 of 4 won in the runs), whether a host is fun to run from; a battle of forty or more, how long it takes and whether it stays clear, on the work PC too.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (`docs/world_map_overhaul.md`; the
@@ -576,6 +577,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 42a, what a settlement has, and its front page** (2026-12-23, save version 68; `docs/facilities.md`, the README's *What a settlement has* and *The settlement window*). Each settlement has a wealth (poor, getting by, well off, rich) and
+  as many places drawn for it as its kind and wealth have room for, of fifteen kinds, by its land and people (`Facilities.draw`). A smith in every town and city, a surgeon in every city and castle, as before; **a town's surgeon is drawn now**: about half have one.
+  - **The window**: a front page with a tile for each place and what is worth knowing before going in; each has its page (`TownPages`); what is done there leaves it open; `Esc` goes back. The contract board stays on the front.
+  - **Finding out**: the map's tooltip says what the company has seen or was told; *Ask the way* in a tavern names the nearest.
+  - **Only the surgeon of the fifteen has a window**: the others are in the save and are not shown nor spoken of (`"open"` in `Facilities.KINDS`), so the campaigns of today will have them when 42b to 42f and 43a build them.
+  - **Written to paint**: icons for every place, and the inn's, the smith's and the surgeon's pictures (`art_source/gemini/settlement_places_prompts.md`).
+  - **Tests**: the world test (18 worlds: the room, none twice, every kind somewhere, an arms maker at the start, the same for an older save; what is known, asking the way), the contracts test (the tiles, every page and back, a village's and a castle's), the co-op
+    test (a friend may open the pages and change nothing).
 - **Step 44b, a company without a limit, and a battlefield sized by the battle** (2026-12-23, no new save version; `docs/company_size.md`, the README's *The company has no limit* and *A larger battle has a larger board*).
   - **The limit is gone** everywhere it was asked for: hiring, those who come back, events, the windows, another PC's messages (which may speak of 200). A settlement's window tells the food days beside the wages, the true limits.
   - **The board**: 24 by 16 up to 32 fighters, then 12 tiles for each (`BattleGrid.size_for`); the lines as far apart as ever, deeper when they must be; ambushes and camps on the larger ones too, a host lying farther off when the
@@ -4546,7 +4555,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     **41g** settlements, lairs, attachments and tokens.
 42. **What a settlement has: its houses** (the owner, 2026-12-23: "settlements facilities must be randomized... bigger settlements having more facilities and a settlement wealth even
     allowing it to gain more facility slots"). **Drafted** in `docs/facilities.md`: the basics everywhere, fifteen kinds of houses drawn by land, people and wealth, a front page with a tile for each. Parts (a draft):
-    **42a** the draw and the new window; **42b** the four arms houses, the common market down to Common; **42c** church, bathhouse, alchemist and the first flasks; **42d** trophy house, merchants' hall,
+    ~~**42a** the draw and the new window~~ (done 2026-12-23); **42b** the four arms houses, the common market down to Common; **42c** church, bathhouse, alchemist and the first flasks; **42d** trophy house, merchants' hall,
     goldsmith, stables, training ground; **42e** wealth that moves; **42f** the fighting pit.
 43. **Pets** (the owner, 2026-12-23: "wardogs and stuff... their own actions, passives and skill trees", controlled by the player once loosed, "a taming system... not easy, and specific to a few specific
     backgrounds"). **Drafted** in `docs/pets.md`: the usable-item slot, the leash and the loosing, a war dog everywhere and a breed a region, taming in battle and on the road. Parts (a draft): **43a** the slot, loosing, the kennel, the

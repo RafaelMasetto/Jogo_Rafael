@@ -74,6 +74,7 @@ func _ready() -> void:
 	_test_later_tips()  # step 39c
 	_test_look()
 	_test_givers()
+	_test_town_pages()  # step 42a
 	_test_giver_talks()
 	_test_signing()
 	_test_deal_labels()
@@ -3543,6 +3544,10 @@ func _test_tooltip_audit() -> void:
 	missing.append_array(audit.untipped(hud, "map"))
 	var opened := {
 		"town": func(): hud.show_town(town),
+		"tavern": func(): hud.show_place(town, "tavern"),  # step 42a
+		"inn": func(): hud.show_place(town, "inn"),
+		"smith": func(): hud.show_place(town, "smith"),
+		"surgeon": func(): hud.show_place(town, "surgeon"),
 		"market": func(): hud.show_market(town),
 		"company": func(): hud.show_company(func(): pass),
 		"journal": func(): hud.show_quest(func(): pass),
@@ -3598,6 +3603,73 @@ func _test_tooltip_audit() -> void:
 	_check(seen.is_empty(), "every label of the world's windows that names a term has a tooltip (%d without)" % seen.size())
 	Game.company[0].injuries.clear()
 	Game.stash.clear()
+	map.queue_free()
+
+
+## Step 42a: a settlement's front page: a tile for each place, which says what is worth knowing and opens its page; Esc and Back go to the front
+## page, and from there out; what is done in a place leaves it open.
+func _test_town_pages() -> void:
+	var town := _start(4201)
+	town.kind = "city"
+	town.facilities = ["surgeon", "church"]
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	map.modal_open = true
+	hud.show_town(town)
+	var tiles := hud._modal_box.find_child("Places", true, false).get_children().map(func(b): return str(b.name))
+	_check(tiles == ["Place_tavern", "Place_inn", "Place_market", "Place_smith", "Place_surgeon"], "a city's tiles, and none for what is not built yet: %s" % [tiles])
+	_check(hud._modal_box.find_child("Wealth", true, false).text.contains(Facilities.wealth_name(town)), "its wealth")
+	var words := func(id: String) -> String: return hud._modal_box.find_child("Place_" + id, true, false).find_child("Status", true, false).text
+	_check(words.call("tavern") == ("%d looking for work" % town.recruits.size()) and words.call("market") == "%d items" % town.market.size()
+		and words.call("inn") == "Nobody is wounded" and words.call("smith") == "Nothing to mend" and words.call("surgeon") == "Nobody is injured", "what is worth knowing before going in")
+	Game.company[0].hp = 1
+	Game.company[0].add_injury("wounded_arm", "melee_skill", -10, 4.0)
+	hud.show_town(town)
+	_check(words.call("inn") == "1 wounded: %d gold" % Game.rest_cost() and words.call("surgeon") == "Injuries: 1", "and it changes with the company")
+	for id in ["tavern", "inn", "smith", "surgeon"]:
+		(hud._modal_box.find_child("Place_" + id, true, false) as Button).pressed.emit()
+		_check(hud.modal_kind == "place" and hud.place_open == id and _has_text(hud, Facilities.name_of(id) if id in ["smith", "surgeon"] else id.capitalize()), "%s: its own page" % id)
+		map._on_escape()
+		_check(hud.modal_kind == "town" and map.modal_open, "%s: Esc goes back to the front page" % id)
+	(hud._modal_box.find_child("Place_market", true, false) as Button).pressed.emit()
+	_check(hud.modal_kind == "market", "the market keeps its own window")
+	map._on_escape()
+	# Done in a place, it stays open: hiring, the surgeon, the inn.
+	Game.gold = 100000
+	var before := Game.company.size()
+	map.hire(town, 0)
+	_check(Game.company.size() == before + 1 and hud.modal_kind == "place" and hud.place_open == "tavern", "hired, and still in the tavern")
+	map.treat_in_town(town, Game.company[0], 0, true)
+	_check(Game.company[0].injuries.is_empty() and hud.place_open == "surgeon", "healed, and still at the surgeon's")
+	map.rest_in_town(town)
+	_check(Game.company[0].hp == Game.company[0].max_hp and hud.place_open == "inn", "rested, and still at the inn")
+	hud.look_again()
+	_check(hud.modal_kind == "place" and hud.place_open == "inn", "looked at again, the same page")
+	# Asking the way: only what this settlement has not.
+	hud.show_place(town, "tavern")
+	_check(hud._modal_box.find_child("AskTheWay", true, false).get_child_count() == 0, "a city with both has nobody to send elsewhere for them")
+	town.kind = "town"
+	town.facilities = []
+	town.attachments = []  # (a healers' camp would do a surgeon's work)
+	hud.show_place(town, "tavern")
+	var ask := hud._modal_box.find_child("Ask_surgeon", true, false) as Button
+	_check(ask != null and hud._modal_box.find_child("Ask_smith", true, false) == null, "in a town without a surgeon one can ask for him")
+	if ask != null:
+		ask.pressed.emit()
+		var near := Facilities.nearest(Game.world, town, "surgeon")
+		_check(near != null and hud._modal_box.find_child("TheWay", true, false).text.contains(near.display_name), "and is told where the nearest is")
+	# A village and a castle: their own few.
+	town.kind = "village"
+	town.attachments = []
+	hud.show_town(town)
+	_check(hud._modal_box.find_child("Places", true, false).get_child_count() == 3, "a village: the tavern, the inn, the market")
+	town.kind = "castle"
+	hud.show_town(town)
+	tiles = hud._modal_box.find_child("Places", true, false).get_children().map(func(b): return str(b.name))
+	_check(tiles == ["Place_inn", "Place_market", "Place_surgeon"], "a castle: no tavern (%s)" % [tiles])
+	map._on_escape()
+	_check(hud.modal_kind == "" and not map.modal_open, "and Esc on the front page leaves")
 	map.queue_free()
 
 
@@ -4114,6 +4186,10 @@ func _test_look() -> void:
 	_check(hud._log.get_theme_color("default_color").get_luminance() < 0.3, "... in ink")
 	var opened := {
 		"town": func(): hud.show_town(town),
+		"tavern": func(): hud.show_place(town, "tavern"),  # step 42a
+		"inn": func(): hud.show_place(town, "inn"),
+		"smith": func(): hud.show_place(town, "smith"),
+		"surgeon": func(): hud.show_place(town, "surgeon"),
 		"market": func(): hud.show_market(town),
 		"company": func(): hud.show_company(func(): pass),
 		"journal": func(): hud.show_quest(func(): pass),

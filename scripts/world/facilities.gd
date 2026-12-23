@@ -1,0 +1,253 @@
+class_name Facilities
+extends RefCounted
+## Step 42a (docs/facilities.md): what a settlement has besides the basics of its kind: the places drawn for it when the world is made, as many as
+## its kind and its wealth have room for, likelier where the land and the people suit them. (The design calls them houses; here that word is
+## the noble families'.)
+##
+## Always there, by kind, and so in none of this: the tavern, the inn, the market or the quartermaster, the contract board; a smith who mends in towns and cities; a
+## surgeon in cities and castles (Game.has_smith, Game.has_surgeon).
+
+enum Wealth { POOR, GETTING_BY, WELL_OFF, RICH }
+const WEALTH_NAMES := ["Poor", "Getting by", "Well off", "Rich"]
+## How many places a settlement has room for, by its wealth.
+const ROOM := {"village": [0, 0, 1, 2], "town": [2, 3, 4, 5], "city": [4, 5, 6, 7], "castle": [1, 2, 2, 3]}
+## What makes a settlement rich: a throw of the dice, the ways that meet there (each, up to four) and the best of the wares it makes;
+## the points each word begins at.
+const PER_WAY := 0.12
+const WARE_WORTH := {"iron": 0.3, "cloth": 0.25, "hides": 0.15, "herbs": 0.15, "timber": 0.1, "meat": 0.05, "fish": 0.05, "grain": 0.0}
+const WEALTH_FROM := [0.0, 0.52, 0.98, 1.32]
+## A kind already standing in the world is less likely to be drawn again: its weight over 1 and this for each.
+const AGAIN := 0.6
+
+## "in": the kinds of settlement it may stand in; "weight": how often; "wares", "races", "regions": times as likely where those are.
+## "open": whether it has a window yet. The others are drawn with the rest and saved, and nobody is told of them until their step builds them
+## (42b the arms, 42c body and soul, 42d and 42f money, 43a the kennel): no campaign begun before has to be drawn again.
+const KINDS := {
+	"weaponsmith": {"name": "Weaponsmith", "in": ["town", "city", "castle"], "weight": 1.2, "wares": {"iron": 2.5}, "races": {"dwarf": 1.8}},
+	"armourer": {"name": "Armourer", "in": ["town", "city", "castle"], "weight": 1.0, "wares": {"iron": 2.5}, "races": {"dwarf": 1.6}, "regions": {"heartlands": 1.4}},
+	"leatherworker": {"name": "Leatherworker", "in": ["village", "town", "city"], "weight": 1.1, "wares": {"hides": 2.5, "cloth": 1.6}},
+	"bowyer": {"name": "Bowyer", "in": ["village", "town", "city", "castle"], "weight": 0.9, "wares": {"timber": 2.2}, "races": {"elf": 1.8, "winged": 1.6}},
+	"surgeon": {"name": "Surgeon", "in": ["village", "town"], "weight": 5.0, "wares": {"herbs": 2.0}, "open": true},
+	"church": {"name": "Church", "in": ["village", "town", "city", "castle"], "weight": 1.2, "regions": {"heartlands": 1.6, "south": 1.5}},
+	"bathhouse": {"name": "Bathhouse", "in": ["town", "city"], "weight": 0.8, "regions": {"south": 2.0, "desert": 2.0}},
+	"alchemist": {"name": "Alchemist", "in": ["town", "city"], "weight": 0.8, "wares": {"herbs": 2.2}, "regions": {"desert": 1.8}},
+	"training_ground": {"name": "Training ground", "in": ["town", "city", "castle"], "weight": 0.8, "castle": 2.5},
+	"kennel": {"name": "Kennel", "in": ["village", "town", "city", "castle"], "weight": 1.1, "wares": {"meat": 2.0}, "regions": {"north": 1.7, "east": 1.7}},
+	"stables": {"name": "Stables", "in": ["village", "town", "city", "castle"], "weight": 1.0, "wares": {"meat": 1.8}, "races": {"centaur": 2.0}},
+	"trophy_house": {"name": "Trophy house", "in": ["town", "city"], "weight": 0.8, "wares": {"hides": 1.6}},
+	"merchants_hall": {"name": "Merchants' hall", "in": ["town", "city"], "weight": 0.8, "ways": 0.35},
+	"goldsmith": {"name": "Goldsmith", "in": ["town", "city"], "weight": 0.6, "wealth": 0.5},
+	"fighting_pit": {"name": "Fighting pit", "in": ["town", "city"], "weight": 0.6, "regions": {"south": 1.8, "east": 1.8}},
+}
+## The settlement where a campaign begins (the first of the list) has one of these, so that a new company can arm itself.
+const AT_THE_START := ["weaponsmith", "leatherworker"]
+
+
+## Gives every settlement its wealth and its places. The dice come from the land itself, so the same world always has the same ones, and an
+## older save gets them when it is loaded, the same each time. Every kind stands once at least, where there is room for them all; no
+## settlement has two alike.
+static func draw(w: WorldState) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([w.terrain, w.towns.map(func(t): return t.cell), "facilities"])
+	var room := {}
+	var count := {}
+	for id in KINDS:
+		count[id] = 0
+	for t in w.towns:
+		t.wealth = first_wealth(w, t, dice)
+		t.facilities = []
+		room[t.id] = int(ROOM[t.kind][t.wealth])
+	var put := func(t: Town, id: String) -> void:
+		t.facilities.append(id)
+		room[t.id] -= 1
+		count[id] += 1
+	if not w.towns.is_empty() and int(room[w.towns[0].id]) > 0 and w.towns[0].kind != "castle":
+		put.call(w.towns[0], _pick(w, w.towns[0], AT_THE_START, count, dice))
+	# Once each first, those with the fewest places to stand before the others.
+	var kinds: Array = KINDS.keys()
+	var stands := {}
+	for id in kinds:
+		stands[id] = w.towns.filter(func(t): return can_stand(id, t)).size()
+	kinds.sort_custom(func(a, b): return stands[a] < stands[b] or (stands[a] == stands[b] and KINDS.keys().find(a) < KINDS.keys().find(b)))
+	for id in kinds:
+		if int(count[id]) > 0:
+			continue
+		var best: Town = null
+		var best_score := 0.0
+		for t in w.towns:
+			if int(room[t.id]) <= 0 or not can_stand(id, t):
+				continue
+			var score := suits(w, id, t) * dice.randf_range(0.5, 1.5)
+			if score > best_score:
+				best = t
+				best_score = score
+		if best != null:
+			put.call(best, id)
+	for t in w.towns:
+		while int(room[t.id]) > 0:
+			var id := _pick(w, t, KINDS.keys(), count, dice)
+			if id == "":
+				break
+			put.call(t, id)
+
+
+## One of "ids" that may stand in "t" and does not yet, by how well each suits it ("" if none may).
+static func _pick(w: WorldState, t: Town, ids: Array, count: Dictionary, dice: RandomNumberGenerator) -> String:
+	var weights := {}
+	var total := 0.0
+	for id in ids:
+		if can_stand(id, t) and not t.facilities.has(id):
+			weights[id] = suits(w, id, t) / (1.0 + AGAIN * int(count[id]))
+			total += weights[id]
+	var at := dice.randf() * total
+	var last := ""
+	for id in weights:
+		last = id
+		at -= weights[id]
+		if at <= 0.0:
+			return id
+	return last
+
+
+static func can_stand(id: String, t: Town) -> bool:
+	return (KINDS[id]["in"] as Array).has(t.kind)
+
+
+## How well a kind suits a settlement: its weight, times what the wares made there, the people, the region, the ways and the wealth add.
+static func suits(w: WorldState, id: String, t: Town) -> float:
+	var k: Dictionary = KINDS[id]
+	var score := float(k["weight"])
+	for ware in k.get("wares", {}):
+		if Trade.makes(t, ware):
+			score *= float(k["wares"][ware])
+	score *= float(k.get("races", {}).get(t.favored_race, 1.0)) if t.kind != "castle" else 1.0
+	score *= float(k.get("regions", {}).get(WorldNames.region_key(t.region), 1.0))
+	if t.kind == "castle":
+		score *= float(k.get("castle", 1.0))
+	score *= 1.0 + float(k.get("ways", 0.0)) * ways(w, t) + float(k.get("wealth", 0.0)) * t.wealth
+	return score
+
+
+## The roads and tracks that leave a settlement, up to four.
+static func ways(w: WorldState, t: Town) -> int:
+	var n := 0
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+		if w.road.has(t.cell + d) or w.track.has(t.cell + d):
+			n += 1
+	return mini(n, 4)
+
+
+static func first_wealth(w: WorldState, t: Town, dice: RandomNumberGenerator) -> int:
+	var points := dice.randf() + PER_WAY * ways(w, t)
+	var best := 0.0
+	for a in t.attachments:
+		best = maxf(best, float(WARE_WORTH.get(Attachments.ware_of(str(a["id"])), 0.0)))
+	points += best
+	var out := 0
+	for i in WEALTH_FROM.size():
+		if points >= float(WEALTH_FROM[i]):
+			out = i
+	return out
+
+
+# ------------------------------------------------------------------ what stands there, and what the company knows of it
+
+## Whether this kind of place stands in "t" and can be entered: the drawn ones, and the smith and the surgeon that some kinds always have.
+static func has(t: Town, id: String) -> bool:
+	match id:
+		"smith":
+			return Game.has_smith(t)
+		"surgeon":
+			return Game.has_surgeon(t)
+	return t.facilities.has(id) and is_open(id)
+
+
+static func is_open(id: String) -> bool:
+	return id == "smith" or bool(KINDS.get(id, {}).get("open", false))
+
+
+## The kinds one can ask the way to: those that are open, the smith first.
+static func kinds_open() -> Array:
+	return ["smith"] + KINDS.keys().filter(func(id): return is_open(id))
+
+
+## What the company can go to in "t" besides the basics, in the order of the list.
+static func here(t: Town) -> Array:
+	return kinds_open().filter(func(id): return has(t, id))
+
+
+## Has the company been there since it set out? What it has is then known.
+static func visited(t: Town) -> bool:
+	return t.seen_day >= 0
+
+
+## What the company knows to be in "t": all of it once it has been there, else what it was told in a tavern.
+static func known(t: Town) -> Array:
+	return here(t) if visited(t) else here(t).filter(func(id): return t.heard.has(id))
+
+
+## The settlement nearest to "from" (not itself) with this kind of place, or null.
+static func nearest(w: WorldState, from: Town, id: String) -> Town:
+	var best: Town = null
+	for t in w.towns:
+		if t != from and has(t, id) and (best == null or Vector2(t.cell - from.cell).length() < Vector2(best.cell - from.cell).length()):
+			best = t
+	return best
+
+
+## Asks the way in the tavern of "from": where the nearest is; the company remembers it (Town.heard).
+static func ask_the_way(w: WorldState, from: Town, id: String) -> String:
+	var t := nearest(w, from, id)
+	if t == null:
+		return Loc.t("Nobody here has ever heard of one.")
+	if not t.heard.has(id):
+		t.heard.append(id)
+	return Loc.t("The nearest is in %s, %s.") % [t.display_name, Game.direction_text(w.cell_center(from.cell), w.cell_center(t.cell))]
+
+
+# ------------------------------------------------------------------ texts
+
+static func name_of(id: String) -> String:
+	return Loc.t("Smith") if id == "smith" else Loc.t(str(KINDS[id]["name"])) if KINDS.has(id) else id
+
+
+static func tip(id: String) -> String:
+	match id:
+		"smith":
+			return Loc.t("Smith: mends every worn piece of the company's gear, and sells nothing. In every town and city.")
+		"surgeon":
+			return Loc.t("Surgeon: shortens or heals injuries for gold. In every city, in castles for a company the house likes, and in some towns and villages.")
+	return name_of(id)
+
+
+static func wealth_name(t: Town) -> String:
+	return Loc.t(WEALTH_NAMES[clampi(t.wealth, 0, WEALTH_NAMES.size() - 1)])
+
+
+static func wealth_tip() -> String:
+	return Loc.t("The settlement's wealth: poor, getting by, well off or rich. It comes from the ways that meet there and what it makes, and a richer one has more places to go to.")
+
+
+## The map's tooltip: what the company knows is there.
+static func map_line(t: Town) -> String:
+	var names := ", ".join(known(t).map(func(id): return name_of(id).to_lower()))
+	if visited(t):
+		return Loc.t("%s. Besides the usual: %s") % [wealth_name(t), names] if names != "" else Loc.t("%s. Nothing there but the usual.") % wealth_name(t)
+	return Loc.t("Not visited yet. By what you were told, it has: %s") % names if names != "" else Loc.t("Not visited yet: ask in a tavern, or go and see what it has.")
+
+
+## Every text of the tables, for the translation test.
+static func all_texts() -> Array:
+	return WEALTH_NAMES + KINDS.values().map(func(k): return k["name"])
+
+
+# ------------------------------------------------------------------ saves
+
+## A list of kinds from a save: those that exist, each once.
+static func clean(list) -> Array:
+	var out: Array = []
+	if list is Array:
+		for id in list:
+			if (KINDS.has(str(id)) or str(id) == "smith") and not out.has(str(id)):
+				out.append(str(id))
+	return out

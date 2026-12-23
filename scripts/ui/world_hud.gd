@@ -325,10 +325,10 @@ static func _member_tip(m: Combatant) -> String:
 static func kind_tip(town: Town) -> String:
 	match town.kind:
 		"village":
-			return Loc.t("A village: a tavern, an inn, a small market (never accessories) and a contract board.")
+			return Loc.t("A village: a tavern, an inn, a small market (never accessories) and a contract board; now and then a place or two more.")
 		"castle":
 			return Loc.t("A castle: a noble house's. A quartermaster, a contract board for companies of renown, and a surgeon for a company the house likes; no tavern.")
-	return Loc.t("A town or a city: a tavern, an inn, a market, a smith, a surgeon and a contract board.")
+	return Loc.t("A town or a city: a tavern, an inn, a market, a smith and a contract board; a city always has a surgeon. What else it has differs from one to the next.")
 
 
 func set_tooltip(text: String) -> void:
@@ -446,238 +446,31 @@ static func attachments_row(town: Town) -> Control:
 	return row
 
 
+## A settlement's front page (step 42a, TownPages): its places are tiles, each with a page of its own (show_place).
 func show_town(town: Town) -> void:
 	if Game.borrowed:
 		town = Game.world.towns[town.id]  # step 40e: as it is now, not as it was when the window opened
 	_open_modal(Vector2(760, 620), "town")
 	_window_tip = "town"
 	tip_town = town
-	_add_picture(PlacePictures.settlement(town), TOWN_PICTURE)
-	var title_row := HBoxContainer.new()
-	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	title_row.add_theme_constant_override("separation", 10)
-	var house := Game.world.house_by_id(town.house_id)
-	if house != null:
-		var banner := TextureRect.new()
-		banner.texture = PixelArt.banner_texture(house.sigil, house.color, house.charge_color)
-		banner.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		banner.custom_minimum_size = Vector2(22, 28)
-		banner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		title_row.add_child(banner)
-	title_row.add_child(UIStyle.title(town.display_name, 28))
-	_modal_box.add_child(title_row)
-	var where := "%s %s" % [town.kind_name(), WorldState.region_of(town.region)]
-	if house != null:
-		where += "   ·   %s" % house.display_name
-		if Game.world.towns[house.seat] == town:
-			where += " " + tr("(seat)")
-	else:
-		where += "   ·   " + tr("free settlement")
-	var where_label := UIStyle.wrapped_label(where, 15, UIStyle.TEXT)
-	where_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	where_label.tooltip_text = kind_tip(town)  # step 21c
-	where_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	_modal_box.add_child(where_label)
-	var sub := UIStyle.wrapped_label(tr("People: %s   ·   Gold: %d   ·   Company: %d   ·   Wages: %d/day   ·   Food: %d days") % [
-		town.people_text().to_lower(), Game.gold, Game.company.size(), Game.total_wages(), Game.food_days()], 14, UIStyle.MUTED)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.tooltip_text = tr("People: who live here; the recruits in the tavern are mostly of them.") + "\n" + tr("Company: as many as you can pay and feed. Warbands grow with it.") \
-		+ "\n" + Glossary.tip("wages")  # step 21c
-	sub.mouse_filter = Control.MOUSE_FILTER_PASS
-	_modal_box.add_child(sub)
-	_modal_box.add_child(_standing_row(town))
-	if not town.attachments.is_empty():
-		_modal_box.add_child(attachments_row(town))  # step 32a
-	for a in town.attachments:  # step 32c
-		var trouble := Trade.place_state_text(Game.world, a, Game.day())
-		if trouble != "":
-			var line := UIStyle.wrapped_label("%s. %s" % [Attachments.place_name(str(a["id"])), trouble], 14, UIStyle.BAD)
-			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			_modal_box.add_child(line)
-	if town.is_sacked(Game.day()):
-		var sacked := UIStyle.wrapped_label(tr("Raiders sacked %s: nobody to hire and nothing to buy until day %d.") % [town.display_name, town.sacked_until], 14, UIStyle.BAD)
-		sacked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_modal_box.add_child(sacked)
-	var raid := Game.defense_of(town)
-	if not raid.is_empty():
-		var coming := UIStyle.wrapped_label(tr("A raid is coming: %s will fall on %s on day %d.") % [str(raid.get("party_name", "")), town.display_name, int(raid.get("due_day", Game.day()))], 14, ContractTypes.color("defense"))
-		coming.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_modal_box.add_child(coming)
+	TownPages.new(self, town).front()
 
-	# Tavern (castles have none: their soldiers serve the house)
-	_modal_box.add_child(HSeparator.new())
-	if not town.has_tavern():
-		_modal_box.add_child(UIStyle.label(tr("Barracks — the garrison serves the house, not the highest bidder."), 15, UIStyle.MUTED))
-	else:
-		_modal_box.add_child(UIStyle.header(tr("Tavern — mercenaries looking for work"), 17))
-		_add_picture("tavern", TAVERN_PICTURE)
-	for said in Game.road_talk(town):  # step 32c: the news of the road
-		var talk := UIStyle.wrapped_label("“%s”" % said, 14, UIStyle.MUTED)
-		talk.name = "RoadTalk"
-		talk.tooltip_text = tr("News of the road: what is said here about other settlements. It travels about a day for every %d tiles.") % int(Trade.NEWS_SPEED)
-		talk.mouse_filter = Control.MOUSE_FILTER_PASS
-		_modal_box.add_child(talk)
-	if town.recruits.is_empty() and town.has_tavern():
-		_modal_box.add_child(UIStyle.label(tr("Nobody is looking for work. Come back in a few days."), 14, UIStyle.MUTED))
-	for i in town.recruits.size():
-		var r: Combatant = town.recruits[i]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		row.add_child(UIStyle.portrait(PixelArt.unit_texture(r, GameData.TEAM_PLAYER), Vector2(32, 40)))
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_theme_constant_override("separation", 0)
-		var arms: String = tr("%s and shield") % tr(r.weapon()["name"]) if r.has_shield() else tr(r.weapon()["name"])
-		# Wrapped, not one line: a long name, class or weapon must not widen the window.
-		var who := UIStyle.wrapped_label("%s  —  %s (%s)" % [r.display_name, r.full_title(), arms], 15, UIStyle.TEXT)
-		who.tooltip_text = r.background_desc()  # the background in a few words, on hover
-		who.mouse_filter = Control.MOUSE_FILTER_PASS
-		info.add_child(who)
-		# Each stat with its Prowess flames: the gifts are part of the price.
-		var s := func(value: int, stat: String) -> String: return "%d%s" % [value, r.flames_text(stat)]
-		var stats_line := UIStyle.wrapped_label(tr("Health %s · Attack %s · Defense %s · Aim %s · Initiative %s · Armor %d · Resolve %s · Endurance %s") % [
-			s.call(r.max_hp, "max_hp"), s.call(r.melee_skill, "melee_skill"), s.call(r.melee_defense, "melee_defense"),
-			s.call(r.ranged_skill, "ranged_skill"), s.call(r.current_initiative(), "initiative"), r.total_armor(),
-			s.call(r.current_resolve(), "resolve"), s.call(r.endurance, "endurance")], 13, UIStyle.MUTED)
-		stats_line.tooltip_text = tr("Their stats now; the flames mark Prowess.") + "\n" + Glossary.tip("prowess") + "\n" + CompanyScreen.endurance_tip(r)  # step 19a; step 21c
-		stats_line.mouse_filter = Control.MOUSE_FILTER_PASS
-		info.add_child(stats_line)
-		info.add_child(UIStyle.trait_row(r, 13))  # hover a trait to read it
-		if not r.scars.is_empty():  # step 20d: a scarred veteran, for less
-			info.add_child(BattleHUD.scars_label(r))
-		row.add_child(info)
-		var price := UIStyle.label(tr("%d gold\n%d/day") % [Game.hire_cost(town, r), r.wage], 13, UIStyle.GOLD)
-		price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		price.tooltip_text = tr("To hire: %d gold, their asking price of %d divided by your standing here (×%.2f). Then %d gold a day in wages.") % [
-			Game.hire_cost(town, r), r.hire_price, Game.price_factor(town), r.wage] + "\n" + CompanyScreen.wage_tip(r)  # step 21c
-		price.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.add_child(price)
-		var b := UIStyle.button(tr("Hire"), 120)
-		b.disabled = Game.gold < Game.hire_cost(town, r)
-		b.pressed.connect(map.hire.bind(town, i))
-		UIStyle.deed(b)
-		row.add_child(b)
-		_modal_box.add_child(row)
 
-	# Inn
-	_modal_box.add_child(HSeparator.new())
-	var inn := HBoxContainer.new()
-	inn.add_theme_constant_override("separation", 10)
-	var cost := Game.rest_cost()
-	var inn_text := tr("Inn: a night's rest heals all the wounded.") if cost > 0 else tr("Inn: nobody is wounded.")
-	var inn_label := UIStyle.wrapped_label(inn_text)
-	inn_label.tooltip_text = tr("A night at the inn: %d gold for each of the wounded (%d now), and everyone is whole again by morning (7:00). Injuries heal by days (a night here counts double), or at a surgeon.") % [Game.REST_COST_PER_WOUNDED, Game.wounded_count()]  # step 21c
-	inn_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	inn.add_child(inn_label)
-	var rest_btn := UIStyle.button(tr("Rest (%d gold)") % cost, 220)
-	rest_btn.disabled = cost <= 0 or Game.gold < cost
-	rest_btn.pressed.connect(map.rest_in_town.bind(town))
-	UIStyle.deed(rest_btn)
-	inn.add_child(rest_btn)
-	_modal_box.add_child(inn)
-	# Step 20a-1: a smith, in towns and cities, mends every worn piece at once.
-	if Game.has_smith(town):
-		var smith := HBoxContainer.new()
-		smith.add_theme_constant_override("separation", 10)
-		var mend := Game.smith_cost(town)
-		var smith_text := UIStyle.wrapped_label(tr("Smith: mends every worn piece of armor, weapon and shield at once, worn or in the stash.") if mend > 0 else tr("Smith: none of the company's gear is worn."))
-		smith_text.tooltip_text = tr("Gear worn in battle (armor, weapons and shields) mends a little each day on the road and more in camp, spending tools; the smith mends it all now, for half of each piece's price for all of its points. A shield worn out breaks, and cannot be mended.")
-		smith_text.mouse_filter = Control.MOUSE_FILTER_PASS
-		smith.add_child(smith_text)
-		var mend_btn := UIStyle.button(tr("Mend (%d gold)") % mend, 220)
-		mend_btn.disabled = mend <= 0 or Game.gold < mend
-		mend_btn.pressed.connect(map.mend_in_town.bind(town))
-		UIStyle.deed(mend_btn, "mend")
-		smith.add_child(mend_btn)
-		_modal_box.add_child(smith)
-	if Game.has_surgeon(town):  # step 20e
-		_add_surgeon(town)
+## Step 42a: a place of a settlement: "tavern", "inn", "market" (a window of its own) or a kind of Facilities. Esc goes back to the front page.
+var place_open := ""
 
-	# Contracts: the pay waiting here, then every offer on the board, each with its own Accept.
-	_modal_box.add_child(HSeparator.new())
-	var board_title := HBoxContainer.new()
-	board_title.add_child(UIStyle.header(tr("Contract board"), 17))
-	var held := UIStyle.label(tr("Your contracts: %d of %d") % [Game.contracts.size(), Game.MAX_CONTRACTS], 13, UIStyle.MUTED)
-	held.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	held.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	held.tooltip_text = tr("The company can hold at most %d contracts at once; the journal (J) lists them.") % Game.MAX_CONTRACTS  # step 21c
-	held.mouse_filter = Control.MOUSE_FILTER_PASS
-	board_title.add_child(held)
-	_modal_box.add_child(board_title)
-	var to_claim := Game.contracts_to_claim(town)
-	if not to_claim.is_empty():
-		var claim_row := HBoxContainer.new()
-		claim_row.add_theme_constant_override("separation", 10)
-		var deeds := ", ".join(to_claim.map(func(c): return Game.contract_deed(c)))
-		var pay: int = to_claim.reduce(func(total, c): return total + Game.pay_due(c), 0)  # step 28c: less any advance
-		claim_row.add_child(UIStyle.wrapped_label(tr("%s thanks you for this: %s.") % [town.giver_title(), deeds]))
-		var claim := UIStyle.button(tr("Collect %d gold") % pay, 220)
-		claim.tooltip_text = tr("Meet %s, who pays for each contract done.") % town.giver_title()
-		claim.pressed.connect(show_contract_paid.bind(town))  # step 28a: the closing talk
-		UIStyle.deed(claim)
-		claim_row.add_child(claim)
-		_modal_box.add_child(claim_row)
-	# Step 32c: goods this settlement asked for, handed over here.
-	for c in Game.contracts:
-		if not ContractTypes.is_bring(c) or c.get("done", false) or Game.contract_town(c) != town:
-			continue
-		var have := Game.ware_units(str(c["ware"]))
-		var bring_row := HBoxContainer.new()
-		bring_row.add_theme_constant_override("separation", 10)
-		bring_row.add_child(ContractTypes.marker_icon("bring"))
-		bring_row.add_child(UIStyle.wrapped_label(tr("They wait for %s. The company carries %d.") % [Game.contract_deed(c), have], 14, UIStyle.TEXT))
-		var give := UIStyle.button(tr("Hand over"), 220)
-		give.name = "HandOver_" + str(c["ware"])
-		give.disabled = have < int(c["units"])
-		give.tooltip_text = tr("Gives %s from the company's supplies, what spoils soonest first; then collect the pay.") % Game.contract_deed(c) if have >= int(c["units"]) \
-			else tr("Not enough yet: %d more.") % (int(c["units"]) - have)
-		var id := int(c.get("id", -1))
-		give.pressed.connect(func():
-			Game.hand_over(town, id)
-			show_town(town))
-		UIStyle.deed(give)
-		bring_row.add_child(give)
-		_modal_box.add_child(bring_row)
-	# Stolen treasures owed to another settlement: a buyer here pays more, and the owner never forgets.
-	for c in Game.treasures_to_sell(town):
-		var sell_row := HBoxContainer.new()
-		sell_row.add_theme_constant_override("separation", 10)
-		sell_row.add_child(ContractTypes.marker_icon("stolen"))
-		var price := int(c.get("sale", 0))
-		sell_row.add_child(UIStyle.wrapped_label(tr("A buyer here would pay %d gold for %s, which the company owes to %s.") % [
-			price, Game.contract_deed(c), str(c.get("town", ""))], 14, UIStyle.MUTED))
-		var sell := UIStyle.button(tr("Sell (%d gold)") % price, 220)
-		sell.tooltip_text = tr("%s would never forget it: your standing there would drop hard.") % str(c.get("town", ""))
-		sell.pressed.connect(map.sell_treasure.bind(town, int(c.get("id", -1))))
-		UIStyle.deed(sell)
-		sell_row.add_child(sell)
-		_modal_box.add_child(sell_row)
-	if not Reputation.offers_work(Game.town_reputation(town)):
-		_modal_box.add_child(UIStyle.wrapped_label(tr("%s will not deal with the company: its standing here is too low.") % town.giver_title(), 14, UIStyle.BAD))
-	elif Glory.max_target_tier(Game.glory, town.kind) < 0:
-		_modal_box.add_child(UIStyle.wrapped_label(tr("%s deals only with companies of renown: the company needs more Glory (%s).") % [town.giver_title(), Loc.t(Glory.TIERS[Glory.IN_THE_HALLS][1])], 14, UIStyle.MUTED))
-	elif town.contract_offers.is_empty():
-		_modal_box.add_child(UIStyle.wrapped_label(tr("No contracts right now."), 14, UIStyle.MUTED))
-	for i in town.contract_offers.size():
-		_modal_box.add_child(_offer_row(town, i))
 
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_modal_box.add_child(spacer)
-	var buttons := HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_theme_constant_override("separation", 14)
-	var market := UIStyle.button((tr("Quartermaster (%d items)") if town.kind == "castle" else tr("Market (%d items)")) % town.market.size(), 220)
-	market.pressed.connect(show_market.bind(town))
-	buttons.add_child(market)
-	var company := UIStyle.button(tr("Company"), 160)
-	company.pressed.connect(func(): show_company(show_town.bind(town)))
-	buttons.add_child(company)
-	var leave := UIStyle.button(tr("Leave  [Esc]"), 180)
-	leave.pressed.connect(map.leave_town)
-	buttons.add_child(leave)
-	_modal_box.add_child(buttons)
+func show_place(town: Town, id: String) -> void:
+	if Game.borrowed:
+		town = Game.world.towns[town.id]
+	if id == "market":
+		show_market(town)
+		return
+	_open_modal(Vector2(760, 480), "place")
+	_back = show_town.bind(town)
+	tip_town = town
+	place_open = id
+	TownPages.new(self, town).page(id)
 
 
 ## "Your standing here: Liked (+14)  ·  with House Zlatogor: Neutral (+3)", each in its level's colour;
@@ -699,48 +492,6 @@ func _standing_row(town: Town) -> Control:
 		Game.price_factor(town), 1.0 / Game.price_factor(town), Game.price_factor(town)] + "\n" + Reputation.levels_tip()  # step 21c
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	return row
-
-
-## Step 20e: the surgeon (towns, cities and castles): each passing injury of the company with its two treatments, halve
-## the days left (once) or heal it now; a castle's surgeon only for a company the house likes.
-func _add_surgeon(town: Town) -> void:
-	var refusal := Game.surgeon_refusal(town)
-	var hurt: Array = []  # [member, index]
-	for m in Game.company:
-		for i in m.injuries.size():
-			hurt.append([m, i])
-	var head := UIStyle.wrapped_label(tr("Surgeon: shortens injuries for gold. Scars for good are beyond any surgeon.") if not hurt.is_empty() else tr("Surgeon: nobody is injured."))
-	head.tooltip_text = tr("A passing injury heals a day at a time (faster in camp), spending medicine on the road; without it, only at an inn. The surgeon can halve what is left of it, once, for %d gold a day saved, or heal it at once for %d gold a day left; prices follow your standing here. A treated fighter's mood rises a little.") % [Game.SURGEON_DAY_PRICE, roundi(Game.SURGEON_DAY_PRICE * Game.SURGEON_NOW_FACTOR)]
-	head.mouse_filter = Control.MOUSE_FILTER_PASS
-	_modal_box.add_child(head)
-	if refusal != "" and not hurt.is_empty():
-		_modal_box.add_child(UIStyle.wrapped_label(refusal, 13, UIStyle.BAD))
-		return
-	for pair in hurt:
-		var m: Combatant = pair[0]
-		var i: int = pair[1]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		var what := UIStyle.wrapped_label("%s — %s" % [m.display_name, m.injury_text(m.injuries[i])], 13, UIStyle.TEXT)
-		what.tooltip_text = Glossary.tip("injury")  # step 21f
-		what.mouse_filter = Control.MOUSE_FILTER_PASS
-		what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(what)
-		var halve := Game.surgeon_cost(town, m, i, false)
-		var halve_btn := UIStyle.button(tr("Halve (%d)") % halve if halve > 0 else tr("Halved"), 130)
-		halve_btn.disabled = halve <= 0 or Game.gold < halve
-		halve_btn.tooltip_text = tr("Halves the days left, once: %d gold.") % halve if halve > 0 else tr("Already halved: only healing it at once is left.")
-		halve_btn.pressed.connect(map.treat_in_town.bind(town, m, i, false))
-		UIStyle.deed(halve_btn)
-		row.add_child(halve_btn)
-		var now := Game.surgeon_cost(town, m, i, true)
-		var now_btn := UIStyle.button(tr("Heal now (%d)") % now, 150)
-		now_btn.disabled = now <= 0 or Game.gold < now
-		now_btn.tooltip_text = tr("Heals it at once, its penalty gone: %d gold.") % now
-		now_btn.pressed.connect(map.treat_in_town.bind(town, m, i, true))
-		UIStyle.deed(now_btn)
-		row.add_child(now_btn)
-		_modal_box.add_child(row)
 
 
 ## One offer on a contract board: who to deal with and the pay, then the rumours and where it was
@@ -1658,6 +1409,8 @@ func look_again() -> void:
 	match modal_kind:
 		"town":
 			show_town(tip_town)
+		"place":
+			show_place(tip_town, place_open)
 		"market":
 			show_market(tip_town)
 		"company":

@@ -276,13 +276,29 @@ or just open `project.godot` in an installed Godot 4.7.
   | Kind | Tavern | Market | Notes |
   |---|---|---|---|
   | Village | 1–2 recruits | 2–3 cheap items | |
-  | Town | 2–4 recruits | 4–6 items | |
-  | City | 3–5 recruits | 6–9 items, better gear | walled |
-  | Castle | none (barracks) | the quartermaster: 4–6 better items | seat or vassal castle of a noble house |
+  | Town | 2–4 recruits | 4–6 items | a smith |
+  | City | 3–5 recruits | 6–9 items, better gear | a smith, a surgeon; walled |
+  | Castle | none (barracks) | the quartermaster: 4–6 better items | the house's surgeon; seat or vassal castle of a noble house |
 
   At villages, towns and cities you hire recruits at the tavern. Everywhere you can rest at the inn
   (heals everyone), take **contracts** and buy or sell gear. Each village, town and city has a **people**
   (see *Races*).
+- **What a settlement has** (step 42a, `Facilities`, `docs/facilities.md`; the owner: settlements' facilities drawn at random, more with size and wealth). Besides the basics of its kind
+  (the table above), each has **places drawn for it** when the world is made: fifteen kinds, likelier where the land and the people suit them (a mine an armourer, elves a bowyer), as many as it has room for:
+
+  | | Poor | Getting by | Well off | Rich |
+  |---|---|---|---|---|
+  | Village | 0 | 0 | 1 | 2 |
+  | Town | 2 | 3 | 4 | 5 |
+  | City | 4 | 5 | 6 | 7 |
+  | Castle | 1 | 2 | 2 | 3 |
+
+  Its **wealth** comes from the ways that meet there, what it makes and a throw of the dice (it does not move yet: 42e). Every kind stands somewhere in every world; the settlement where a campaign
+  begins has a weaponsmith or a leatherworker. **Of the fifteen only the surgeon has a window yet** (about half the towns and some villages have one); the others are drawn and saved, and not spoken of until their step builds them.
+- **The settlement window** (step 42a, `TownPages`) opens on a **front page**: the picture, its standing and wealth, what stands around it, a **tile for each place** with what is worth knowing before going in
+  ("3 looking for work", "Gear to mend: 40 gold"), the news and the contract board. A tile opens that place's own page; `Esc` goes back, and from the front page leaves.
+- **Finding a place**: the map's tooltip says a settlement's wealth and what it has **once the company has been there**; before that, only what it was told. In a tavern, **Ask the way** names the nearest settlement with
+  what this one lacks, for nothing, and the map remembers it.
 - **Contracts.** Each settlement's contract board posts offers (villages 1 or 2, towns and castles 2, cities 3):
   work for gold. An offer stays up for 5 days; the board posts new ones on a visit. The board only
   knows **rumours**: two neighbouring strengths and a word for how many ("medium to strong, few of them"), always
@@ -887,7 +903,7 @@ Find the gap goes all through and wears nothing, at -20 to hit (step 33b-1; it d
 **stays off the pieces** (the body's layer: the body armor first, then the legs and the feet; the head's: the helmet) until mended: **3 points of mending a day** for
 each worn piece on the road, **8 in camp** (a point of mending is 3 of armor), spending **tools** (step 30c: a unit for every 10 points mended, 20 with a
 Blacksmith in the company; fewer tools mend less, none mend nothing), and all at once by a **smith** in towns and cities, for half of each
-piece's price for all of its points (*Smith* in the settlement window). The stash keeps each worn copy's wear
+piece's price for all of its points (the *Smith*'s page of the settlement window). The stash keeps each worn copy's wear
 (`Game.stash_wear`), the gear rows and the stash say "worn: 16 of 28 armor left", a worn piece sells for less (a fifth
 of its price at least, the rest by what it has left), and **loot comes worn** (20-70% of its points gone). A beast's
 hide and the skills' points come back whole for every battle.
@@ -1508,6 +1524,7 @@ and how many blows it holds (step 19e).
 - Version 35 gave the fighting styles theirs (step 18c), the same way: the points back, a new pool.
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
+- Version 68 gives settlements their wealth and the places drawn for them (step 42a): each has its `"wealth"`, `"facilities"` and `"heard"`. An older save draws them from its land when it loads, the same every time; about half its towns lose their surgeon.
 - Version 67 lets warbands and garrisons scale with the company (step 44a): each has its `"size"`, `"share"`, `"own"` number and
   `"numbered"`. The bands and lairs of an older save keep the fighters they had; the new ones scale.
 - Version 33 added practice (step 22c): each person's `"practice"`, `"practice_deeds"` and the `"level_lessons"` of a
@@ -2090,7 +2107,7 @@ fighter hiding at the edge used to make a host stand still for a hundred rounds.
   `LASTING_FROM_BLOW`, `SCARRED_RECRUIT_CHANCE`, `SCARRED_PRICE`, `LASTING_MOOD`. Scars come **only from battle**: events
   never give one (step 20f, the owner: the player cannot steer an event's dice). The events' passing injuries include the new
   ones of step 20c (a tavern brawl's cut brow, bruised arm or cracked ribs).
-- **The surgeon** (step 20e): towns, cities and castles (not villages) have one in the settlement window, below the inn and
+- **The surgeon** (step 20e): every city and castle, and the towns and villages one was drawn for (step 42a), have one in the settlement window, a page of his own beside the inn and
   the smith. For each passing injury of the company: **Halve** (once an injury) halves the days left for **15 gold a day
   saved**, **Heal now** heals it at once for **30 gold a day left** (`Game.SURGEON_DAY_PRICE`, `SURGEON_NOW_FACTOR`); both
   divided by the settlement's price factor, like its goods. The treated fighter's mood rises 3. Scars for good are beyond any
@@ -2143,6 +2160,7 @@ scripts/
                               noble houses and their lands), paths and travel
   world/world_map.gd          map scene: camera, time, clicks, encounters, house lands
   world/enemy_party.gd        enemy warbands of every faction (roaming, chasing)
+  world/facilities.gd         what settlements have (42a): the kinds of places, the draw, the wealth, what the company knows of them, asking the way
   world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
                               levels, the merchants' carts, the texts
   world/night_watch.gd        the night watch (36d): who watches, what they see, the sleeping lairs
@@ -2186,6 +2204,7 @@ scripts/
   ui/main_menu.gd             main menu
   ui/save_slots_list.gd       list of save slots (main menu and pause menu)
   ui/options_view.gd          the Options window (main menu and pause menu)
+  ui/town_pages.gd            the settlement window (42a): its front page with a tile for each place, and each place's page
   ui/world_hud.gd             world map interface (includes the pause menu)
   ui/company_screen.gd        company screen (gear, stash, leveling up, the skill tree)
   ui/away_list.gd             the Company screen's list of members away (why, and when they are due)
@@ -2886,6 +2905,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--autoplay`: the AI controls your company in battles
 - `--seed=N`: always repeats the same map and the same combatants
 - `--speed=N`: speeds up the game
+- `--open-place=ID`: with `--open-town`, the page of that place (`tavern`, `inn`, `smith`, `surgeon`; step 42a)
 - `--open-town`: opens the first town on startup; `--open-town=KIND` the first settlement of that kind
   (`village`, `town`, `city`, `castle`)
 - `--quit-after=S`: closes after S seconds and prints a summary

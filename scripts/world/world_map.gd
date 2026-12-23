@@ -155,6 +155,8 @@ func _ready() -> void:
 				town = t
 				break
 		_open_town(town)
+		if Game.open_place != "":  # --open-place=ID (step 42a)
+			hud.show_place(town, Game.open_place)
 		if Game.open_menu == "market":
 			Game.open_menu = ""
 			hud.show_market(town)
@@ -570,12 +572,12 @@ func leave_town() -> void:
 func hire(town: Town, index: int) -> void:
 	Game.hire(town, index)
 	refresh_player_token()
-	hud.show_town(town)
+	hud.show_place(town, "tavern")
 
 
 func rest_in_town(town: Town) -> void:
 	Game.rest()
-	hud.show_town(town)
+	hud.show_place(town, "inn")
 	if Game.game_over:
 		_show_game_over()
 
@@ -583,13 +585,13 @@ func rest_in_town(town: Town) -> void:
 ## Step 20e: the surgeon treats an injury (halves its days, or heals it now).
 func treat_in_town(town: Town, m: Combatant, index: int, now: bool) -> void:
 	Game.treat_injury(town, m, index, now)
-	hud.show_town(town)
+	hud.show_place(town, "surgeon")
 
 
 ## Step 20a-1: the smith mends the company's armor.
 func mend_in_town(town: Town) -> void:
 	Requests.ask("mend", {"town": town.id})  # step 40f: a friend may too
-	hud.show_town(town)
+	hud.show_place(town, "smith")
 
 
 func sell_treasure(town: Town, contract_id: int) -> void:
@@ -643,7 +645,7 @@ func _on_escape() -> void:
 			open_pause_menu()
 		"pause":
 			close_pause_menu()
-		"slots", "company", "market", "options", "quest", "relations", "watch", "help", "players":
+		"slots", "company", "market", "options", "quest", "relations", "watch", "help", "players", "place":
 			hud.modal_back()
 		"town":
 			leave_town()
@@ -938,6 +940,8 @@ func doing() -> String:
 		return "over"
 	if hud == null or hud.modal_kind == "":
 		return ""
+	if hud.modal_kind == "place":
+		return "town"  # step 42a
 	return hud.modal_kind if ["town", "market", "contract", "event", "encounter", "laid", "lair", "company"].has(hud.modal_kind) else "menu"
 
 
@@ -1183,6 +1187,7 @@ func settlement_tooltip(town: Town) -> String:
 			Trade.ware_name(Attachments.ware_of(str(a["id"]))).to_lower()])))
 	if town.seen_day >= 0 and Trade.seen_text(town.seen) != "":
 		lines.append(tr("When you were last here, day %d: %s") % [town.seen_day, Trade.seen_text(town.seen)])
+	lines.append(Facilities.map_line(town))  # step 42a
 	for c in Game.contracts:
 		if ContractTypes.is_escort(c) and Game.escort_dest(c) == town:
 			lines.append(contract_line(c))

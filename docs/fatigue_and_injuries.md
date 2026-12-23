@@ -306,6 +306,7 @@ injuries a blow can cause; how a weapon meets armor is its own `through` and `vs
 
 ### The surgeon
 
+- *(Since step 42a a town's surgeon is drawn by chance, and a village may have one: `docs/facilities.md`.)*
 - **Towns, cities and castles** (not villages) have a **surgeon** in the settlement
   window, below the inn: pay gold to halve what is left of an injury's days, or to heal a fresh one at once (dear).
 - Price by days left and the injury's weight (draft: 15 gold a day saved). A lasting injury can't be healed.

@@ -1169,10 +1169,6 @@ msgid "Barracks — the garrison serves the house, not the highest bidder."
 msgstr "Quartel — a guarnição serve à casa, não a quem paga mais."
 
 #: scripts/ui/world_hud.gd
-msgid "Tavern — mercenaries looking for work"
-msgstr "Taverna — mercenários procurando trabalho"
-
-#: scripts/ui/world_hud.gd
 msgid "Nobody is looking for work. Come back in a few days."
 msgstr "Ninguém procurando trabalho. Volte daqui a alguns dias."
 
@@ -1219,14 +1215,6 @@ msgstr "Aceitar"
 #: scripts/ui/world_hud.gd
 msgid "No contracts right now."
 msgstr "Nenhum contrato no momento."
-
-#: scripts/ui/world_hud.gd
-msgid "Quartermaster (%d items)"
-msgstr "Intendência (%d itens)"
-
-#: scripts/ui/world_hud.gd
-msgid "Market (%d items)"
-msgstr "Mercado (%d itens)"
 
 #: scripts/ui/world_hud.gd
 msgid "Leave  [Esc]"
@@ -10657,14 +10645,8 @@ msgstr "Vida %d de %d: volta um pouco a cada dia, mais rápido no acampamento ou
 msgid "I: the Company screen, for every stat and the gear."
 msgstr "I: a tela da Companhia, com todos os atributos e o equipamento."
 
-msgid "A village: a tavern, an inn, a small market (never accessories) and a contract board."
-msgstr "Uma aldeia: uma taverna, uma estalagem, um mercado pequeno (nunca acessórios) e um quadro de contratos."
-
 msgid "A castle: a noble house's. A quartermaster, a contract board for companies of renown, and a surgeon for a company the house likes; no tavern."
 msgstr "Um castelo: de uma casa nobre. Uma intendência, um quadro de contratos para companhias de renome, e um cirurgião para uma companhia de quem a casa goste; nenhuma taverna."
-
-msgid "A town or a city: a tavern, an inn, a market, a smith, a surgeon and a contract board."
-msgstr "Uma vila ou uma cidade: uma taverna, uma estalagem, um mercado, um ferreiro, um cirurgião e um quadro de contratos."
 
 msgid "People: who live here; the recruits in the tavern are mostly of them."
 msgstr "Povos: quem vive aqui; os recrutas da taverna são quase todos deles."
@@ -10903,12 +10885,6 @@ msgstr "Montanhas, como parte da terra: não podem ser atravessadas."
 
 msgid "How many rivers cross the map: crossed only at bridges and fords."
 msgstr "Quantos rios cortam o mapa: só se atravessam em pontes e vaus."
-
-msgid "Cities: the biggest settlements, with every service and the best markets."
-msgstr "Cidades: os maiores povoados, com todos os serviços e os melhores mercados."
-
-msgid "Towns: a tavern, an inn, a market, a smith and a surgeon. The company starts in a city or a town."
-msgstr "Vilas: uma taverna, uma estalagem, um mercado, um ferreiro e um cirurgião. A companhia começa numa cidade ou numa vila."
 
 msgid "Villages: small, with a tavern, an inn and a small market; they post beast hunts and rescues."
 msgstr "Aldeias: pequenas, com uma taverna, uma estalagem e um mercado pequeno; oferecem caçadas de feras e resgates."
@@ -18733,9 +18709,6 @@ msgstr "Clique no mapa para viajar; Espaço para e continua. Comece num povoado,
 msgid "In a settlement"
 msgstr "No povoado"
 
-msgid "The contract board, further down, is how the company earns: press Talk to hear an offer. The tavern has people to hire, the market food and gear, and the inn heals the wounded."
-msgstr "O quadro de contratos, mais abaixo, é como a companhia ganha a vida: aperte Conversar para ouvir uma oferta. A taverna tem gente para contratar, o mercado, comida e equipamento, e a estalagem cura os feridos."
-
 msgid "Before you sign"
 msgstr "Antes de assinar"
 
@@ -19688,3 +19661,235 @@ msgstr "Por arma"
 #: scripts/ui/company_screen.gd
 msgid "By player"
 msgstr "Por jogador"
+
+#: scripts/ui/town_pages.gd
+msgid "Tavern"
+msgstr "Taverna"
+
+#: scripts/ui/town_pages.gd
+msgid "Inn"
+msgstr "Estalagem"
+
+#: scripts/ui/town_pages.gd
+msgid "Quartermaster"
+msgstr "Intendência"
+
+#: scripts/ui/town_pages.gd
+msgid "Market"
+msgstr "Mercado"
+
+#: scripts/ui/town_pages.gd
+msgid "Sacked: until day %d"
+msgstr "Saqueado: até o dia %d"
+
+#: scripts/ui/town_pages.gd
+msgid "Nobody looking for work"
+msgstr "Ninguém procura trabalho"
+
+#: scripts/ui/town_pages.gd
+msgid "%d looking for work"
+msgstr "%d procurando trabalho"
+
+#: scripts/ui/town_pages.gd
+msgid "Nobody is wounded"
+msgstr "Ninguém está ferido"
+
+#: scripts/ui/town_pages.gd
+msgid "%d wounded: %d gold"
+msgstr "%d feridos: %d de ouro"
+
+#: scripts/ui/town_pages.gd
+msgid "%d items"
+msgstr "%d itens"
+
+#: scripts/ui/town_pages.gd
+msgid "Nothing to mend"
+msgstr "Nada a consertar"
+
+#: scripts/ui/town_pages.gd
+msgid "Gear to mend: %d gold"
+msgstr "A consertar: %d de ouro"
+
+#: scripts/ui/town_pages.gd
+msgid "Nobody is injured"
+msgstr "Ninguém tem lesões"
+
+#: scripts/ui/town_pages.gd
+msgid "Not for hire"
+msgstr "Não atende por ouro"
+
+#: scripts/ui/town_pages.gd
+msgid "Injuries: %d"
+msgstr "Lesões: %d"
+
+#: scripts/ui/town_pages.gd
+msgid "Tavern: people to hire, and the way to what other settlements have."
+msgstr "Taverna: gente para contratar, e o caminho para o que outros povoados têm."
+
+#: scripts/ui/town_pages.gd
+msgid "Inn: a night's rest makes the wounded whole and lifts the mood."
+msgstr "Estalagem: uma noite de descanso cura os feridos e levanta o ânimo."
+
+#: scripts/ui/town_pages.gd
+msgid "Quartermaster: the castle's gear and supplies, bought and sold."
+msgstr "Intendência: o equipamento e os suprimentos do castelo, compra e venda."
+
+#: scripts/ui/town_pages.gd
+msgid "Market: supplies, goods and gear, bought and sold."
+msgstr "Mercado: suprimentos, mercadorias e equipamento, compra e venda."
+
+#: scripts/ui/town_pages.gd
+msgid "Mercenaries looking for work"
+msgstr "Mercenários procurando trabalho"
+
+#: scripts/ui/town_pages.gd
+msgid "Ask the way"
+msgstr "Perguntar o caminho"
+
+#: scripts/ui/town_pages.gd
+msgid "Where the nearest one is, of those this settlement does not have. It costs nothing, and the map's tooltip of that settlement will say it from then on."
+msgstr "Onde fica o mais próximo, dos que este povoado não tem. Não custa nada, e a dica daquele povoado no mapa passa a dizer."
+
+#: scripts/ui/town_pages.gd
+msgid "“Looking for something we haven't got?”"
+msgstr "“Procurando algo que não temos?”"
+
+#: scripts/ui/town_pages.gd
+msgid "“Whatever you need, we have it here.”"
+msgstr "“O que você precisar, temos aqui.”"
+
+#: scripts/ui/world_hud.gd
+msgid "A village: a tavern, an inn, a small market (never accessories) and a contract board; now and then a place or two more."
+msgstr "Uma aldeia: uma taverna, uma estalagem, um mercado pequeno (nunca acessórios) e um quadro de contratos; de vez em quando, um ou dois lugares a mais."
+
+#: scripts/ui/world_hud.gd
+msgid "A town or a city: a tavern, an inn, a market, a smith and a contract board; a city always has a surgeon. What else it has differs from one to the next."
+msgstr "Uma vila ou uma cidade: uma taverna, uma estalagem, um mercado, um ferreiro e um quadro de contratos; uma cidade tem sempre um cirurgião. O resto muda de uma para outra."
+
+#: scripts/world/facilities.gd
+msgid "Nobody here has ever heard of one."
+msgstr "Ninguém aqui jamais ouviu falar de um."
+
+#: scripts/world/facilities.gd
+msgid "The nearest is in %s, %s."
+msgstr "O mais próximo fica em %s, %s."
+
+#: scripts/world/facilities.gd
+msgid "Smith"
+msgstr "Ferreiro"
+
+#: scripts/world/facilities.gd
+msgid "Smith: mends every worn piece of the company's gear, and sells nothing. In every town and city."
+msgstr "Ferreiro: conserta todo o equipamento gasto da companhia, e não vende nada. Em toda vila e cidade."
+
+#: scripts/world/facilities.gd
+msgid "Surgeon: shortens or heals injuries for gold. In every city, in castles for a company the house likes, and in some towns and villages."
+msgstr "Cirurgião: encurta ou cura lesões por ouro. Em toda cidade, nos castelos para uma companhia de quem a casa goste, e em algumas vilas e aldeias."
+
+#: scripts/world/facilities.gd
+msgid "The settlement's wealth: poor, getting by, well off or rich. It comes from the ways that meet there and what it makes, and a richer one has more places to go to."
+msgstr "A riqueza do povoado: pobre, remediado, próspero ou rico. Vem dos caminhos que se cruzam ali e do que ele produz, e um mais rico tem mais lugares aonde ir."
+
+#: scripts/world/facilities.gd
+msgid "%s. Besides the usual: %s"
+msgstr "%s. Além do de sempre: %s"
+
+#: scripts/world/facilities.gd
+msgid "%s. Nothing there but the usual."
+msgstr "%s. Nada ali além do de sempre."
+
+#: scripts/world/facilities.gd
+msgid "Not visited yet. By what you were told, it has: %s"
+msgstr "Ainda não visitado. Pelo que contaram, tem: %s"
+
+#: scripts/world/facilities.gd
+msgid "Not visited yet: ask in a tavern, or go and see what it has."
+msgstr "Ainda não visitado: pergunte numa taverna, ou vá ver o que tem."
+
+#: scripts/data/tips.gd
+msgid "The contract board is how the company earns: press Talk to hear an offer. The tiles lead to the tavern, for hiring, the market, for food and gear, and the inn, for the wounded."
+msgstr "O quadro de contratos é como a companhia ganha a vida: aperte Conversar para ouvir uma oferta. As placas levam à taverna, para contratar, ao mercado, para comida e equipamento, e à estalagem, para os feridos."
+
+#: scripts/world/facilities.gd
+msgid "Poor"
+msgstr "Pobre"
+
+#: scripts/world/facilities.gd
+msgid "Getting by"
+msgstr "Remediado"
+
+#: scripts/world/facilities.gd
+msgid "Well off"
+msgstr "Próspero"
+
+#: scripts/world/facilities.gd
+msgid "Rich"
+msgstr "Rico"
+
+#: scripts/world/facilities.gd
+msgid "Weaponsmith"
+msgstr "Armeiro"
+
+#: scripts/world/facilities.gd
+msgid "Armourer"
+msgstr "Couraceiro"
+
+#: scripts/world/facilities.gd
+msgid "Leatherworker"
+msgstr "Coureiro"
+
+#: scripts/world/facilities.gd
+msgid "Bowyer"
+msgstr "Arqueiro-mestre"
+
+#: scripts/world/facilities.gd
+msgid "Surgeon"
+msgstr "Cirurgião"
+
+#: scripts/world/facilities.gd
+msgid "Church"
+msgstr "Igreja"
+
+#: scripts/world/facilities.gd
+msgid "Bathhouse"
+msgstr "Casa de banhos"
+
+#: scripts/world/facilities.gd
+msgid "Alchemist"
+msgstr "Alquimista"
+
+#: scripts/world/facilities.gd
+msgid "Training ground"
+msgstr "Campo de treino"
+
+#: scripts/world/facilities.gd
+msgid "Kennel"
+msgstr "Canil"
+
+#: scripts/world/facilities.gd
+msgid "Stables"
+msgstr "Estábulo"
+
+#: scripts/world/facilities.gd
+msgid "Trophy house"
+msgstr "Casa de troféus"
+
+#: scripts/world/facilities.gd
+msgid "Merchants' hall"
+msgstr "Salão dos mercadores"
+
+#: scripts/world/facilities.gd
+msgid "Goldsmith"
+msgstr "Ourives"
+
+#: scripts/world/facilities.gd
+msgid "Fighting pit"
+msgstr "Arena de lutas"
+
+#: scripts/world/world_settings.gd
+msgid "Cities: the biggest settlements, with the best markets, a smith, a surgeon and the most places to go to."
+msgstr "Cidades: os maiores povoados, com os melhores mercados, um ferreiro, um cirurgião e o maior número de lugares aonde ir."
+
+#: scripts/world/world_settings.gd
+msgid "Towns: a tavern, an inn, a market, a smith and a few places that differ from one to the next. The company starts in a city or a town."
+msgstr "Vilas: uma taverna, uma estalagem, um mercado, um ferreiro e alguns lugares que mudam de uma para outra. A companhia começa numa cidade ou numa vila."

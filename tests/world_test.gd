@@ -42,6 +42,7 @@ func _ready() -> void:
 	_test_world_tips()
 	_test_young_world()  # step 23g
 	_test_supplies()  # step 30a
+	_test_facilities()  # step 42a
 	_test_trade()  # step 32a
 	_test_carts()  # step 32b
 	_test_place_trouble()  # step 32c
@@ -68,6 +69,85 @@ func _ready() -> void:
 		get_tree().quit(1)
 
 
+## Step 42a (Facilities): each settlement's wealth and the places drawn for it: as many as it has room for, none twice, none where it may not stand;
+## every kind somewhere, an arms maker where the campaign begins; the same for the same land, so for an older save too; what the company knows of
+## them, and asking the way.
+func _test_facilities() -> void:
+	var wealth := [0, 0, 0, 0]
+	var towns := 0
+	var surgeons := 0
+	var stands := {}
+	var worlds := 0
+	var missing := 0
+	for preset in WorldSettings.PRESET_ORDER:
+		for seed_value in SEEDS:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = seed_value
+			var w := WorldState.new()
+			w.generate(rng, WorldSettings.from_preset(preset))
+			worlds += 1
+			var good := true
+			var there := {}
+			for t in w.towns:
+				wealth[t.wealth] += 1
+				if t.kind == "town":
+					towns += 1
+					surgeons += 1 if t.facilities.has("surgeon") else 0
+				var once := {}
+				for id in t.facilities:
+					good = good and Facilities.can_stand(id, t) and not once.has(id)
+					once[id] = true
+					there[id] = true
+					stands[id] = int(stands.get(id, 0)) + 1
+				var room := int(Facilities.ROOM[t.kind][t.wealth])
+				var may: int = Facilities.KINDS.keys().filter(func(id): return Facilities.can_stand(id, t)).size()
+				good = good and t.facilities.size() == mini(room, may)
+			_check(good, "%s %d: every settlement has as many places as it has room for, each once and where it may stand" % [preset, seed_value])
+			_check(Facilities.AT_THE_START.any(func(id): return w.towns[0].facilities.has(id)), "%s %d: somebody makes arms or armor where the campaign begins" % [preset, seed_value])
+			missing += Facilities.KINDS.size() - there.size()
+			if seed_value == SEEDS[0]:
+				# The same land again, and an older save of it: the same places.
+				var d: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict()))
+				var same := WorldState.from_dict(d)
+				_check(same.towns.all(func(t): return t.facilities == w.towns[t.id].facilities and t.wealth == w.towns[t.id].wealth), "%s: saved and loaded" % preset)
+				for td in d["towns"]:
+					for key in ["wealth", "facilities", "heard"]:
+						td.erase(key)
+				var old := WorldState.from_dict(d)
+				_check(old.towns.all(func(t): return t.facilities == w.towns[t.id].facilities and t.wealth == w.towns[t.id].wealth), "%s: an older save draws the same from its land" % preset)
+	var all: int = wealth.reduce(func(sum, n): return sum + n, 0)
+	print("  places: %d worlds; wealth %s of %d; towns with a surgeon %d of %d; kinds missing %d; each: %s" % [worlds, wealth, all, surgeons, towns, missing, stands])
+	for i in 4:
+		_check(wealth[i] * 100 >= all * [8, 20, 15, 4][i], "%s: often enough (%d of %d)" % [Facilities.WEALTH_NAMES[i], wealth[i], all])
+	_check(surgeons * 100 >= towns * 35 and surgeons * 100 <= towns * 85, "some towns have a surgeon, some have none (%d of %d)" % [surgeons, towns])
+	_check(missing == 0, "every kind stands somewhere in every world (%d missing)" % missing)
+	# What the company knows: nothing of a place it has not been to nor heard of; asking the way tells of the nearest.
+	Game.debug_seed = 42
+	Game.new_campaign()
+	var home: Town = Game.world.towns[0]
+	for t in Game.world.towns:
+		t.facilities = t.facilities.filter(func(id): return id != "surgeon")
+	var far: Town = null
+	for t in Game.world.towns:
+		if t.kind == "village" and (far == null or Vector2(t.cell - home.cell).length() < Vector2(far.cell - home.cell).length()):
+			far = t
+	far.facilities = ["surgeon", "church"]
+	far.attachments = []
+	for t in Game.world.towns:
+		if t != far and Game.has_surgeon(t):  # farther than the village, whatever the map
+			t.cell += Vector2i(1000, 0) if t != home else Vector2i.ZERO
+	_check(not Facilities.visited(far) and Facilities.known(far).is_empty() and Facilities.map_line(far).contains("Not visited"), "a place never seen: nothing is known of it")
+	var way := Facilities.ask_the_way(Game.world, home, "surgeon")
+	_check(way.contains(far.display_name) and far.heard == ["surgeon"] and Facilities.known(far) == ["surgeon"], "asking the way names the nearest: %s" % way)
+	_check(Facilities.map_line(far).contains("surgeon") and not Facilities.map_line(far).to_lower().contains("church"), "and the map's tooltip says it from then on: %s" % Facilities.map_line(far))
+	_check(Town.from_dict(far.to_dict()).heard == ["surgeon"], "what was heard is saved")
+	far.remember_wares(3)
+	_check(Facilities.visited(far) and Facilities.map_line(far).contains(Facilities.wealth_name(far)), "once there, its wealth and all it has")
+	_check(not Facilities.has(far, "church") and not Facilities.kinds_open().has("church"), "a place that is not built in the game yet is not spoken of")
+	_check(Facilities.ask_the_way(Game.world, home, "kennel") == "Nobody here has ever heard of one.", "nor is anybody sent to one")
+	_check(Facilities.clean(["smith", "surgeon", "surgeon", "casino", 4]) == ["smith", "surgeon"], "a broken list is cleaned")
+
+
 ## Step 20e: the surgeon: where there is one, a castle's only for a company its house likes, the prices (halve once, heal
 ## now at twice the day's price, by the standing), the treatment itself, the mood, an injury saved as treated.
 func _test_surgeon() -> void:
@@ -84,9 +164,14 @@ func _test_surgeon() -> void:
 			village = t
 		if (t.kind == "town" or t.kind == "city") and town == null:
 			town = t
+	village.facilities = []
+	town.facilities = ["surgeon"]  # step 42a: a town's is drawn
 	var h = w.houses[0]
 	var castle: Town = w.towns[h.seat]
-	_check(not Game.has_surgeon(village) and Game.has_surgeon(town) and Game.has_surgeon(castle), "a surgeon in towns, cities and castles, not villages")
+	_check(not Game.has_surgeon(village) and Game.has_surgeon(town) and Game.has_surgeon(castle), "a surgeon where one was drawn, and in every castle")
+	town.facilities = []
+	_check(Game.has_surgeon(town) == (town.kind == "city"), "none in a town without one; always in a city")
+	town.facilities = ["surgeon"]
 	Game.house_rep[h.id] = 0
 	_check(Game.surgeon_refusal(castle).contains("not for hire"), "a castle's surgeon turns away a company its house does not like")
 	Game.house_rep[h.id] = 15  # Liked
@@ -534,6 +619,7 @@ func _test_gifts() -> void:
 	_check(village.market.has(Gifts.season_blade(village, 80 + Seasons.LENGTH)), "another the next")
 	# Services in a village.
 	give.call("farms")
+	village.facilities = []  # step 42a
 	_check(not Game.has_smith(village) and not Game.has_surgeon(village), "no smith nor surgeon in a village")
 	var m: Combatant = Game.company[0]
 	m.add_injury("bruised_arm", "melee_skill", -8, 6.0)

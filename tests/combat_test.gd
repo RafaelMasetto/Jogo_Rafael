@@ -1388,6 +1388,14 @@ func _test_lying_low() -> void:
 	_place_at(b, bow, Vector2i(17, 5))
 	b.refresh_fog()
 	_check(b.known_enemies(bow).is_empty() and b.ai.waits_in_hiding(bow), "low: an archer who sees nobody, beside cover, lies in wait")
+	var knife := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(18, 4))
+	knife.data.test_load = 5
+	b.refresh_fog()
+	_check(b.can_hide_here(knife) and not b.ai.waits_in_hiding(knife), "low: a light melee fighter walks on with the others (step 36f)")
+	b.ambush = BattleAmbush.new(b)
+	_check(b.ai.waits_in_hiding(knife), "low: but in an ambush")
+	b.ambush = null
+	b.units.erase(knife)
 	bow.low_rounds = BattleAI.LIE_LOW_ROUNDS
 	_check(not b.ai.waits_in_hiding(bow), "low: three rounds at most")
 	bow.low_rounds = 0
@@ -1447,7 +1455,7 @@ func _test_first_blow() -> void:
 	b.refresh_fog()
 	_check(b.from_hiding(us, foe), "first blow: lying low, unseen, a surprise")
 	_check(b.hit_chance(us, foe, us.cell) == odds + GameData.SURPRISE_HIT and GameData.SURPRISE_HIT == 15, "first blow: +15%% to hit (%d, was %d)" % [b.hit_chance(us, foe, us.cell), odds])
-	_check(is_equal_approx(b.damage_mult(us, foe), mult + 0.25), "first blow: a quarter more damage")
+	_check(is_equal_approx(b.damage_mult(us, foe), mult + 0.5) and GameData.SURPRISE_DAMAGE == 0.5, "first blow: half as much damage again")
 	_check(b.role_hits(us, foe, us.cell, true).has(["from_hiding", 15]) and GameData.skill_name("from_hiding") == "from hiding", "first blow: named among the parts of the odds")
 	_check(b.hit_chance(us, foe, Vector2i(9, 5)) == b.hit_chance(us, foe, Vector2i(9, 5), Battle.NO_CELL, true), "first blow: not after a step")
 	# A rush out of hiding, for a blow by hand.
@@ -1473,7 +1481,7 @@ func _test_first_blow() -> void:
 	us.data.set_gear("right_hand", "bow")
 	us.low = true
 	b.refresh_fog()
-	_check(b.surprise_line(us, foe).contains("+15% to hit, 25% more damage, no parry") and b.surprise_line(us, foe).contains("to keep their nerve"),
+	_check(b.surprise_line(us, foe).contains("+15% to hit, 50% more damage, no parry") and b.surprise_line(us, foe).contains("to keep their nerve"),
 		"first blow: the tooltip's line (%s)" % b.surprise_line(us, foe))
 	_check(b._attack_tooltip(us, foe).contains("(from hiding: +15%)") and b._attack_tooltip(us, foe).contains("From hiding:") and not b.walking_there, "first blow: in the attack's tooltip")
 	b.walking_there = true
@@ -1499,7 +1507,7 @@ func _test_first_blow() -> void:
 	_check(b.yet_to_act(foe) and is_equal_approx(b.damage_mult(us, foe), 1.0 + GameData.FIRST_STRIKE), "first blow: Quick reflexes alone, whole")
 	us.low = true
 	b.refresh_fog()
-	_check(is_equal_approx(b.damage_mult(us, foe), 1.0 + 0.25 + GameData.FIRST_STRIKE / 2.0), "first blow: with it, for half")
+	_check(is_equal_approx(b.damage_mult(us, foe), 1.0 + 0.5 + GameData.FIRST_STRIKE / 2.0), "first blow: with it, for half")
 	b.turn_queue = []
 	us.data.skills = []
 

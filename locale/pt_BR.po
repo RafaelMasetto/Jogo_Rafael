@@ -18711,8 +18711,8 @@ msgstr "Emboscada! Estavam à espreita dos dois lados."
 msgid "Caught off guard, last to act this round: %s."
 msgstr "Sem guarda, os últimos a agir nesta rodada: %s."
 
-msgid "Caught off guard: acts last this round"
-msgstr "Sem guarda: age por último nesta rodada"
+msgid "Caught off guard: acts last this round, and has no defense until then"
+msgstr "Sem guarda: age por último nesta rodada, e fica sem defesa até lá"
 
 msgid "They ambushed the company and lost: the tale is worth %d Glory."
 msgstr "Armaram uma emboscada para a companhia e perderam: a história vale %d de Glória."
@@ -18723,8 +18723,8 @@ msgstr "Vistos a tempo!"
 msgid "Attacked!"
 msgstr "Ataque!"
 
-msgid "The company starts in a column in the middle, the enemy hidden on both sides. Whoever fails a test of Initiative acts last in the first round. Beaten, an ambush is worth a third more Glory."
-msgstr "A companhia começa em coluna no meio, com o inimigo escondido dos dois lados. Quem falhar num teste de Iniciativa age por último na primeira rodada. Vencida, uma emboscada vale um terço a mais de Glória."
+msgid "The company starts in a column in the middle, the enemy hidden on both sides. Whoever fails a test of Initiative acts last in the first round and has no defense until then. Beaten, an ambush is worth a third more Glory."
+msgstr "A companhia começa em coluna no meio, com o inimigo escondido dos dois lados. Quem falhar num teste de Iniciativa age por último na primeira rodada e fica sem defesa até lá. Vencida, uma emboscada vale um terço a mais de Glória."
 
 msgid "%s and %d more"
 msgstr "%s e mais %d"
@@ -18819,11 +18819,11 @@ msgstr "De vigia: %s. Viu tarde demais: a companhia acorda com o bando já entre
 msgid "A dog barks somewhere, and the company is on its feet before they come."
 msgstr "Um cão late em algum lugar, e a companhia está de pé antes que cheguem."
 
-msgid "%s smells the cold earth before seeing them, and kicks everybody awake. The company stands ready round its fire."
-msgstr "%s sente o cheiro de terra fria antes de ver qualquer coisa, e acorda todos aos pontapés. A companhia espera pronta em volta da fogueira."
+msgid "%s smells the cold earth before seeing them, and kicks everybody awake. The fire goes out under a boot, and the company stands ready in the dark."
+msgstr "%s sente o cheiro de terra fria antes de ver qualquer coisa, e acorda todos aos pontapés. A fogueira se apaga sob uma bota, e a companhia espera pronta no escuro."
 
-msgid "%s hears a twig where nobody should be walking, and kicks everybody awake. The company stands ready round its fire."
-msgstr "%s ouve um graveto onde ninguém deveria andar, e acorda todos aos pontapés. A companhia espera pronta em volta da fogueira."
+msgid "%s hears a twig where nobody should be walking, and kicks everybody awake. The fire goes out under a boot, and the company stands ready in the dark."
+msgstr "%s ouve um graveto onde ninguém deveria andar, e acorda todos aos pontapés. A fogueira se apaga sob uma bota, e a companhia espera pronta no escuro."
 
 msgid "The camp wakes: they scramble for their weapons."
 msgstr "O acampamento acorda: todos correm para as armas."
@@ -18831,8 +18831,8 @@ msgstr "O acampamento acorda: todos correm para as armas."
 msgid "beside a fire"
 msgstr "ao lado de uma fogueira"
 
-msgid "(asleep: their defense counts for nothing)"
-msgstr "(dormindo: a defesa não conta)"
+msgid "(asleep or getting up: their defense counts for nothing)"
+msgstr "(dormindo ou levantando: a defesa não conta)"
 
 msgid "Nobody asleep next to them."
 msgstr "Ninguém dormindo ao lado."
@@ -18864,8 +18864,8 @@ msgstr "A companhia é pega dormindo em volta da fogueira."
 msgid "The garrison is asleep round its fire."
 msgstr "A guarnição dorme em volta da fogueira."
 
-msgid "The watch saw them coming: the company stands ready round its fire."
-msgstr "A vigia viu o bando chegando: a companhia espera pronta em volta da fogueira."
+msgid "The watch saw them coming: the fire is kicked out, and the company stands ready in the dark."
+msgstr "A vigia viu o bando chegando: a fogueira é apagada aos chutes, e a companhia espera pronta no escuro."
 
 msgid "Short of sleep after the night's watch, and already tired: %s."
 msgstr "Com sono depois da noite de vigia, e já com fadiga: %s."
@@ -18873,8 +18873,8 @@ msgstr "Com sono depois da noite de vigia, e já com fadiga: %s."
 msgid "Asleep: no defense at all; the first blow wakes the camp"
 msgstr "Dormindo: sem defesa nenhuma; o primeiro golpe acorda o acampamento"
 
-msgid "Getting up: acts from the second round, or at once if somebody beside them shakes them awake"
-msgstr "Levantando: age a partir da segunda rodada, ou na hora se alguém ao lado acordar"
+msgid "Getting up: no defense yet; acts from the second round, or at once if somebody beside them shakes them awake"
+msgstr "Levantando: ainda sem defesa; age a partir da segunda rodada, ou na hora se alguém ao lado acordar"
 
 msgid "Slept in their armor, half buckled: %d of its points do not count"
 msgstr "Dormiu de armadura, meio afivelada: %d dos pontos não contam"
@@ -18939,8 +18939,8 @@ msgstr "Clique para escolher quem vigia  [T]"
 msgid "Caught asleep!"
 msgstr "Pegos dormindo!"
 
-msgid "The watch is on its feet; everybody else wakes at the first blow and acts from the second round, or at once if somebody beside them shakes them awake. Body armor of the medium and heavy kinds counts for half: it is buckled on in the dark."
-msgstr "A vigia está de pé; os outros acordam no primeiro golpe e agem a partir da segunda rodada, ou na hora se alguém ao lado acordar. Armadura de corpo média e pesada conta pela metade: é afivelada no escuro."
+msgid "The watch is on its feet; everybody else wakes at the first blow, has no defense until on their feet and acts from the second round, or at once if somebody beside them shakes them awake. Body armor of the medium and heavy kinds counts for half: it is buckled on in the dark."
+msgstr "A vigia está de pé; os outros acordam no primeiro golpe, ficam sem defesa até estar de pé e agem a partir da segunda rodada, ou na hora se alguém ao lado acordar. Armadura de corpo média e pesada conta pela metade: é afivelada no escuro."
 
 msgid "It is night: %d%% to find the garrison asleep."
 msgstr "É noite: %d%% de chance de encontrar a guarnição dormindo."
@@ -19022,8 +19022,8 @@ msgstr "Caíram direitinho"
 msgid "%s comes along the way in a column, talking, weapons on their shoulders. Nobody in the company breathes."
 msgstr "%s: o bando vem pelo caminho em coluna, conversando, armas no ombro. Ninguém na companhia respira."
 
-msgid "The battle starts with the band in a column in the middle and the company hidden on both sides. You place each fighter first. Those of the band who fail a test of Initiative act last in the first round."
-msgstr "A batalha começa com o bando em coluna no meio e a companhia escondida dos dois lados. Antes, você posiciona cada combatente. Quem do bando falhar num teste de Iniciativa age por último na primeira rodada."
+msgid "The battle starts with the band in a column in the middle and the company hidden on both sides. You place each fighter first. Those of the band who fail a test of Initiative act last in the first round and have no defense until then."
+msgstr "A batalha começa com o bando em coluna no meio e a companhia escondida dos dois lados. Antes, você posiciona cada combatente. Quem do bando falhar num teste de Iniciativa age por último na primeira rodada e fica sem defesa até lá."
 
 msgid "Strength: %s — %s\nYour company: %d fighters (the wounded fight with the health they have)."
 msgstr "Poder: %s — %s\nSua companhia: %d combatentes (os feridos lutam com a vida que têm)."
@@ -19072,3 +19072,6 @@ msgstr "Posicione seus combatentes: clique em um (ou Tab), depois numa casa azul
 
 msgid "Ambush"
 msgstr "Emboscada"
+
+msgid "(caught off guard: their defense counts for nothing)"
+msgstr "(sem guarda: a defesa não conta)"

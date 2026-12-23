@@ -7,11 +7,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
-- **Now: step 36, hiding and surprise in battle** (`docs/hiding_and_surprise.md`, settled with the owner 2026-12-22: every suggested answer
-  accepted). **36a, lying low, 36b, the first blow from hiding, 36c, the bands' ambushes, 36d, the camp at night, and
-  36e, the company's own ambush, are done** (2026-12-22, save version 65). **Next: 36f**, the balance: the last part. **To paint**: one icon,
-  `art_source/gemini/lie_low_icon_prompts.md` (in the queue; a closed eye drawn in code until then). **Worth a look in play**: whether a turn spent lying low is
-  worth the first shot, whether finding a hidden shooter is tense or only slow.
+- **Step 36, hiding and surprise in battle, is done** (2026-12-22, `docs/hiding_and_surprise.md`, save version 65): lying low, the first blow, the
+  bands' ambushes, the camp at night, the company's own ambush, the balance. **To paint**: one icon, `art_source/gemini/lie_low_icon_prompts.md` (in the
+  queue; a closed eye drawn in code until then); *Shake awake* has none, its button shows its name. **Worth a look in play**: whether a turn spent
+  lying low is worth the first shot, whether an ambush feels fair, whether placing the fighters by hand beats the AI's placing, how often the
+  watch matters. **Next: step 39b** (below), or 40a, local co-op.
 - **Step 39, a tutorial** (`docs/tutorial.md`): small windows that explain a thing the first time it matters, and a Help window; **no
   tutorial battle** (the owner). **39a, the first six tips on the map, is done** (2026-12-22, no new save version). **Next: 39b**, the seven in
   battle, after step 36 (the same files); then 39c. No painting needed. **Worth a look in play**: a new campaign from its first
@@ -534,6 +534,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 36f, the balance of hiding and surprise** (2026-12-22, no new save version), and so all of step 36. About 2,800 battles on paired seeds; the
+  numbers, before and after, are in `docs/hiding_and_surprise.md` (*What the balance changed*). An ambush now costs the ambushed side about one
+  fight in seven (15 in 100, ±6), the company's own no longer loses it fights (+5, ±6, the AI placing), being caught asleep costs 12 (±6), a
+  sleeping lair is worth 8 (±6).
+  - Changed: the surprise's damage (+50%), who is caught off guard (more of them, with no defense until they act; the same for who is getting up), an
+    ambush from 3 tiles with no waiting turn, the company placed together on one side, the watch kicks the fire out, only shooters lie low on their
+    own in an ordinary battle.
+  - Tools: `--seeds=`, `--fast` and `tools/balance_compare.py`: a test battle takes about 5 seconds instead of 20, the same to the letter (checked
+    on three, every line of the log). `tools\balance_runs.ps1` is quicker with them too.
+  - The notes of 36c, 36d and 36e below were measured on 12 to 16 battles: these replace them.
 - **Step 36e, the company's own ambush** (2026-12-22, save version 65: a band on its guard). In a forest or in hills the company lies in wait (L); a band that
   comes within 6 tiles may walk in, by the table of the bands' ambushes, its own eyes, and who in the company can hide. Then the player
   places each fighter beside cover round its column before the first round: the first time the game lets the player choose where people stand.

@@ -5,10 +5,10 @@ extends RefCounted
 ## fails an Initiative test caught off guard: last to act in the first round. Step 36e: or the other way round, a band in the column and
 ## the company hidden, each of its fighters placed by the player first (Battle.State.PLACING).
 
-const NEAR := 4
+const NEAR := 3  # step 36f: one step and a blow away for the light (4 at first: only the shooters struck in the first round)
 const FAR := 7
 ## The chance to be ready: the Initiative less this, between 10 and 90%.
-const READY_LESS := 50
+const READY_LESS := 80  # step 36f: 50 at first, half of them ready, and an ambush hardly cost anything
 ## How far off each kind would lie, when there is cover there.
 const SHOOTER_AT := 5
 const CHIEF_AT := 6
@@ -75,7 +75,8 @@ func hide(enemies: Array, allies := false) -> void:
 	for i in order:
 		var c: Combatant = enemies[i]
 		var u := battle.put(c, hiders, Battle.NO_CELL, allies)
-		var side := 0 if placed[0] < placed[1] or (placed[0] == placed[1] and battle.rng.randf() < 0.5) else 1
+		# Step 36f: the company starts on one side, together (its player may spread it): split in two, the column beats it by halves.
+		var side := 0 if hiders == GameData.TEAM_PLAYER or placed[0] < placed[1] or (placed[0] == placed[1] and battle.rng.randf() < 0.5) else 1
 		if spots[side].is_empty():
 			side = 1 - side
 		var want := CHIEF_AT if _rank(c) == 2 else SHOOTER_AT if _rank(c) == 0 else NEAR
@@ -100,7 +101,7 @@ func hide(enemies: Array, allies := false) -> void:
 		placed[side] += 1
 		u.low = battle.fog and battle.grid.cover_beside(u.cell) and not GameData.kin_of(c.kit_id) == "undead"
 		if not c.weapon()["ranged"]:
-			u.low_rounds = BattleAI.LIE_LOW_ROUNDS - 1  # one turn to let them come, then out
+			u.low_rounds = BattleAI.LIE_LOW_ROUNDS  # (step 36f: out at once, not a turn later)
 	for u in battle.units:
 		if u.team == marchers():
 			battle.last_seen[u] = u.cell  # they watched them come

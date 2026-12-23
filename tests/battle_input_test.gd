@@ -222,7 +222,7 @@ func _test_ambushed() -> void:
 		_check(ours.all(func(u): return u.cell.y == rows.x or u.cell.y == rows.y) and ours.all(func(u): return absi(u.cell.x - Battle.MAP_W / 2) <= 5), "ambush: the company in a column two wide (%s)" % [run])
 		var above := theirs.filter(func(u): return u.cell.y < rows.x).size()
 		_check(above > 0 and above < theirs.size() and absi(above * 2 - theirs.size()) <= 2, "ambush: the enemy on both sides (%d of %d above)" % [above, theirs.size()])
-		_check(theirs.all(func(u): return ours.all(func(o): return BattleGrid.manhattan(o.cell, u.cell) >= BattleAmbush.NEAR or o == b.current)), "ambush: none nearer than 4 tiles")
+		_check(theirs.all(func(u): return ours.all(func(o): return BattleGrid.manhattan(o.cell, u.cell) >= BattleAmbush.NEAR or o == b.current)), "ambush: none nearer than 3 tiles")
 		for u in theirs:
 			all += 1
 			if not b.shown(u):
@@ -230,6 +230,7 @@ func _test_ambushed() -> void:
 		var caught := ours.filter(func(u): return u.off_guard)
 		var order := [b.current] + b.turn_queue
 		_check(caught.all(func(u): return order.find(u) >= order.size() - caught.size()), "ambush: whoever is caught off guard acts last")
+		_check(caught.all(func(u): return b.target_defense(theirs[0], u, false) == 0), "ambush: and has no defense until then (step 36f)")
 		if not caught.is_empty():
 			_check(b.hud._stance_text(caught[-1]).contains("Caught off guard"), "ambush: and the panel says so")
 		_check(b.hud._log.get_parsed_text().contains("lying in wait on both sides"), "ambush: said in the log")
@@ -262,18 +263,18 @@ func _test_camp_at_night() -> void:
 		var ours := b.units.filter(func(u): return u.team == GameData.TEAM_PLAYER)
 		var theirs := b.units.filter(func(u): return u.team == GameData.TEAM_ENEMY)
 		var fire := b.grid.fire
-		_check(fire.x >= 0 and not b.grid.is_walkable(fire) and b.unit_at(fire) == null and b.grid.lit(fire + Vector2i(2, 1)) and not b.grid.lit(fire + Vector2i(3, 1)),
-			"camp: a fire nobody stands on, its light three tiles round (%s)" % state)
 		_check(ours.size() == b._player_start and theirs.size() == b._enemy_roster.size(), "camp: everybody has a tile (%s)" % state)
-		_check(b.tile_tip(fire, GameData.TEAM_PLAYER).contains("camp's fire"), "camp: the fire's tooltip")
-		var watcher: BattleUnit = ours[0]
-		_check(b.sight_to(watcher, fire) == watcher.data.sight() and b.sight_of(watcher) == watcher.data.sight() - 3, "camp: what the fire lights is seen as by day")
-		if state == "up":
-			_check(b.camp.down().is_empty() and ours.any(func(u): return b.grid.lit(u.cell)), "camp: the watch saw them: everybody up, the fire among them")
+		if state == "up":  # step 36f: the fire kicked out
+			_check(b.camp.down().is_empty() and b.grid.fire.x < 0 and not b.grid.lit(ours[0].cell), "camp: the watch saw them: everybody up, the fire out")
 			_check(b.hud._log.get_parsed_text().contains("The watch saw them"), "camp: said in the log")
 			b.queue_free()
 			await get_tree().process_frame
 			continue
+		_check(fire.x >= 0 and not b.grid.is_walkable(fire) and b.unit_at(fire) == null and b.grid.lit(fire + Vector2i(2, 1)) and not b.grid.lit(fire + Vector2i(3, 1)),
+			"camp: a fire nobody stands on, its light three tiles round (%s)" % state)
+		_check(b.tile_tip(fire, GameData.TEAM_PLAYER).contains("camp's fire"), "camp: the fire's tooltip")
+		var watcher: BattleUnit = ours[0]
+		_check(b.sight_to(watcher, fire) == watcher.data.sight() and b.sight_of(watcher) == watcher.data.sight() - 3, "camp: what the fire lights is seen as by day")
 		var side: Array = ours if state == "asleep" else theirs
 		var other: Array = theirs if state == "asleep" else ours
 		var down: Array = side.filter(func(u): return u.asleep)
@@ -300,6 +301,7 @@ func _test_camp_at_night() -> void:
 		_check(not sleeper.asleep and b.turn_queue[0] == sleeper and mate.ap == mate.data.max_ap - 2 and sleeper.sprite.rotation == 0.0, "camp: awake, and next to act, for 2 AP")
 		b.camp.noise()
 		_check(side.all(func(u): return not u.asleep) and down[1].groggy and b.hud._stance_text(down[1]).contains("Getting up"), "camp: the first blow wakes them all; they are getting up")
+		_check(b.target_defense(other[0], down[1], false) == 0, "camp: with no defense until they are up (step 36f)")
 		b.camp.all_up()
 		_check(b.camp.down().is_empty(), "camp: up by the second round")
 		b.queue_free()
@@ -331,7 +333,7 @@ func _test_placing() -> void:
 	_check(b.state == Battle.State.PLACING and b.round_number == 0 and b.current != null and b.current.is_company(), "placing: before the first round, one of the company picked")
 	_check(theirs.all(func(u): return u.cell.y == b.ambush.rows.x or u.cell.y == b.ambush.rows.y) and theirs.size() == b._enemy_roster.size(), "placing: the band in its column")
 	_check(ours.size() == b._player_start and ours.all(func(u): return b.ambush.place_block_reason(u, u.cell) == "" and u.low), "placing: the company already hidden, each where they may be (%s)" % [ours.map(func(u): return b.ambush.place_block_reason(u, u.cell))])
-	_check(ours.any(func(u): return u.cell.y < b.ambush.rows.x) and ours.any(func(u): return u.cell.y > b.ambush.rows.y), "placing: on both sides")
+	_check(ours.all(func(u): return u.cell.y < b.ambush.rows.x) and b.ambush.places_for(ours[0]).any(func(c): return c.y > b.ambush.rows.y), "placing: together on one side, the other open to them")
 	_check(not b.hud._btn_end.disabled and b.hud._btn_end.text.contains("Begin") and b.hud._btn_retreat.disabled, "placing: only Begin")
 	var us := b.current
 	var free := b.ambush.places_for(us).filter(func(c): return c != us.cell)

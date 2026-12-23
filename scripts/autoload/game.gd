@@ -6,7 +6,7 @@ extends Node
 ## the gold and the map are kept here. Use it from any script: Game.gold, Game.company...
 ##
 ## Debug options (write them after "--" on the command line):
-##   --seed=N             same campaign/battle every time
+##   --seed=N             same campaign/battle every time; --seeds=1,2,3: a standalone battle with each, in one go; --fast: drawing nothing (36f)
 ##   --speed=N            speeds up game time
 ##   --autoplay           the AI controls your company in battles
 ##   --auto-travel        on the map, the company hunts the nearest warband on its own
@@ -192,6 +192,10 @@ var open_town := false
 ## --open-town=KIND: the first settlement of that kind (village, town, city, castle) rather than the first one.
 var open_town_kind := ""
 var quit_on_end := false
+## Step 36f, for the balance runs: --seeds=1,2,3 plays the standalone battle again with each seed in one go (no starting the game each time);
+## --fast draws nothing and keeps no side panel nor log window, which took most of a headless battle's time. The battles are the same.
+var debug_seeds: Array = []
+var debug_fast := false
 var screenshot_path := ""
 var screenshot_delay := 1.5
 var start_new_game := false
@@ -417,6 +421,11 @@ func _ready() -> void:
 			debug_battle_terrain = arg.get_slice("=", 1)
 		elif arg.begins_with("--retreat-round="):
 			debug_retreat_round = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--seeds="):
+			debug_seeds = Array(arg.get_slice("=", 1).split(",")).map(func(s): return int(s))
+			debug_seed = debug_seeds.pop_front()
+		elif arg == "--fast":
+			debug_fast = true
 		elif arg.begins_with("--seed="):
 			debug_seed = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--speed="):

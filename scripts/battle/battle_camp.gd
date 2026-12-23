@@ -2,14 +2,14 @@ class_name BattleCamp
 extends RefCounted
 ## Step 36d: a battle at a camp by night: its fire, which lights LIGHT tiles round it for both sides, and a side caught asleep round it
 ## (the company's by a band, or a lair's garrison by the company): the watch on its feet at the edge of the light, the others lying by the
-## fire. They wake at the first blow and act from the second round, or at once when somebody beside them shakes them awake. Whoever
+## fire. They wake at the first blow and act from the second round, with no defense until then (step 36f), or at once when somebody beside them shakes them awake. Whoever
 ## slept fights with body armor of the medium or heavy kinds half buckled.
 
 const LIGHT := 3
 ## How far from the fire the sleepers lie, and the watch stands; how near the attackers are to the nearest of them.
 const SLEEP_FAR := 3
 const WATCH_AT := 4
-const NEAR := 4
+const NEAR := 4  # (step 36f: 5 and 6 cost the company as much)
 ## The company, which picks its moment, creeps nearer to a garrison asleep: one step and a blow.
 const CREEP := 3
 
@@ -32,15 +32,6 @@ func light_fire(at: Vector2i) -> void:
 				best = d
 				fire = c
 	battle.grid.fire = fire
-
-
-## The fire among a side standing in its usual lines.
-func light_among(team: int) -> void:
-	var sum := Vector2.ZERO
-	var ours := battle.units.filter(func(u): return u.team == team)
-	for u in ours:
-		sum += Vector2(u.cell)
-	light_fire(Vector2i((sum / maxf(1.0, ours.size())).round()))
 
 
 ## A side asleep round a fire in the middle of the board, "watch" of them on their feet at the edge of its light. "groups": [[combatants,

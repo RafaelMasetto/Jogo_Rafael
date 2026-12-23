@@ -180,7 +180,8 @@ func log_message(text: String) -> void:
 	if text.contains(UNSEEN_MARK) and not text.contains("[url=unit:"):
 		return
 	text = text.replace(UNSEEN_MARK, "")
-	_log.append_text(Glossary.linked(text) + "\n")  # step 21a: the terms in it explain themselves on hover
+	if not Game.debug_fast:
+		_log.append_text(Glossary.linked(text) + "\n")  # step 21a: the terms in it explain themselves on hover
 	if Game.print_battle_log:
 		print("  | ", _strip_bbcode(text))
 
@@ -297,6 +298,8 @@ func _light_queue() -> void:
 
 
 func show_unit(u: BattleUnit) -> void:
+	if Game.debug_fast:
+		return
 	if u == null or not is_instance_valid(u) or u.data == null:
 		return
 	_shown_unit = u
@@ -646,11 +649,11 @@ func _stance_text(u: BattleUnit) -> String:
 	if u.asleep:  # step 36d
 		parts.append(tr("Asleep: no defense at all; the first blow wakes the camp"))
 	elif u.groggy:
-		parts.append(tr("Getting up: acts from the second round, or at once if somebody beside them shakes them awake"))
+		parts.append(tr("Getting up: no defense yet; acts from the second round, or at once if somebody beside them shakes them awake"))
 	if u.unbuckled > 0:
 		parts.append(tr("Slept in their armor, half buckled: %d of its points do not count") % u.unbuckled)
 	if u.off_guard:  # step 36c
-		parts.append(tr("Caught off guard: acts last this round"))
+		parts.append(tr("Caught off guard: acts last this round, and has no defense until then"))
 	if u.low:  # step 36a
 		parts.append(tr("Lying low: seen only from %d tile(s) away (%s)") % [u.low_from, u.low_why])
 		if u.low_seen and u.team == GameData.TEAM_PLAYER:

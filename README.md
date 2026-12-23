@@ -200,9 +200,9 @@ or just open `project.godot` in an installed Godot 4.7.
   - **Seen in time**: the window says who saw it and how, and the battle is the usual one. **Not seen**: "Ambush!", and what would have helped.
     A band that simply catches the company says "Attacked!".
   - **The battle** (`BattleAmbush`): the company starts in a column two wide in the middle of the field, a wagon and the shooters inside it;
-    the enemy lies low beside cover on both sides, 4 to 7 tiles off, the chief behind. Each of the company tests Initiative (its value
-    less 50, in %, from 10 to 90): whoever fails is **caught off guard** and acts last in the first round. The ambushers' shooters shoot
-    from hiding, the others wait a turn and rush.
+    the enemy lies low beside cover on both sides, 3 to 7 tiles off, the chief behind. Each of the company tests Initiative (its value
+    less 80, in %, from 10 to 90): whoever fails is **caught off guard**: acts last in the first round and has no defense until then. The
+    ambushers shoot from hiding, or rush out of it, at once.
   - A beaten ambush is worth **a third more Glory**.
 - **The company's own ambush** (step 36e; **L**, or the *Ambush* button, which stands in *Pause*'s place while the company is still in a
   forest or in hills): the company lies in wait and time passes. Not in the open, not alone, not with people or cargo to escort. Bands do not notice
@@ -214,8 +214,8 @@ or just open `project.godot` in an installed Godot 4.7.
     it is on its guard for a day.
   - **They walk in**: a window asks whether to spring it or let them pass.
   - **The battle**: the band in a column in the middle, its slow caught off guard (as the company is in theirs), the company lying low on both sides.
-    **You place your fighters first** (`Battle.State.PLACING`): click one (or Tab), then a blue tile: beside cover, 4 to 7 tiles from
-    the band and farther than they are seen from (heavy armor: 6 or 7). Any other tile says why not. Space begins. Allies
+    **You place your fighters first** (`Battle.State.PLACING`): click one (or Tab), then a blue tile: beside cover, 3 to 7 tiles from
+    the band and farther than they are seen from (light armor from 3, heavy 6 or 7). They start together on one side. Any other tile says why not. Space begins. Allies
     place themselves.
 - **The night watch** (step 36d, `NightWatch`; **T**, or the *Watch* button beside *Camp*): in camp from 21:00 to 5:00 **one in four of the
   company keeps watch** (rounded up). The company picks the freshest by itself (who watched longest ago, then the healthiest, not the injured), or
@@ -224,12 +224,13 @@ or just open `project.godot` in an installed Godot 4.7.
   - **A band that reaches the camp at night is seen coming** 60% of the time: +10% for each good pair of eyes on watch (the same as
     against ambushes), +10% on open ground, goblins and spiders -15%, orcs +20%, -20% for each watcher short of one in four; with nobody on
     watch, never. Never caught asleep in the first ten days, within five days of another surprise, or where no ambush could be.
-  - **Seen** ("To arms!"): the usual lines, the camp's **fire** among the company. It lights 3 tiles round it: whoever stands there is seen as by
-    day, by both sides; nobody stands on it, shots pass over it, and beside it one hides worse by a tile.
+  - **Seen** ("To arms!"): the usual lines, the fire kicked out: a night battle like any other.
   - **Caught asleep** (`BattleCamp`): the company lies round its fire, the watch on its feet at the edge of the light, the band 4 tiles off and more, from
-    one side. Asleep they have no defense, see nothing and take no turn; **the first blow wakes them all**, and they act **from the second
-    round**, or at once when a friend beside them spends 2 AP to **Shake** them **awake**. Whoever slept in a body armor of the medium or
+    one side. Asleep they have no defense, see nothing and take no turn; **the first blow wakes them all**, but they have no
+    defense until they are on their feet, and act **from the second round**, or at once when a friend beside them spends 2 AP to **Shake** them **awake**. Whoever slept in a body armor of the medium or
     heavy kinds has half of its points in that battle; light armor counts whole.
+  - **The fire** lights 3 tiles round it: whoever stands there is seen as by day, by both sides; nobody stands on it, shots pass over it, and
+    beside it one hides worse by a tile.
   - **A sleeping lair**: the garrison of a bandit camp, a goblin den or an orc warcamp attacked at night may be asleep by the same rules (the company creeps up to 3 tiles; its
     watch sees the company 60%, 75% and 40% of the time); the lair's window says the chance. After an attack it is on its guard for 3
     days. The undead and beasts never sleep.
@@ -1744,14 +1745,14 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   - **On the board**: they are half clear, with a **closed eye** beside the health bar; the eye is open and red once an enemy
     the company knows of sees them. Hovering them marks in orange the tiles they are seen from; the side panel and the mark's
     tooltip say from how far and why. An enemy lying low and not found is simply not there, as in the fog.
-  - **The first blow from hiding** (step 36b) at someone whose side does not see them is a **surprise**: **+15% to hit, a quarter more
-    damage, no parry**, and a hit tests the target's Resolve as a wound below half their Health does (`Battle.from_hiding`,
+  - **The first blow from hiding** (step 36b) at someone whose side does not see them is a **surprise**: **+15% to hit, half as much
+    damage again, no parry**, and a hit tests the target's Resolve as a wound below half their Health does (`Battle.from_hiding`,
     `GameData.SURPRISE_*`). One blow: a second target, the other hand or another shot is seen coming. A blow by hand
     may end **a rush of up to 3 tiles** out of hiding (`RUSH_FROM_HIDING`); a longer walk, or walking before a shot, spoils it. A wolf that smells them, or a spider that feels them, is not surprised. With Quick
     reflexes the bigger of the two bonuses counts whole and the other for half. The odds' tooltip names it and says how likely the
     target is to keep their nerve; the log says "never saw it coming".
-  - **The enemy does it too** (`BattleAI.waits_in_hiding`): a shooter or a light fighter who knows of nobody and stands beside cover
-    lies in wait, three turns a battle at most; a lair's garrison that holds its ground holds it lying low, whatever the Load;
+  - **The enemy does it too** (`BattleAI.waits_in_hiding`): a shooter who knows of nobody and stands beside cover
+    lies in wait, three turns a battle at most (its light melee fighters only in an ambush: step 36f); a lair's garrison that holds its ground holds it lying low, whatever the Load;
     never the undead. **A shooter with nobody in reach goes into cover on its way** (step 36b,
     `cover_pick`), if that costs it no more than a tile of ground, and lies low there for the first shot; it stays down while there is
     nobody it could walk to and shoot. The others wait to rush whoever comes within 6 tiles, and get up if nobody
@@ -2223,6 +2224,7 @@ tools/kit_stats.gd            prints every kit's average stats and level against
                               (--rolls=N, --kits=a,b), or with --skills the skills they know, or with --fatigue
                               their Endurance, the gear's fatigue, the pool, the blow's cost, how many blows a fresh
                               pool holds and how many come back a turn (19e)
+tools/balance_compare.py      compares setups of the standalone battle on the same seeds, many at once (36f; Python)
 tools/balance_runs.ps1        plays standalone battles with the AI on both sides, every faction and strength, with
                               the actions and with --plain-ai, and sums up the wins and the actions used (17e), and
                               how each side tired (19e: the battle's FATIGUE line); since 18h with -CompanyLevel N
@@ -2804,6 +2806,10 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--houses=N`: how many noble houses (adds castles if needed)
 - `--retreat-round=N`: (with `--autoplay`) the company retreats on round N of each battle
 - `--battle-log`: prints the combat log to the console
+- `--seeds=1,2,3`: (standalone battle, with `--autoplay --quit-on-end`) plays one battle with each seed in one go; `--fast`: draws nothing and
+  keeps no side panel, for headless runs (step 36f). Both leave the battles exactly as they were. **`tools/balance_compare.py`** (Python) uses
+  them to play several setups on the same seeds, a dozen battles at once, and says how much each differs from the first and how sure that
+  is: `python tools/balance_compare.py 1-24 "plain=--no-hiding;ambushed=--ambush;ours=--ambush=ours"`; `tools\balance_runs.ps1` draws nothing either
 - `--plain-ai`: the AI fights as before step 17 (the plain blow, the Shield Wall and the War Cry only), to compare
   in the balance runs: `tools\balance_runs.ps1` plays standalone battles with `--autoplay` for each faction and
   strength over a few seeds, with every action and with `--plain-ai`, and prints the company's wins, the rounds,

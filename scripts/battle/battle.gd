@@ -274,7 +274,7 @@ func _ready() -> void:
 	_player_start = _player_roster.size()
 	if camp != null:  # step 36d
 		hud.log_message("[color=#e0b060]%s[/color]" % (tr("The company is caught asleep round its fire.") if camp.down().any(func(u): return u.team == GameData.TEAM_PLAYER) \
-			else tr("The garrison is asleep round its fire.") if not camp.down().is_empty() else tr("The watch saw them coming: the company stands ready round its fire.")))
+			else tr("The garrison is asleep round its fire.") if not camp.down().is_empty() else tr("The watch saw them coming: the fire is kicked out, and the company stands ready in the dark.")))
 	elif campaign:
 		_short_of_sleep()
 	if ambush != null and ambush.hiders == GameData.TEAM_PLAYER and not autoplay and Game.autoplay_rounds <= 0:
@@ -565,6 +565,9 @@ func _build_scene(terrain_kind: String) -> void:
 
 	hud = BattleHUD.new()
 	add_child(hud)
+	if Game.debug_fast:  # step 36f: nobody is watching
+		board_clip.visible = false
+		hud.visible = false
 	hud.is_shown = shown  # step 34a: hidden enemies are a `?` in the turn order
 	hud.set_light(light(), GameData.light_kind(battle_hour) if fog else "day")  # step 34d
 	if light() != 0:
@@ -636,7 +639,7 @@ var ambush: BattleAmbush = null
 var camp: BattleCamp = null
 
 
-## Step 36d: lays out a battle at a camp by night. "state": "up" (the watch saw the band: the usual lines, the fire among the company), "asleep"
+## Step 36d: lays out a battle at a camp by night. "state": "up" (the watch saw the band: the usual lines, the fire out), "asleep"
 ## (the company caught) or "lair" (the garrison caught by the company). "watch": who of the company is on it.
 func _spawn_camp(state: String, ours: Array, allies: Array, watch: Array) -> void:
 	camp = BattleCamp.new(self)
@@ -653,7 +656,7 @@ func _spawn_camp(state: String, ours: Array, allies: Array, watch: Array) -> voi
 			_spawn_army(ours, GameData.TEAM_PLAYER)
 			_spawn_army(allies, GameData.TEAM_PLAYER, true)
 			_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
-			camp.light_among(GameData.TEAM_PLAYER)
+			pass  # step 36f: the watch kicked the fire out (lit, it showed the company to a band in the dark, and cost it one fight in four)
 
 
 ## Puts a fighter on the board.
@@ -2468,8 +2471,10 @@ func _attack_tooltip(attacker: BattleUnit, target: BattleUnit) -> String:
 		var guard := guard_bonus(target)
 		if guard > 0:
 			lines.append("   " + tr("(shieldmate next to the target: −%d%%)") % guard)
-	if target.asleep:
-		lines.append("   " + tr("(asleep: their defense counts for nothing)"))  # step 36d
+	if target.off_guard:
+		lines.append("   " + tr("(caught off guard: their defense counts for nothing)"))  # step 36f
+	elif target.asleep or target.groggy:
+		lines.append("   " + tr("(asleep or getting up: their defense counts for nothing)"))  # step 36d
 	elif target.opened:
 		lines.append("   " + tr("(guard open: their defense counts for nothing)"))
 	elif wall_cover(target) > 0:
@@ -3048,8 +3053,8 @@ func breaks_shield(attacker: BattleUnit, action := "") -> bool:
 ## next to it, + a Parry against blows. "at_cell": where the target is (or would be); by default, its own tile.
 ## A shield hooked aside (17b) counts for nothing.
 func target_defense(attacker: BattleUnit, target: BattleUnit, ranged: bool, at_cell := NO_CELL, action := "") -> int:
-	if target.asleep:
-		return 0  # step 36d
+	if target.asleep or target.groggy or target.off_guard:
+		return 0  # step 36d; step 36f: nor until they are up, nor caught off guard until they have acted
 	if target.opened:
 		return 0  # step 18c: a False blow opened its guard
 	var value := target.data.defense(ranged) + trait_position_defense(target, at_cell)  # step 22a
@@ -7074,6 +7079,10 @@ func _check_battle_end() -> bool:
 	print("ACTIONS: %s" % tally_summary())
 	if campaign and autoplay:
 		get_tree().create_timer(1.0).timeout.connect(_on_restart_requested)
+	elif Game.quit_on_end and not Game.debug_seeds.is_empty():
+		Game.debug_seed = Game.debug_seeds.pop_front()  # step 36f: the next one
+		print("SEED: %d" % Game.debug_seed)
+		get_tree().reload_current_scene.call_deferred()
 	elif Game.quit_on_end:
 		get_tree().create_timer(0.5, true, false, true).timeout.connect(get_tree().quit)
 	return true

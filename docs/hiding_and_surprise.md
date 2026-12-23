@@ -3,8 +3,9 @@
 The owner (2026-12-19), a step of its own after the fog of war: a fighter standing still by trees seen only from nearer; a band
 that ambushes the company starting unseen in cover; a camp caught asleep.
 
-**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, 36b, the first blow, 36c, the bands' ambushes, 36d, the camp at night, and 36e, the
-company's own ambush, are in the game; 36f, the balance, is left.** The numbers about the ground come
+**Settled with the owner** (2026-12-22: every suggested answer accepted, at the end). **36a, lying low, 36b, the first blow, 36c, the bands' ambushes, 36d, the camp at night, 36e, the
+company's own ambush, and 36f, the balance, are in the game: the step is done** (what 36f changed is in its own section, near the end; where it
+differs from the text before it, it counts). The numbers about the ground come
 from 300 battlefields made by the game's own generator (60 of each kind).
 
 ## In short
@@ -157,6 +158,29 @@ days: a young company's month stays gentle.
 - No ambush for the bandits' first weak bands, none on a contract's last mile twice, none twice within five days.
 - The balance runs of 36f hold the whole of it: an ambushed company of the right size should win about **one fight in five fewer** than the
   same company in line, not more.
+
+## What the balance changed (36f)
+
+Some 2,800 battles, the AI playing both sides, each setup on the same seeds; the last line of each on 48 seeds and two factions (bandits and
+goblins, Strong, against six at level 2, in a forest) that no choice was made from, but for one: the sleepers' lack of defense while getting up was settled on them. ± is the standard error.
+
+| | At first | Now, on fresh seeds |
+|---|---|---|
+| The company ambushed | won 8 in 100 fewer | **15 fewer (±6)**, a whole fighter fewer left |
+| The company's own ambush | 19 *fewer* | **5 more (±6)**, the AI placing its people |
+| Caught asleep | not measured on these seeds | **12 fewer (±6)**, 0.8 fighters fewer left |
+| A lair asleep, against the same awake | | **8 more (±6)**, 0.75 fighters more left |
+| The watch sees the band | 27 fewer than a plain night battle | the plain night battle |
+| The enemy hiding by itself | it made it weaker | 6 more for the company (±5): no telling it from none |
+
+- **The surprise**: half as much damage again, not a quarter (it went into the armor).
+- **Caught off guard**: no defense until they have acted, and the test is the Initiative less 80, not 50. The same for sleepers who are getting up.
+- **An ambush** begins 3 tiles off (for who is seen from 2), one step and a blow, and nobody waits a turn. The company starts together on one side:
+  split round a column, it is beaten by halves; its player may still spread it.
+- **The watch kicks the fire out.** Lit among the company, or even well before it, the fire took away the dark that protects who waits.
+- **Outside an ambush only shooters lie low by themselves**: light melee fighters who did were missing where their side fought.
+- What was tried and made no difference: the ambushed losing action points as well, more distance between a band and a sleeping camp (4, 5 or
+  6 tiles), the ambushers kept closer together.
 
 ## The parts (a draft)
 

@@ -1214,7 +1214,7 @@ func show_encounter(party: EnemyParty, initiated: bool, ambush := {}, night := {
 		told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var tip := Ambush.tip(ambush["odds"])
 		if state == "caught":
-			tip = tr("The company starts in a column in the middle, the enemy hidden on both sides. Whoever fails a test of Initiative acts last in the first round. Beaten, an ambush is worth a third more Glory.") + "\n\n" + tip
+			tip = tr("The company starts in a column in the middle, the enemy hidden on both sides. Whoever fails a test of Initiative acts last in the first round and has no defense until then. Beaten, an ambush is worth a third more Glory.") + "\n\n" + tip
 		told.tooltip_text = tip
 		title.tooltip_text = tip
 		for l in [told, title]:
@@ -1227,7 +1227,7 @@ func show_encounter(party: EnemyParty, initiated: bool, ambush := {}, night := {
 		told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var tip := NightWatch.tip(night["odds"])
 		if caught:
-			tip = tr("The watch is on its feet; everybody else wakes at the first blow and acts from the second round, or at once if somebody beside them shakes them awake. Body armor of the medium and heavy kinds counts for half: it is buckled on in the dark.") + "\n\n" + tip
+			tip = tr("The watch is on its feet; everybody else wakes at the first blow, has no defense until on their feet and acts from the second round, or at once if somebody beside them shakes them awake. Body armor of the medium and heavy kinds counts for half: it is buckled on in the dark.") + "\n\n" + tip
 		told.tooltip_text = tip
 		title.tooltip_text = tip
 		for l in [told, title]:
@@ -1253,7 +1253,7 @@ func show_laid(party: EnemyParty, odds: Dictionary) -> void:
 	_modal_box.add_child(title)
 	var told := UIStyle.wrapped_label(tr("%s comes along the way in a column, talking, weapons on their shoulders. Nobody in the company breathes.") % party.display_name, 15, UIStyle.GOLD)
 	told.name = "LaidLine"
-	var tip := tr("The battle starts with the band in a column in the middle and the company hidden on both sides. You place each fighter first. Those of the band who fail a test of Initiative act last in the first round.") + "\n\n" + Ambush.laid_tip(odds)
+	var tip := tr("The battle starts with the band in a column in the middle and the company hidden on both sides. You place each fighter first. Those of the band who fail a test of Initiative act last in the first round and have no defense until then.") + "\n\n" + Ambush.laid_tip(odds)
 	for l in [title, told]:
 		l.tooltip_text = tip
 		l.mouse_filter = Control.MOUSE_FILTER_PASS

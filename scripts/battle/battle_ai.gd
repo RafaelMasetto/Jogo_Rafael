@@ -1086,12 +1086,13 @@ const LIE_LOW_ROUNDS := 3
 const RUSH_NEAR := 6
 
 
-## Step 36a: would "unit" lie low here (or stay so) rather than walk on? A shooter or a light Load, or anyone of a lair's garrison that
+## Step 36a: would "unit" lie low here (or stay so) rather than walk on? A shooter (step 36f: the light melee fighters only in an ambush: lying
+## low while the others went on, they made their side weaker), or anyone of a lair's garrison that
 ## still holds its ground; beside cover, for LIE_LOW_ROUNDS turns at most. Never the undead, who do not hide, nor beasts.
 func waits_in_hiding(unit: BattleUnit) -> bool:
 	if not _may_hide(unit):
 		return false
-	if not battle.garrison_holding(unit) and not unit.data.weapon()["ranged"] and unit.data.load_band() != "light":
+	if not battle.garrison_holding(unit) and not unit.data.weapon()["ranged"] and (unit.data.load_band() != "light" or battle.ambush == null):
 		return false
 	return unit.low or (battle.can_hide_here(unit) and battle.can_use_ability(unit, "lie_low"))
 

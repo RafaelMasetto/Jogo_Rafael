@@ -46,8 +46,8 @@ foreach ($faction in $Factions) {
     foreach ($strength in $Strengths) {
         foreach ($mode in $Modes) {
             for ($seed = 1; $seed -le $Seeds; $seed++) {
-                $gameArgs = @("--headless", "--path", $root, "res://scenes/battle.tscn", "--", "--lang=en", "--autoplay",
-                    "--speed=30", "--quit-on-end", "--battle-log", "--seed=$seed", "--enemies=${faction}:$strength",
+                $gameArgs = @("--headless", "--fixed-fps", "5", "--path", $root, "res://scenes/battle.tscn", "--", "--lang=en", "--autoplay",
+                    "--speed=300", "--fast", "--quit-on-end", "--battle-log", "--seed=$seed", "--enemies=${faction}:$strength",
                     "--save-dir=user://saves_teste")
                 if ($mode -eq "plain") { $gameArgs += "--plain-ai" }
                 if ($CompanyLevel -gt 1) { $gameArgs += "--company-level=$CompanyLevel" }

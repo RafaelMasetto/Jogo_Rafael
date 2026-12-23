@@ -281,8 +281,8 @@ static func icon(id: String) -> Control:
 	if ResourceLoader.exists(path):
 		var rect := TextureRect.new()
 		rect.texture = load(path)
-		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		rect.custom_minimum_size = Vector2(ICON, ICON)
+		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE  # the click is the tile's
 		rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		return rect

@@ -1762,7 +1762,7 @@ func _logged(text: String) -> bool:
 
 
 ## The painted pictures of the places (step 14b, PlacePictures): the 42 names they can have (40 before step 26), every picture in
-## the folder is one of them and is a 3:1 strip, every settlement, warband and lair asks for one of them, and a
+## the folder is one of them and is a 3:1 strip, every settlement, place, warband and lair asks for one of them, and a
 ## picture not painted yet gives no picture (the window shows none).
 func _test_place_pictures() -> void:
 	var names := {"tavern": true, "market": true, "quartermaster": true, "game_over": true}
@@ -1773,7 +1773,12 @@ func _test_place_pictures() -> void:
 		names["encounter_" + faction] = true
 	for kind in Lair.KINDS:
 		names["lair_" + kind] = true
-	_check(names.size() == 44, "44 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
+	for id in ["inn", "smith", "surgeon", "kennel"]:  # steps 42a, 43a: the places with a page of their own (TownPages.page)
+		names["place_" + id] = true
+	for id in Facilities.kinds_open():
+		_check(names.has("place_" + id), "the %s has its picture" % id)
+		_check(TownPages.icon(id) != null or id == "kennel", "and its icon (the kennel's is on the sheet still to paint)")
+	_check(names.size() == 48, "48 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
 	var painted := 0
 	for file in DirAccess.get_files_at(PlacePictures.DIR):
 		if not file.ends_with(".jpg"):

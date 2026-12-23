@@ -3782,7 +3782,9 @@ func _test_kennel() -> void:
 	var led: String = m.pet.display_name
 	var d: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
 	d["pets"].append({"kit_id": "dire_wolf"})
+	d["pets"][0]["look_id"] = "wolf_mangy"
 	_check(Game.apply_save_dict(d) and Game.company[0].pet != null and Game.company[0].pet.display_name == led and Game.pets.size() == 1, "led and resting, saved")
+	_check(Game.pets[0].look_id == Game.pets[0].kit_id, "one saved with a wolf's look has its own now")
 	town = Game.world.towns[town.id]
 	_check(town.kennel.size() == 2 and town.kennel.all(func(p): return Pets.is_pet(p)), "and the kennel's")
 	m = Game.company[0]

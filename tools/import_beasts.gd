@@ -26,6 +26,8 @@ const LOOKS := {
 	# The pilot of figures from Gemini with no PixelLab sprite (2026-12-20): the gold ant, from its two 12-frame sheets.
 	"ant_gold": "ant_1_gold/east.png", "ant_red": "ant_2_red/east.png",
 	"ant_soldier": "ant_3_soldier/east.png", "ant_queen": "ant_4_queen/east.png",
+	# Step 43a: stills shrunk from the dogs' design pictures (tools/still_from_design.py), until their sheets are painted.
+	"war_dog": "dog_1_war/east.png", "bull_mastiff": "dog_2_mastiff/east.png",
 	"spiderling": "spider_6_spiderling/east.png",  # step 38d: from its two 12-frame sheets
 }
 

@@ -2239,9 +2239,11 @@ assets/units/weapons/         the weapons the figures hold (one PNG each, from P
                               a sword 27 px beside a 45 px man; the lengths in tools/weapon_art.gd)
 assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spiders, boars and the cargo wagon (one PNG per look,
                               from PixelLab; tools/import_beasts.gd); the animated
-                              looks' strips of frames in anim/<look>/
+                              looks' strips of frames in anim/<look>/; the two dogs (43a) are stills shrunk from their design
+                              pictures by tools/still_from_design.py until their sheets are painted
 assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons;
                               the bridge and ford from Pixel Engine
+assets/ui/facility_icons/     the settlement window's tiles, one PNG per place, 48x48 (Gemini, settlement_places_prompts.md)
 assets/ui/item_icons/         the accessories' and gloves' icons, one PNG per item id, 32x32 (Gemini, armor sheets A and
                               B, step 33f-2; the Tusk of the First Chief from Pixel Engine)
 assets/ui/goods_icons/        step 32f: the trade goods' and valuables' painted icons (by id; until painted, drawn): 46 of 48 in

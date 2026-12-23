@@ -1,7 +1,9 @@
 # The company's animals: Gemini prompts (step 43a, the war dog and the bull mastiff)
 
-The two animals every kennel can sell since step 43a (`docs/pets.md`): **the war dog** (`war_dog`, everywhere) and **the bull mastiff** (`bull_mastiff`, the Heartlands). Until they are painted, three of the wolves' looks stand in for them, so
-on the board a company's dog looks like an enemy's wolf: **that is what these pictures must cure**. Their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) come first and are repeated here in full.
+The two animals every kennel can sell since step 43a (`docs/pets.md`): **the war dog** (`war_dog`, everywhere) and **the bull mastiff** (`bull_mastiff`, the Heartlands). Three of the wolves' looks stood in for them at first, so
+on the board a company's dog looked like an enemy's wolf: **that is what these pictures cure**. Their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) come first and are repeated here in full.
+
+**Painted and in (2026-12-23)**: both designs, which hold as they are (attach them as they came), and the kennel. Until the sheets are in, the game shows the designs themselves shrunk to the board (`tools/still_from_design.py`), the war dog 32 pixels high, the mastiff 33.
 
 **Ten pictures**, in this order: for each dog a design still, sheet A (the idle and the run), sheet B (the bite and the death) and its own actions; then the nine icons; then the kennel's picture for the town's page.
 
@@ -19,7 +21,7 @@ on the board a company's dog looks like an enemy's wolf: **that is what these pi
 **No dog attached to a dog.** Each design still attaches only the brown boar's sheet, for the pixels (CLAUDE.md, *A new creature's attachments*): a wolf's would give a wolf, and the war dog's would give a second war dog. Each dog's sheets attach its own
 still. **Fetch**, **Unleash** and **Call to heel** only move the dog: they play its run and need no clip.
 
-**When they are in** (Claude): the looks go into `PixelArt` and `import_beasts.gd`, `KITS` takes `"looks": ["war_dog"]` and `["bull_mastiff"]` for the stand-ins, the three actions' `"motion"` their own names, the nine icons their own ids, and the three passives come off `TO_PAINT` in `tests/progression_test.gd`.
+**When they are in** (Claude): the sheets are cut over the stills (folders `dog_1_war`, `dog_2_mastiff`), the looks come off `STILL_LOOKS` in `tests/factions_test.gd`, the three actions' `"motion"` their own names, the nine icons their own ids, and the three passives come off `TO_PAINT` in `tests/progression_test.gd`.
 
 <!-- paint-style: dog sheet -->
 

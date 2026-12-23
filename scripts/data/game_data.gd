@@ -2391,7 +2391,7 @@ const KITS := {
 		"endurance": [105, 120], "stats": {"max_hp": [28, 34], "melee_skill": [50, 58], "ranged_skill": [0, 0], "melee_defense": [12, 16],
 			"ranged_defense": [12, 16], "initiative": [112, 130], "resolve": [48, 56]},
 		"natural_armor": 15, "loot": 0, "skills": ["underfoot", "faithful"],
-		"art": ["wolf_brindled", "wolf_mangy"],
+		"art": ["war_dog"],
 		"look": {},
 	},
 	"bull_mastiff": {
@@ -2401,7 +2401,7 @@ const KITS := {
 		"endurance": [115, 130], "stats": {"max_hp": [44, 52], "melee_skill": [56, 64], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [8, 12], "initiative": [90, 104], "resolve": [62, 70]},
 		"natural_armor": 30, "loot": 0, "skills": ["dead_weight", "faithful"],
-		"art": ["wolf_scarred"],
+		"art": ["bull_mastiff"],
 		"look": {},
 	},
 	"wolf": {
@@ -2784,6 +2784,7 @@ const BEAST_LOOK_NAMES := {
 	"spider_skullback": "Skull-backed broodmother",
 	"wolf_dire": "Dire wolf", "wolf_dire_tawny": "Old dire wolf", "wolf_dire_pale": "Pale dire wolf", "spider_spitting": "Spitting spider",
 	"spiderling": "Spiderling",  # step 38d
+	"war_dog": "War dog", "bull_mastiff": "Bull mastiff",  # step 43a
 	"boar_brown": "Wild boar", "boar_black": "Black boar", "boar_grizzled": "Grizzled boar", "boar_red": "Red boar",  # step 26
 	"boar_great": "Great boar", "boar_great_black": "Black great boar", "boar_razorback": "Razorback", "boar_white": "White boar",
 	"ant_gold": "Gold ant", "ant_red": "Red gold ant", "ant_soldier": "Gold-ant soldier", "ant_queen": "Gold-ant queen",  # step 29

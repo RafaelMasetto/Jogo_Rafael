@@ -145,4 +145,7 @@ static func from_dict(d) -> Combatant:
 	if c != null:
 		c.pet = null
 		c.hp = clampi(c.hp, 1, c.max_hp)
+		var looks: Array = GameData.KITS[c.kit_id]["art"]
+		if not looks.has(c.look_id):
+			c.look_id = str(looks[0])  # (the first dogs looked like wolves until theirs were painted)
 	return c

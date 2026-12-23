@@ -201,3 +201,6 @@ started, prints the script errors and failed checks, and ends with one line per 
   Sign in to the second account in that window once. `~\.claude` (Claude Code settings, history) is shared by both;
   MCP servers such as PixelLab are per account and must be connected again in the second one. Set up on the home PC
   2026-12-17.
+  **A third account** (or more): the same script with `-Name Third`, which gives it its own `Claude-Third` profile and
+  `.claude-third-localappdata`. Its desktop shortcut "Claude Third" is the second's target with ` -Name Third` at the
+  end. Set up on the home PC 2026-12-23.

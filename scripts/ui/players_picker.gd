@@ -57,6 +57,14 @@ func _init(names: Array = []) -> void:
 	_refresh()
 
 
+## Step 40d: a friend is playing along: the company stays shared.
+func keep_shared(on: bool) -> void:
+	_buttons[0].disabled = on
+	if on and _count < 2:
+		_count = 2
+		_refresh()
+
+
 func names() -> Array:
 	return _names.slice(0, _count) if _count > 1 else []
 

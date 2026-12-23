@@ -34,8 +34,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `git pull`, then `& .\tools\coop_check.ps1` (about a minute): it plays thirteen battles recorded on the home PC again and must say all came out the
   same. If one came apart it says at which turn and in what: put that in front of Claude. If the battle's scripts changed in between, record again first
   (`-Record`, at home) and push.
-  **Next is the owner's**: play it with a friend (beside you, or through Parsec) and decide whether to go on to online battles (40d); 40b, the
-  gamepad, stays set aside. **Worth a look in play**: whether a second is enough to read whose turn it is, whether the blue and the pink
+  **40d, online battles, is done** (2026-12-23, no new save version): a friend joins by address (the README's *Playing together*), is let in, and plays
+  their fighters in the captain's battles, with a waiting screen in between. Tried only with two games on the home PC.
+  **Next is the owner's**: first `coop_check.ps1` on the work PC (above), then join from it (or from a friend's PC, with a copy from
+  `tools\build_release.ps1`), play a few battles, and decide on the online map (40e, 40f: more than all the rest together); 40b, the
+  gamepad, stays set aside. **Worth a look in play**: whether waiting between battles is bearable, whether the delay after an order is felt, whether
+  it is clear whose turn it is. **Worth a look in play**: whether a second is enough to read whose turn it is, whether the blue and the pink
   tell the fighters apart at a glance, whether two fighters each is enough to do at the start. No painting needed.
 - **To paint: ten of the seventeen second scenes of fourteen events** (seven are painted and in, 2026-12-22) (the owner, 2026-12-22: "if you feel an event needs more than one art, just write
   the prompts, I'll paint it"): `art_source/gemini/event_pictures_scenes_prompts.md`, in the queue after the trade events' pictures (four
@@ -551,6 +555,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 40d, online battles** (2026-12-23, no new save version; `docs/coop.md`, the README's *Playing together*). The captain opens the campaign in the
+  *Players* window; a friend joins from the main menu by the address, is let in, and waits on a screen of their own until a battle opens. Each gives
+  their own fighters' orders; the captain's PC checks, numbers and sends every one (`Net`, `BattleLink`, plain JSON over ENet), and the two games
+  compare fingerprints each turn. A friend who leaves is replaced by the captain at once and comes back to the next battle; if the
+  games come apart the captain's goes on alone. The campaign and its save are only ever the captain's.
+  - **Added on the way**: the captain lets each one in (the port is open to the internet); both windows show the game's version; a packed copy
+    (`build_release.ps1`) carries the version of the project it was made from (`rules_version.txt`), or it would never match.
+  - **Found by trying it**: one forged order could hold up a friend's turn for ever (whatever cannot be played is refused at once now); a friend who
+    just gave no orders left the captain only the retreat (*Play on without them*); and a battle's question window (*Walk into a free attack?*
+    too) opened as tall as the screen, its text out of sight, the first time in a battle.
+  - **Tests**: `coop_test` (what comes from another PC, and the door); `tools\net_try.ps1`, two whole games on this PC in nine cases. Window shot `join`;
+    `net_try.ps1 -Cases whole -Shots FOLDER` for the rest. The thirteen battles of `coop_check.ps1` were recorded again.
 - **Step 40c, the same battle on every PC** (2026-12-22, no new save version; `docs/coop.md`, the README's *Playing together*). What online battles
   stand on; nothing of it shows in the game. Every order of the player's goes through `Battle.give_order` as plain data (`BattleOrder`), checked there
   whoever sends it. A battle is written down as it goes (`BattleRecord`: its start, the orders, a fingerprint at each turn's end) and can be
@@ -4460,7 +4476,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
 40. **Playing together, on one PC and online** (the owner, 2026-12-22: "Can we make it coop? Online and local coop"): one company, its fighters
     shared out between the players, the captain with the last word. **Settled** in `docs/coop.md` (2026-12-22, every suggested
     answer accepted). Parts: ~~**40a** local co-op~~ (done 2026-12-22), **40b** the gamepad (set aside until the owner wants it), ~~**40c** every order through one function and the same battle on two PCs~~ (done 2026-12-22, the second PC's run left),
-    **40d** online battles, **40e** the map for all, **40f** the others' hands on it, **40g** Steam. Tried already: two battles of the AI's, the
+    ~~**40d** online battles~~ (done 2026-12-23), **40e** the map for all, **40f** the others' hands on it, **40g** Steam. Tried already: two battles of the AI's, the
     same line by line at two speeds.
 41. **The world map, made rich** (the owner, 2026-12-22: "We need to actually improve our map A LOT... loads of new tiles for everything... we need swamps, we need forest tiles
     to work well and seamless"). **A plan, its first prompts written**: `docs/world_map_overhaul.md`. Parts: **41a** the first try, five pictures; **41b** the new drawing (a ground under each

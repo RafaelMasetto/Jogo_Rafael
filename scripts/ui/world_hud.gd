@@ -340,6 +340,11 @@ func _show_named_tip() -> bool:
 	return true
 
 
+## Step 40d: a friend asks to join, came or left.
+func net_said(text: String) -> void:
+	flash_hint(text, 8.0)
+
+
 func flash_hint(text: String, seconds := 2.0) -> void:
 	_hint.text = text
 	_hint_timer = seconds

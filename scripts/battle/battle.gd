@@ -171,7 +171,7 @@ func _ready() -> void:
 		rng.seed = Game.debug_seed
 	else:
 		rng.seed = randi()  # step 40c: a seed that can be written down
-	if keep_record or not Game.debug_fast:
+	if keep_record or not Game.debug_fast or Game.net.role != Net.Role.OFF:
 		record = BattleRecord.new()
 		record.start = BattleRecord.take(rng.seed, campaign)
 
@@ -279,6 +279,7 @@ func _ready() -> void:
 		if not _ally_roster.is_empty():
 			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text("", "")])
 		_log_vip()
+	Game.net.battle_opens(self)  # step 40d: whoever plays along gets it too
 	for u in units:
 		if u.is_company():
 			_player_roster.append(u.data)
@@ -324,8 +325,7 @@ func _spawn_ambush(ours: Array, allies: Array) -> void:
 func _begin_placing() -> void:
 	state = State.PLACING
 	refresh_fog()
-	hud.set_placing(true)
-	_pick_to_place(units.filter(func(u): return u.is_company())[0])
+	hands_changed()
 
 
 func _pick_to_place(u: BattleUnit) -> void:
@@ -343,7 +343,8 @@ func _pick_to_place(u: BattleUnit) -> void:
 func _place_click(cell: Vector2i) -> void:
 	var there := unit_at(cell)
 	if there != null and there.is_company():
-		_pick_to_place(there)
+		if plays_here(there):
+			_pick_to_place(there)
 		return
 	var why := ambush.place_block_reason(current, cell)
 	if why != "":
@@ -354,11 +355,15 @@ func _place_click(cell: Vector2i) -> void:
 
 ## Tab: the next of the company.
 func _next_to_place(step: int) -> void:
-	var ours := units.filter(func(u): return u.is_company())
+	var ours := units.filter(func(u): return u.is_company() and plays_here(u))
+	if ours.is_empty():
+		return
 	_pick_to_place(ours[posmod(ours.find(current) + step, ours.size())])
 
 
 func _end_placing() -> void:
+	if link != null and not link.hosting:
+		return  # step 40d: the captain says when
 	_order({"do": "begin"})
 
 
@@ -597,6 +602,7 @@ func _build_scene(terrain_kind: String) -> void:
 	hud.ability_requested.connect(_on_ability_requested)
 	hud.bag_swap_requested.connect(_on_bag_swap_requested)  # step 23h-1
 	hud.restart_requested.connect(_on_restart_requested)
+	hud.play_on_requested.connect(_on_play_on_requested)  # step 40d
 	hud.queue_hovered.connect(_on_queue_hovered)
 	hud.sheet_requested.connect(hud.open_sheet)
 	_layout()
@@ -1491,9 +1497,7 @@ func _next_turn() -> void:
 	var ai_plays_company := autoplay or round_number <= Game.autoplay_rounds
 	if current.is_company() and not ai_plays_company and not current.is_fleeing():
 		_ai_turn = false
-		state = State.PLAYER_INPUT
-		hud.set_player_controls(true, _can_wait(current))
-		_refresh_player_view()
+		_await_order()
 		_call_player(current)  # step 40a
 		if Game.open_menu == "retreat":  # for screenshots
 			Game.open_menu = ""
@@ -1529,6 +1533,59 @@ func _next_turn() -> void:
 		await ai.take_turn(current)
 		_ai_turn = false
 		_end_turn()
+
+
+## Step 40d: the battle played on another PC too (null: here only).
+var link: BattleLink = null
+
+
+## Step 40d: whether this fighter's orders are given at this PC.
+func plays_here(u: BattleUnit) -> bool:
+	return link == null or link.plays_here(u.data.player)
+
+
+## The board waits for an order, and it is to come from the mouse and the keys of this PC.
+func my_turn() -> bool:
+	return state == State.PLAYER_INPUT and current != null and plays_here(current) and (link == null or not link.waiting)
+
+
+## The battle waits for the next order of whoever acts: here, or from the PC of whoever plays them.
+func _await_order() -> void:
+	state = State.PLAYER_INPUT
+	if my_turn():
+		hud.set_player_controls(true, _can_wait(current))
+		if link != null and not link.hosting:
+			hud.leave_retreat_to_captain()
+		_refresh_player_view()
+		return
+	hud.set_player_controls(false, false)
+	grid.clear_highlights()
+	grid.set_active_cell(current.cell)
+	hud.wait_for_player(tr("Sent to the captain's PC...") if plays_here(current) \
+		else tr("%s gives the orders for %s now.") % [Players.name_of(current.data.player), current.data.display_name], link.hosting)
+	_refresh_overlay()
+
+
+## Step 40d: the captain finishes the battle without the friend whose orders are awaited.
+func _on_play_on_requested() -> void:
+	if link == null or not link.hosting or state != State.PLAYER_INPUT or plays_here(current):
+		return
+	hud.ask(tr("Play on without them?"), tr("You play %s's fighters to the end of this battle. They wait, and join the next one.") % Players.name_of(current.data.player),
+		tr("Play on"), tr("Wait"), link.play_on_alone)
+
+
+## Step 40d: whose orders are given here has changed (a friend left, an order was sent or refused): what is shown follows.
+func hands_changed() -> void:
+	if state == State.PLAYER_INPUT and current != null:
+		_await_order()
+	elif state == State.PLACING:
+		hud.set_placing(true)
+		if link != null and not link.hosting:
+			hud.leave_beginning_to_captain()
+		var ours := units.filter(func(u): return u.is_company())
+		var mine := ours.filter(plays_here)
+		if current == null or (not mine.is_empty() and not mine.has(current)):
+			_pick_to_place(mine[0] if not mine.is_empty() else ours[0])
 
 
 ## Step 40a: the player who gave the last order (-1: nobody yet).
@@ -1642,7 +1699,7 @@ func _tip_tick(real_delta: float) -> void:
 		return
 	if not hud.tip.closed.is_connected(_on_tip_read):
 		hud.tip.closed.connect(_on_tip_read)
-	if state != State.PLAYER_INPUT or hud.is_dialog_open():
+	if not my_turn() or hud.is_dialog_open():
 		hud.tip.moved_on()
 		return
 	if hud.tip.id == "":
@@ -1767,7 +1824,7 @@ func _input(event: InputEvent) -> void:
 		_next_to_place(-1 if event.shift_pressed else 1)  # step 36e
 		get_viewport().set_input_as_handled()
 		return
-	if state != State.PLAYER_INPUT or hud.is_dialog_open():
+	if not my_turn() or hud.is_dialog_open():
 		return
 	var key := (event as InputEventKey).keycode
 	if key == KEY_TAB:
@@ -1807,7 +1864,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_on_board_click(_mouse_cell())
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and picked_action() != "" \
-			and state == State.PLAYER_INPUT and not hud.is_dialog_open():
+			and my_turn() and not hud.is_dialog_open():
 		_cancel_aiming()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -1821,7 +1878,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_wait_requested()
 		elif event.keycode == KEY_Z:
 			set_zoom(0.0 if close_up() else 1.0)  # step 34-0: the whole board or close up
-		elif event.keycode >= KEY_0 and event.keycode <= KEY_9 and state == State.PLAYER_INPUT:
+		elif event.keycode >= KEY_0 and event.keycode <= KEY_9 and my_turn():
 			var list := abilities_for(current)
 			var index: int = event.keycode - KEY_1 if event.keycode != KEY_0 else 9  # 0: the tenth (step 18e)
 			if index < list.size():
@@ -1851,7 +1908,7 @@ func _on_board_click(cell: Vector2i) -> void:
 	if state == State.PLACING and grid.in_bounds(cell) and not hud.is_dialog_open():
 		_place_click(cell)  # step 36e
 		return
-	if state != State.PLAYER_INPUT or not grid.in_bounds(cell) or hud.is_dialog_open():
+	if not my_turn() or not grid.in_bounds(cell) or hud.is_dialog_open():
 		return
 	if is_area(picked_action()) and can_use_ability(current, picked_action()):
 		_aim_area(cell)  # step 18b: a tile, not an enemy, is picked
@@ -1884,7 +1941,7 @@ func picked_action() -> String:
 ## blow only) after walking to the best tile to strike from (strike_plan). A way that gives an enemy a free attack
 ## asks first. With no action picked, it only says to pick one (the owner's rule: the action first, then the target).
 func _strike(target: BattleUnit) -> void:
-	if state != State.PLAYER_INPUT or hud.is_dialog_open() or target == null or not units.has(target):
+	if not my_turn() or hud.is_dialog_open() or target == null or not units.has(target):
 		return
 	var id := picked_action()
 	if id == "":
@@ -1997,7 +2054,10 @@ func _order(o: Dictionary) -> void:
 		return
 	if current != null and not o.has("unit"):
 		o["unit"] = number_of(current)
-	give_order(o)
+	if link != null:
+		link.order(o)  # step 40d
+	else:
+		give_order(o)
 
 
 ## The one way in for every order of a player's, wherever it comes from: checked, written down, played. "by": who gives it
@@ -2008,6 +2068,8 @@ func give_order(raw: Dictionary, by := Players.HERE) -> bool:
 		return false
 	if record != null:
 		record.orders.append(o)
+	if link != null:
+		link.took(o)
 	_play_order(o)
 	return true
 
@@ -2071,7 +2133,10 @@ func _play_order(o: Dictionary) -> void:
 	match str(o["do"]):
 		"place":
 			ambush.place(u, cell)
-			_pick_to_place(u)
+			if current == u:
+				_pick_to_place(u)
+			else:
+				grid.set_highlights(ambush.places_for(current), [], {})  # (step 40d: a friend placed theirs)
 			return
 		"begin":
 			_placed()
@@ -2142,7 +2207,7 @@ func strike_targets(u: BattleUnit) -> Array:
 
 ## Tab (step 1) or Shift+Tab (step -1): the next enemy to strike, shown as if hovered.
 func _cycle_target(step: int) -> void:
-	if state != State.PLAYER_INPUT or hud.is_dialog_open():
+	if not my_turn() or hud.is_dialog_open():
 		return
 	var list := strike_targets(current)
 	if list.is_empty():
@@ -2160,7 +2225,7 @@ func _cycle_target(step: int) -> void:
 
 ## Enter: attacks the enemy Tab picked, or else the one under the mouse, with the picked action (_strike).
 func _on_enter() -> void:
-	if state != State.PLAYER_INPUT or hud.is_dialog_open():
+	if not my_turn() or hud.is_dialog_open():
 		return
 	var target := _key_target if _key_target != null and units.has(_key_target) else shown_unit_at(_mouse_cell())
 	if target != null and (target.team != current.team or kind_of(picked_action()) == "ally"):
@@ -2179,7 +2244,7 @@ func _after_player_action() -> void:
 	if not _can_still_act(current):
 		# Fallen, fled or panicking: the turn always ends. Otherwise, only if the option says so.
 		var must := not current.is_alive() or not units.has(current) or current.is_fleeing()
-		if must or (BattleSettings.auto_end_turn and replay == null):
+		if must or (BattleSettings.auto_end_turn and replay == null and plays_here(current)):
 			await get_tree().create_timer(0.25).timeout
 			if must:
 				_end_turn()
@@ -2188,34 +2253,31 @@ func _after_player_action() -> void:
 			state = State.PLAYER_INPUT
 			_order({"do": "end"})
 			return
-		state = State.PLAYER_INPUT
-		hud.set_player_controls(true, false)
-		_refresh_player_view()
-		hud.set_hint(tr("%s has nothing left to do: Space ends the turn.") % current.data.display_name)
+		_await_order()
+		if my_turn():
+			hud.set_hint(tr("%s has nothing left to do: Space ends the turn.") % current.data.display_name)
 		return
-	state = State.PLAYER_INPUT
-	hud.set_player_controls(true, _can_wait(current))
-	_refresh_player_view()
+	_await_order()
 
 
 func _on_end_turn_requested() -> void:
 	if state == State.PLACING and not hud.is_dialog_open():
 		_end_placing()  # step 36e
 		return
-	if state != State.PLAYER_INPUT or hud.is_dialog_open():
+	if not my_turn() or hud.is_dialog_open():
 		return
 	_order({"do": "end"})
 
 
 func _on_wait_requested() -> void:
-	if state != State.PLAYER_INPUT or not _can_wait(current) or hud.is_dialog_open():
+	if not my_turn() or not _can_wait(current) or hud.is_dialog_open():
 		return
 	_order({"do": "wait"})
 
 
 ## The player confirmed the retreat in the UI dialog.
 func _on_retreat_requested() -> void:
-	if state != State.PLAYER_INPUT:
+	if state != State.PLAYER_INPUT or (link != null and not link.hosting):  # (step 40d: the captain's, in anybody's turn)
 		return
 	_order({"do": "retreat"})
 
@@ -2224,7 +2286,7 @@ func _on_retreat_requested() -> void:
 ## that fighter's next turns, until another is picked or it is taken back (its key again, Esc, a right click); a
 ## click on an enemy then uses it. The rest (a stance, a shout, a Roundhouse) happen at once.
 func _on_ability_requested(id: String) -> void:
-	if state != State.PLAYER_INPUT or hud.is_dialog_open() or not actions_of(current).has(id):
+	if not my_turn() or hud.is_dialog_open() or not actions_of(current).has(id):
 		return
 	if ability_needs_target(id):
 		if picked_action() == id:
@@ -2247,12 +2309,15 @@ func _on_ability_requested(id: String) -> void:
 
 ## Step 23h-1: an item picked in the Bag window.
 func _on_bag_swap_requested(index: int) -> void:
-	if state != State.PLAYER_INPUT:
+	if not my_turn():
 		return
 	_order({"do": "bag", "index": index})
 
 
 func _on_restart_requested() -> void:
+	if link != null and not link.hosting:  # step 40d: the campaign is the captain's
+		Game.net.back_to_waiting()
+		return
 	if replay != null:  # step 40c: a recorded battle belongs to no campaign
 		Game.debug_replay = ""
 		Game.pending_battle = {}
@@ -2392,7 +2457,7 @@ func _update_hover() -> void:
 	var area: Array = []  # step 18b: the tiles a picked Rain of arrows would fall on
 	if state == State.PLACING and current != null:
 		tip = _place_tip(cell, hovered)  # step 36e
-	if state == State.PLAYER_INPUT and current != null:
+	if my_turn():
 		var id := picked_action()
 		if is_area(id) and can_use_ability(current, id):
 			tip = _area_tooltip(current, id, cell)
@@ -7332,7 +7397,7 @@ func _check_battle_end() -> bool:
 		record.write(BattleRecord.LAST_PATH)
 	hud.refresh()  # the sheet on the side shows the new level
 	after = (after + body).strip_edges()
-	hud.show_end(title, _outcome == GameData.Outcome.VICTORY, intro, tr("Back to map") if campaign else tr("New battle"),
+	hud.show_end(title, _outcome == GameData.Outcome.VICTORY, intro, tr("Back to the waiting screen") if link != null and not link.hosting else tr("Back to map") if campaign else tr("New battle"),
 		rows, after)
 	var fled_enemies := _escaped.filter(func(u): return u.team == GameData.TEAM_ENEMY).size()
 	print("RESULT: %s | rounds=%d | players_alive=%d | enemies_alive=%d | enemies_fled=%d | injured=%d | dead=%d | allies=%d/%d" % [
@@ -7370,7 +7435,7 @@ func enemies_fleeing_on_field() -> int:
 func _cancel_aiming() -> void:
 	if current != null:
 		current.picked = ""
-	if state != State.PLAYER_INPUT:
+	if not my_turn():
 		return
 	hud.set_player_controls(true, _can_wait(current))
 	_refresh_player_view()

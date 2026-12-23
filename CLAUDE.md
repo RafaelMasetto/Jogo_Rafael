@@ -171,7 +171,8 @@ started, prints the script errors and failed checks, and ends with one line per 
 - **A battle must play the same on every PC** (step 40c, `docs/coop.md`): no dice but the battle's own (`Battle.rng`); nothing in a rule that
   depends on frames, on what is drawn, on an option, or on a **name or any translated text** (each PC has its own language; use
   `Battle.number_of`). Whatever moves, hides or fells a fighter calls `settle_fog()` right after. A new thing the player can do in battle is a kind of
-  `BattleOrder`. `coop_test` plays battles again and says where they come apart.
+  `BattleOrder`. `coop_test` plays battles again and says where they come apart. After changing how a battle takes orders, or `scripts/net/`, run
+  `tools\net_try.ps1` too (two games playing together on this PC, about a minute; only this PC can reach them).
 - **Stage and commit only your own files** (`git add PATH`, never `git add -A` or `git commit -a`), and look at
   `git diff --cached --stat` before committing: another session may be working in the same folder, and a plain
   `git commit` takes whatever it has staged.

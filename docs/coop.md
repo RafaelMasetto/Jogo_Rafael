@@ -2,7 +2,7 @@
 
 The owner (2026-12-22): "Can we make it coop? Online and local coop". **Settled with the owner**
 (2026-12-22: every suggested answer accepted, at the end). **40a, local co-op, is in the game** (2026-12-22, save version 66; the README's
-*Playing together*); the owner plays it with a friend before anything else begins.
+*Playing together*); the owner plays it with a friend before anything else begins. **40c and 40d, online battles, are in too** (2026-12-22 and 23).
 
 ## In short
 
@@ -95,10 +95,20 @@ orders are kept in a file, so the battle can be played again and the fault found
 - ***End the turn by itself*** is an option of each player's. The end of a turn has to be an order, sent by the PC of whoever is acting. *Now it is.*
 - **Orders name fighters by a number** given at the start (and to those who arrive later: spawn, the raised), never by a place in a list.
 - **The same game on every PC**: another version of the rules is refused when joining, with the two versions named. *`BattleRecord.rules_version` is
-  the version, made from the battle's scripts; the refusal comes with joining (40d).*
+  the version, made from the battle's scripts; joining refuses another one (40d).*
 - **Found on the way**: half the melee fighters chose whether to go for a cargo's wagon by their **name**, and names are written in each PC's language:
   by their number now. A battle also reads the campaign (the region, the hour, last night's watch, the named pieces already found): all of it goes
   with the battle's start.
+
+**As it was built** (40d, 2026-12-23; the README's *Playing together* has it for the player)
+- **Nobody comes in unasked** (added while building it: the port is open to the internet): the captain presses *Let in*. Whoever was let in once comes straight
+  back after a lost connection, by a password their game was given.
+- **A friend's order is asked of the captain's PC and played when it comes back**, on theirs too, so there is one order of things. It says after how many orders it was
+  given: one overtaken by the captain's retreat is refused, and the friend asked again.
+- **The captain may retreat in the friend's turn.** Before the company's own ambush each places their fighters; the captain says when.
+- **Each fighter belongs to whoever is there**: the captain gives the orders of any whose player is not in the battle.
+- **Tried** with two games on the home PC (`tools\net_try.ps1`): whole battles the same turn by turn, a friend leaving and coming back or giving no orders, the captain leaving, a
+  battle tampered with, forged orders and nonsense, another version, somebody turned away. **Two PCs are still to be tried.**
 
 ## The online campaign
 
@@ -154,7 +164,7 @@ frames or on what is drawn. The test above is what catches it.
 - **After 40a the owner decides** whether to go on, having played it with a friend.
 - ~~**40c. The orders**~~ (done 2026-12-22, but for the run on the second PC): one function for them all, the fog off the frames, the fingerprint, the recorded battle, the same battle on the owner's two PCs.
   Nothing to see in the game. **Medium.** It decides whether 40d works.
-- **40d. An online battle**: joining by address, the captain's campaign, the others there in its battles and on a waiting screen in between. **Medium.**
+- ~~**40d. An online battle**~~ (done 2026-12-23, but for two real PCs): joining by address, the captain's campaign, the others there in its battles and on a waiting screen in between. **Medium.**
 - **40e. The map for all**: the others see the road, the settlements and the company, without touching. **Large.**
 - **40f. Hands on**: their requests, the marks, the events, time and its windows. **Large.**
 - **40g. Steam**: invitations. Only once the game goes there.

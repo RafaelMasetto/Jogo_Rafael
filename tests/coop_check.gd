@@ -2,7 +2,7 @@ extends Node
 ## Step 40c: does a battle come out the same on two PCs? Not a suite: tools/coop_check.ps1 runs it. With --record it plays whole battles
 ## (tests/battle_bot.gd gives the orders) and writes them into tests/coop_records/, which go into git; without it, on the other PC, it plays
 ## those again and holds every turn against what the first PC wrote.
-## Options after --: --record, --battles=a,b.
+## Options after --: --record, --battles=a,b; --version only prints the rules' version.
 
 const Bot := preload("res://tests/battle_bot.gd")
 const FOLDER := "res://tests/coop_records/"
@@ -18,6 +18,10 @@ func _ready() -> void:
 			recording = true
 		elif arg.begins_with("--battles="):
 			names = Array(arg.get_slice("=", 1).split(",", false))
+	if OS.get_cmdline_user_args().has("--version"):  # step 40d: for tools/build_release.ps1
+		print("RULES VERSION: ", BattleRecord.rules_version())
+		get_tree().quit()
+		return
 	DirAccess.make_dir_recursive_absolute(FOLDER)
 	Engine.time_scale = 60.0
 	var apart := 0

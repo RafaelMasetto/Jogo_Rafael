@@ -408,9 +408,33 @@ Step 40a (`docs/coop.md`): **two people can play one company on the same PC**, p
 - **In battle**, when the next fighter is another player's, their name comes up over the board in their colour ("Ana: Walter's turn") for
   a second, whatever the animation speed. It takes no clicks and nothing waits for it. The panicking are the AI's, as ever, and call nobody.
 - **After a battle** the end window lists the level ups by player.
-- To play with a friend who is not there, share the screen and the mouse with a program such as Parsec.
+- A friend who is not there joins from their own PC (below), or shares the screen and the mouse with a program such as Parsec.
 
-**The same battle everywhere** (step 40c; nothing of it shows in the game). Online battles will be played by every PC by itself, with only the
+**With a friend on another PC** (step 40d): the campaign is the captain's; the friend plays their own fighters in its battles, and waits in
+between.
+
+1. **The captain**, in the campaign: `Esc`, *Players*, **Let a friend join**. The window shows the address to give them. Windows may ask whether
+   to allow the game on the network: it has to be allowed.
+2. **The friend**, in the main menu: **Join a friend**, their name and that address.
+3. The captain presses **Let in**. A company played alone is shared out then. After losing the connection the friend comes straight back.
+
+- **The address**: in the same house, the one that begins with `192.168.`. From another house, either a private network of the two (Radmin VPN,
+  Tailscale: the address it gives the captain's PC, shown in the window too), or the captain's internet address with **port 24515, UDP**,
+  sent on to their PC by the router. Another port goes after a colon.
+- **Both need the same copy of the game**: the windows show its version (`Net.version`, made from the battle's scripts), and another one is
+  turned away with both named. A copy packed by `tools/build_release.ps1` and the project it was made from count as the same.
+- **In battle** each gives the orders of their own fighters, on their own screen, at their own speed and in their own language. In the other's turn the
+  bar says whose orders are awaited. **The retreat**, and the word to spring an ambush, are the captain's, in anybody's turn.
+- **In between** the friend sees the waiting screen: the company, whose fighter is whose, the day and the gold. The next battle opens by itself.
+- **The friend leaves**, or the connection falls: their fighters are the captain's to play at once, in the middle of a battle too, until they
+  are back; whoever comes back during a battle joins the next. **The captain leaves**: the friend is told, and the campaign waits in its save.
+- **A friend who gives no orders** (gone from their PC): in their turn the captain has *Play on without them*, and plays their fighters to the end of that
+  battle.
+- **If the two games stop agreeing** about a battle (they compare every turn), the captain's goes on with the whole company and the friend waits for the
+  next; both keep the battle in `came_apart.json`, beside the saves folder, to find the fault. The campaign is never touched.
+- Levels, gear, the map and the settlements are the captain's for now (40e, 40f).
+
+**The same battle everywhere** (step 40c; nothing of it shows in the game). An online battle is played by every PC by itself, with only the
 orders sent between them, so a battle has to come out the same on each from the same start and the same orders:
 
 - **Every order of the player's goes through one function** (`Battle.give_order`), as plain data (`BattleOrder`: move, strike, use an action, the
@@ -2039,6 +2063,7 @@ project.godot                 settings (starting scene: main menu; Game autoload
 scenes/main_menu.tscn         main menu
 scenes/world_map.tscn         world map
 scenes/battle.tscn            battle
+scenes/waiting.tscn           a friend's screen between the captain's battles (step 40d)
 scripts/
   autoload/game.gd            campaign state: company, gold, time, contracts, scene changes, save/load
   data/game_data.gd           weapons, armor, shields, backgrounds, kits, races, enemy factions, XP, skills, morale,
@@ -2091,6 +2116,8 @@ scripts/
   battle/battle_order.gd      the player's orders as plain data (step 40c): their kinds, and what is no order
   battle/battle_record.gd     a battle written down (40c): its start, the orders, each turn's fingerprint, the file
   battle/battle_replay.gd     plays a written battle again and finds where it comes apart (40c)
+  net/net.gd                  playing with a friend on another PC (step 40d): the door, joining, the messages, the waiting company
+  net/battle_link.gd          one battle on two PCs (40d): the orders asked, numbered and played, the fingerprints compared
   battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing, the actions weighed per AP, stances)
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
@@ -2101,7 +2128,8 @@ scripts/
   ui/tip_view.gd              the small window of a tip (step 39a)
   ui/help_view.gd             the Help window: every tip, by group (step 39c)
   ui/players_picker.gd        *How many players?* and their names (step 40a): the new campaign's screen, the Players window
-  ui/players_view.gd          the Players window, from the menu (step 40a)
+  ui/players_view.gd          the Players window, from the menu (step 40a), and the door for a friend (40d)
+  ui/waiting_screen.gd        what a friend sees between battles (step 40d)
   ui/flames.gd                the mark of Prowess: a flame drawn in code and added to the font, for any text (22c)
   ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
                               a tooltip (with ui/icon_tooltip_button.gd)
@@ -2285,6 +2313,7 @@ tools/balance_runs.ps1        plays standalone battles with the AI on both sides
                               since 23e a late company with -CompanySize N and -CompanyGear N
 tools/gemini_image.ps1        paints a large illustration with Google's Gemini API (see *World map art*)
 tools/coop_check.ps1          whether battles come out the same on two PCs (step 40c): records them on one, plays them again on the other
+tools/net_try.ps1             two games on this PC playing one company together (step 40d), and all that can go wrong; -Shots for pictures
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
@@ -2350,8 +2379,10 @@ tests/coop_test.tscn          automated test of playing together (step 40a): nam
                               Players window, the marks in a real battle, the call of the next player, the level ups by
                               player; and none of it for somebody alone; orders that are none, or refused (40c); thirteen
                               battles, and a campaign's, recorded and played again the same turn by turn (tests/battle_bot.gd
-                              gives the orders), at other speeds, in Portuguese and with the mouse wandering
+                              gives the orders), at other speeds, in Portuguese and with the mouse wandering; what comes from
+                              another PC looked at before it is used, and who gets in (40d)
 tests/coop_check.tscn         not a suite: what tools/coop_check.ps1 runs (step 40c)
+tests/net_try.tscn            not a suite: one side of what tools/net_try.ps1 runs (step 40d)
 tests/coop_records/           the battles recorded for the other PC
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the camera (34-0: the wheel, a right drag, a right click, the follow, Z) and the fog in a
@@ -2855,7 +2886,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   and `tip_battle` use it for the longest tooltips
 - `--replay=FILE`: with `res://scenes/battle.tscn`, plays a recorded battle again (step 40c) and prints whether it came out the same
 - `--players=NAME,NAME`: a new campaign, or the standalone battle, shared between them (step 40a; in a screenshot the call of the next
-  player stays up); `--open-menu=players` opens the Players window
+  player stays up); `--open-menu=players` opens the Players window, `--open-menu=join` (main menu) *Join a friend*
 - `--stash=IDS`: with `--new-game`, the stash starts with these items (comma-separated ids, e.g.
   `--stash=axe,wooden_shield,bone_amulet`; the Company screen's window shots use it; trade goods and valuables too, 32f)
 - `--bag=IDS`: with `--new-game`, the first member's bag starts with these items (step 23h-1; the Company screen's window

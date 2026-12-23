@@ -89,6 +89,46 @@ static func restore(s: Dictionary) -> void:
 	Game.pending_battle = battle
 
 
+## Step 40d: whether what another PC sent can be a battle's start: every field of its type, none too long.
+static func can_start(s) -> bool:
+	if not s is Dictionary or s.get("campaign") != true or not str(s.get("seed")).is_valid_int() or not s.get("options") is Dictionary \
+			or not s.get("battle") is Dictionary or not s.get("company") is Array or s["company"].is_empty() or s["company"].size() > Game.MAX_COMPANY:
+		return false
+	for name in s["options"]:
+		if OPTIONS.has(name) and not _alike(s["options"][name], Game.get(name)):
+			return false
+	for key in ["watch", "uniques", "stash", "players"]:
+		if not s.get(key) is Array or s[key].size() > 200:
+			return false
+	var b: Dictionary = s["battle"]
+	if not b.get("enemies") is Array or b["enemies"].is_empty() or b["enemies"].size() > 60 or not b["enemies"].all(func(k): return GameData.KITS.has(k)) \
+			or not b.get("allies") is Array or b["allies"].size() > 40 or not b["allies"].all(func(a): return a is Dictionary):
+		return false
+	for key in ["battle_seed", "region", "vip"]:
+		if not (b.get(key) is float or b.get(key) is int):
+			return false
+	if int(b["vip"]) >= b["allies"].size() or not (s.get("days") is float or s.get("days") is int) \
+			or not s["watch"].all(func(i): return (i is float or i is int) and i >= 0 and i < s["company"].size()):
+		return false
+	var people: Array = s["company"] + b["allies"].filter(func(a): return a.has("sheet")).map(func(a): return a["sheet"])
+	return people.all(func(d): return sheet_from_afar(d) != null)
+
+
+static func _alike(a, b) -> bool:
+	return typeof(a) == typeof(b) or ((a is float or a is int) and (b is float or b is int))
+
+
+## A fighter's sheet from another PC, or null if it is none. The names are only shown: without markup.
+static func sheet_from_afar(d) -> Combatant:
+	if not d is Dictionary or not d.get("display_name") is String or not d.get("equipment") is Dictionary or not GameData.RACES.has(d.get("race_id")):
+		return null
+	for key in d:
+		if d[key] is String and d[key].length() > 200:
+			return null
+	d["display_name"] = Net.clean_text(d["display_name"], 60)
+	return Combatant.from_dict(d)
+
+
 # ------------------------------------------------------------------ the fingerprint
 
 ## At the end of a turn (and before the first, and at the battle's end).
@@ -218,14 +258,18 @@ static func read(path: String) -> Dictionary:
 
 
 static var _version := ""
+## Step 40d: the rules' version, put into a built copy by tools/build_release.ps1.
+const BUILT_WITH := "res://rules_version.txt"
 
 
 ## The rules this game plays by, in a few letters: two PCs with other rules cannot play the same battle. Made from the scripts
 ## of the battle and its data, whatever the line endings git gave them.
 static func rules_version() -> String:
+	if _version == "" and not FileAccess.file_exists("res://scripts/battle/battle.gd"):
+		_version = FileAccess.get_file_as_string(BUILT_WITH).strip_edges()  # a copy built for playing has no sources: it brings the number
 	if _version == "":
 		var all: Array = []
-		for dir in ["res://scripts/battle/", "res://scripts/data/"]:
+		for dir in ["res://scripts/battle/", "res://scripts/data/", "res://scripts/net/"]:
 			for file in DirAccess.get_files_at(dir):
 				if file.ends_with(".gd") or file.ends_with(".gdc"):
 					all.append(dir + file)

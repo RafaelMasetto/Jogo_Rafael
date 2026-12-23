@@ -112,6 +112,9 @@ func _ready() -> void:
 	if Game.open_menu == "load":
 		Game.open_menu = ""
 		_show_load()
+	elif Game.open_menu == "join":  # step 40d
+		Game.open_menu = ""
+		_show_join()
 	elif Game.open_menu == "setup":
 		Game.open_menu = ""
 		_show_setup()
@@ -131,6 +134,9 @@ func _unhandled_input(event: InputEvent) -> void:
 # ------------------------------------------------------------------ screens
 
 func _show_main() -> void:
+	if _view == "join":  # step 40d: left while still asking
+		Game.net.note = ""
+		Game.net.close()
 	_open_panel("main", Vector2(440, 0), PANEL_TOP)
 	var latest := SaveSystem.latest_slot()
 
@@ -160,6 +166,12 @@ func _show_main() -> void:
 	load_btn.tooltip_text = tr("Picks one of your saved campaigns.")
 	_box.add_child(load_btn)
 
+	var friend := UIStyle.button(tr("Join a friend"), 380)  # step 40d
+	friend.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	friend.pressed.connect(_show_join)
+	friend.tooltip_text = tr("Play your own fighters in the battles of a friend's campaign, from this PC.")
+	_box.add_child(friend)
+
 	var options := UIStyle.button(tr("Options"), 380)
 	options.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	options.pressed.connect(_show_options)
@@ -179,6 +191,79 @@ func _show_load(status := "") -> void:
 	list.slot_chosen.connect(_load)
 	list.closed.connect(_show_main)
 	_box.add_child(list)
+
+
+## Step 40d: joining a friend's campaign by its address; where that stands is told under the button.
+func _show_join() -> void:
+	_open_panel("join", Vector2(600, 0), -1.0)
+	var title := UIStyle.title(tr("Join a friend"), 26)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(title)
+	_box.add_child(UIStyle.wrapped_label(tr("Your friend is the captain: the campaign is theirs. You play your own fighters in its battles, and wait here in between. In their campaign they press Esc, Players, Let a friend join, and give you the address they see there."), 14))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 8)
+	_box.add_child(grid)
+	var fields: Array = []
+	for f in [[tr("Your name"), Net.my_name, Players.default_name(1), Players.NAME_LENGTH, "JoinName", tr("Shown to your friend, and in your colour when the turn is yours.")],
+			[tr("Address"), Net.last_address, "192.168.0.12", 80, "JoinAddress", tr("What the captain's Players window shows, or their internet address. Another port goes after a colon: 192.168.0.12:%d.") % Net.PORT]]:
+		var name_label := UIStyle.label(f[0], 15)
+		name_label.tooltip_text = f[5]
+		name_label.mouse_filter = Control.MOUSE_FILTER_PASS
+		grid.add_child(name_label)
+		var edit := LineEdit.new()
+		edit.name = f[4]
+		edit.text = f[1]
+		edit.placeholder_text = f[2]
+		edit.max_length = f[3]
+		edit.custom_minimum_size = Vector2(400, 0)
+		edit.tooltip_text = f[5]
+		grid.add_child(edit)
+		fields.append(edit)
+	_join_status = UIStyle.wrapped_label("", 15, UIStyle.GOLD)
+	_join_status.name = "JoinStatus"
+	_join_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(_join_status)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	_join_button = UIStyle.button(tr("Join"), 200)
+	_join_button.name = "JoinButton"
+	_join_button.pressed.connect(func():
+		if Game.net.is_guest():
+			Game.net.note = ""
+			Game.net.close()
+		else:
+			Game.net.join(fields[1].text, fields[0].text))
+	row.add_child(_join_button)
+	fields[1].text_submitted.connect(func(_t): _join_button.pressed.emit())
+	var back := UIStyle.button(tr("Back  [Esc]"), 180)
+	back.pressed.connect(_show_main)
+	row.add_child(back)
+	_box.add_child(row)
+	_box.add_child(Net.version_label())
+	Game.net.note = ""
+	if not Game.net.changed.is_connected(_on_net_changed):
+		Game.net.changed.connect(_on_net_changed)
+	_on_net_changed()
+
+
+var _join_status: Label
+var _join_button: Button
+
+
+func _on_net_changed() -> void:
+	if _view != "join":
+		return
+	var net: Net = Game.net
+	if net.is_guest() and net.status == "in":
+		get_tree().change_scene_to_file.call_deferred(Net.WAITING_SCENE)
+		return
+	_join_status.text = tr("Looking for the captain...") if net.status == "connecting" \
+		else tr("Found. Waiting for the captain to let you in...") if net.status == "asking" else net.note
+	_join_button.text = tr("Stop") if net.is_guest() else tr("Join")
+	_join_button.tooltip_text = tr("Gives up joining.") if net.is_guest() else tr("Looks for the captain's game at that address and asks to be let in.")
 
 
 ## Options: the language and how the game fills the screen (see OptionsView).

@@ -29,3 +29,6 @@ addons/nobodywho/
 
 # The paint queue keeps the pictures a redo replaced here (tools/paint_queue.ps1)
 art_source/gemini/_replaced/
+
+# Made and removed by tools/build_release.ps1 (step 40d)
+rules_version.txt

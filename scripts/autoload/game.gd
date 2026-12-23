@@ -161,6 +161,8 @@ var last_town_day := 1
 var event_now: Dictionary = {}
 ## Step 28d: the negotiator's AI (an option; the table falls back to the keyword labeller and written lines without it).
 var ai: NegotiatorAI = null
+## Step 40d: playing with a friend from another PC.
+var net: Net = null
 var event_days: Dictionary = {}
 var days_since_event := 0.0
 var event_rng := RandomNumberGenerator.new()
@@ -300,6 +302,10 @@ func _ready() -> void:
 	ai = NegotiatorAI.new()
 	ai.name = "NegotiatorAI"
 	add_child(ai)
+	Net.load_settings()  # step 40d
+	net = Net.new()
+	net.name = "Net"
+	add_child(net)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--lang="):
 			Loc.set_language(arg.get_slice("=", 1), false)
@@ -4267,12 +4273,13 @@ func _save_meta() -> Dictionary:
 ## Goes back to the main menu (saving first).
 func leave_to_menu() -> void:
 	autosave()
+	net.close()  # step 40d: whoever plays along is told
 	get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
 	# Only after the scene change: until then the map may still draw one more frame.
-	_clear_campaign.call_deferred()
+	clear_campaign.call_deferred()
 
 
-func _clear_campaign() -> void:
+func clear_campaign() -> void:
 	world = null
 	company.clear()
 	players = []

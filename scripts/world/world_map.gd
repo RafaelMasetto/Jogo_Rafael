@@ -121,6 +121,7 @@ func _ready() -> void:
 	hud = WorldHUD.new()
 	hud.map = self
 	add_child(hud)
+	Game.net.said.connect(hud.net_said)  # step 40d
 
 	if Game.debug_trouble:  # --trouble
 		_stage_trouble()

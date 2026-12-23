@@ -7,6 +7,8 @@ signal end_turn_requested
 signal wait_requested
 signal retreat_requested
 signal restart_requested
+## Step 40d: the captain does not wait for a friend's orders any more.
+signal play_on_requested
 ## Ability button (Shield Wall, War Cry...).
 signal ability_requested(id: String)
 ## Step 23h-1: an item of the bag picked to take out (its place in the bag).
@@ -864,6 +866,35 @@ func set_player_controls(enabled: bool, can_wait: bool) -> void:
 		_hint.text = tr("Please wait... the fighters are acting. Hold Space to hurry them.")
 
 
+## Step 40d: a friend came, left, or their game no longer agrees.
+func net_said(text: String) -> void:
+	log_message("[color=#e0b060]%s[/color]" % text)
+
+
+## Step 40d: the orders come from another PC, or one is on its way there. The captain may still beat a retreat.
+func wait_for_player(text: String, can_retreat: bool) -> void:
+	_hint.text = text
+	_btn_retreat.disabled = not can_retreat
+	if can_retreat:
+		var alone := UIStyle.button(tr("Play on without them"), 0)
+		alone.name = "PlayOnAlone"
+		alone.tooltip_text = tr("For a friend who gives no orders: you play their fighters to the end of this battle, and they join the next one.")
+		alone.pressed.connect(func(): play_on_requested.emit())
+		_ability_box.add_child(alone)
+
+
+## Step 40d: on a friend's PC the retreat is not theirs to order, nor when the ambush is sprung.
+func leave_retreat_to_captain() -> void:
+	_btn_retreat.disabled = true
+	_btn_retreat.tooltip_text = tr("The retreat is the captain's to order.")
+
+
+func leave_beginning_to_captain() -> void:
+	_btn_end.disabled = true
+	_btn_end.tooltip_text = tr("The captain says when the ambush is sprung.")
+	_hint.text = tr("Place your fighters: click one (or Tab), then a blue tile. The captain springs the ambush.")
+
+
 ## Action buttons of whoever is acting (step 17a: from the gear). Each item: {"id", "name", "short", "ap", "desc",
 ## "reason"} (empty "reason" = can be used now), and maybe "picked" (the attack picked: its button stays pressed),
 ## "note" (why a pickable attack cannot strike from here yet) and "item" (a plain blow: the weapon, whose picture
@@ -955,6 +986,11 @@ func ask(title: String, text: String, yes_text: String, no_text: String, action:
 	_ask_no.text = no_text
 	_ask_action = action
 	_ask_overlay.visible = true
+	_fit_ask_panel()
+	_fit_ask_panel.call_deferred()  # again once the text is laid out
+
+
+func _fit_ask_panel() -> void:
 	var panel: PanelContainer = _ask_overlay.get_child(0)
 	panel.size = Vector2(520, 0)
 	panel.reset_size()
@@ -1385,6 +1421,7 @@ func _build_ask_panel() -> void:
 	_ask_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_ask_title)
 	_ask_text = UIStyle.wrapped_label("", 15, UIStyle.TEXT)
+	_ask_text.custom_minimum_size = Vector2(480, 0)  # (measured before it has a width, it wrapped at every letter)
 	_ask_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_ask_text)
 	var buttons := HBoxContainer.new()

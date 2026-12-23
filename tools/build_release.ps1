@@ -31,8 +31,16 @@ $archive = Join-Path $root "export\$name.rar"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force $out | Out-Null
 
+# Step 40d: a built copy has no scripts to work its rules' version out from, and the captain of a shared campaign lets in only the
+# same version: it carries the number of the sources it was made from.
+$version = & $godot --headless --path . res://tests/coop_check.tscn -- --version 2>&1 | ForEach-Object { "$_" } |
+    Where-Object { $_ -match "^RULES VERSION: (\w+)" } | ForEach-Object { $Matches[1] }
+if (-not $version) { throw "The rules' version could not be worked out" }
+Set-Content -Encoding ascii (Join-Path $root "rules_version.txt") $version
+
 Write-Host "Exporting the game pack..."
 & $godot --headless --path . --export-pack "Windows Desktop" "export/$name/$name.pck" 2>&1 | Out-Null
+Remove-Item (Join-Path $root "rules_version.txt")
 if (-not (Test-Path "$out\$name.pck")) { throw "The export failed: no $name.pck" }
 
 Copy-Item $runtime "$out\$name.exe"

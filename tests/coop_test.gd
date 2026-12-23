@@ -4,6 +4,7 @@ extends Node
 ## window; the colours and the call of the next player in a real battle; the level ups by player; and nothing of it for
 ## somebody playing alone. Step 40c: a battle's orders, checked and refused; and recorded battles played again, at another
 ## speed, in another language and with the mouse wandering, the same turn by turn (tests/battle_bot.gd plays them).
+## Step 40d: what comes from another PC, looked at before it is used, and who gets in. Two whole games playing together are tools/net_try.ps1's.
 ## Run: godot --headless --path . res://tests/coop_test.tscn
 
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
@@ -32,6 +33,9 @@ func _ready() -> void:
 	_test_level_ups_text()
 	_test_setup_screen()
 	_test_windows()
+	_test_words_from_afar()
+	_test_starts_from_afar()
+	await _test_at_the_door()
 	await _test_battle(PAIR)
 	await _test_battle([])
 	_test_order_forms()
@@ -474,3 +478,131 @@ func _test_campaign_battle() -> void:
 	_check(BattleRecord.read(path).is_empty() and BattleRecord.read("res://project.godot").is_empty(), "what is no record is none")
 	Bot.tidy()
 	Game.company = []
+
+
+# ------------------------------------------------------------------ another PC (step 40d)
+
+func _test_words_from_afar() -> void:
+	_check(Net.parse_address(" 192.168.0.12 ") == ["192.168.0.12", Net.PORT] and Net.parse_address("ana.example:5000") == ["ana.example", 5000], "addresses, with and without a port")
+	for bad in ["", "   ", "1.2.3.4:", "1.2.3.4:abc", "1.2.3.4:0", "1.2.3.4:70000", "two words"]:
+		_check(Net.parse_address(bad).is_empty(), "no address: \"%s\"" % bad)
+	_check(Net.clean_text("[url=unit:1]Ana[/url]\n\t", 40) == "url=unit:1Ana/url" and Net.clean_text(5, 9) == "" and Net.clean_text("x".repeat(99), 14).length() == 14,
+		"a text from another PC: one line, no markup, not too long")
+	_check(Players.clean(["[b]Ana", "Bia"]) == ["bAna", "Bia"], "the players' names too")
+
+
+## A battle's start is looked at whole before anything of it is used.
+func _test_starts_from_afar() -> void:
+	Bot.set_up_campaign(42)
+	var good: Dictionary = JSON.parse_string(JSON.stringify(BattleRecord.take(5, true), "", false, true))
+	_check(BattleRecord.can_start(good.duplicate(true)), "a true start is taken")
+	var spoil := {"no company": func(s): s["company"] = [], "a company of nobodies": func(s): s["company"] = [{}, 5], "a crowd": func(s): s["company"] = range(500),
+		"no battle": func(s): s.erase("battle"), "unknown enemies": func(s): s["battle"]["enemies"] = ["dragon_god"], "no enemies": func(s): s["battle"]["enemies"] = [],
+		"a VIP who is not there": func(s): s["battle"]["vip"] = 50, "a watch that is not there": func(s): s["watch"] = [77], "an option of another type": func(s): s["options"]["autoplay"] = "yes",
+		"allies that are none": func(s): s["battle"]["allies"] = ["x"], "an ally with no sheet": func(s): s["battle"]["allies"] = [{"sheet": {"display_name": 5}}], "a seed that is none": func(s): s["seed"] = "x",
+		"a battle of no campaign": func(s): s["campaign"] = false, "an endless text": func(s): s["company"][0]["look_id"] = "x".repeat(5000)}
+	for what in spoil:
+		var bad: Dictionary = good.duplicate(true)
+		spoil[what].call(bad)
+		_check(not BattleRecord.can_start(bad), "a start with %s is not" % what)
+	for bad in [null, [], "x", {}]:
+		_check(not BattleRecord.can_start(bad), "nor %s" % [bad])
+	Bot.tidy()
+
+
+## The captain's door, on this PC alone: nonsense, silence, another version, a friend turned away, let in, gone and back, and no room.
+func _test_at_the_door() -> void:
+	Game.new_campaign()
+	var net: Net = Game.net
+	var at := 0
+	for i in 20:  # (another run of the tests may be at it too)
+		at = randi_range(30000, 60000)
+		if net.host(at, true) == "":
+			break
+	_check(net.is_host(), "the door opens")
+	var rude := _caller(at)
+	_check(await _met(rude), "somebody connects")
+	for bytes in ["{", "[1]", "{\"m\": 3}", "{\"m\": \"let_in\"}", "{\"m\": \"order\", \"o\": {}}"]:
+		_say(rude, bytes)
+	await _wait(0.4)
+	_check(net.asking().is_empty() and net.inside().is_empty() and Game.players.is_empty(), "nonsense gets nobody in")
+	_say(rude, JSON.stringify({"m": "hello", "net": Net.VERSION, "rules": "other rules", "name": "Rui"}))
+	var told := await _hear(rude, "refused")
+	_check(told.get("why") == "version" and str(told.get("version")).contains(BattleRecord.rules_version()), "another version is told both versions: %s" % told)
+	var friend := _caller(at)
+	await _met(friend)
+	var hello := {"m": "hello", "net": Net.VERSION, "rules": BattleRecord.rules_version(), "name": "[i]Bia"}
+	_say(friend, JSON.stringify(hello))
+	await _wait(0.4)
+	_check(net.asking().size() == 1 and Game.players.is_empty(), "a friend asks, and waits")
+	net.turn_away(net.asking()[0])
+	_check((await _hear(friend, "refused")).get("why") == "no", "turned away, and told")
+	friend = _caller(at)
+	await _met(friend)
+	_say(friend, JSON.stringify(hello))
+	await _wait(0.4)
+	net.let_in(net.asking()[0])
+	var inside := await _hear(friend, "in")
+	_check(int(inside.get("seat", -1)) == 1 and Players.shared() and Players.name_of(1) == "iBia" and _whose() == [0, 1, 0, 1], "let in: a seat, and fighters of their own")
+	var company := await _hear(friend, "company")
+	_check(company.get("members") is Array and company["members"].size() == 4 and BattleRecord.sheet_from_afar(company["members"][0]) != null, "and shown the company")
+	var third := _caller(at)
+	await _met(third)
+	_say(third, JSON.stringify(hello))
+	_check((await _hear(third, "refused")).get("why") == "full", "there is room for one")
+	friend.close()
+	await _until(func(): return net.inside().is_empty())
+	_check(net.inside().is_empty() and Players.shared() and _whose() == [0, 1, 0, 1], "gone: the fighters stay theirs")
+	var back := _caller(at)
+	await _met(back)
+	_say(back, JSON.stringify(hello.merged({"pass": inside.get("pass")})))
+	_check(int((await _hear(back, "in")).get("seat", -1)) == 1 and net.asking().is_empty(), "back with their pass: straight in")
+	net.close()
+	_check(net.role == Net.Role.OFF and net.guests.is_empty(), "and the door closes")
+	for p in [rude, back, third]:
+		p.close()
+	Game.players = []
+
+
+func _caller(at: int) -> ENetMultiplayerPeer:
+	var p := ENetMultiplayerPeer.new()
+	p.create_client("127.0.0.1", at)
+	return p
+
+
+func _say(p: ENetMultiplayerPeer, text: String) -> void:
+	p.set_target_peer(1)
+	p.put_packet(text.to_utf8_buffer())
+	p.poll()
+
+
+func _met(p: ENetMultiplayerPeer) -> bool:
+	return await _until(func():
+		p.poll()
+		return p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED)
+
+
+## The next message of that kind ({}: none came).
+func _hear(p: ENetMultiplayerPeer, kind: String) -> Dictionary:
+	var found := [{}]
+	await _until(func():
+		p.poll()
+		while found[0].is_empty() and p.get_available_packet_count() > 0:
+			var said = JSON.parse_string(p.get_packet().get_string_from_utf8())
+			if said is Dictionary and said.get("m") == kind:
+				found[0] = said
+		return not found[0].is_empty())
+	return found[0]
+
+
+func _until(what: Callable, seconds := 6.0) -> bool:
+	var began := Time.get_ticks_msec()
+	while not what.call():
+		if Time.get_ticks_msec() - began > seconds * 1000.0:
+			return false
+		await get_tree().process_frame
+	return true
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, false, true).timeout

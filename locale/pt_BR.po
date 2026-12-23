@@ -19269,3 +19269,220 @@ msgstr "A partir de agora, %s joga com este lutador. Nada mais muda nele, e dá 
 #: scripts/ui/battle_hud.gd
 msgid "%s: %s's turn"
 msgstr "%s: vez de %s"
+
+#: scripts/net/net.gd
+msgid "Port %d cannot be opened: another program, or another copy of the game, is using it."
+msgstr "Não dá para abrir a porta %d: outro programa, ou outra cópia do jogo, está usando ela."
+
+msgid "That is not an address: it looks like 192.168.0.12, or 192.168.0.12:%d."
+msgstr "Isso não é um endereço: ele se parece com 192.168.0.12, ou 192.168.0.12:%d."
+
+msgid "Nobody answers at %s."
+msgstr "Ninguém responde em %s."
+
+msgid "The captain has left, or the connection is lost. The campaign waits in the captain's save."
+msgstr "Quem comanda saiu, ou a conexão caiu. A campanha espera no jogo salvo de quem comanda."
+
+msgid "The two games are not the same version, and their battles would come out differently. Yours: %s. The captain's: %s. Both need the same copy of the game."
+msgstr "Os dois jogos não são da mesma versão, e as batalhas sairiam diferentes. A sua: %s. A de quem comanda: %s. Os dois precisam da mesma cópia do jogo."
+
+msgid "Somebody is already playing with the captain."
+msgstr "Alguém já está jogando com quem comanda."
+
+msgid "The captain did not let you in."
+msgstr "Quem comanda não deixou você entrar."
+
+msgid "%s could not join: their game is another version."
+msgstr "%s não pôde entrar: o jogo é de outra versão."
+
+msgid "%s wants to join: Esc, then Players, to let them in."
+msgstr "%s quer entrar: Esc, depois Jogadores, para deixar."
+
+msgid "%s is here."
+msgstr "%s chegou."
+
+msgid "%s has left. Their fighters are the captain's to play until they are back."
+msgstr "%s saiu. Quem comanda joga com os lutadores que ficaram, até a volta."
+
+#: scripts/net/battle_link.gd
+msgid "The two games no longer agree about this battle. It goes on here, with the whole company in the captain's hands; the campaign is not touched."
+msgstr "Os dois jogos não concordam mais sobre esta batalha. Ela continua aqui, com toda a companhia nas mãos de quem comanda; a campanha não sofre nada."
+
+msgid "The two games no longer agreed about that battle: the captain finishes it alone. You join the next one."
+msgstr "Os dois jogos deixaram de concordar sobre aquela batalha: quem comanda termina só. Você entra na próxima."
+
+msgid "The captain finishes that battle without you. You join the next one."
+msgstr "Quem comanda termina aquela batalha sem você. Você entra na próxima."
+
+msgid "Play on without them"
+msgstr "Continuar sem esperar"
+
+msgid "For a friend who gives no orders: you play their fighters to the end of this battle, and they join the next one."
+msgstr "Para quando seu amigo não dá as ordens: você joga com os lutadores dele até o fim desta batalha, e ele entra na próxima."
+
+msgid "Play on without them?"
+msgstr "Continuar sem esperar?"
+
+msgid "You play %s's fighters to the end of this battle. They wait, and join the next one."
+msgstr "Você joga com os lutadores de %s até o fim desta batalha. Depois, a próxima volta a ser dos dois."
+
+msgid "Play on"
+msgstr "Continuar"
+
+#: scripts/battle/battle.gd
+msgid "Sent to the captain's PC..."
+msgstr "Enviado ao PC de quem comanda..."
+
+msgid "%s gives the orders for %s now."
+msgstr "%s dá agora as ordens de %s."
+
+msgid "Back to the waiting screen"
+msgstr "Voltar à tela de espera"
+
+#: scripts/ui/battle_hud.gd
+msgid "The retreat is the captain's to order."
+msgstr "Só quem comanda ordena a retirada."
+
+msgid "The captain says when the ambush is sprung."
+msgstr "Quem comanda diz quando a emboscada começa."
+
+msgid "Place your fighters: click one (or Tab), then a blue tile. The captain springs the ambush."
+msgstr "Posicione os seus lutadores: clique em um (ou Tab), depois numa casa azul. Quem comanda dá início à emboscada."
+
+#: scripts/ui/main_menu.gd
+msgid "Join a friend"
+msgstr "Entrar no jogo de um amigo"
+
+msgid "Play your own fighters in the battles of a friend's campaign, from this PC."
+msgstr "Jogue com os seus próprios lutadores nas batalhas da campanha de um amigo, deste PC."
+
+msgid "Your friend is the captain: the campaign is theirs. You play your own fighters in its battles, and wait here in between. In their campaign they press Esc, Players, Let a friend join, and give you the address they see there."
+msgstr "Seu amigo está no comando: a campanha é dele. Você joga com os seus lutadores nas batalhas e espera aqui entre uma e outra. Na campanha dele, é Esc, Jogadores, Deixar um amigo entrar, e ele passa a você o endereço que aparece ali."
+
+msgid "Your name"
+msgstr "Seu nome"
+
+msgid "Shown to your friend, and in your colour when the turn is yours."
+msgstr "Aparece para o seu amigo, e na sua cor quando a vez é sua."
+
+msgid "Address"
+msgstr "Endereço"
+
+msgid "What the captain's Players window shows, or their internet address. Another port goes after a colon: 192.168.0.12:%d."
+msgstr "O que a janela Jogadores de quem comanda mostra, ou o endereço de internet dessa pessoa. Outra porta vai depois de dois pontos: 192.168.0.12:%d."
+
+msgid "Join"
+msgstr "Entrar"
+
+msgid "Looking for the captain..."
+msgstr "Procurando quem comanda..."
+
+msgid "Found. Waiting for the captain to let you in..."
+msgstr "Achou. Esperando quem comanda deixar você entrar..."
+
+msgid "Stop"
+msgstr "Parar"
+
+msgid "Gives up joining."
+msgstr "Desiste de entrar."
+
+msgid "Looks for the captain's game at that address and asks to be let in."
+msgstr "Procura o jogo de quem comanda nesse endereço e pede para entrar."
+
+#: scripts/ui/players_view.gd
+msgid "A friend from another PC"
+msgstr "Um amigo em outro PC"
+
+msgid "They join from their own copy of the game (Join a friend, in the main menu) and play their fighters in your battles. The campaign, the map and the save stay yours."
+msgstr "Ele entra pela própria cópia do jogo (Entrar no jogo de um amigo, no menu principal) e joga com os lutadores dele nas suas batalhas. A campanha, o mapa e o jogo salvo continuam seus."
+
+msgid "Let a friend join"
+msgstr "Deixar um amigo entrar"
+
+msgid "Opens port %d of this PC (UDP) until you close it or leave the campaign. Windows may ask whether to allow it. Nobody comes in before you say so."
+msgstr "Abre a porta %d deste PC (UDP) até você fechar ou sair da campanha. O Windows pode perguntar se permite. Ninguém entra antes de você deixar."
+
+msgid "Open. In the same house, your friend types: %s"
+msgstr "Aberto. Na mesma casa, seu amigo digita: %s"
+
+msgid "This PC's addresses in its own network; with several, try the one that begins with 192.168."
+msgstr "Os endereços deste PC na rede dele; se houver vários, tente o que começa com 192.168."
+
+msgid "From another house: your internet address, with port %d (UDP) of your router sent on to this PC; or a private network such as Tailscale or Radmin VPN, and the address it gives this PC."
+msgstr "De outra casa: o seu endereço de internet, com a porta %d (UDP) do roteador encaminhada para este PC; ou uma rede privada como Tailscale ou Radmin VPN, e o endereço que ela dá a este PC."
+
+msgid "%s wants to join."
+msgstr "%s quer entrar."
+
+msgid "Let in"
+msgstr "Deixar"
+
+msgid "They play the second player's fighters from the next battle on."
+msgstr "Joga com os lutadores do segundo jogador a partir da próxima batalha."
+
+msgid "Turn away"
+msgstr "Recusar"
+
+msgid "They are told that you did not let them in."
+msgstr "Quem pediu fica sabendo que você não deixou."
+
+msgid "● %s is here."
+msgstr "● %s está aqui."
+
+msgid "Their fighters wait for their orders in battle. If they leave, those are yours to play until they are back."
+msgstr "Na batalha, os lutadores dessa pessoa esperam as ordens dela. Se ela sair, você joga com eles até a volta."
+
+msgid "Waiting for somebody to come..."
+msgstr "Esperando alguém chegar..."
+
+msgid "Close to friends"
+msgstr "Fechar para amigos"
+
+msgid "Version of this game: %s"
+msgstr "Versão deste jogo: %s"
+
+msgid "Both games must show the same one. If they do not, send your friend the copy you play."
+msgstr "Os dois jogos precisam mostrar a mesma. Se não mostrarem, mande ao seu amigo a cópia que você joga."
+
+msgid "Nobody else can join, and whoever is here has to leave."
+msgstr "Ninguém mais pode entrar, e quem está aqui tem de sair."
+
+#: scripts/ui/waiting_screen.gd
+msgid "The company of %s"
+msgstr "A companhia de %s"
+
+msgid "The campaign waits"
+msgstr "A campanha espera"
+
+msgid "The company is fighting: you came in the middle of it, and join the next battle."
+msgstr "A companhia está em batalha: você chegou no meio dela, e entra na próxima."
+
+msgid "On the road with the captain, who has the map, the markets and the contracts. The next battle opens here by itself."
+msgstr "Na estrada com quem comanda, que tem o mapa, os mercados e os contratos. A próxima batalha abre aqui sozinha."
+
+msgid "Day %d · %d gold"
+msgstr "Dia %d · %d de ouro"
+
+msgid "Leave"
+msgstr "Sair"
+
+msgid "Back to the menu"
+msgstr "Voltar ao menu"
+
+msgid "Your fighters are the captain's to play until you come back."
+msgstr "Quem comanda joga com os seus lutadores até você voltar."
+
+msgid "To the main menu."
+msgstr "Para o menu principal."
+
+msgid "yours"
+msgstr "é seu"
+
+msgid "the captain's"
+msgstr "é de quem comanda"
+
+msgid "%s is yours: you give their orders in battle."
+msgstr "%s é seu: você dá as ordens na batalha."
+
+msgid "%s is played by the captain."
+msgstr "Quem comanda joga com %s."

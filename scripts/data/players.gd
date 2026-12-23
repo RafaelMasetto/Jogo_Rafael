@@ -24,7 +24,7 @@ static func clean(names) -> Array:
 	var out: Array = []
 	if names is Array:
 		for n in names.slice(0, COLORS.size()):
-			out.append(str(n).strip_edges().left(NAME_LENGTH))
+			out.append(Net.clean_text(str(n), NAME_LENGTH))
 	return out if out.size() > 1 else []
 
 

@@ -45,6 +45,7 @@ func _ready() -> void:
 	await _test_fighting_styles()
 	await _test_shared_mechanics()
 	await _test_big_board()  # step 44b
+	await _test_animals()  # step 43a
 	await _test_ambushed()
 	await _test_camp_at_night()
 	await _test_placing()
@@ -253,6 +254,78 @@ func _test_big_board() -> void:
 	Game.debug_seed = kept[2]
 	Game.debug_company_size = kept[3]
 	Game.debug_band_size = kept[4]
+
+
+## Step 43a in a real battle: the animal loosed with its key and a click, commanded on its own turn, sent to fetch, called back; the panel's words.
+func _test_animals() -> void:
+	var kept := [Game.debug_enemy_faction, Game.debug_enemy_tier, Game.debug_seed, Game.autoplay_rounds]
+	Game.debug_enemy_faction = "bandits"
+	Game.debug_enemy_tier = 1
+	Game.debug_seed = 43
+	Game.autoplay_rounds = 0
+	Game.debug_pets = ["war_dog", "war_dog", "war_dog", "war_dog", "war_dog"]
+	var b: Battle = BATTLE_SCENE.instantiate()
+	add_child(b)
+	_battle = b
+	for _i in 12:
+		if not await _wait_for_turn() or b.current.leashed != null:
+			break
+		_press(KEY_SPACE)
+		await get_tree().process_frame
+	var h := b.current
+	_check(h.leashed != null and b.hud._stance_text(h).contains("at their heel"), "animals: a handler's turn, and the panel names the dog")
+	if h.leashed == null:
+		return
+	var index := -1
+	var list: Array = b.abilities_for(h)
+	for i in list.size():
+		if list[i]["id"] == "unleash":
+			index = i
+	_check(index >= 0, "animals: an action to loose it")
+	var ap := h.ap
+	_press(KEY_1 + index)
+	_check(b.picked_action() == "unleash", "animals: its key picks the action")
+	var to: Vector2i = b.pick_cells(h, "unleash")[0]
+	b._on_board_click(to)
+	await _idle()
+	var dog := h.pet_unit
+	_check(dog != null and b.units.has(dog) and dog.cell == to and h.ap == ap - 3, "animals: a click looses it there, for 3 AP")
+	_check(not b.turn_queue.has(dog), "animals: it acts from the next round")
+	for _i in 60:
+		if not await _wait_for_turn() or b.current == dog:
+			break
+		_press(KEY_SPACE)
+		await get_tree().process_frame
+	_check(b.current == dog and b.state == Battle.State.PLAYER_INPUT, "animals: and then its turn is the player's")
+	if b.current == dog:
+		_check(b.hud._stance_text(dog).contains("Led by %s" % h.data.display_name), "animals: the panel says whose it is")
+		var foe: BattleUnit = b.units.filter(func(u): return u.team != dog.team and not u.data.is_object())[0]
+		var free: Array = b.mech.loose_cells(dog)
+		foe.data.hp = 0
+		await b._kill_unit(foe, dog)
+		b.mech.fallen[-1]["cell"] = free[0]
+		var weapon: String = foe.data.gear("right_hand")
+		h.data.bag = []
+		dog.ap = dog.data.max_ap
+		dog.moved = false
+		_check(b.pick_cells(dog, "fetch").has(free[0]), "animals: a fallen enemy within its run (%s)" % b.ability_block_reason(dog, "fetch"))
+		var home := dog.cell
+		await b.use_ability(dog, "fetch", null, free[0])
+		_check(h.data.bag.size() == 1 and h.data.bag[0]["id"] == weapon and dog.cell == home and dog.ap == dog.data.max_ap - 4, "animals: brought to the bag, and the dog back where it was (%s)" % [h.data.bag])
+		_check(b.pick_cells(dog, "fetch").is_empty(), "animals: once")
+		dog.cell = h.cell + Vector2i(1, 0)
+		h.ap = h.data.max_ap
+		_check(b.ability_targets(h, "call_to_heel") == [dog], "animals: beside its handler it can be called back")
+		b.mech.call_to_heel(h)
+		_check(not b.units.has(dog) and not dog.visible and h.leashed == dog.data, "animals: off the field")
+	b.queue_free()
+	await get_tree().process_frame
+	Engine.time_scale = 8.0
+	Game.debug_pets = []
+	Game.debug_enemy_faction = kept[0]
+	Game.debug_enemy_tier = kept[1]
+	Game.debug_seed = kept[2]
+	Game.autoplay_rounds = kept[3]
 
 
 ## Step 36c: a battle that begins with an ambush: the company in a column in the middle, the enemy on both sides, beside cover and lying low

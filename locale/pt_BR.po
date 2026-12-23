@@ -19893,3 +19893,379 @@ msgstr "Cidades: os maiores povoados, com os melhores mercados, um ferreiro, um 
 #: scripts/world/world_settings.gd
 msgid "Towns: a tavern, an inn, a market, a smith and a few places that differ from one to the next. The company starts in a city or a town."
 msgstr "Vilas: uma taverna, uma estalagem, um mercado, um ferreiro e alguns lugares que mudam de uma para outra. A companhia começa numa cidade ou numa vila."
+
+#: scripts/data/pets.gd
+msgid "Bought %s, a %s, for %d gold."
+msgstr "Comprou %s, %s, por %d de ouro."
+
+#: scripts/data/pets.gd
+msgid "The kennel tended the company's animals (%d gold)."
+msgstr "O canil cuidou dos animais da companhia (%d de ouro)."
+
+#: scripts/data/pets.gd
+msgid "%s fell in the battle. %s buried it."
+msgstr "%s caiu na batalha. %s o enterrou."
+
+#: scripts/data/pets.gd
+msgid "%s was left behind on the field."
+msgstr "%s ficou para trás no campo."
+
+#: scripts/data/pets.gd
+msgid "%s has nobody to lead it now, and goes with the wagon."
+msgstr "%s não tem mais quem o conduza, e vai com a carroça."
+
+#: scripts/data/pets.gd
+msgid "Worried!"
+msgstr "Acossado!"
+
+#: scripts/data/pets.gd
+msgid "%s has a dog at the heels: the next step costs %d AP more."
+msgstr "%s tem um cão nos calcanhares: o próximo passo custa %d PA a mais."
+
+#: scripts/data/pets.gd
+msgid "To the knees!"
+msgstr "De joelhos!"
+
+#: scripts/data/pets.gd
+msgid "%s is dragged to the knees: off balance, and the next blow lands on the head."
+msgstr "%s é arrastado de joelhos: desequilibrado, e o próximo golpe acerta a cabeça."
+
+#: scripts/data/pets.gd
+msgid "No free tile near enough for it."
+msgstr "Nenhuma casa livre perto o bastante para ele."
+
+#: scripts/data/pets.gd
+msgid "Nothing to bring: a fallen enemy's weapon within %d tiles, and a handler with room for it."
+msgstr "Nada a buscar: a arma de um inimigo caído a até %d casas, e um condutor com lugar para ela."
+
+#: scripts/data/pets.gd
+msgid "The animal is not next to them."
+msgstr "O animal não está ao lado."
+
+#: scripts/data/pets.gd
+msgid "%s was left behind"
+msgstr "%s ficou para trás"
+
+#: scripts/data/pets.gd
+msgid "Go!"
+msgstr "Vai!"
+
+#: scripts/data/pets.gd
+msgid "%s looses %s."
+msgstr "%s solta %s."
+
+#: scripts/data/pets.gd
+msgid "%s calls %s to heel."
+msgstr "%s chama %s de volta."
+
+#: scripts/data/pets.gd
+msgid "%s tears loose from %s's hand."
+msgstr "%s se solta da mão de %s."
+
+#: scripts/data/pets.gd
+msgid "%s brings %s the %s of the fallen: it is in the bag."
+msgstr "%s traz para %s a arma dos caídos (%s): está na bolsa."
+
+#: scripts/data/pets.gd
+msgid "%s leads %s: a quiver or an animal, never both."
+msgstr "%s conduz %s: uma aljava ou um animal, nunca os dois."
+
+#: scripts/data/pets.gd
+msgid "Whatever its mother met on the road: rough-coated, quick and willing. Cheap, useful, and it asks no questions."
+msgstr "O que a mãe encontrou pela estrada: pelo áspero, rápido e disposto. Barato, útil, e não faz perguntas."
+
+#: scripts/data/pets.gd
+msgid "Bred in the Heartlands to pin a bull by the nose until the butcher came. It takes hold, and does not let go."
+msgstr "Criado nas Terras Centrais para segurar um touro pelo focinho até o açougueiro chegar. Ele agarra, e não larga."
+
+#: scripts/data/pets.gd
+msgid "On the leash: the night watch is %d%% likelier to see a band coming (for up to %d such dogs)."
+msgstr "Na coleira: a vigia da noite tem %d%% a mais de chance de ver um bando chegar (até %d cães assim)."
+
+#: scripts/data/pets.gd
+msgid "On the leash: free attacks at its handler are %d%% less sure."
+msgstr "Na coleira: os ataques livres contra o seu condutor são %d%% menos certeiros."
+
+#: scripts/data/pets.gd
+msgid "Health %d/%d · Attack %d · Bite %d-%d · Defense %d · Armor %d · Initiative %d · Resolve %d"
+msgstr "Vida %d/%d · Ataque %d · Mordida %d-%d · Defesa %d · Armadura %d · Iniciativa %d · Determinação %d"
+
+#: scripts/data/pets.gd
+msgid "Looses the animal at their heel: it runs to a free tile within %d and acts from the next round on, under your orders."
+msgstr "Solta o animal que está ao lado: ele corre até uma casa livre a até %d de distância e age a partir da próxima rodada, sob as suas ordens."
+
+#: scripts/data/pets.gd
+msgid "Calls their animal, next to them, back to the leash: off the field and out of harm, to be loosed again later."
+msgstr "Chama o animal, que está ao lado, de volta à coleira: fora do campo e do perigo, para ser solto de novo depois."
+
+#: scripts/data/pets.gd
+msgid "A bite at the heels, for %d%% of the damage: a hit makes the target's next step cost %d AP more."
+msgstr "Uma mordida nos calcanhares, com %d%% do dano: um acerto faz o próximo passo do alvo custar %d PA a mais."
+
+#: scripts/data/pets.gd
+msgid "Runs to a fallen enemy within %d tiles and back, and brings their weapon to its handler's bag, if there is room: to be drawn in the fight, or kept."
+msgstr "Corre até um inimigo caído a até %d casas, volta, e põe a arma dele na bolsa do condutor, se houver lugar: para sacar na luta, ou guardar."
+
+#: scripts/data/pets.gd
+msgid "Takes the weapon arm in its jaws, for %d%% of the damage: whoever it holds cannot move, and strikes %d%% less surely, until it lets go."
+msgstr "Agarra o braço da arma, com %d%% do dano: quem ele segura não pode se mover, e acerta %d%% menos, até que ele largue."
+
+#: scripts/data/pets.gd
+msgid "Only on somebody it holds: drags them down, off balance, and the next blow that hits them lands on the head."
+msgstr "Só em quem ele segura: derruba, desequilibra, e o próximo golpe que o acertar pega na cabeça."
+
+#: scripts/data/pets.gd
+msgid "Eats %d food a night. If it falls, it is dead."
+msgstr "Come %d de comida por noite. Se cair, está morto."
+
+#: scripts/data/pets.gd
+msgid "%s at their heel (%s). %s"
+msgstr "%s ao lado (%s). %s"
+
+#: scripts/data/pets.gd
+msgid "Led by %s"
+msgstr "Conduzido por %s"
+
+#: scripts/data/pets.gd
+msgid "A dog at the heels: the next step costs %d AP more"
+msgstr "Um cão nos calcanhares: o próximo passo custa %d PA a mais"
+
+#: scripts/data/pets.gd
+msgid "On their knees: the next blow lands on the head"
+msgstr "De joelhos: o próximo golpe acerta a cabeça"
+
+#: scripts/data/pets.gd
+msgid "Sheet"
+msgstr "Ficha"
+
+#: scripts/data/pets.gd
+msgid "%s's numbers, actions and what it gives on the leash."
+msgstr "Os números de %s, suas ações e o que dá na coleira."
+
+#: scripts/data/pets.gd
+msgid "Rest"
+msgstr "Descansar"
+
+#: scripts/data/pets.gd
+msgid "It goes with the wagon, and somebody else may lead it."
+msgstr "Vai com a carroça, e outra pessoa pode conduzi-lo."
+
+#: scripts/data/pets.gd
+msgid "%s, led by %s"
+msgstr "%s, conduzido por %s"
+
+#: scripts/data/pets.gd
+msgid "Its numbers in battle. Lost Health comes back a little each day, faster in camp; an inn or a kennel mends it at once. Armor is its hide."
+msgstr "Os números dele em batalha. A vida perdida volta um pouco a cada dia, mais rápido no acampamento; uma estalagem ou um canil a recupera de uma vez. A armadura é o couro dele."
+
+#: scripts/data/pets.gd
+msgid "Hungry: it does not heal until it is fed."
+msgstr "Com fome: não se cura até ser alimentado."
+
+#: scripts/data/pets.gd
+msgid "Loosed"
+msgstr "Solto"
+
+#: scripts/data/pets.gd
+msgid "Loosing it costs its handler %d AP, calling it back from beside them %d. It takes its own turns, under your orders. If it falls, it is dead."
+msgstr "Soltá-lo custa ao condutor %d PA, chamá-lo de volta estando ao lado, %d. Ele tem os próprios turnos, sob as suas ordens. Se cair, está morto."
+
+#: scripts/data/pets.gd
+msgid "Back to %s"
+msgstr "Voltar a %s"
+
+#: scripts/data/pets.gd
+msgid "Lead"
+msgstr "Conduzir"
+
+#: scripts/data/pets.gd
+msgid "%s leads it, in the usable-item slot."
+msgstr "%s o conduz, no lugar do item de uso."
+
+#: scripts/data/pets.gd
+msgid "%s goes to the stash."
+msgstr "%s vai para a bagagem."
+
+#: scripts/data/pets.gd
+msgid "%s goes to rest."
+msgstr "%s vai descansar."
+
+#: scripts/data/pets.gd
+msgid "Without %s in that slot, their %s shoots nothing."
+msgstr "Sem %s nesse lugar, a arma (%s) não atira nada."
+
+#: scripts/data/pets.gd
+msgid "No animal for sale"
+msgstr "Nenhum animal à venda"
+
+#: scripts/data/pets.gd
+msgid "%d for sale"
+msgstr "%d à venda"
+
+#: scripts/data/pets.gd
+msgid "No animal for sale now. Come back in a few days."
+msgstr "Nenhum animal à venda agora. Volte em alguns dias."
+
+#: scripts/data/pets.gd
+msgid "%d gold. It goes with the wagon until somebody leads it (the Company screen), and eats %d food a night."
+msgstr "%d de ouro. Vai com a carroça até que alguém o conduza (tela da Companhia), e come %d de comida por noite."
+
+#: scripts/data/pets.gd
+msgid "The company's animals"
+msgstr "Os animais da companhia"
+
+#: scripts/data/pets.gd
+msgid "None. Whoever leads one carries no quiver: it takes the usable-item slot."
+msgstr "Nenhum. Quem conduz um não leva aljava: ele ocupa o lugar do item de uso."
+
+#: scripts/data/pets.gd
+msgid "None of them is hurt."
+msgstr "Nenhum deles está ferido."
+
+#: scripts/data/pets.gd
+msgid "The kennel can tend all that are hurt, at once."
+msgstr "O canil pode cuidar de todos os feridos, de uma vez."
+
+#: scripts/data/pets.gd
+msgid "%.0f gold for each Health missing, by your standing here. By themselves they mend a little each day, as your people do."
+msgstr "%.0f de ouro por ponto de vida que falta, conforme a sua reputação aqui. Sozinhos, eles se curam um pouco a cada dia, como a sua gente."
+
+#: scripts/data/pets.gd
+msgid "Tend (%d gold)"
+msgstr "Cuidar (%d de ouro)"
+
+#: scripts/data/pets.gd
+msgid "Led by %s."
+msgstr "Conduzido por %s."
+
+#: scripts/data/pets.gd
+msgid "Resting with the wagon."
+msgstr "Descansando com a carroça."
+
+#: scripts/data/pets.gd
+msgid "Kennel: war dogs, and in some regions a breed found nowhere else. It tends the company's animals too."
+msgstr "Canil: cães de guerra, e em algumas regiões uma raça que não se acha em outro lugar. Também cuida dos animais da companhia."
+
+#: scripts/data/pets.gd
+msgid "war dogs in the camp"
+msgstr "cães de guerra no acampamento"
+
+#: scripts/data/pets.gd
+msgid "A dog's teeth."
+msgstr "Os dentes de um cão."
+
+#: scripts/data/pets.gd
+msgid "Jaws made to pin a bull."
+msgstr "Mandíbulas feitas para segurar um touro."
+
+#: scripts/data/pets.gd
+msgid "War dog"
+msgstr "Cão de guerra"
+
+#: scripts/data/pets.gd
+msgid "War dogs"
+msgstr "Cães de guerra"
+
+#: scripts/data/pets.gd
+msgid "Bull mastiff"
+msgstr "Mastim"
+
+#: scripts/data/pets.gd
+msgid "Bull mastiffs"
+msgstr "Mastins"
+
+#: scripts/data/pets.gd
+msgid "Underfoot"
+msgstr "Entre as pernas"
+
+#: scripts/data/pets.gd
+msgid "Always between somebody's legs: the enemies next to it are 10% less sure of hitting anybody else."
+msgstr "Sempre entre as pernas de alguém: os inimigos ao lado dele acertam 10% menos em qualquer outro."
+
+#: scripts/data/pets.gd
+msgid "Dead weight"
+msgstr "Peso morto"
+
+#: scripts/data/pets.gd
+msgid "Whoever it holds strikes 15% less surely, and neither a daze nor a stumble makes it let go: only a wound, or being pushed off, does."
+msgstr "Quem ele segura acerta 15% menos, e nem atordoado nem desequilibrado ele larga: só com um ferimento, ou empurrado para longe."
+
+#: scripts/data/pets.gd
+msgid "Faithful"
+msgstr "Fiel"
+
+#: scripts/data/pets.gd
+msgid "When its handler falls and it keeps its nerve, it is 10% surer of hitting whoever did it."
+msgstr "Quando o condutor cai e ele mantém a coragem, acerta 10% mais em quem o derrubou."
+
+#: scripts/data/pets.gd
+msgid "Loose the animal"
+msgstr "Soltar o animal"
+
+#: scripts/data/pets.gd
+msgid "Unleash"
+msgstr "Soltar"
+
+#: scripts/data/pets.gd
+msgid "Call to heel"
+msgstr "Chamar de volta"
+
+#: scripts/data/pets.gd
+msgid "Heel"
+msgstr "Junto"
+
+#: scripts/data/pets.gd
+msgid "Worry the heels"
+msgstr "Morder os calcanhares"
+
+#: scripts/data/pets.gd
+msgid "Worry"
+msgstr "Acossar"
+
+#: scripts/data/pets.gd
+msgid "Fetch"
+msgstr "Buscar"
+
+#: scripts/data/pets.gd
+msgid "Take the arm"
+msgstr "Agarrar o braço"
+
+#: scripts/data/pets.gd
+msgid "Arm"
+msgstr "Braço"
+
+#: scripts/data/pets.gd
+msgid "To the knees"
+msgstr "De joelhos"
+
+#: scripts/data/pets.gd
+msgid "Knees"
+msgstr "Joelhos"
+
+#: scripts/data/pets.gd
+msgid "Or an animal: whoever leads one has no quiver. On the leash it helps its handler; loosed in battle, it fights under your orders. Kennels sell them."
+msgstr "Ou um animal: quem conduz um não leva aljava. Na coleira ele ajuda o condutor; solto em batalha, luta sob as suas ordens. Os canis os vendem."
+
+#: scripts/battle/battle.gd
+msgid "%s runs here, and acts from the next round on."
+msgstr "%s corre até aqui, e age a partir da próxima rodada."
+
+#: scripts/battle/battle.gd
+msgid "Only a free tile it can run to within %d."
+msgstr "Só uma casa livre até onde ele corra, a até %d de distância."
+
+#: scripts/battle/battle.gd
+msgid "%s runs here and back with the fallen's weapon."
+msgstr "%s corre até aqui e volta com a arma do caído."
+
+#: scripts/battle/battle.gd
+msgid "Only where a fallen enemy lies, within %d tiles."
+msgstr "Só onde jaz um inimigo caído, a até %d casas."
+
+#: scripts/battle/battle.gd
+msgid "Only their own animal, next to them."
+msgstr "Só o próprio animal, ao lado."
+
+#: scripts/battle/battle.gd
+msgid "Back on the leash (Health %d of %d): off the field, to be loosed again later."
+msgstr "De volta à coleira (Vida %d de %d): fora do campo, para ser solto de novo depois."

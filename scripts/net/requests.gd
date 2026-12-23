@@ -8,9 +8,9 @@ extends RefCounted
 ## Whatever else changes the campaign (the road, hiring, contracts, the inn, the surgeon, who keeps watch) is the captain's.
 
 ## Of one's own fighters. "who" and "name": the fighter's place in the company, and their name to be sure of it.
-const GEAR := ["equip", "unequip", "wear_to_bag", "stash_to_bag", "bag_to_stash", "bag_swap", "level_up", "learn"]
+const GEAR := ["equip", "unequip", "wear_to_bag", "stash_to_bag", "bag_to_stash", "bag_swap", "level_up", "learn", "lead_pet", "rest_pet"]
 ## Anybody's, in the settlement the company is in ("town").
-const TRADE := ["buy_item", "sell_item", "buy_supply", "sell_supply", "buy_beast", "sell_beast", "buy_kit", "buy_good", "sell_good", "mend"]
+const TRADE := ["buy_item", "sell_item", "buy_supply", "sell_supply", "buy_beast", "sell_beast", "buy_kit", "buy_good", "sell_good", "mend", "buy_pet", "sell_pet", "mend_pets"]
 
 
 ## Whether a player may do this; "m": the fighter it is about. "" is anything that is the captain's.
@@ -77,6 +77,10 @@ static func carry_out(kind: String, v: Dictionary) -> bool:
 			return v.get("fields") is Array and Game.level_up(m, v["fields"].map(func(f): return str(f)))
 		"learn":
 			return Game.learn_skill(m, id)
+		"lead_pet":  # step 43a
+			return Game.lead_pet(m, _place(Game.pets.map(func(p): return p.display_name), v))
+		"rest_pet":
+			return Game.rest_pet(m)
 		"buy_item":
 			return Game.buy_item(town, _place(town.market, v))
 		"sell_item":
@@ -97,6 +101,12 @@ static func carry_out(kind: String, v: Dictionary) -> bool:
 			return Goods.is_known(id) and Game.sell_good(town, id)
 		"mend":
 			return Game.mend_at_smith(town)
+		"buy_pet":  # step 43a
+			return Game.buy_pet(town, _place(town.kennel.map(func(p): return p.display_name), v))
+		"sell_pet":
+			return Game.sell_pet(town, _place(Game.pets.map(func(p): return p.display_name), v))
+		"mend_pets":
+			return Game.mend_pets(town)
 	return false
 
 

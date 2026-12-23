@@ -221,6 +221,8 @@ func status(id: String) -> String:
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("%d items") % town.market.size()
 		"smith":
 			return tr("Nothing to mend") if Game.smith_cost(town) <= 0 else tr("Gear to mend: %d gold") % Game.smith_cost(town)
+		"kennel":  # step 43a
+			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("No animal for sale") if town.kennel.is_empty() else tr("%d for sale") % town.kennel.size()
 		"surgeon":
 			var hurt: int = Game.company.reduce(func(sum, m): return sum + m.injuries.size(), 0)
 			return tr("Nobody is injured") if hurt == 0 else tr("Not for hire") if Game.surgeon_refusal(town) != "" else tr("Injuries: %d") % hurt
@@ -313,6 +315,8 @@ func page(id: String) -> void:
 			_smith()
 		"surgeon":
 			_surgeon()
+		"kennel":
+			_kennel()
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -431,6 +435,80 @@ func _smith() -> void:
 	UIStyle.deed(mend_btn, "mend")
 	smith.add_child(mend_btn)
 	box.add_child(smith)
+
+
+## Step 43a: the kennel: the animals for sale; the company's own, to tend all at once, and the resting ones to sell.
+func _kennel() -> void:
+	box.add_child(UIStyle.header(tr("For sale"), 17))
+	if town.is_sacked(Game.day()):
+		box.add_child(UIStyle.wrapped_label(tr("Raiders sacked %s: nobody to hire and nothing to buy until day %d.") % [town.display_name, town.sacked_until], 14, UIStyle.BAD))
+	elif town.kennel.is_empty():
+		box.add_child(UIStyle.label(tr("No animal for sale now. Come back in a few days."), 14, UIStyle.MUTED))
+	else:
+		for i in town.kennel.size():
+			var p: Combatant = town.kennel[i]
+			var price := Game.pet_price(town, p)
+			var buy := UIStyle.button(tr("Buy  %d") % price, 150)
+			buy.name = "BuyPet_%d" % i
+			buy.disabled = Game.gold < price
+			buy.tooltip_text = tr("%d gold. It goes with the wagon until somebody leads it (the Company screen), and eats %d food a night.") % [price, Pets.eats(p)]
+			buy.pressed.connect(_do.bind("buy_pet", {"i": i, "id": p.display_name}))
+			UIStyle.deed(buy, "buy_pet")
+			box.add_child(_animal_row(p, Pets.leash_text(p.kit_id), buy))
+	box.add_child(HSeparator.new())
+	box.add_child(UIStyle.header(tr("The company's animals"), 17))
+	var ours := Game.all_pets()
+	if ours.is_empty():
+		box.add_child(UIStyle.wrapped_label(tr("None. Whoever leads one carries no quiver: it takes the usable-item slot."), 14, UIStyle.MUTED))
+		return
+	var cost := Game.mend_pets_cost(town)
+	var tend := HBoxContainer.new()
+	tend.add_theme_constant_override("separation", 10)
+	var said := UIStyle.wrapped_label(tr("None of them is hurt.") if cost <= 0 else tr("The kennel can tend all that are hurt, at once."))
+	said.tooltip_text = tr("%.0f gold for each Health missing, by your standing here. By themselves they mend a little each day, as your people do.") % Pets.MEND_PRICE
+	said.mouse_filter = Control.MOUSE_FILTER_PASS
+	tend.add_child(said)
+	var mend := UIStyle.button(tr("Tend (%d gold)") % cost, 200)
+	mend.name = "TendPets"
+	mend.disabled = cost <= 0 or Game.gold < cost
+	mend.pressed.connect(_do.bind("mend_pets", {}))
+	UIStyle.deed(mend, "mend_pets")
+	tend.add_child(mend)
+	box.add_child(tend)
+	for m in Game.company:
+		if m.pet != null:
+			box.add_child(_animal_row(m.pet, tr("Led by %s.") % m.display_name, null))
+	for i in Game.pets.size():
+		var p: Combatant = Game.pets[i]
+		var sell := UIStyle.button(tr("Sell  %d") % Game.pet_sell_price(town, p), 150)
+		sell.name = "SellPet_%d" % i
+		sell.pressed.connect(_do.bind("sell_pet", {"i": i, "id": p.display_name}))
+		UIStyle.deed(sell, "sell_pet")
+		box.add_child(_animal_row(p, tr("Resting with the wagon."), sell))
+
+
+func _do(kind: String, values: Dictionary) -> void:
+	Requests.ask(kind, values.merged({"town": town.id}))
+	hud.show_place(town, "kennel")
+
+
+func _animal_row(p: Combatant, words: String, button: Button) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(UIStyle.portrait(PixelArt.unit_texture(p, GameData.TEAM_PLAYER), Vector2(52, 42)))
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 0)
+	for line in [["%s  —  %s" % [p.display_name, Pets.kind_name(p.kit_id)], 15, UIStyle.TEXT], [Pets.numbers(p), 13, UIStyle.MUTED], [words, 13, UIStyle.MUTED]]:
+		var l := UIStyle.wrapped_label(line[0], line[1], line[2])
+		l.tooltip_text = Pets.tip(p)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		info.add_child(l)
+	row.add_child(info)
+	if button != null:
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(button)
+	return row
 
 
 ## The surgeon: each passing injury of the company with its two treatments, halve the days left (once) or heal it now; a castle's only for a

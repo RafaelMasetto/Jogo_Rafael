@@ -57,6 +57,9 @@ var armor_wear := {}
 ## Step 23h-1, the bag: up to GameData.BAG_SIZE items of any kind carried besides what they wear, each with its own wear:
 ## [{"id": item id, "lost": points}]. Only bodies with a usable-item slot have one (people and centaurs; has_bag()).
 var bag: Array = []
+## Step 43a: the animal they lead (Pets), in place of a usable item; null: none. "at_heel": in the battle being fought it is on the leash (not saved).
+var pet: Combatant = null
+var at_heel := false
 
 var level := 1
 var xp := 0
@@ -313,7 +316,7 @@ func ammo_block_reason() -> String:
 ## the saves from before step 23h-2).
 func supply_ammo() -> void:
 	var need := GameData.ammo_needed(gear("right_hand"))
-	if need != "" and has_slot("usable") and gear("usable") == "":
+	if need != "" and has_slot("usable") and gear("usable") == "" and pet == null:
 		set_gear("usable", str(GameData.BASIC_AMMO[need]))
 
 
@@ -557,6 +560,8 @@ func _apply_trait_stats() -> void:
 
 ## The winged fly if their body armor is light (gambeson, leather or none).
 func can_fly() -> bool:
+	if at_heel:
+		return false  # step 43a: not with a dog on the leash
 	return has_trait("flight") and int(GameData.item(gear("chest")).get("fatigue", 0)) <= GameData.FLIGHT_MAX_ARMOR_FATIGUE
 
 
@@ -1164,6 +1169,8 @@ func can_equip(item_id: String, in_slot := "") -> bool:
 		return GameData.fits_left_hand(item_id) and can_hold_second() and has_slot(slot) and not is_two_handed() and not GameData.is_natural(gear("right_hand"))
 	if slot == "" or GameData.is_natural(item_id):
 		return false
+	if slot == "usable" and pet != null:
+		return false  # step 43a: a quiver or an animal
 	if not GameData.item_fits(item_id, body_type()) or not GameData.fits_race(item_id, race_id):
 		return false
 	if slot == "left_hand" and is_two_handed():
@@ -1194,6 +1201,8 @@ func equip_block_reason(item_id: String) -> String:
 		return Loc.t("That does not fit %s.") % display_name
 	if misfit_reason(item_id) != "":
 		return misfit_reason(item_id)
+	if slot == "usable" and pet != null:
+		return Loc.t("%s leads %s: a quiver or an animal, never both.") % [display_name, pet.display_name]  # step 43a
 	if slot == "left_hand" and is_two_handed():
 		if GameData.is_thrown(item_id):  # step 23h-3
 			return Loc.t("%s wields a two-handed weapon: no hand left to throw with.") % display_name
@@ -1224,6 +1233,11 @@ func unequip(slot: String) -> String:
 
 
 # ------------------------------------------------------------------ the bag (step 23h-1)
+
+## Step 43a: can they lead an animal? Whoever has a usable-item slot.
+func can_lead() -> bool:
+	return has_slot("usable")
+
 
 ## Do they carry a bag? Everyone with a usable-item slot: people and centaurs, not beasts nor objects.
 func has_bag() -> bool:
@@ -2155,6 +2169,8 @@ func to_dict() -> Dictionary:
 	d["equipment"] = worn
 	d["armor_wear"] = armor_wear.duplicate()  # step 20a-1 (save version 41)
 	d["bag"] = bag.map(func(e): return {"id": str(e["id"]), "lost": int(e.get("lost", 0))})  # step 23h-1 (save version 46)
+	if pet != null:
+		d["pet"] = pet.to_dict()  # step 43a (save version 69)
 	return d
 
 
@@ -2220,6 +2236,8 @@ static func from_dict(d: Dictionary) -> Combatant:
 			m.background_id = str(GameData.KITS.get(m.kit_id, {}).get("background", ""))
 	if (m.kit_id == "" and m.background_id == "") or not GameData.WEAPONS.has(m.gear("right_hand")):
 		return null
+	if d.has("pet") and not Pets.is_kind(m.kit_id):
+		m.pet = Pets.from_dict(d["pet"])  # step 43a (version 69)
 	# Saves without a race (version 4 or older) or with a race that no longer exists: human.
 	if not GameData.RACES.has(m.race_id):
 		m.race_id = "human"

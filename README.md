@@ -294,9 +294,15 @@ or just open `project.godot` in an installed Godot 4.7.
   | Castle | 1 | 2 | 2 | 3 |
 
   Its **wealth** comes from the ways that meet there, what it makes and a throw of the dice (it does not move yet: 42e). Every kind stands somewhere in every world; the settlement where a campaign
-  begins has a weaponsmith or a leatherworker. **Of the fifteen only the surgeon has a window yet** (about half the towns and some villages have one); the others are drawn and saved, and not spoken of until their step builds them.
+  begins has a weaponsmith or a leatherworker. **Of the fifteen only the surgeon and the kennel have a window yet** (about half the towns and some villages have a surgeon); the others are drawn and saved, and not spoken of until their step builds them.
 - **The settlement window** (step 42a, `TownPages`) opens on a **front page**: the picture, its standing and wealth, what stands around it, a **tile for each place** with what is worth knowing before going in
   ("3 looking for work", "Gear to mend: 40 gold"), the news and the contract board. A tile opens that place's own page; `Esc` goes back, and from the front page leaves.
+- **The company's animals** (step 43a, `Pets`, `docs/pets.md`; the owner: war dogs loosed in battle and commanded by the player). A **kennel** sells them, one to four by the settlement's wealth, new ones every 10 days: the
+  **war dog** anywhere (120 gold) and, in the Heartlands, the **bull mastiff** (300), at the prices of the company's standing there. It buys them back for half, and **tends** the company's at once (2 gold a Health).
+  - **Who leads one**: anybody, **in the usable-item slot**: a quiver or an animal, never both (the quiver goes to the stash). On the Company screen the resting ones stand above the stash with **Lead**; the slot shows the animal, with **Sheet** (its own page: numbers, actions,
+    what it gives on the leash) and **Rest** (to the wagon). There is no limit to how many the company has; each eats 1 food a night, before the beasts of burden, and unfed does not heal. They heal by days as people do, and at an inn. They earn no XP yet (43c).
+  - **On the leash**: each **war dog** led (three at most count) makes the night watch 6% likelier to see a band coming; a **mastiff** makes free attacks at its handler 10% less sure. One of the winged cannot fly with one at the heel.
+  - **To a band, a led animal is half a fighter** (`Game.strength_in_numbers`): warbands grow by it.
 - **Finding a place**: the map's tooltip says a settlement's wealth and what it has **once the company has been there**; before that, only what it was told. In a tavern, **Ask the way** names the nearest settlement with
   what this one lacks, for nothing, and the map remembers it.
 - **Contracts.** Each settlement's contract board posts offers (villages 1 or 2, towns and castles 2, cities 3):
@@ -500,7 +506,7 @@ orders sent between them, so a battle has to come out the same on each from the 
 - **A battle is written down as it goes** (`BattleRecord`): how it began (the company, the band, the allies, the seed and what else it reads of the
   campaign), the orders, and a fingerprint of all the rules read at the end of each turn. The last battle played by hand stays in
   `last_battle.json`, beside the saves folder; `--replay=FILE` plays one again and says at which turn, and in what, it came apart, if it does.
-- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes fourteen battles into `tests/coop_records/` (every people, every way a battle
+- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes fifteen battles into `tests/coop_records/` (every people, every way a battle
   begins); committed and pulled, `tools\coop_check.ps1` on the other plays them again and compares every turn. About a minute each.
 
 ### Progression
@@ -643,7 +649,7 @@ orders sent between them, so a battle has to come out the same on each from the 
   crossbow carries the plain one (`Combatant.supply_ammo`), and so do the company's archers of an older save. Every market
   sells the plain ones, cities and castles the great ones too, outside the market's dice (`Town.refresh_market`); they
   are not loot. On the Company screen a bow or crossbow with nothing to shoot shows in red. Their icons are drawn in code
-  (`PixelArt.quiver_image`) until they have art; the figures don't show them.
+  (`PixelArt.quiver_image`) until they have art; the figures don't show them. The same slot may hold **an animal** instead (step 43a, *The company's animals*).
 - **Thrown weapons** (step 23h-3, `"family": "thrown"`): held in the **left hand** (`GameData.item_slot`), beside the
   weapon in the right, by anyone (no skill; no shield then, and not beside a two-handed weapon). The **Throw** action
   looses one from where they stand, by Aim, for the weapon's AP, a few times a battle (`"throws"`); after the last the hand
@@ -1524,6 +1530,7 @@ and how many blows it holds (step 19e).
 - Version 35 gave the fighting styles theirs (step 18c), the same way: the points back, a new pool.
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
+- Version 69 brings the company's animals (step 43a): a fighter's `"pet"`, the resting `"pets"`, a settlement's `"kennel"` and `"kennel_day"`. Older saves have none; their kennels fill at the first visit.
 - Version 68 gives settlements their wealth and the places drawn for them (step 42a): each has its `"wealth"`, `"facilities"` and `"heard"`. An older save draws them from its land when it loads, the same every time; about half its towns lose their surgeon.
 - Version 67 lets warbands and garrisons scale with the company (step 44a): each has its `"size"`, `"share"`, `"own"` number and
   `"numbered"`. The bands and lairs of an older save keep the fighters they had; the new ones scale.
@@ -1823,6 +1830,14 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   allies together, and about 12 tiles for each beyond that: 28 by 18 for 40, 34 by 22 for 60, 38 by 26 for 80, 54 by 36 for 160, 72 by 48 at the most. The front
   lines start as far apart as ever; the room goes to the sides and behind. It opens at half size on its middle, and the wheel has a step farther out, to
   the whole of it. Lines that three columns do not hold stand deeper.
+- **Animals** (step 43a, `Pets`, `BattleMechanics`): a led animal begins at its handler's heel, off the field, where nothing can touch it. **Loose the animal** (3 AP) puts it on a free tile within 3; from the next round it takes turns of its own,
+  under the orders of its handler's player. **Call to heel** (2 AP, the animal next to them) takes it off again, as hurt and as tired as it was, to be loosed later. The slot stays taken until it dies.
+  - **War dog**: *Worry the heels*, a bite for 70% that makes the target's next step cost 2 AP more; *Fetch* (4 AP), runs to a fallen enemy within 5 and back with their weapon, for its handler's bag (that weapon is no loot then); *Underfoot*, enemies next to it are 10% less sure
+    against anybody else. **Bull mastiff**: *Take the arm*, a bite for 60% that holds (no step) and makes the held one 15% less sure; *To the knees*, only on one it holds: off balance, and the next blow lands on the head; *Dead weight*, only a wound, or
+    being pushed off, opens its jaws. Both: *Faithful*, below.
+  - **It falls: it is dead**, no throw and no injury. Its handler alone tests their nerve, and mourns it after (mood -8). **Its handler falls**: it tests its nerve, hard (one on the leash tears loose beside them first), and if it holds it is 10% surer of whoever did it; after the battle it goes with the wagon.
+  - **A retreat** leaves behind one that is loose and not next to its handler (mood -5); a defeat loses them all. Animals alone hold no field: the last of the people down, the battle is lost.
+  - Fighters played by the AI loose theirs when an enemy is within 8 tiles, and call one back under 35% Health. It never fetches.
 - **Deploying** (step 34-0): each army stands **nearer the middle**, three columns deep (`BattleGrid.front_column`): the
   melee in the front column, the shooters behind, the reserve a step ahead; the front lines start **11 tiles apart**
   (`BattleGrid.DEPLOY_GAP`), so they meet in the second or third round, and behind each army is room to flank, fall
@@ -2135,6 +2150,7 @@ scripts/
   data/contract_types.gd      the kinds of contract: who posts them, their pay, their markers
   data/givers.gd              the contract givers (step 28a): roles, personalities, the talks' texts, portraits
   data/deal.gd                the negotiation table (step 28c): the keyword labeller, the giver's rules, the replies
+  data/pets.gd                the company's animals (43a): the kinds a kennel sells, their prices, what they give on the leash, their texts and saving
   data/supplies.gd            the supplies (step 30a): food, tools and medicine, their kinds, units and spoiling, the
                               markets' prices (by the wares, step 32a), the counters, the drawn icons
   world/trade_cart.gd         a merchant's cart (step 32b): its trip, load, people, and the band upon it
@@ -2446,7 +2462,7 @@ tests/combat_test.tscn        automated test of line of sight, the Load (35a: th
 tests/coop_test.tscn          automated test of playing together (step 40a): names, fighters shared out, handed over and hired, a campaign
                               shared halfway and back, the save, older and broken saves, the new campaign's question, the
                               Players window, the marks in a real battle, the call of the next player, the level ups by
-                              player; and none of it for somebody alone; orders that are none, or refused (40c); fourteen
+                              player; and none of it for somebody alone; orders that are none, or refused (40c); fifteen
                               battles, and a campaign's, recorded and played again the same turn by turn (tests/battle_bot.gd
                               gives the orders), at other speeds, in Portuguese and with the mouse wandering; what comes from
                               another PC looked at before it is used, and who gets in (40d); a friend looking on (40e): the
@@ -2905,7 +2921,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--autoplay`: the AI controls your company in battles
 - `--seed=N`: always repeats the same map and the same combatants
 - `--speed=N`: speeds up the game
-- `--open-place=ID`: with `--open-town`, the page of that place (`tavern`, `inn`, `smith`, `surgeon`; step 42a)
+- `--open-place=ID`: with `--open-town`, the page of that place (`tavern`, `inn`, `smith`, `surgeon`, `kennel`; step 42a)
 - `--open-town`: opens the first town on startup; `--open-town=KIND` the first settlement of that kind
   (`village`, `town`, `city`, `castle`)
 - `--quit-after=S`: closes after S seconds and prints a summary
@@ -2992,6 +3008,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   enemy of a kit does, so the balance runs try the trees on both sides (`tools\balance_runs.ps1 -CompanyLevel 11`)
 - `--company-size=N`: (standalone battle) the company has N people (1 to 200), the five backgrounds over again; with `--new-game`, a campaign that begins with N (step 44b) (step 23e;
   `tools\balance_runs.ps1 -CompanySize 8`)
+- `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
+  first member's (step 43a)
 - `--band-size=KIND`: (standalone battle) the enemies are as many as a band of that size against this company (`stragglers`, `small`, `even`,
   `large`, `host`; without it, the list as it is; step 44a, `tools\balance_runs.ps1 -BandSize even`)
 - `--company-gear=N`: (standalone battle) every piece the company wears and holds at grade N on its own path (step 23e;

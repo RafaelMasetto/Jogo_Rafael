@@ -349,6 +349,15 @@ func add_dropped(c: Vector2i, tex: Texture2D, art_scale: float, facing: float) -
 	queue_redraw()
 
 
+## Step 43a: a dog took the weapon that lay on "c".
+func take_dropped(c: Vector2i) -> void:
+	for m in marks:
+		if m["kind"] == "weapon" and m["cell"] == c:
+			marks.erase(m)
+			queue_redraw()
+			return
+
+
 ## Step 18g-2: the snares set on the field: tile -> the team (GameData.TEAM_*) that set it.
 var snares := {}
 

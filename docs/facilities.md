@@ -4,7 +4,7 @@ The owner's ask (2026-12-23): a settlement's facilities are drawn at random. Eve
 (armor, weapons, a kennel, a church, training grounds, an alchemist...) differs from place to place. Bigger settlements have more, and wealth gives more room. A house that deals in
 one thing pays or sells better than the common market: monster parts, for one.
 
-**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **42a is in the game** (2026-12-23, save version 68): the draw, the front page, asking the way. Of the drawn places only the surgeon has a window yet; the others are drawn, saved and not spoken of.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **42a is in the game** (2026-12-23, save version 68): the draw, the front page, asking the way. Of the drawn places only the surgeon and, since 43a, the kennel have a window yet; the others are drawn, saved and not spoken of.
 
 *In this file a "house" is a facility: a building with a trade of its own, and a window of its own. In the code and on the screen it is a **place** (`Facilities`): the game's houses are the noble families.*
 
@@ -130,7 +130,7 @@ One sheet of 15 icons (5 by 3), and a picture for each house's window, 16:9 (fif
 - **42e. Wealth that moves**: houses opening and closing, the talk of it.
 - **42f. The fighting pit.**
 
-The kennel comes with the pets (43a).
+The kennel came with the pets (43a, done 2026-12-23).
 
 ## The owner's answers (2026-12-23)
 

@@ -32,6 +32,7 @@ var selected := 0
 var _picks: Array = []   # stats chosen in the level-up in progress
 var _skill_pick := ""   # skill selected on the tree (learned or not)
 var tree_open := false   # the skill tree instead of the sheet
+var pet_open := false   # step 43a: the page of the animal they lead
 
 
 func _init(start_index := 0, open_tree := false) -> void:
@@ -77,7 +78,10 @@ func _rebuild() -> void:
 	body.add_child(_build_roster())
 	if tree_open:
 		body.add_child(_build_tree(Game.company[selected]))
+	elif pet_open and Game.company[selected].pet != null:
+		body.add_child(_build_pet(Game.company[selected]))
 	else:
+		pet_open = false
 		body.add_child(_build_detail(Game.company[selected]))
 	_add_close_button()
 	_keep_place.call_deferred(was_at)
@@ -472,6 +476,9 @@ func _build_gear(m: Combatant) -> Control:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 2)
 	for slot in m.gear_slots():
+		if slot == "usable" and m.pet != null:
+			box.add_child(_pet_row(m))  # step 43a
+			continue
 		var id := m.gear(slot)
 		var empty := id == ""
 		var row := HBoxContainer.new()
@@ -525,6 +532,132 @@ func _build_gear(m: Combatant) -> Control:
 	if m.has_bag():
 		box.add_child(_build_bag(m))
 	return box
+
+
+## Step 43a: the usable-item slot of whoever leads an animal: its picture, its name and Health, all of it on hover; Sheet opens its page, Rest sends it
+## to the wagon.
+func _pet_row(m: Combatant) -> Control:
+	var row := HBoxContainer.new()
+	row.name = "Slot_usable"
+	row.add_theme_constant_override("separation", 8)
+	row.custom_minimum_size.y = 28
+	row.add_child(_pet_picture(m.pet, 24))
+	var slot_label := UIStyle.label(GameData.slot_name("usable"), 13, UIStyle.MUTED)
+	slot_label.custom_minimum_size.x = 92
+	slot_label.tooltip_text = Glossary.tip("usable")
+	slot_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(slot_label)
+	var text := UIStyle.label("%s  ·  %d/%d, %s" % [m.pet.display_name, m.pet.hp, m.pet.max_hp, Pets.kind_name(m.pet.kit_id).to_lower()], 14,
+		UIStyle.TEXT if m.pet.hp * 2 >= m.pet.max_hp else UIStyle.BAD)
+	text.name = "PetLine"
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.clip_text = true
+	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	text.tooltip_text = Pets.tip(m.pet)
+	text.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(text)
+	var sheet := UIStyle.small_button(tr("Sheet"), 80)
+	sheet.name = "PetSheet"
+	sheet.tooltip_text = tr("%s's numbers, actions and what it gives on the leash.") % m.pet.display_name
+	sheet.pressed.connect(func():
+		pet_open = true
+		_rebuild())
+	row.add_child(sheet)
+	var off := UIStyle.small_button(tr("Rest"), 80)
+	off.name = "RestPet"
+	off.tooltip_text = tr("It goes with the wagon, and somebody else may lead it.")
+	off.pressed.connect(func():
+		_ask("rest_pet")
+		_rebuild())
+	UIStyle.deed(off, "rest_pet", m)
+	row.add_child(off)
+	return row
+
+
+static func _pet_picture(p: Combatant, size: int) -> Control:
+	var pic := TextureRect.new()
+	pic.texture = PixelArt.unit_texture(p, GameData.TEAM_PLAYER)
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pic.custom_minimum_size = Vector2(size, size)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return pic
+
+
+## Step 43a: the page of the animal "m" leads: its picture, who leads it, its numbers, its actions and passives, what it gives on the leash.
+func _build_pet(m: Combatant) -> Control:
+	var p := m.pet
+	var col := VBoxContainer.new()
+	col.name = "PetPage"
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 8)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 14)
+	top.add_child(UIStyle.portrait(PixelArt.unit_texture(p, GameData.TEAM_PLAYER), Vector2(96, 76)))
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(UIStyle.display(UIStyle.label(p.display_name, 24, UIStyle.GOLD)))
+	info.add_child(UIStyle.label(tr("%s, led by %s") % [Pets.kind_name(p.kit_id), m.display_name], 14))
+	info.add_child(UIStyle.wrapped_label(Pets.desc(p.kit_id), 13, UIStyle.MUTED))
+	top.add_child(info)
+	col.add_child(top)
+	var numbers := UIStyle.wrapped_label(Pets.numbers(p), 15, UIStyle.TEXT)
+	numbers.name = "PetNumbers"
+	numbers.tooltip_text = tr("Its numbers in battle. Lost Health comes back a little each day, faster in camp; an inn or a kennel mends it at once. Armor is its hide.")
+	numbers.mouse_filter = Control.MOUSE_FILTER_PASS
+	col.add_child(numbers)
+	if p.hungry_days > 0:
+		col.add_child(UIStyle.wrapped_label(tr("Hungry: it does not heal until it is fed."), 14, UIStyle.BAD))
+	col.add_child(UIStyle.wrapped_label(Pets.leash_text(p.kit_id), 14, UIStyle.TEXT))
+	col.add_child(UIStyle.header(tr("Loosed"), 15))
+	for k in Pets.knacks(p):
+		col.add_child(UIStyle.wrapped_label("%s. %s" % k, 14, UIStyle.TEXT))
+	col.add_child(UIStyle.wrapped_label(tr("Loosing it costs its handler %d AP, calling it back from beside them %d. It takes its own turns, under your orders. If it falls, it is dead.") % [
+		int(GameData.ACTIONS["unleash"]["ap"]), int(GameData.ACTIONS["call_to_heel"]["ap"])], 13, UIStyle.MUTED))
+	var back := UIStyle.small_button(tr("Back to %s") % m.display_name, 260)
+	back.name = "PetBack"
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back.pressed.connect(func():
+		pet_open = false
+		_rebuild())
+	col.add_child(back)
+	return col
+
+
+## Step 43a: the animals resting with the wagon, above the stash's items, each with Lead.
+func _add_pet_rows(list: VBoxContainer, m: Combatant) -> void:
+	for i in Game.pets.size():
+		var p: Combatant = Game.pets[i]
+		var row := HBoxContainer.new()
+		row.name = "RestingPet_%d" % i
+		row.add_theme_constant_override("separation", 8)
+		row.add_child(_pet_picture(p, 32))
+		var text := VBoxContainer.new()
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_theme_constant_override("separation", 0)
+		var line := UIStyle.wrapped_label("%s  —  %s" % [p.display_name, Pets.kind_name(p.kit_id)], 14, UIStyle.TEXT)
+		line.tooltip_text = Pets.tip(p)
+		line.mouse_filter = Control.MOUSE_FILTER_PASS
+		text.add_child(line)
+		var numbers := UIStyle.wrapped_label(Pets.numbers(p), 13, UIStyle.MUTED)
+		numbers.tooltip_text = Pets.tip(p)
+		numbers.mouse_filter = Control.MOUSE_FILTER_PASS
+		text.add_child(numbers)
+		row.add_child(text)
+		var lead := UIStyle.small_button(tr("Lead"), 100)
+		lead.name = "LeadPet_%d" % i
+		lead.disabled = not m.can_lead()
+		var quiver := m.gear("usable")
+		lead.tooltip_text = tr("%s leads it, in the usable-item slot.") % m.display_name + (("\n" + tr("%s goes to the stash.") % GameData.item_name(quiver)) if quiver != "" else "") \
+			+ (("\n" + tr("%s goes to rest.") % m.pet.display_name) if m.pet != null else "") \
+			+ (("\n" + tr("Without %s in that slot, their %s shoots nothing.") % [GameData.ammo_word(m.ammo_needed()), GameData.item_name(m.gear("right_hand")).to_lower()]) if m.ammo_needed() != "" else "")
+		lead.pressed.connect(func():
+			_ask("lead_pet", {"i": i, "id": p.display_name})
+			_rebuild())
+		UIStyle.deed(lead, "lead_pet", m)
+		row.add_child(lead)
+		list.add_child(row)
 
 
 ## Step 23h-1: the bag under the gear, in one row (the sheet has no height to spare): "Bag (2 of 3)", then a button per
@@ -924,6 +1057,7 @@ func _build_stash(m: Combatant) -> Control:
 	list.add_theme_constant_override("separation", 2)
 	scroll.add_child(list)
 	col.add_child(scroll)
+	_add_pet_rows(list, m)  # step 43a
 	if Game.stash.is_empty():
 		list.add_child(UIStyle.label(tr("No gear. Items come from battle loot or town markets."), 13, UIStyle.MUTED))
 		_add_supply_rows(list)

@@ -100,7 +100,7 @@ func set_size(rolled: Dictionary) -> void:
 
 ## How many of them this company would meet now.
 func headcount() -> int:
-	return army.size() if numbered else BandSize.count(army.size(), tier, Game.company.size(), share, own)
+	return army.size() if numbered else BandSize.count(army.size(), tier, Game.strength_in_numbers(), share, own)
 
 
 ## Who they would be: "army", with as many as there are now.
@@ -110,7 +110,7 @@ func fielded() -> Array:
 
 ## How many of them a contract pays for (BandSize.PAY_SHARE).
 func paid_count() -> int:
-	return army.size() if numbered else BandSize.paid_count(army.size(), tier, Game.company.size(), share, own)
+	return army.size() if numbered else BandSize.paid_count(army.size(), tier, Game.strength_in_numbers(), share, own)
 
 
 ## After a fight they are whoever is left.
@@ -139,7 +139,7 @@ func army_summary() -> String:
 
 ## What the player is told about the warband: "Few (Raiders, Raider Archers), fewer than the company", no numbers.
 func rough_army() -> String:
-	return "%s, %s" % [rough_summary(fielded()), BandSize.against_text(headcount(), Game.company.size())]
+	return "%s, %s" % [rough_summary(fielded()), BandSize.against_text(headcount(), Game.strength_in_numbers())]
 
 
 ## A rough word for how many there are (GameData.size_word) and the kinds of fighters among them,

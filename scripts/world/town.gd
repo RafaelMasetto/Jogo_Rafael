@@ -48,6 +48,9 @@ var seen_day := -1
 var wealth := -1
 var facilities: Array = []
 var heard: Array = []
+## Step 43a: the animals its kennel sells (Pets), and the day they came.
+var kennel: Array = []
+var kennel_day := -100
 ## Step 32d: the last season whose Star-iron blade was sold (Gifts.season_of), -1 for none.
 var blade_sold := -1
 ## Step 32f (Goods): the trade goods for sale, {id: loads}, and the day they were laid out; what the company has sold here lately,
@@ -107,6 +110,21 @@ func refresh_recruits(rng: RandomNumberGenerator, day: int, extra := 0, xp := 0)
 			r.hire_price = roundi(r.hire_price * (1.0 + 0.2 * levels))
 		recruits.append(r)
 	recruits_day = day
+
+
+## Step 43a: the kennel's animals: as many as the settlement's wealth keeps, of the kinds its region has.
+func refresh_kennel(rng: RandomNumberGenerator, day: int) -> void:
+	kennel.clear()
+	var kinds := Pets.sold_in(WorldNames.region_key(region))
+	var total: int = kinds.reduce(func(sum, k): return sum + int(Pets.KINDS[k]["stock"]), 0)
+	for i in int(Pets.FOR_SALE[clampi(wealth, 0, Pets.FOR_SALE.size() - 1)]):
+		var at := rng.randi_range(1, total)
+		for k in kinds:
+			at -= int(Pets.KINDS[k]["stock"])
+			if at <= 0:
+				kennel.append(Pets.make(k, rng, kennel.map(func(p): return p.display_name)))
+				break
+	kennel_day = day
 
 
 ## Relative chance of each race showing up in the tavern (the town's people weigh more).
@@ -266,6 +284,8 @@ func to_dict() -> Dictionary:
 		"wealth": wealth,  # step 42a (save version 68)
 		"facilities": facilities.duplicate(),
 		"heard": heard.duplicate(),
+		"kennel": Pets.to_list(kennel),  # step 43a (save version 69)
+		"kennel_day": kennel_day,
 		"blade_sold": blade_sold,
 		"goods": goods.duplicate(),
 		"goods_day": goods_day,
@@ -316,6 +336,8 @@ static func from_dict(d: Dictionary) -> Town:
 	t.wealth = clampi(int(d.get("wealth", -1)), -1, Facilities.Wealth.RICH)  # step 42a (version 68): older saves', drawn by WorldState.from_dict
 	t.facilities = Facilities.clean(d.get("facilities"))
 	t.heard = Facilities.clean(d.get("heard"))
+	t.kennel = Pets.from_list(d.get("kennel"))
+	t.kennel_day = int(d.get("kennel_day", -100))
 	t.blade_sold = int(d.get("blade_sold", -1))
 	t.goods = Goods.clean(d.get("goods"))  # step 32f (version 62)
 	t.goods_day = int(d.get("goods_day", -100))

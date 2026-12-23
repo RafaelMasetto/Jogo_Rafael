@@ -156,6 +156,8 @@ func _ready() -> void:
 				break
 		_open_town(town)
 		if Game.open_place != "":  # --open-place=ID (step 42a)
+			if Game.open_place == "kennel" and town.kennel.is_empty():
+				town.refresh_kennel(Game.rng, Game.day())  # step 43a: it was built a moment ago
 			hud.show_place(town, Game.open_place)
 		if Game.open_menu == "market":
 			Game.open_menu = ""
@@ -191,10 +193,15 @@ func _ready() -> void:
 	elif Game.open_menu.begins_with("encounter") or Game.open_menu.begins_with("laid") or Game.open_menu.begins_with("lair") or Game.open_menu == "game_over":
 		_open_test_window(Game.open_menu)
 		Game.open_menu = ""
-	elif Game.open_menu == "company" or Game.open_menu == "skills":
+	elif Game.open_menu in ["company", "skills", "pet"]:  # (pet, step 43a: the page of the first member's animal, with --pets)
 		var tree := Game.open_menu == "skills"
+		var animal := Game.open_menu == "pet"
 		Game.open_menu = ""
 		open_company(tree)
+		if animal:
+			var sheet := hud.find_child("PetSheet", true, false) as Button
+			if sheet != null:
+				sheet.pressed.emit()
 	elif Game.open_menu == "quest":
 		Game.open_menu = ""
 		open_quest()
@@ -1694,7 +1701,7 @@ func _sync_tokens() -> void:
 		var marker := ContractTypes.type_of(against) if not against.is_empty() else ""
 		var there := party.headcount()
 		var badge := GameData.size_word(there)  # never the exact number
-		var badge_color := BandSize.color(there, Game.company.size())  # step 44a
+		var badge_color := BandSize.color(there, Game.strength_in_numbers())  # step 44a
 		if token.marker != marker or token.badge != badge or token.badge_color != badge_color:
 			token.marker = marker
 			token.badge_color = badge_color

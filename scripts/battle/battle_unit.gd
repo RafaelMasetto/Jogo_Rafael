@@ -211,6 +211,15 @@ var risen := false
 ## Step 38b, the ants. Whose jaws hold it (with "rooted": it cannot move while they do, Mechanics.check_holds). The queen whose
 ## Rally scent it follows, until her next turn. The last round its Mark for the brood lasts. The round Alarm scent speeds it up.
 var held_by: BattleUnit = null
+## Step 43a (Pets), a handler's: the animal on their leash now (its sheet; null: none, or loosed), and its fighter once it has been loosed. An
+## animal's: its handler, and whom it would have for their death.
+var leashed: Combatant = null
+var pet_unit: BattleUnit = null
+var handler: BattleUnit = null
+var avenges: BattleUnit = null
+## Step 43a: a dog at the heels (the next step costs GameData.WORRY_AP more), and brought to the knees by a mastiff (the next blow lands on the head).
+var worried := false
+var kneeling := false
 var rallied_by: BattleUnit = null
 var brood_marked_until := 0
 var alarmed_round := -1
@@ -365,6 +374,9 @@ func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: 
 	max_fatigue = data.max_fatigue()
 	# Step 30b: two days or more without food, and they come to the battle already tired.
 	fatigue = roundi(max_fatigue * Supplies.hunger_fatigue(data.hungry_days))
+	if is_company() and data.pet != null and data.pet.hp > 0:  # step 43a: it starts at their heel
+		leashed = data.pet
+		data.at_heel = true
 	portrait = PixelArt.unit_texture(data, team)
 	sprite = Sprite2D.new()
 	sprite.texture = portrait
@@ -397,6 +409,11 @@ func is_alive() -> bool:
 ## One of the company's own (the player gives them orders), not an ally or an enemy.
 func is_company() -> bool:
 	return team == GameData.TEAM_PLAYER and not ally
+
+
+## Step 43a: one of the company's animals: it takes the player's orders, but a battle is not held by animals alone.
+func is_animal() -> bool:
+	return handler != null
 
 
 ## Step 38a: on the field's list but out of the fight for now: under the ground, or in a cocoon.

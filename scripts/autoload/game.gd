@@ -238,6 +238,8 @@ var debug_company_size := 0
 ## --band-size=KIND (step 44a): the standalone battle's enemies are as many as a band of that size (BandSize.KINDS) against its company; "":
 ## the list as it is.
 var debug_band_size := ""
+## --pets=KIND,KIND (step 43a, Pets.KINDS): the first of the company who shoot nothing lead these, in the standalone battle and with --new-game.
+var debug_pets: Array = []
 ## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
 ## as a company buys it in the market: 1 the middle game's gear, 2 the late game's masterwork where it has some.
 var debug_company_gear := 0
@@ -414,6 +416,8 @@ func _ready() -> void:
 			debug_company_level = maxi(1, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--company-size="):
 			debug_company_size = clampi(int(arg.get_slice("=", 1)), 1, MOST_TOLD)
+		elif arg.begins_with("--pets="):
+			debug_pets = Array(arg.get_slice("=", 1).split(",", false)).filter(func(k): return Pets.is_kind(k))
 		elif arg.begins_with("--band-size="):
 			debug_band_size = arg.get_slice("=", 1)
 		elif arg.begins_with("--company-gear="):
@@ -581,6 +585,7 @@ func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 		var more := Combatant.create_recruit(str(ids[rng.randi() % ids.size()]), rng)
 		more.gain_xp(rng.randi_range(0, 2500), rng)
 		join_company(more)
+	give_debug_pets(company, rng.seed)
 	if debug_away != "" and company.size() > 1:
 		var last: Combatant = company.pop_back()
 		if debug_away == "keep":
@@ -701,6 +706,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 	var healing: Array = company.duplicate()
 	for c in contracts:
 		healing.append_array(escort_people(c))
+	healing.append_array(all_pets())  # step 43a
 	for m in healing:
 		var merc: Combatant = m
 		if merc.hp >= merc.max_hp:
@@ -908,6 +914,123 @@ func region_here() -> int:
 
 ## A member leaves for some days with the company's blessing (an event, step 15c), kept as they are, and comes back
 ## on the day set with that mood (see _come_back).
+# ------------------------------------------------------------------ the company's animals (step 43a, Pets)
+
+## Those nobody leads: with the wagon.
+var pets: Array = []
+
+
+## Every animal of the company's, led or resting (those of members away are away with them).
+func all_pets() -> Array:
+	return company.filter(func(m): return m.pet != null).map(func(m): return m.pet) + pets
+
+
+## --pets: on dice of their own, so the rest comes out as without them.
+func give_debug_pets(who: Array, seed_value: int) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([seed_value, "pets"])
+	var free := who.filter(func(m): return m.can_lead() and m.ammo_needed() == "")
+	for i in mini(debug_pets.size(), free.size()):
+		free[i].set_gear("usable", "")
+		free[i].pet = Pets.make(str(debug_pets[i]), dice, who.filter(func(m): return m.pet != null).map(func(m): return m.pet.display_name))
+
+
+## How large a company a band meets (BandSize): its people, and half as many again for the animals they lead.
+func strength_in_numbers() -> int:
+	return company.size() + roundi(company.filter(func(m): return m.pet != null).size() / 2.0)
+
+
+## "m" takes the resting animal at "index": a quiver comes off to the stash, and an animal they led goes to rest.
+func lead_pet(m: Combatant, index: int) -> bool:
+	if index < 0 or index >= pets.size() or not m.can_lead():
+		return false
+	unequip_to_stash(m, "usable")
+	var p: Combatant = pets.pop_at(index)
+	rest_pet(m)
+	m.pet = p
+	return true
+
+
+## The animal "m" leads goes to rest with the wagon.
+func rest_pet(m: Combatant) -> bool:
+	if m.pet == null:
+		return false
+	pets.append(m.pet)
+	m.pet = null
+	return true
+
+
+func pet_price(town: Town, p: Combatant) -> int:
+	return maxi(1, roundi(int(Pets.KINDS[p.kit_id]["price"]) / price_factor(town)))
+
+
+func pet_sell_price(town: Town, p: Combatant) -> int:
+	return maxi(1, roundi(int(Pets.KINDS[p.kit_id]["price"]) * Pets.SELL_SHARE * price_factor(town)))
+
+
+## Buys the kennel's animal at "index": it goes with the wagon until somebody leads it.
+func buy_pet(town: Town, index: int) -> bool:
+	if not Facilities.has(town, "kennel") or index < 0 or index >= town.kennel.size() or gold < pet_price(town, town.kennel[index]):
+		return false
+	var p: Combatant = town.kennel[index]
+	gold -= pet_price(town, p)
+	town.kennel.remove_at(index)
+	var taken := all_pets().map(func(o): return o.display_name)
+	if taken.has(p.display_name):
+		p.display_name = str((Pets.NAMES.filter(func(n): return not taken.has(n)) + [p.display_name])[0])
+	pets.append(p)
+	add_log(tr("Bought %s, a %s, for %d gold.") % [p.display_name, Pets.kind_name(p.kit_id).to_lower(), pet_price(town, p)])
+	return true
+
+
+## Sells the resting animal at "index".
+func sell_pet(town: Town, index: int) -> bool:
+	if not Facilities.has(town, "kennel") or index < 0 or index >= pets.size():
+		return false
+	var p: Combatant = pets.pop_at(index)
+	gold += pet_sell_price(town, p)
+	add_log(tr("Sold %s for %d gold.") % [p.display_name, pet_sell_price(town, p)])
+	return true
+
+
+## What the kennel asks to mend every hurt animal of the company's.
+func mend_pets_cost(town: Town) -> int:
+	var hurt: int = all_pets().reduce(func(sum, p): return sum + p.max_hp - p.hp, 0)
+	return ceili(hurt * Pets.MEND_PRICE / price_factor(town))
+
+
+func mend_pets(town: Town) -> bool:
+	var cost := mend_pets_cost(town)
+	if not Facilities.has(town, "kennel") or cost <= 0 or gold < cost:
+		return false
+	gold -= cost
+	for p in all_pets():
+		p.hp = p.max_hp
+	add_log(tr("The kennel tended the company's animals (%d gold).") % cost)
+	return true
+
+
+## After a battle: what became of each animal ("animals", Battle.animals_after): the fallen and those left behind are gone, one whose handler died
+## goes with the wagon.
+func _animals_after_battle(animals: Array) -> void:
+	for a in animals:
+		var owner: Combatant = a["owner"]
+		var p: Combatant = a["pet"]
+		match str(a["fate"]):
+			"fell":
+				owner.pet = null
+				add_log("[color=#ff8a70]%s[/color]" % tr("%s fell in the battle. %s buried it.") % [p.display_name, owner.display_name])
+				_mood(owner, Pets.FELL_MOOD, "pet")
+			"lost":
+				owner.pet = null
+				add_log("[color=#ff8a70]%s[/color]" % tr("%s was left behind on the field.") % p.display_name)
+				_mood(owner, Pets.LOST_MOOD, "pet")
+			"orphan":
+				owner.pet = null
+				pets.append(p)
+				add_log(tr("%s has nobody to lead it now, and goes with the wagon.") % p.display_name)
+
+
 func send_away(m: Combatant, days: int, why: String, mood_back: int) -> void:
 	if not company.has(m):
 		return
@@ -921,6 +1044,7 @@ func send_away(m: Combatant, days: int, why: String, mood_back: int) -> void:
 ## A member leaves for good (a desertion event), with what they wear; the stash keeps the rest. "keep": they parted
 ## on good terms and may turn up again (step 15d, see kept).
 func lose_member(m: Combatant, keep := false) -> void:
+	rest_pet(m)  # step 43a: the animal is the company's
 	company.erase(m)
 	if keep:
 		kept.append({"member": m, "day": day()})
@@ -975,6 +1099,7 @@ func stay_gone(m: Combatant) -> Array:
 		items.append(str(e["id"]))
 		stash_add(str(e["id"]), int(e.get("lost", 0)))
 	m.bag.clear()
+	rest_pet(m)  # step 43a
 	add_log("[color=#ff8a70]%s[/color]" % tr("%s left the company for good.") % m.display_name)
 	return items
 
@@ -1091,7 +1216,7 @@ func start_event_battle(fight: Dictionary) -> void:
 	event_now = {}
 	autosave()
 	var list: Array = fight.get("kits", [])
-	var kits := BandSize.field(list, BandSize.count(list.size(), Events.FIGHT_TIER, company.size()))  # step 44a
+	var kits := BandSize.field(list, BandSize.count(list.size(), Events.FIGHT_TIER, strength_in_numbers()))  # step 44a
 	pending_battle = {
 		"party_id": -1, "lair_id": -1, "event": true,
 		"faction": str(fight.get("faction", "bandits")),
@@ -1148,6 +1273,8 @@ func visit_town(town: Town) -> void:
 		Goods.restock(town, day())  # step 32f
 	if not town.is_sacked(day()) and day() - town.market_day >= 3:
 		town.refresh_market(rng, day(), WorldState.stage(time_days, glory))
+	if Facilities.has(town, "kennel") and not town.is_sacked(day()) and day() - town.kennel_day >= Pets.STOCK_DAYS:
+		town.refresh_kennel(rng, day())  # step 43a
 	_refresh_contract_offers(town)
 	town.remember_wares(day())  # step 32a
 	_hear_news(town)  # step 32c
@@ -1584,6 +1711,7 @@ func start_supplies() -> void:
 	kit = []
 	goods = {}
 	beasts = []
+	pets = []  # step 43a
 	supplies = []
 	for id in Supplies.START:
 		supplies.append(Supplies.entry(id, day()))
@@ -1776,6 +1904,8 @@ func _live_off_the_land(on_day: int) -> void:
 ## Step 30e: the units of food the beasts eat a night (the mule 1, the cart's horse 2).
 func beast_mouths() -> int:
 	var n := 0
+	for p in all_pets():
+		n += Pets.eats(p)  # step 43a
 	for id in beasts:
 		n += int(Supplies.BEASTS[id]["eats"])
 	return n
@@ -1885,6 +2015,7 @@ func _eat(on_day: int) -> void:
 			fed += 1
 	# Step 30e: the beasts eat what is left, whatever it is (they graze when there is none).
 	var fodder := beast_mouths()
+	var animals := all_pets()  # step 43a: the company's own animals before the mule
 	while fodder > 0:
 		var any := supplies.filter(func(e): return Supplies.type_of(str(e["kind"])) == "food" and int(e["units"]) > 0)
 		if any.is_empty():
@@ -1892,6 +2023,10 @@ func _eat(on_day: int) -> void:
 		any.sort_custom(func(a, b): return _soonest_spoil(str(a["kind"])) < _soonest_spoil(str(b["kind"])))
 		_take_unit(str(any[0]["kind"]))
 		fodder -= 1
+	var portions := beast_mouths() - fodder
+	for p in animals:
+		portions -= Pets.eats(p)
+		p.hungry_days = 0 if portions >= 0 else p.hungry_days + 1  # (hungry, it does not heal)
 	supplies = supplies.filter(func(e): return int(e["units"]) > 0)
 	food_log.append(eaten.keys())
 	while food_log.size() > Supplies.VARIETY_DAYS:
@@ -2051,6 +2186,8 @@ func rest() -> void:
 	for m in company:
 		m.hp = m.max_hp
 		m.heal_buffer = 0.0
+	for p in all_pets():
+		p.hp = p.max_hp  # step 43a: there is straw in the yard
 	for c in contracts:
 		for m in escort_people(c):
 			m.hp = m.max_hp
@@ -2422,7 +2559,7 @@ func _make_escort_offer(town: Town, dest: Town, type: String) -> Dictionary:
 	var faction: String = watchers[key % watchers.size()]
 	var info: Dictionary = ContractTypes.TYPES[type]
 	var reward := int(round(((80 + 30 * leagues + 100 * tier) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
-	var size := BandSize.count((GameData.FACTIONS[faction]["tiers"][tier] as Array).size(), tier, company.size())  # step 44a
+	var size := BandSize.count((GameData.FACTIONS[faction]["tiers"][tier] as Array).size(), tier, strength_in_numbers())  # step 44a
 	var est := rough_estimate(tier, size, key)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = key
@@ -2493,8 +2630,8 @@ func _make_defense_offer(town: Town) -> Dictionary:
 	var size_dice := RandomNumberGenerator.new()
 	size_dice.seed = hash([key, "size"])
 	var its_size := BandSize.roll(size_dice, tier, list, false, true)
-	var size := BandSize.count(list, tier, company.size(), its_size["share"])
-	var paid := BandSize.paid_count(list, tier, company.size(), its_size["share"])
+	var size := BandSize.count(list, tier, strength_in_numbers(), its_size["share"])
+	var paid := BandSize.paid_count(list, tier, strength_in_numbers(), its_size["share"])
 	var info: Dictionary = ContractTypes.TYPES["defense"]
 	var reward := int(round(((90 + 45 * paid + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
 	var est := rough_estimate(tier, size, key)
@@ -3910,10 +4047,12 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 	var promoted: Array = report.get("promoted", [])
 	var injured: Array = report.get("injured", [])
 	var fallen: Array = []
+	_animals_after_battle(report.get("animals", []))  # step 43a: before the dead are gone
 	for m in company.duplicate():
 		var merc: Combatant = m
 		if merc.hp <= 0:
 			fallen.append(merc.display_name)
+			rest_pet(merc)  # step 43a
 			company.erase(merc)
 	var party_id: int = pending_battle.get("party_id", -1)
 	var lair_id: int = pending_battle.get("lair_id", -1)
@@ -4113,6 +4252,7 @@ func to_save_dict(with_world := true) -> Dictionary:
 		"food_log": food_log.duplicate(true),  # step 30b (version 52)
 		"food_warning": food_warning,
 		"beasts": beasts.duplicate(),
+		"pets": Pets.to_list(pets),  # step 43a (version 69)
 		"kit": kit.duplicate(),
 		"goods": goods.duplicate(),
 		"last_ambush": last_ambush,  # step 36c (version 63)
@@ -4283,6 +4423,7 @@ func apply_save_dict(d: Dictionary, with_world := true) -> bool:
 	for id in d.get("kit", []):  # step 32d (save version 61)
 		if Gifts.KIT.has(str(id)) and not kit.has(str(id)):
 			kit.append(str(id))
+	pets = Pets.from_list(d.get("pets"))  # step 43a (version 69); older saves have none
 	beasts = []
 	for id in d.get("beasts", []):  # step 30e (save version 53)
 		if Supplies.BEASTS.has(str(id)) and not beasts.has(str(id)):

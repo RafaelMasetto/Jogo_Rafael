@@ -83,7 +83,7 @@ func fight_tier() -> int:
 
 
 func headcount() -> int:
-	return garrison.size() if numbered else BandSize.count(garrison.size(), fight_tier(), Game.company.size(), share)
+	return garrison.size() if numbered else BandSize.count(garrison.size(), fight_tier(), Game.strength_in_numbers(), share)
 
 
 func fielded() -> Array:
@@ -91,7 +91,7 @@ func fielded() -> Array:
 
 
 func paid_count() -> int:
-	return garrison.size() if numbered else BandSize.paid_count(garrison.size(), fight_tier(), Game.company.size(), share)
+	return garrison.size() if numbered else BandSize.paid_count(garrison.size(), fight_tier(), Game.strength_in_numbers(), share)
 
 
 ## After a fight the lair is held by whoever is left.
@@ -123,7 +123,7 @@ func garrison_summary() -> String:
 
 ## What the player is told about the garrison: "Some (Orc Warlords, Orc Warriors, Orc Archers)".
 func rough_garrison() -> String:
-	return "%s, %s" % [EnemyParty.rough_summary(fielded()), BandSize.against_text(headcount(), Game.company.size())]
+	return "%s, %s" % [EnemyParty.rough_summary(fielded()), BandSize.against_text(headcount(), Game.strength_in_numbers())]
 
 
 # ------------------------------------------------------------------ save and load

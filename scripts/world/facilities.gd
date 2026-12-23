@@ -32,7 +32,7 @@ const KINDS := {
 	"bathhouse": {"name": "Bathhouse", "in": ["town", "city"], "weight": 0.8, "regions": {"south": 2.0, "desert": 2.0}},
 	"alchemist": {"name": "Alchemist", "in": ["town", "city"], "weight": 0.8, "wares": {"herbs": 2.2}, "regions": {"desert": 1.8}},
 	"training_ground": {"name": "Training ground", "in": ["town", "city", "castle"], "weight": 0.8, "castle": 2.5},
-	"kennel": {"name": "Kennel", "in": ["village", "town", "city", "castle"], "weight": 1.1, "wares": {"meat": 2.0}, "regions": {"north": 1.7, "east": 1.7}},
+	"kennel": {"name": "Kennel", "in": ["village", "town", "city", "castle"], "weight": 1.1, "wares": {"meat": 2.0}, "regions": {"north": 1.7, "east": 1.7}, "open": true},
 	"stables": {"name": "Stables", "in": ["village", "town", "city", "castle"], "weight": 1.0, "wares": {"meat": 1.8}, "races": {"centaur": 2.0}},
 	"trophy_house": {"name": "Trophy house", "in": ["town", "city"], "weight": 0.8, "wares": {"hides": 1.6}},
 	"merchants_hall": {"name": "Merchants' hall", "in": ["town", "city"], "weight": 0.8, "ways": 0.35},
@@ -217,6 +217,8 @@ static func tip(id: String) -> String:
 			return Loc.t("Smith: mends every worn piece of the company's gear, and sells nothing. In every town and city.")
 		"surgeon":
 			return Loc.t("Surgeon: shortens or heals injuries for gold. In every city, in castles for a company the house likes, and in some towns and villages.")
+	if id == "kennel":
+		return Loc.t("Kennel: war dogs, and in some regions a breed found nowhere else. It tends the company's animals too.")  # step 43a
 	return name_of(id)
 
 

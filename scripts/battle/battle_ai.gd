@@ -67,6 +67,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _grave_start(unit)  # step 38f
 	await _orc_start(unit)  # step 38g
 	await _goblin_start(unit)  # step 38h
+	await _handler_start(unit)  # step 43a
 	if unit.resting:
 		return
 	if unit.buried:
@@ -103,6 +104,31 @@ func _help_out(unit: BattleUnit) -> void:
 		await battle.use_ability(unit, "tear_it_down")  # step 38g
 	if battle.can_use_ability(unit, "wrench_free") and _adjacent_enemies(unit, unit.cell) > 0 and unit.ap - battle.ability_ap(unit, "wrench_free") >= unit.data.attack_ap():
 		await battle.use_ability(unit, "wrench_free")  # step 38f
+
+
+## Step 43a, whoever leads an animal (the company's, when the AI plays it): looses it once an enemy is near enough for it to reach by its next
+## turn, on the tile nearest to them; calls it back when it is badly hurt, beside them, and no longer at anybody's throat.
+const LOOSE_WITHIN := 8
+const HEEL_BELOW := 0.35
+
+
+func _handler_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing():
+		return
+	if unit.leashed != null and unit.leashed.hp > unit.leashed.max_hp * HEEL_BELOW and battle.can_use_ability(unit, "unleash"):
+		var foes := battle.known_enemies(unit).filter(func(e): return e.is_alive() and not e.data.is_object())
+		if foes.is_empty() or not foes.any(func(e): return BattleGrid.manhattan(e.cell, unit.cell) <= LOOSE_WITHIN):
+			return
+		var best := Battle.NO_CELL
+		var best_key := []
+		for c in battle.pick_cells(unit, "unleash"):
+			var key := [foes.map(func(e): return BattleGrid.manhattan(e.cell, c)).min(), c.x, c.y]
+			if best == Battle.NO_CELL or key < best_key:
+				best = c
+				best_key = key
+		await battle.use_ability(unit, "unleash", null, best)
+	elif unit.pet_unit != null and unit.pet_unit.data.hp <= unit.pet_unit.data.max_hp * HEEL_BELOW and battle.can_use_ability(unit, "call_to_heel"):
+		await battle.use_ability(unit, "call_to_heel", unit.pet_unit)
 
 
 ## Step 38b, the ants before they fight: the queen calls workers as soon as an enemy is known, marks the one most of the brood can
@@ -781,6 +807,12 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"root", "hamstring", "grip":  # step 18b (step 29: the gold ants' grip): worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
+			"worry":  # step 43a: worth something against whoever has to walk
+				if not target.worried and not target.rooted:
+					score += chance * (0.5 if target.data.weapon()["ranged"] else 1.5)
+			"knees":
+				if not target.kneeling:
+					score += chance * (battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE + 3.0)
 			"chill":  # step 38f
 				score += chance * (GameData.COLD_AP * AP_DENIED_VALUE + 0.5)
 			"foul":

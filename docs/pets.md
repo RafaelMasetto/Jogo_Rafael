@@ -4,7 +4,7 @@ The owner's ask (2026-12-23): animals a mercenary leads in **a slot of their own
 their own; a few different ones by region (war dogs, war hounds, perhaps war hogs); kennels in some settlements that sell them; and a **taming** system for beasts and perhaps monsters, not easy, and only for a few
 backgrounds.
 
-**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. Nothing of it is in the game yet.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **43a is in the game** (2026-12-23, save version 69): the slot, the leash, the kennel, the war dog and the bull mastiff. The README says how they are now.
 
 ## In short
 
@@ -59,10 +59,10 @@ Each has a plain bite, **two actions no other fighter in the game has**, a passi
 | **War hog** | the South | 380 | breaks a line |
 | **Caracal** | the Desert | 340 | gets at the archers |
 
-**War dog.** *Leash*: the camp is surprised less often. **Worry the heels**: a bite, and the target's next step costs 2 AP more. **Fetch**: runs to a body within 5 and brings its handler what lies there: 4 arrows or bolts, or the
-fallen's weapon into the bag. *Underfoot*: an enemy that steps away from it gives its handler a free attack too, if near.
+**War dog.** *Leash*: the camp is surprised less often. **Worry the heels**: a bite, and the target's next step costs 2 AP more. **Fetch**: runs to a fallen enemy within 5 and brings the
+fallen's weapon into its handler's bag. *Underfoot*: enemies next to it are 10% less sure against anybody else.
 
-**Bull mastiff.** *Leash*: enemies' free attacks on its handler are 10% less sure. **Take the arm**: hangs on the weapon arm; while it holds, the target's attacks cost 1 AP more. **Bring him to his knees**: only on one it holds: off balance, and the next blow on him goes to the
+**Bull mastiff.** *Leash*: enemies' free attacks on its handler are 10% less sure. **Take the arm**: hangs on the weapon arm; while it holds, the target cannot step and is 15% less sure. **To the knees**: only on one it holds: off balance, and the next blow on him goes to the
 head. *Dead weight*: nothing makes it let go but a blow that wounds it.
 
 **Elkhound.** *Leash*: its handler sees 1 tile farther. **Bay**: an enemy within 6 is seen by the whole company until its next turn, fog or no, and shots at him are 5% surer. **Nose down**: everyone hidden within 6 is found.
@@ -161,7 +161,7 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
 
 ## The parts
 
-- **43a. The leash**: the usable-item slot, the animal's sheet, loosing, commanding and calling back; the kennel; the war dog and the bull mastiff.
+- ~~**43a. The leash**: the usable-item slot, the animal's sheet, loosing, commanding and calling back; the kennel; the war dog and the bull mastiff~~ (done 2026-12-23; handing a loosed animal to the AI, *On its own*, comes with 44d).
 - **43b. The breeds**: the other five; collars and coats.
 - **43c. Growing**: levels, the shared branches and the kinds' own; balance runs.
 - **43d. Taming**: the two backgrounds, Handling, the noose, the cage, wolves and boars; then their young.
@@ -170,7 +170,7 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
 
 ## The order with the settlements (42) and the company's size (44)
 
-~~44a, 44b → 42a~~ → 43a → 44c, 44d → 42b → 43b, 43c → 42c, 42d → 43d, 43e → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
+~~44a, 44b → 42a → 43a~~ → 44c, 44d → 42b → 43b, 43c → 42c, 42d → 43d, 43e → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
 
 ## The owner's answers (2026-12-23)
 

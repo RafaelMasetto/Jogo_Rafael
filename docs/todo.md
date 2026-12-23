@@ -12,7 +12,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   by money and food alone; warbands whose numbers scale with it, some less and some far more; a battlefield sized by the battle. **All three are settled with the owner.** The order: **44a, 44b**, then **42a**, then **43a** (40g, Steam, is left for later).
   **44a, warbands that scale, is done** (2026-12-23, save version 67). **44b, the limit of ten gone and a battlefield sized by the battle, is done too** (2026-12-23, no new save version).
   **42a, what a settlement has, drawn at random, and its front page, is done** (2026-12-23, save version 68). **To paint** (in the queue, after the centaurs): two icon sheets and three pictures, `settlement_places_prompts.md`; the tiles borrow the supplies' icons until then.
-  **Next: 43a**, the kennel and the first dogs. 44c (pay, loot and wages at every size, not tuned yet for more than ten) and 44d (choosing who fights, fighters
+  **43a, the kennel and the first two dogs, is done** (2026-12-23, save version 69): the README's *The company's animals* and *Animals*. **To paint** (in the queue, after the settlements' icons): ten pictures, `pets_prompts.md`, the two design stills first; until then
+  **a company's dog looks like an enemy wolf** on the board. Not in it: levels (43c), handing a dog to the AI (44d). **Worth a look in play**: whether 3 AP to loose one is worth it, whether losing one hurts enough to call it back in time, whether *Fetch* is ever used,
+  whether 120 and 300 gold are right.
+  **Next: 44c, then 44d.** 44c (pay, loot and wages at every size, not tuned yet for more than ten) and 44d (choosing who fights, fighters
   handed to the AI) come after them.
   **Worth a look in play**: whether the sizes are told well enough to choose one's fights, whether Orcs at *Strong* are too hard now for eight or ten (2 of 4 won in the runs), whether a host is fun to run from; a battle of forty or more, how long it takes and whether it stays clear, on the work PC too.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (`docs/world_map_overhaul.md`; the
@@ -50,7 +53,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Step 40, playing together: settled with the owner** (2026-12-22, `docs/coop.md`, every suggested answer accepted): one shared company, each fighter with a player of their
   own; local co-op first, then online battles, then the online map. **40a, local co-op for two, is done** (2026-12-22, save version 66).
   **40c, the same battle on every PC, is done too** (2026-12-22, no new save version; nothing of it shows in the game). **Left of it, on the work PC**:
-  `git pull`, then `& .\tools\coop_check.ps1` (about a minute): it plays fourteen battles recorded on the home PC again and must say all came out the
+  `git pull`, then `& .\tools\coop_check.ps1` (about a minute): it plays fifteen battles recorded on the home PC again and must say all came out the
   same. If one came apart it says at which turn and in what: put that in front of Claude. If the battle's scripts changed in between, record again first
   (`-Record`, at home) and push.
   **40d, online battles, is done** (2026-12-23, no new save version): a friend joins by address (the README's *Playing together*), is let in, and plays
@@ -577,6 +580,13 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 43a, the leash: a kennel, a war dog and a bull mastiff** (2026-12-23, save version 69; `docs/pets.md`, the README's *The company's animals* and *Animals*). Anybody may lead an animal in the usable-item slot, a quiver or an animal; loosed, it is a fighter
+  under the player's orders; it can be called back; when it falls it is dead.
+  - **In battle**: `BattleUnit.leashed`, `pet_unit` and `handler`; loosing, calling and fetching go through the *use* order, so a friend on another PC plays the animals of their own fighters. Each dog has two actions and a passive nobody else has, and both are Faithful.
+  - **Changed from the sketch**: *Take the arm* makes the held one 15% less sure (not 1 AP dearer), *Underfoot* makes enemies beside the dog 10% less sure against others (not one more free attack), *Fetch* brings only the fallen's weapon (whoever leads a dog has no arrows to have back).
+  - **On the map**: the kennel's page (buy, sell, tend), the resting animals over the stash, a page for the animal; food, healing, the night watch, warbands counting a led animal as half a fighter.
+  - **Balance**: against bands grown by one fighter for two dogs, the company with dogs did as well as or a little better than the same company without (4 wins of 12 against 3, bandits, orcs and undead at Strong; few battles, a first look): half a fighter each is about right.
+  - The recorded battles of co-op are fifteen now, one with three dogs. Window shots: `company_pet`, `pet`, `kennel`, `battle_pets`.
 - **Step 42a, what a settlement has, and its front page** (2026-12-23, save version 68; `docs/facilities.md`, the README's *What a settlement has* and *The settlement window*). Each settlement has a wealth (poor, getting by, well off, rich) and
   as many places drawn for it as its kind and wealth have room for, of fifteen kinds, by its land and people (`Facilities.draw`). A smith in every town and city, a surgeon in every city and castle, as before; **a town's surgeon is drawn now**: about half have one.
   - **The window**: a front page with a tile for each place and what is worth knowing before going in; each has its page (`TownPages`); what is done there leaves it open; `Esc` goes back. The contract board stays on the front.
@@ -4558,8 +4568,8 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     ~~**42a** the draw and the new window~~ (done 2026-12-23); **42b** the four arms houses, the common market down to Common; **42c** church, bathhouse, alchemist and the first flasks; **42d** trophy house, merchants' hall,
     goldsmith, stables, training ground; **42e** wealth that moves; **42f** the fighting pit.
 43. **Pets** (the owner, 2026-12-23: "wardogs and stuff... their own actions, passives and skill trees", controlled by the player once loosed, "a taming system... not easy, and specific to a few specific
-    backgrounds"). **Drafted** in `docs/pets.md`: the usable-item slot, the leash and the loosing, a war dog everywhere and a breed a region, taming in battle and on the road. Parts (a draft): **43a** the slot, loosing, the kennel, the
-    first two dogs; **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order of 42, 43 and 44
+    backgrounds"). **Drafted** in `docs/pets.md`: the usable-item slot, the leash and the loosing, a war dog everywhere and a breed a region, taming in battle and on the road. Parts (a draft): ~~**43a** the slot, loosing, the kennel, the
+    first two dogs~~ (done 2026-12-23); **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order of 42, 43 and 44
     is in `docs/pets.md`.
 44. **A company without a limit** (the owner, 2026-12-23: "as big as he wants, with the only constraints being supplies and money... hostile warbands also should NOT have fixed number of units and scale with the company", as in
     Wartales). **Settled** in `docs/company_size.md`. Parts: ~~**44a** warbands that scale, each with a size of its own~~ (done 2026-12-23); ~~**44b** the limit gone, a board sized by the battle, the lists and windows~~ (done 2026-12-23); **44c** pay, loot and wages at every size; **44d** choosing who fights, and fighters

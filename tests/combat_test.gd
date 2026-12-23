@@ -30,6 +30,7 @@ func _ready() -> void:
 	_test_campaign_results()
 	_test_militia()
 	_test_big_battles()  # step 44b
+	_test_animals()  # step 43a
 	_test_feedback()
 	_test_attack_and_fall()
 	_test_battle_pieces()
@@ -2577,6 +2578,168 @@ func _test_allies() -> void:
 	_check(d.units.filter(func(u): return u.is_company()).size() == 20, "the company stays the company")
 
 
+## Step 43a (Pets): an animal on the leash, loosed, called back; what the war dog and the bull mastiff do; whoever falls; and what becomes of them.
+func _test_animals() -> void:
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	b.round_number = 2
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 43
+	var c := Combatant.create("swordsman", dice, false)
+	c.traits = []
+	c.skills = []
+	c.set_gear("usable", "")
+	c.pet = Pets.make("war_dog", dice)
+	c.player = 1
+	var put := func(on: Battle, who: Combatant, team: int, cell: Vector2i) -> BattleUnit:
+		var u := BattleUnit.new()
+		on.add_child(u)
+		u.setup(who, team, cell, Vector2.ZERO)
+		on.number_of(u)
+		on.units.append(u)
+		return u
+	var h: BattleUnit = put.call(b, c, GameData.TEAM_PLAYER, Vector2i(6, 6))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(10, 6))
+	h.ap = 9
+	_check(h.leashed == c.pet and c.at_heel and h.pet_unit == null and b.units.size() == 2, "it starts at the heel, off the field")
+	_check(b.actions_of(h).has("unleash") and not b.actions_of(h).has("call_to_heel") and not b.actions_of(foe).has("unleash"), "its handler can loose it, nobody else")
+	var cells := b.pick_cells(h, "unleash")
+	_check(cells.size() > 10 and cells.all(func(t): return BattleGrid.manhattan(t, h.cell) <= GameData.UNLEASH_TILES and b.unit_at(t) == null), "onto any free tile within 3 (%d)" % cells.size())
+	b.mech.unleash(h, Vector2i(9, 6))
+	var dog := h.pet_unit
+	_check(dog != null and dog.data == c.pet and dog.cell == Vector2i(9, 6) and dog.is_company() and dog.is_animal() and b.units.has(dog) and h.leashed == null and not c.at_heel, "loosed, it is on the field, one of the company's")
+	_check(dog.data.player == 1 and dog.number > 0, "under the orders of whoever plays its handler")
+	_check(b.actions_of(dog).has("worry_the_heels") and b.actions_of(dog).has("fetch") and not b.actions_of(dog).has("unleash"), "with its own actions")
+	_check(b.company_fighting() == 1 and b.allies_fighting() == 0, "an animal does not hold a field by itself")
+	# Underfoot: an enemy beside it is less sure of hitting anybody else.
+	foe.cell = Vector2i(8, 6)
+	h.cell = Vector2i(7, 6)
+	var near := b.hit_chance(foe, h, foe.cell)
+	dog.cell = Vector2i(12, 12)
+	_check(b.hit_chance(foe, h, foe.cell) == near + GameData.UNDERFOOT_LESS, "Underfoot: 10 less against its handler, once it is gone they come back")
+	dog.cell = Vector2i(9, 6)
+	_check(b.mech.animal_hits(foe, dog, foe.cell).is_empty(), "but not against the dog itself")
+	# Worried: the next step dearer by 2, once.
+	foe.ap = 9
+	foe.free_steps = 0
+	var steps := b.move_steps(foe, 9)
+	foe.worried = true
+	_check(b.move_steps(foe, 9) == steps - 1 and b.move_cost(foe, 1) == GameData.MOVE_COST + GameData.WORRY_AP, "a dog at the heels: a tile less, the first one dearer")
+	b._pay_step(foe, Vector2i(8, 7))
+	_check(foe.ap == 9 - GameData.MOVE_COST - GameData.WORRY_AP and not foe.worried, "paid once")
+	foe.worried = true
+	foe.ap = 3
+	_check(not b.can_pay_step(foe) and b.move_steps(foe, 3) == 0, "with 3 AP left, no step at all")
+	foe.worried = false
+	# Fetch: a fallen enemy's weapon to the handler's bag, no loot after that.
+	var dead := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(11, 6))
+	b.units.erase(dead)
+	dead.data.hp = 0
+	b.mech.fallen.append({"unit": dead, "cell": Vector2i(11, 6)})
+	var ways := b.mech.fetch_ways(dog)
+	_check(ways.keys() == [Vector2i(11, 6)] and ways[Vector2i(11, 6)].size() == 2, "a fallen enemy's weapon within its run (%s)" % [ways])
+	var weapon: String = dead.data.gear("right_hand")
+	b._enemy_roster = [dead.data]
+	c.bag = [{"id": "axe", "lost": 0}, {"id": "axe", "lost": 0}, {"id": "axe", "lost": 0}]
+	_check(b.mech.fetch_ways(dog).is_empty(), "not to a full bag")
+	c.bag = []
+	b.mech.fetched[dead.data] = true
+	_check(b.mech.fetch_ways(dog).is_empty() and not range(60).any(func(_i): return b._roll_item_loot().has(weapon)), "fetched once, and no loot any more")
+	# To heel and out again: the same fighter, as hurt as it was.
+	dog.data.hp = 9
+	dog.cooldowns["fetch"] = 2
+	_check(b.ability_targets(h, "call_to_heel").is_empty(), "called to heel only from beside them")
+	dog.cell = Vector2i(7, 7)
+	_check(b.ability_targets(h, "call_to_heel") == [dog], "beside them it is")
+	b.mech.call_to_heel(h)
+	_check(not b.units.has(dog) and h.leashed == dog.data and c.at_heel and b.actions_of(h).has("unleash"), "on the leash again, out of harm")
+	b.mech.unleash(h, Vector2i(7, 7))
+	_check(h.pet_unit == dog and dog.data.hp == 9 and dog.cooldowns.get("fetch") == 2 and b.units.count(dog) == 1, "loosed again: the same dog")
+	# Its fall: its handler alone tests their nerve; the battle goes on without it.
+	var mate := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(6, 7))
+	h.data.resolve = -200
+	mate.data.resolve = -200
+	dog.data.hp = 0
+	b.units.erase(dog)
+	for _i in 40:
+		if h.morale == GameData.Morale.STEADY:
+			b.mech.animal_fell(dog)  # (the dice may still hold them once or twice)
+	_check(h.morale == GameData.Morale.SHAKEN, "its handler wavers")
+	_check(mate.morale == GameData.Morale.STEADY, "nobody else mourns a dog")
+	_check(not b.actions_of(h).has("unleash") and not b.actions_of(h).has("call_to_heel"), "and there is nothing left to loose")
+	# The mastiff.
+	var m := _make_battle()
+	m.ai = BattleAI.new(m)
+	m.round_number = 2
+	var lead := Combatant.create("swordsman", dice, false)
+	lead.traits = []
+	lead.skills = []
+	lead.set_gear("usable", "")
+	lead.pet = Pets.make("bull_mastiff", dice)
+	var keeper: BattleUnit = put.call(m, lead, GameData.TEAM_PLAYER, Vector2i(6, 6))
+	var man := _add_unit(m, "raider", GameData.TEAM_ENEMY, Vector2i(7, 6))
+	var guarded := m.hit_chance(man, keeper, man.cell, Battle.NO_CELL, true)
+	var plain := m.hit_chance(man, keeper, man.cell)
+	m.mech.unleash(keeper, Vector2i(8, 6))
+	var big := keeper.pet_unit
+	_check(m.hit_chance(man, keeper, man.cell, Battle.NO_CELL, true) == guarded + Pets.GUARD and m.hit_chance(man, keeper, man.cell) == plain, "on the leash it guards its handler from free attacks, and only from those")
+	_check(m.ability_targets(big, "to_his_knees").is_empty(), "nobody held: nobody to drag down")
+	var free := m.hit_chance(man, keeper, man.cell)
+	m.mech.grip(big, man)
+	_check(man.rooted and man.held_by == big and m.hit_chance(man, keeper, man.cell) == free - GameData.ARM_LESS, "the arm in its jaws: held fast, and 15 less sure")
+	_check(m.ability_targets(big, "to_his_knees") == [man], "now he can be dragged down")
+	big.ap_penalty = 3
+	m.mech.check_holds()
+	_check(man.held_by == big, "Dead weight: off balance, it holds on all the same")
+	m.mech.let_go(big)
+	_check(man.held_by == null and not man.rooted, "a wound opens its jaws")
+	man.kneeling = true
+	var struck := m.head_chance(keeper, man)
+	_check(struck == 100 and m._roll_head(keeper, man) and not man.kneeling and m.head_chance(keeper, man) < 100, "on the knees: the next blow lands on the head, and only that one")
+	# Its handler falls: a loosed one tests its nerve and is surer of the killer; one on the leash tears loose.
+	big.data.resolve = 300
+	big.ap_penalty = 0
+	m.units.erase(keeper)
+	var before := m.hit_chance(big, man, big.cell)
+	keeper.data.hp = 0
+	m.mech.handler_fell(keeper, man)
+	_check(big.avenges == man and m.hit_chance(big, man, big.cell) == mini(95, before + GameData.FAITHFUL_HIT), "Faithful: after whoever did it")
+	_check(m.company_fighting() == 0 and m.is_over(), "but with nobody of the company left the battle is lost")
+	var other := Combatant.create("spearman", dice, false)
+	other.set_gear("usable", "")
+	other.pet = Pets.make("war_dog", dice)
+	var second: BattleUnit = put.call(m, other, GameData.TEAM_PLAYER, Vector2i(3, 3))
+	second.data.hp = 0
+	m.units.erase(second)
+	m.mech.handler_fell(second, man)
+	_check(second.pet_unit != null and m.units.has(second.pet_unit) and BattleGrid.manhattan(second.pet_unit.cell, Vector2i(3, 3)) <= 2, "on the leash, it tears loose beside them")
+	# What becomes of them.
+	var fate := func(outcome: int, setup: Callable) -> String:
+		var f := _make_battle()
+		var o := Combatant.create("swordsman", dice, false)
+		o.set_gear("usable", "")
+		o.pet = Pets.make("war_dog", dice)
+		var u: BattleUnit = put.call(f, o, GameData.TEAM_PLAYER, Vector2i(6, 6))
+		f._player_roster = [o]
+		f._outcome = outcome
+		setup.call(f, u)
+		return str(f.animals_after()[0]["fate"])
+	var loose := func(cell: Vector2i) -> Callable: return func(f: Battle, u: BattleUnit): f.mech.unleash(u, cell)
+	_check(fate.call(GameData.Outcome.VICTORY, loose.call(Vector2i(8, 7))) == "", "a battle won: at its handler's side again, wherever it was")
+	_check(fate.call(GameData.Outcome.RETREAT, loose.call(Vector2i(8, 7))) == "lost" and fate.call(GameData.Outcome.RETREAT, loose.call(Vector2i(7, 6))) == ""
+		and fate.call(GameData.Outcome.RETREAT, func(_f, _u): pass) == "", "a retreat: left behind, unless beside its handler or on the leash")
+	_check(fate.call(GameData.Outcome.DEFEAT, func(_f, _u): pass) == "lost", "a defeat: lost")
+	_check(fate.call(GameData.Outcome.VICTORY, func(_f, u): u.data.hp = 0) == "orphan" and fate.call(GameData.Outcome.VICTORY, func(_f, u): u.data.pet.hp = 0) == "fell", "its handler dead, or itself")
+	# The winged do not fly with one on the leash; and the AI looses it when an enemy is near, not before.
+	var wing := Combatant.create("spearman", dice, false, "winged")
+	wing.set_gear("chest", "tunic")
+	_check(wing.can_fly(), "one of the winged flies")
+	wing.at_heel = true
+	_check(not wing.can_fly(), "but not with a dog on the leash")
+	for id in ["unleash", "call_to_heel", "worry_the_heels", "fetch", "take_the_arm", "to_his_knees"]:
+		_check(m.action_desc(big, id).length() > 60, "the tooltip says what %s does" % id)
+
+
 ## Step 44b: the board grows with the battle, and everybody finds a place on it, in every kind of opening; the lines start as far apart as on
 ## the small one; the quicker look for whoever lies low finds the same as the plain one.
 func _test_big_battles() -> void:
@@ -3174,8 +3337,8 @@ func _test_sheet_b_poses(b: Battle) -> void:
 	_check(u.anim == "hit" or not u._anims.has("hit"), "... and the shoved recoils as before")
 	for id in GameData.ACTIONS:
 		var a: Dictionary = GameData.ACTIONS[id]
-		if a.has("motion") and a["motion"] == id:
-			pass  # step 37: a beast's own action, whose clip bears its name (_test_beast_actions)
+		if a.has("motion") and str(GameData.ACTIONS.get(a["motion"], {}).get("motion", "")) == a["motion"]:
+			pass  # step 37: a beast's own action, whose clip bears its name (_test_beast_actions); step 43a: a dog's, on a wolf's clip
 		elif a.has("motion"):
 			_check(Paperdoll.action_clips(u.data).any(func(p): return p[0] == a["motion"]), "%s's motion %s is a clip the figures have" % [id, a["motion"]])
 	for id in ["shield_shove", "shield_bash", "sweep", "daze", "bowl_over"]:

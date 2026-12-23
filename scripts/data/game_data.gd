@@ -1004,6 +1004,33 @@ const WEAPONS := {
 		"actions": ["bite", "hamstring", "harry", "circle_the_prey"],  # step 38c
 		"desc": "Fangs.",
 	},
+	"dog_bite": {  # step 43a: the company's own animals (Pets)
+		"name": "Bite",
+		"family": "natural",
+		"min_dmg": 8, "max_dmg": 12,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"actions": ["bite", "worry_the_heels", "fetch"],
+		"desc": "A dog's teeth.",
+	},
+	"mastiff_bite": {
+		"name": "Crushing bite",
+		"family": "natural",
+		"kind": "blunt",
+		"min_dmg": 11, "max_dmg": 16,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "",
+		"actions": ["bite", "take_the_arm", "to_his_knees"],
+		"desc": "Jaws made to pin a bull.",
+	},
 	"warg_bite": {
 		"name": "Crushing bite",
 		"family": "natural",
@@ -2356,6 +2383,27 @@ const KITS := {
 	},
 	# ---- Beasts: natural weapons, no gear and no items to loot (only pelts and trophies: "loot").
 	# "natural_armor": added to the armor. "art": the looks they come in (see PixelArt.BEAST_ART).
+	# Step 43a (Pets): the animals the company leads. Their looks are wolves' until their own are painted (art_source/gemini/pets_prompts.md).
+	"war_dog": {
+		"title": "War dog", "plural": "War dogs", "race": "beast",
+		"right_hand": "dog_bite", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [105, 120], "stats": {"max_hp": [28, 34], "melee_skill": [50, 58], "ranged_skill": [0, 0], "melee_defense": [12, 16],
+			"ranged_defense": [12, 16], "initiative": [112, 130], "resolve": [48, 56]},
+		"natural_armor": 15, "loot": 0, "skills": ["underfoot", "faithful"],
+		"art": ["wolf_brindled", "wolf_mangy"],
+		"look": {},
+	},
+	"bull_mastiff": {
+		"title": "Bull mastiff", "plural": "Bull mastiffs", "race": "beast",
+		"right_hand": "mastiff_bite", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [115, 130], "stats": {"max_hp": [44, 52], "melee_skill": [56, 64], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+			"ranged_defense": [8, 12], "initiative": [90, 104], "resolve": [62, 70]},
+		"natural_armor": 30, "loot": 0, "skills": ["dead_weight", "faithful"],
+		"art": ["wolf_scarred"],
+		"look": {},
+	},
 	"wolf": {
 		"title": "Wolf", "plural": "Wolves", "race": "beast",
 		"right_hand": "bite", "chest": "", "head": "",
@@ -3794,6 +3842,9 @@ const SKILLS := {
 	"diving_strike": {"branch": "race_winged", "tier": 3, "name": "Diving strike", "desc": "+4 damage with the first attack after flying over a tree, a rock or a person in the same turn."},
 	"wind_rider": {"branch": "race_winged", "tier": 5, "name": "Wind rider", "desc": "Opens the Wind rider action, once a battle: 4 more tiles that turn at no AP, if they can fly."},
 	# Step 23e: the beasts' (their kits' "skills").
+	"underfoot": {"branch": "beast", "tier": 1, "name": "Underfoot", "desc": "Always between somebody's legs: the enemies next to it are 10% less sure of hitting anybody else."},  # step 43a
+	"dead_weight": {"branch": "beast", "tier": 1, "name": "Dead weight", "desc": "Whoever it holds strikes 15% less surely, and neither a daze nor a stumble makes it let go: only a wound, or being pushed off, does."},
+	"faithful": {"branch": "beast", "tier": 1, "name": "Faithful", "desc": "When its handler falls and it keeps its nerve, it is 10% surer of hitting whoever did it."},
 	"pack_hunter": {"branch": "beast", "tier": 1, "name": "Pack hunter", "desc": "+10 to hit when another of its pack is already next to the prey.", "mods": {"flank_hit": 10}},
 	"venom": {"branch": "beast", "tier": 1, "name": "Venom", "desc": "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
 	# Step 23e-2: the late beasts against plate (the owner, 2026-12-15).
@@ -3981,6 +4032,13 @@ const ACTIONS := {
 	"spit": {"name": "Spit", "short": "Spit", "kind": "attack", "plain": true, "reach": "weapon", "icon": "spit"},  # step 23d: the spitting spider (only beasts spit)
 	# Step 23e: the beasts' own (their natural weapons' "actions").
 	"hamstring": {"name": "Hamstring", "short": "Hamstring", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.6, "on_hit": "hamstring", "cooldown": 2, "fatigue_extra": 4, "motion": "hamstring", "icon": "hamstring"},
+	# Step 43a: the company's animals (Pets), and their handlers' two.
+	"unleash": {"name": "Loose the animal", "short": "Unleash", "kind": "step", "ap": 3, "fatigue": 0, "icon": "call_the_hunt"},
+	"call_to_heel": {"name": "Call to heel", "short": "Heel", "kind": "ally", "ap": 2, "fatigue": 0, "icon": "harry"},
+	"worry_the_heels": {"name": "Worry the heels", "short": "Worry", "kind": "attack", "reach": "weapon", "damage": 0.7, "on_hit": "worry", "cooldown": 1, "fatigue_extra": 2, "motion": "harry", "icon": "hamstring"},
+	"fetch": {"name": "Fetch", "short": "Fetch", "kind": "step", "ap": 4, "fatigue": 6, "cooldown": 2, "icon": "circle_the_prey"},
+	"take_the_arm": {"name": "Take the arm", "short": "Arm", "kind": "attack", "reach": "weapon", "damage": 0.6, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "hamstring", "icon": "lock_jaws"},
+	"to_his_knees": {"name": "To the knees", "short": "Knees", "kind": "attack", "reach": "weapon", "needs": "my_hold", "damage": 0.5, "on_hit": "knees", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
 	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "motion": "blinding_spit", "icon": "blinding_spit"},
@@ -4300,6 +4358,16 @@ const HEAD_GOLD := 5
 const ADAPTABLE_PRACTICE := 1.5
 ## Step 18g-2, the new actions (first guesses).
 const NET_RANGE := 3
+## Step 43a, the company's animals: how far one runs when loosed; what a worried heel's next step costs more; how far a dog fetches;
+## how much less surely whoever a mastiff holds strikes, and whoever stands beside a war dog at anybody else; how much surer
+## a faithful one is of its handler's killer; the test of nerve when the handler falls.
+const UNLEASH_TILES := 3
+const WORRY_AP := 2
+const FETCH_TILES := 5
+const ARM_LESS := 15
+const UNDERFOOT_LESS := 10
+const FAITHFUL_HIT := 10
+const HANDLER_FELL := -10
 ## Step 38a, the shared mechanics of the monsters' kits (docs/monster_kits.md, Battle.mech). The leaders' auras, by the passive
 ## that gives each: whom it reaches ("kin", see kin_of; never the leader itself) within "range" tiles, and what it does: "hit",
 ## "defense" or "resolve" added, "steadfast" (they take no test of nerve at all), "no_flight" (shaken at the worst). The same

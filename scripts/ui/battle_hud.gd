@@ -677,6 +677,14 @@ static func armor_tip_for(d: Combatant, body_now: int, head_now: int) -> String:
 ## hooked shield, AP it will lose.
 func _stance_text(u: BattleUnit) -> String:
 	var parts: Array = []
+	if u.leashed != null:  # step 43a
+		parts.append(tr("%s at their heel (%s). %s") % [u.leashed.display_name, Pets.kind_name(u.leashed.kit_id).to_lower(), Pets.leash_text(u.leashed.kit_id)])
+	elif u.is_animal():
+		parts.append(tr("Led by %s") % u.handler.data.display_name)
+	if u.worried:
+		parts.append(tr("A dog at the heels: the next step costs %d AP more") % GameData.WORRY_AP)
+	if u.kneeling:
+		parts.append(tr("On their knees: the next blow lands on the head"))
 	if u.parrying:
 		parts.append(tr("Parrying (+%d against blows)") % _parry(u))
 	if u.answering:  # step 18b

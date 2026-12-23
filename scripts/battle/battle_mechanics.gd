@@ -584,8 +584,164 @@ func grip(u: BattleUnit, target: BattleUnit) -> void:
 
 ## Whether "u" still holds "target": beside it, on its feet, neither off balance nor dazed, nor running.
 func holds(u: BattleUnit, target: BattleUnit) -> bool:
-	return battle.units.has(u) and u.is_alive() and not u.is_fleeing() and not u.out_of_it() and u.ap_penalty <= 0 \
+	return battle.units.has(u) and u.is_alive() and not u.is_fleeing() and not u.out_of_it() and (u.ap_penalty <= 0 or u.data.knows("dead_weight")) \
 		and BattleGrid.manhattan(u.cell, target.cell) == 1
+
+
+# ------------------------------------------------------------------ the company's animals (step 43a, Pets)
+
+## Where the animal at "u"'s heel can be loosed to: the free tiles it can run to within UNLEASH_TILES.
+func loose_cells(u: BattleUnit) -> Array:
+	return _runs(u.cell, GameData.UNLEASH_TILES).keys()
+
+
+## The free tiles within "tiles" steps of "from" over open ground nobody stands on: tile -> the tile before it.
+func _runs(from: Vector2i, tiles: int) -> Dictionary:
+	var before := {}
+	var edge: Array = [from]
+	for _i in tiles:
+		var next: Array = []
+		for c in edge:
+			for d in BattleGrid.DIRS:
+				var to: Vector2i = c + d
+				if to != from and not before.has(to) and battle.grid.is_walkable(to) and battle.unit_at(to) == null:
+					before[to] = c
+					next.append(to)
+		edge = next
+	return before
+
+
+## Looses the animal: it stands at "cell", under the orders of whoever plays its handler, and acts from the next round. Loosed again after
+## a call to heel it is the same fighter, as tired and as hurt as it was.
+func unleash(u: BattleUnit, cell: Vector2i) -> void:
+	var sheet := u.leashed
+	u.leashed = null
+	u.data.at_heel = false
+	sheet.player = u.data.player
+	var a := u.pet_unit
+	if a == null:
+		a = BattleUnit.new()
+		(battle.entities if battle.entities != null else battle).add_child(a)
+		a.setup(sheet, u.team, u.cell, battle.grid.cell_to_world(u.cell))
+		a.handler = u
+		u.pet_unit = a
+		battle.number_of(a)
+	a.visible = true
+	a.cell = cell
+	a.position = battle.grid.cell_to_world(cell)
+	battle.units.append(a)
+	battle.refresh_fog()
+	_float(u, Loc.t("Go!"), Color(1.0, 0.85, 0.4))
+	_say(Loc.t("%s looses %s.") % [_name(u), _name(a)])
+	if battle.hud != null:
+		battle.hud.update_queue(battle.current, battle.turn_queue)
+
+
+func call_to_heel(u: BattleUnit) -> void:
+	var a := u.pet_unit
+	_say(Loc.t("%s calls %s to heel.") % [_name(u), _name(a)])
+	battle.units.erase(a)
+	battle.turn_queue.erase(a)
+	battle.revealed.erase(a)
+	battle.last_seen.erase(a)
+	a.visible = false
+	a.held_by = null
+	a.rooted = false
+	u.leashed = a.data
+	u.data.at_heel = true
+	check_holds()
+	battle.refresh_fog()
+	if battle.hud != null:
+		battle.hud.update_queue(battle.current, battle.turn_queue)
+
+
+## An animal fell: its handler alone tests their nerve.
+func animal_fell(a: BattleUnit) -> void:
+	if a.handler.is_alive() and battle.units.has(a.handler):
+		battle.morale_check(a.handler, GameData.MORALE_BONUS_ALLY_DIED)
+
+
+## A handler fell: the animal on the leash tears loose beside them, and whichever it is tests its nerve, hard; if it holds, it goes for whoever did it
+## (Faithful).
+func handler_fell(u: BattleUnit, killer: BattleUnit) -> void:
+	if u.leashed != null:
+		var free := cells_round(u.cell, 1, 2)
+		if free.is_empty():
+			return  # it lies down beside them
+		unleash(u, free[0])
+		_say(Loc.t("%s tears loose from %s's hand.") % [_name(u.pet_unit), _name(u)])
+	var a := u.pet_unit
+	if a == null or not a.is_alive() or not battle.units.has(a):
+		return
+	a.avenges = killer
+	battle.morale_check(a, GameData.HANDLER_FELL)
+
+
+## What the animals add to a blow's chance: [[skill, amount], ...]. A dog underfoot, a mastiff on the arm, a faithful one after its handler's killer.
+func animal_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> Array:
+	var list: Array = []
+	if u.held_by != null and u.held_by.data.knows("dead_weight"):
+		list.append(["dead_weight", -GameData.ARM_LESS])
+	if not target.data.knows("underfoot") and battle.units.any(func(o): return o.team != u.team and o.is_alive() and not o.is_fleeing() and o.data.knows("underfoot") \
+			and BattleGrid.manhattan(o.cell, from_cell) == 1):
+		list.append(["underfoot", -GameData.UNDERFOOT_LESS])
+	if u.avenges != null and u.avenges == target and u.data.knows("faithful"):
+		list.append(["faithful", GameData.FAITHFUL_HIT])
+	return list
+
+
+## Whoever "u" holds is free (a mastiff let go because it was hurt).
+func let_go(u: BattleUnit) -> void:
+	for o in battle.units:
+		if o.held_by == u:
+			o.held_by = null
+			o.rooted = o.netted
+			o.queue_redraw()
+			_float(o, Loc.t("Let go!"), Color(0.6, 0.9, 0.55))
+			_say(Loc.t("The jaws let %s go.") % _name(o))
+
+
+## The bodies whose weapon has been fetched: Combatant -> true (it is no loot any more).
+var fetched := {}
+
+
+## What "u" can fetch: the tile of a fallen enemy -> the way there (tiles). Its handler must be on the field with room in the bag for a weapon.
+func fetch_ways(u: BattleUnit) -> Dictionary:
+	var out := {}
+	var h := u.handler
+	if h == null or not h.is_alive() or not battle.units.has(h) or h.data.bag_full():
+		return out
+	var before := _runs(u.cell, GameData.FETCH_TILES)
+	for f in fallen:
+		if not is_instance_valid(f["unit"]) or f["unit"].team == u.team or fetched.has(f["unit"].data) or out.has(f["cell"]):
+			continue
+		var id: String = f["unit"].data.gear("right_hand")
+		if GameData.is_natural(id) or GameData.item(id).is_empty() or not (before.has(f["cell"]) or f["cell"] == u.cell):
+			continue
+		var way: Array = []
+		var at: Vector2i = f["cell"]
+		while at != u.cell:
+			way.push_front(at)
+			at = before[at]
+		out[f["cell"]] = way
+	return out
+
+
+func fetch(u: BattleUnit, cell: Vector2i) -> void:
+	var way: Array = fetch_ways(u)[cell]
+	var home := u.cell
+	var body: Dictionary = fallen.filter(func(f): return is_instance_valid(f["unit"]) and f["cell"] == cell and f["unit"].team != u.team and not fetched.has(f["unit"].data) \
+		and not GameData.is_natural(f["unit"].data.gear("right_hand")))[0]
+	var id: String = body["unit"].data.gear("right_hand")
+	if not way.is_empty():  # there and back: too quick to be struck at
+		await u.move_along(way, battle.grid)
+		battle.grid.take_dropped(cell)
+		var back := way.slice(0, way.size() - 1)
+		back.reverse()
+		await u.move_along(back + [home], battle.grid)
+	fetched[body["unit"].data] = true
+	u.handler.data.bag_put(id, roundi(GameData.item_points(id) * 0.4))
+	_say(Loc.t("%s brings %s the %s of the fallen: it is in the bag.") % [_name(u), _name(u.handler), GameData.item_name(id).to_lower()])
 
 
 ## Whoever is no longer held (its holder dead, gone, pushed off, dazed or off balance) is free at once: a friend can do it.

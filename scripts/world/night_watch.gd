@@ -67,6 +67,9 @@ static func odds(where: Dictionary, faction: String, watch: Array, size: int) ->
 	var parts: Array = [[Loc.t("somebody on watch"), SEES]]
 	for e in Ambush.eyes(watch, ground):
 		parts.append(["%s (%s)" % [e[0], e[1]], EYE])
+	var dogs := mini(Pets.WATCH_DOGS, Game.company.filter(func(m): return m.pet != null and m.pet.kit_id == "war_dog").size())  # step 43a
+	if dogs > 0:
+		parts.append([Loc.t("war dogs in the camp"), Pets.WATCH * dogs])
 	var short := quarter(size) - watch.size()
 	if short > 0:
 		parts.append([Loc.t("fewer than one in four on watch"), -SHORT_HANDED * short])

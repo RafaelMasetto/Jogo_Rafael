@@ -75,6 +75,7 @@ func _ready() -> void:
 	_test_look()
 	_test_givers()
 	_test_town_pages()  # step 42a
+	_test_kennel()  # step 43a
 	_test_giver_talks()
 	_test_signing()
 	_test_deal_labels()
@@ -3648,7 +3649,7 @@ func _test_town_pages() -> void:
 	_check(hud.modal_kind == "place" and hud.place_open == "inn", "looked at again, the same page")
 	# Asking the way: only what this settlement has not.
 	hud.show_place(town, "tavern")
-	_check(hud._modal_box.find_child("AskTheWay", true, false).get_child_count() == 0, "a city with both has nobody to send elsewhere for them")
+	_check(hud._modal_box.find_child("AskTheWay", true, false).get_children().map(func(n): return str(n.name)) == ["Ask_kennel"], "a city with both sends nobody elsewhere for them: only for a kennel")
 	town.kind = "town"
 	town.facilities = []
 	town.attachments = []  # (a healers' camp would do a surgeon's work)
@@ -3670,6 +3671,120 @@ func _test_town_pages() -> void:
 	_check(tiles == ["Place_inn", "Place_market", "Place_surgeon"], "a castle: no tavern (%s)" % [tiles])
 	map._on_escape()
 	_check(hud.modal_kind == "" and not map.modal_open, "and Esc on the front page leaves")
+	map.queue_free()
+
+
+## Step 43a: the company's animals on the map: bought, led in place of a quiver, fed, mended, sold, saved; what a battle does to them; the kennel's page and the
+## Company screen's.
+func _test_kennel() -> void:
+	var town := _start(4301)
+	town.kind = "city"
+	town.region = WorldState.Region.HEARTLANDS
+	town.wealth = Facilities.Wealth.RICH
+	town.facilities = ["kennel"]
+	var kinds := {}
+	for i in 30:
+		town.refresh_kennel(Game.rng, Game.day())
+		_check(town.kennel.size() == 4, "a rich city's kennel has four") if i == 0 else null
+		for p in town.kennel:
+			kinds[p.kit_id] = true
+	_check(kinds.size() == 2, "in the Heartlands, war dogs and mastiffs")
+	town.region = WorldState.Region.NORTH
+	town.refresh_kennel(Game.rng, Game.day())
+	_check(town.kennel.all(func(p): return p.kit_id == "war_dog"), "in the North, only war dogs so far")
+	Game.town_rep[town.id] = 0
+	Game.town_rep = {}
+	Game.gold = 1000
+	var first: Combatant = town.kennel[0]
+	_check(Game.buy_pet(town, 0) and Game.pets == [first] and Game.gold == 1000 - 120 and town.kennel.size() == 3, "bought: it goes with the wagon")
+	Game.gold = 5
+	_check(not Game.buy_pet(town, 0), "not without the gold")
+	Game.gold = 10000
+	Game.buy_pet(town, 0)
+	_check(Game.all_pets().map(func(p): return p.display_name).size() == 2 and Game.pets[0].display_name != Game.pets[1].display_name, "each with a name of its own")
+	# Led in the usable-item slot: a quiver or an animal.
+	var m: Combatant = Game.company[0]
+	m.set_gear("usable", "arrow_quiver")
+	var stash := Game.stash.size()
+	_check(Game.lead_pet(m, 0) and m.pet == first and m.gear("usable") == "" and Game.stash.size() == stash + 1, "led: the quiver goes to the stash")
+	_check(not m.can_equip("arrow_quiver") and m.equip_block_reason("arrow_quiver").contains(first.display_name), "no quiver while they lead it: %s" % m.equip_block_reason("arrow_quiver"))
+	m.bag = [{"id": "arrow_quiver", "lost": 0}]
+	_check(m.bag_swap_block_reason(0, true) != "", "nor out of the bag in a fight")
+	m.bag = []
+	Game.lead_pet(m, 0)
+	_check(m.pet != first and Game.pets == [first], "another instead: the first goes to rest")
+	_check(Game.strength_in_numbers() == Game.company.size() + 1 and Game.mouths() == Game.company.size() and Game.beast_mouths() == 2, "one led is half a fighter to a band; both eat")
+	# Watch, hunger, healing, the inn and the kennel's care.
+	var watch: Array = Game.company.slice(0, 1)
+	var with_dog := int(NightWatch.odds({"ground": "field"}, "bandits", watch, 4)["chance"])
+	Game.rest_pet(m)
+	_check(with_dog == int(NightWatch.odds({"ground": "field"}, "bandits", watch, 4)["chance"]) + Pets.WATCH, "a war dog led helps the night watch, a resting one does not")
+	_feed()
+	first.hp = 5
+	Game.advance_time(1.0, true)
+	_check(first.hp > 5 and first.hungry_days == 0, "fed, it mends by itself (%d)" % first.hp)
+	Game.supplies = Game.supplies.filter(func(e): return Supplies.type_of(str(e["kind"])) != "food")
+	Game.advance_time(1.0, true)
+	_check(first.hungry_days > 0, "without food it goes hungry")
+	_feed()
+	first.hp = 5
+	Game.gold = 10000
+	var cost := Game.mend_pets_cost(town)
+	_check(cost == ceili((first.max_hp - 5) * Pets.MEND_PRICE) and Game.mend_pets(town) and first.hp == first.max_hp and Game.gold == 10000 - cost, "the kennel tends it at once (%d gold)" % cost)
+	# Saved: led, resting and for sale; whatever is no animal is left out.
+	Game.lead_pet(m, 0)
+	var led: String = m.pet.display_name
+	var d: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	d["pets"].append({"kit_id": "dire_wolf"})
+	_check(Game.apply_save_dict(d) and Game.company[0].pet != null and Game.company[0].pet.display_name == led and Game.pets.size() == 1, "led and resting, saved")
+	town = Game.world.towns[town.id]
+	_check(town.kennel.size() == 2 and town.kennel.all(func(p): return Pets.is_pet(p)), "and the kennel's")
+	m = Game.company[0]
+	# Asked for by a friend: their own fighter's, and trade.
+	_check(Requests.may(1, "buy_pet") and not Requests.may(1, "lead_pet", m) and Requests.may(0, "lead_pet", m), "a friend may trade in them, and lead them with their own fighters")
+	var names := {"who": 0, "name": m.display_name}
+	_check(Requests.carry_out("rest_pet", names) and m.pet == null and Requests.carry_out("lead_pet", names.merged({"i": 9, "id": led})) and m.pet.display_name == led, "found by name wherever it stands in the list")
+	# After a battle.
+	var p: Combatant = m.pet
+	var mood := m.mood
+	Game._animals_after_battle([{"owner": m, "pet": p, "fate": "fell"}])
+	_check(m.pet == null and m.mood < mood and not Game.all_pets().has(p), "fallen: gone, and mourned")
+	Game.lead_pet(m, 0)
+	p = m.pet
+	Game._animals_after_battle([{"owner": m, "pet": p, "fate": "orphan"}])
+	_check(m.pet == null and Game.pets == [p], "its handler dead, it goes with the wagon")
+	Game.lead_pet(m, 0)
+	Game.lose_member(Game.company[0])
+	_check(Game.pets == [p], "whoever leaves for good leaves it to the company")
+	var gold := Game.gold
+	_check(Game.sell_pet(town, 0) and Game.pets.is_empty() and Game.gold == gold + Game.pet_sell_price(town, p), "sold for half")
+	# The windows.
+	town.kind = "city"
+	town.facilities = ["kennel"]
+	Game.buy_pet(town, 0)
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	hud.show_town(town)
+	_check(hud._modal_box.find_child("Place_kennel", true, false) != null, "a tile for the kennel")
+	hud.show_place(town, "kennel")
+	var ours := Game.pets.size()
+	(hud._modal_box.find_child("BuyPet_0", true, false) as Button).pressed.emit()
+	_check(Game.pets.size() == ours + 1 and hud.place_open == "kennel", "bought from its page, which stays open")
+	(hud._modal_box.find_child("SellPet_0", true, false) as Button).pressed.emit()
+	_check(Game.pets.size() == ours, "and sold there")
+	var audit := preload("res://tests/tooltip_audit.gd")
+	_check(audit.untipped(hud, "kennel").is_empty(), "every number of the page is explained")
+	Game.company[0].set_gear("usable", "")
+	hud.show_company(func(): pass)
+	(hud._modal_box.find_child("LeadPet_0", true, false) as Button).pressed.emit()
+	_check(Game.company[0].pet != null and hud._modal_box.find_child("PetLine", true, false) != null, "Lead, on the Company screen: it is in the slot")
+	(hud._modal_box.find_child("PetSheet", true, false) as Button).pressed.emit()
+	_check(hud._modal_box.find_child("PetPage", true, false) != null and _has_text(hud, "Faithful"), "its own page")
+	_check(audit.untipped(hud, "pet").is_empty(), "explained too")
+	(hud._modal_box.find_child("PetBack", true, false) as Button).pressed.emit()
+	(hud._modal_box.find_child("RestPet", true, false) as Button).pressed.emit()
+	_check(Game.company[0].pet == null and Game.pets.size() == ours, "and Rest sends it to the wagon")
 	map.queue_free()
 
 

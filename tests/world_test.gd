@@ -144,7 +144,7 @@ func _test_facilities() -> void:
 	far.remember_wares(3)
 	_check(Facilities.visited(far) and Facilities.map_line(far).contains(Facilities.wealth_name(far)), "once there, its wealth and all it has")
 	_check(not Facilities.has(far, "church") and not Facilities.kinds_open().has("church"), "a place that is not built in the game yet is not spoken of")
-	_check(Facilities.ask_the_way(Game.world, home, "kennel") == "Nobody here has ever heard of one.", "nor is anybody sent to one")
+	_check(Facilities.ask_the_way(Game.world, home, "goldsmith") == "Nobody here has ever heard of one.", "nor is anybody sent to one")
 	_check(Facilities.clean(["smith", "surgeon", "surgeon", "casino", 4]) == ["smith", "surgeon"], "a broken list is cleaned")
 
 

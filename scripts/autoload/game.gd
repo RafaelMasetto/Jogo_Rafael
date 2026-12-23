@@ -608,7 +608,13 @@ func debug_world_settings() -> WorldSettings:
 	return s
 
 
+## Step 40f: who asked for what is being done, when it is a friend: the journal says so.
+var log_by := ""
+
+
 func add_log(text: String) -> void:
+	if log_by != "":
+		text += " (%s)" % log_by
 	write_line("[color=#9a8a70]%s[/color]  %s" % [tr("Day %d") % day(), text])
 
 

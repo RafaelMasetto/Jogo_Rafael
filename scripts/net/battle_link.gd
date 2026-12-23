@@ -34,6 +34,7 @@ var waiting := false
 var _to_play: Array = []
 var _heard := 0
 var _told := 0
+var _put_out := ""
 
 
 func _init(owner_net: Net, is_captain: bool, battle_number: int) -> void:
@@ -72,6 +73,8 @@ func _process(_delta: float) -> void:
 		_answer()
 		for id in peers.keys():
 			_compare(id)
+	elif _put_out != "":
+		_out(_put_out)
 	else:
 		_play()
 		while battle != null and _told < battle.record.prints.size():
@@ -185,15 +188,19 @@ func _play() -> void:
 
 
 func _apart() -> void:
-	if battle == null or battle.state == Battle.State.ENDED:
+	if battle != null and battle.state == Battle.State.ENDED:
 		return
-	battle.record.write(APART_PATH)
+	if battle != null and battle.record != null:
+		battle.record.write(APART_PATH)
 	_out(tr("The two games no longer agreed about that battle: the captain finishes it alone. You join the next one."))
 
 
-## Out of this battle before its end, to wait for the next.
+## Out of this battle before its end, to wait for the next. The word may come before the battle has opened here (a slow PC): it is kept until then.
 func _out(why: String) -> void:
-	if battle == null or battle.state == Battle.State.ENDED:
+	if battle == null or not battle.is_node_ready():
+		_put_out = why
+		return
+	if battle.state == Battle.State.ENDED:
 		return
 	battle = null
 	net.back_to_waiting(why)

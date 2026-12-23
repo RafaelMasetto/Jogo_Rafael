@@ -19534,3 +19534,57 @@ msgstr "Quem comanda escolhe o caminho. Você pode dar uma olhada no povoado ond
 
 msgid "Click to look around: the company is here"
 msgstr "Clique para dar uma olhada: a companhia está aqui"
+
+#: scripts/battle/battle.gd
+msgid "%s points at %s."
+msgstr "%s aponta para %s."
+
+msgid "%s points at a tile."
+msgstr "%s aponta para uma casa."
+
+#: scripts/net/campaign_link.gd
+msgid "%s stops the company."
+msgstr "%s para a companhia."
+
+msgid "%s lets the company go on."
+msgstr "%s deixa a companhia seguir."
+
+msgid "That cannot be done any more: somebody was quicker, or the company has moved on."
+msgstr "Isso não dá mais: alguém foi mais rápido, ou a companhia já saiu dali."
+
+#: scripts/net/requests.gd
+msgid "%s plays this fighter, and decides their gear and levels."
+msgstr "%s joga com este lutador, e decide o equipamento e os níveis dele."
+
+msgid "Hand them over to yourself to change it."
+msgstr "Passe o lutador para você para mudar isso."
+
+#: scripts/ui/battle_hud.gd
+msgid "Point at the tile under the mouse: it shows on the other player's screen"
+msgstr "Apontar a casa sob o mouse: aparece na tela do outro jogador"
+
+#: scripts/ui/world_hud.gd
+msgid "Waiting for %s"
+msgstr "Esperando %s"
+
+msgid "%s has a window open: time stands still until it is closed. Space goes on without waiting."
+msgstr "%s está com uma janela aberta: o tempo para até ela fechar. Espaço segue sem esperar."
+
+msgid "Go on  [Space]"
+msgstr "Seguir  [Espaço]"
+
+msgid "%s chooses. Click what you would do, and it shows on their screen. Esc closes this."
+msgstr "Quem escolhe é %s. Clique no que você faria, e isso aparece na tela dessa pessoa. Esc fecha."
+
+msgid "%s leads the way. Space stops the company, or lets it go on."
+msgstr "%s mostra o caminho. Espaço para a companhia, ou a deixa seguir."
+
+msgid "I: company · J: contracts · H: relations · T: watch · B: house lands · M: point at a place · wheel: zoom · C: center · Esc: menu"
+msgstr "I: companhia · J: contratos · H: relações · T: vigia · B: terras das casas · M: apontar um lugar · roda: zoom · C: centralizar · Esc: menu"
+
+#: scripts/world/world_map.gd
+msgid "M: point at a place for your friend"
+msgstr "M: apontar um lugar para o seu amigo"
+
+msgid "%s points at a place on the map."
+msgstr "%s aponta um lugar no mapa."

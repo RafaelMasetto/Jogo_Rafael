@@ -128,12 +128,14 @@ static func wrapped_label(text: String, font_size: int = 14, color: Color = MUTE
 	return l
 
 
-## Step 40e: marks a button that changes the campaign. On the PC of a friend who only looks at the captain's, it is greyed out and says
-## why. Called last, once the button is as it would be for the captain.
-static func deed(b: Button) -> Button:
-	if Game.borrowed:
+## Step 40e: marks a button that changes the campaign. Where it is not this player's to press (Requests.not_here), it is greyed out and says
+## why. "kind" and "m": the request it asks for (step 40f) and the fighter it is about; none: the captain's alone. Called last, once the
+## button is as it would be for whoever may press it.
+static func deed(b: Button, kind := "", m: Combatant = null) -> Button:
+	var why := Requests.not_here(kind, m)
+	if why != "":
 		b.disabled = true
-		b.tooltip_text = Loc.t("The captain decides this: you see it as it is.") + ("\n" + b.tooltip_text if b.tooltip_text != "" else "")
+		b.tooltip_text = why + ("\n" + b.tooltip_text if b.tooltip_text != "" else "")
 	return b
 
 

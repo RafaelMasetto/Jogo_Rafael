@@ -233,13 +233,16 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_pan_camera_with_keys(delta)
 	_ping_left = maxf(0.0, _ping_left - delta / maxf(Engine.time_scale, 0.01))
+	for mark in _marks:
+		mark[2] -= delta / maxf(Engine.time_scale, 0.01)
+	_marks = _marks.filter(func(mark): return mark[2] > 0.0)
 	if Game.borrowed:
 		Game.net.campaign.glide(delta)  # step 40e: time and the road are the captain's
 	elif not modal_open and not Game.game_over:
 		if Game.auto_travel:
 			_auto_travel_step()
 		var moving := not world.player_path.is_empty()
-		if not paused and (moving or camping or lying) and not hud.tip_holds_time():
+		if not paused and (moving or camping or lying) and not hud.tip_holds_time() and Game.net.campaign.held() == "":
 			_advance(delta / SECONDS_PER_DAY)
 	_sync_tokens()
 	_build_lairs()
@@ -499,11 +502,25 @@ func _begin_lair_encounter(lair: Lair) -> void:
 func toggle_pause() -> void:
 	if hud.got_tip():  # step 39a: Space closes a tip first
 		return
-	if modal_open or Game.game_over or _only_looking():
+	if modal_open or Game.game_over:
 		return
 	if world.player_path.is_empty() and not camping and not lying:
 		return
+	if Game.borrowed:
+		Game.net.campaign.ask_pause()  # step 40f: anybody may stop the company, or let it go on
+		return
+	if not paused and Game.net.campaign.held() != "":
+		Game.net.campaign.let_go = true  # the captain does not wait for a friend's window
+		return
 	paused = not paused
+
+
+## Step 40f: a friend stops the company, or lets it go on. False: it is not on its way, or the captain is busy with something.
+func friend_pauses() -> bool:
+	if modal_open or Game.game_over or (world.player_path.is_empty() and not camping and not lying):
+		return false
+	paused = not paused
+	return true
 
 
 func toggle_camp() -> void:
@@ -571,7 +588,7 @@ func treat_in_town(town: Town, m: Combatant, index: int, now: bool) -> void:
 
 ## Step 20a-1: the smith mends the company's armor.
 func mend_in_town(town: Town) -> void:
-	Game.mend_at_smith(town)
+	Requests.ask("mend", {"town": town.id})  # step 40f: a friend may too
 	hud.show_town(town)
 
 
@@ -630,6 +647,10 @@ func _on_escape() -> void:
 			hud.modal_back()
 		"town":
 			leave_town()
+		"event" when Game.borrowed:  # step 40f: the captain still has it open
+			Game.net.campaign.shut_event()
+			modal_open = false
+			hud.close_modal()
 		"laid":
 			hud.modal_back()
 		"lair":
@@ -899,6 +920,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_relations()
 		elif event.keycode == KEY_F1:
 			toggle_help()  # step 39c
+		elif event.keycode == KEY_M and not modal_open:
+			Game.net.point_at(get_global_mouse_position())  # step 40f
 
 
 ## Step 40e: the settlement the company is in, or null.
@@ -1481,15 +1504,33 @@ func _draw_markers() -> void:
 
 ## "Show on map": rings pulsing out from the marked point, fading over the last second; the same
 ## size on screen at any zoom.
+## Step 40f: the places the players point at: [where, whose, seconds left].
+var _marks: Array = []
+
+
+func show_mark(at: Vector2, player: int) -> void:
+	_marks.append([at, player, PING_SECONDS])
+	hud.net_said(tr("%s points at a place on the map.") % Players.name_of(player))
+
+
+func _draw_marks() -> void:
+	for mark in _marks:
+		_draw_rings(mark[0], mark[2], Players.color(mark[1]))
+
+
 func _draw_ping() -> void:
-	if _ping_left <= 0.0:
-		return
+	_draw_marks()
+	if _ping_left > 0.0:
+		_draw_rings(_ping_pos, _ping_left, Color(0.95, 0.76, 0.3))
+
+
+func _draw_rings(at: Vector2, left: float, color: Color) -> void:
 	var z := camera.zoom.x
-	var t := PING_SECONDS - _ping_left
+	var t := PING_SECONDS - left
 	for k in 2:
 		var phase := fposmod(t * 1.1 + k * 0.5, 1.0)
-		var alpha := (1.0 - phase) * minf(1.0, _ping_left)
-		marker_layer.draw_arc(_ping_pos, (12.0 + 36.0 * phase) / z, 0.0, TAU, 48, Color(0.95, 0.76, 0.3, alpha), 3.0 / z, true)
+		var alpha := (1.0 - phase) * minf(1.0, left)
+		marker_layer.draw_arc(at, (12.0 + 36.0 * phase) / z, 0.0, TAU, 48, Color(color, alpha), 3.0 / z, true)
 
 
 ## A settlement's map picture: its ready-made icon (WorldArt) in its region's look, any banner on it

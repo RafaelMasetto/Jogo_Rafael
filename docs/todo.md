@@ -51,10 +51,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (`-Record`, at home) and push.
   **40d, online battles, is done** (2026-12-23, no new save version): a friend joins by address (the README's *Playing together*), is let in, and plays
   their fighters in the captain's battles. **40e, the map for all, is done** (2026-12-23, no new save version): between battles the friend sees the
-  captain's campaign live on their own map and may open every window, touching nothing. Both tried only with two games on the home PC.
+  captain's campaign live on their own map and may open every window. **40f, the friend's hands on it, is done** (2026-12-23, no new save version): the gear and levels of their own fighters, trade
+  and the smith, stopping the company, saying what they would do in an event, pointing (`M`). **So all of step 40 is done but the gamepad (40b, set
+  aside) and Steam (40g, for later).** All of it tried only with two games on the home PC.
   **Next is the owner's**: first `coop_check.ps1` on the work PC (above), then join from it (or from a friend's PC, with a copy from
-  `tools\build_release.ps1`), play a few days and battles together, and decide on 40f (the friend's hands on it: gear, levels, trade); 40b, the
-  gamepad, stays set aside. **Worth a look in play**: whether looking on between battles is enough, whether the company walks smoothly over the
+  `tools\build_release.ps1`), play a few days and battles together. **Worth a look in play**: whether waiting for a friend's open window is right or tiresome, whether
+  the captain misses a say in the friend's fighters, whether the company walks smoothly over the
   internet, whether the delay after an order is felt, whether it is clear whose turn it is. **Worth a look in play**: whether a second is enough to read whose turn it is, whether the blue and the pink
   tell the fighters apart at a glance, whether two fighters each is enough to do at the start. No painting needed.
 - **To paint: ten of the seventeen second scenes of fourteen events** (seven are painted and in, 2026-12-22) (the owner, 2026-12-22: "if you feel an event needs more than one art, just write
@@ -571,6 +573,16 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 40f, the friend's hands on the campaign** (2026-12-23, no new save version; `docs/coop.md`, the README's *Playing together*, with the table of who does
+  what). The gear, bag, levels and skills of their own fighters; buying, selling and the smith where the company is; `Space` stops the company or lets it
+  go on; an event opens on both screens and the friend's wish shows beside the choice; `M` points at a place, on the map and in battle. Time stands still
+  while the friend has a window open, until the captain goes on. The captain keeps out of a friend's fighters while the friend is there.
+  - The windows ask through `Requests`; a friend's goes to the captain's PC, which looks again at whose it is, where the company stands and whether the thing is
+    still there. The journal says who did it.
+  - **Tests**: `coop_test` (every request good, forged and too late; every event told to another PC and read the same); `net_try.ps1` has an eleventh case,
+    `hands`, with thirteen things that are not the friend's to do, asked for all the same.
+  - **Two faults of 40d mended**: a friend whose PC was still opening a battle when the captain went on without them was left in it for good (one run of
+    `taken` in some twenty; 40e's commit wrongly called it a fault of the test); and a PC that stood still for five seconds was dropped (twenty now, `Net.PATIENCE`).
 - **Step 40e, the captain's map on the friend's screen** (2026-12-23, no new save version; `docs/coop.md`, the README's *Playing together*). Between
   battles the friend sees the campaign live, the company walking, the hour, the bands, the settlements, the journal, and may open every window and the
   settlement the company is in; whatever changes something is greyed out (`UIStyle.deed`). `CampaignLink` sends the campaign once, then what
@@ -4502,7 +4514,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
 40. **Playing together, on one PC and online** (the owner, 2026-12-22: "Can we make it coop? Online and local coop"): one company, its fighters
     shared out between the players, the captain with the last word. **Settled** in `docs/coop.md` (2026-12-22, every suggested
     answer accepted). Parts: ~~**40a** local co-op~~ (done 2026-12-22), **40b** the gamepad (set aside until the owner wants it), ~~**40c** every order through one function and the same battle on two PCs~~ (done 2026-12-22, the second PC's run left),
-    ~~**40d** online battles~~ (done 2026-12-23), ~~**40e** the map for all~~ (done 2026-12-23), **40f** the others' hands on it, **40g** Steam. Tried already: two battles of the AI's, the
+    ~~**40d** online battles~~ (done 2026-12-23), ~~**40e** the map for all~~ (done 2026-12-23), ~~**40f** the others' hands on it~~ (done 2026-12-23), **40g** Steam. Tried already: two battles of the AI's, the
     same line by line at two speeds.
 41. **The world map, made rich** (the owner, 2026-12-22: "We need to actually improve our map A LOT... loads of new tiles for everything... we need swamps, we need forest tiles
     to work well and seamless"). **A plan, its first prompts written**: `docs/world_map_overhaul.md`. Parts: **41a** the first try, five pictures; **41b** the new drawing (a ground under each

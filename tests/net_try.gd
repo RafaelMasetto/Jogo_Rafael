@@ -4,7 +4,8 @@ extends Node
 ## Options after --: --side=captain|friend, --case=NAME, --port=N, --share=FOLDER (where the two compare notes), --shots=FOLDER (pictures, when
 ## not headless).
 ##
-## The cases: "map" (the captain travels, buys, hires and camps while the friend looks on: step 40e), "whole" (two battles from start to end), "laid" (the company's own ambush: both place their fighters), "leaves" (the friend's
+## The cases: "map" (the captain travels, buys, hires and camps while the friend looks on: step 40e), "hands" (the friend equips, levels up,
+## trades, stops the company, answers an event and points at things, and tries what is not theirs to do: step 40f), "whole" (two battles from start to end), "laid" (the company's own ambush: both place their fighters), "leaves" (the friend's
 ## game closes in the middle and comes back), "apart" (the friend's battle is tampered with), "captain" (the captain leaves in the
 ## middle), "taken" (the friend gives no orders: the captain plays on without them), "liar" (a friend's game that sends orders it may not, and nonsense), "version" (another version of the game), "no" (turned away).
 
@@ -129,6 +130,8 @@ func _captain() -> void:
 	_check(await _until(func(): return not Game.net.campaign.viewers.is_empty()), "the friend sees the campaign")
 	if case == "map":
 		await _captains_road(map)
+	elif case == "hands":
+		await _captain_lets_them(map)
 	await get_tree().create_timer(1.5, true, false, true).timeout
 	var rounds := 3 if case != "laid" else 2
 	await _captains_battle(fight.duplicate(), rounds)
@@ -150,6 +153,69 @@ func _captain() -> void:
 		await _until(func(): return _scene(WorldMap))
 	await get_tree().create_timer(2.0, true, false, true).timeout  # the friend sees the end
 	Game.net.close()
+
+
+## The captain stands in a settlement and lets the friend have their hands on things; each is looked at here, where it is done.
+func _captain_lets_them(map: WorldMap) -> void:
+	map.close_pause_menu()
+	var w := Game.world
+	var town: Town = w.towns[0]
+	Game.days_since_event = -1000.0
+	Game.encounter_grace = 1000.0
+	Game.gold = 5000
+	town.kind = "city"
+	w.player_pos = w.cell_center(town.cell)
+	Game.visit_town(town)
+	for m in Game.company:
+		m.set_gear("head", "")
+		m.level_ups = 1
+		m._roll_level_up(Game.rng)
+	Game.stash.clear()
+	Game.stash_wear.clear()
+	Game.stash_add("helmet")
+	Game.stash_add("helmet")
+	var theirs: Combatant = Game.company[1]
+	var own: Combatant = Game.company[0]
+	var before := JSON.stringify(own.to_dict())
+	map.open_company()  # with the captain's own window open meanwhile
+	var give: Button = map.hud.find_child("HandOver", true, false)
+	(map.hud._modal_box.get_child(0) as CompanyScreen)._select(1)
+	_check(map.hud._modal_box.find_children("*", "Button", true, false).filter(func(b): return b.disabled and b.tooltip_text.contains("plays this fighter")).size() > 2 and give != null,
+		"the friend's fighters are the friend's to equip while they are here")
+	await _shot("theirs")
+	_check(await _until(func(): return theirs.gear("head") == "helmet"), "the friend equips their own")
+	_check(await _until(func(): return theirs.level_ups == 0), "and raises their level")
+	_check(await _until(func(): return Game.log_lines.any(func(l): return l.contains("Bought") and l.contains("(Bia)"))), "and buys, and the journal says who")
+	map.close_company()
+	_check(await _until(func(): return FileAccess.file_exists(share.path_join("map.lied"))), "the friend has tried the rest")
+	_check(JSON.stringify(own.to_dict()) == before and Game.company.size() == 4 and Game.stash.count("helmet") == 1 and not map.camping, "nothing that is the captain's was done")
+	# On the way: a friend's window holds the time; the captain goes on; the friend stops the company.
+	_check(await _until(func(): return Game.net.campaign.held() == "Bia"), "the friend has a window open")
+	w.player_path = w.find_path(w.player_pos, w.towns[1].cell)
+	map.paused = false
+	var hour := Game.time_days
+	await get_tree().create_timer(1.0, true, false, true).timeout
+	_check(is_equal_approx(Game.time_days, hour) and map.hud._state_label.text.contains("Bia"), "and time stands still: %s" % map.hud._state_label.text)
+	await _shot("held")
+	map.toggle_pause()
+	await get_tree().create_timer(1.0, true, false, true).timeout
+	_check(Game.time_days > hour and not map.paused, "until the captain goes on without waiting")
+	FileAccess.open(share.path_join("map.moving"), FileAccess.WRITE).close()
+	_check(await _until(func(): return map.paused), "the friend stops the company")
+	# An event.
+	Game.event_days.erase("town_fair")
+	_check(Game.start_event("town_fair", {"town": town}), "something happens")
+	map._open_event()
+	_check(await _until(func(): return Game.net.campaign.wishes.get(1, -1) == 1), "the friend says what they would do")
+	await get_tree().process_frame
+	_check(map.hud.find_child("Wish_1", true, false) != null, "and it shows beside the choice")
+	await _shot("wish")
+	map.hud._event_choose(0)
+	map.event_finished({})
+	map.paused = true
+	_check(await _until(func(): return not map._marks.is_empty()), "the friend points at a place of the map")
+	Game.net.point_at(w.cell_center(w.towns[1].cell))
+	await _captain_writes_down()
 
 
 ## The captain's days on the road: everything a friend can see changes at least once.
@@ -195,6 +261,11 @@ func _captains_road(map: WorldMap) -> void:
 	map.paused = true
 	var seconds := (Time.get_ticks_msec() - began) / 1000.0
 	print("NET map captain: %.1f KB a second on the road" % ((Game.net.sent_bytes - before) / 1024.0 / seconds))
+	await _captain_writes_down()
+
+
+## The campaign as it is, for the friend to compare.
+func _captain_writes_down() -> void:
 	await get_tree().create_timer(2.5, true, false, true).timeout
 	var f := FileAccess.open(share.path_join("map.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(Game.to_save_dict(), "", false, true))
@@ -249,6 +320,8 @@ func _captains_battle(fight: Dictionary, rounds: int, again := false) -> void:
 	elif case == "apart":
 		_check(b.link.peers.is_empty() and said.contains("no longer agree"), "the two came apart: the captain played on")
 		_check(FileAccess.file_exists(BattleLink.APART_PATH), "and the battle is kept to look at")
+	if case == "hands":
+		_check(said.contains("Bia points at"), "the friend points at tiles in battle")
 	print("NET %s captain: battle %s" % [case, _sum(b)])
 	await _shot("end")
 	b._on_restart_requested()
@@ -281,6 +354,10 @@ func _friend() -> void:
 	_check(Game.borrowed and not Game.can_save() and Game.company.size() == 4 and Game.world.towns.size() > 5, "which is the captain's campaign, not to be saved here")
 	if case == "map":
 		await _friend_looks_on()
+	elif case == "hands":
+		await _friend_does()
+	elif case == "taken":
+		OS.delay_msec(8000)  # a PC that hangs for a while: the battle, and being left out of it, arrive in one go
 	await _friends_battle(1)
 	if case == "captain":
 		_check(await _until(func(): return _scene(WaitingScreen)), "the captain left: back to the waiting screen")
@@ -298,6 +375,74 @@ func _friend() -> void:
 	_check(await _until(func(): return _scene(WaitingScreen)) and Game.world == null and not Game.borrowed, "and nothing of the campaign is left here")
 
 
+func _friend_does() -> void:
+	var map: WorldMap = get_tree().current_scene
+	_check(await _until(func(): return Game.stash.count("helmet") == 2 and Game.company[1].level_ups == 1 and map.town_here() != null), "stands in a settlement, with things to do")
+	map.open_company()
+	var screen: CompanyScreen = map.hud._modal_box.get_child(0)
+	_check(_press(screen, "Confirmar") == false and _press(screen, "Equipar") == false, "the captain's fighter is not theirs to equip")
+	screen._select(1)
+	await _shot("mine")
+	_check(_press(screen, "Equipar"), "their own is")
+	_check(await _until(func(): return Game.company[1].gear("head") == "helmet"), "and wears it, once the captain's PC has done it")
+	await get_tree().create_timer(0.5, true, false, true).timeout
+	screen = map.hud._modal_box.get_child(0)
+	_check(screen.selected == 1, "the window is still on the same fighter")
+	for stat in GameData.LEVEL_UP_STATS:
+		if not Game.company[1].level_lessons.has(stat[0]):
+			screen._toggle_pick(true, stat[0])
+			break
+	_check(_press(screen, "Confirmar"), "picks a stat for their level")
+	_check(await _until(func(): return Game.company[1].level_ups == 0), "and it rises")
+	map.close_company()
+	map._on_left_click(Game.world.cell_center(map.town_here().cell))
+	map.hud.show_market(map.town_here())
+	var gold := Game.gold
+	var on_sale := map.hud.find_children("BuySupply_*", "Button", true, false).filter(func(b): return not b.disabled)
+	_check(not on_sale.is_empty(), "the market sells to them")
+	if not on_sale.is_empty():
+		on_sale[0].pressed.emit()
+	_check(await _until(func(): return Game.gold < gold), "and the company's purse pays")
+	# What is not theirs, asked for as a tampered game would.
+	var link: CampaignLink = Game.net.campaign
+	var who := {"who": 0, "name": Game.company[0].display_name}
+	for forged in [["equip", who.merged({"i": 0, "id": "helmet"})], ["unequip", who.merged({"id": "legs"})], ["level_up", who.merged({"fields": ["melee_skill"]})], ["learn", who.merged({"id": "sturdy"})],
+			["hire", {"town": 0, "i": 0}], ["rest", {}], ["camp", {}], ["", {}], ["buy_item", {"town": 1, "i": 0, "id": "axe"}], ["buy_supply", {"town": 0, "id": "no_such"}], ["sell_supply", {"town": 0, "i": -4}],
+			["equip", {"who": 1, "name": Game.company[1].display_name, "i": 99, "id": "crown"}], ["mend", {"town": "x"}]]:
+		link.request(forged[0], forged[1])
+	Game.net.send(1, {"m": "ask", "k": 5, "v": "x"})
+	Game.net.send(1, {"m": "would", "i": 7})
+	Game.net.send(1, {"m": "mark", "at": "x"})
+	await get_tree().create_timer(1.0, true, false, true).timeout
+	FileAccess.open(share.path_join("map.lied"), FileAccess.WRITE).close()
+	_check(await _until(func(): return FileAccess.file_exists(share.path_join("map.moving"))), "the market's window stays open meanwhile")
+	map.hud.close_modal()
+	map.modal_open = false
+	await get_tree().create_timer(0.6, true, false, true).timeout
+	map.toggle_pause()
+	_check(await _until(func(): return map.paused), "Space stops the company")
+	_check(await _until(func(): return map.hud.modal_kind == "event"), "the captain's event opens here too")
+	var texts := map.hud._modal_box.find_children("Choice_*", "Button", true, false).map(func(b): return b.text)
+	_check(texts.size() > 1 and texts == Array(Events.choice_texts(Game.event_now)).map(func(t): return "%d.  %s" % [Events.choice_texts(Game.event_now).find(t) + 1, t]), "in the friend's own language: %s" % [texts])
+	map.hud.event_key(1)
+	_check(await _until(func(): return map.hud.find_child("Wish_1", true, false) != null), "with what they would do marked")
+	await _shot("event")
+	_check(await _until(func(): return map.hud.modal_kind == ""), "and closes when the captain has chosen")
+	Game.net.point_at(Game.world.cell_center(Game.world.towns[0].cell))
+	_check(map._marks.size() == 1 and await _until(func(): return map._marks.any(func(m): return m[1] == 0)), "both point at places, and see each other's")
+	await _shot("marks")
+	await _friend_compares()
+
+
+## Presses the first button with this text that can be pressed.
+func _press(root: Node, text: String) -> bool:
+	for b in root.find_children("*", "Button", true, false):
+		if b.text.begins_with(text) and not b.disabled:
+			b.pressed.emit()
+			return true
+	return false
+
+
 func _friend_looks_on() -> void:
 	var map: WorldMap = get_tree().current_scene
 	var w := Game.world
@@ -310,7 +455,7 @@ func _friend_looks_on() -> void:
 		steps.append(w.player_pos.distance_to(was))
 	_check(steps.max() < CampaignLink.LEAP and steps.filter(func(s): return s > 0.0).size() > 20, "the company walks, it does not jump (%.1f at most in a frame)" % steps.max())
 	map.toggle_camp()
-	map.toggle_pause()
+	map.toggle_ambush()
 	map._on_left_click(w.cell_center(w.towns[0].cell))
 	_check(not map.modal_open and map.hud._hint.text.contains("comanda"), "the road is not the friend's to choose: %s" % map.hud._hint.text)
 	map.open_company()
@@ -327,6 +472,11 @@ func _friend_looks_on() -> void:
 	map.hud.close_modal()
 	map.modal_open = false
 	_check(await _until(func(): return map.camping), "sees the camp")
+	await _friend_compares()
+	_check(Game.log_lines.any(func(l): return l.contains("The captain writes a line.")) and map.hud._log.get_parsed_text().contains("The captain writes a line."), "the journal too")
+
+
+func _friend_compares() -> void:
 	_check(await _until(func(): return FileAccess.file_exists(share.path_join("map.json")), 40.0), "the captain has written down the campaign")
 	await get_tree().create_timer(0.5, true, false, true).timeout
 	var theirs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(share.path_join("map.json")))
@@ -334,7 +484,6 @@ func _friend_looks_on() -> void:
 	var apart: Array = []
 	_differ(theirs, mine, "", apart)
 	_check(apart.is_empty(), "the campaign seen is the captain's, all of it (%d differences: %s)" % [apart.size(), "; ".join(apart.slice(0, 12))])
-	_check(Game.log_lines.any(func(l): return l.contains("The captain writes a line.")) and map.hud._log.get_parsed_text().contains("The captain writes a line."), "the journal too")
 	FileAccess.open(share.path_join("map.seen"), FileAccess.WRITE).close()
 
 
@@ -404,6 +553,8 @@ func _friends_battle(which: int) -> void:
 			if o["do"] != "begin":
 				_check_mine(b, o)
 				given += 1
+				if case == "hands":
+					Game.net.point_at(Vector2(b.current.cell))
 				if case == "liar":  # right before a true order: it must not hold it up
 					Game.net.send(1, {"m": "order", "b": b.link.number, "after": b.link.played, "o": {"do": "begin"}})
 				b._order(o)

@@ -137,7 +137,9 @@ func host(at := PORT, only_here := false) -> String:
 	port = at
 	_peer = p
 	role = Role.HOST
-	_peer.peer_connected.connect(func(id): guests[id] = {"stage": "new", "name": "", "seat": -1, "since": _clock})
+	_peer.peer_connected.connect(func(id):
+		guests[id] = {"stage": "new", "name": "", "seat": -1, "since": _clock}
+		_be_patient(id))
 	_peer.peer_disconnected.connect(_guest_gone)
 	changed.emit()
 	return ""
@@ -165,10 +167,22 @@ func join(address: String, name: String) -> void:
 	# (Deferred: they may end the connection, which cannot be done from inside its own poll.)
 	_peer.peer_connected.connect(func(_id):
 		status = "asking"
+		_be_patient(1)
 		send(1, {"m": "hello", "net": VERSION, "rules": BattleRecord.rules_version(), "name": my_name, "pass": _pass if _pass_for == _address else ""})
 		changed.emit(), CONNECT_DEFERRED)
 	_peer.peer_disconnected.connect(func(_id): _lost(), CONNECT_DEFERRED)
 	changed.emit()
+
+
+## How long the other PC may say nothing before it counts as gone (milliseconds): a slow one may stand still while a battle or the map opens,
+## and the network's own patience is five seconds.
+const PATIENCE := Vector2i(20000, 40000)
+
+
+func _be_patient(id: int) -> void:
+	var other := _peer.get_peer(id) if _peer != null else null
+	if other != null:
+		other.set_timeout(0, PATIENCE.x, PATIENCE.y)
 
 
 ## Ends it, on either side. The others are told by the connection closing.
@@ -229,6 +243,47 @@ func inside() -> Array:
 	return guests.keys().filter(func(id): return guests[id]["stage"] == "in")
 
 
+## Step 40f: the players' numbers of whoever is in.
+func seats_taken() -> Array:
+	return _seats()
+
+
+# ------------------------------------------------------------------ pointing (step 40f)
+
+## Points at a place of the map, or a tile of the battle being shared: rings in the player's colour, on everybody's screen.
+func point_at(where) -> void:
+	if role == Role.OFF or (role == Role.GUEST and status != "in"):
+		return
+	var message := {"m": "mark", "b": link.number if link != null else 0, "p": seat if role == Role.GUEST else 0, "at": [snappedf(where.x, 0.1), snappedf(where.y, 0.1)]}
+	_show_mark(message)
+	for id in ([1] if role == Role.GUEST else inside()):
+		send(id, message)
+
+
+func _hear_mark(from: int, message: Dictionary) -> void:
+	if _clock - float(guests[from].get("pointed", -9.0)) < 0.3 and _clock >= float(guests[from].get("pointed", -9.0)):
+		return  # (nobody points faster than that)
+	guests[from]["pointed"] = _clock
+	message["p"] = guests[from]["seat"]
+	_show_mark(message)
+	for id in inside():
+		if id != from:
+			send(id, message)
+
+
+func _show_mark(message: Dictionary) -> void:
+	var at: Vector2 = CampaignLink._point(message.get("at"), Vector2(-1, -1))
+	var player := clampi(int(_number(message.get("p"))), 0, Players.COLORS.size() - 1)
+	var here := get_tree().current_scene
+	var number := int(_number(message.get("b")))
+	if at.x < 0.0 or here == null or not here.is_node_ready():
+		return
+	if here is WorldMap and number == 0:
+		here.show_mark(at, player)
+	elif here is Battle and here.link != null and here.link.number == number:
+		here.show_mark(Vector2i(at), player)
+
+
 func asking() -> Array:
 	return guests.keys().filter(func(id): return guests[id]["stage"] == "asking")
 
@@ -283,8 +338,10 @@ func _receive(from: int, message: Dictionary) -> void:
 		var stage: String = guests[from]["stage"]
 		if stage == "new" and kind == "hello":
 			_hello(from, message)
-		elif stage == "in" and kind == "look":
-			campaign.asks[from] = true
+		elif stage == "in" and kind == "mark":
+			_hear_mark(from, message)
+		elif stage == "in" and CampaignLink.FROM_FRIENDS.has(kind):
+			campaign.hear_guest(from, message)
 		elif stage == "in" and link != null and _of_this_battle(message):
 			link.hear_guest(from, message)
 	elif role == Role.GUEST and from == 1:
@@ -304,7 +361,10 @@ func _receive(from: int, message: Dictionary) -> void:
 			"company":
 				if status == "in":
 					_hear_company(message)
-			"campaign", "part", "tick", "log":
+			"mark":
+				if status == "in":
+					_show_mark(message)
+			"campaign", "part", "tick", "log", "event", "wishes", "cannot":
 				if status == "in":
 					campaign.hear(message)
 			"battle":

@@ -2,8 +2,8 @@
 
 The owner (2026-12-22): "Can we make it coop? Online and local coop". **Settled with the owner**
 (2026-12-22: every suggested answer accepted, at the end). **40a, local co-op, is in the game** (2026-12-22, save version 66; the README's
-*Playing together*); the owner plays it with a friend before anything else begins. **40c and 40d, online battles, are in too** (2026-12-22 and 23), **and 40e, the
-map on the friend's screen** (2026-12-23).
+*Playing together*); the owner plays it with a friend before anything else begins. **40c and 40d, online battles, are in too** (2026-12-22 and 23), **40e, the map on
+the friend's screen, and 40f, the friend's hands on it** (2026-12-23).
 
 ## In short
 
@@ -128,9 +128,16 @@ orders are kept in a file, so the battle can be played again and the fault found
   seven times a second (`tick`), a part when it changes (the company and the purse, a settlement, a band, the carts, the lairs), each line of the
   journal as it is written. Some 10 KB a second on the road, nothing while the captain stands still.
 - **It is looked at, never played**: no time runs there and no dice are rolled, so nothing can come apart. It is **never saved** there (`Game.borrowed`).
-- **Every button that changes the campaign is marked** (`UIStyle.deed`): greyed out for a friend. In 40f the same ones become requests.
-- Left for 40f: the events' and encounters' own windows (the friend reads that the captain is deciding), time stopping while a friend has a window open,
-  the marks on the map.
+- **Every button that changes the campaign is marked** (`UIStyle.deed`): greyed out for a friend, or a request (40f).
+
+**As the hands were built** (40f, 2026-12-23), by the table of *Who decides what*
+- **Requests** (`Requests`): eight about a fighter (their player's), ten of trade and mending (anybody's, where the company is). At the captain's PC they are done at once,
+  as before; a friend's is looked at again there: whose fighter, which settlement, whether the thing is still there (by what it is, not by its place in a list).
+- **The captain keeps out of a friend's fighters** while the friend is there: their gear and levels are greyed out for the captain too, who may hand them over.
+- **Time** stands still while a friend has a window open; the captain's `Space` goes on without waiting. Stopping the company is anybody's.
+- **Events** open on both screens, each in its own language; the friend's wish shows beside the choice. An encounter's and a lair's window stay the captain's: the
+  friend reads that the captain is deciding.
+- **Marks**: `M`, on the map and in battle, only drawn.
 
 **Someone leaves**: their fighters pass to the captain at once, in the middle of a battle too, and go back to them when they return. Whoever comes back during a
 battle watches the waiting screen until it ends. **The captain leaves**: the others are told, and the campaign waits in its save.
@@ -156,7 +163,7 @@ The code that sends the orders does not care which one it is, so Steam can come 
   lets each order their own fighters, and the captain alone the retreat.
 - **`BattleOrder`**: every order of the player goes through one function, from the mouse, the keys, the gamepad or the network. The AI keeps
   calling the battle directly, because it decides the same on every PC.
-- **`Requests`**: the 28 places and the map's own orders, each with a name and its values. Alone, they are carried out at once: a campaign without
+- **`Requests`** (40f): the 28 places and the map's own orders, each with a name and its values. Alone, they are carried out at once: a campaign without
   co-op must feel exactly as it does now.
 - **`Net`** (`scripts/net/`): Godot's own networking (ENet) under a thin layer, so that Steam can take its place.
 
@@ -176,7 +183,7 @@ frames or on what is drawn. The test above is what catches it.
   Nothing to see in the game. **Medium.** It decides whether 40d works.
 - ~~**40d. An online battle**~~ (done 2026-12-23, but for two real PCs): joining by address, the captain's campaign, the others there in its battles and on a waiting screen in between. **Medium.**
 - ~~**40e. The map for all**~~ (done 2026-12-23, but for two real PCs): the others see the road, the settlements and the company, without touching. **Large.**
-- **40f. Hands on**: their requests, the marks, the events, time and its windows. **Large.**
+- ~~**40f. Hands on**~~ (done 2026-12-23, but for two real PCs): their requests, the marks, the events, time and its windows. **Large.**
 - **40g. Steam**: invitations. Only once the game goes there.
 
 After each part the owner plays with somebody before the next begins. **Stopping after any of them leaves something whole.**

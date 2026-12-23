@@ -1672,6 +1672,7 @@ func _process(delta: float) -> void:
 	if watch_fog and fog and state != State.ENDED and _fog_signature() != _fog_key:
 		stale_fog += 1
 	_tip_tick(delta / maxf(Engine.time_scale, 0.01))  # step 39b
+	_marks_tick(delta / maxf(Engine.time_scale, 0.01))
 	# Alt is polled, not caught as an event: letting go of it over another window still hides the overlay.
 	var alt := Game.debug_hold_alt or (Input.is_key_pressed(KEY_ALT) and state != State.ENDED)
 	if alt != _alt_shown:
@@ -1876,6 +1877,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_on_end_turn_requested()
 		elif event.keycode == KEY_W:
 			_on_wait_requested()
+		elif event.keycode == KEY_M and grid.in_bounds(_mouse_cell()):
+			Game.net.point_at(Vector2(_mouse_cell()))  # step 40f
 		elif event.keycode == KEY_Z:
 			set_zoom(0.0 if close_up() else 1.0)  # step 34-0: the whole board or close up
 		elif event.keycode >= KEY_0 and event.keycode <= KEY_9 and my_turn():
@@ -2390,7 +2393,39 @@ func _refresh_overlay() -> void:
 
 ## Over each enemy, on the player's turn with Alt held: the chance to hit them from where the acting
 ## man stands and the damage of a blow; bright with a gold frame if he can strike them now.
+## Step 40f: the tiles the players point at: [tile, whose, seconds left]. Only drawn: no rule knows of them.
+var _marks: Array = []
+const MARK_SECONDS := 4.0
+
+
+func show_mark(cell: Vector2i, player: int) -> void:
+	if not grid.in_bounds(cell):
+		return
+	_marks.append([cell, player, MARK_SECONDS])
+	var there := shown_unit_at(cell)
+	hud.log_message("[color=#%s]%s[/color]" % [Players.color(player).to_html(false), tr("%s points at %s.") % [Players.name_of(player), there.data.display_name] if there != null \
+		else tr("%s points at a tile.") % Players.name_of(player)])
+
+
+func _marks_tick(real_delta: float) -> void:
+	if _marks.is_empty():
+		return
+	for mark in _marks:
+		mark[2] -= real_delta
+	_marks = _marks.filter(func(mark): return mark[2] > 0.0)
+	overlay.queue_redraw()
+
+
+func _draw_marks() -> void:
+	for mark in _marks:
+		for k in 2:
+			var phase := fposmod((MARK_SECONDS - mark[2]) * 1.1 + k * 0.5, 1.0)
+			overlay.draw_arc(grid.cell_rect(mark[0]).get_center(), 14.0 + 40.0 * phase, 0.0, TAU, 48,
+				Color(Players.color(mark[1]), (1.0 - phase) * minf(1.0, mark[2])), 4.0, true)
+
+
 func _draw_overlay() -> void:
+	_draw_marks()
 	if not _alt_shown or state != State.PLAYER_INPUT or current == null:
 		return
 	# Two short lines (the chance, the damage) so the labels of enemies side by side don't overlap.

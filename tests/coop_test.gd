@@ -6,6 +6,7 @@ extends Node
 ## speed, in another language and with the mouse wandering, the same turn by turn (tests/battle_bot.gd plays them).
 ## Step 40d: what comes from another PC, looked at before it is used, and who gets in. Two whole games playing together are tools/net_try.ps1's.
 ## Step 40e: a friend who looks at the captain's campaign: every button of every window pressed, and nothing changes; never saved.
+## Step 40f: what a friend may ask for (Requests), whose it is, and whether it can still be done; every event told to another PC.
 ## Run: godot --headless --path . res://tests/coop_test.tscn
 
 const BATTLE_SCENE := preload("res://scenes/battle.tscn")
@@ -39,6 +40,8 @@ func _ready() -> void:
 	await _test_at_the_door()
 	await _test_only_looking()
 	_test_never_saved()
+	_test_requests()
+	_test_events_told()
 	_test_parts_from_afar()
 	await _test_battle(PAIR)
 	await _test_battle([])
@@ -648,6 +651,7 @@ func _test_only_looking() -> void:
 		windows[name].call()
 		could += _buttons(hud).size()
 	Game.borrowed = true
+	Game.net.seat = 1
 	var before := JSON.stringify(Game.to_save_dict(false))
 	var whole := JSON.stringify(Game.to_save_dict())
 	var pressed := 0
@@ -655,7 +659,7 @@ func _test_only_looking() -> void:
 	for name in windows:
 		map.modal_open = false
 		windows[name].call()
-		greyed += hud._modal_box.find_children("*", "Button", true, false).filter(func(b): return b.disabled and b.tooltip_text.begins_with("The captain decides this")).size()
+		greyed += hud._modal_box.find_children("*", "Button", true, false).filter(func(b): return b.disabled and (b.tooltip_text.begins_with("The captain decides this") or b.tooltip_text.contains("plays this fighter"))).size()
 		# The same button over and over (a skill of the tree, a fighter of the list) is pressed three times: they do the same thing.
 		var kinds := {}
 		var chosen: Array = []
@@ -683,7 +687,7 @@ func _test_only_looking() -> void:
 			_check(after == before, "looking on, \"%s\" in the %s window changes nothing" % [what if what != "" else str(b.name), name])
 			before = after
 		_check(JSON.stringify(Game.to_save_dict()) == whole, "looking on, nothing in the %s window changes the world" % name)
-	_check(pressed > 20 and greyed > 15 and could > pressed + 15, "looking on: %d buttons pressed, %d greyed out, %d for the captain" % [pressed, greyed, could])
+	_check(pressed > 20 and greyed > 12 and could > 30, "looking on: %d buttons pressed, %d greyed out, %d for the captain" % [pressed, greyed, could])
 	map.modal_open = false
 	hud.close_modal()
 	for key in [KEY_SPACE, KEY_R, KEY_L]:
@@ -697,6 +701,7 @@ func _test_only_looking() -> void:
 	_check(hud.modal_kind == "town", "but the settlement the company is in can be looked at")
 	map.free()
 	await get_tree().process_frame
+	Game.net.seat = -1
 	Game.clear_campaign()
 	Bot.tidy()
 
@@ -753,4 +758,107 @@ func _test_parts_from_afar() -> void:
 		_check(JSON.stringify(Game.to_save_dict()) == before and process_mode != PROCESS_MODE_DISABLED, "nothing comes of %s, and the screen is not left frozen" % [odd])
 	link.hear({"m": "tick", "t": "x", "p": 5, "on": 3, "b": [[1], "x", [{}, [], null]], "c": 9, "left": "y"})
 	_check(Game.world == w and Game.time_days >= 0.0, "nor does a broken tick break it")
+	Game.clear_campaign()
+
+
+# ------------------------------------------------------------------ hands on (step 40f)
+
+## Each request as a friend's PC sends it, looked at by the captain's.
+func _test_requests() -> void:
+	Game.new_campaign(null, PAIR)
+	Game.gold = 100000
+	var town: Town = Game.world.towns[0]
+	town.kind = "city"
+	Game.world.player_pos = Game.world.cell_center(town.cell)
+	Game.visit_town(town)
+	Game.stash.clear()
+	Game.stash_wear.clear()
+	var hers: Combatant = Game.company[1]
+	var his: Combatant = Game.company[0]
+	var mine := func(v: Dictionary) -> Dictionary: return v.merged({"who": 1.0, "name": hers.display_name})
+	for m in [hers, his]:
+		m.set_gear("head", "")
+		m.bag.clear()
+	Game.stash_add("axe")
+	Game.stash_add("helmet")
+	_check(Requests.carry_out_for(1, "equip", mine.call({"i": 1.0, "id": "helmet"})) and hers.gear("head") == "helmet" and Game.stash == ["axe"], "their own fighter equipped")
+	_check(not Requests.carry_out_for(1, "equip", mine.call({"i": 1.0, "id": "helmet"})), "the same again: it is gone")
+	_check(Requests.carry_out_for(1, "wear_to_bag", mine.call({"id": "head"})) and hers.bag_ids() == ["helmet"], "to the bag")
+	_check(Requests.carry_out_for(1, "bag_swap", mine.call({"i": 0.0, "id": "helmet"})) and hers.gear("head") == "helmet", "and on again")
+	_check(Requests.carry_out_for(1, "unequip", mine.call({"id": "head"})) and Game.stash.has("helmet"), "taken off")
+	_check(Requests.carry_out_for(1, "stash_to_bag", mine.call({"i": 77.0, "id": "helmet"})) and hers.bag_ids() == ["helmet"], "found where it has moved to")
+	_check(Requests.carry_out_for(1, "bag_to_stash", mine.call({"i": 0.0, "id": "helmet"})) and hers.bag.is_empty(), "and back to the stash")
+	_check(not Requests.carry_out_for(1, "unequip", mine.call({"id": "right_hand"})) and not Requests.carry_out_for(1, "unequip", mine.call({"id": "tail"})), "a weapon hand is never empty, and a tail holds nothing")
+	hers.level_ups = 1
+	hers._roll_level_up(Game.rng)
+	var pick := str(hers.level_rolls.keys().filter(func(s): return not hers.level_lessons.has(s))[0])
+	_check(not Requests.carry_out_for(1, "level_up", mine.call({"fields": ["hp"]})) and not Requests.carry_out_for(1, "level_up", mine.call({"fields": 3})), "no level spent on what is no stat")
+	_check(Requests.carry_out_for(1, "level_up", mine.call({"fields": [pick]})) and hers.level_ups == 0, "their level spent")
+	hers.skill_points = 1
+	hers.level = 20
+	var skill := str(hers.skill_pool.filter(func(s): return hers.can_learn_skill(s))[0])
+	_check(Requests.carry_out_for(1, "learn", mine.call({"id": skill})) and hers.has_skill(skill) and not Requests.carry_out_for(1, "learn", mine.call({"id": skill})), "a skill learned, once")
+	# Another's fighter, for every one of them.
+	for kind in Requests.GEAR:
+		var before := JSON.stringify(Game.to_save_dict(false))
+		_check(not Requests.carry_out_for(1, kind, {"who": 0, "name": his.display_name, "i": 0, "id": "axe", "fields": [pick]}) and JSON.stringify(Game.to_save_dict(false)) == before, "%s: not another's fighter" % kind)
+		_check(not Requests.carry_out_for(1, kind, {"who": 1, "name": "Nobody"}), "%s: nor somebody who is gone" % kind)
+	_check(Requests.carry_out_for(0, "equip", {"who": 0, "name": his.display_name, "i": 0, "id": "helmet"}), "each their own")
+	# Trade: anybody's, but only where the company is.
+	var here := {"town": 0.0}
+	Game.beasts.clear()
+	town.goods = {"amber": 1}
+	town.market = ["axe", "spear"]
+	var gold := Game.gold
+	_check(Requests.carry_out_for(1, "buy_item", here.merged({"i": 0, "id": "spear"})) and town.market == ["axe"] and Game.stash.has("spear") and Game.gold < gold, "bought: the thing asked for, not what stands in its place")
+	_check(not Requests.carry_out_for(1, "buy_item", here.merged({"i": 0, "id": "spear"})), "the last one goes to whoever asked first")
+	_check(Requests.carry_out_for(1, "sell_item", here.merged({"i": 0, "id": "axe"})), "sold")
+	_check(Requests.carry_out_for(1, "buy_good", here.merged({"id": "amber"})) and Requests.carry_out_for(1, "sell_good", here.merged({"id": "amber"})), "goods too")
+	var food := str(Supplies.sold_at(town, Game.day())[0])
+	_check(Requests.carry_out_for(1, "buy_supply", here.merged({"id": food})) and Requests.carry_out_for(1, "sell_supply", here.merged({"i": 0, "id": str(Game.supplies[0]["kind"])})), "and supplies")
+	Game.company[2].set_wear("chest", 1) if Game.company[2].gear("chest") != "" else Game.company[2].set_wear("right_hand", 1)
+	if Game.smith_cost(town) > 0:
+		_check(Requests.carry_out_for(1, "mend", here) and Game.smith_cost(town) == 0, "and the smith mends for anybody")
+	for kind in Requests.TRADE:
+		_check(not Requests.carry_out_for(1, kind, {"town": 1, "i": 0, "id": "axe"}), "%s: not where the company is not" % kind)
+		_check(not Requests.carry_out_for(1, kind, {"town": -4}) and not Requests.carry_out_for(1, kind, {}), "%s: nor nowhere" % kind)
+	for kind in ["hire", "rest", "camp", "accept", "save", "", "give_fighter"]:
+		_check(not Requests.carry_out_for(1, kind, here.merged({"i": 0})) and not Requests.may(1, kind), "\"%s\" is the captain's" % kind)
+	Game.pending_battle = {"x": 1}
+	_check(not Requests.carry_out_for(1, "mend", here) and not Requests.carry_out_for(1, "unequip", mine.call({"id": "legs"})), "and nothing in the middle of a battle")
+	Game.pending_battle = {}
+	# Whose buttons are whose.
+	Game.borrowed = true
+	Game.net.seat = 1
+	_check(Requests.not_here("equip", hers) == "" and Requests.not_here("equip", his).contains("Ana") and Requests.not_here("buy_item") == "" and Requests.not_here("") != "", "on a friend's screen: their own fighters, the trade, and nothing else")
+	Game.borrowed = false
+	Game.net.seat = -1
+	_check(Requests.not_here("equip", hers) == "" and Requests.not_here("") == "", "beside each other on one PC, everything")
+	Game.clear_campaign()
+
+
+## Every event that can begin, told to another PC and read there: the same page, word for word, with nothing broken on the way.
+func _test_events_told() -> void:
+	Game.new_campaign(null, PAIR)
+	Game.gold = 5000
+	var link: CampaignLink = Game.net.campaign
+	var told := 0
+	for id in Events.EVENTS:
+		if not Game.start_event(id, {"town": Game.world.towns[0], "faction": "bandits", "loot": 80, "fallen": ["Olaf"]}):
+			continue
+		var ev := Game.event_now
+		var page := [Events.title(ev), Events.page_text(ev), Events.choice_texts(ev), ev["choices"].map(func(c): return Events.choice_tip(c, ev)), Events.picture(ev)]
+		link._hear_event(JSON.parse_string(JSON.stringify(CampaignLink._plain_event(ev), "", false, true)))
+		var there := Game.event_now
+		_check(not there.is_empty() and there != ev, "%s arrives" % id)
+		if not there.is_empty():
+			var same := [Events.title(there), Events.page_text(there), Events.choice_texts(there), there["choices"].map(func(c): return Events.choice_tip(c, there)), Events.picture(there)]
+			_check(same == page, "%s reads the same there: %s" % [id, same if same != page else ""])
+			told += 1
+		Game.event_now = {}
+	_check(told > 30, "most of the events can be told (%d)" % told)
+	for odd in [null, 5, {}, {"id": "no_such"}, {"id": "town_fair"}, {"id": "town_fair", "text": "x", "name": "y", "choices": 3}, {"id": "town_fair", "text": "x", "name": "y", "choices": [4]},
+			{"id": "town_fair", "text": "x", "name": "y", "choices": [{"text": "a", "_label": "b"}]}]:
+		link._hear_event(odd)
+		_check(Game.event_now.is_empty() and link._event.is_empty(), "no event: %s" % [odd])
 	Game.clear_campaign()

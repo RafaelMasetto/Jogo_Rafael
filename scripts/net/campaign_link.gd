@@ -13,6 +13,9 @@ const NOT_SENT := ["rng_seed", "rng_state", "event_rng_seed", "event_rng_state",
 	"log_lines"]
 ## What changes at every step of a band or a cart, and comes with the tick or not at all.
 const ON_THE_MOVE := ["pos", "path", "idle_left", "repath_left", "mode", "place_left", "attack_left"]
+## What a friend may send about the campaign (step 40f): asking to see it, for something to be done (Requests), to stop or go on, what they would
+## choose in an event, and which window they have open.
+const FROM_FRIENDS := ["look", "ask", "pause", "would", "busy"]
 ## A move farther than this (map pixels) between two ticks is shown at once, not walked.
 const LEAP := 90.0
 
@@ -29,6 +32,10 @@ var _since_tick := 0.0
 var _last_tick := ""
 var _way := []
 var _world_sent: WorldState = null
+## Step 40f. Who has a window open: peer -> which. Time stands still meanwhile, unless the captain goes on (let_go, until they are all closed).
+var busy := {}
+var let_go := false
+var _event_sent := ""
 
 # A friend's side.
 ## The campaign but its world, as last told (Game.apply_save_dict reads it whole).
@@ -37,6 +44,11 @@ var _goals := {}
 var _company_goal := Vector2.ZERO
 ## What the captain is doing (WorldMap.doing), and whether time stands still.
 var doing := ""
+## Step 40f: what each player would choose in the event on show: player -> which (on both sides).
+var wishes := {}
+var _event := {}
+var _event_shut := false
+var _busy_told := ""
 
 
 func _init(owner_net: Net) -> void:
@@ -46,14 +58,24 @@ func _init(owner_net: Net) -> void:
 # ------------------------------------------------------------------ the captain's side
 
 func _process(delta: float) -> void:
-	if not net.is_host():
+	if net.is_guest():
+		_say_busy()
 		return
+	if not net.is_host():
+		busy.clear()
+		return
+	for id in busy.keys():
+		if not viewers.has(id):
+			busy.erase(id)
+	if busy.is_empty():
+		let_go = false
 	for id in viewers.keys() + asks.keys():
 		if not net.inside().has(id):
 			viewers.erase(id)
 			asks.erase(id)
 	if Game.world == null or net.link != null or not Game.pending_battle.is_empty():
 		viewers.clear()  # a battle takes everybody off the map; they ask again when they are back
+		_event_sent = ""
 		return
 	if _world_sent != Game.world:  # another campaign was loaded, or begun
 		asks.merge(viewers)
@@ -68,6 +90,7 @@ func _process(delta: float) -> void:
 	if _since_tick >= TICK:
 		_since_tick = 0.0
 		_tick()
+		_tell_event()
 
 
 func _tell(message: Dictionary) -> void:
@@ -86,6 +109,7 @@ func _show_whole() -> void:
 		net.send(id, {"m": "campaign", "d": whole})
 		viewers[id] = true
 	asks.clear()
+	_event_sent = ""
 	_world_sent = Game.world
 	_way = []
 	_last_tick = ""
@@ -184,7 +208,159 @@ func line_written(line: String) -> void:
 		_tell({"m": "log", "line": line})
 
 
+## Step 40f: whoever the captain waits for ("" = nobody): a friend with a window open.
+func held() -> String:
+	if busy.is_empty() or let_go or not net.is_host():
+		return ""
+	var id = busy.keys()[0]
+	return net._name_of(id) if net.guests.has(id) else ""
+
+
+func hear_guest(from: int, message: Dictionary) -> void:
+	if message["m"] == "look":
+		asks[from] = true
+		return
+	if not viewers.has(from) or Game.world == null or not Game.pending_battle.is_empty():
+		return
+	var player := int(net.guests[from]["seat"])
+	var map := get_tree().current_scene as WorldMap
+	match str(message["m"]):
+		"ask":
+			var values = message.get("v")
+			Game.log_by = net._name_of(from)
+			var done: bool = message.get("k") is String and values is Dictionary and Requests.carry_out_for(player, message["k"], values)
+			Game.log_by = ""
+			if not done:
+				net.send(from, {"m": "cannot"})
+				return
+			_look_at(0)
+			for i in Game.world.towns.size():
+				if values is Dictionary and int(Net._number(values.get("town", -1))) == i:
+					_look_at(5 + i)
+			if map != null:
+				map.look_again()
+		"pause":
+			if map != null and map.friend_pauses():
+				map.hud.net_said((tr("%s stops the company.") if map.paused else tr("%s lets the company go on.")) % net._name_of(from))
+		"would":
+			var choice := int(Net._number(message.get("i")))
+			if _event_sent != "" and not Game.event_now.is_empty() and choice >= 0 and choice < Game.event_now["choices"].size():
+				wishes[player] = choice
+				_tell({"m": "wishes", "w": wishes})
+				if map != null:
+					map.hud.show_wishes()
+		"busy":
+			var window := str(message.get("w")).left(20)
+			if window == "":
+				busy.erase(from)
+			else:
+				if not busy.has(from):
+					let_go = false
+				busy[from] = window
+
+
+## Step 40f: the event the captain has open, each page of it, and when it is over.
+func _tell_event() -> void:
+	var map := get_tree().current_scene as WorldMap
+	var page := {}
+	if map != null and map.hud != null and map.hud.modal_kind == "event" and map.hud._event_on_choices:
+		page = _plain_event(Game.event_now)
+	var text := JSON.stringify(page) if not page.is_empty() else ""
+	if text == _event_sent:
+		return
+	_event_sent = text
+	wishes.clear()
+	_tell({"m": "event", "e": page})
+
+
+## An event as another PC needs it to show the same page in its own language.
+static func _plain_event(ev: Dictionary) -> Dictionary:
+	var out := {}
+	for key in ["id", "name", "name2", "name3", "name4", "town_id", "state", "text", "picture", "fallen", "rival_id", "_extra", "crime", "days", "amounts"]:
+		if ev.has(key):
+			out[key] = ev[key]
+	if ev.get("recruit") is Combatant:
+		out["recruit"] = ev["recruit"].to_dict()
+	out["choices"] = ev.get("choices", []).map(func(c):
+		var plain := {"text": c.get("text", "")}
+		for key in ["_label", "_who", "who"]:
+			if c.has(key):
+				plain[key] = c[key]
+		return plain)
+	return out
+
+
 # ------------------------------------------------------------------ a friend's side
+
+## Asks for something to be done (Requests).
+func request(kind: String, values: Dictionary) -> void:
+	net.send(1, {"m": "ask", "k": kind, "v": values})
+
+
+func ask_pause() -> void:
+	net.send(1, {"m": "pause"})
+
+
+## What this player would choose in the event on show.
+func wish(choice: int) -> void:
+	net.send(1, {"m": "would", "i": choice})
+
+
+func shut_event() -> void:
+	_event_shut = true
+
+
+## Which window is open here: the captain's time stands still while one is.
+func _say_busy() -> void:
+	var map := get_tree().current_scene as WorldMap
+	if map == null or not map.is_node_ready() or not Game.borrowed:
+		_busy_told = ""
+		return
+	var window := map.doing()
+	if window != _busy_told:
+		_busy_told = window
+		net.send(1, {"m": "busy", "w": window})
+	if window == "" and not _event.is_empty() and not _event_shut:
+		map.modal_open = true  # the captain's event, once this player's own window is closed
+		map.hud.show_event()
+
+
+func _hear_event(e) -> void:
+	var map := get_tree().current_scene as WorldMap
+	_event = {}
+	_event_shut = false
+	wishes = {}
+	if e is Dictionary and Events.EVENTS.has(e.get("id")) and e.get("text") is String and e.get("name") is String and e.get("choices") is Array and e["choices"].size() <= 9 \
+			and e["choices"].all(func(c): return c is Dictionary and c.get("text") is String and (not c.has("_label") or (c["_label"] is Array and c["_label"].size() == 2))):
+		_event = _whole(e)
+		if _event.has("recruit"):
+			_event["recruit"] = BattleRecord.sheet_from_afar(_event["recruit"])
+		if not _event.get("amounts", {}) is Dictionary:
+			_event.erase("amounts")
+	Game.event_now = _event
+	if map == null or not map.is_node_ready():
+		return
+	if not _event.is_empty() and (map.hud.modal_kind == "event" or not map.modal_open):
+		map.modal_open = true
+		map.hud.show_event()
+	elif _event.is_empty() and map.hud.modal_kind == "event":
+		map.modal_open = false
+		map.hud.close_modal()
+
+
+## JSON gives every number back as a float: whole ones are whole again (a price is told as 50, not 50.0).
+static func _whole(value):
+	if value is float and value == floorf(value) and absf(value) < 1e9:
+		return int(value)
+	if value is Array:
+		return value.map(_whole)
+	if value is Dictionary:
+		var out := {}
+		for key in value:
+			out[key] = _whole(value[key])
+		return out
+	return value
+
 
 ## Asks for the campaign: it comes as soon as the captain is on the map.
 func ask() -> void:
@@ -203,6 +379,21 @@ func hear(message: Dictionary) -> void:
 			_hear_part(message)
 		"tick":
 			_hear_tick(message)
+		"event":
+			_hear_event(message.get("e"))
+		"wishes":
+			wishes = {}
+			if message.get("w") is Dictionary:
+				for player in message["w"]:
+					wishes[int(str(player))] = int(Net._number(message["w"][player]))
+			var shown := get_tree().current_scene as WorldMap
+			if shown != null and shown.is_node_ready():
+				shown.hud.show_wishes()
+		"cannot":
+			net.said.emit(tr("That cannot be done any more: somebody was quicker, or the company has moved on."))
+			var here := get_tree().current_scene as WorldMap
+			if here != null and here.is_node_ready():
+				here.look_again()
 		"log":
 			if message.get("line") is String:
 				Game.write_line(message["line"].left(2000).replace("[img", "("))
@@ -221,6 +412,9 @@ func _open(d) -> void:
 	_goals = {}
 	_company_goal = Game.world.player_pos
 	doing = ""
+	_event = {}
+	wishes = {}
+	_busy_told = ""
 	net.go_to(Game.WORLD_SCENE)
 
 
@@ -241,6 +435,7 @@ func _hear_part(message: Dictionary) -> void:
 			_told["time_days"] = Game.time_days
 			_told["log_lines"] = Game.log_lines.duplicate()
 			Game.apply_save_dict(_told, false)
+			Game.event_now = _event
 		"bands":
 			if not d is Array or not message.get("ids") is Array:
 				return

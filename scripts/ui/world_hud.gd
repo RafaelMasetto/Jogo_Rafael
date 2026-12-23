@@ -87,6 +87,9 @@ func _process(delta: float) -> void:
 		_hint_timer -= delta / maxf(Engine.time_scale, 0.01)
 		if _hint_timer <= 0.0:
 			_hint.text = _default_hint()
+	if _toast_left > 0.0:
+		_toast_left -= delta / maxf(Engine.time_scale, 0.01)
+		_toast.visible = _toast_left > 0.0
 	refresh_roster()
 	_update_tip(delta / maxf(Engine.time_scale, 0.01))
 
@@ -156,6 +159,9 @@ func update_status() -> void:
 		state = tr("Camped (paused)") if map.paused else tr("Camped, healing")
 	elif moving:
 		state = tr("Paused") if map.paused else tr("Traveling, overloaded") if Game.overloaded() else tr("Traveling")  # step 30e
+	var waited_for: String = Game.net.campaign.held()  # step 40f: a friend has a window open, and time stands still
+	if waited_for != "" and not map.paused:
+		state = tr("Waiting for %s") % waited_for
 	_state_label.text = state
 	# Step 21c: the top bar explains itself.
 	_gold_label.tooltip_text = Glossary.tip("gold") + "\n" + tr("Wages: %d gold per day") % Game.total_wages()
@@ -177,9 +183,11 @@ func update_status() -> void:
 		_state_label.tooltip_text = tr("On the march: time passes. Space pauses; click elsewhere on the map to change the way.")
 	else:
 		_state_label.tooltip_text = tr("Standing still: time stands still too. Click the map to travel, or R to camp.")
+	if waited_for != "" and not map.paused:
+		_state_label.tooltip_text = tr("%s has a window open: time stands still until it is closed. Space goes on without waiting.") % waited_for
 	_update_contract_button()
 	_update_relations_button()
-	_btn_pause.text = tr("Resume  [Space]") if map.paused else tr("Pause  [Space]")
+	_btn_pause.text = tr("Go on  [Space]") if waited_for != "" and not map.paused else tr("Resume  [Space]") if map.paused else tr("Pause  [Space]")
 	_btn_pause.disabled = not moving and not map.camping and not map.lying
 	var why := Game.ambush_block_reason()  # step 36e
 	_btn_ambush.visible = map.lying or (_btn_pause.disabled and why == "")
@@ -188,7 +196,7 @@ func update_status() -> void:
 	_btn_camp.visible = not map.lying
 	if Game.borrowed:  # step 40e: the road is the captain's
 		_btn_ambush.visible = false
-		_btn_pause.visible = false
+		_btn_pause.visible = true  # (step 40f: stopping is anybody's)
 		_btn_camp.visible = false
 		if _hint_timer <= 0.0 and _hint.text != _default_hint():
 			_hint.text = _default_hint()
@@ -349,6 +357,30 @@ func _show_named_tip() -> bool:
 ## Step 40d: a friend asks to join, came or left.
 func net_said(text: String) -> void:
 	flash_hint(text, 8.0)
+	if _modal.visible:
+		toast(text)
+
+
+## Step 40f: a word over the window that is open, for a few seconds.
+func toast(text: String) -> void:
+	if _toast == null:
+		_toast = UIStyle.tooltip_panel()
+		_toast.name = "Toast"
+		_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var l := UIStyle.label("", 16, UIStyle.GOLD)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_toast.add_child(l)
+		_toast.resized.connect(func(): _toast.position = Vector2((UIStyle.screen_size().x - _toast.size.x) / 2.0, 10.0))
+		_root.add_child(_toast)
+	(_toast.get_child(0) as Label).text = text
+	_toast.visible = true
+	_toast.reset_size()
+	_toast.move_to_front()
+	_toast_left = 4.0
+
+
+var _toast: PanelContainer
+var _toast_left := 0.0
 
 
 func flash_hint(text: String, seconds := 2.0) -> void:
@@ -547,7 +579,7 @@ func show_town(town: Town) -> void:
 		var mend_btn := UIStyle.button(tr("Mend (%d gold)") % mend, 220)
 		mend_btn.disabled = mend <= 0 or Game.gold < mend
 		mend_btn.pressed.connect(map.mend_in_town.bind(town))
-		UIStyle.deed(mend_btn)
+		UIStyle.deed(mend_btn, "mend")
 		smith.add_child(mend_btn)
 		_modal_box.add_child(smith)
 	if Game.has_surgeon(town):  # step 20e
@@ -1417,8 +1449,32 @@ func show_event() -> void:
 		b.custom_minimum_size.y = 36
 		b.pressed.connect(_event_choose.bind(i))
 		b.tooltip_text = Events.choice_tip(ev["choices"][i], ev)  # step 21e: who, the cost, the odds, what it risks
+		b.name = "Choice_%d" % i
 		list.add_child(b)
 	_modal_box.add_child(list)
+	if Game.borrowed:  # step 40f
+		var ask := UIStyle.wrapped_label(tr("%s chooses. Click what you would do, and it shows on their screen. Esc closes this.") % Players.name_of(0), 14, UIStyle.TEXT)
+		ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_modal_box.add_child(ask)
+	show_wishes()
+
+
+## Step 40f: beside each choice of the event, the players who would take it, in their colours.
+func show_wishes() -> void:
+	if modal_kind != "event":
+		return
+	for b in _modal_box.find_children("Choice_*", "Button", true, false):
+		for old in b.find_children("Wish_*", "Label", false, false):
+			old.free()
+		for player in Game.net.campaign.wishes:
+			if str(b.name) != "Choice_%d" % int(Game.net.campaign.wishes[player]):
+				continue
+			var l := UIStyle.label("● " + Players.name_of(player), 14, Players.color(player))
+			l.name = "Wish_%d" % player
+			l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			b.add_child(l)
+			l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
 
 
 ## Key 1, 2...: a choice of the page shown (on a result page, nothing).
@@ -1428,6 +1484,9 @@ func event_key(index: int) -> void:
 
 
 func _event_choose(index: int) -> void:
+	if Game.borrowed:
+		Game.net.campaign.wish(index)  # step 40f: what they would do
+		return
 	_event_on_choices = false
 	var result := Game.event_choose(index)
 	if result.get("next", false) and result.get("lines", []).is_empty():
@@ -1628,13 +1687,14 @@ func _captain_does() -> String:
 			return tr("%s is in a menu.") % who
 		"over":
 			return tr("The company is no more. The captain may begin another.")
-	return tr("%s leads the way; you look on.") % who
+	return tr("%s leads the way. Space stops the company, or lets it go on.") % who
 
 
 func _default_hint() -> String:
 	if Game.borrowed:
-		return _captain_does() + "\n" + tr("I: company · J: contracts · H: relations · T: watch · B: house lands · wheel: zoom · C: center · Esc: menu")
-	return tr("Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · J: contracts · H: relations · F1: help · Esc: menu")
+		return _captain_does() + "\n" + tr("I: company · J: contracts · H: relations · T: watch · B: house lands · M: point at a place · wheel: zoom · C: center · Esc: menu")
+	var friends: Array = Game.net.inside() if Game.net.is_host() else []
+	return (tr("M: point at a place for your friend") + " · " if not friends.is_empty() else "") + tr("Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · J: contracts · H: relations · F1: help · Esc: menu")
 
 
 ## Save list inside the window. "back" is called by the Back button (or Esc).

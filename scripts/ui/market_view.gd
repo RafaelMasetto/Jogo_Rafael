@@ -126,7 +126,7 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 			b.tooltip_text = tr("Nobody buys worn everyday clothes.")
 		else:
 			b.pressed.connect(_sell.bind(i))
-		UIStyle.deed(b)
+		UIStyle.deed(b, "buy_item" if buying else "sell_item")
 		row.add_child(b)
 		list.add_child(row)
 	return col
@@ -152,9 +152,9 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 			bb.tooltip_text = tr("Worth %d gold; here times %.2f; your standing divides it by %.2f.") % [int(Supplies.BEASTS[id]["price"]),
 				Trade.price_factor(town, Supplies.ware_of(id)), Game.price_factor(town)] + "\n" + ware_line(town, Supplies.ware_of(id))
 			bb.pressed.connect(func():
-				Game.buy_beast(town, id)
+				_ask("buy_beast", id)
 				_rebuild())
-			UIStyle.deed(bb)
+			UIStyle.deed(bb, "buy_beast")
 		var piece := Game.kit_for_sale(town)  # step 32d: a piece of the company's kit
 		if piece != "":
 			var kb := _supply_row(list, piece, Gifts.kit_name(piece), Gifts.kit_tip(piece), tr("Buy  %d") % Game.kit_price(town, piece))
@@ -162,9 +162,9 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 			kb.disabled = Game.gold < Game.kit_price(town, piece)
 			kb.tooltip_text = tr("Worth %d gold; your standing in %s divides it by %.2f.") % [int(Gifts.KIT[piece]["price"]), town.display_name, Game.price_factor(town)]
 			kb.pressed.connect(func():
-				Game.buy_kit(town, piece)
+				_ask("buy_kit", piece)
 				_rebuild())
-			UIStyle.deed(kb)
+			UIStyle.deed(kb, "buy_kit")
 		for id in Supplies.sold_at(town, Game.day()):
 			var price := Game.supply_price(town, id)
 			var b := _supply_row(list, id, Supplies.kind_name(id), Supplies.kind_tip(id), tr("Buy  %d") % price)
@@ -172,9 +172,9 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 			b.disabled = Game.gold < price
 			b.tooltip_text = supply_price_tip(town, id, true)
 			b.pressed.connect(func():
-				Game.buy_supply(town, id)
+				_ask("buy_supply", id)
 				_rebuild())
-			UIStyle.deed(b)
+			UIStyle.deed(b, "buy_supply")
 			count += 1
 		if count == 0:
 			var none := tr("No food for sale: the settlement was sacked.") if town.is_sacked(Game.day()) else tr("No supplies for sale here.")
@@ -185,9 +185,9 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 		sb.name = "SellBeast_" + str(id)
 		sb.tooltip_text = tr("The market pays half of what it sells it for.")
 		sb.pressed.connect(func():
-			Game.sell_beast(town, id)
+			_ask("sell_beast", id)
 			_rebuild())
-		UIStyle.deed(sb)
+		UIStyle.deed(sb, "sell_beast")
 	for i in Game.supplies.size():
 		var e: Dictionary = Game.supplies[i]
 		var id := str(e["kind"])
@@ -195,9 +195,9 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 		b.name = "SellSupply_%d" % i
 		b.tooltip_text = supply_price_tip(town, id, false)
 		b.pressed.connect(func():
-			Game.sell_supply(town, i)
+			_ask("sell_supply", id, i)
 			_rebuild())
-		UIStyle.deed(b)
+		UIStyle.deed(b, "sell_supply")
 		count += 1
 	if count == 0 and Game.beasts.is_empty():
 		list.add_child(UIStyle.label(tr("The company carries no supplies."), 13, UIStyle.MUTED))
@@ -223,11 +223,11 @@ func _add_goods_rows(list: VBoxContainer, buying: bool) -> void:
 		b.tooltip_text = Goods.price_tip(town, id, buying, Game.day(), f)
 		b.pressed.connect(func():
 			if buying:
-				Game.buy_good(town, id)
+				_ask("buy_good", id)
 			else:
-				Game.sell_good(town, id)
+				_ask("sell_good", id)
 			_rebuild())
-		UIStyle.deed(b)
+		UIStyle.deed(b, "buy_good" if buying else "sell_good")
 
 
 ## One supply's row: its icon, its line (the tooltip: what it is), and its button, returned to be wired.
@@ -343,11 +343,16 @@ static func price_tip(town: Town, id: String, buying: bool, lost := 0) -> String
 	return text + gear_line(town, id)
 
 
+## Step 40f: asks for a purchase or a sale here (Requests).
+func _ask(kind: String, id: String, index := -1) -> void:
+	Requests.ask(kind, {"town": town.id, "id": id, "i": index})
+
+
 func _buy(index: int) -> void:
-	Game.buy_item(town, index)
+	_ask("buy_item", town.market[index], index)
 	_rebuild()
 
 
 func _sell(index: int) -> void:
-	Game.sell_item(town, index)
+	_ask("sell_item", Game.stash[index], index)
 	_rebuild()

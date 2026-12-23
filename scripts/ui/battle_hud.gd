@@ -1547,6 +1547,8 @@ func open_keys() -> void:
 		["Esc", tr("Close a window; take back the picked attack")],
 		["F1", tr("This list")],
 	]
+	if Game.net.role != Net.Role.OFF:  # step 40f
+		rows.insert(rows.size() - 2, ["M", tr("Point at the tile under the mouse: it shows on the other player's screen")])
 	for r in rows:
 		var key := UIStyle.label(r[0], 15, UIStyle.GOLD)
 		key.custom_minimum_size = Vector2(150, 0)

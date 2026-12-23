@@ -435,12 +435,12 @@ func _build_gear(m: Combatant) -> Control:
 				bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), GameData.BAG_SIZE] if bag.disabled \
 					else tr("Puts it in %s's bag, to swap in battle (%d AP).") % [m.display_name, GameData.BAG_SWAP_AP]
 				bag.pressed.connect(_wear_to_bag.bind(slot))
-				UIStyle.deed(bag)
+				UIStyle.deed(bag, "wear_to_bag", m)
 				row.add_child(bag)
 			var off := UIStyle.small_button(tr("Remove"), 80)
 			off.tooltip_text = tr("Puts it in the stash.")
 			off.pressed.connect(_unequip.bind(slot))
-			UIStyle.deed(off)
+			UIStyle.deed(off, "unequip", m)
 			row.add_child(off)
 		box.add_child(row)
 	if m.has_bag():
@@ -500,7 +500,7 @@ func _build_bag(m: Combatant) -> Control:
 		menu.id_pressed.connect(_bag_menu.bind(i))
 		b.add_child(menu)
 		b.pressed.connect(func(): menu.popup(Rect2i(Vector2i(b.get_screen_position() + Vector2(0, b.size.y)), Vector2i.ZERO)))
-		UIStyle.deed(b)
+		UIStyle.deed(b, "bag_swap", m)
 		row.add_child(b)
 	return row
 
@@ -535,7 +535,7 @@ func _build_level_up(m: Combatant) -> Control:
 	var confirm := UIStyle.small_button(tr("Confirm (%d/%d)") % [_picks.size(), GameData.LEVEL_UP_PICKS], 150)
 	confirm.disabled = _picks.size() != GameData.LEVEL_UP_PICKS
 	confirm.pressed.connect(_confirm_level_up)
-	UIStyle.deed(confirm)
+	UIStyle.deed(confirm, "level_up", m)
 	title_row.add_child(confirm)
 	col.add_child(title_row)
 	var grid := GridContainer.new()
@@ -825,7 +825,7 @@ func _tree_info(m: Combatant) -> Control:
 		learn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		learn.disabled = not m.can_learn_skill(id)
 		learn.pressed.connect(_confirm_skill)
-		UIStyle.deed(learn)
+		UIStyle.deed(learn, "learn", m)
 		row.add_child(learn)
 	return panel
 
@@ -884,7 +884,7 @@ func _build_stash(m: Combatant) -> Control:
 		b.disabled = not m.can_equip(id)
 		b.tooltip_text = m.equip_block_reason(id)
 		b.pressed.connect(_equip.bind(i))
-		UIStyle.deed(b)
+		UIStyle.deed(b, "equip", m)
 		row.add_child(b)
 		if m.can_hold_second() and GameData.fits_left_hand(id):  # step 18d
 			var left := UIStyle.small_button(tr("Left hand"), 100)
@@ -893,7 +893,7 @@ func _build_stash(m: Combatant) -> Control:
 				else tr("Wields it in the left hand, beside the other weapon. Replaces: %s.") \
 					% (GameData.item_name(m.gear("left_hand")) if m.gear("left_hand") != "" else tr("nothing"))
 			left.pressed.connect(_equip.bind(i, "left_hand"))
-			UIStyle.deed(left)
+			UIStyle.deed(left, "equip", m)
 			row.add_child(left)
 		if m.has_bag():  # step 23h-1
 			var bag := UIStyle.small_button(tr("To bag"), 90)
@@ -902,7 +902,7 @@ func _build_stash(m: Combatant) -> Control:
 			bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), GameData.BAG_SIZE] if bag.disabled \
 				else tr("Puts it in %s's bag, to swap in battle (%d AP).") % [m.display_name, GameData.BAG_SWAP_AP]
 			bag.pressed.connect(_stash_to_bag.bind(i))
-			UIStyle.deed(bag)
+			UIStyle.deed(bag, "stash_to_bag", m)
 			row.add_child(bag)
 		list.add_child(row)
 	_add_supply_rows(list)
@@ -987,34 +987,39 @@ static func _item_icon(id: String, size := 32) -> Control:
 
 # ------------------------------------------------------------------ actions
 
+## Step 40f: asks for something of the fighter shown (Requests): done at once here, or by the captain's PC for a friend.
+func _ask(kind: String, values := {}) -> bool:
+	return Requests.ask(kind, values.merged({"who": selected, "name": Game.company[selected].display_name}))
+
+
 func _equip(stash_index: int, in_slot := "") -> void:
-	Game.equip_from_stash(Game.company[selected], stash_index, in_slot)
+	_ask("equip", {"i": stash_index, "id": Game.stash[stash_index], "slot": in_slot})
 	_rebuild()
 
 
 func _unequip(slot: String) -> void:
-	Game.unequip_to_stash(Game.company[selected], slot)
+	_ask("unequip", {"id": slot})
 	_rebuild()
 
 
 # Step 23h-1: the bag.
 func _wear_to_bag(slot: String) -> void:
-	Game.wear_to_bag(Game.company[selected], slot)
+	_ask("wear_to_bag", {"id": slot})
 	_rebuild()
 
 
 func _stash_to_bag(stash_index: int) -> void:
-	Game.stash_to_bag(Game.company[selected], stash_index)
+	_ask("stash_to_bag", {"i": stash_index, "id": Game.stash[stash_index]})
 	_rebuild()
 
 
 func _bag_to_stash(bag_index: int) -> void:
-	Game.bag_to_stash(Game.company[selected], bag_index)
+	_ask("bag_to_stash", {"i": bag_index, "id": Game.company[selected].bag_ids()[bag_index]})
 	_rebuild()
 
 
 func _bag_swap(bag_index: int) -> void:
-	Game.bag_swap(Game.company[selected], bag_index)
+	_ask("bag_swap", {"i": bag_index, "id": Game.company[selected].bag_ids()[bag_index]})
 	_rebuild()
 
 
@@ -1029,7 +1034,7 @@ func _toggle_pick(on: bool, field: String) -> void:
 
 
 func _confirm_level_up() -> void:
-	if Game.level_up(Game.company[selected], _picks):
+	if _ask("level_up", {"fields": _picks.duplicate()}) or Game.borrowed:
 		_picks.clear()
 	_rebuild()
 
@@ -1054,7 +1059,7 @@ func _select_skill(id: String) -> void:
 
 ## Learns the selected skill; it stays selected, to read what it now does.
 func _confirm_skill() -> void:
-	Game.learn_skill(Game.company[selected], _skill_pick)
+	_ask("learn", {"id": _skill_pick})
 	_rebuild()
 
 

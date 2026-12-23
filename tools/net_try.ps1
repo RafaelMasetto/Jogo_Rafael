@@ -9,7 +9,7 @@
 # Neither game touches the saves nor the settings of this PC: each has a user folder of its own, in the temporary folder.
 # Exit code: 0 when every case went well, 1 otherwise.
 param(
-    [string[]]$Cases = @("map", "whole", "leaves", "apart", "laid", "liar", "taken", "captain", "version", "no"),
+    [string[]]$Cases = @("map", "hands", "whole", "leaves", "apart", "laid", "liar", "taken", "captain", "version", "no"),
     [int]$Most = 3,
     [string]$Shots = "",
     [int]$TimeoutSec = 130

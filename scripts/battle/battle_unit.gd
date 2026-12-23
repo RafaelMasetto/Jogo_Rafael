@@ -687,6 +687,11 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## The company's ring: blue, or the colour of whoever plays this fighter (step 40a).
+func company_ring() -> Color:
+	return Color(Players.color(data.player), RING_COMPANY.a) if data != null and Players.shared() else RING_COMPANY
+
+
 func _draw() -> void:
 	# The fallen: no ring and no bars, only the blood spreading under the body (it lies on the side it fell to).
 	if data != null and not is_alive():
@@ -700,7 +705,7 @@ func _draw() -> void:
 	# Shadow and a ring at the feet in the side's colour: blue the company, green its allies, red the enemy.
 	var ring := RING_ENEMY
 	if team == GameData.TEAM_PLAYER:
-		ring = (RING_VIP if vip else RING_ALLY) if ally else RING_COMPANY
+		ring = (RING_VIP if vip else RING_ALLY) if ally else company_ring()
 	draw_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.38))
 	draw_circle(Vector2.ZERO, 27.0, Color(0, 0, 0, 0.3))
 	draw_arc(Vector2.ZERO, 27.0, 0.0, TAU, 32, ring, 4.0)

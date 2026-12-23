@@ -34,7 +34,7 @@ param(
     [string[]]$Shapes = @(),
     # Windows to take (menu, setup, menu_options, menu_load, map, map_snowfall, map_winter, map_autumn (31a), map_cart and encounter_cart (32b), town_trouble and quest_goods (32c), market_goods (32f), pause, options, save, company, company_misfit (whose armor fits whom), company_away, levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, company_hungry (30b), contract_offer, contract_paid, contract_sign, contract_signed, contract_table, castle, quartermaster,
-    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, event_supply (30f-2), battle, battle_mid, battle_close (34-0: close up), battle_night (34d), retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c; tutorial_map, tutorial_warband, tutorial_signed, tutorial_won, tutorial_town, tutorial_contract: the tips, 39a; tutorial_event, tutorial_goods, tutorial_hurt, help, battle_help: 39c; battle_tip_strike, battle_tip_gear: 39b); all by default.
+    # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, event_supply (30f-2), battle, battle_mid, battle_close (34-0: close up), battle_night (34d), retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c; tutorial_map, tutorial_warband, tutorial_signed, tutorial_won, tutorial_town, tutorial_contract: the tips, 39a; tutorial_event, tutorial_goods, tutorial_hurt, help, battle_help: 39c; battle_tip_strike, battle_tip_gear: 39b; setup_players, players, company_players, battle_players: 40a); all by default.
     [string[]]$Windows = @(),
     [string[]]$Languages = @("en", "pt_BR")
 )
@@ -141,6 +141,10 @@ $allWindows = @(
     @("battle_low", "res://scenes/battle.tscn", 14, @("--seed=5", "--open-menu=lie_low", "--battle-terrain=forest")),  # step 36a
     @("battle_first_blow", "res://scenes/battle.tscn", 14, @("--seed=5", "--open-menu=first_blow", "--battle-terrain=forest")),  # step 36b
     @("battle_night", "res://scenes/battle.tscn", 2, @("--seed=5", "--battle-hour=22", "--mouse=700,330")),  # step 34d: a night battle
+    @("setup_players", "", 2, @("--open-menu=setup", "--players=Ana,Beatriz")),  # step 40a: a campaign for two
+    @("players", "", 3, @("--new-game", $world, "--players=Ana,Beatriz", "--open-menu=players")),
+    @("company_players", "", 3, @("--new-game", $world, "--players=Ana,Beatriz", "--open-menu=company")),
+    @("battle_players", "res://scenes/battle.tscn", 3, @("--seed=5", "--players=Ana,Beatriz")),
     @("retreat", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=retreat")),
     @("battle_keys", "res://scenes/battle.tscn", 3, @("--seed=5", "--open-menu=keys"))
 )

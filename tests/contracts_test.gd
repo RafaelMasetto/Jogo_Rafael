@@ -3548,6 +3548,7 @@ func _test_tooltip_audit() -> void:
 		"relations": func(): hud.show_relations(func(): pass),
 		"options": func(): hud.show_options(),
 		"help": func(): hud.show_help(func(): pass),
+		"players": func(): hud.show_players(),  # step 40a
 	}
 	var castle: Town = Game.world.towns[Game.world.houses[0].seat] if not Game.world.houses.is_empty() else null
 	var village: Town = null
@@ -4119,6 +4120,7 @@ func _test_look() -> void:
 		"options": func(): hud.show_options(),
 		"help": func(): hud.show_help(func(): pass),
 		"pause": func(): hud.show_pause_menu(),
+		"players": func(): hud.show_players(),  # step 40a
 	}
 	for window in opened:
 		opened[window].call()

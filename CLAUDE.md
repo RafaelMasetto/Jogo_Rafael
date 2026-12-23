@@ -17,7 +17,7 @@ hand (the owner, 2026-12-17). The work PC is the second one (no Python, a weak g
 - The plan is `docs/todo.md`, in numbered steps split into parts (7a, 7b...). Work one part at a time, in order,
   unless the owner says otherwise.
 - A part is finished when:
-  - all eight test suites pass (commands below), with tests added for what changed;
+  - all nine test suites pass (commands below), with tests added for what changed;
   - every new text the player sees goes through `tr()` (or `Loc.t()` in static code) and has its Brazilian
     Portuguese translation in `locale/pt_BR.po` (the translation test fails otherwise);
   - everything new the player sees and should understand (a stat, a term, a number, a mark, a button) has a
@@ -46,16 +46,17 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://test
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/translation_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/contracts_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/battle_input_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/coop_test.tscn
 ```
 
 Each ends with `... TEST: PASSED (N checks)`.
 
-**Run them through `tools\run_tests.ps1`** (all eight, or `-Suites factions_test,combat_test`): headless Godot often
+**Run them through `tools\run_tests.ps1`** (all nine, or `-Suites factions_test,combat_test`): headless Godot often
 does not quit after a script error and waits forever with no output, which looked like a stuck session again and again
 (the owner, 2026-12-15). The runner gives each suite a time limit (`-TimeoutSec`, 420 by default), stops only the Godot it
 started, prints the script errors and failed checks, and ends with one line per suite. Also:
 
-- Never wait in silence: anything longer than a couple of minutes (the balance runs, all eight suites) runs in the
+- Never wait in silence: anything longer than a couple of minutes (the balance runs, all nine suites) runs in the
   background, and the owner hears in one line what is running and about how long it takes.
 - Before a long run, check for another session's Godot (`Get-Process Godot*`): two runs of the tests at once share the
   save folder. Never stop a Godot you did not start.
@@ -175,7 +176,7 @@ started, prints the script errors and failed checks, and ends with one line per 
 - **Godot**: put `Godot_v4.7.2-stable_win64.exe` and `..._console.exe` in `tools/godot/` (see the README).
 - **The negotiator's AI** (step 28d, optional): `tools\get_negotiator_ai.ps1` puts the NobodyWho plugin in
   `addons/nobodywho/` (145 MB, not in git; then `--import`); the model (2.5 GB) downloads from the game's Options. Without
-  them the game and the eight suites run as before. Set up on the home PC 2026-12-17.
+  them the game and the nine suites run as before. Set up on the home PC 2026-12-17.
 - **Gemini**: nothing to set up. The owner paints by hand in Gemini; `tools/gemini_image.ps1` (which would need a
   `GEMINI_API_KEY`) is not used. A desktop shortcut "Paint queue" opens the paint queue: target `powershell.exe -NoProfile
   -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "<repo>\tools\paint_queue.ps1"`, start in the repo. Made on the

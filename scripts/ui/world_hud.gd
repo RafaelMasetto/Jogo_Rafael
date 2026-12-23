@@ -1516,6 +1516,7 @@ func show_pause_menu() -> void:
 		[tr("Save game"), func(): show_save_slots("save", show_pause_menu)],
 		[tr("Load game"), func(): show_save_slots("load", show_pause_menu)],
 		[tr("Options"), show_options],
+		[tr("Players"), show_players],  # step 40a
 		[tr("Help  [F1]"), show_help.bind(show_pause_menu)],  # step 39c
 		[tr("Main menu"), map.go_to_main_menu],
 		[tr("Quit game"), map.quit_game],
@@ -1524,6 +1525,8 @@ func show_pause_menu() -> void:
 		var b := UIStyle.button(entry[0], 300)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(entry[1])
+		if entry[0] == tr("Players"):
+			b.tooltip_text = tr("Share this company with somebody beside you, or play it alone again: how many play, their names, and whose fighter is whose.")
 		_modal_box.add_child(b)
 	var note := UIStyle.wrapped_label(tr("The game also saves by itself every new day, when entering a town, before and after battles and when quitting."), 13)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1536,6 +1539,15 @@ func show_options() -> void:
 	_back = show_pause_menu
 	var view := OptionsView.new()
 	view.language_chosen.connect(_on_language_chosen)
+	view.closed.connect(show_pause_menu)
+	_modal_box.add_child(view)
+
+
+## Step 40a: who plays this campaign (PlayersView), from the pause menu.
+func show_players() -> void:
+	_open_modal(PlayersView.PANEL_SIZE, "players")
+	_back = show_pause_menu
+	var view := PlayersView.new()
 	view.closed.connect(show_pause_menu)
 	_modal_box.add_child(view)
 

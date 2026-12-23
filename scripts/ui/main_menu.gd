@@ -26,6 +26,7 @@ var _panel_size := Vector2.ZERO
 var _panel_top := 0.0
 # New-campaign setup screen.
 var _setup: WorldSettings = null
+var _setup_players: Array = []   # step 40a: who will play it (PlayersPicker; none: somebody alone)
 var _setup_sliders := {}         # settings field -> [HSlider, value Label]
 var _setup_preset_buttons := {}  # preset id -> Button
 var _setup_preview: TextureRect
@@ -250,6 +251,7 @@ func _show_setup() -> void:
 		_setup = Game.debug_world_settings()
 		if _setup.world_seed == 0:
 			_setup.world_seed = _random_seed()
+		_setup_players = Game.debug_players.duplicate()
 	_setup_sliders.clear()
 	var title := UIStyle.title(tr("A new world"), 26)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -270,11 +272,17 @@ func _show_setup() -> void:
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 22)
 	_box.add_child(body)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 26)
+	body.add_child(left)
 	var grid := GridContainer.new()
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 6)
-	body.add_child(grid)
+	left.add_child(grid)
+	var picker := PlayersPicker.new(_setup_players)  # step 40a
+	picker.changed.connect(func(names: Array): _setup_players = names)
+	left.add_child(picker)
 	_add_setup_slider(grid, "size", tr("Map size"), 0, 2)
 	_add_setup_slider(grid, "enemy_density", tr("Enemies"), 1, 3)
 	var percent_labels := {"water": tr("Water %"), "snow": tr("Snow %"), "desert": tr("Desert %"),
@@ -330,7 +338,7 @@ func _show_setup() -> void:
 	go.tooltip_text = tr("Makes this world and starts the campaign in it, with a company of four.")
 	go.pressed.connect(func():
 		_on_seed_typed()
-		Game.new_campaign(_setup)
+		Game.new_campaign(_setup, _setup_players)
 		get_tree().change_scene_to_file.call_deferred(Game.WORLD_SCENE))
 	row.add_child(go)
 	var back := UIStyle.button(tr("Back  [Esc]"), 180)

@@ -20,6 +20,8 @@ const TREE_NAME_WIDTH := 186.0
 const TREE_GAP := 4
 const NODE_HEIGHT := 35.0
 const NODE_FONT := 12
+## Step 40a: the width of the stripe in the player's colour on a fighter's button.
+const PLAYER_STRIPE := 5.0
 
 var selected := 0
 var _picks: Array = []   # stats chosen in the level-up in progress
@@ -133,6 +135,15 @@ func _build_roster() -> Control:
 		mood_dot.custom_minimum_size = Vector2(18, 0)
 		row.add_child(mood_dot)
 		b.tooltip_text = Mood.tooltip(m.mood)
+		if Players.shared():  # step 40a: whose they are, a stripe down the left edge
+			b.tooltip_text = Players.tip(m) + "\n\n" + b.tooltip_text
+			var stripe := ColorRect.new()
+			stripe.name = "PlayerStripe"
+			stripe.color = Players.color(m.player)
+			stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			stripe.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+			stripe.offset_right = PLAYER_STRIPE
+			b.add_child(stripe)
 		b.add_child(row)
 		list.add_child(b)
 	# Those away for a while (step 15c), below the roster: not buttons, they are not in the company.
@@ -163,7 +174,7 @@ func _build_detail(m: Combatant) -> Control:
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 2)
-	info.add_child(UIStyle.label(m.display_name, 22, UIStyle.GOLD))
+	info.add_child(_name_row(m))
 	var title_line := UIStyle.label(tr("%s  ·  Level %d  ·  %d gold per day") % [m.full_title(), m.level, m.wage], 14)
 	title_line.name = "TitleLine"
 	title_line.tooltip_text = wage_tip(m)  # step 21b
@@ -255,6 +266,29 @@ func _build_detail(m: Combatant) -> Control:
 	col.add_child(HSeparator.new())
 	col.add_child(_build_stash(m))
 	return col
+
+
+## The name, and when several play (step 40a) whose they are and the button that hands them over.
+func _name_row(m: Combatant) -> Control:
+	var name_label := UIStyle.label(m.display_name, 22, UIStyle.GOLD)
+	if not Players.shared():
+		return name_label
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.add_child(name_label)
+	var mark := Players.tag(m, 15)
+	mark.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(mark)
+	var next := Players.after(m.player)
+	var give := UIStyle.small_button(tr("Hand to %s") % Players.name_of(next), 0, 13)
+	give.name = "HandOver"
+	give.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	give.tooltip_text = tr("From now on %s plays this fighter. Nothing else about them changes, and they can be handed back at any time.") % Players.name_of(next)
+	give.pressed.connect(func():
+		Game.give_fighter(m, next)
+		_rebuild())
+	row.add_child(give)
+	return row
 
 
 func _build_stats(m: Combatant) -> Control:

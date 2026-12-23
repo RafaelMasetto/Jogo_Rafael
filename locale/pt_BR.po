@@ -19206,3 +19206,66 @@ msgstr "Os nervos cedem"
 
 msgid "Somebody's nerve has gone. The shaken strike less surely and are hit more often; the fleeing run and obey nobody. Friends beside them steady them; a chief's death shakes a whole band."
 msgstr "Alguém perdeu a coragem. Os abalados acertam menos e são mais atingidos; os que fogem correm e não obedecem a ninguém. Amigos ao lado os firmam; a morte de um chefe abala o bando inteiro."
+
+#: scripts/data/players.gd
+msgid "Player %d"
+msgstr "Jogador %d"
+
+msgid "Player: %s"
+msgstr "Jogador: %s"
+
+msgid "Whoever plays this fighter gives their orders in battle and spends their level-up points. The gold, the stash and the road belong to everybody. The Company screen can hand a fighter over."
+msgstr "Quem joga com este lutador dá as ordens dele na batalha e gasta os pontos de nível dele. O ouro, a bagagem e a estrada são de todos. A tela da Companhia pode passar um lutador para outra pessoa."
+
+msgid "▲ Level up, %s: %s"
+msgstr "▲ Subiu de nível, %s: %s"
+
+#: scripts/ui/players_picker.gd
+msgid "How many players?"
+msgstr "Quantos jogadores?"
+
+msgid "Two people can play one company on this PC, passing the mouse around. Each has fighters of their own, in their colour; the gold, the stash and the road are everybody's. The enemies are the same."
+msgstr "Duas pessoas podem jogar com uma só companhia neste PC, passando o mouse de mão em mão. Cada uma tem os seus lutadores, na sua cor; o ouro, a bagagem e a estrada são de todos. Os inimigos são os mesmos."
+
+msgid "One player: every fighter is yours."
+msgstr "Um jogador: todos os lutadores são seus."
+
+msgid "%d players: the fighters are shared out in turn, and whoever joins goes to the player with the fewest."
+msgstr "%d jogadores: os lutadores são repartidos um a um, e quem entra na companhia vai para quem tem menos."
+
+msgid "This player's name, shown in their colour when the turn is theirs."
+msgstr "O nome deste jogador, que aparece na cor dele quando a vez é dele."
+
+msgid "captain"
+msgstr "comando"
+
+msgid "The captain has the last word: the road, the contracts, the hiring and the retreat. The game does not enforce it: talk it over."
+msgstr "Quem comanda tem a última palavra: a estrada, os contratos, as contratações e a retirada. O jogo não obriga a nada: conversem."
+
+#: scripts/ui/players_view.gd
+msgid "Players"
+msgstr "Jogadores"
+
+msgid "One company, shared: each fighter has a player of their own, and the rest is everybody's. Going from one player to two shares the fighters out in turn; going back to one makes them all yours."
+msgstr "Uma só companhia, repartida: cada lutador tem o seu jogador, e o resto é de todos. Passar de um jogador para dois reparte os lutadores um a um; voltar a um faz de todos eles seus."
+
+msgid "nobody"
+msgstr "ninguém"
+
+msgid "This player's fighters. To hand one over, open the Company screen (I) and pick them."
+msgstr "Os lutadores deste jogador. Para passar um deles para outra pessoa, abra a tela da Companhia (I) e escolha-o."
+
+#: scripts/ui/world_hud.gd
+msgid "Share this company with somebody beside you, or play it alone again: how many play, their names, and whose fighter is whose."
+msgstr "Reparta esta companhia com alguém ao seu lado, ou volte a jogar só: quantos jogam, os nomes e de quem é cada lutador."
+
+#: scripts/ui/company_screen.gd
+msgid "Hand to %s"
+msgstr "Passar para %s"
+
+msgid "From now on %s plays this fighter. Nothing else about them changes, and they can be handed back at any time."
+msgstr "A partir de agora, %s joga com este lutador. Nada mais muda nele, e dá para devolvê-lo quando quiser."
+
+#: scripts/ui/battle_hud.gd
+msgid "%s: %s's turn"
+msgstr "%s: vez de %s"

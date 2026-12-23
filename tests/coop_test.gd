@@ -1,0 +1,329 @@
+extends Node
+## Step 40a: two people playing one company on the same PC. Fighters shared out, handed over and hired; who plays what
+## in the save, in older saves and in broken ones; the names asked for on the new campaign's screen and in the Players
+## window; the colours and the call of the next player in a real battle; the level ups by player; and nothing of it for
+## somebody playing alone.
+## Run: godot --headless --path . res://tests/coop_test.tscn
+
+const BATTLE_SCENE := preload("res://scenes/battle.tscn")
+const PAIR := ["Ana", "Bia"]
+
+var _checks := 0
+var _failures: Array = []
+
+
+func _ready() -> void:
+	SaveSystem.save_dir = "user://saves_teste"
+	Loc.set_language("en", false)
+	Game.debug_seed = 42
+	for slot in SaveSystem.all_slots():
+		SaveSystem.delete(slot)
+	_test_names()
+	_test_alone()
+	_test_shared_out()
+	_test_joining()
+	_test_changing_players()
+	_test_save()
+	_test_older_saves()
+	_test_level_ups_text()
+	_test_setup_screen()
+	_test_windows()
+	await _test_battle(PAIR)
+	await _test_battle([])
+	for slot in SaveSystem.all_slots():
+		SaveSystem.delete(slot)
+	if _failures.is_empty():
+		print("COOP TEST: PASSED (%d checks)" % _checks)
+	else:
+		for f in _failures:
+			print("FAIL: ", f)
+		print("COOP TEST: FAILED (%d of %d checks)" % [_failures.size(), _checks])
+	get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+func _check(condition: bool, what: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures.append(what)
+
+
+func _whose() -> Array:
+	return Game.company.map(func(m): return m.player)
+
+
+func _recruit() -> Combatant:
+	return Combatant.create_recruit("farmer", Game.rng)
+
+
+func _test_names() -> void:
+	_check(Players.clean(null) == [] and Players.clean("Ana") == [] and Players.clean([]) == [], "no names: played alone")
+	_check(Players.clean(["Ana"]) == [], "one name is somebody alone")
+	_check(Players.clean([" Ana ", "x".repeat(40)]) == ["Ana", "x".repeat(Players.NAME_LENGTH)], "names are trimmed and cut")
+	_check(Players.clean(["a", "b", "c", "d", "e"]).size() == Players.COLORS.size(), "no more players than colours")
+	_check(Players.MOST <= Players.COLORS.size(), "a colour for each player the game offers")
+	Game.players = ["Ana", ""]
+	_check(Players.name_of(0) == "Ana" and Players.name_of(1) == "Player 2", "a player without a name gets one")
+	Game.players = []
+
+
+func _test_alone() -> void:
+	Game.new_campaign()
+	_check(not Players.shared() and Game.players.is_empty(), "a new campaign is played alone")
+	_check(_whose() == [0, 0, 0, 0], "and every fighter is the captain's")
+	Game.join_company(_recruit())
+	_check(Game.company[-1].player == 0, "so is whoever joins")
+	Game.give_fighter(Game.company[0], 1)
+	_check(Game.company[0].player == 0, "there is nobody to hand them to")
+
+
+func _test_shared_out() -> void:
+	Game.new_campaign()
+	var alone: Array = Game.company.map(func(m): return m.display_name)
+	Game.new_campaign(null, PAIR)
+	_check(Players.shared() and Game.players == PAIR, "a new campaign for two")
+	_check(_whose() == [0, 1, 0, 1], "the four are shared out in turn: %s" % [_whose()])
+	_check(Game.company.map(func(m): return m.display_name) == alone, "sharing rolls no dice: the same seed gives the same company")
+	_check(Players.color(0) != Players.color(1), "each player has a colour")
+	Game.give_fighter(Game.company[0], 1)
+	_check(Game.company[0].player == 1, "a fighter handed over")
+	Game.give_fighter(Game.company[0], 2)
+	Game.give_fighter(Game.company[0], -1)
+	_check(Game.company[0].player == 1, "but only to somebody who plays")
+	# Ready for four, though two are offered.
+	Game.new_campaign(null, ["a", "b", "c", "d"])
+	_check(_whose() == [0, 1, 2, 3], "four players: one each")
+	_check(Players.after(3) == 0 and Players.after(0) == 1, "after the last comes the captain")
+
+
+func _test_joining() -> void:
+	Game.new_campaign(null, PAIR)
+	Game.join_company(_recruit())
+	_check(Game.company[-1].player == 0, "level, the captain gets the next")
+	Game.join_company(_recruit())
+	_check(Game.company[-1].player == 1, "then whoever has fewer")
+	Game.give_fighter(Game.company[1], 0)
+	Game.give_fighter(Game.company[3], 0)
+	Game.join_company(_recruit())
+	_check(Game.company[-1].player == 1, "handing over counts")
+	var town: Town = Game.world.towns[0]
+	Game.gold = 100000
+	town.recruits = [_recruit()]
+	Game.hire(town, 0)
+	_check(Game.company[-1].player == 1 and Game.company.size() == 8, "a hire from the tavern too")
+	# Whoever goes away for a while comes back to the same player.
+	var gone: Combatant = Game.company[-1]
+	Game.send_away(gone, 3, "harvest", 60)
+	Game.bring_back(gone, 60)
+	_check(Game.company.has(gone) and gone.player == 1, "somebody back from the harvest is still theirs")
+
+
+func _test_changing_players() -> void:
+	Game.new_campaign()
+	var gone: Combatant = Game.company[3]
+	Game.send_away(gone, 3, "harvest", 60)
+	Game.set_players(PAIR)
+	_check(_whose() == [0, 1, 0] and gone.player == 1, "a campaign already begun is shared out, those away too")
+	Game.give_fighter(Game.company[0], 1)
+	Game.set_players(["Ana", "Beatriz"])
+	_check(Game.company[0].player == 1 and Game.players[1] == "Beatriz", "a new name moves nobody")
+	Game.set_players([])
+	_check(not Players.shared() and _whose() == [0, 0, 0] and gone.player == 0, "back to one player: everybody is theirs")
+
+
+func _test_save() -> void:
+	Game.new_campaign(null, ["Ana", ""])
+	Game.give_fighter(Game.company[0], 1)
+	Game.send_away(Game.company[1], 3, "harvest", 60)
+	var whose := _whose()
+	_check(Game.save_game("slot_1"), "saved")
+	Game.new_campaign()
+	_check(Game.players.is_empty(), "the next campaign is played alone again")
+	_check(Game.load_game("slot_1", false), "loaded")
+	_check(Game.players == ["Ana", ""] and _whose() == whose and Game.away[0]["member"].player == 1,
+		"the players and whose fighter is whose come back, those away too")
+
+
+func _test_older_saves() -> void:
+	Game.new_campaign(null, PAIR)
+	var data := Game.to_save_dict()
+	data["meta"] = {"version": 65}
+	data.erase("players")
+	for m in data["company"]:
+		m.erase("player")
+	_check(Game.apply_save_dict(data.duplicate(true)) and not Players.shared() and _whose() == [0, 0, 0, 0], "an older save is played alone")
+	# A save written by hand: a fighter of a player who is not there is the last one's; one name is nobody.
+	data["meta"] = {"version": SaveSystem.SAVE_VERSION}
+	data["players"] = PAIR
+	data["company"][0]["player"] = 9
+	data["company"][1]["player"] = -3
+	_check(Game.apply_save_dict(data.duplicate(true)) and _whose() == [1, 0, 0, 0], "every fighter is somebody's: %s" % [_whose()])
+	data["players"] = ["Ana"]
+	_check(Game.apply_save_dict(data.duplicate(true)) and not Players.shared() and _whose() == [0, 0, 0, 0], "one name left: played alone")
+
+
+func _test_level_ups_text() -> void:
+	Game.new_campaign(null, PAIR)
+	var list: Array = Game.company.map(func(m): return [m, m.display_name])
+	var names: Array = Game.company.map(func(m): return m.display_name)
+	_check(Players.level_ups_text(list) == "▲ Level up, Ana: %s, %s\n▲ Level up, Bia: %s, %s" % [names[0], names[2], names[1], names[3]],
+		"the level ups by player: %s" % Players.level_ups_text(list))
+	_check(Players.level_ups_text([list[1]]) == "▲ Level up, Bia: %s" % names[1], "no line for whoever has none")
+	Game.set_players([])
+	_check(Players.level_ups_text(list.slice(0, 2)) == "▲ Level up: %s, %s" % [names[0], names[1]], "alone: one line, as before")
+
+
+func _test_setup_screen() -> void:
+	var menu: MainMenu = load(Game.MENU_SCENE).instantiate()
+	add_child(menu)
+	menu._show_setup()
+	var second: LineEdit = menu.find_child("PlayerName_1", true, false)
+	var two: Button = menu.find_child("Players_2", true, false)
+	_check(second != null and two != null and not second.is_visible_in_tree(), "the new campaign asks how many players, and starts at one")
+	two.pressed.emit()
+	_check(second.is_visible_in_tree() and menu._setup_players == ["", ""], "two players: their names are asked for")
+	for i in 2:
+		var edit: LineEdit = menu.find_child("PlayerName_%d" % i, true, false)
+		edit.text = PAIR[i]
+		edit.text_changed.emit(PAIR[i])
+	_check(menu._setup_players == PAIR, "the names typed reach the campaign: %s" % [menu._setup_players])
+	menu.find_child("Players_1", true, false).pressed.emit()
+	_check(menu._setup_players == [], "back to one: nobody else")
+	two.pressed.emit()
+	_check(menu._setup_players == PAIR, "and the names are remembered")
+	menu.free()
+
+
+func _test_windows() -> void:
+	Game.new_campaign()
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	map.open_company()
+	_check(hud.find_child("HandOver", true, false) == null and hud.find_child("PlayerStripe", true, false) == null \
+		and hud.find_child("PlayerTag", true, false) == null, "alone, the Company screen says nothing of players")
+	map.close_company()
+	map.open_pause_menu()
+	var button: Button = null
+	for b in hud.find_children("*", "Button", true, false):
+		if b.text == "Players":
+			button = b
+	_check(button != null and button.tooltip_text != "", "the menu has a Players button")
+	button.pressed.emit()
+	_check(hud.modal_kind == "players", "which opens the window")
+	hud.find_child("Players_2", true, false).pressed.emit()
+	_check(Players.shared() and _whose() == [0, 1, 0, 1], "two players: the company is shared out at once")
+	var list := hud.find_child("WhoseFighters", true, false)
+	_check(list.get_child_count() == 2 and list.get_child(0).text.contains(Game.company[0].display_name) \
+		and list.get_child(1).text.contains(Game.company[1].display_name), "the window says whose fighter is whose")
+	map._on_escape()
+	_check(hud.modal_kind == "pause", "Esc goes back to the menu")
+	map.close_pause_menu()
+	Game.set_players(PAIR)
+	map.open_company()
+	var mark: Label = hud.find_child("PlayerTag", true, false)
+	_check(mark != null and mark.text.contains("Ana") and mark.get_theme_color("font_color") == Players.color(0) and mark.tooltip_text != "",
+		"the sheet says whose fighter it is, in their colour")
+	_check(hud.find_children("PlayerStripe", "ColorRect", true, false).size() >= 1, "and so does the list")
+	var give: Button = hud.find_child("HandOver", true, false)
+	_check(give != null and give.text == "Hand to Bia", "a button hands them over")
+	give.pressed.emit()
+	_check(Game.company[0].player == 1, "to the other player")
+	map.free()
+
+
+## A real battle: the standalone one. Shared, the next player's name comes up when the mouse changes hands, and only then.
+func _test_battle(names: Array) -> void:
+	Game.debug_players = names
+	Game.pending_battle = {}
+	Game.debug_seed = 4
+	Game.autoplay_rounds = 0
+	BattleSettings.auto_end_turn = true
+	Engine.time_scale = 8.0
+	var b: Battle = BATTLE_SCENE.instantiate()
+	add_child(b)
+	var hud := b.hud
+	var shared := not names.is_empty()
+	var last := -1
+	var said := ""
+	var calls := 0
+	var kept := 0
+	for turn in 7:
+		if not await _player_turn(b):
+			break
+		var u := b.current
+		if not shared:
+			_check(not hud._call_panel.visible and not hud._player_tag.visible, "alone: nobody is called")
+		elif u.data.player != last:
+			said = "%s: %s's turn" % [names[u.data.player], u.data.display_name]
+			_check(hud._call_panel.visible and hud._call_label.text == said, "the mouse changes hands: \"%s\" (%s)" % [said, hud._call_label.text])
+			_check(hud._call_label.get_theme_color("font_color") == Players.color(u.data.player), "in their colour")
+			_check(b.state == Battle.State.PLAYER_INPUT, "and nothing waits for it")
+			calls += 1
+		else:
+			_check(hud._call_label.text == said, "the same player again: nobody is called")
+			kept += 1
+		last = u.data.player
+		if turn == 0:
+			await _check_marks(b, shared)
+		b._on_end_turn_requested()
+	if shared:
+		_check(calls >= 2, "the mouse changed hands in the battle (%d times, kept %d)" % [calls, kept])
+	# The end window tells the level ups by player.
+	if await _player_turn(b):
+		var ours := b.units.filter(func(u): return u.is_company())
+		b.units = ours
+		for u in ours:
+			b._xp[u.data] = 500
+		b._check_battle_end()
+		var after := hud._end_after.text
+		_check(after.contains("▲ Level up, Ana: ") and after.contains("▲ Level up, Bia: ") if shared else after.contains("▲ Level up: "),
+			"the end window's level ups: %s" % after)
+	b.queue_free()
+	await get_tree().process_frame
+	Engine.time_scale = 1.0
+	Game.debug_players = []
+	Game.players = []
+
+
+## The ring, the turn order, the side panel and the full sheet; and the call fades by itself.
+func _check_marks(b: Battle, shared: bool) -> void:
+	var hud := b.hud
+	var u := b.current
+	var foe: BattleUnit = b.units.filter(func(o): return o.team == GameData.TEAM_ENEMY)[0]
+	var stripes := hud._queue_box.find_children("PlayerStripe", "ColorRect", true, false)
+	hud.show_unit(u)
+	hud.open_sheet(u)
+	var mark := hud._sheet_box.find_child("PlayerTag", true, false)
+	if not shared:
+		_check(u.company_ring() == BattleUnit.RING_COMPANY and stripes.is_empty() and mark == null, "alone: the company's blue, no marks")
+		hud._sheet_overlay.visible = false
+		return
+	var ring := u.company_ring()
+	_check(Color(ring, 1.0) == Players.color(u.data.player), "the ring at their feet in their player's colour")
+	_check(stripes.size() >= 1 and stripes[0].color == Players.color(u.data.player), "a stripe in the turn order")
+	_check(hud._player_tag.visible and hud._player_tag.text.contains(Players.name_of(u.data.player)), "the side panel says whose they are")
+	_check(mark != null, "and the full sheet")
+	hud.show_unit(foe)
+	hud.open_sheet(foe)
+	_check(not hud._player_tag.visible and hud._sheet_box.find_child("PlayerTag", true, false) == null, "an enemy is nobody's")
+	hud._sheet_overlay.visible = false
+	hud.show_unit(u)
+	# A slow frame does not swallow it, and it goes by itself, in real time whatever the battle's speed.
+	hud.call_player(u)
+	hud._call_tick(30.0)
+	_check(hud._call_panel.visible, "one slow frame leaves the call up")
+	var began := Time.get_ticks_msec()
+	while hud._call_panel.visible and Time.get_ticks_msec() - began < 10000:
+		await get_tree().process_frame
+	var took := Time.get_ticks_msec() - began
+	_check(not hud._call_panel.visible and took > 900, "the call goes away by itself, after about a second (%d ms)" % took)
+
+
+func _player_turn(b: Battle) -> bool:
+	for _i in 6000:
+		await get_tree().process_frame
+		if b.state == Battle.State.ENDED:
+			return false
+		if b.state == Battle.State.PLAYER_INPUT:
+			return true
+	return false

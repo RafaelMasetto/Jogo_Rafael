@@ -1,7 +1,8 @@
 # Playing together: local and online co-op (step 40)
 
 The owner (2026-12-22): "Can we make it coop? Online and local coop". **Settled with the owner**
-(2026-12-22: every suggested answer accepted, at the end). Nothing is in the game yet; **40a comes after step 36**.
+(2026-12-22: every suggested answer accepted, at the end). **40a, local co-op, is in the game** (2026-12-22, save version 66; the README's
+*Playing together*); the owner plays it with a friend before anything else begins.
 
 ## In short
 
@@ -121,14 +122,15 @@ The code that sends the orders does not care which one it is, so Steam can come 
 ## In the code
 
 - **`Combatant.player`** (0 for the captain): saved. **A new save version**; older saves are all the captain's.
-- **`Players`** (`scripts/data/players.gd`): the names, the colours, who is at this PC, `may(player, what)`: the table above in one place.
+- **`Players`** (`scripts/data/players.gd`): the names, the colours, the sharing out (40a). Who is at this PC and
+  `may(player, what)`, the table above in one place, come with the first part that has to refuse something (40c): on one PC nothing does.
 - **`BattleOrder`**: every order of the player goes through one function, from the mouse, the keys, the gamepad or the network. The AI keeps
   calling the battle directly, because it decides the same on every PC.
 - **`Requests`**: the 28 places and the map's own orders, each with a name and its values. Alone, they are carried out at once: a campaign without
   co-op must feel exactly as it does now.
 - **`Net`** (`scripts/net/`): Godot's own networking (ENet) under a thin layer, so that Steam can take its place.
 
-**Tests** (a ninth suite, `coop_test`): fighters shared out and handed over; old saves; each rule of who may do what; **a battle's orders recorded and
+**Tests** (a ninth suite, `coop_test`): fighters shared out and handed over, old saves (in since 40a); each rule of who may do what; **a battle's orders recorded and
 played again give the same fingerprint every turn**, for each kind of enemy and at two speeds; orders refused (another's fighter, out of turn, nonsense);
 a player leaving in the middle. Two games on one PC talk to each other in a script of its own, outside the suites.
 
@@ -137,7 +139,7 @@ frames or on what is drawn. The test above is what catches it.
 
 ## The parts
 
-- **40a. Local co-op**: whose fighter is whose, the colours, the name at each turn, the Company screen, the save. **Small**, and already a game for two.
+- ~~**40a. Local co-op**~~ (done 2026-12-22): whose fighter is whose, the colours, the name at each turn, the Company screen, the save. **Small**, and already a game for two.
 - **40b. The gamepad**, in battle. **Medium.** **Set aside** until the owner wants to play on a sofa; nothing else waits for it.
 - **After 40a the owner decides** whether to go on, having played it with a friend.
 - **40c. The orders**: one function for them all, the fog off the frames, the fingerprint, the recorded battle, the same battle on the owner's two PCs.

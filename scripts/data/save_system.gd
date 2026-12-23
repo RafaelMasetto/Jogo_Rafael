@@ -124,7 +124,9 @@ extends RefCounted
 ## v64: the night watch (step 36d): the game's "watch" (places in the company; none: the freshest by themselves) and "watch_night", each
 ## fighter's "last_watch" and "tired_until", a lair's "on_guard_until"; older saves: nobody has watched yet.
 ## v65: a warband's "wary_until" (step 36e: it saw through the company's ambush); older saves' bands are not.
-const SAVE_VERSION := 65
+## v66: playing together (step 40a): the campaign's "players" (their names; none: somebody plays alone) and each fighter's
+## "player"; older saves are played alone.
+const SAVE_VERSION := 66
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

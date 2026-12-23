@@ -104,6 +104,19 @@ var _bag_box: VBoxContainer
 ## Where the tooltip goes when it is not following the mouse (Tab picked a target): canvas point, or x < 0.
 var _tooltip_anchor := Vector2(-1, -1)
 
+## Step 40a: whose fighter the side panel shows, and the name called when the mouse changes hands.
+var _player_tag: Label
+var _call_panel: PanelContainer
+var _call_label: Label
+## Real seconds left to it (0: none is up).
+var _call_left := 0.0
+var _board := Rect2()
+## How long the call stays, in real seconds whatever the battle's speed.
+const CALL_TIME := 1.0
+const CALL_FADE := 0.25
+## The most of it one frame takes: a slow one (the battle opening) must not swallow the call before it is seen.
+const CALL_FRAME := 0.05
+
 const QUEUE_LIT_BORDER := Color(1.0, 0.97, 0.85)
 
 
@@ -118,6 +131,7 @@ func _ready() -> void:
 	_build_top_bar()
 	_build_side_panel()
 	_build_bottom_bar()
+	_build_call()
 	_tooltip = UIStyle.tooltip_panel()
 	_tooltip_label = UIStyle.label("", 15)
 	_tooltip.add_child(_tooltip_label)
@@ -151,7 +165,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_call_tick(delta / maxf(Engine.time_scale, 0.01))
 	if _show_named_tip():  # step 21f: --show-tip holds the tooltip by its control
 		pass
 	elif _tooltip.visible:
@@ -264,6 +279,15 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(pic)
+		if u.is_company() and Players.shared():  # step 40a: whose fighter, a stripe under the portrait
+			var stripe := ColorRect.new()
+			stripe.name = "PlayerStripe"
+			stripe.color = Players.color(u.data.player)
+			stripe.custom_minimum_size = Vector2(0, 5)
+			stripe.size_flags_vertical = Control.SIZE_SHRINK_END
+			stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			box.add_child(stripe)
+			box.tooltip_text += "\n" + tr("Player: %s") % Players.name_of(u.data.player)
 		box.tooltip_text += "\n" + tr("Right click: full sheet")
 		box.mouse_entered.connect(func():
 			_queue_hover = u
@@ -310,6 +334,9 @@ func show_unit(u: BattleUnit) -> void:
 	var d := u.data
 	_portrait.texture = u.portrait
 	_name_label.text = d.display_name
+	_player_tag.visible = u.is_company() and Players.shared()  # step 40a
+	if _player_tag.visible:
+		Players.set_tag(_player_tag, d)
 	_class_label.text = tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, _side_text(u)]
 	_hp_bar.max_value = d.max_hp
 	_hp_bar.value = d.hp
@@ -1065,7 +1092,49 @@ func _on_root_resized() -> void:
 func layout(board: Rect2) -> void:
 	_bottom_bar.position = Vector2(board.position.x - 6.0, board.end.y + 12.0)
 	_bottom_bar.size = Vector2(board.size.x + 12.0, 106)
+	_board = board
+	_place_call()
 	bar_width = board.size.x + 12.0
+
+
+## Step 40a: "Ana: Walter's turn", in their colour over the top of the board, for a moment. It takes no clicks and holds nothing up.
+func call_player(u: BattleUnit) -> void:
+	if Game.debug_fast:
+		return
+	_call_label.text = tr("%s: %s's turn") % [Players.name_of(u.data.player), u.data.display_name]
+	_call_label.add_theme_color_override("font_color", Players.color(u.data.player))
+	_call_panel.visible = true
+	_call_panel.modulate.a = 1.0
+	_call_panel.reset_size()
+	_place_call()
+	_call_left = CALL_TIME + CALL_FADE
+
+
+func _call_tick(real_delta: float) -> void:
+	if _call_left <= 0.0 or Game.screenshot_path != "":  # (it stays for a picture)
+		return
+	_call_left -= minf(real_delta, CALL_FRAME)
+	_call_panel.modulate.a = clampf(_call_left / CALL_FADE, 0.0, 1.0)
+	_call_panel.visible = _call_left > 0.0
+
+
+func _place_call() -> void:
+	_call_panel.position = Vector2(_board.get_center().x - _call_panel.size.x / 2.0, _board.position.y + 18.0)
+
+
+func _build_call() -> void:
+	_call_panel = PanelContainer.new()
+	_call_panel.name = "PlayerCall"
+	_call_panel.visible = false
+	_call_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_call_panel.add_theme_stylebox_override("panel", UIStyle.box(Color(0.07, 0.055, 0.04, 0.92), UIStyle.GOLD, 2))
+	_call_label = UIStyle.label("", 26)
+	_call_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_call_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_call_panel.add_child(_call_label)
+	_root.add_child(_call_panel)
+	# The text is measured a frame late: keep it centered.
+	_call_panel.resized.connect(_place_call)
 
 
 ## Step 39b: the tip stands at the foot of the side panel, over the combat log: the board and the actions stay clear.
@@ -1139,7 +1208,19 @@ func _build_side_panel() -> void:
 	_class_label = UIStyle.label("", 14, UIStyle.MUTED)
 	_hp_bar = UIStyle.hp_bar(1, 1, Vector2(0, 14))
 	_hp_label = UIStyle.label("", 14)
-	info.add_child(_name_label)
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 10)
+	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name_label.clip_text = true
+	_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_row.add_child(_name_label)
+	_player_tag = UIStyle.label("", 14)  # step 40a
+	_player_tag.name = "PlayerTag"
+	_player_tag.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_player_tag.mouse_filter = Control.MOUSE_FILTER_PASS
+	_player_tag.visible = false
+	name_row.add_child(_player_tag)
+	info.add_child(name_row)
 	info.add_child(_class_label)
 	info.add_child(_hp_bar)
 	info.add_child(_hp_label)
@@ -1501,6 +1582,8 @@ func open_sheet(u: BattleUnit) -> void:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 2)
 	info.add_child(UIStyle.label(d.display_name, 22, UIStyle.GOLD))
+	if u.is_company() and Players.shared():
+		info.add_child(Players.tag(d))  # step 40a
 	info.add_child(UIStyle.wrapped_label(tr("%s  ·  Level %d  ·  %s") % [d.full_title(), d.level, _side_text(u)], 14))
 	if d.background_desc() != "":
 		info.add_child(UIStyle.wrapped_label(d.background_desc(), 13, UIStyle.MUTED))

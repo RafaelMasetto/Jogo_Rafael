@@ -208,6 +208,8 @@ func _ready() -> void:
 				backgrounds.append(PLAYER_ARMY[i % PLAYER_ARMY.size()])
 				races.append(PLAYER_RACES[i % PLAYER_RACES.size()])
 		var company := _create_recruits(backgrounds, races)
+		Game.players = Game.debug_players.duplicate()  # --players=NAME,NAME (step 40a)
+		Players.share_out(company)
 		for c in company:  # --company-gear=N (step 23e): every piece at grade N, as a late company wears it (33h: on its own
 			if Game.debug_company_gear <= 0:  # path since 33e, so a gambeson no longer climbs into plate: the body in mail)
 				continue
@@ -1471,6 +1473,7 @@ func _next_turn() -> void:
 		state = State.PLAYER_INPUT
 		hud.set_player_controls(true, _can_wait(current))
 		_refresh_player_view()
+		_call_player(current)  # step 40a
 		if Game.open_menu == "retreat":  # for screenshots
 			Game.open_menu = ""
 			hud.open_retreat_dialog()
@@ -1505,6 +1508,18 @@ func _next_turn() -> void:
 		await ai.take_turn(current)
 		_ai_turn = false
 		_end_turn()
+
+
+## Step 40a: the player who gave the last order (-1: nobody yet).
+var _last_player := -1
+
+
+## Step 40a: the mouse changes hands: the next player's name comes up for a moment. Nothing waits for it.
+func _call_player(u: BattleUnit) -> void:
+	if not Players.shared() or u.data.player == _last_player:
+		return
+	_last_player = u.data.player
+	hud.call_player(u)
 
 
 ## Step 18c: drops the stances at the start of the turn; The wall stands keeps a Shield Wall up for its fatigue, until they
@@ -7110,10 +7125,10 @@ func _check_battle_end() -> bool:
 			if levels > 0:
 				xp_text += " ▲"
 				_promoted.append(data.display_name)
-				promoted.append(tr("%s (level %d)") % [data.display_name, data.level])
+				promoted.append([data, tr("%s (level %d)") % [data.display_name, data.level]])
 		rows.append([data.display_name, deeds["dealt"], deeds["kills"], deeds["taken"], xp_text, data.hp > 0])
 	if not promoted.is_empty():
-		after += tr("▲ Level up: %s") % ", ".join(promoted)
+		after += Players.level_ups_text(promoted)  # step 40a: by player
 	if not fates.is_empty():
 		after += ("\n\n" if after != "" else "") + tr("Fallen: %s") % ", ".join(fates)
 	# The rest goes under the table.

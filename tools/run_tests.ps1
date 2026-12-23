@@ -5,14 +5,14 @@
 # This runner stops a suite that runs past its limit (only the Godot it started itself, never another session's),
 # prints the script errors it caught and the failed checks, and ends with one line per suite.
 #
-#   & .\tools\run_tests.ps1                      # all eight, in the order of CLAUDE.md
+#   & .\tools\run_tests.ps1                      # all nine, in the order of CLAUDE.md
 #   & .\tools\run_tests.ps1 -Suites factions_test,combat_test
 #   & .\tools\run_tests.ps1 -TimeoutSec 600      # a slower PC
 #
 # Exit code: 0 when every suite passed, 1 otherwise.
 param(
     [string[]]$Suites = @("save_roundtrip", "progression_test", "combat_test", "world_test", "factions_test",
-        "translation_test", "contracts_test", "battle_input_test"),
+        "translation_test", "contracts_test", "battle_input_test", "coop_test"),
     [int]$TimeoutSec = 420
 )
 

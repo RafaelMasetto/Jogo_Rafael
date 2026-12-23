@@ -84,6 +84,9 @@ var level_lessons: Array = []
 ## Hiring price and daily wage (only for those who can be recruited).
 var hire_price := 0
 var wage := 0
+## Step 40a: whose fighter they are (Players, an index into Game.players; 0: the captain's, or the only player's). Only the
+## company's; saved from version 66.
+var player := 0
 ## How they feel about the company (step 15a, see Mood): 0 to 100, apart from battle morale. Only the company's.
 var mood := Mood.START
 ## Step 30b: the days in a row they went to bed without eating (0: fed). Only the company's; saved from version 52.
@@ -2122,6 +2125,7 @@ const SAVE_FIELDS := [
 	"level", "xp", "level_ups", "skill_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
 	"mood", "joined_day", "grudge", "home_region", "days_from_home", "hungry_days",
 	"last_watch", "tired_until",  # step 36d (save version 64)
+	"player",  # step 40a (save version 66)
 ]
 
 

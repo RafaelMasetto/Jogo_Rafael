@@ -37,14 +37,15 @@ or just open `project.godot` in an installed Godot 4.7.
 | Contract (what to do, the target, who pays, days left, progress) | `J` or the contract button in the top bar |
 | Glory and relations (the company's fame, standing with every house and settlement, latest deeds) | `H` or the ★ button in the top bar |
 | Help (every tip, to read again) | `F1`, or in the menu |
-| Menu (save, load, help, main menu, quit) | `Esc` |
+| Menu (save, load, players, help, main menu, quit) | `Esc` |
 
 - **A new world every campaign.** *New campaign* opens the **world setup**:
   - presets (*Small*, *Medium*, *Large*, *Frozen North*, *Civilized*, *Wild Lands*) fill the sliders;
   - sliders set the map size (56x36, 80x50 or 110x70), water, snow, desert, forest and mountain shares,
     the number of rivers, cities, towns, villages, castles and noble houses, and how many enemies roam;
   - the **seed** repeats a world (*New seed* picks another);
-  - a **preview** of the map updates as you change things.
+  - a **preview** of the map updates as you change things;
+  - **How many players?** one, or two sharing the company (see *Playing together*).
 - **Climate and regions** follow the lore compass: snow in the north, desert in the south, and six regions
   (the Heartlands in the middle, the North, the West, the East, the South and the Desert). Names of settlements
   and houses come from their region (Norse names in the north, Celtic in the west, and so on).
@@ -387,6 +388,27 @@ or just open `project.godot` in an installed Godot 4.7.
   rules there.
 - The wounded stay wounded after the battle. Those who fall in combat may be rescued alive, but **injured**
   (see *Battle*); those who die are gone for good.
+
+### Playing together
+
+Step 40a (`docs/coop.md`): **two people can play one company on the same PC**, passing the mouse around. Playing alone, none of this shows.
+
+- *New campaign* asks **How many players?** and their names (14 letters; one left empty is *Player 1* or *Player 2*). A campaign
+  already begun becomes a shared one, and back, from the menu (`Esc`, *Players*); the window also lists whose fighter is whose. A new company
+  after a defeat keeps the same players.
+- **Each fighter has a player**, who gives their orders in battle and spends their level-up points. The first four are shared out in turn;
+  whoever joins (hired, or through an event) goes to the player with the fewest fighters (level, the captain's); somebody back from
+  being away returns to their own player. *Hand to NAME*, on the Company screen's sheet, hands a fighter over at any time.
+- Going from one player to two shares everybody out in turn, those away too; going back to one makes them all yours. A new name moves nobody.
+- **Everything else is everybody's**: the gold, the stash, the supplies, the road. The first player is the **captain** and has the last word on the
+  road, the contracts, the hiring and the retreat. **The game enforces none of it**: it only shows whose turn it is. The enemies are the same.
+- **The colours**, the captain's blue and the other's pink (`Players.COLORS`): a stripe on the list and the name on the sheet in the
+  Company screen; in battle the ring at the fighter's feet, a stripe under their portrait in the turn order, the name on the side panel and on
+  the full sheet. The allies' green, the enemy's red and the gold of whoever must survive stay as they are.
+- **In battle**, when the next fighter is another player's, their name comes up over the board in their colour ("Ana: Walter's turn") for
+  a second, whatever the animation speed. It takes no clicks and nothing waits for it. The panicking are the AI's, as ever, and call nobody.
+- **After a battle** the end window lists the level ups by player.
+- To play with a friend who is not there, share the screen and the mouse with a program such as Parsec.
 
 ### Progression
 
@@ -1387,6 +1409,7 @@ and how many blows it holds (step 19e).
   new pool of whole branches, the same every time (seeded by the name), to choose again. Each combatant now saves
   the tree it learned on (`"skill_tree"`, `GameData.SKILL_TREE_VERSION`), so the later parts of step 18 can do the
   same when they rework the branches. Kits (enemies, allies, escorts) keep their skills.
+- Version 66 (step 40a): who plays the campaign (`"players"`, their names) and each fighter's `"player"`; older saves are played alone.
 - Version 47 (step 23h-2): bows and crossbows need their quivers; the company's archers of an older save (and those away)
   get the plain one as it loads.
 - Version 46 (step 23h-1): each fighter's bag (`"bag"`: `[{"id", "lost"}]`) and the eighth slot, the usable item; older
@@ -2027,6 +2050,7 @@ scripts/
   data/world_names.gd         settlement and noble house names for each region
   data/loc.gd                 languages: the player's choice (Options) and Loc.t() for static functions
   data/display_settings.gd    window mode, window size and interface size (Options), kept in settings.cfg
+  data/players.gd             who plays the company (step 40a): names, colours, sharing the fighters out, their marks
   data/tips.gd                the tips (step 39a): their texts, which were read, on or off, kept in settings.cfg
   data/battle_settings.gd     how battles play (Options: the turn ending by itself), kept in settings.cfg
   world/world_settings.gd     world setup: map size, terrain shares, settlement counts, presets
@@ -2058,6 +2082,8 @@ scripts/
                               rules, bars, tooltips
   ui/tip_view.gd              the small window of a tip (step 39a)
   ui/help_view.gd             the Help window: every tip, by group (step 39c)
+  ui/players_picker.gd        *How many players?* and their names (step 40a): the new campaign's screen, the Players window
+  ui/players_view.gd          the Players window, from the menu (step 40a)
   ui/flames.gd                the mark of Prowess: a flame drawn in code and added to the font, for any text (22c)
   ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
                               a tooltip (with ui/icon_tooltip_button.gd)
@@ -2300,6 +2326,10 @@ tests/combat_test.tscn        automated test of line of sight, the Load (35a: th
                               tier, mending, old saves), the cleaver, flail and polearm (33b-2: their numbers, the
                               weapons moved, grievous wounds, Open the wound, the butcher's block, Whirl, the hook,
                               Cleave the helm, the branches)
+tests/coop_test.tscn          automated test of playing together (step 40a): names, fighters shared out, handed over and hired, a campaign
+                              shared halfway and back, the save, older and broken saves, the new campaign's question, the
+                              Players window, the marks in a real battle, the call of the next player, the level ups by
+                              player; and none of it for somebody alone
 tests/battle_input_test.tscn  automated test of the battle keys (Tab, Shift+Tab, Enter, F1, Esc) sent as real input,
                               the camera (34-0: the wheel, a right drag, a right click, the follow, Z) and the fog in a
                               real battle (34a: the veil, the hidden not drawn, the hooded ? in the turn order; 34b: a
@@ -2758,7 +2788,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--new-game`: skips the main menu and starts a new campaign
 - `--load=SLOT`: skips the menu and loads a save (`autosave`, `slot_1`, `slot_2`, `slot_3`)
 - `--negotiator-ai`: the negotiator's AI on for this run only, the setting untouched (step 28d; it needs the plugin and
-  the model). `tests/negotiator_ai_try.tscn` (not one of the eight suites) plays five rounds through the real model and
+  the model). `tests/negotiator_ai_try.tscn` (not one of the nine suites) plays five rounds through the real model and
   prints what it read, what the rules did, what the giver said and the time
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
 - `--open-menu=pause|save|load|company|skills|quest|setup|options|help`: opens that window on startup (useful with
@@ -2800,6 +2830,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--show-tip=NAME`: shows the tooltip of the visible control of that name, as if hovered, in the HUD's own panel
   under it (Godot draws a real tooltip only for a real mouse); the window shots `tip_standing`, `tip_glory`, `tip_stat`
   and `tip_battle` use it for the longest tooltips
+- `--players=NAME,NAME`: a new campaign, or the standalone battle, shared between them (step 40a; in a screenshot the call of the next
+  player stays up); `--open-menu=players` opens the Players window
 - `--stash=IDS`: with `--new-game`, the stash starts with these items (comma-separated ids, e.g.
   `--stash=axe,wooden_shield,bone_amulet`; the Company screen's window shots use it; trade goods and valuables too, 32f)
 - `--bag=IDS`: with `--new-game`, the first member's bag starts with these items (step 23h-1; the Company screen's window
@@ -2914,6 +2946,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://test
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/translation_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/contracts_test.tscn
 tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/battle_input_test.tscn
+tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/coop_test.tscn
 ```
 
 Or all of them, each with a time limit, through `tools\run_tests.ps1` (step 23f; `-Suites a,b` for some, `-TimeoutSec N`):
@@ -2922,9 +2955,9 @@ that runs past its limit (only the Godot it started), prints the script errors a
 Godot is running tests, and ends with one line per suite (exit code 1 if any failed).
 
 They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMBAT TEST: PASSED`,
-`WORLD TEST: PASSED`, `FACTIONS TEST: PASSED`, `TRANSLATION TEST: PASSED`, `CONTRACTS TEST: PASSED` and
-`BATTLE INPUT TEST: PASSED`. The tests
-always run in English, whatever language is chosen in Options. Run the save, progression, combat and contracts
+`WORLD TEST: PASSED`, `FACTIONS TEST: PASSED`, `TRANSLATION TEST: PASSED`, `CONTRACTS TEST: PASSED`,
+`BATTLE INPUT TEST: PASSED` and `COOP TEST: PASSED`. The tests
+always run in English, whatever language is chosen in Options. Run the save, progression, combat, contracts and co-op
 tests one after another, never at the same time: they share the test save folder.
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
 (levels and skills to spend, reinforced shield, mail chausses and a medallion, a wounded member, full stash with a ring and an amulet) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.

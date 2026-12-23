@@ -37,6 +37,7 @@ extends Node
 ##   --mouse=X,Y          puts the mouse at that screen point before the screenshot (see --screenshot)
 ##   --world=PRESET       world preset for new campaigns: small, medium (default), large,
 ##                        frozen_north, civilized, wild_lands
+##   --players=NAME,NAME  a new campaign, or the standalone battle, shared between them (step 40a)
 ##   --cart-attack        a merchant's cart near the company, bandits upon it (for screenshots, step 32b)
 ##   --trouble            the start settlement's first attachments held by a band and burnt (for screenshots, step 32c)
 ##   --world-seed=N       generates the same world every time (like --seed, for the map only)
@@ -105,6 +106,8 @@ const OFFER_DAYS := 5
 var rng := RandomNumberGenerator.new()
 var world: WorldState = null
 var company: Array = []
+## Step 40a: the names of the people playing this company together (Players), the captain first; empty when somebody plays alone.
+var players: Array = []
 ## Stash: stored items (ids from GameData.WEAPONS / ARMORS) that nobody is using.
 var stash: Array = []
 ## Step 30: the company's food, tools and medicine (Supplies: entries of {kind, units, spoils}), apart from the gear.
@@ -268,6 +271,8 @@ var debug_hungry := 0
 var debug_day := 0
 ## --stash=IDS: items a new campaign's stash starts with.
 var debug_stash: Array = []
+## --players=NAME,NAME: a new campaign, or the standalone battle, is shared between them (step 40a).
+var debug_players: Array = []
 ## --bag=IDS: items a new campaign's first member carries in the bag (step 23h-1).
 var debug_bag: Array = []
 ## --show-tip=NAME: the control whose tooltip the HUD shows as if hovered (window shots).
@@ -350,6 +355,8 @@ func _ready() -> void:
 			debug_show_tip = arg.get_slice("=", 1)
 		elif arg.begins_with("--stash="):
 			debug_stash = Array(arg.get_slice("=", 1).split(",", false)).filter(func(id): return Goods.is_known(str(id)) or not GameData.item(str(id)).is_empty())
+		elif arg.begins_with("--players="):  # step 40a
+			debug_players = Players.clean(Array(arg.get_slice("=", 1).split(",")))
 		elif arg.begins_with("--bag="):
 			debug_bag = Array(arg.get_slice("=", 1).split(",", false)).filter(func(id): return not GameData.item(str(id)).is_empty())
 		elif arg.begins_with("--away="):
@@ -464,7 +471,8 @@ func _ready() -> void:
 
 ## Starts a new campaign in a world made from "settings" (null: the --world flags or the Medium preset).
 ## A fixed seed in the settings (or --seed) gives the same world every time.
-func new_campaign(settings: WorldSettings = null) -> void:
+## "names": the people playing it together (step 40a; none: somebody alone, or the --players flag's).
+func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 	if settings == null:
 		settings = debug_world_settings()
 	if settings.world_seed > 0:
@@ -484,6 +492,8 @@ func new_campaign(settings: WorldSettings = null) -> void:
 		company.append(Combatant.create_recruit(background_id, rng))
 	for m in company:
 		m.home_region = region_here()  # step 22a: where the Homesick long to be
+	players = Players.clean(names if not names.is_empty() else debug_players)
+	Players.share_out(company)  # step 40a
 	if debug_grant_xp > 0:
 		# Its own dice, so the world and the company stay the same as without the flag.
 		var dice := RandomNumberGenerator.new()
@@ -815,7 +825,23 @@ func join_company(m: Combatant) -> void:
 	m.joined_day = day()
 	m.home_region = region_here()  # step 22a: where the Homesick long to be
 	m.days_from_home = 0
+	m.player = Players.fewest()  # step 40a
 	company.append(m)
+
+
+## Step 40a: who plays this campaign from now on (the Players window). Another number of players shares everybody out
+## again, those away too; the same number only changes the names.
+func set_players(names: Array) -> void:
+	var before := players.size()
+	players = Players.clean(names)
+	if players.size() != before:
+		Players.share_out(company + away.map(func(a): return a["member"]) + kept.map(func(k): return k["member"]))
+
+
+## Step 40a: hands a fighter over to another player.
+func give_fighter(m: Combatant, player: int) -> void:
+	if player >= 0 and player < players.size():
+		m.player = player
 
 
 ## The region the company is in (-1 without a world): step 22a's Homesick.
@@ -3976,6 +4002,7 @@ func to_save_dict() -> Dictionary:
 		"rng_state": str(rng.state),
 		"world": world.to_dict(),
 		"company": members,
+		"players": players.duplicate(),  # step 40a (version 66)
 		"gold": gold,
 		"time_days": time_days,
 		"contracts": contracts.map(_contract_to_save),
@@ -4106,6 +4133,10 @@ func apply_save_dict(d: Dictionary) -> bool:
 			var m := Combatant.from_dict(k["member"])
 			if m != null:
 				kept.append({"member": m, "day": int(k.get("day", day()))})
+	# Step 40a (version 66): who plays it; an older save is played alone, and every fighter must be somebody's.
+	players = Players.clean(d.get("players"))
+	for m in company + away.map(func(a): return a["member"]) + kept.map(func(k): return k["member"]):
+		m.player = clampi(m.player, 0, maxi(0, players.size() - 1))
 	town_visits = {}
 	var saved_visits = d.get("town_visits", null)
 	if saved_visits is Dictionary:
@@ -4239,6 +4270,7 @@ func leave_to_menu() -> void:
 func _clear_campaign() -> void:
 	world = null
 	company.clear()
+	players = []
 	pending_battle = {}
 
 

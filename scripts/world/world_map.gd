@@ -217,6 +217,8 @@ func _ready() -> void:
 			hud.show_save_slots("load", hud.show_pause_menu)
 		elif Game.open_menu == "options":
 			hud.show_options()
+		elif Game.open_menu == "players":  # step 40a
+			hud.show_players()
 		Game.open_menu = ""
 
 
@@ -567,7 +569,7 @@ func sell_treasure(town: Town, contract_id: int) -> void:
 
 
 func start_new_campaign() -> void:
-	Game.new_campaign()
+	Game.new_campaign(null, Game.players)  # step 40a: played by the same people
 	get_tree().reload_current_scene()
 
 
@@ -612,7 +614,7 @@ func _on_escape() -> void:
 			open_pause_menu()
 		"pause":
 			close_pause_menu()
-		"slots", "company", "market", "options", "quest", "relations", "watch", "help":
+		"slots", "company", "market", "options", "quest", "relations", "watch", "help", "players":
 			hud.modal_back()
 		"town":
 			leave_town()

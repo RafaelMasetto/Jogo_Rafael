@@ -9,6 +9,8 @@ const PIXELLAB_SCALE := 0.75
 var sprite: Sprite2D
 var ring_color := Color.WHITE
 var badge := ""          # short text under the token: the company's size, or a word for a warband's
+## Step 44a: a warband's word is red the more of them there are than of the company (BandSize.color).
+var badge_color := Color(1, 0.92, 0.85)
 ## Step 32b: the text stands over the token (a cart under attack, with its robbers' own word below).
 var badge_above := false
 ## A contract's target: the kind of contract (ContractTypes), whose marker floats over it; "" for none.
@@ -68,4 +70,4 @@ func _draw() -> void:
 		# Wide enough for a word ("Throngs", "Multidões"), centred under the token.
 		var at := Vector2(-50, -30 if badge_above else 26)
 		draw_string_outline(font, at, badge, HORIZONTAL_ALIGNMENT_CENTER, 100, 13, 4, Color(0.05, 0.03, 0.03))
-		draw_string(font, at, badge, HORIZONTAL_ALIGNMENT_CENTER, 100, 13, Color(1, 0.92, 0.85))
+		draw_string(font, at, badge, HORIZONTAL_ALIGNMENT_CENTER, 100, 13, badge_color)

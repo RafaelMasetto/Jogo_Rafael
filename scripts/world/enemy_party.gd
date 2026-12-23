@@ -20,7 +20,15 @@ var tier := 0
 var faction := "bandits"
 ## The lair it came from (Lair.id), or -1.
 var lair_id := -1
-var army: Array = []         # class ids (see GameData.KITS)
+## Its list of class ids (GameData.KITS): who they are, and how many for the company it was tuned for. How many there are now, against this
+## company: fielded() and headcount() (step 44a, BandSize).
+var army: Array = []
+## Its own size (BandSize.KINDS), its share of the usual number, its own number if it does not scale (0: it does); and whether
+## "army" is simply who is there: whoever is left after a fight, and the bands of older saves.
+var size := "even"
+var share := 1.0
+var own := 0
+var numbered := false
 var leader: Combatant        # used only for the token's look
 var pos := Vector2.ZERO
 var home := Vector2i.ZERO
@@ -83,6 +91,39 @@ func chief_class() -> String:
 	return ""
 
 
+## Step 44a: its own size, rolled once (BandSize.roll).
+func set_size(rolled: Dictionary) -> void:
+	size = str(rolled["size"])
+	share = float(rolled["share"])
+	own = int(rolled["own"])
+
+
+## How many of them this company would meet now.
+func headcount() -> int:
+	return army.size() if numbered else BandSize.count(army.size(), tier, Game.company.size(), share, own)
+
+
+## Who they would be: "army", with as many as there are now.
+func fielded() -> Array:
+	return army.duplicate() if numbered else BandSize.field(army, headcount())
+
+
+## How many of them a contract pays for (BandSize.PAY_SHARE).
+func paid_count() -> int:
+	return army.size() if numbered else BandSize.paid_count(army.size(), tier, Game.company.size(), share, own)
+
+
+## After a fight they are whoever is left.
+func left_with(who: Array) -> void:
+	army = who
+	numbered = true
+
+
+## Its speed on the map: "tiles" a day, less for the largest bands.
+func pace(tiles: float) -> float:
+	return tiles * (1.0 if numbered else BandSize.pace(size, own))
+
+
 func faction_name() -> String:
 	return GameData.faction_name(faction)
 
@@ -93,12 +134,12 @@ func strength_name() -> String:
 
 ## E.g. "3 Raiders, 1 Raider Archer" (exact: not shown to the player before a fight, see rough_army).
 func army_summary() -> String:
-	return summarize(army)
+	return summarize(fielded())
 
 
-## What the player is told about the warband: "Few (Raiders, Raider Archers)", no numbers.
+## What the player is told about the warband: "Few (Raiders, Raider Archers), fewer than the company", no numbers.
 func rough_army() -> String:
-	return rough_summary(army)
+	return "%s, %s" % [rough_summary(fielded()), BandSize.against_text(headcount(), Game.company.size())]
 
 
 ## A rough word for how many there are (GameData.size_word) and the kinds of fighters among them,
@@ -170,7 +211,7 @@ func update(dd: float, world: WorldState, player_pos: Vector2, can_detect: bool,
 		idle_left = rng.randf_range(0.3, 0.8)
 
 	if mode != Mode.IDLE:
-		var speed := CHASE_SPEED if mode == Mode.CHASE else WANDER_SPEED
+		var speed := pace(CHASE_SPEED if mode == Mode.CHASE else WANDER_SPEED)
 		pos = world.travel(pos, path, speed * dd)
 
 
@@ -214,7 +255,7 @@ func _hunt(dd: float, world: WorldState, now: float) -> bool:
 		path.append(cart.pos)
 		repath_left = 0.04
 	mode = Mode.WANDER
-	pos = world.travel(pos, path, CHASE_SPEED * dd)
+	pos = world.travel(pos, path, pace(CHASE_SPEED) * dd)
 	return true
 
 
@@ -249,7 +290,7 @@ func _go_to_place(dd: float, world: WorldState, now: float) -> bool:
 		path = world.find_path(pos, place["cell"])
 		path.append(goal)
 	mode = Mode.WANDER
-	pos = world.travel(pos, path, WANDER_SPEED * dd)
+	pos = world.travel(pos, path, pace(WANDER_SPEED) * dd)
 	if pos.distance_to(goal) < 2.0:
 		path = []
 		mode = Mode.IDLE
@@ -312,6 +353,10 @@ func to_dict() -> Dictionary:
 		"faction": faction,
 		"lair_id": lair_id,
 		"army": army.duplicate(),
+		"size": size,  # step 44a (save version 67)
+		"share": share,
+		"own": own,
+		"numbered": numbered,
 		"leader": leader.to_dict(),
 		"pos": SaveSystem.vec_to_array(pos),
 		"home": SaveSystem.cell_to_array(home),
@@ -346,6 +391,9 @@ static func from_dict(d: Dictionary) -> EnemyParty:
 	for kit_id in d.get("army", []):
 		if GameData.KITS.has(str(kit_id)):
 			p.army.append(str(kit_id))
+	var its_size := BandSize.clean(d)  # step 44a (version 67): an older save's band has the fighters it had
+	p.set_size(its_size)
+	p.numbered = its_size["numbered"]
 	var leader_data = d.get("leader")
 	if leader_data is Dictionary:
 		p.leader = Combatant.from_dict(leader_data)

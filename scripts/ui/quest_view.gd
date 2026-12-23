@@ -430,7 +430,8 @@ func _progress(c: Dictionary, giver: Town) -> Control:
 	var fight_detail: Control = null
 	var party := Game.contract_target(c)
 	var lair := Game.contract_lair(c)
-	var left := party.army.size() if party != null else (lair.garrison.size() if lair != null else 0)
+	# Step 44a: only once it has been fought is a band counted; before, its number goes with the company's.
+	var left := party.army.size() if party != null and party.numbered else lair.garrison.size() if lair != null and lair.numbered else 0
 	var band_size := int(c.get("army_size", 0))
 	if left > 0 and band_size > 0:
 		var fallen := band_size - left

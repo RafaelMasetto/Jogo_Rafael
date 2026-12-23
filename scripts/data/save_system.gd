@@ -126,7 +126,9 @@ extends RefCounted
 ## v65: a warband's "wary_until" (step 36e: it saw through the company's ambush); older saves' bands are not.
 ## v66: playing together (step 40a): the campaign's "players" (their names; none: somebody plays alone) and each fighter's
 ## "player"; older saves are played alone.
-const SAVE_VERSION := 66
+## v67: warbands and garrisons that scale with the company (step 44a, BandSize): each one's "size", "share", "own" and "numbered"; older saves' keep
+## the fighters they had (new ones scale).
+const SAVE_VERSION := 67
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

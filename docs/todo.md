@@ -9,8 +9,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 - **Steps 42, 43 and 44: settlements' houses, pets, and a company without a limit** (the owner, 2026-12-23): `docs/facilities.md`, `docs/pets.md`, `docs/company_size.md`. The first two are settled in their main lines
   (a pet goes in the **usable-item slot**, a quiver or an animal; no limit to them; dead when it falls; the common market only Common gear, anything better extremely rare and dear). **Step 44 is new**: no limit to the company, held back
-  by money and food alone; warbands whose numbers scale with it, some less and some far more; a battlefield sized by the battle. **All three are settled with the owner.** **Nothing of any is in the game.** The order: **44a, 44b**, then **42a**, then **43a**.
-  **They start right after 40f** (the owner, 2026-12-23; they touch the same files); **40g, Steam, is left for later.**
+  by money and food alone; warbands whose numbers scale with it, some less and some far more; a battlefield sized by the battle. **All three are settled with the owner.** The order: **44a, 44b**, then **42a**, then **43a** (40g, Steam, is left for later).
+  **44a, warbands that scale, is done** (2026-12-23, save version 67). **Next: 44b**, the limit of ten gone and a battlefield sized by the battle (until then no side has more than 30: `BandSize.MOST`).
+  **Worth a look in play**: whether the sizes are told well enough to choose one's fights, whether Orcs at *Strong* are too hard now for eight or ten (2 of 4 won in the runs), whether a host is fun to run from.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (`docs/world_map_overhaul.md`; the
   owner: "way too bare bones... loads of new tiles for everything"): mountains of many sizes that join into ranges, seamless woods, swamps as a new terrain, all from Gemini.
   **Nothing of it is in the game yet**: the plan is a draft (the swamps' rules are suggestions for the owner), and the temperate lands' eleven pictures are written
@@ -573,6 +574,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 44a, warbands that scale with the company** (2026-12-23, save version 67; `docs/company_size.md`, the README's *Warbands grow with the company*). A band's list of fighters is multiplied by the company's size over
+  the size it was tuned for (5 up to Strong, 8 above), counted when they meet, and by a size of its own: stragglers, small, usual, large, a host, or a number that does not scale. Lairs, raids, escorts' ambushes and events'
+  fights by the same rule. Only numbers grow; leaders one for each doubling. Whoever is left after a fight is not joined by others.
+  - **On the map**: the band's word is pale, amber or red by how they stand to the company, the tooltip and the windows say it in words, and what size of band it is. **Never a number**, as the owner settled before (the design's
+    "about 28 of them" became "about twice the company"). Large bands are a tenth slower, hosts a quarter; hosts from day 10, never near the campaign's first settlement.
+  - **Pay**: a contract pays for the band's own size, but for half of what the company's adds (the rest of the money is 44c's). A raid's size is settled when its contract is posted, and is never a host.
+  - **Runs** (AI on both sides, 4 seeds, level 5, strength 2; list as it was against scaled): a company of 5 won 4 of 4 against bandits and 1 of 4 against orcs; of 8, 4 and 4 with the old lists, 4 and 2 scaled; of 10, 4 and 4, then 4 and 2.
+    So the fight stays about as hard as it was tuned to be, where ten used to win nearly untouched. Deadly bands at level 9 (3 seeds each, too few to lean on): 4 people won 4 of 6, 8 won 2, 10 won 1. A new company of four won 12 of 12 against Weak and Medium
+    bands (11 of 12 before).
+  - `--band-size=KIND` for the standalone battle, `-BandSize` for the balance runs. The coop records are recorded again (the battle's script changed): **`coop_check.ps1` on the work PC as before**.
+  - **Tests**: the factions test (the rule, how often each size comes, every people at many sizes, the leaders, the pace, the words, the saves, lairs, a young world without hosts), the contracts test by the new counts.
 - **Step 40f, the friend's hands on the campaign** (2026-12-23, no new save version; `docs/coop.md`, the README's *Playing together*, with the table of who does
   what). The gear, bag, levels and skills of their own fighters; buying, selling and the smith where the company is; `Space` stops the company or lets it
   go on; an event opens on both screens and the friend's wish shows beside the choice; `M` points at a place, on the map and in battle. Time stands still
@@ -4529,5 +4541,5 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     first two dogs; **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order of 42, 43 and 44
     is in `docs/pets.md`.
 44. **A company without a limit** (the owner, 2026-12-23: "as big as he wants, with the only constraints being supplies and money... hostile warbands also should NOT have fixed number of units and scale with the company", as in
-    Wartales). **Settled** in `docs/company_size.md`. Parts: **44a** warbands that scale, each with a size of its own; **44b** the limit gone, a board sized by the battle, the lists and windows; **44c** pay, loot and wages at every size; **44d** choosing who fights, and fighters
+    Wartales). **Settled** in `docs/company_size.md`. Parts: ~~**44a** warbands that scale, each with a size of its own~~ (done 2026-12-23); **44b** the limit gone, a board sized by the battle, the lists and windows; **44c** pay, loot and wages at every size; **44d** choosing who fights, and fighters
     handed to the AI. Before the pets and the shops, whose numbers rest on it.

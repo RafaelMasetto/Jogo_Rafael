@@ -48,6 +48,7 @@ func _ready() -> void:
 	_test_late_beasts()
 	_test_beast_actions()
 	_test_boars()  # step 26
+	_test_band_sizes()  # step 44a
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -72,6 +73,108 @@ func _world(preset: String, seed_value: int) -> WorldState:
 	var w := WorldState.new()
 	w.generate(rng, WorldSettings.from_preset(preset))
 	return w
+
+
+## Step 44a (BandSize): warbands and garrisons scale with the company, each with a size of its own; the few stay few; whoever is
+## left after a fight is not joined by others; what a contract pays; the words; the saves.
+func _test_band_sizes() -> void:
+	# The rule: the list times the company over the size it was tuned for; a small company meets fewer, to half at the least.
+	_check(BandSize.count(7, 2, 5) == 7 and BandSize.count(7, 2, 8) == 11 and BandSize.count(7, 2, 20) == 28 and BandSize.count(7, 2, 4) == 6,
+		"Raiders against 5, 8, 20 and 4")
+	_check(BandSize.count(8, 4, 8) == 8 and BandSize.count(8, 4, 4) == 4 and BandSize.count(8, 4, 1) == 4, "Robber knights are tuned for 8; half the list at the least")
+	_check(BandSize.count(7, 2, 8, 0.5) == 6 and BandSize.count(7, 2, 8, 2.0) == 22, "stragglers and a host of them")
+	_check(BandSize.count(13, 2, 30, 2.5) == BandSize.MOST, "never more than the board has room for")
+	_check(BandSize.count(7, 2, 5, 1.0, 12) == 12 and BandSize.count(7, 2, 20, 1.0, 12) == 12, "a number of its own does not scale")
+	_check(BandSize.count(3, 0, 4, 0.5) == 2 and BandSize.count(1, 0, 4, 0.5) == 1 and BandSize.count(7, 2, 0) == 7, "two at the least; no company: the list")
+	# Its size: every kind turns up about as often as it should; hosts only where they may be; a garrison never keeps to a number.
+	var dice := _seeded(44)
+	var seen := {}
+	for i in 4000:
+		var r := BandSize.roll(dice, 3, 8, true)
+		seen[r["size"]] = int(seen.get(r["size"], 0)) + 1
+		var span: Array = BandSize.OWN_NUMBERS[3]
+		if (r["size"] == "own") != (int(r["own"]) > 0) or (int(r["own"]) > 0 and (int(r["own"]) < int(span[0]) or int(r["own"]) > int(span[1]))) \
+				or (r["size"] == "host" and (float(r["share"]) < 2.0 or float(r["share"]) > 2.5)):
+			_check(false, "a size out of its bounds: %s" % [r])
+			break
+	for kind in BandSize.KINDS:
+		_check(absf(int(seen.get(kind, 0)) / 40.0 - float(BandSize.KINDS[kind]["weight"])) < 3.0, "%s: %d of 4000" % [kind, int(seen.get(kind, 0))])
+	var quiet := true
+	for i in 1000:
+		var early := BandSize.roll(dice, 5, 11, false)
+		var lair := BandSize.roll(dice, 5, 11, true, true)
+		quiet = quiet and early["size"] != "host" and int(early["own"]) <= 11 and lair["size"] != "own"
+	_check(quiet, "no hosts and no great number of their own in the first days, no garrison with one at all")
+	# Who they are: every faction and strength at many sizes: the number asked for, only its own kits, its leader there, the few few.
+	for faction in GameData.FACTIONS:
+		for tier in GameData.MAX_TIER + 1:
+			var list := GameData.roll_army(faction, tier, _seeded(tier))
+			var few := list.filter(func(k): return BandSize.is_few(k))
+			var ok := BandSize.field(list, list.size()) == list
+			for n in [2, 4, list.size() + 1, list.size() * 2, 30]:
+				var there := BandSize.field(list, n)
+				var heads := there.filter(func(k): return BandSize.is_few(k)).size()
+				ok = ok and there.size() == n and there.all(func(k): return list.has(k)) and there == BandSize.field(list, n)
+				if few.size() < list.size():
+					ok = ok and (heads >= 1) == (not few.is_empty()) and heads <= few.size() + maxi(0, floori(log(float(n) / list.size()) / log(2.0))) + (0 if n >= list.size() else 1)
+			_check(ok, "%s %d: the band at other sizes" % [faction, tier])
+	var great := BandSize.field(["orc_warlord", "orc_warrior", "orc_warrior", "orc_axe_hurler"], 16)
+	_check(great.count("orc_warlord") == 3 and great.count("orc_warrior") > great.count("orc_axe_hurler") * 1.5, "four times the band: two more warlords, the rest as the list has them (%s)" % [great])
+	# A band on the map, against the company as it is now.
+	var kept := Game.company
+	Game.company = []
+	for i in 5:
+		Game.company.append(Combatant.create_recruit("farmer", _rng))
+	var band := EnemyParty.create(901, 2, _seeded(5), "bandits")
+	_check(band.headcount() == band.army.size() and band.fielded() == band.army, "five fighters meet the list as it is")
+	Game.company.append_array(Game.company.duplicate())
+	_check(band.headcount() == band.army.size() * 2 and band.fielded().size() == band.headcount(), "ten meet twice as many")
+	_check(band.paid_count() == roundi(band.army.size() * 1.5), "and a contract pays for half of what the company's size added")
+	var fast := band.pace(16.0)
+	band.set_size({"size": "host", "share": 2.0, "own": 0})
+	_check(band.headcount() == BandSize.count(band.army.size(), 2, 10, 2.0) and band.pace(16.0) == fast * 0.75, "a host: twice that, a quarter slower")
+	_check(band.rough_army().ends_with("several times the company") or band.rough_army().ends_with("about twice the company"), "in words: %s" % band.rough_army())
+	_check(BandSize.against_text(3, 10) == "far fewer than the company" and BandSize.against_text(8, 10) == "fewer than the company"
+		and BandSize.against_text(10, 10) == "about as many as the company" and BandSize.against_text(15, 10) == "more than the company"
+		and BandSize.against_text(20, 10) == "about twice the company" and BandSize.against_text(30, 10) == "several times the company", "the words for a number against the company's")
+	_check(BandSize.color(10, 10) != BandSize.color(15, 10) and BandSize.color(15, 10) != BandSize.color(20, 10), "and the colours")
+	# Saved, with its size; an older save's band has the fighters it had, and so has one that fought.
+	var again := EnemyParty.from_dict(JSON.parse_string(JSON.stringify(band.to_dict())))
+	_check(again.size == "host" and again.share == 2.0 and not again.numbered and again.fielded() == band.fielded(), "a band's size is saved")
+	var old := band.to_dict()
+	for key in ["size", "share", "own", "numbered"]:
+		old.erase(key)
+	var aged := EnemyParty.from_dict(old)
+	_check(aged.numbered and aged.fielded() == band.army, "an older save's band keeps the fighters it had")
+	band.left_with(["raider", "raider"])
+	_check(band.headcount() == 2 and band.fielded() == ["raider", "raider"] and band.pace(16.0) == 16.0
+		and EnemyParty.from_dict(JSON.parse_string(JSON.stringify(band.to_dict()))).headcount() == 2, "whoever is left after a fight is not joined by others")
+	# Lairs the same; their ranks fill again when they grow with the stage.
+	var w := _world("medium", 4401)
+	var lair: Lair = w.lairs[0]
+	lair.set_size({"size": "large", "share": 1.5, "own": 0})
+	_check(lair.headcount() == BandSize.count(lair.garrison.size(), lair.fight_tier(), 10, 1.5) and lair.fielded().size() == lair.headcount(), "a garrison scales")
+	var lair_again := Lair.from_dict(JSON.parse_string(JSON.stringify(lair.to_dict())))
+	_check(lair_again.size == "large" and lair_again.headcount() == lair.headcount(), "and is saved with its size")
+	lair.left_with([lair.garrison[0]])
+	_check(lair.headcount() == 1, "after a fight, whoever is left")
+	w.player_pos = Vector2(-99999, -99999)
+	w._grow_lairs(2)
+	_check(not lair.numbered and lair.headcount() > 1, "and a stronger garrison comes to it with the next stage")
+	# A new world's bands: sizes of many kinds, no host in the first days; from day 10 on there may be one, but not by the first settlement.
+	_check(w.parties.all(func(p): return p.size != "host" and (p.own == 0 or p.own <= maxi(BandSize.LEAST, p.army.size()))), "no host on the first day")
+	var sizes := {}
+	var hosts_far := true
+	for i in 400:
+		var p := w.spawn_party(_rng, 1, "bandits", null, 20.0)
+		if p != null:
+			sizes[p.size] = true
+			hosts_far = hosts_far and (p.size != "host" or Vector2(p.home).distance_to(Vector2(w.towns[0].cell)) >= BandSize.HOST_GAP)
+	_check(sizes.size() == BandSize.KINDS.size() and hosts_far, "later all kinds roam (%s), the hosts far from where the campaign began" % [sizes.keys()])
+	# Every kind has its tooltip, a lair's too.
+	for kind in BandSize.KINDS:
+		_check(BandSize.tip(kind, 20 if kind == "own" else 0, false) != "" and BandSize.tip(kind, 0, false, true) != "", "%s: a tooltip" % kind)
+	Game.company = kept
 
 
 # ------------------------------------------------------------------ warbands and combatants

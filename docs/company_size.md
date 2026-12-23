@@ -3,7 +3,7 @@
 The owner (2026-12-23): no limit at all to how many the company holds: "as big as he wants, with the only constraints being supplies and money", as in Wartales; and **hostile warbands with no fixed
 number of fighters, but scaled to the company**.
 
-**Settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. Nothing of it is in the game yet.
+**Settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **44a is in the game** (2026-12-23, save version 67); the rest is not yet.
 
 ## How it is today
 
@@ -37,7 +37,7 @@ This goes crosswise with strength: a Weak host is a mob of thugs, Legendary stra
 
 **A strong band must be seen coming, and be escaped**, or it is only bad luck:
 
-- The map says its size beside its strength, in the word and in colour, and hovering gives a rough count against the company's: "about 28 of them, 12 of you".
+- The map says its size in a word and a colour, and hovering says how they stand to the company: "about twice the company". Never a number (the owner's older rule; the draft had "about 28 of them, 12 of you").
 - **The larger, the slower**: a large band marches a tenth slower, a host a quarter. The company outruns any host.
 - Hosts begin to roam on day 10, never near the settlement where the campaign starts, and never fall on a sleeping camp in the early days.
 - **It pays**: loot comes from each of them, and a contract against a host says so and pays for its size.
@@ -49,6 +49,7 @@ And the rest:
 - **Counted when the fight begins**, not when the band appears: nobody gains by hiring after they have seen it. The map tells the band's name and strength; the number shown is the one the company would meet now.
 - **Who counts**: everyone who goes into the battle. A pet counts as half. The militia that comes to help does not: it is a reward.
 - **A small company meets fewer**: the even number goes down with it, to half the list at the least, and the band's own size counts on top. So a company of four of the best is a way to play too.
+- Until 44b no side has more than 30: the board has no room for more.
 - Raids, ambushes, night attacks and events' fights by the same rule. A lair has a size of its own too, but never keeps to a number: it is what the company goes looking for.
 
 ## Money and food do the limiting
@@ -88,7 +89,7 @@ Co-op messages keep a bound (200), only so that nonsense from afar is refused.
 
 ## The parts
 
-- **44a. Warbands that scale**: the rule, each band's own size, lairs and events, the map's words and counts, the hosts' slower march; the limit still 10. Balance runs with 4, 8 and 10 against today's.
+- ~~**44a. Warbands that scale**~~ (done 2026-12-23): the rule, each band's own size, lairs and events, the map's words and counts, the hosts' slower march; the limit still 10. Balance runs with 4, 8 and 10 against today's.
 - **44b. The limit goes**: every place that looks at it; the board sized by the battle and the farther view; nobody left out; the lists and windows.
 - **44c. Money**: pay, loot and wages at 5, 10, 20 and 30, by the march simulator and balance runs.
 - **44d. Choosing who fights**, and *On their own*.

@@ -39,7 +39,7 @@ static func set_up(name: String, dice: int) -> void:
 
 const CLEAN := {"autoplay": false, "autoplay_rounds": 0, "debug_retreat_round": 0, "debug_plain_ai": false, "debug_no_fog": false,
 	"debug_no_hiding": false, "debug_no_company_hiding": false, "debug_allies": [], "debug_skills": [], "debug_company_level": 1,
-	"debug_company_size": 0, "debug_company_gear": 0, "debug_company_armor": "", "debug_vip": false, "debug_battle_climate": "temperate",
+	"debug_company_size": 0, "debug_band_size": "", "debug_company_gear": 0, "debug_company_armor": "", "debug_vip": false, "debug_battle_climate": "temperate",
 	"debug_battle_terrain": "field", "debug_battle_hour": 12, "debug_ambush": false, "debug_laid": false, "debug_camp": "",
 	"debug_enemy_faction": "", "debug_enemy_tier": 2, "debug_players": []}
 

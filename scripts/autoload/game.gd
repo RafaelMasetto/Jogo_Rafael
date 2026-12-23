@@ -231,6 +231,9 @@ var debug_skills: Array = []
 var debug_company_level := 1
 ## --company-size=N (step 23e): the standalone battle's company has N people (the five backgrounds over again), up to MAX_COMPANY.
 var debug_company_size := 0
+## --band-size=KIND (step 44a): the standalone battle's enemies are as many as a band of that size (BandSize.KINDS) against its company; "":
+## the list as it is.
+var debug_band_size := ""
 ## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
 ## as a company buys it in the market: 1 the middle game's gear, 2 the late game's masterwork where it has some.
 var debug_company_gear := 0
@@ -405,6 +408,8 @@ func _ready() -> void:
 			debug_company_level = maxi(1, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--company-size="):
 			debug_company_size = clampi(int(arg.get_slice("=", 1)), 1, MAX_COMPANY)
+		elif arg.begins_with("--band-size="):
+			debug_band_size = arg.get_slice("=", 1)
 		elif arg.begins_with("--company-gear="):
 			debug_company_gear = maxi(0, int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--company-armor="):
@@ -1058,7 +1063,8 @@ func start_event_battle(fight: Dictionary) -> void:
 		return
 	event_now = {}
 	autosave()
-	var kits: Array = fight.get("kits", [])
+	var list: Array = fight.get("kits", [])
+	var kits := BandSize.field(list, BandSize.count(list.size(), Events.FIGHT_TIER, company.size()))  # step 44a
 	pending_battle = {
 		"party_id": -1, "lair_id": -1, "event": true,
 		"faction": str(fight.get("faction", "bandits")),
@@ -2094,11 +2100,11 @@ func accept_contract(town: Town, index := 0, signature: Array = []) -> bool:
 	elif ContractTypes.is_bring(c):
 		c["army_size"] = 0
 	elif lair != null:
-		c["army_size"] = lair.garrison.size()
+		c["army_size"] = lair.headcount()
 		c["faction"] = lair.faction()
 	else:
 		var target := world.party_by_id(int(offer["party_id"]))
-		c["army_size"] = target.army.size()
+		c["army_size"] = target.headcount()
 		c["faction"] = target.faction
 	_keep_estimate(c)
 	contracts.append(c)
@@ -2322,7 +2328,7 @@ func _start_escort(c: Dictionary, giver: Town) -> void:
 	var party := world.spawn_party_near(rng, int(c.get("tier", 1)), str(c.get("faction", "bandits")), world.world_to_cell(mid))
 	if party != null:
 		c["ambush_id"] = party.id
-		c["army_size"] = party.army.size()
+		c["army_size"] = party.headcount()
 
 
 ## Arriving at an escort's destination: the client is safe and pays at once; the settlement that
@@ -2388,7 +2394,7 @@ func _make_escort_offer(town: Town, dest: Town, type: String) -> Dictionary:
 	var faction: String = watchers[key % watchers.size()]
 	var info: Dictionary = ContractTypes.TYPES[type]
 	var reward := int(round(((80 + 30 * leagues + 100 * tier) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
-	var size: int = (GameData.FACTIONS[faction]["tiers"][tier] as Array).size()
+	var size := BandSize.count((GameData.FACTIONS[faction]["tiers"][tier] as Array).size(), tier, company.size())  # step 44a
 	var est := rough_estimate(tier, size, key)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = key
@@ -2454,9 +2460,15 @@ func _make_defense_offer(town: Town) -> Dictionary:
 	var tier := mini(top - (key % 2), maxi(0, Glory.max_target_tier(glory, town.kind)))
 	var raiders := WorldState.open_factions(ContractTypes.RAIDERS, time_days, glory)  # step 23g: who roams yet
 	var faction: String = raiders[key % raiders.size()]
-	var size: int = (GameData.FACTIONS[faction]["tiers"][tier] as Array).size()
+	# Step 44a: the raiders' own size, never a host nor a number of their own: the pay is settled before they come.
+	var list: int = (GameData.FACTIONS[faction]["tiers"][tier] as Array).size()
+	var size_dice := RandomNumberGenerator.new()
+	size_dice.seed = hash([key, "size"])
+	var its_size := BandSize.roll(size_dice, tier, list, false, true)
+	var size := BandSize.count(list, tier, company.size(), its_size["share"])
+	var paid := BandSize.paid_count(list, tier, company.size(), its_size["share"])
 	var info: Dictionary = ContractTypes.TYPES["defense"]
-	var reward := int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
+	var reward := int(round(((90 + 45 * paid + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
 	var est := rough_estimate(tier, size, key)
 	var days := ContractTypes.RAID_DAYS.x + key % (ContractTypes.RAID_DAYS.y - ContractTypes.RAID_DAYS.x + 1)
 	return {
@@ -2472,6 +2484,8 @@ func _make_defense_offer(town: Town) -> Dictionary:
 		"direction": 0,
 		"days": days,
 		"faction": faction,
+		"band_size": its_size["size"],
+		"band_share": its_size["share"],
 		"est_tier": est["tier_low"],
 		"est_size": est["size_band"],
 		"posted_day": day(),
@@ -2498,12 +2512,14 @@ func _start_raid(c: Dictionary, town: Town) -> void:
 		party = world.spawn_party_near(rng, int(c.get("tier", 1)), str(c.get("faction", "bandits")), town.cell)
 	if party == null:
 		return
+	if BandSize.KINDS.has(c.get("band_size")):  # step 44a
+		party.set_size({"size": c["band_size"], "share": float(c.get("band_share", 1.0)), "own": 0})
 	party.raid_cell = town.cell
 	party.raid_day = float(c.get("due_day", day())) + 0.5
 	party.mode = EnemyParty.Mode.RAID
 	c["party_id"] = party.id
 	c["party_name"] = party.display_name
-	c["army_size"] = party.army.size()
+	c["army_size"] = party.headcount()
 	c["leagues"] = maxi(1, roundi(party.pos.distance_to(town_pos) / WorldState.TILE / 3.0))
 	c["direction"] = _direction_index(party.pos - town_pos)
 
@@ -2846,7 +2862,7 @@ func offer_estimate(d: Dictionary) -> Dictionary:
 	var size := int(d.get("army_size", 0))
 	var party := world.party_by_id(int(d.get("party_id", -1))) if world != null else null
 	if size <= 0 and party != null:
-		size = party.army.size()
+		size = party.headcount()
 	var est := rough_estimate(int(d.get("tier", 1)), maxi(1, size), hash([int(d.get("party_id", 0)), str(d.get("town", ""))]))
 	if d.has("est_tier"):
 		est["tier_low"] = int(d["est_tier"])
@@ -3028,7 +3044,7 @@ func _upgrade_contract(c: Dictionary) -> void:
 	if not c.has("due_day"):
 		c["due_day"] = day() + contract_days(int(c.get("leagues", 6)))
 	if not c.has("army_size"):
-		c["army_size"] = target.army.size() if target != null else 0
+		c["army_size"] = target.headcount() if target != null else 0
 	if not c.has("faction"):
 		c["faction"] = target.faction if target != null else "bandits"
 	_keep_estimate(c)
@@ -3300,13 +3316,14 @@ func _target_key(d: Dictionary) -> String:
 func _make_offer(town: Town, party: EnemyParty, type := "warband", lair: Lair = null) -> Dictionary:
 	var town_pos := world.cell_center(town.cell)
 	var pos := world.cell_center(lair.cell) if lair != null else party.pos
-	var size: int = lair.garrison.size() if lair != null else party.army.size()
+	var size: int = lair.headcount() if lair != null else party.headcount()
+	var paid: int = lair.paid_count() if lair != null else party.paid_count()  # step 44a
 	var tier: int = lair.tier if lair != null else party.tier
 	var target_id: int = lair.id if lair != null else party.id
 	var info: Dictionary = ContractTypes.TYPES.get(type, ContractTypes.TYPES["warband"])
 	var leagues := maxi(1, int(round(pos.distance_to(town_pos) / WorldState.TILE / 3.0)))
 	# Standing with the settlement changes the pay (Reputation.factor).
-	var reward := int(round(((90 + 45 * size + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
+	var reward := int(round(((90 + 45 * paid + 100 * maxi(0, tier - 1)) * float(info["pay"]) + int(info["bonus"])) * price_factor(town) * Glory.pay_factor(glory)))
 	# The text is written when it is shown (contract_offer_text), in the player's language.
 	# Only rumours about its strength and size (see rough_estimate), the same each time it is read.
 	var est := rough_estimate(tier, size, hash([target_id, town.id, type]))
@@ -3539,6 +3556,8 @@ func where_now() -> Dictionary:
 ## Can "party" take the company by surprise at all? Not in the first days, nor soon after another surprise, nor while it is busy with a cart or
 ## an attachment, nor near a settlement whose militia comes, nor at the walls it raids.
 func _may_surprise(party: EnemyParty) -> bool:
+	if party.size == "host" and WorldState.stage(time_days, glory) == 0:
+		return false  # step 44a: a host is heard from afar while the land is quiet
 	var walls := {}
 	_raid_at_walls(walls, party)
 	return time_days >= Ambush.FIRST_DAYS and time_days - last_ambush >= Ambush.GAP_DAYS and not party.at_place \
@@ -3584,16 +3603,18 @@ func start_battle(party: EnemyParty, ambushed := false, night := "", laid := fal
 	autosave()  # if the game closes mid-fight, it goes back to just before it
 	if ambushed or night == "asleep":
 		last_ambush = time_days  # step 36c
+	var foes := party.fielded()  # step 44a: as many as this company meets
+	_count_target(open_contract_against(party.id), foes.size(), party.numbered)
 	pending_battle = {
 		"party_id": party.id,
 		"lair_id": -1,
 		"faction": party.faction,
 		"party_name": party.display_name,
-		"enemies": party.army.duplicate(),
+		"enemies": foes,
 		"tier": party.tier,
 		"terrain": world.battle_terrain(party.pos),
 		"climate": world.battle_climate(party.pos),
-		"loot": _roll_gold_loot(party.army),
+		"loot": _roll_gold_loot(foes),
 		"battle_seed": rng.randi(),
 		"ambush": ambushed,
 		"camp": night,
@@ -3607,9 +3628,15 @@ func start_battle(party: EnemyParty, ambushed := false, night := "", laid := fal
 		pending_battle["place"] = [party.place_town, party.place_index, party.place_deed]
 	_add_militia(pending_battle)
 	print("BATTLE: day=%.2f | %s (%s) | enemies=%d | company=%d | allies=%d" % [
-		time_days, party.display_name, party.strength_name(), party.army.size(), company.size(),
+		time_days, party.display_name, party.strength_name(), foes.size(), company.size(),
 		pending_battle.get("allies", []).size()])
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
+
+
+## Step 44a: how many a contract's target had when the company first met it, for the journal's word about the fallen.
+func _count_target(c: Dictionary, there: int, numbered: bool) -> void:
+	if not c.is_empty() and not numbered:
+		c["army_size"] = there
 
 
 ## Attacks a lair: the battle is against its garrison, on a crowded field; winning destroys it
@@ -3619,16 +3646,18 @@ func start_lair_battle(lair: Lair) -> void:
 		return
 	autosave()
 	var pos := world.cell_center(lair.cell)
+	var foes := lair.fielded()  # step 44a
+	_count_target(open_contract_at(lair.id), foes.size(), lair.numbered)
 	pending_battle = {
 		"party_id": -1,
 		"lair_id": lair.id,
 		"faction": lair.faction(),
 		"party_name": tr("the %s") % lair.kind_name().to_lower(),
-		"enemies": lair.garrison.duplicate(),
-		"tier": GameData.garrison_step(lair.faction(), lair.tier),  # step 33g: a people's lair fights as the warband it sends
+		"enemies": foes,
+		"tier": lair.fight_tier(),  # step 33g: a people's lair fights as the warband it sends
 		"terrain": "lair",
 		"climate": world.battle_climate(pos),
-		"loot": _roll_gold_loot(lair.garrison) + LAIR_HOARD * lair.tier * int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1)),  # step 29: the ant hill's gold
+		"loot": _roll_gold_loot(foes) + LAIR_HOARD * lair.tier * int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1)),  # step 29: the ant hill's gold
 		"battle_seed": rng.randi(),
 	}
 	if rng.randi_range(1, 100) > lair_sees(lair):  # step 36d
@@ -3638,7 +3667,7 @@ func start_lair_battle(lair: Lair) -> void:
 	_add_escort(pending_battle)
 	_add_militia(pending_battle)
 	print("BATTLE: day=%.2f | %s (lair, %s) | enemies=%d | company=%d | allies=%d" % [
-		time_days, lair.kind_name(), lair.strength_name(), lair.garrison.size(), company.size(),
+		time_days, lair.kind_name(), lair.strength_name(), foes.size(), company.size(),
 		pending_battle.get("allies", []).size()])
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
 
@@ -3906,14 +3935,14 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 					world.remove_lair(lair_id)
 					_lair_destroyed(lair)
 				else:
-					lair.garrison = holders
+					lair.left_with(holders)
 			var party := world.party_by_id(party_id)
 			if party != null:
 				var left: Array = report.get("enemies_left", []).filter(func(id): return GameData.KITS.has(str(id)))
 				if left.is_empty():
 					world.remove_party(party_id)
 				else:
-					party.army = left
+					party.left_with(left)
 					party.mode = EnemyParty.Mode.IDLE
 					party.idle_left = 0.6
 					party.path = []

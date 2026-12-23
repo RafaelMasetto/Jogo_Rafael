@@ -13,7 +13,7 @@ const LAST_PATH := "user://last_battle.json"
 
 ## The tester options that change a battle (Game's variables), kept as they were.
 const OPTIONS := ["autoplay", "autoplay_rounds", "debug_retreat_round", "debug_plain_ai", "debug_no_fog", "debug_no_hiding",
-	"debug_no_company_hiding", "debug_allies", "debug_skills", "debug_company_level", "debug_company_size", "debug_company_gear",
+	"debug_no_company_hiding", "debug_allies", "debug_skills", "debug_company_level", "debug_company_size", "debug_band_size", "debug_company_gear",
 	"debug_company_armor", "debug_vip", "debug_battle_climate", "debug_battle_terrain", "debug_battle_hour", "debug_ambush",
 	"debug_laid", "debug_camp", "debug_enemy_faction", "debug_enemy_tier", "debug_players"]
 ## What a battle reads of Game.pending_battle, besides its allies and who must survive.

@@ -250,7 +250,25 @@ or just open `project.godot` in an installed Godot 4.7.
 - **How many enemies:** before a fight the game never gives a number, only a word: *Few* (1–3), *Some* (4–8),
   *Many* (9–14), *Lots* (15–20), *Throngs* (21–30), *Hordes* (31–50) and *Legions* (more). It shows under each
   warband on the map, in the tooltips (with the kinds of fighters, never how many of each), in the encounter
-  windows and in the contracts (`GameData.SIZE_WORDS`).
+  windows and in the contracts (`GameData.SIZE_WORDS`). Beside it, how they stand to the company ("about twice the company"),
+  and the word on the map is pale, amber (more than the company) or red (twice as many or more).
+- **Warbands grow with the company** (step 44a, `BandSize`, `docs/company_size.md`): a band's list of fighters is multiplied by the
+  company's size over the size it was tuned for (5 up to Strong, 8 above), counted when they meet; half the list at the least, 30 at the
+  most until the battlefield grows (44b). **Only their number grows, never their level or gear**, and a band has hardly more
+  leaders: one for each doubling. Each band also has **a size of its own**, rolled when it appears and told by its tooltip:
+
+  | Size | Of the usual number | How often | On the march |
+  |---|---|---|---|
+  | Stragglers | half | 15% | |
+  | Small | three quarters | 20% | |
+  | Usual | as many | 30% | |
+  | Large | half again | 15% | a tenth slower |
+  | Host | 2 to 2.5 times | 5% | a quarter slower |
+  | Its own number | does not scale: 3 to 40, by its strength | 15% | slower from 18 and from 28 on |
+
+  Hosts roam from day 10, never with their home within 14 tiles of the settlement where the campaign began, and never take a sleeping camp by
+  surprise in the Early days. Garrisons scale too, with a size of their own, but none keeps to a number. **Whoever is left after a fight
+  is not joined by others.** A contract pays for its band's size, but only for half of what the company's own adds. Events' fights scale without a size.
 - **Settlements** come in four kinds:
 
   | Kind | Tavern | Market | Notes |
@@ -1488,6 +1506,8 @@ and how many blows it holds (step 19e).
 - Version 35 gave the fighting styles theirs (step 18c), the same way: the points back, a new pool.
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
+- Version 67 lets warbands and garrisons scale with the company (step 44a): each has its `"size"`, `"share"`, `"own"` number and
+  `"numbered"`. The bands and lairs of an older save keep the fighters they had; the new ones scale.
 - Version 33 added practice (step 22c): each person's `"practice"`, `"practice_deeds"` and the `"level_lessons"` of a
   level up waiting. Older saves start with none, and a level up waiting gets its two stats from the life before, the same
   every time (seeded by the name).
@@ -2119,6 +2139,7 @@ scripts/
   world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
                               levels, the merchants' carts, the texts
   world/night_watch.gd        the night watch (36d): who watches, what they see, the sleeping lairs
+  world/band_size.gd          how many a warband or garrison has against this company (44a): the rule, the sizes, the words
   world/ambush.gd             ambushes by bands (36c) and the company's own (36e): the chances, the eyes, the texts and tooltips
   world/lair.gd               lairs: kinds, where they show up, garrison, how many warbands they send out
   world/town.gd               settlements: villages, towns, cities and castles (recruits, market and contracts)
@@ -2944,6 +2965,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   enemy of a kit does, so the balance runs try the trees on both sides (`tools\balance_runs.ps1 -CompanyLevel 11`)
 - `--company-size=N`: (standalone battle) the company has N people (1 to 10), the five backgrounds over again (step 23e;
   `tools\balance_runs.ps1 -CompanySize 8`)
+- `--band-size=KIND`: (standalone battle) the enemies are as many as a band of that size against this company (`stragglers`, `small`, `even`,
+  `large`, `host`; without it, the list as it is; step 44a, `tools\balance_runs.ps1 -BandSize even`)
 - `--company-gear=N`: (standalone battle) every piece the company wears and holds at grade N on its own path (step 23e;
   33h: 1 Quality, 2 Professional, 3 Masterwork), as a late company wears it: light or no body armor becomes mail (the
   medium path), a bare head a helmet (`tools\balance_runs.ps1 -CompanyGear 2`). Since 33h an autoplay battle past 150

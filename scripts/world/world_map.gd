@@ -1062,6 +1062,7 @@ func _update_hover() -> void:
 	var party := _party_at(pos)
 	if party != null:
 		var lines: Array = ["%s  (%s, %s)" % [party.display_name, party.faction_name(), party.strength_name().to_lower()], tr("Numbers: %s") % party.rough_army()]
+		lines.append(BandSize.tip(party.size, party.own, party.numbered))  # step 44a
 		lines.append(strength_line(party.tier))  # step 21c
 		if band_line(party.faction, party.tier) != "":
 			lines.append(band_line(party.faction, party.tier))  # step 33g
@@ -1123,6 +1124,7 @@ func _update_hover() -> void:
 ## "Orc warcamp  (Very strong) / Garrison: ... / 1 of its warbands is out / Click to attack"
 func lair_tooltip(lair: Lair) -> String:
 	var lines: Array = ["%s  (%s)" % [lair.kind_name(), lair.strength_name()], tr("Garrison: %s") % lair.rough_garrison()]
+	lines.append(BandSize.tip(lair.size, 0, lair.numbered, true))  # step 44a
 	lines.append(tr("A lair sends warbands out until it is destroyed; destroying it wins Glory, its hoard and the standing of the settlements near it."))  # step 21c
 	if GameData.faction(lair.faction()).has("bands"):  # step 33g: its own step's warband, more of them
 		var step := GameData.garrison_step(lair.faction(), lair.tier)
@@ -1685,9 +1687,12 @@ func _sync_tokens() -> void:
 		token.position = party.pos
 		var against := Game.open_contract_against(party.id)
 		var marker := ContractTypes.type_of(against) if not against.is_empty() else ""
-		var badge := GameData.size_word(party.army.size())  # never the exact number
-		if token.marker != marker or token.badge != badge:
+		var there := party.headcount()
+		var badge := GameData.size_word(there)  # never the exact number
+		var badge_color := BandSize.color(there, Game.company.size())  # step 44a
+		if token.marker != marker or token.badge != badge or token.badge_color != badge_color:
 			token.marker = marker
+			token.badge_color = badge_color
 			token.badge = badge
 			token.queue_redraw()
 	_sync_carts()

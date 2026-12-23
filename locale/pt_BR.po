@@ -19588,3 +19588,79 @@ msgstr "M: apontar um lugar para o seu amigo"
 
 msgid "%s points at a place on the map."
 msgstr "%s aponta um lugar no mapa."
+
+#: scripts/world/band_size.gd
+msgid "far fewer than the company"
+msgstr "bem menos que a companhia"
+
+#: scripts/world/band_size.gd
+msgid "fewer than the company"
+msgstr "menos que a companhia"
+
+#: scripts/world/band_size.gd
+msgid "about as many as the company"
+msgstr "mais ou menos tantos quanto a companhia"
+
+#: scripts/world/band_size.gd
+msgid "more than the company"
+msgstr "mais que a companhia"
+
+#: scripts/world/band_size.gd
+msgid "about twice the company"
+msgstr "cerca do dobro da companhia"
+
+#: scripts/world/band_size.gd
+msgid "several times the company"
+msgstr "várias vezes a companhia"
+
+#: scripts/world/band_size.gd
+msgid "These are whoever is left of them: nobody fills their ranks."
+msgstr "São os que restaram deles: ninguém preenche as fileiras."
+
+#: scripts/world/band_size.gd
+msgid "A half-empty lair: half its usual fighters. Garrisons grow with the company."
+msgstr "Um covil meio vazio: metade dos combatentes de costume. As guarnições crescem com a companhia."
+
+#: scripts/world/band_size.gd
+msgid "A small garrison: three quarters of the usual one. Garrisons grow with the company."
+msgstr "Uma guarnição pequena: três quartos da de costume. As guarnições crescem com a companhia."
+
+#: scripts/world/band_size.gd
+msgid "A large garrison: half again the usual one. Garrisons grow with the company."
+msgstr "Uma guarnição grande: metade a mais que a de costume. As guarnições crescem com a companhia."
+
+#: scripts/world/band_size.gd
+msgid "A crowded lair: at least twice its usual fighters. Garrisons grow with the company."
+msgstr "Um covil apinhado: pelo menos o dobro dos combatentes de costume. As guarnições crescem com a companhia."
+
+#: scripts/world/band_size.gd
+msgid "A garrison of the usual size. Garrisons grow with the company."
+msgstr "Uma guarnição do tamanho de costume. As guarnições crescem com a companhia."
+
+#: scripts/world/band_size.gd
+msgid "A band with a number of its own: it does not grow with the company, as others do."
+msgstr "Um bando com um número só seu: não cresce com a companhia, como os outros."
+
+#: scripts/world/band_size.gd
+msgid "So many march slowly."
+msgstr "Tantos assim marcham devagar."
+
+#: scripts/world/band_size.gd
+msgid "Stragglers: half as many as usual. Warbands grow with the company."
+msgstr "Desgarrados: metade do número de costume. Os bandos crescem com a companhia."
+
+#: scripts/world/band_size.gd
+msgid "A small band: three quarters of the usual number. Warbands grow with the company."
+msgstr "Um bando pequeno: três quartos do número de costume. Os bandos crescem com a companhia."
+
+#: scripts/world/band_size.gd
+msgid "A large band: half again the usual number, and a tenth slower on the march. Warbands grow with the company."
+msgstr "Um bando grande: metade a mais que o número de costume, e um décimo mais lento na marcha. Os bandos crescem com a companhia."
+
+#: scripts/world/band_size.gd
+msgid "A host: at least twice the usual number. It marches a quarter slower, so the company can outrun it."
+msgstr "Uma hoste: pelo menos o dobro do número de costume. Marcha um quarto mais devagar, então a companhia consegue fugir dela."
+
+#: scripts/world/band_size.gd
+msgid "A band of the usual size. Warbands grow with the company."
+msgstr "Um bando do tamanho de costume. Os bandos crescem com a companhia."

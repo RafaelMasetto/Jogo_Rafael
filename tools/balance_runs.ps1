@@ -19,6 +19,9 @@
 # to see what the fog changes on the same seeds. Step 35b: -CompanyArmor light|medium|heavy dresses the company in that build
 # (`--company-armor`, with -CompanyGear's grade) and turns its armor skills to that branch.
 #
+# Step 44a: -BandSize stragglers|small|even|large|host makes the enemies as many as a band of that size against this company
+# (--band-size; without it, the list as it is, as before warbands scaled).
+#
 # The battles run one after another (they share the test save folder).
 
 param(
@@ -29,6 +32,7 @@ param(
     [int]$CompanyLevel = 1,
     [int]$CompanySize = 0,
     [int]$CompanyGear = 0,
+    [string]$BandSize = "",
     [string]$Terrain = "field",
     [int]$Hour = 12,
     [switch]$NoFog,
@@ -53,6 +57,7 @@ foreach ($faction in $Factions) {
                 if ($CompanyLevel -gt 1) { $gameArgs += "--company-level=$CompanyLevel" }
                 if ($CompanySize -gt 0) { $gameArgs += "--company-size=$CompanySize" }
                 if ($CompanyGear -gt 0) { $gameArgs += "--company-gear=$CompanyGear" }
+                if ($BandSize -ne "") { $gameArgs += "--band-size=$BandSize" }  # step 44a
                 $gameArgs += @("--battle-terrain=$Terrain", "--battle-hour=$Hour")  # step 34e
                 if ($NoFog) { $gameArgs += "--no-fog" }
                 if ($CompanyArmor -ne "") { $gameArgs += "--company-armor=$CompanyArmor" }  # step 35b

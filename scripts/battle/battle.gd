@@ -265,6 +265,8 @@ func _ready() -> void:
 		if GameData.FACTIONS.has(Game.debug_enemy_faction):  # --enemies=FACTION[:TIER]
 			tier = Game.debug_enemy_tier
 			enemies = GameData.roll_army(Game.debug_enemy_faction, tier, rng)
+			if BandSize.KINDS.has(Game.debug_band_size):  # --band-size=KIND (step 44a)
+				enemies = BandSize.field(enemies, BandSize.count(enemies.size(), tier, company.size(), float(BandSize.KINDS[Game.debug_band_size]["share"][0])))
 			foes = GameData.faction_name(Game.debug_enemy_faction)
 		enemy_tier = tier
 		_enemy_roster = _create_army(enemies, true, tier)
@@ -650,6 +652,7 @@ func _spawn_army(combatants: Array, team: int, allies := false) -> void:
 			if cell.x >= 0:
 				break
 		if cell.x < 0:
+			push_warning("No room on the board for %s: left out of the battle." % combatant.display_name)  # (BandSize.MOST keeps it from happening; step 44b)
 			continue
 		put(combatant, team, cell, allies)
 
@@ -693,6 +696,7 @@ func put(combatant: Combatant, team: int, cell: Vector2i, allies := false) -> Ba
 
 ## Step 36c: takes back a fighter there was no tile for.
 func drop_unit(u: BattleUnit) -> void:
+	push_warning("No room on the board for %s: left out of the battle." % u.data.display_name)  # (as in _spawn_army)
 	_fought_by.erase(u.data)
 	u.queue_free()
 

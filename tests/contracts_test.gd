@@ -1458,7 +1458,7 @@ func _test_offer_and_accept() -> void:
 	_check(int(c.get("town_id", -1)) == town.id and c.get("town") == town.display_name, "the giver is recorded")
 	_check(int(c.get("accepted_day", -1)) == Game.day(), "the day it was taken")
 	_check(int(c.get("due_day", -1)) == Game.day() + days, "the deadline: today + the days allowed")
-	_check(target != null and int(c.get("army_size", -1)) == target.army.size(), "the warband's size when taken")
+	_check(target != null and int(c.get("army_size", -1)) == target.headcount(), "the warband's size when taken")
 	_check(Game.contract_target(_contract()) == target, "contract_target() is the warband")
 	_check(Game.contract_town(_contract()) == town, "contract_town() is the giver")
 	_check(Game.contract_days_left(_contract()) == days, "days left on the first day")
@@ -1538,7 +1538,7 @@ func _test_estimates() -> void:
 func _test_retreat_and_victory() -> void:
 	var town := _start(32)
 	var target := Game.world.party_by_id(int(_offer(town)["party_id"]))
-	target.army = [target.army[0], target.army[0], target.army[0]]  # three of them, whatever it rolled
+	target.left_with([target.army[0], target.army[0], target.army[0]])  # three of them, whatever it rolled
 	Game.accept_contract(town)
 	_check(int(_contract()["army_size"]) == 3, "a warband of three")
 	_fight_target(GameData.Outcome.RETREAT, [target.army[0]])
@@ -1635,7 +1635,7 @@ func _test_saves() -> void:
 	_check(int(c.get("due_day", -1)) == Game.day() + Game.contract_days(4), "the older contract gets a fresh deadline")
 	_check(int(c.get("accepted_day", -1)) == Game.day(), "and counts as taken today")
 	var target := Game.contract_target(_contract())
-	_check(target != null and int(c.get("army_size", -1)) == target.army.size(), "and gets the warband's size")
+	_check(target != null and int(c.get("army_size", -1)) == target.headcount(), "and gets the warband's size")
 	_check(target != null and c.get("faction") == target.faction, "and its faction")
 	_check(c.has("est_tier") and c.has("est_size"), "and rumours about the warband")
 	# A contract from the first version 11 saves: rumours as a range of numbers, no size word.
@@ -2207,11 +2207,11 @@ func _test_type_boards() -> void:
 				var party := Game.world.party_by_id(int(o.get("party_id", -1)))
 				var size := 0
 				if lair != null:
-					size = lair.garrison.size()
+					size = lair.paid_count()  # step 44a
 					if party != null or not ContractTypes.lair_types(lair.faction()).has(type) or o.get("lair_kind") != lair.kind:
 						fits_ok = false
 				elif party != null:
-					size = party.army.size()
+					size = party.paid_count()
 					if not ContractTypes.party_types(party.faction, party.chief_class() != "").has(type):
 						fits_ok = false
 				else:
@@ -2318,7 +2318,7 @@ func _test_lair() -> void:
 	_check(int(offer["days"]) == Game.contract_days(int(offer["leagues"])) + 2, "clearing a lair allows two more days")
 	_check(Game.accept_contract(town, 0), "the lair contract is taken")
 	var c := _contract()
-	_check(int(c["army_size"]) == lair.garrison.size() and c["faction"] == lair.faction(), "the garrison's size and faction")
+	_check(int(c["army_size"]) == lair.headcount() and c["faction"] == lair.faction(), "the garrison's size and faction")
 	_check(Game.open_contract_at(lair.id) == c and Game.open_contract_against(-1).is_empty(), "the map knows the lair is a target")
 	_check(Game.contract_lair(c) == lair and Game.contract_target(c) == null, "contract_lair() is the lair")
 	_check(Game.contract_target_pos(c) == Game.world.cell_center(lair.cell), "the journal shows the lair on the map")
@@ -2575,6 +2575,7 @@ func _test_reputation_effects() -> void:
 	var neutral_sell := Game.sell_price(town, item)
 	_check(neutral_buy == roundi(int(GameData.item(item)["price"]) * GameData.buy_markup(item)) and neutral_sell == GameData.sell_price(item), "Neutral: the usual prices")
 	var band := Game.world.spawn_party(Game.rng, 2, "bandits")
+	band.numbered = true  # step 44a: the same number whoever is hired meanwhile
 	var neutral_pay := int(Game._make_offer(town, band, "warband")["reward"])
 	var neutral_offers := Game.offers_wanted(town)
 	Game.town_rep[town.id] = 70
@@ -2955,7 +2956,7 @@ func _test_escorts() -> void:
 		"2 or 3 caravan guards walk with it")
 	var ambush := Game.world.party_by_id(int(c.get("ambush_id", -1)))
 	_check(Game.world.parties.size() == parties_before + 1 and ambush != null and ambush.faction == c["faction"]
-		and int(c["army_size"]) == ambush.army.size(), "a warband of the road's watchers waits on the road")
+		and int(c["army_size"]) == ambush.headcount(), "a warband of the road's watchers waits on the road")
 	var dest := Game.escort_dest(c)
 	var start_pos := Game.world.cell_center(town.cell)
 	var dest_pos := Game.world.cell_center(dest.cell)

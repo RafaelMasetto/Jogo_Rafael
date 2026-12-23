@@ -466,7 +466,7 @@ func travel(pos: Vector2, path: Array, tiles: float) -> Vector2:
 
 ## A new warband. With a lair, it leaves from the lair and roams around it; without one,
 ## it shows up somewhere far from the company and from the settlements.
-func spawn_party(rng: RandomNumberGenerator, tier: int, faction := "bandits", lair: Lair = null) -> EnemyParty:
+func spawn_party(rng: RandomNumberGenerator, tier: int, faction := "bandits", lair: Lair = null, time_days := 0.0) -> EnemyParty:
 	var at := Vector2i(-1, -1)
 	if lair != null:
 		# A lair's band steps out a little, so its token does not hide the lair.
@@ -497,8 +497,21 @@ func spawn_party(rng: RandomNumberGenerator, tier: int, faction := "bandits", la
 	if lair != null:
 		p.lair_id = lair.id
 		p.home = lair.cell
+	p.set_size(BandSize.roll(_size_dice(rng, p.id), p.tier, p.army.size(), time_days >= BandSize.HOST_DAY and _far_from_start(p.home)))  # step 44a
 	parties.append(p)
 	return p
+
+
+## Step 44a: dice of its own for a band's or a garrison's size, so the world's dice go on as they did.
+static func _size_dice(rng: RandomNumberGenerator, id: int) -> RandomNumberGenerator:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([rng.state, id, "size"])
+	return dice
+
+
+## Is this far enough from the settlement where the campaign began (the first of the list) for a host?
+func _far_from_start(cell: Vector2i) -> bool:
+	return towns.is_empty() or Vector2(cell).distance_to(Vector2(towns[0].cell)) >= BandSize.HOST_GAP
 
 
 ## A warband of a faction placed near a cell (a walkable one that can reach it), roaming around it:
@@ -560,7 +573,7 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator, glory := 0) -> 
 			continue
 		# Step 31d: by the season, some peoples come out more often (wolves in winter) and some less (bandits).
 		lair.next_band_day = time_days + rng.randf_range(Lair.SPAWN_DAYS.x, Lair.SPAWN_DAYS.y) / Seasons.band_pace(lair.faction(), floori(time_days))
-		spawn_party(rng, mini(tier, lair.tier - 1), lair.faction(), lair)
+		spawn_party(rng, mini(tier, lair.tier - 1), lair.faction(), lair, time_days)
 	if time_days >= next_lair_day:
 		next_lair_day = time_days + rng.randf_range(8.0, 14.0)
 		if lairs.size() < lair_target():
@@ -572,7 +585,7 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator, glory := 0) -> 
 	var free := parties.filter(func(p): return p.lair_id < 0 or lair_by_id(p.lair_id) == null).size()
 	if parties.size() >= party_target() and free >= MIN_FREE_PARTIES:
 		return
-	spawn_party(rng, tier, _free_faction(rng, floori(time_days)))
+	spawn_party(rng, tier, _free_faction(rng, floori(time_days)), null, time_days)
 
 
 ## Step 23a: the campaign's stage (0 early, 1 middle, 2 late) on this day for a company this famous.
@@ -634,6 +647,7 @@ func _grow_lairs(s: int) -> void:
 		var dice := RandomNumberGenerator.new()
 		dice.seed = hash([lair.id, lair.tier])
 		lair.garrison = GameData.roll_garrison(lair.faction(), lair.tier, dice)
+		lair.numbered = false  # step 44a: its ranks are full again
 
 
 # ------------------------------------------------------------------ lairs
@@ -676,6 +690,7 @@ func add_lair(rng: RandomNumberGenerator, kind: String, player_gap: float) -> La
 	if site.x < 0:
 		return null
 	var lair := Lair.create(next_lair_id, kind, site, rng)
+	lair.set_size(BandSize.roll(_size_dice(rng, lair.id), lair.fight_tier(), lair.garrison.size(), _far_from_start(site), true))  # step 44a
 	next_lair_id += 1
 	lairs.append(lair)
 	return lair

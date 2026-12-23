@@ -45,8 +45,12 @@ var kind := "bandit_camp"
 var cell := Vector2i.ZERO
 var display_name := ""
 var tier := 2
-## The garrison: class ids (GameData.KITS).
+## The garrison's list of class ids (GameData.KITS); how many there are now, against this company: fielded() and headcount() (step 44a, as
+## EnemyParty's).
 var garrison: Array = []
+var size := "even"
+var share := 1.0
+var numbered := false
 ## Day when it may send out its next warband.
 var next_band_day := 0.0
 ## Step 36d: until when it sleeps with one eye open, after an attack (NightWatch.ALERT_DAYS).
@@ -64,6 +68,36 @@ static func create(new_id: int, new_kind: String, at: Vector2i, rng: RandomNumbe
 	l.garrison = GameData.roll_garrison(info["faction"], l.tier, rng)  # step 33g: its own step's warband, more of them
 	l.next_band_day = rng.randf_range(0.0, SPAWN_DAYS.y)
 	return l
+
+
+## Step 44a: its own size (BandSize.roll).
+func set_size(rolled: Dictionary) -> void:
+	size = str(rolled["size"])
+	share = float(rolled["share"])
+	numbered = false
+
+
+## The strength its garrison fights at: a people's lair as the warband it sends (GameData.garrison_step).
+func fight_tier() -> int:
+	return GameData.garrison_step(faction(), tier)
+
+
+func headcount() -> int:
+	return garrison.size() if numbered else BandSize.count(garrison.size(), fight_tier(), Game.company.size(), share)
+
+
+func fielded() -> Array:
+	return garrison.duplicate() if numbered else BandSize.field(garrison, headcount())
+
+
+func paid_count() -> int:
+	return garrison.size() if numbered else BandSize.paid_count(garrison.size(), fight_tier(), Game.company.size(), share)
+
+
+## After a fight the lair is held by whoever is left.
+func left_with(who: Array) -> void:
+	garrison = who
+	numbered = true
 
 
 func faction() -> String:
@@ -84,12 +118,12 @@ func strength_name() -> String:
 
 ## E.g. "1 Orc Warlord, 5 Orc Warriors, 2 Orc Archers" (exact: not shown to the player, see rough_garrison).
 func garrison_summary() -> String:
-	return EnemyParty.summarize(garrison)
+	return EnemyParty.summarize(fielded())
 
 
 ## What the player is told about the garrison: "Some (Orc Warlords, Orc Warriors, Orc Archers)".
 func rough_garrison() -> String:
-	return EnemyParty.rough_summary(garrison)
+	return "%s, %s" % [EnemyParty.rough_summary(fielded()), BandSize.against_text(headcount(), Game.company.size())]
 
 
 # ------------------------------------------------------------------ save and load
@@ -102,6 +136,9 @@ func to_dict() -> Dictionary:
 		"name": display_name,
 		"tier": tier,
 		"garrison": garrison.duplicate(),
+		"size": size,  # step 44a (save version 67)
+		"share": share,
+		"numbered": numbered,
 		"next_band_day": next_band_day,
 		"on_guard_until": on_guard_until,  # step 36d (save version 64)
 	}
@@ -122,6 +159,9 @@ static func from_dict(d: Dictionary) -> Lair:
 			l.garrison.append(str(kit_id))
 	if l.garrison.is_empty():
 		return null
+	var its_size := BandSize.clean(d)  # step 44a (version 67): an older save's garrison has the fighters it had
+	l.set_size(its_size)
+	l.numbered = its_size["numbered"]
 	l.next_band_day = float(d.get("next_band_day", 0.0))
 	l.on_guard_until = float(d.get("on_guard_until", 0.0))
 	return l

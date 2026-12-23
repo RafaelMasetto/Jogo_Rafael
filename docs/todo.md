@@ -12,6 +12,11 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **Nothing of it is in the game yet**: the plan is a draft (the swamps' rules are suggestions for the owner), and the temperate lands' eleven pictures are written
   (`art_source/gemini/world_map_1_prompts.md`, first in the queue). **The owner paints the first five and stops** (two sheets of mountains, one of firs, two grounds); Claude cuts them and shows
   whether they join. **Next for Claude: 41b**, the new drawing in the game, which can be built with today's pictures meanwhile.
+- **The centaurs' bodies** (the owner, 2026-12-23: "as crisp as possible. I want perfection"): eight pictures written, first in the queue (`art_source/gemini/centaur_prompts.md`): the man's still, his idle,
+  gallop and hit, then the woman's. The stills start from the human man's and woman's own top halves, pixel for pixel (`centaur/refs/`). **After each still Claude cleans it by hand** (`<sex>_still_clean.png`, onto its 72 by 72
+  grid) and the sheets wait for that. In the game they are still the drawing in code, all men; no tool cuts these sheets yet, and `Paperdoll` has no centaur set.
+- **The world map's first paintings** (2026-12-23): the massifs are in (`world_map/mountains_a.jpeg`: crisp, all six unlike) and so are the firs; the bog is to paint again
+  (`ground_bog_b`: the first was soft and repeated like wallpaper, because a repeated tile was attached to it). The pilot's attachments and lair litter are painted too. Nothing is cut yet.
 - **Gemini in PixelLab's place for the map too: a pilot** (the owner, 2026-12-22): `art_source/gemini/map_pilot_prompts.md`, four pictures in the queue: nine attachments and the
   cart, the ants' and the boars' litter on the battlefield, the moor and the road as even patches that Claude makes seamless. No tool cuts them yet.
 - **Also written and in the queue** (2026-12-22): the five events about supplies, which were never in the queue (`event_pictures_supplies_prompts.md`); Shake awake's icon; the elf woman's sheets

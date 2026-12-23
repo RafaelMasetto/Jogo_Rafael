@@ -17,7 +17,7 @@ fit an edge; what matters is that the pieces of a sheet share **one light, one v
 | 7 | `trees_b` | 16 broadleaf, bare and dead trees, bushes (4x4) | 10 to 28 |
 | 8 | `hills_a` | 12 hills (4x3) | 24 to 56 |
 | 9 | `open_land_a` | 16 things on the open moor (4x4) | 10 to 28 |
-| 10 | `ground_bog` | the ground of the swamps | a patch of 128 |
+| 10 | `ground_bog_b` | the ground of the swamps | a patch of 128 |
 | 11 | `swamp_a` | 16 things in a swamp (4x4) | 10 to 32 |
 
 If the ground of a sheet comes out shaded or with grass on it: *"The same sheet, the background one flat pure magenta (#FF00FF) everywhere, with no ground, no
@@ -142,6 +142,9 @@ Left to right, top to bottom: `fir_1` to `fir_16`.
 <!-- paint: art_source/gemini/world_map/ground_rock.png | attach: art_source/gemini/world_map/mountains_a.png | prefix: Create an image, square 1:1, in the rock, the colours and the pixel size of the attached sheet (the mountains that stand on this ground; draw none of them, and no magenta). -->
 > [the land style above]
 >
+> **Every pixel is one flat square of one colour**, all the same size on one grid: no soft edges, no blur, no shades between two colours, no glow. **Nothing in the picture is ever
+> drawn twice**: no tuft, clump, stone or pool is a copy of another, and nothing comes back at even distances, in rows or in columns; if the picture were cut in sixteen squares, no two would be alike.
+>
 > **One even patch of high, bare, stony ground seen from straight above**, filling the whole square from edge to edge, as if it were cut out of a wilderness of rock that goes on in every direction.
 > It only shows in the gaps between mountains, so it is **darker and quieter than they are**. Drawn as if the whole picture were only **128 pixels wide**, each pixel a big clear square.
 >
@@ -155,6 +158,9 @@ Left to right, top to bottom: `fir_1` to `fir_16`.
 
 <!-- paint: art_source/gemini/world_map/ground_wood.png | attach: art_source/gemini/world_map/trees_a.png | prefix: Create an image, square 1:1, in the colours and the pixel size of the attached sheet (the trees that stand on this ground; draw none of them, and no magenta). -->
 > [the land style above]
+>
+> **Every pixel is one flat square of one colour**, all the same size on one grid: no soft edges, no blur, no shades between two colours, no glow. **Nothing in the picture is ever
+> drawn twice**: no tuft, clump, stone or pool is a copy of another, and nothing comes back at even distances, in rows or in columns; if the picture were cut in sixteen squares, no two would be alike.
 >
 > **One even patch of the floor of a dense, dark forest seen from straight above**, filling the whole square from edge to edge, as if it were cut out of a wood that goes on in every direction. It only shows
 > in chinks between the trees, so it is **the darkest and quietest ground of all**. Drawn as if the whole picture were only **128 pixels wide**, each pixel a big clear square.
@@ -284,8 +290,16 @@ Left to right, top to bottom: `boulders`, `standing_stone`, `stone_ring`, `gorse
 
 ## 10. The ground of the swamps (one even patch)
 
-<!-- paint: art_source/gemini/world_map/ground_bog.png | attach: art_source/gemini/map_pilot/refs/ground_moor.png | prefix: Create an image, square 1:1, in the pixel size of the attached picture (the dry moor this bog lies in; yours is wetter, darker and browner). -->
+**First try** (`world_map/ground_bog.jpeg`, 2026-12-23): the right mood and colours, but **soft between its pixels**, and its tufts come back every 32 pixels like wallpaper: the picture attached was the
+game's moor, one small tile repeated, and Gemini copied the repeating. **Never attach a repeated tile to a ground's prompt.** This is the second try.
+
+<!-- paint: art_source/gemini/world_map/ground_bog_b.png | attach: art_source/gemini/world_map/mountains_a.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached sheet: take from it ONLY how crisp it is and the size of its pixels; draw no mountain, no rock of it and no magenta. -->
 > [the land style above]
+>
+> **Every pixel is one flat square of one colour**, all the same size on one grid: no soft edges, no blur, no shades between two colours, no glow. **Nothing in the picture is ever
+> drawn twice**: no tuft, clump, stone or pool is a copy of another, and nothing comes back at even distances, in rows or in columns; if the picture were cut in sixteen squares, no two would be alike.
+>
+> The colours, and nothing between them: water #1b1a1d and #1f2a33, wet peat #2f261f and #45372b, moss #3a4430, #4b5638 and #5e6a44, sour yellow-green #737d52, rust #6b2f27, straw #a8946c, a sliver of sky #4f6470.
 >
 > **One even patch of deep bog seen from straight above**, filling the whole square from edge to edge, as if it were cut out of a swamp that goes on in every direction. Drawn as if the whole picture were only **128 pixels wide**, each pixel a big clear square.
 >
@@ -299,7 +313,7 @@ Left to right, top to bottom: `boulders`, `standing_stone`, `stone_ring`, `gorse
 
 Left to right, top to bottom: `reeds_1`, `reeds_2`, `drowned_tree_1`, `drowned_tree_2` / `alder_clump`, `tussocks`, `bog_willow`, `black_pool` / `rotten_stump`, `plank_way`, `sunk_boat`, `peat_stacks` / `skull_post`, `fen_bush`, `fallen_trunk`, `mist_hummock`.
 
-<!-- paint: art_source/gemini/world_map/swamp_a.png | attach: art_source/gemini/world_map/ground_bog.png; art_source/gemini/world_map/trees_b.png | prefix: Create an image, square 1:1. The first attached picture is the bog these things stand in: take its colours and its pixel size, do not draw it. The second shows the view, the light and the scale of the same land's trees; draw none of them again. | grid: 4x4 -->
+<!-- paint: art_source/gemini/world_map/swamp_a.png | attach: art_source/gemini/world_map/ground_bog_b.png; art_source/gemini/world_map/trees_b.png | prefix: Create an image, square 1:1. The first attached picture is the bog these things stand in: take its colours and its pixel size, do not draw it. The second shows the view, the light and the scale of the same land's trees; draw none of them again. | grid: 4x4 -->
 > [the land style above]
 >
 > [the land sheet above]

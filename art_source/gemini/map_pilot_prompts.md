@@ -16,6 +16,8 @@ game's ground, to be judged there. The grounds: Gemini cannot paint tiles that j
 even patch of each ground**; Claude shrinks it to 128 by 128 pixels, blends its opposite edges into each other so that it repeats without a
 seam, and cuts the sixteen joining tiles in code, one ground laid over the other through a ragged edge.
 
+(The grounds' prompts were rewritten on 2026-12-23, before they were painted, after the first bog came out soft and repeating: `world_map_1_prompts.md`, 10.)
+
 **It holds if**, at the game's size: a building is known for what it is without its tooltip; the litter lies flat and is not taken for
 an obstacle; the grounds repeat with no line and no pattern the eye catches, and the figures still stand out on them. What holds is
 PixelLab's no more (`CLAUDE.md`), and the rest gets its prompts: the attachments' other 48 kinds (three sheets), the settlements, the lairs, the
@@ -116,8 +118,13 @@ never ask for something that is the ground itself.
 
 ## 3. The moorland ground (one even patch)
 
-<!-- paint: art_source/gemini/map_pilot/ground_moor.png | attach: art_source/gemini/map_pilot/refs/ground_moor.png | prefix: Create an image, square 1:1, in the colours and the pixel size of the attached picture (a patch of the same ground made of one small tile repeated; yours does not repeat). -->
+<!-- paint: art_source/gemini/map_pilot/ground_moor.png | attach: art_source/gemini/world_map/mountains_a.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached sheet: take from it ONLY how crisp it is and the size of its pixels; draw no mountain, no rock of it and no magenta. -->
 > [the map style above]
+>
+> **Every pixel is one flat square of one colour**, all the same size on one grid: no soft edges, no blur, no shades between two colours, no glow. **Nothing in the picture is ever
+> drawn twice**: no tuft, clump, stone or pool is a copy of another, and nothing comes back at even distances, in rows or in columns; if the picture were cut in sixteen squares, no two would be alike.
+>
+> The colours, and nothing between them: grass #5e6a44 over most of it, #4b5638 in the clumps' shade, #737d52 where they catch the light, straw #a8946c and #917a58, peat #45372b, pebbles #8f8d86, heather #6b2f27.
 >
 > **One even patch of moorland ground seen from straight above**, filling the whole square from edge to edge, as if it were cut out of a moor that goes on
 > in every direction: a ground for figures to stand on, so it is **calm and the same everywhere**. Drawn as if the whole picture were only
@@ -134,8 +141,13 @@ never ask for something that is the ground itself.
 
 ## 4. The muddy road (one even patch)
 
-<!-- paint: art_source/gemini/map_pilot/ground_road.png | attach: art_source/gemini/map_pilot/refs/ground_road.png | prefix: Create an image, square 1:1, in the colours and the pixel size of the attached picture (a patch of the same ground made of one small tile repeated, with the same crooked rut over and over; yours does not repeat). -->
+<!-- paint: art_source/gemini/map_pilot/ground_road.png | attach: art_source/gemini/world_map/mountains_a.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached sheet: take from it ONLY how crisp it is and the size of its pixels; draw no mountain, no rock of it and no magenta. -->
 > [the map style above]
+>
+> **Every pixel is one flat square of one colour**, all the same size on one grid: no soft edges, no blur, no shades between two colours, no glow. **Nothing in the picture is ever
+> drawn twice**: no tuft, clump, stone or pool is a copy of another, and nothing comes back at even distances, in rows or in columns; if the picture were cut in sixteen squares, no two would be alike.
+>
+> The colours, and nothing between them: mud #5c4a37 over most of it, #45372b and #2f261f in the dents, #765f45 on their lips, pebbles #8f8d86 and #aba79c, wet #4f6470 and #3a4d59, straw #a8946c.
 >
 > **One even patch of trampled mud seen from straight above**, filling the whole square from edge to edge, as if it were cut out of a wide muddy yard that goes
 > on in every direction. It is the ground of roads that may run **any way**, so nothing in it points one way: no ruts, no wheel tracks, no

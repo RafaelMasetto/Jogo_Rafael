@@ -203,6 +203,9 @@ func _ready() -> void:
 	elif Game.open_menu == "watch":  # step 36d
 		Game.open_menu = ""
 		toggle_watch()
+	elif Game.open_menu == "help":  # step 39c
+		Game.open_menu = ""
+		toggle_help()
 	elif Game.open_menu == "relations":
 		Game.open_menu = ""
 		open_relations()
@@ -609,7 +612,7 @@ func _on_escape() -> void:
 			open_pause_menu()
 		"pause":
 			close_pause_menu()
-		"slots", "company", "market", "options", "quest", "relations", "watch":
+		"slots", "company", "market", "options", "quest", "relations", "watch", "help":
 			hud.modal_back()
 		"town":
 			leave_town()
@@ -694,6 +697,20 @@ func toggle_relations() -> void:
 		open_relations()
 
 
+## Step 39c: the Help window (F1).
+func toggle_help() -> void:
+	if hud.modal_kind == "help":
+		hud.modal_back()
+	elif not modal_open and not Game.game_over:
+		modal_open = true
+		hud.show_help(close_help)
+
+
+func close_help() -> void:
+	modal_open = false
+	hud.close_modal()
+
+
 ## "Show on map" in the contract window: closes it, moves the camera to that map point and marks it
 ## with a few pulsing rings. C (or a click to travel) brings the camera back to the company.
 func show_on_map(pos: Vector2, what: String) -> void:
@@ -760,20 +777,24 @@ func _show_game_over() -> void:
 
 ## A warband this near (tiles) is worth a word: a little farther than it sees the company from (EnemyParty.DETECT_RANGE).
 const WARBAND_TIP_RANGE := 7.0
+## The food's tip comes at this many days left, before the journal's warning (Supplies.LOW_DAYS).
+const LOW_FOOD_TIP := 3
 
 
-## The tip due over the map: the first not read yet whose moment it is, the pressing ones first ("" = none).
-func map_tip() -> String:
-	if Tips.only != "":
-		return Tips.only
-	for id in Tips.TIPS:
-		if Tips.where(id) == "map" and Tips.wants(id) and _tip_due(id):
+## The tip due over the map ("map") or beside a window (Tips.where), the pressing ones first ("" = none).
+func due_tip(place: String) -> String:
+	if Tips.only != "":  # --tips=ID: whether or not its moment is here
+		return Tips.only if Tips.where(Tips.only) == place and Tips.wants(Tips.only) else ""
+	for id in Tips.at(place):
+		if Tips.wants(id) and _tip_due(id) and not Tips.too_soon(id):
 			return id
 	return ""
 
 
 func _tip_due(id: String) -> bool:
 	match id:
+		"town", "contract", "event":  # their window is moment enough
+			return true
 		"warband":
 			return target_party != null or world.parties.any(func(p): return p.pos.distance_to(world.player_pos) <= WARBAND_TIP_RANGE * WorldState.TILE)
 		"signed":
@@ -782,6 +803,24 @@ func _tip_due(id: String) -> bool:
 			return Game.battles_won > 0
 		"map":  # an older campaign, loaded, is past it
 			return Game.battles_won == 0 and Game.contracts.is_empty()
+		"level":
+			return Game.pending_level_ups() > 0
+		"hurt":
+			return Game.company.any(func(m): return not m.injuries.is_empty() or m.hp * 3 < m.max_hp * 2)
+		"fallen":
+			return Tips.happened.has("fallen")
+		"food":
+			return Game.food_days() <= LOW_FOOD_TIP
+		"gold":
+			return Game.gold <= 2 * Game.total_wages()
+		"unhappy":
+			return Game.company.any(func(m): return Mood.level(m.mood) >= Mood.UNHAPPY)
+		"goods":
+			return hud.tip_town != null and not hud.tip_town.goods.is_empty()
+		"season":  # past the first spring
+			return Game.day() > Seasons.LENGTH
+		"standing":
+			return (Game.house_rep.values() + Game.town_rep.values()).any(func(v): return int(v) != 0)
 	return false
 
 
@@ -842,6 +881,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_watch()  # step 36d
 		elif event.keycode == KEY_H:
 			toggle_relations()
+		elif event.keycode == KEY_F1:
+			toggle_help()  # step 39c
 
 
 func _on_left_click(pos: Vector2) -> void:

@@ -1317,8 +1317,8 @@ msgid "The game also saves by itself every new day, when entering a town, before
 msgstr "O jogo também salva sozinho a cada novo dia, ao entrar num povoado, antes e depois das batalhas e ao sair."
 
 #: scripts/ui/world_hud.gd
-msgid "Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · J: contracts · H: relations · Esc: menu"
-msgstr "Clique no mapa para viajar, num bando para atacar ou num povoado para entrar.\nCâmera: WASD ou botão direito · roda: zoom · C: centralizar · B: terras das casas · J: contratos · H: relações · Esc: menu"
+msgid "Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · J: contracts · H: relations · F1: help · Esc: menu"
+msgstr "Clique no mapa para viajar, num bando para atacar ou num povoado para entrar.\nCâmera: WASD ou botão direito · roda: zoom · C: centralizar · B: terras das casas · J: contratos · H: relações · F1: ajuda · Esc: menu"
 
 #: scripts/ui/world_hud.gd
 msgid "Gear, stash and leveling up."
@@ -19075,3 +19075,88 @@ msgstr "Emboscada"
 
 msgid "(caught off guard: their defense counts for nothing)"
 msgstr "(sem guarda: a defesa não conta)"
+
+# Step 39c: the last ten tips and the Help window.
+msgid "First steps"
+msgstr "Primeiros passos"
+
+msgid "The company"
+msgstr "A companhia"
+
+msgid "Trouble"
+msgstr "Apuros"
+
+msgid "Later on"
+msgstr "Mais adiante"
+
+msgid "Ready to grow"
+msgstr "Pronto para crescer"
+
+msgid "An arrow marks whoever has something to choose. Press I: pick the stats to raise (the flames mark a gift) and spend the skill points. New skills open new ways to fight."
+msgstr "Uma seta marca quem tem algo a escolher. Aperte I: escolha os atributos que sobem (as chamas marcam um dom) e gaste os pontos de habilidade. Novas habilidades abrem novos jeitos de lutar."
+
+msgid "The wounded"
+msgstr "Os feridos"
+
+msgid "Health comes back a little each day, faster in camp (R), at once at an inn. An injury lowers a stat until it heals. Both spend medicine; markets sell it."
+msgstr "A Vida volta um pouco a cada dia, mais rápido no acampamento (R), na hora numa estalagem. Um ferimento baixa um atributo até sarar. Os dois gastam remédios; os mercados vendem."
+
+msgid "Those who fall"
+msgstr "Os que caem"
+
+msgid "Not everyone who falls is dead: about half come back after a victory, one in four after a retreat, injured or scarred for good. When a fight goes badly, Retreat saves whoever still stands."
+msgstr "Nem todos os que caem morrem: cerca de metade volta depois de uma vitória, um em quatro depois de uma retirada, com um ferimento ou uma marca para sempre. Se a luta vai mal, Recuar salva quem ainda está de pé."
+
+msgid "Something happens"
+msgstr "Algo acontece"
+
+msgid "The choices say what the company does, not how it ends. Hover over one for who does it. Some are there only because of who is with you: other people, other choices."
+msgstr "As escolhas dizem o que a companhia faz, não como termina. Passe o mouse sobre uma para ver quem a faz. Algumas só existem por causa de quem está com você: outra gente, outras escolhas."
+
+msgid "Food runs low"
+msgstr "A comida está acabando"
+
+msgid "Your people eat once a night, and little is left. Markets sell food; good land feeds a camp a little. The hungry do not heal, their mood falls, and in the end they leave."
+msgstr "Cada um dos seus come uma vez por noite, e resta pouco. Os mercados vendem comida; terra boa alimenta um pouco o acampamento. Quem passa fome não se cura, perde o ânimo e acaba indo embora."
+
+msgid "The purse is thin"
+msgstr "A bolsa está magra"
+
+msgid "There is gold for two days of wages or less. A missed payday sours the mood, but nobody leaves at once. Take a contract near by, or sell what lies in the stash."
+msgstr "Há ouro para dois dias de salários ou menos. Um pagamento atrasado azeda o ânimo, mas ninguém sai na hora. Pegue um contrato por perto ou venda o que está na bagagem."
+
+msgid "Somebody is unhappy"
+msgstr "Alguém está infeliz"
+
+msgid "Battles won, contracts paid, a new level and a night at an inn lift the mood. Missed pay, hunger, defeats and long marches lower it, and whoever is ready to quit may go."
+msgstr "Batalhas vencidas, contratos pagos, um novo nível e uma noite na estalagem levantam o ânimo. Salário atrasado, fome, derrotas e longas marchas o baixam, e quem está prestes a sair pode ir."
+
+msgid "Goods to trade"
+msgstr "Mercadorias"
+
+msgid "This market sells goods that serve only to be sold elsewhere: cheap where they are made, dear where they are wanted. Hover over one for both. They weigh, so mind the load."
+msgstr "Este mercado vende mercadorias que só servem para revender: baratas onde são feitas, caras onde são desejadas. Passe o mouse sobre uma para ver onde. Elas pesam: cuidado com a carga."
+
+msgid "The season turns"
+msgstr "A estação muda"
+
+msgid "It changes the pace on the road, what a camp finds to eat, the price of food and who is about. Hover over the day, at the top, for what this one brings."
+msgstr "Ela muda o passo na estrada, o que o acampamento acha para comer, o preço da comida e quem anda por aí. Passe o mouse sobre o dia, no alto, para ver o que esta traz."
+
+msgid "Word gets around"
+msgstr "A fama corre"
+
+msgid "Settlements and their houses remember what you do. Press H for what each thinks of you: it changes the pay, the prices and the work. Serving a house cools its rivals."
+msgstr "Os povoados e suas casas lembram o que você faz. Aperte H para ver o que cada um acha de você: isso muda o pagamento, os preços e o trabalho. Servir a uma casa esfria as rivais."
+
+msgid "Help"
+msgstr "Ajuda"
+
+msgid "Help  [F1]"
+msgstr "Ajuda  [F1]"
+
+msgid "Every tip, to read again."
+msgstr "Todas as dicas, para reler."
+
+msgid "The tips, all of them, those you have not met yet too."
+msgstr "Todas as dicas, também as que você ainda não encontrou."

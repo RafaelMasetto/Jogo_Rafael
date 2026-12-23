@@ -211,6 +211,8 @@ func _add_data_texts(texts: Dictionary, female: Dictionary) -> void:
 		_add(texts, str(GameData.BEAST_LOOK_NAMES[id]), "beast " + id)
 	for entry in GameData.SIZE_WORDS:
 		_add(texts, str(entry[1]), "how many enemies (GameData.SIZE_WORDS)")
+	for group in Tips.GROUPS:
+		_add(texts, str(Tips.GROUPS[group]), "tips' group " + group)
 	for id in Tips.TIPS:  # step 39a
 		_add(texts, str(Tips.TIPS[id]["title"]), "tip " + id)
 		_add(texts, str(Tips.TIPS[id]["text"]), "tip " + id)

@@ -1,27 +1,55 @@
 class_name Tips
 extends RefCounted
-## Step 39a (docs/tutorial.md): the tips, small windows that explain a thing the first time it matters. Here: their
+## Steps 39a and 39c (docs/tutorial.md): the tips, small windows that explain a thing the first time it matters. Here: their
 ## texts, which have been read, and whether they are on, kept in user://settings.cfg (section "tips"), apart from the
 ## saves: each comes once for the player, not once a campaign. TipView draws one; WorldHUD decides when one is due.
 
 const SECTION := "tips"
 
-## Each tip: where it comes ("map": over the map, which waits; else the window it stands beside), its title and text
-## (35 words at most: what to do and why; the numbers stay in the tooltips). On the map the first one due goes first.
+## The groups, in the order the Help window lists them.
+const GROUPS := {"first": "First steps", "company": "The company", "trouble": "Trouble", "later": "Later on"}
+
+## Each tip, in the order the Help window lists them: its group, where it comes ("map": over the map, which waits; else the
+## window it stands beside), its title and text (35 words at most: what to do and why; the numbers stay in the tooltips).
+## "soon": it answers what has just happened, so it does not wait its turn (GAP_DAYS).
 const TIPS := {
-	"warband": {"where": "map", "title": "A warband",
-		"text": "Hover over it for what they are, how many and how strong. A click on it attacks. If they look too strong, keep your distance: come close enough, and they will hunt you."},
-	"signed": {"where": "map", "title": "Your contract",
-		"text": "Press J: it says where to look and how many days are left, and shows the place on the map. Once it is done, the pay waits in the settlement that gave it."},
-	"won": {"where": "map", "title": "After a battle",
-		"text": "What you won is in the stash: press I to put it on someone, or sell it in a market. Tools mend worn gear on the road and in camp; a smith at once."},
-	"map": {"where": "map", "title": "Where to begin",
+	"map": {"group": "first", "where": "map", "soon": true, "title": "Where to begin",
 		"text": "Click on the map to travel; Space stops and goes on. Start in a settlement, where contracts are paid work: every midnight your people eat and want their wages."},
-	"town": {"where": "town", "title": "In a settlement",
+	"town": {"group": "first", "where": "town", "soon": true, "title": "In a settlement",
 		"text": "The contract board, further down, is how the company earns: press Talk to hear an offer. The tavern has people to hire, the market food and gear, and the inn heals the wounded."},
-	"contract": {"where": "contract", "title": "Before you sign",
+	"contract": {"group": "first", "where": "contract", "soon": true, "title": "Before you sign",
 		"text": "You hear who, how much and by when; hover over Accept for how strong they may be. Negotiate may raise the pay. Nothing binds you until you sign; failing then costs standing."},
+	"signed": {"group": "first", "where": "map", "soon": true, "title": "Your contract",
+		"text": "Press J: it says where to look and how many days are left, and shows the place on the map. Once it is done, the pay waits in the settlement that gave it."},
+	"warband": {"group": "first", "where": "map", "soon": true, "title": "A warband",
+		"text": "Hover over it for what they are, how many and how strong. A click on it attacks. If they look too strong, keep your distance: come close enough, and they will hunt you."},
+	"won": {"group": "first", "where": "map", "soon": true, "title": "After a battle",
+		"text": "What you won is in the stash: press I to put it on someone, or sell it in a market. Tools mend worn gear on the road and in camp; a smith at once."},
+	"level": {"group": "company", "where": "map", "title": "Ready to grow",
+		"text": "An arrow marks whoever has something to choose. Press I: pick the stats to raise (the flames mark a gift) and spend the skill points. New skills open new ways to fight."},
+	"hurt": {"group": "company", "where": "map", "title": "The wounded",
+		"text": "Health comes back a little each day, faster in camp (R), at once at an inn. An injury lowers a stat until it heals. Both spend medicine; markets sell it."},
+	"fallen": {"group": "company", "where": "map", "soon": true, "title": "Those who fall",
+		"text": "Not everyone who falls is dead: about half come back after a victory, one in four after a retreat, injured or scarred for good. When a fight goes badly, Retreat saves whoever still stands."},
+	"event": {"group": "company", "where": "event", "soon": true, "title": "Something happens",
+		"text": "The choices say what the company does, not how it ends. Hover over one for who does it. Some are there only because of who is with you: other people, other choices."},
+	"food": {"group": "trouble", "where": "map", "title": "Food runs low",
+		"text": "Your people eat once a night, and little is left. Markets sell food; good land feeds a camp a little. The hungry do not heal, their mood falls, and in the end they leave."},
+	"gold": {"group": "trouble", "where": "map", "title": "The purse is thin",
+		"text": "There is gold for two days of wages or less. A missed payday sours the mood, but nobody leaves at once. Take a contract near by, or sell what lies in the stash."},
+	"unhappy": {"group": "trouble", "where": "map", "title": "Somebody is unhappy",
+		"text": "Battles won, contracts paid, a new level and a night at an inn lift the mood. Missed pay, hunger, defeats and long marches lower it, and whoever is ready to quit may go."},
+	"goods": {"group": "later", "where": "town", "title": "Goods to trade",
+		"text": "This market sells goods that serve only to be sold elsewhere: cheap where they are made, dear where they are wanted. Hover over one for both. They weigh, so mind the load."},
+	"season": {"group": "later", "where": "map", "title": "The season turns",
+		"text": "It changes the pace on the road, what a camp finds to eat, the price of food and who is about. Hover over the day, at the top, for what this one brings."},
+	"standing": {"group": "later", "where": "map", "title": "Word gets around",
+		"text": "Settlements and their houses remember what you do. Press H for what each thinks of you: it changes the pay, the prices and the work. Serving a house cools its rivals."},
 }
+## Over the map several may be due at once: the most pressing first.
+const PRESSING := ["warband", "signed", "fallen", "won", "map", "food", "gold", "hurt", "level", "unhappy", "standing", "season"]
+## Those not "soon" wait this long (days of the game) after the last tip read, so they never come in a row.
+const GAP_DAYS := 0.5
 
 ## The most words a tip's text may have.
 const MOST_WORDS := 35
@@ -33,6 +61,10 @@ static var read := {}
 static var forced := false
 ## --tips=ID: only this tip, at once, for the screenshots; nothing is written to the settings.
 static var only := ""
+## When the last tip was read (Game.time_days).
+static var last_read := -1000.0
+## What a tip waits for and nothing else remembers ("fallen": somebody fell in the last battle). Forgotten with the campaign.
+static var happened := {}
 
 
 ## At startup (Game._ready).
@@ -69,6 +101,25 @@ static func wants(id: String) -> bool:
 	return on and not read.has(id) and (forced or not _nobody_watches())
 
 
+## The tips of a place ("map", or a window's), in the order they are offered.
+static func at(place: String) -> Array:
+	return PRESSING if place == "map" else TIPS.keys().filter(func(id): return where(id) == place)
+
+
+## Whether this one has to wait: it is no answer to what just happened, and another was read a moment ago.
+static func too_soon(id: String) -> bool:
+	var since := Game.time_days - last_read
+	return not bool(TIPS[id].get("soon", false)) and since >= 0.0 and since < GAP_DAYS
+
+
+static func in_group(group: String) -> Array:
+	return TIPS.keys().filter(func(id): return str(TIPS[id]["group"]) == group)
+
+
+static func group_name(group: String) -> String:
+	return Loc.t(str(GROUPS[group]))
+
+
 static func where(id: String) -> String:
 	return str(TIPS.get(id, {}).get("where", ""))
 
@@ -82,6 +133,7 @@ static func text(id: String) -> String:
 
 
 static func mark_read(id: String) -> void:
+	last_read = Game.time_days
 	if not read.has(id):
 		read[id] = true
 		save()

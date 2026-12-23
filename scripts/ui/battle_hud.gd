@@ -1369,6 +1369,19 @@ func is_bag_open() -> bool:
 	return _bag_overlay.visible
 
 
+## Step 39c: every tip (HelpView), in the sheet's window, from the key list.
+func open_help() -> void:
+	set_tooltip("")
+	UIStyle.clear_children(_sheet_box)
+	_sheet_box.add_child(HelpView.new(SHEET_WIDTH, false))
+	var hint := UIStyle.label(tr("Click anywhere or press Esc to close."), 13, UIStyle.MUTED)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sheet_box.add_child(hint)
+	_sheet_overlay.visible = true
+	_sheet_scroll.scroll_vertical = 0
+	_fit_sheet_panel.call_deferred()
+
+
 ## Every battle key (F1 or the "?" button), in the sheet's window.
 func open_keys() -> void:
 	set_tooltip("")
@@ -1405,6 +1418,12 @@ func open_keys() -> void:
 		what.custom_minimum_size = Vector2(SHEET_WIDTH - 170.0, 0)
 		grid.add_child(what)
 	_sheet_box.add_child(grid)
+	var help := UIStyle.small_button(tr("Help"), 200)  # step 39c
+	help.name = "HelpButton"
+	help.tooltip_text = tr("Every tip, to read again.")
+	help.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	help.pressed.connect(open_help)
+	_sheet_box.add_child(help)
 	var hint := UIStyle.label(tr("Click anywhere or press Esc to close."), 13, UIStyle.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sheet_box.add_child(hint)

@@ -1,7 +1,8 @@
 # A tutorial: tips along the way (step 39)
 
 The owner (2026-12-22): "a simple tutorial to explain the basics of the game", and then: **no tutorial battle, "just the tutorial windows
-explaining things here and there"**. **39a, the first six tips, is in the game** (2026-12-22).
+explaining things here and there"**. **39a, the first six tips, and 39c, ten more and the Help window, are in
+the game** (2026-12-22). The seven in battle (39b) are left.
 
 ## In short
 
@@ -32,8 +33,8 @@ every midnight. Nothing says that a contract is what pays them.
 
 **The window**: small, at the lower left of the map or the battle, over nothing that matters: a title, two or three lines, *Got it* and
 *No more tips*. **Time stops on the map while one is up.** Never over another window's choices: it waits until that window closes, or
-sits beside what it is about. If two are due, the more urgent goes first (as built in 39a, the next comes a breath later; the six rarely
-meet. 39c's may need half a day between two), and in battle the other waits until another turn of the company's, **four at most in one battle**.
+sits beside what it is about. If two are due, the more urgent goes first (as built, one that answers what has just happened comes a
+breath later; the others wait half a day), and in battle the other waits until another turn of the company's, **four at most in one battle**.
 
 | | The first time that | The tip |
 |---|---|---|
@@ -73,7 +74,7 @@ after that; more than that is noise, and the later ones go first.
 
 ## The Help window
 
-- `F1` on the map, and a button in the pause menu (`Esc`). In battle `F1` stays the list of keys, with a *Help* button beside it.
+- `F1` on the map, and a button in the pause menu (`Esc`). In battle `F1` stays the list of keys, with a *Help* button under it.
 - Every tip by group, those not met yet too, the same texts as the windows; the terms in them explain themselves on hover (`Glossary`).
 
 ## Options
@@ -95,8 +96,8 @@ campaign (*Decided*), so a second campaign is quiet.
 ## The parts (a draft)
 
 - ~~**39a. The tips**: the window, Options, and the six of the first steps.~~ Done (2026-12-22).
-- **39b. The seven in battle.** Better after step 36, which is changing the same files and how a battle opens.
-- **39c. The other ten**, and the Help window.
+- **39b. The seven in battle.** Step 36 is over, so nothing holds it.
+- ~~**39c. The other ten**, and the Help window.~~ Done (2026-12-22).
 - **39d. A new player**: someone who has never played, twenty minutes, nobody helping. Where they stop is what the tips are missing. Then the
   words again.
 

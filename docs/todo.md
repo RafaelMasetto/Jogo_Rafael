@@ -13,9 +13,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   lying low is worth the first shot, whether an ambush feels fair, whether placing the fighters by hand beats the AI's placing, how often the
   watch matters. **Next: step 39b** (below), or 40a, local co-op.
 - **Step 39, a tutorial** (`docs/tutorial.md`): small windows that explain a thing the first time it matters, and a Help window; **no
-  tutorial battle** (the owner). **39a, the first six tips on the map, is done** (2026-12-22, no new save version). **Next: 39b**, the seven in
-  battle, after step 36 (the same files); then 39c. No painting needed. **Worth a look in play**: a new campaign from its first
-  minute, whether the six come at the right moment and read well, whether time waiting for one ever feels like the game stuck.
+  tutorial battle** (the owner). **39a, the first six tips, and 39c, ten more and the Help window (`F1`), are done** (2026-12-22, no new save
+  version). **Next: 39b**, the seven in battle (step 36 is over, nothing holds it); then 39d, a new player watched. No painting needed.
+  **Worth a look in play**: a new campaign from its first minute, whether the tips come at the right moment and read well, whether
+  there are too many in the first week, whether time waiting for one ever feels like the game stuck.
 - **Step 40, playing together: settled with the owner** (2026-12-22, `docs/coop.md`, every suggested answer accepted): one shared company, each fighter with a player of their
   own; local co-op first, then online battles, then the online map. Nothing in the game yet. **40a, local co-op
   for two, comes after step 36**; then the owner plays it with a friend and decides on online battles. No painting needed.
@@ -534,6 +535,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 39c, ten more tips and the Help window** (2026-12-22, no new save version; `docs/tutorial.md`). *Ready to grow*, *The wounded*, *Those who
+  fall*, *Something happens* (beside an event), *Food runs low* (three days or less), *The purse is thin* (two days of wages or less), *Somebody
+  is unhappy*, *Goods to trade* (in a settlement whose market has some), *The season turns*, *Word gets around*. Those that do not answer
+  what has just happened wait half a day after the last one read (`Tips.GAP_DAYS`), so an older campaign gets them one by one. **Help**
+  (`HelpView`): every tip by group, on `F1` over the map, in the pause menu and from the battle's key list. `--open-menu=help`; window
+  shots `tutorial_event`, `tutorial_goods`, `tutorial_hurt`, `help`, `battle_help`.
 - **Step 36f, the balance of hiding and surprise** (2026-12-22, no new save version), and so all of step 36. About 2,800 battles on paired seeds; the
   numbers, before and after, are in `docs/hiding_and_surprise.md` (*What the balance changed*). An ambush now costs the ambushed side about one
   fight in seven (15 in 100, ±6), the company's own no longer loses it fights (+5, ±6, the AI placing), being caught asleep costs 12 (±6), a
@@ -4403,7 +4410,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
 39. **A tutorial** (the owner, 2026-12-22: "a simple tutorial to explain the basics of the game"; no tutorial battle, "just the tutorial
     windows explaining things here and there"): tips that come once, when a thing first matters on the map or in battle, and a Help
     window to read them again. **Drafted** in `docs/tutorial.md` (2026-12-22). Parts (a draft): ~~**39a** the tips and the six of the first
-    steps~~ (done 2026-12-22), **39b** the seven in battle (after step 36), **39c** the other ten and the Help window, **39d** a new player watched, and the
+    steps~~ (done 2026-12-22), **39b** the seven in battle, ~~**39c** the other ten and the Help window~~ (done 2026-12-22), **39d** a new player watched, and the
     words again.
 40. **Playing together, on one PC and online** (the owner, 2026-12-22: "Can we make it coop? Online and local coop"): one company, its fighters
     shared out between the players, the captain with the last word. **Settled** in `docs/coop.md` (2026-12-22, every suggested

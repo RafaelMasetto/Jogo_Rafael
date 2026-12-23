@@ -41,9 +41,11 @@ var _roster_signature := ""
 var _hint_timer := 0.0
 var _slots_mode := ""
 var _back := Callable()
-## Step 39a: the tip shown (Tips), and which tip the open window has for whoever is new to it ("" = none).
+## Step 39a: the tip shown (Tips), and what the open window is to the tips (Tips.where; "" = none stands beside it).
 var _tip: TipView
 var _window_tip := ""
+## The settlement whose window was opened last (its goods have a tip: step 39c).
+var tip_town: Town = null
 ## A tip read a moment ago: the next one over the map waits this long (real seconds), so it is seen to be another.
 const TIP_PAUSE := 1.5
 var _tip_pause := 0.0
@@ -109,8 +111,8 @@ func _update_tip(real_delta: float) -> void:
 		else:
 			_tip.hide_tip()  # hardly seen: it comes back
 	if _tip.id == "":
-		var due := map.map_tip() if here == "map" else here
-		if Tips.wants(due) and Tips.where(due) == here and (here != "map" or _tip_pause <= 0.0):
+		var due := map.due_tip(here) if _tip_pause <= 0.0 or here != "map" else ""
+		if due != "":
 			_tip.open(due)
 	if _tip.id == "":
 		return
@@ -400,6 +402,7 @@ static func attachments_row(town: Town) -> Control:
 func show_town(town: Town) -> void:
 	_open_modal(Vector2(760, 620), "town")
 	_window_tip = "town"
+	tip_town = town
 	_add_picture(PlacePictures.settlement(town), TOWN_PICTURE)
 	var title_row := HBoxContainer.new()
 	title_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1379,6 +1382,7 @@ func show_event() -> void:
 	if ev.is_empty():
 		return
 	_open_modal(EVENT_SIZE, "event")
+	_window_tip = "event"
 	_event_on_choices = true
 	_event_head(ev)
 	var body := UIStyle.wrapped_label(Events.page_text(ev), 15, UIStyle.TEXT)
@@ -1517,6 +1521,7 @@ func show_pause_menu() -> void:
 		[tr("Save game"), func(): show_save_slots("save", show_pause_menu)],
 		[tr("Load game"), func(): show_save_slots("load", show_pause_menu)],
 		[tr("Options"), show_options],
+		[tr("Help  [F1]"), show_help.bind(show_pause_menu)],  # step 39c
 		[tr("Main menu"), map.go_to_main_menu],
 		[tr("Quit game"), map.quit_game],
 	]
@@ -1548,7 +1553,7 @@ func _on_language_chosen(code: String) -> void:
 
 
 func _default_hint() -> String:
-	return tr("Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · J: contracts · H: relations · Esc: menu")
+	return tr("Click the map to travel, a warband to attack or a settlement to enter.\nCamera: WASD or right mouse · wheel: zoom · C: center · B: house lands · J: contracts · H: relations · F1: help · Esc: menu")
 
 
 ## Save list inside the window. "back" is called by the Back button (or Esc).
@@ -1607,6 +1612,15 @@ func show_relations(back: Callable) -> void:
 	_open_modal(RelationsView.PANEL_SIZE, "relations")
 	_back = back
 	var view := RelationsView.new()
+	view.closed.connect(back)
+	_modal_box.add_child(view)
+
+
+## Step 39c: the Help window (F1, or the pause menu): every tip to read again. "back" closes it.
+func show_help(back: Callable) -> void:
+	_open_modal(HelpView.PANEL_SIZE, "help")
+	_back = back
+	var view := HelpView.new()
 	view.closed.connect(back)
 	_modal_box.add_child(view)
 

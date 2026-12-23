@@ -36,7 +36,8 @@ or just open `project.godot` in an installed Godot 4.7.
 | Company (gear, stash, leveling up) | `I` or the *View company* button |
 | Contract (what to do, the target, who pays, days left, progress) | `J` or the contract button in the top bar |
 | Glory and relations (the company's fame, standing with every house and settlement, latest deeds) | `H` or the ★ button in the top bar |
-| Menu (save, load, main menu, quit) | `Esc` |
+| Help (every tip, to read again) | `F1`, or in the menu |
+| Menu (save, load, help, main menu, quit) | `Esc` |
 
 - **A new world every campaign.** *New campaign* opens the **world setup**:
   - presets (*Small*, *Medium*, *Large*, *Frozen North*, *Civilized*, *Wild Lands*) fill the sliders;
@@ -1478,10 +1479,14 @@ whole text when you hover over it. Tooltips wrap at about a third of the screen'
 
 **Tips** (step 39a, `Tips`, `TipView`, design in `docs/tutorial.md`): a small window explains a thing the first time it matters:
 the map of a new campaign, a settlement, a contract giver's talk, a contract held, a warband within 7 tiles (or one you go after),
-the first battle won. Each comes once for the player, not once a campaign (`settings.cfg` keeps those read). Over the map it stands
+the first battle won. Step 39c added ten more: something to choose after a level, the wounded, those who fall, an event, food for
+three days or less, gold for two days of wages or less, somebody unhappy, a market with goods to trade, the first change of season,
+the first change of standing. Each comes once for the player, not once a campaign (`settings.cfg` keeps those read); those that do
+not answer what has just happened wait half a day after the last one read, so they never come in a row. Over the map it stands
 at the lower left and **time waits for it**; a settlement's or a talk's stands beside the window. `Space` or *Got it* closes it; so
 does moving on (a journey, camp, another window) once it has been up a second. *No more tips* turns them off. The tests, the AI
-playing by itself and the screenshots show none, but for `--tips=ID`.
+playing by itself and the screenshots show none, but for `--tips=ID`. **Help** (`HelpView`: `F1` on the map, the pause menu, or its
+button in the battle's key list) has every tip by group, to read again.
 
 **Terms explain themselves** (step 21a): every game term (the stats, Action points, Range, Fatigue, Morale, Mood, Prowess,
 XP, Glory, Standing, Wages, Armor, Injuries, Scarred for good) has one text, the same in every tooltip: what it is and what
@@ -1549,7 +1554,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 | End turn | `Space` or the *End turn* button |
 | Hurry the enemies' and allies' turns | Hold `Space` while they act |
 | Retreat from battle | *Retreat* button (asks for confirmation; `Esc` cancels) |
-| Every battle key | `F1` or the `?` button by the hint |
+| Every battle key, and Help | `F1` or the `?` button by the hint |
 
 - **Actions come from the gear** (step 17a, `GameData.ACTIONS`, design in `docs/actions.md`): everyone can use
   what they hold, with no skill. The weapon's own blow comes first, named by its family (Slash for swords, Thrust
@@ -2049,6 +2054,7 @@ scripts/
   ui/ui_frame.gd              the painted frames (24b), each sliced in nine: windows, buttons, plaques, parchment,
                               rules, bars, tooltips
   ui/tip_view.gd              the small window of a tip (step 39a)
+  ui/help_view.gd             the Help window: every tip, by group (step 39c)
   ui/flames.gd                the mark of Prowess: a flame drawn in code and added to the font, for any text (22c)
   ui/skill_icons.gd           the painted skill icons: a skill's or ability's picture, the tier mark, the icon in
                               a tooltip (with ui/icon_tooltip_button.gd)
@@ -2752,7 +2758,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   the model). `tests/negotiator_ai_try.tscn` (not one of the eight suites) plays five rounds through the real model and
   prints what it read, what the rules did, what the giver said and the time
 - `--save-dir=FOLDER`: uses another save folder (with `--auto-travel` the default is already `user://saves_teste`, so the bot does not overwrite your saves)
-- `--open-menu=pause|save|load|company|skills|quest|setup|options`: opens that window on startup (useful with
+- `--open-menu=pause|save|load|company|skills|quest|setup|options|help`: opens that window on startup (useful with
   `--screenshot`); `skills` opens the company window on the skill tree; `quest` opens the contracts journal;
   `--open-town --open-menu=market` opens the first town's market; `--open-town --open-menu=contract_offer` the
   giver's talk about its board's first offer, `contract_paid` the closing talk (that offer taken and done; step 28a),
@@ -2786,8 +2792,8 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `company_hungry`)
 - `--day=N`: with `--new-game`, the campaign starts on day N (step 31a; the window shots' `map_snowfall` 187, `map_winter`
   210, `map_autumn` 130); the warbands and stages are as on day 1 until time passes
-- `--tips=ID`: shows only that tip, at once (`map`, `warband`, `signed`, `won`; `town` with `--open-town`; `contract` with
-  `--open-town --open-menu=contract_offer`); a screenshot shows none otherwise (step 39a)
+- `--tips=ID`: shows only that tip, at once (any over the map: `map`, `warband`, `signed`, `won`, `hurt`, `food`...; `town` and
+  `goods` with `--open-town`; `contract` with `--open-town --open-menu=contract_offer`; `event` with `--event=ID`); a screenshot shows none otherwise (step 39a)
 - `--show-tip=NAME`: shows the tooltip of the visible control of that name, as if hovered, in the HUD's own panel
   under it (Godot draws a real tooltip only for a real mouse); the window shots `tip_standing`, `tip_glory`, `tip_stat`
   and `tip_battle` use it for the longest tooltips

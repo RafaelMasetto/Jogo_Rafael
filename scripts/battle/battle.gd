@@ -1481,6 +1481,9 @@ func _next_turn() -> void:
 			var aim := Game.open_menu == "first_blow"  # mouse over them; step 36b: over an enemy come within their reach
 			Game.open_menu = ""
 			_show_lying_low(aim)
+		elif Game.open_menu == "help":  # step 39c, for screenshots
+			Game.open_menu = ""
+			hud.open_help()
 		elif Game.open_menu == "keys":  # for screenshots
 			Game.open_menu = ""
 			hud.open_keys()

@@ -512,6 +512,7 @@ func new_campaign(settings: WorldSettings = null) -> void:
 	watch_night = -1
 	game_over = false
 	battles_won = 0
+	Tips.happened = {}  # step 39c
 	last_town_day = day()
 	event_now = {}
 	event_days = {}
@@ -3886,6 +3887,8 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 				m.display_name, m.level])
 		if injured.has(m.display_name):
 			add_log("[color=#ff8a70]%s[/color]" % Loc.tg("%s fell, but was carried off alive: %s.", m.is_female()) % [m.display_name, m.injury_names()])
+	if not fallen.is_empty() or not injured.is_empty():
+		Tips.happened["fallen"] = true  # step 39c
 	if not fallen.is_empty():
 		add_log("[color=#ff8a70]%s[/color]" % tr("Killed in battle: %s.") % ", ".join(fallen))
 	_battle_mood(outcome, fallen.size(), injured, promoted, lair_id >= 0 or int(pending_battle.get("tier", 1)) >= 2,
@@ -4067,6 +4070,7 @@ func apply_save_dict(d: Dictionary) -> bool:
 	pending_battle = {}
 	encounter_grace = float(d.get("encounter_grace", 0.0))
 	battles_won = int(d.get("battles_won", 0))
+	Tips.happened = {}  # step 39c
 	# Saves before version 25 had no mood: as if the company had just left a settlement.
 	last_town_day = int(d.get("last_town_day", day()))
 	# Saves before version 26 had no events: none came yet, and their dice start from the campaign's.

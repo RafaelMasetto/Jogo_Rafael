@@ -71,6 +71,7 @@ func _ready() -> void:
 	_test_laid_ambush()  # step 36e
 	_test_tooltip_audit()
 	_test_tips()  # step 39a
+	_test_later_tips()  # step 39c
 	_test_look()
 	_test_givers()
 	_test_giver_talks()
@@ -3294,7 +3295,8 @@ func _test_background_days() -> void:
 ## counts as reading it, unless it came just now; none when they are off or for the tests; Options shows them again.
 func _test_tips() -> void:
 	var town := _start(3901)
-	var kept := [Tips.on, Tips.read.duplicate(), Tips.forced, Tips.only]
+	var kept := [Tips.on, Tips.read.duplicate(), Tips.forced, Tips.only, Tips.last_read]
+	Tips.last_read = -1000.0
 	for id in Tips.TIPS:
 		_check(Tips.text(id).split(" ", false).size() <= Tips.MOST_WORDS, "the tip %s is short (%d words)" % [id, Tips.text(id).split(" ", false).size()])
 	Tips.on = true
@@ -3381,9 +3383,9 @@ func _test_tips() -> void:
 	_check(came == ["warband", "signed", "won"], "each comes once, the most pressing first: %s" % ", ".join(came))
 	band.pos = Game.world.player_pos + Vector2(40 * WorldState.TILE, 0)
 	Tips.read.erase("warband")
-	_check(map.map_tip() == "", "a warband far away is no reason for a tip")
+	_check(map.due_tip("map") == "", "a warband far away is no reason for a tip")
 	map.target_party = band
-	_check(map.map_tip() == "warband", "... unless the company goes after it")
+	_check(map.due_tip("map") == "warband", "... unless the company goes after it")
 	map.target_party = null
 
 	# No more tips, and Options.
@@ -3402,10 +3404,124 @@ func _test_tips() -> void:
 	hud._update_tip(5.0)
 	_check(tip.id != "", "... and they come again")
 	map.queue_free()
+	Tips.last_read = kept[4]
 	Tips.on = kept[0]
 	Tips.read = kept[1]
 	Tips.forced = kept[2]
 	Tips.only = kept[3]
+
+
+## Step 39c: the last ten tips, each at its own moment and not before, none in a row (half a day between two) but those that
+## answer what has just happened; and the Help window, with every tip in it.
+func _test_later_tips() -> void:
+	var town := _start(3902)
+	var kept := [Tips.on, Tips.read.duplicate(), Tips.forced, Tips.only, Tips.last_read]
+	Tips.on = true
+	Tips.forced = true
+	Tips.only = ""
+	Tips.last_read = -1000.0
+	var places := {}
+	for id in Tips.TIPS:
+		places[Tips.where(id)] = true
+		_check(Tips.GROUPS.has(str(Tips.TIPS[id]["group"])), "the tip %s has a group" % id)
+		_check((Tips.where(id) == "map") == Tips.PRESSING.has(id), "the tip %s has its turn over the map, if it is one of those" % id)
+	_check(places.keys().all(func(p): return ["map", "town", "contract", "event"].has(p)), "every tip has a place the HUD knows")
+	Game.world.parties = []
+	Game.contracts = []
+	Game.battles_won = 0
+	Game.house_rep = {}
+	Game.town_rep = {}
+	for m in Game.company:
+		m.hp = m.max_hp
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	map.set_process(false)
+	var hud: WorldHUD = map.hud
+	hud.set_process(false)
+	Tips.read = {"map": true}
+	_check(map.due_tip("map") == "", "a new company with food and gold has nothing else to be told (%s)" % map.due_tip("map"))
+
+	# Each moment, made and unmade.
+	var first: Combatant = Game.company[0]
+	var gold := Game.gold
+	var supplies: Array = Game.supplies.duplicate(true)
+	var time := Game.time_days
+	var moments := {
+		"level": [func(): first.skill_points += 1, func(): first.skill_points -= 1],
+		"hurt": [func(): first.hp = first.max_hp / 2, func(): first.hp = first.max_hp],
+		"fallen": [func(): Tips.happened["fallen"] = true, func(): Tips.happened = {}],
+		"food": [func(): Game.supplies = [], func(): Game.supplies = supplies],
+		"gold": [func(): Game.gold = 2 * Game.total_wages(), func(): Game.gold = gold],
+		"unhappy": [func(): first.mood = 30, func(): first.mood = 60],
+		"season": [func(): Game.time_days = Seasons.LENGTH + 1.5, func(): Game.time_days = time],
+		"standing": [func(): Game.town_rep[town.id] = 3, func(): Game.town_rep = {}],
+	}
+	for id in moments:
+		moments[id][0].call()
+		_check(map.due_tip("map") == id, "%s: its tip is due (%s)" % [id, map.due_tip("map")])
+		moments[id][1].call()
+		_check(map.due_tip("map") == "", "%s: and not without it (%s)" % [id, map.due_tip("map")])
+	first.add_injury("wounded_arm", "melee_skill", -10, 4.0)
+	_check(map.due_tip("map") == "hurt", "an injury is reason for the wounded's tip too")
+
+	# Not in a row; what has just happened does not wait.
+	moments["level"][0].call()
+	Tips.mark_read("hurt")
+	_check(map.due_tip("map") == "", "the next waits after one read")
+	moments["fallen"][0].call()
+	_check(map.due_tip("map") == "fallen", "... but not one that answers what just happened")
+	moments["fallen"][1].call()
+	Game.time_days += Tips.GAP_DAYS + 0.01
+	_check(map.due_tip("map") == "level", "half a day later it comes")
+	moments["level"][1].call()
+
+	# A battle where somebody fell is remembered until the campaign changes.
+	Tips.happened = {}
+	Game.pending_battle = {"party_id": -5, "lair_id": -1, "party_name": "x", "enemies": [], "tier": 0}
+	Game.finish_battle(GameData.Outcome.RETREAT, {"injured": [first.display_name]}, false)
+	_check(Tips.happened.has("fallen"), "somebody carried off the field: the tip about those who fall")
+	Game.pending_battle = {}
+
+	# Beside the windows: the goods once the settlement's own is read, an event's.
+	map.modal_open = true
+	Tips.read = {"town": true}
+	Tips.last_read = -1000.0
+	town.goods = {}
+	hud.show_town(town)
+	_check(map.due_tip("town") == "", "a market without goods: no tip about them")
+	town.goods = {"salt": 2}
+	_check(map.due_tip("town") == "goods", "a market with goods has theirs")
+	Game.event_days.erase("town_fair")
+	if Game.start_event("town_fair", {"town": town}):
+		hud.show_event()
+		hud._update_tip(0.1)
+		_check(hud._tip.id == "event", "an event's window has its tip")
+		Game.event_now = {}
+	hud.close_modal()
+	map.modal_open = false
+
+	# Help: F1 opens and closes it, from the pause menu it goes back there; every tip is in it.
+	map.toggle_help()
+	_check(hud.modal_kind == "help" and map.modal_open, "F1 opens the Help window")
+	for id in Tips.TIPS:
+		var text: RichTextLabel = hud.find_child("HelpText_" + id, true, false)
+		_check(_has_text(hud, Tips.title(id)) and text != null and text.get_parsed_text() == Tips.text(id), "Help has the tip %s, whole" % id)
+		_check(text != null and text.custom_minimum_size.y > 10.0 and text.custom_minimum_size.y < 120.0, "... at its height")
+	map.toggle_help()
+	_check(hud.modal_kind == "" and not map.modal_open, "F1 again closes it")
+	map.open_pause_menu()
+	_find_button(hud, tr("Help  [F1]")).pressed.emit()
+	_check(hud.modal_kind == "help", "the pause menu has Help")
+	map._on_escape()
+	_check(hud.modal_kind == "pause", "... and Esc goes back to it")
+	map.close_pause_menu()
+	map.queue_free()
+	Tips.happened = {}
+	Tips.on = kept[0]
+	Tips.read = kept[1]
+	Tips.forced = kept[2]
+	Tips.only = kept[3]
+	Tips.last_read = kept[4]
 
 
 ## Step 21f: every window of the world, opened for real, and every label in it that names a game term has a tooltip
@@ -3430,6 +3546,7 @@ func _test_tooltip_audit() -> void:
 		"journal": func(): hud.show_quest(func(): pass),
 		"relations": func(): hud.show_relations(func(): pass),
 		"options": func(): hud.show_options(),
+		"help": func(): hud.show_help(func(): pass),
 	}
 	var castle: Town = Game.world.towns[Game.world.houses[0].seat] if not Game.world.houses.is_empty() else null
 	var village: Town = null
@@ -3999,6 +4116,7 @@ func _test_look() -> void:
 		"journal": func(): hud.show_quest(func(): pass),
 		"relations": func(): hud.show_relations(func(): pass),
 		"options": func(): hud.show_options(),
+		"help": func(): hud.show_help(func(): pass),
 		"pause": func(): hud.show_pause_menu(),
 	}
 	for window in opened:

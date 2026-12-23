@@ -117,6 +117,11 @@ func _test_keys() -> void:
 
 	_press(KEY_F1)
 	_check(hud.is_sheet_open(), "F1 opens the key list")
+	var help: Button = hud.find_child("HelpButton", true, false)
+	_check(help != null, "the key list has a Help button")
+	if help != null:  # step 39c
+		help.pressed.emit()
+		_check(hud.is_sheet_open() and Tips.TIPS.keys().all(func(id): return hud.find_child("HelpText_" + id, true, false) != null), "Help lists every tip in a battle too")
 	_press(KEY_TAB)
 	_check(_battle._key_target == targets[0], "with a window open, Tab does nothing")
 	_press(KEY_ESCAPE)

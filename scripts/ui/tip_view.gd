@@ -37,7 +37,7 @@ func open(tip_id: String) -> void:
 	_box.add_child(head)
 	_text = UIStyle.term_text(Tips.text(id), 15)
 	_text.name = "TipText"
-	_text.fit_content = false  # place() gives it its height: by itself it would open as tall as at no width at all
+	_text.fit_content = false  # place() gives it its height
 	_box.add_child(_text)
 	# One under the other: side by side they would not fit beside a window.
 	var ok := UIStyle.small_button(tr("Got it  [Space]"), 0)
@@ -69,13 +69,21 @@ func hide_tip() -> void:
 	visible = false
 
 
+## Gives a rich text its height at this width at once: by itself (fit_content) it takes a frame, and opens as tall as at
+## no width at all.
+static func fit_text(text: RichTextLabel, wide: float) -> void:
+	text.fit_content = false
+	text.custom_minimum_size = Vector2(wide, 0)
+	text.size.x = wide
+	text.custom_minimum_size.y = text.get_content_height()
+
+
 ## Stands with its lower left corner here, this wide (kept between NARROW and WIDTH), as tall as its text needs.
 func place(corner: Vector2, wide: float) -> void:
 	var width := clampf(wide, NARROW, WIDTH)
 	if not is_equal_approx(custom_minimum_size.x, width) or _text.custom_minimum_size.y <= 0.0:
 		custom_minimum_size.x = width
 		var inner := width - get_theme_stylebox("panel").get_minimum_size().x
-		_text.size.x = inner
-		_text.custom_minimum_size = Vector2(inner, _text.get_content_height())
+		fit_text(_text, inner)
 	size = Vector2(width, 0)  # grows back to what its content needs
 	position = Vector2(corner.x, maxf(UIStyle.MODAL_MARGIN, corner.y - size.y))

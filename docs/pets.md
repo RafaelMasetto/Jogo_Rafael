@@ -161,7 +161,7 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
 
 ## The parts
 
-- ~~**43a. The leash**: the usable-item slot, the animal's sheet, loosing, commanding and calling back; the kennel; the war dog and the bull mastiff~~ (done 2026-12-23; handing a loosed animal to the AI, *On its own*, comes with 44d).
+- ~~**43a. The leash**: the usable-item slot, the animal's sheet, loosing, commanding and calling back; the kennel; the war dog and the bull mastiff~~ (done 2026-12-23; handing a loosed animal to the AI came with 44d).
 - **43b. The breeds**: the other five; collars and coats.
 - **43c. Growing**: levels, the shared branches and the kinds' own; balance runs.
 - **43d. Taming**: the two backgrounds, Handling, the noose, the cage, wolves and boars; then their young.
@@ -170,7 +170,7 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
 
 ## The order with the settlements (42) and the company's size (44)
 
-~~44a, 44b → 42a → 43a → 44c~~ → 44d → 42b → 43b, 43c → 42c, 42d → 43d, 43e → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
+~~44a, 44b → 42a → 43a → 44c, 44d~~ → 42b → 43b, 43c → 42c, 42d → 43d, 43e → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
 
 ## The owner's answers (2026-12-23)
 

@@ -190,7 +190,7 @@ func _ready() -> void:
 			if Game.contracts_to_claim(town).is_empty() and not town.contract_offers.is_empty() and Game.accept_contract(town, 0):
 				Game.contracts[-1]["done"] = true
 			hud.show_contract_paid(town)
-	elif Game.open_menu.begins_with("encounter") or Game.open_menu.begins_with("laid") or Game.open_menu.begins_with("lair") or Game.open_menu == "game_over":
+	elif Game.open_menu.begins_with("encounter") or Game.open_menu.begins_with("muster") or Game.open_menu.begins_with("laid") or Game.open_menu.begins_with("lair") or Game.open_menu == "game_over":
 		_open_test_window(Game.open_menu)
 		Game.open_menu = ""
 	elif Game.open_menu in ["company", "skills", "pet"]:  # (pet, step 43a: the page of the first member's animal, with --pets)
@@ -475,7 +475,7 @@ func _open_test_window(which: String) -> void:
 	if which == "game_over":
 		modal_open = true
 		hud.show_game_over()
-	elif which.begins_with("encounter") or which.begins_with("laid"):
+	elif which.begins_with("encounter") or which.begins_with("laid") or which.begins_with("muster"):
 		var party: EnemyParty = null
 		for p in world.parties:
 			if wanted == "" or p.faction == wanted:
@@ -487,6 +487,8 @@ func _open_test_window(which: String) -> void:
 			_laid_now(party, Ambush.laid_odds({"ground": "forest"}, party.faction, Game.company))
 		else:
 			_begin_encounter(party)
+			if which.begins_with("muster"):  # step 44d: muster:orcs
+				(hud.find_child("ChooseWho", true, false) as Button).pressed.emit()
 	else:
 		var lair: Lair = null
 		for l in world.lairs:
@@ -652,7 +654,7 @@ func _on_escape() -> void:
 			open_pause_menu()
 		"pause":
 			close_pause_menu()
-		"slots", "company", "market", "options", "quest", "relations", "watch", "help", "players", "place":
+		"slots", "company", "market", "options", "quest", "relations", "watch", "help", "players", "place", "muster":
 			hud.modal_back()
 		"town":
 			leave_town()
@@ -949,7 +951,7 @@ func doing() -> String:
 		return ""
 	if hud.modal_kind == "place":
 		return "town"  # step 42a
-	return hud.modal_kind if ["town", "market", "contract", "event", "encounter", "laid", "lair", "company"].has(hud.modal_kind) else "menu"
+	return hud.modal_kind if ["town", "market", "contract", "event", "encounter", "laid", "lair", "muster", "company"].has(hud.modal_kind) else "menu"
 
 
 ## Step 40e: on a friend's PC the road is not theirs to choose: says so. False for the captain.

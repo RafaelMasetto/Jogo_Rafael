@@ -3,7 +3,7 @@
 The owner (2026-12-23): no limit at all to how many the company holds: "as big as he wants, with the only constraints being supplies and money", as in Wartales; and **hostile warbands with no fixed
 number of fighters, but scaled to the company**.
 
-**Settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **44a, 44b and 44c are in the game** (2026-12-23, save version 67); 44d is not yet.
+**Settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **All of it is in the game** (44a to 44d, 2026-12-23, save version 67).
 
 ## How it is today
 
@@ -104,7 +104,7 @@ Co-op messages keep a bound (200), only so that nonsense from afar is refused.
 - ~~**44a. Warbands that scale**~~ (done 2026-12-23): the rule, each band's own size, lairs and events, the map's words and counts, the hosts' slower march; the limit still 10. Balance runs with 4, 8 and 10 against today's.
 - ~~**44b. The limit goes**~~ (done 2026-12-23): every place that looks at it; the board sized by the battle and the farther view; nobody left out; the lists and windows.
 - ~~**44c. Money**~~ (done 2026-12-23): pay, loot and wages at 5, 10, 20 and 30, by the march simulator and balance runs; the camp followers.
-- **44d. Choosing who fights**, and *On their own*.
+- ~~**44d. Choosing who fights**, and *On their own*~~ (done 2026-12-23). Fewer who go meet fewer, so a small picked group is no easier: what it gives up is loot and XP, what it saves is wounds. A contract still pays what it promised.
 
 **Why first**: every number of the pets, the shops and the trophy prices is tuned against how many fight and what a fight pays. Doing this after them would mean tuning them twice.
 

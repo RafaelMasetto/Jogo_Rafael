@@ -99,6 +99,9 @@ func _captain() -> void:
 	Bot.set_up_campaign(42)
 	var fight := Game.pending_battle
 	Game.pending_battle = {}
+	for m in Game.company:  # hardy enough to live through three rounds of a bot's orders, whatever the dice: what is tried is what comes after
+		m.max_hp += 400
+		m.hp = m.max_hp
 	Game.set_players([])  # played alone until the friend comes
 	Net.my_name = "Ana"
 	if case == "laid":
@@ -546,6 +549,11 @@ func _friends_battle(which: int) -> void:
 		if case == "liar" and lies < 40:
 			lies += 1
 			_lie(b, lies)
+		if case == "map" and given == 1 and b.my_turn():
+			b._on_own_chosen("all")  # step 44d: from here on the AI plays this friend's fighters, through this PC's orders
+			given += 1
+		if b.on_their_own(b.current):
+			continue
 		if b.state == Battle.State.PLACING and not b.link.waiting and given < 4 or b.my_turn():
 			if given == 0:
 				await _shot("my_turn")
@@ -561,6 +569,9 @@ func _friends_battle(which: int) -> void:
 	if case == "captain":
 		return
 	_check(given > 0, "gave %d orders" % given)
+	if case == "map":
+		var left: Array = b.record.orders.filter(func(o): return o["do"] == "auto" and b.unit_numbered(o["unit"]).data.player == 1)
+		_check(left.size() >= 2 and given == 2, "their fighters were left to the AI, an order a turn (%d)" % left.size())
 	_check(b.stale_fog == 0, "the fog was never out of date")
 	print("NET %s friend: battle %s" % [case, _sum(b)])
 	await _shot("friend_end")

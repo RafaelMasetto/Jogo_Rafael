@@ -20317,3 +20317,163 @@ msgstr "Agora, por dia: %d para os %d membros e %d para a gente do acampamento (
 #: scripts/autoload/game.gd
 msgid "With them, the company pays %d gold a day more: their wage, and %d for more camp followers."
 msgstr "Com essa pessoa, a companhia paga mais %d de ouro por dia: o soldo dela, e %d por mais gente no acampamento."
+
+#: scripts/ui/battle_hud.gd
+msgid "Nobody who went to fight %s came back. Those who guarded the camp carry on."
+msgstr "Ninguém dos que foram lutar contra %s voltou. Quem guardava o acampamento segue em frente."
+
+#: scripts/ui/battle_hud.gd
+msgid "%s fights on their own. O: give the orders again."
+msgstr "%s luta por conta própria. O: voltar a dar as ordens."
+
+#: scripts/ui/battle_hud.gd
+msgid "You give the orders again, from each one's next turn on."
+msgstr "Você volta a dar as ordens, a partir do próximo turno de cada um."
+
+#: scripts/ui/battle_hud.gd
+msgid "Everybody who went out fell, in round %d.\nThose who guarded the camp carry on without them."
+msgstr "Todos os que saíram para lutar caíram, na rodada %d.\nQuem guardava o acampamento segue sem eles."
+
+#: scripts/ui/battle_hud.gd
+msgid "AI"
+msgstr "IA"
+
+#: scripts/ui/battle_hud.gd
+msgid "On their own: the AI gives their orders until you take them back (O)."
+msgstr "Por conta própria: a IA dá as ordens até você retomá-las (O)."
+
+#: scripts/ui/battle_hud.gd
+msgid "AI: on  [O]"
+msgstr "IA: ligada  [O]"
+
+#: scripts/ui/battle_hud.gd
+msgid "AI  [O]"
+msgstr "IA  [O]"
+
+#: scripts/ui/battle_hud.gd
+msgid "Some of the company fight on their own. On your turn: change who. While others act: take them all back."
+msgstr "Parte da companhia luta por conta própria. No seu turno: mudar quem. Enquanto outros agem: retomar todos."
+
+#: scripts/ui/battle_hud.gd
+msgid "Let fighters act on their own: the AI gives their orders, for this turn or until you take them back."
+msgstr "Deixa combatentes agirem por conta própria: a IA dá as ordens, neste turno ou até você retomá-las."
+
+#: scripts/ui/battle_hud.gd
+msgid "On their own"
+msgstr "Por conta própria"
+
+#: scripts/ui/battle_hud.gd
+msgid "The AI gives their orders, as it does the enemy's: it strikes, guards and catches its breath sensibly, but it does not know your plan. The O key takes them back at any time, from their next turn on."
+msgstr "A IA dá as ordens, como faz com o inimigo: ataca, se protege e recupera o fôlego com bom senso, mas não conhece o seu plano. A tecla O retoma o comando a qualquer momento, a partir do próximo turno de cada um."
+
+#: scripts/ui/battle_hud.gd
+msgid "%s, this turn"
+msgstr "%s, neste turno"
+
+#: scripts/ui/battle_hud.gd
+msgid "The rest of this turn; the next is yours again."
+msgstr "O resto deste turno; o próximo volta a ser seu."
+
+#: scripts/ui/battle_hud.gd
+msgid "%s, until I take them back"
+msgstr "%s, até eu retomar"
+
+#: scripts/ui/battle_hud.gd
+msgid "Every turn from this one on. The animal they lead does as they do."
+msgstr "Todos os turnos, a partir deste. O animal que conduz faz o mesmo."
+
+#: scripts/ui/battle_hud.gd
+msgid "Everybody (%d)"
+msgstr "Todos (%d)"
+
+#: scripts/ui/battle_hud.gd
+msgid "The whole company, until you take them back."
+msgstr "A companhia inteira, até você retomar o comando."
+
+#: scripts/ui/battle_hud.gd
+msgid "All your fighters, until you take them back."
+msgstr "Todos os seus combatentes, até você retomar o comando."
+
+#: scripts/ui/battle_hud.gd
+msgid "Take back those on their own (%d)"
+msgstr "Retomar quem luta por conta própria (%d)"
+
+#: scripts/ui/battle_hud.gd
+msgid "You give all the orders again."
+msgstr "Você volta a dar todas as ordens."
+
+#: scripts/ui/battle_hud.gd
+msgid "Let whoever acts, or everybody, fight on their own; while others act, take them all back"
+msgstr "Deixa quem age, ou todos, lutar por conta própria; enquanto outros agem, retoma todos"
+
+#: scripts/ui/battle_hud.gd
+msgid "Choose who fights"
+msgstr "Escolher quem luta"
+
+#: scripts/ui/battle_hud.gd
+msgid "Send only some of the company: the rest guard the camp. Fewer go, and fewer of the enemy are there to meet them."
+msgstr "Manda só parte da companhia: o resto guarda o acampamento. Vão menos, e menos inimigos os enfrentam."
+
+#: scripts/ui/battle_hud.gd
+msgid "Who fights?"
+msgstr "Quem luta?"
+
+#: scripts/ui/battle_hud.gd
+msgid "Warbands are as many as the company that meets them calls for, never fewer than half their usual number. Some keep to a number of their own, whoever comes. An animal counts as half a fighter."
+msgstr "Os bandos têm tantos quantos pede a companhia que os enfrenta, nunca menos da metade do número habitual. Alguns mantêm um número próprio, venha quem vier. Um animal conta como meio combatente."
+
+#: scripts/ui/battle_hud.gd
+msgid "Whoever stays guards the camp: they risk nothing and learn nothing. Fewer enemies leave less to take, and the wages are the same."
+msgstr "Quem fica guarda o acampamento: não arrisca nada e não aprende nada. Menos inimigos deixam menos saque, e os soldos são os mesmos."
+
+#: scripts/ui/battle_hud.gd
+msgid "%d of %d go."
+msgstr "Vão %d de %d."
+
+#: scripts/ui/battle_hud.gd
+msgid "Strength: %s — %s"
+msgstr "Força: %s — %s"
+
+#: scripts/ui/battle_hud.gd
+msgid "Somebody has to go."
+msgstr "Alguém tem que ir."
+
+#: scripts/ui/battle_hud.gd
+msgid "Everybody"
+msgstr "Todos"
+
+#: scripts/ui/battle_hud.gd
+msgid "Only the healthy"
+msgstr "Só os saudáveis"
+
+#: scripts/ui/battle_hud.gd
+msgid "Those with three quarters of their Health or more, and no injury."
+msgstr "Quem tem três quartos da Vida ou mais, e nenhum ferimento."
+
+#: scripts/ui/battle_hud.gd
+msgid "Nobody"
+msgstr "Ninguém"
+
+#: scripts/ui/battle_hud.gd
+msgid "To pick them one by one."
+msgstr "Para escolher um por um."
+
+#: scripts/ui/battle_hud.gd
+msgid "Ticked: %s goes into the battle."
+msgstr "Marcado: %s vai para a batalha."
+
+#: scripts/ui/battle_hud.gd
+msgid "%s · level %d · %s"
+msgstr "%s · nível %d · %s"
+
+#: scripts/ui/battle_hud.gd
+msgid "with %s (%s)"
+msgstr "com %s (%s)"
+
+#: scripts/ui/battle_hud.gd
+msgid "Health %d/%d"
+msgstr "Vida %d/%d"
+
+#: scripts/ui/battle_hud.gd
+msgid "injured"
+msgstr "com ferimento"

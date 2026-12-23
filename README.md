@@ -271,6 +271,9 @@ or just open `project.godot` in an installed Godot 4.7.
   Hosts roam from day 10, never with their home within 14 tiles of the settlement where the campaign began, and never take a sleeping camp by
   surprise in the Early days. Garrisons scale too, with a size of their own, but none keeps to a number. **Whoever is left after a fight
   is not joined by others.** A contract pays for its band's size, but only for half of what the company's own adds. Events' fights scale without a size.
+- **Who fights** (step 44d, the owner: choose each time, or go with everybody): the window before a battle has **Fight!**, with the whole company, and **Choose who fights**, a list to tick (*Everybody*, *Only the healthy*, *Nobody*). The band is as many as those who
+  go call for, and the window says how that stands as it changes; one with a number of its own stays as it is. **Whoever stays guards the camp**: no risk, no XP, no share in the victory's mood, but a comrade's death is theirs too. A contract pays what it promised.
+  If nobody who went comes back, the campaign goes on with the camp, and the band keeps whoever is left of it. Caught in an ambush, at night in the camp and in an event's fight there is no choosing. The choice is remembered until the game is closed. In co-op the captain chooses.
 - **Camp followers** (step 44c, `Game.followers_pay`): a company of up to 10 looks after itself. Past that, cooks, wagoners and grooms follow it, and ask for **2% of the members' wages for each member more**: a fifth more with 20, two fifths with 30. They are paid
   with the wages, first when gold is short. The wages' tooltips have the sum, and a recruit's price in the tavern says what one more would cost in all. So ten live well, twenty is hard work, and thirty are for a famous company that fights often.
 - **Settlements** come in four kinds:
@@ -1680,6 +1683,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 | Everyone's odds and the enemies' reach | Hold `Alt` |
 | A unit's full sheet (gear, trait, skills, wounds) | Right click on it or on its portrait in the turn order (`Esc` or any click closes it) |
 | The whole board, or close up (step 34-0) | The mouse wheel (up: a step closer, where the mouse is; down: a step back, to the whole board) or `Z`; a large battle's board has a step between the two (44b) |
+| Let fighters act on their own, or take them back (step 44d) | `O` or the *AI* button |
 | Bring the view to a fighter (step 44b) | A click on their portrait in the turn order; `C` for whoever acts |
 | Move the view, close up | The arrow keys, dragging with the right or middle mouse button, or the mouse at the window's edge |
 | Wait (move your turn to the end of the round) | `W` or the *Wait* button |
@@ -1832,6 +1836,8 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   allies together, and about 12 tiles for each beyond that: 28 by 18 for 40, 34 by 22 for 60, 38 by 26 for 80, 54 by 36 for 160, 72 by 48 at the most. The front
   lines start as far apart as ever; the room goes to the sides and behind. It opens at half size on its middle, and the wheel has a step farther out, to
   the whole of it. Lines that three columns do not hold stand deeper.
+- **On their own** (step 44d; **O**, or the *AI* button by the hint): the AI gives a fighter's orders, for this turn, until taken back, or for everybody; the turn order marks them. On your turn O opens the window again; while others act it takes everybody back, from
+  their next turn on. An animal does as its handler. Each such turn is one order (`"auto"`, `BattleOrder`), so a friend's PC and a recorded battle follow it; who is on their own is only this PC's (`Battle.on_own`).
 - **Animals** (step 43a, `Pets`, `BattleMechanics`): a led animal begins at its handler's heel, off the field, where nothing can touch it. **Loose the animal** (3 AP) puts it on a free tile within 3; from the next round it takes turns of its own,
   under the orders of its handler's player. **Call to heel** (2 AP, the animal next to them) takes it off again, as hurt and as tired as it was, to be loosed later. The slot stays taken until it dies.
   - **War dog**: *Worry the heels*, a bite for 70% that makes the target's next step cost 2 AP more; *Fetch* (4 AP), runs to a fallen enemy within 5 and back with their weapon, for its handler's bag (that weapon is no loot then); *Underfoot*, enemies next to it are 10% less sure
@@ -3020,6 +3026,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `tools\balance_runs.ps1 -CompanySize 8`)
 - `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
   first member's (step 43a)
+- `--open-menu=muster[:FACTION]`: the window to choose who fights a band of that faction; in battle, `--open-menu=own`, the one that hands fighters to the AI (step 44d)
 - `--band-size=KIND`: (standalone battle) the enemies are as many as a band of that size against this company (`stragglers`, `small`, `even`,
   `large`, `host`; without it, the list as it is; step 44a, `tools\balance_runs.ps1 -BandSize even`)
 - `--company-gear=N`: (standalone battle) every piece the company wears and holds at grade N on its own path (step 23e;

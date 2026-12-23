@@ -77,6 +77,7 @@ func _ready() -> void:
 	_test_town_pages()  # step 42a
 	_test_kennel()  # step 43a
 	_test_camp_followers()  # step 44c
+	_test_who_fights()  # step 44d
 	_test_giver_talks()
 	_test_signing()
 	_test_deal_labels()
@@ -3714,6 +3715,79 @@ func _test_camp_followers() -> void:
 	_check(_has_tip(map.hud, "for more camp followers"), "the tavern's price has it on hover")
 	_check(map.hud._wages_label.text.contains(str(Game.total_wages())), "the map's list shows the whole sum")
 	map.queue_free()
+
+
+## Step 44d: some go into the battle and the rest guard the camp: the window, how many the band is against them, what the battle gets, and what comes
+## of those who stayed, a lost battle included.
+func _test_who_fights() -> void:
+	_start(4404)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 44
+	while Game.company.size() < 10:
+		Game.join_company(Combatant.create_recruit("farmer", dice, "human"))
+	var party := EnemyParty.create(991, 2, dice, "bandits")
+	party.size = "even"
+	party.share = 1.0
+	party.own = 0
+	party.numbered = false
+	Game.world.parties.append(party)
+	var all_of_them := party.headcount()
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	map.modal_open = true
+	hud.show_encounter(party, true)
+	var choose := hud._modal_box.find_child("ChooseWho", true, false) as Button
+	_check(choose != null, "the battle's window lets the player choose who goes")
+	choose.pressed.emit()
+	var go := hud._modal_box.find_child("GoFight", true, false) as Button
+	var line := hud._modal_box.find_child("MusterLine", true, false) as Label
+	var ticks: Array = hud._modal_box.find_children("Goes*", "CheckBox", true, false)
+	if ticks.size() < 10:
+		ticks = hud._modal_box.find_child("MusterList", true, false).get_children().map(func(r): return r.get_child(0))
+	_check(hud.modal_kind == "muster" and ticks.size() == 10 and ticks.all(func(t): return t.button_pressed) and line.text.contains("10 of 10"), "everybody ticked at first")
+	for i in [5, 6, 7, 8, 9]:
+		ticks[i].button_pressed = false
+	_check(Game.staying == Game.company.slice(5) and Game.going() == Game.company.slice(0, 5) and line.text.contains("5 of 10"), "five stay")
+	_check(party.headcount() == BandSize.count(party.army.size(), 2, 5) and party.headcount() < all_of_them, "the band is as many as five call for (%d, not %d)" % [party.headcount(), all_of_them])
+	(hud._modal_box.find_child("MusterNobody", true, false) as Button).pressed.emit()
+	_check(go.disabled and Game.going().is_empty(), "nobody: no battle")
+	Game.company[2].hp = 5
+	(hud._modal_box.find_child("MusterHealthy", true, false) as Button).pressed.emit()
+	_check(not go.disabled and Game.staying == [Game.company[2]], "only the healthy")
+	_check(preload("res://tests/tooltip_audit.gd").untipped(hud, "muster").is_empty(), "explained")
+	map._on_escape()
+	_check(hud.modal_kind == "encounter" and Game.staying.is_empty() and party.headcount() == all_of_them, "Esc: back to the window, and everybody goes again")
+	hud.show_encounter(party, false, {"state": "caught", "odds": Ambush.odds({"ground": "forest", "road": true, "night": false}, "bandits", 2, Game.company)})
+	_check(hud._modal_box.find_child("ChooseWho", true, false) == null, "caught in an ambush, nobody chooses")
+	map.queue_free()
+	# What the battle is given: only those who go. (Built by hand: start_battle changes the scene.)
+	Game.company[2].hp = Game.company[2].max_hp
+	Game.staying = Game.company.slice(4)
+	Game.pending_battle = {"battle_seed": 5, "terrain": "field", "climate": "temperate", "faction": "bandits", "tier": 2, "enemies": party.fielded(),
+		"party_name": "bandits", "loot": 100, "party_id": 991, "lair_id": -1, "stayed": Game.staying.size()}
+	var start := BattleRecord.take(5, true)
+	_check(start["company"].size() == 4 and start["battle"]["stayed"] == 6 and BattleRecord.can_start(JSON.parse_string(JSON.stringify(start))), "the record, and a friend's PC, get the four")
+	# Won: those who stayed neither cheer nor learn; a comrade's death is theirs too.
+	for m in Game.company:
+		m.mood = 50
+	var guards := Game.staying.duplicate()
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(Game.staying.is_empty() and Game.company[0].mood > 50 and guards.all(func(m): return m.mood == 50), "won: the victory is of those who were there")
+	# Lost by those who went: the camp carries on, and the band is still there with who is left of it.
+	Game.world.parties.append(party)
+	Game.staying = Game.company.slice(4)
+	guards = Game.staying.duplicate()
+	Game.pending_battle = {"battle_seed": 5, "faction": "bandits", "tier": 2, "enemies": party.fielded(), "party_name": "bandits", "loot": 100, "party_id": 991, "lair_id": -1,
+		"stayed": 6}
+	for m in Game.company.slice(0, 4):
+		m.hp = 0
+	var kits: Array = party.fielded().slice(0, 2)
+	Game.finish_battle(GameData.Outcome.DEFEAT, {"enemies_left": kits}, false)
+	_check(Game.company == guards and not Game.game_over, "lost: whoever guarded the camp is the company now")
+	_check(Game.world.party_by_id(991) != null and party.headcount() == 2 and party.numbered, "the band keeps only who is left of it")
+	_check(guards[0].mood < 50 and str(Game.log_lines).contains("Those who guarded the camp carry on"), "they mourn, and the journal says it")
+	Game.staying = []
 
 
 func _has_tip(root: Node, words: String) -> bool:

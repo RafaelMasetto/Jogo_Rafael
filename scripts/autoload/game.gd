@@ -962,9 +962,21 @@ func give_debug_pets(who: Array, seed_value: int) -> void:
 		free[i].pet = Pets.make(str(debug_pets[i]), dice, who.filter(func(m): return m.pet != null).map(func(m): return m.pet.display_name))
 
 
-## How large a company a band meets (BandSize): its people, and half as many again for the animals they lead.
+## Step 44d: who guards the camp while the others fight the battle at hand (Combatants; none once it is over), and whom the player left out the
+## last time they chose, so that the next choice begins there (not saved).
+var staying: Array = []
+var left_out: Array = []
+
+
+## Step 44d: who goes into the battle at hand.
+func going() -> Array:
+	return company.filter(func(m): return m.hp > 0 and not staying.has(m))
+
+
+## How large a company a band meets (BandSize): its people, and half as many again for the animals they lead; without those who stay behind.
 func strength_in_numbers() -> int:
-	return company.size() + roundi(company.filter(func(m): return m.pet != null).size() / 2.0)
+	var them := company.filter(func(m): return not staying.has(m)) if not staying.is_empty() else company
+	return them.size() + roundi(them.filter(func(m): return m.pet != null).size() / 2.0)
 
 
 ## "m" takes the resting animal at "index": a quiver comes off to the stash, and an animal they led goes to rest.
@@ -1142,9 +1154,13 @@ func _mood(m: Combatant, amount: int, kind := "") -> void:
 
 ## What a battle does to the survivors' mood: the outcome (a hard win lifts more; the Brave shrug off a loss),
 ## each comrade killed, their own wound, a new level.
-func _battle_mood(outcome: int, fallen: int, injured: Array, promoted: Array, hard: bool, kills := {}) -> void:
+func _battle_mood(outcome: int, fallen: int, injured: Array, promoted: Array, hard: bool, kills := {}, guards: Array = []) -> void:
 	for m in company:
 		var merc: Combatant = m
+		if guards.has(merc):  # step 44d: neither the victory nor the flight was theirs, but the dead are
+			if fallen > 0:
+				_mood(merc, Mood.COMRADE_FELL * fallen, "comrade")
+			continue
 		match outcome:
 			GameData.Outcome.VICTORY:
 				_mood(merc, Mood.HARD_VICTORY if hard else Mood.VICTORY)
@@ -1241,6 +1257,7 @@ func start_event_battle(fight: Dictionary) -> void:
 	if not pending_battle.is_empty() or world == null:
 		return
 	event_now = {}
+	staying = []  # step 44d: nobody asks first
 	autosave()
 	var list: Array = fight.get("kits", [])
 	var kits := BandSize.field(list, BandSize.count(list.size(), Events.FIGHT_TIER, strength_in_numbers()))  # step 44a
@@ -3797,6 +3814,8 @@ func roll_laid(party: EnemyParty) -> Dictionary:
 func start_battle(party: EnemyParty, ambushed := false, night := "", laid := false) -> void:
 	if not pending_battle.is_empty():
 		return
+	if ambushed or night != "" or going().is_empty():
+		staying = []  # step 44d: no choosing in an ambush, or at night in the camp
 	autosave()  # if the game closes mid-fight, it goes back to just before it
 	if ambushed or night == "asleep":
 		last_ambush = time_days  # step 36c
@@ -3816,6 +3835,7 @@ func start_battle(party: EnemyParty, ambushed := false, night := "", laid := fal
 		"ambush": ambushed,
 		"camp": night,
 		"laid": laid,
+		"stayed": staying.size(),  # step 44d
 	}
 	_set_valuables(pending_battle)
 	_raid_at_walls(pending_battle, party)
@@ -3841,6 +3861,8 @@ func _count_target(c: Dictionary, there: int, numbered: bool) -> void:
 func start_lair_battle(lair: Lair) -> void:
 	if not pending_battle.is_empty():
 		return
+	if going().is_empty():
+		staying = []
 	autosave()
 	var pos := world.cell_center(lair.cell)
 	var foes := lair.fielded()  # step 44a
@@ -3856,6 +3878,7 @@ func start_lair_battle(lair: Lair) -> void:
 		"climate": world.battle_climate(pos),
 		"loot": _roll_gold_loot(foes) + LAIR_HOARD * lair.tier * int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1)),  # step 29: the ant hill's gold
 		"battle_seed": rng.randi(),
+		"stayed": staying.size(),  # step 44d
 	}
 	if rng.randi_range(1, 100) > lair_sees(lair):  # step 36d
 		pending_battle["camp"] = "lair"
@@ -4068,6 +4091,27 @@ func _roll_gold_loot(classes: Array) -> int:
 const RETREAT_GRACE := 0.5
 
 
+## The enemies who are left after a battle the company did not win hold their lair, or stop a while where they stand; with none left, they are gone.
+func _they_hold(report: Dictionary, lair_id: int, party_id: int) -> void:
+	var left: Array = report.get("enemies_left", []).filter(func(id): return GameData.KITS.has(str(id)))
+	var lair := world.lair_by_id(lair_id)
+	if lair != null:
+		if left.is_empty():
+			world.remove_lair(lair_id)
+			_lair_destroyed(lair)
+		else:
+			lair.left_with(left)  # (the fallen are not replaced)
+	var party := world.party_by_id(party_id)
+	if party != null:
+		if left.is_empty():
+			world.remove_party(party_id)
+		else:
+			party.left_with(left)
+			party.mode = EnemyParty.Mode.IDLE
+			party.idle_left = 0.6
+			party.path = []
+
+
 ## Called by the battle when the player goes back to the map. "outcome": GameData.Outcome.
 ## "report" may bring: "items" (gear collected), "promoted" (who leveled up),
 ## "injured" (who fell and survived wounded) and "enemies_left" (classes of the enemies who
@@ -4079,6 +4123,8 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 	var promoted: Array = report.get("promoted", [])
 	var injured: Array = report.get("injured", [])
 	var fallen: Array = []
+	var guards := staying  # step 44d
+	staying = []
 	_animals_after_battle(report.get("animals", []))  # step 43a: before the dead are gone
 	for m in company.duplicate():
 		var merc: Combatant = m
@@ -4126,28 +4172,14 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 				var names: Array = items.map(func(id): return GameData.item_name(id))
 				add_log(tr("Items collected: %s.") % ", ".join(names))
 		GameData.Outcome.RETREAT:
-			var lair := world.lair_by_id(lair_id)
-			if lair != null:
-				# The garrison that survived holds the lair (the fallen are not replaced).
-				var holders: Array = report.get("enemies_left", []).filter(func(id): return GameData.KITS.has(str(id)))
-				if holders.is_empty():
-					world.remove_lair(lair_id)
-					_lair_destroyed(lair)
-				else:
-					lair.left_with(holders)
-			var party := world.party_by_id(party_id)
-			if party != null:
-				var left: Array = report.get("enemies_left", []).filter(func(id): return GameData.KITS.has(str(id)))
-				if left.is_empty():
-					world.remove_party(party_id)
-				else:
-					party.left_with(left)
-					party.mode = EnemyParty.Mode.IDLE
-					party.idle_left = 0.6
-					party.path = []
+			_they_hold(report, lair_id, party_id)
 			add_log("[color=#e0b060]%s[/color]" % tr("The company retreated from %s.") % party_name)
 			encounter_grace = RETREAT_GRACE
 			lose_beasts_in_retreat()
+		GameData.Outcome.DEFEAT when not company.is_empty():  # step 44d: whoever guarded the camp is all that is left
+			_they_hold(report, lair_id, party_id)
+			add_log("[color=#ff8a70]%s[/color]" % tr("Nobody who went to fight %s came back. Those who guarded the camp carry on.") % party_name)
+			encounter_grace = RETREAT_GRACE
 	_cart_after_battle(pending_battle, outcome)  # step 32b
 	_place_after_battle(pending_battle)  # step 32c
 	# A contract's target is gone: the warband beaten, or every one of it fell before the company
@@ -4170,7 +4202,7 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 	if not fallen.is_empty():
 		add_log("[color=#ff8a70]%s[/color]" % tr("Killed in battle: %s.") % ", ".join(fallen))
 	_battle_mood(outcome, fallen.size(), injured, promoted, lair_id >= 0 or int(pending_battle.get("tier", 1)) >= 2,
-		report.get("kills", {}))
+		report.get("kills", {}), guards)
 	# Step 22a: the Grudge-keepers remember who hurt them.
 	var hurt: Array = report.get("hurt", [])
 	var faction := str(pending_battle.get("faction", ""))
@@ -4526,6 +4558,8 @@ func leave_to_menu() -> void:
 
 func clear_campaign() -> void:
 	world = null
+	staying = []
+	left_out = []
 	borrowed = false
 	company.clear()
 	players = []

@@ -13,6 +13,7 @@ const KINDS := {
 	"bag": ["unit", "index"],
 	"wait": ["unit"],
 	"end": ["unit"],
+	"auto": ["unit"],  # step 44d: the AI plays the rest of this turn
 	"retreat": ["unit"],
 	"place": ["unit", "cell"],  # step 36e: before the first round of the company's own ambush
 	"begin": [],

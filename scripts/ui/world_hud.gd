@@ -1009,6 +1009,7 @@ func _giver_portrait(g: Dictionary) -> Control:
 ## "night": Game.roll_camp's, for one that reached the camp at night (step 36d).
 func show_encounter(party: EnemyParty, initiated: bool, ambush := {}, night := {}) -> void:
 	var state := str(ambush.get("state", ""))
+	Game.staying = []  # step 44d
 	_open_modal(Vector2(PLACE_WIDTH, 330), "encounter")
 	_add_picture(PlacePictures.encounter(party), PLACE_PICTURE)
 	var title := UIStyle.label(tr("Combat!") if initiated else tr("Ambush!") if state == "caught" else tr("Seen in time!") if state == "seen" \
@@ -1049,15 +1050,21 @@ func show_encounter(party: EnemyParty, initiated: bool, ambush := {}, night := {
 	_modal_box.add_child(body)
 	_add_militia_line(party)
 	var fight := UIStyle.button(tr("Fight!"), 200)
-	fight.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	fight.pressed.connect(map.confirm_fight.bind(party))
-	_modal_box.add_child(fight)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(fight)
+	if state != "caught" and night.is_empty():
+		_add_choose(row, party.strength_name, party.rough_army, map.confirm_fight.bind(party), tr("Fight!"), show_encounter.bind(party, initiated, ambush, night))
+	_modal_box.add_child(row)
 	if Game.auto_travel:
 		get_tree().create_timer(0.5).timeout.connect(map.confirm_fight.bind(party))
 
 
 ## Step 36e: a band walks into the company's ambush: spring it, or let it go by. "odds": Ambush.laid_odds.
 func show_laid(party: EnemyParty, odds: Dictionary) -> void:
+	Game.staying = []  # step 44d
 	_open_modal(Vector2(PLACE_WIDTH, 330), "laid")
 	_back = map.let_pass.bind(party)
 	_add_picture(PlacePictures.encounter(party), PLACE_PICTURE)
@@ -1083,10 +1090,126 @@ func show_laid(party: EnemyParty, odds: Dictionary) -> void:
 	var spring := UIStyle.button(tr("Spring the ambush!"), 220)
 	spring.pressed.connect(map.confirm_laid.bind(party))
 	row.add_child(spring)
+	_add_choose(row, party.strength_name, party.rough_army, map.confirm_laid.bind(party), tr("Spring the ambush!"), show_laid.bind(party, odds))
 	var pass_by := UIStyle.button(tr("Let them pass  [Esc]"), 220)
 	pass_by.pressed.connect(map.let_pass.bind(party))
 	row.add_child(pass_by)
 	_modal_box.add_child(row)
+
+
+## Step 44d: beside a battle window's button to fight with everybody, the one to choose who goes; not for a company of one.
+func _add_choose(row: HBoxContainer, strength: Callable, rough: Callable, go: Callable, go_text: String, again: Callable) -> void:
+	if Game.company.size() < 2:
+		return
+	var b := UIStyle.button(tr("Choose who fights"), 220)
+	b.name = "ChooseWho"
+	b.tooltip_text = tr("Send only some of the company: the rest guard the camp. Fewer go, and fewer of the enemy are there to meet them.")
+	b.pressed.connect(show_muster.bind(strength, rough, go, go_text, again))
+	row.add_child(b)
+
+
+## Step 44d: who goes into the battle at hand and who guards the camp. "strength" and "rough" say what the enemy is, which changes with how many go;
+## "go" begins the battle, "again" goes back to its window.
+func show_muster(strength: Callable, rough: Callable, go: Callable, go_text: String, again: Callable) -> void:
+	_open_modal(Vector2(PLACE_WIDTH, 600), "muster")
+	_back = again
+	Game.staying = Game.left_out.filter(func(m): return Game.company.has(m))
+	if Game.going().is_empty():
+		Game.staying = []
+	var title := UIStyle.title(tr("Who fights?"), 28)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(title)
+	var told := UIStyle.wrapped_label("", 15, UIStyle.TEXT)
+	told.name = "MusterLine"
+	told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	told.tooltip_text = tr("Warbands are as many as the company that meets them calls for, never fewer than half their usual number. Some keep to a number of their own, whoever comes. An animal counts as half a fighter.")
+	told.mouse_filter = Control.MOUSE_FILTER_PASS
+	_modal_box.add_child(told)
+	var rule := UIStyle.wrapped_label(tr("Whoever stays guards the camp: they risk nothing and learn nothing. Fewer enemies leave less to take, and the wages are the same."), 13, UIStyle.MUTED)
+	rule.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_modal_box.add_child(rule)
+	var fight := UIStyle.button(go_text, 220)
+	fight.name = "GoFight"
+	var boxes := {}
+	var tell := func():
+		var them := Game.going()
+		told.text = tr("%d of %d go.") % [them.size(), Game.company.size()] + "\n" + tr("Strength: %s — %s") % [strength.call(), rough.call()]
+		fight.disabled = them.is_empty()
+		fight.tooltip_text = tr("Somebody has to go.") if them.is_empty() else ""
+		for m in boxes:
+			boxes[m].set_pressed_no_signal(not Game.staying.has(m))
+	var quick := HBoxContainer.new()
+	quick.alignment = BoxContainer.ALIGNMENT_CENTER
+	quick.add_theme_constant_override("separation", 12)
+	for q in [["MusterAll", tr("Everybody"), "", func(_m): return true],
+			["MusterHealthy", tr("Only the healthy"), tr("Those with three quarters of their Health or more, and no injury."), func(m): return m.hp * 4 >= m.max_hp * 3 and m.injuries.is_empty()],
+			["MusterNobody", tr("Nobody"), tr("To pick them one by one."), func(_m): return false]]:
+		var b := UIStyle.small_button(q[1], 170)
+		b.name = q[0]
+		b.tooltip_text = q[2]
+		b.pressed.connect(func():
+			Game.staying = Game.company.filter(func(m): return not q[3].call(m))
+			tell.call())
+		quick.add_child(b)
+	_modal_box.add_child(quick)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	fight.pressed.connect(func():
+		Game.left_out = Game.staying.duplicate()
+		go.call())
+	row.add_child(fight)
+	var back := UIStyle.button(tr("Back  [Esc]"), 200)
+	back.pressed.connect(again)
+	row.add_child(back)
+	_modal_box.add_child(row)  # above the list, which may be long
+	var list := VBoxContainer.new()
+	list.name = "MusterList"
+	list.add_theme_constant_override("separation", 4)
+	for m in Game.company:
+		list.add_child(_muster_row(m, boxes, tell))
+	_modal_box.add_child(list)
+	tell.call()
+
+
+func _muster_row(m: Combatant, boxes: Dictionary, tell: Callable) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var box := CheckBox.new()
+	box.name = "Goes"
+	box.tooltip_text = tr("Ticked: %s goes into the battle.") % m.display_name
+	box.toggled.connect(func(on: bool):
+		if on:
+			Game.staying.erase(m)
+		elif not Game.staying.has(m):
+			Game.staying.append(m)
+		tell.call())
+	boxes[m] = box
+	row.add_child(box)
+	row.add_child(UIStyle.portrait(PixelArt.unit_texture(m, GameData.TEAM_PLAYER), Vector2(34, 40)))
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.add_theme_constant_override("separation", 0)
+	lines.add_child(UIStyle.trimmed_label(m.display_name + (" · " + Players.name_of(m.player) if Players.shared() else ""), 15, UIStyle.TEXT))
+	var second := tr("%s · level %d · %s") % [m.full_title(), m.level, GameData.item_name(m.gear("right_hand"))]
+	if m.pet != null:
+		second += " · " + tr("with %s (%s)") % [m.pet.display_name, Pets.kind_name(m.pet.kit_id).to_lower()]
+	lines.add_child(UIStyle.trimmed_label(second, 13, UIStyle.MUTED))
+	row.add_child(lines)
+	var health := UIStyle.label(tr("Health %d/%d") % [m.hp, m.max_hp] + ("\n" + tr("injured") if not m.injuries.is_empty() else ""), 13,
+		UIStyle.TEXT if m.hp * 4 >= m.max_hp * 3 and m.injuries.is_empty() else UIStyle.BAD)
+	health.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(health)
+	var tip := _member_tip(m)
+	row.tooltip_text = tip
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.gui_input.connect(func(event: InputEvent):  # a click anywhere on the row
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			box.button_pressed = not box.button_pressed)
+	for l in row.find_children("*", "Label", true, false):
+		l.tooltip_text = tip
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+	return row
 
 
 ## The encounter windows' lines about allies: an escort's client (who must live) and their guards, and
@@ -1134,6 +1257,7 @@ func _add_militia_line(party: EnemyParty = null) -> void:
 
 ## Standing before a lair: attack its garrison or leave it be.
 func show_lair_encounter(lair: Lair, bands_out: int) -> void:
+	Game.staying = []  # step 44d
 	_open_modal(Vector2(PLACE_WIDTH, 360), "lair")
 	_add_picture(PlacePictures.lair(lair), PLACE_PICTURE)
 	var title := UIStyle.label(lair.kind_name(), 32, UIStyle.BAD)
@@ -1170,6 +1294,7 @@ func show_lair_encounter(lair: Lair, bands_out: int) -> void:
 	var attack := UIStyle.button(tr("Attack!"), 200)
 	attack.pressed.connect(map.confirm_lair_attack.bind(lair))
 	row.add_child(attack)
+	_add_choose(row, lair.strength_name, lair.rough_garrison, map.confirm_lair_attack.bind(lair), tr("Attack!"), show_lair_encounter.bind(lair, bands_out))
 	var leave := UIStyle.button(tr("Leave it  [Esc]"), 200)
 	leave.pressed.connect(map.leave_lair)
 	row.add_child(leave)
@@ -1439,7 +1564,7 @@ func _captain_does() -> String:
 			return tr("%s is talking about a contract in %s.") % [who, where]
 		"event":
 			return tr("Something has happened: %s is deciding what to do.") % who
-		"encounter", "laid":
+		"encounter", "laid", "muster":
 			return tr("%s has come upon a warband, and is deciding what to do.") % who
 		"lair":
 			return tr("%s stands before a lair, and is deciding what to do.") % who

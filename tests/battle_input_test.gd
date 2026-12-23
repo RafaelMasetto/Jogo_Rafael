@@ -46,6 +46,7 @@ func _ready() -> void:
 	await _test_shared_mechanics()
 	await _test_big_board()  # step 44b
 	await _test_animals()  # step 43a
+	await _test_on_their_own()  # step 44d
 	await _test_ambushed()
 	await _test_camp_at_night()
 	await _test_placing()
@@ -328,6 +329,77 @@ func _test_animals() -> void:
 	Game.autoplay_rounds = kept[3]
 
 
+## Step 44d in a real battle: a turn, one fighter, or everybody handed to the AI and taken back; each turn of theirs is one order.
+func _test_on_their_own() -> void:
+	var kept := [Game.debug_enemy_faction, Game.debug_enemy_tier, Game.debug_seed, Game.autoplay_rounds]
+	Game.debug_enemy_faction = "bandits"
+	Game.debug_enemy_tier = 1
+	Game.debug_seed = 44
+	Game.autoplay_rounds = 0
+	Game.debug_pets = ["war_dog"]
+	var b: Battle = BATTLE_SCENE.instantiate()
+	b.keep_record = true
+	add_child(b)
+	_battle = b
+	_check(await _wait_for_turn(), "own: a player's turn")
+	var u := b.current
+	var orders := b.record.orders.size()
+	_press(KEY_O)
+	_check(b.hud.is_dialog_open() and b.hud.find_child("Own_turn", true, false) != null and b.hud.find_child("Own_all", true, false) != null
+		and b.hud.find_child("Own_back", true, false) == null, "own: O asks who")
+	(b.hud.find_child("Own_turn", true, false) as Button).pressed.emit()
+	_check(b.record.orders.size() == orders + 1 and b.record.orders[-1] == {"do": "auto", "unit": u.number} and not b.hud.is_dialog_open(), "own: this turn: one order")
+	_check(b.on_own.is_empty() and not b.my_turn(), "own: nothing kept, and the AI is at it")
+	await _idle()
+	_check(b.current != u and b.state == Battle.State.PLAYER_INPUT, "own: its turn over, the next one is the player's")
+	# One of them until taken back.
+	var one := b.current
+	b._on_own_chosen("one")
+	_check(b.on_their_own(one) and b.hud._some_on_own and b.hud._stance_text(one).contains("On their own"), "own: until taken back, said on the panel")
+	var round := b.round_number
+	var asked := {}
+	for _i in 4000:
+		await get_tree().process_frame
+		if b.state == Battle.State.ENDED or b.round_number > round + 1:
+			break
+		if b.state == Battle.State.PLAYER_INPUT and not b.on_their_own(b.current):
+			asked[b.current] = true
+			_press(KEY_SPACE)
+	_check(not asked.has(one) and asked.size() >= 3, "own: never asked for an order, the others are (%d)" % asked.size())
+	_check(b.record.orders.filter(func(o): return o["do"] == "auto" and o["unit"] == one.number).size() >= 2, "own: an order each turn, for the record")
+	# An animal does as its handler.
+	var led: Array = b.units.filter(func(x): return x.leashed != null)
+	if not led.is_empty():
+		b.on_own.clear()
+		b.on_own[led[0]] = true
+		b.mech.unleash(led[0], b.mech.loose_cells(led[0])[0])
+		_check(b.on_their_own(led[0].pet_unit), "own: and their dog with them")
+	# Everybody; then O takes them back while others act.
+	if await _wait_for_turn():
+		b._on_own_chosen("all")
+		_check(b._my_fighters().all(b.on_their_own), "own: everybody")
+		for _i in 30:
+			await get_tree().process_frame
+		if b.state != Battle.State.ENDED:
+			_check(b.hud.find_child("OnTheirOwn", true, false).disabled == false and b.hud.find_child("OwnMark", true, false) != null, "own: marked in the turn order, the button still there")
+			for _i in 600:
+				if b.state == Battle.State.BUSY:
+					break
+				await get_tree().process_frame
+			_press(KEY_O)
+			_check(b.on_own.is_empty() and not b.hud._some_on_own, "own: O while others act takes them all back")
+			_check(await _wait_for_turn() or b.state == Battle.State.ENDED, "own: and the player is asked again")
+	_check(b.order_refusal({"do": "auto", "unit": 999}) != "", "own: refused for whoever does not act")
+	b.queue_free()
+	await get_tree().process_frame
+	Engine.time_scale = 8.0
+	Game.debug_pets = []
+	Game.debug_enemy_faction = kept[0]
+	Game.debug_enemy_tier = kept[1]
+	Game.debug_seed = kept[2]
+	Game.autoplay_rounds = kept[3]
+
+
 ## Step 36c: a battle that begins with an ambush: the company in a column in the middle, the enemy on both sides, beside cover and lying low
 ## out of their near sight, the slow caught off guard and last to act.
 func _test_ambushed() -> void:
@@ -407,7 +479,7 @@ func _test_camp_at_night() -> void:
 		var other: Array = theirs if state == "asleep" else ours
 		var down: Array = side.filter(func(u): return u.asleep)
 		_check(down.size() == side.size() - NightWatch.quarter(side.size()), "camp: one in four on their feet (%s: %d of %d down)" % [state, down.size(), side.size()])
-		_check(down.all(func(u): return BattleGrid.manhattan(u.cell, fire) <= BattleCamp.SLEEP_FAR + 1 and u.sprite.rotation != 0.0), "camp: the others lie round the fire")
+		_check(down.all(func(u): return BattleGrid.manhattan(u.cell, fire) <= BattleCamp.SLEEP_FAR + 1 and (u._down == 1.0 if u.horse_bodied() else u.sprite.rotation != 0.0)), "camp: the others lie round the fire (a centaur on his belly)")
 		_check(other.all(func(u): return u == b.current or side.all(func(o): return BattleGrid.manhattan(o.cell, u.cell) >= (BattleCamp.NEAR if state == "asleep" else BattleCamp.CREEP))), "camp: the attackers four tiles off at least, the company three")
 		_check(down.all(func(u): return not b.turn_queue.has(u) and b.current != u and not b.exerts_zoc(u)), "camp: the sleepers are out of the first round")
 		var sleeper: BattleUnit = down[0]

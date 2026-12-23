@@ -18,7 +18,7 @@ const OPTIONS := ["autoplay", "autoplay_rounds", "debug_retreat_round", "debug_p
 	"debug_laid", "debug_camp", "debug_enemy_faction", "debug_enemy_tier", "debug_players"]
 ## What a battle reads of Game.pending_battle, besides its allies and who must survive.
 const BATTLE_KEYS := ["battle_seed", "terrain", "climate", "faction", "ambush", "laid", "camp", "enemies", "tier", "party_name",
-	"allies_from", "allies_kind", "loot", "valuables"]
+	"allies_from", "allies_kind", "loot", "valuables", "stayed"]
 ## A fighter's variables that are only drawn, or only this player's own (what they picked, what they see of a mark).
 const NOT_RULES := ["data", "sprite", "portrait", "anim", "pose", "rest_y", "highlighted", "active", "picked", "low_seen", "low_from",
 	"low_why", "on_moved"]
@@ -51,8 +51,9 @@ static func take(dice: int, campaign: bool) -> Dictionary:
 	battle["allies"] = allies.map(func(a): return {"sheet": a.to_dict()} if a is Combatant else a)
 	battle["vip"] = allies.find(Game.pending_battle.get("vip")) if Game.pending_battle.get("vip") != null else -1
 	s["battle"] = battle
-	s["company"] = Game.company.map(func(m): return m.to_dict())
-	s["watch"] = Game.watchers().map(func(m): return Game.company.find(m))
+	var ours := Game.going()  # step 44d: whoever guards the camp has no part in it
+	s["company"] = ours.map(func(m): return m.to_dict())
+	s["watch"] = Game.watchers().filter(func(m): return ours.has(m)).map(func(m): return ours.find(m))
 	s["days"] = Game.time_days
 	# The named pieces that cannot turn up again (Game.pick_unique): found before, or in the stash.
 	s["uniques"] = Game.found_uniques.duplicate()
@@ -74,6 +75,7 @@ static func restore(s: Dictionary) -> void:
 		Game.debug_seed = str(s["seed"]).to_int()
 		return
 	Game.world = null
+	Game.staying = []
 	Game.company = s["company"].map(func(d): return Combatant.from_dict(d))
 	Game.time_days = float(s["days"])
 	Game.found_uniques = s["uniques"]
@@ -107,6 +109,8 @@ static func can_start(s) -> bool:
 	for key in ["battle_seed", "region", "vip"]:
 		if not (b.get(key) is float or b.get(key) is int):
 			return false
+	if not (b.get("stayed", 0) is float or b.get("stayed", 0) is int):
+		return false
 	if int(b["vip"]) >= b["allies"].size() or not (s.get("days") is float or s.get("days") is int) \
 			or not s["watch"].all(func(i): return (i is float or i is int) and i >= 0 and i < s["company"].size()):
 		return false

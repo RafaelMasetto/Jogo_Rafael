@@ -183,6 +183,8 @@ static func next_order(b: Battle, rng: RandomNumberGenerator) -> Dictionary:
 	var roll := rng.randf()
 	if roll < 0.04:
 		choices = [[{"do": "wait"}]]
+	elif roll < 0.1:
+		return {"do": "auto", "unit": u.number}  # step 44d: left to the AI for a turn
 	elif roll < 0.5:
 		choices = [strikes, uses, walks]
 	elif roll < 0.85:

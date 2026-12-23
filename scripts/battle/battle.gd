@@ -178,14 +178,14 @@ func _ready() -> void:
 		record.start = BattleRecord.take(rng.seed, campaign)
 
 	if campaign:
-		var there: int = Game.company.filter(func(m): return m.hp > 0).size() + Game.company.filter(func(m): return m.hp > 0 and m.pet != null).size() + (Game.pending_battle.get("allies", []) as Array).size() \
+		var ours: Array = Game.going()  # step 44d: without those who guard the camp
+		var there: int = ours.size() + ours.filter(func(m): return m.pet != null).size() + (Game.pending_battle.get("allies", []) as Array).size() \
 			+ (Game.pending_battle["enemies"] as Array).size()
 		_build_scene(Game.pending_battle.get("terrain", "field"), there)
 		if Game.pending_battle.get("ambush", false):
 			ambush = BattleAmbush.new(self)  # step 36c
 		elif Game.pending_battle.get("laid", false):
 			ambush = BattleAmbush.new(self, GameData.TEAM_PLAYER)  # step 36e
-		var ours: Array = Game.company.filter(func(m): return m.hp > 0)
 		var night := str(Game.pending_battle.get("camp", ""))  # step 36d
 		if ambush == null and night == "":
 			_spawn_army(ours, GameData.TEAM_PLAYER)
@@ -626,6 +626,9 @@ func _build_scene(terrain_kind: String, fighters := 0) -> void:
 	hud.bag_swap_requested.connect(_on_bag_swap_requested)  # step 23h-1
 	hud.restart_requested.connect(_on_restart_requested)
 	hud.play_on_requested.connect(_on_play_on_requested)  # step 40d
+	hud.own_requested.connect(_on_own_requested)  # step 44d
+	hud.own_chosen.connect(_on_own_chosen)
+	hud.is_on_own = on_their_own
 	hud.queue_hovered.connect(_on_queue_hovered)
 	hud.queue_clicked.connect(look_at_unit)  # step 44b
 	hud.sheet_requested.connect(hud.open_sheet)
@@ -1608,6 +1611,14 @@ func _next_turn() -> void:
 		elif Game.open_menu == "help":  # step 39c, for screenshots
 			Game.open_menu = ""
 			hud.open_help()
+		elif Game.open_menu == "own":  # step 44d, for screenshots: everybody but whoever acts on their own, and the window that asks
+			Game.open_menu = ""
+			for u in _my_fighters():
+				on_own[u] = true
+			on_own.erase(current)
+			hud.own_changed(true)
+			hud.update_queue(current, turn_queue)
+			_on_own_requested()
 		elif Game.open_menu == "keys":  # for screenshots
 			Game.open_menu = ""
 			hud.open_keys()
@@ -1648,6 +1659,12 @@ func my_turn() -> bool:
 ## The battle waits for the next order of whoever acts: here, or from the PC of whoever plays them.
 func _await_order() -> void:
 	state = State.PLAYER_INPUT
+	if my_turn() and replay == null and on_their_own(current):  # step 44d
+		hud.set_player_controls(false, false)
+		grid.clear_highlights()
+		hud.set_hint(tr("%s fights on their own. O: give the orders again.") % current.data.display_name)
+		_play_on_their_own.call_deferred()
+		return
 	if my_turn():
 		hud.set_player_controls(true, _can_wait(current))
 		if link != null and not link.hosting:
@@ -1660,6 +1677,57 @@ func _await_order() -> void:
 	hud.wait_for_player(tr("Sent to the captain's PC...") if plays_here(current) \
 		else tr("%s gives the orders for %s now.") % [Players.name_of(current.data.player), current.data.display_name], link.hosting)
 	_refresh_overlay()
+
+
+## Step 44d: whom the player at this PC has handed to the AI until they take them back (BattleUnit -> true). Only this PC knows: what reaches the
+## battle is an order like any other, one a turn ("auto"), so another PC and a record need nothing more.
+var on_own := {}
+
+
+## An animal does as its handler: whoever leaves the handler to the AI does not mean to play the dog.
+func on_their_own(u: BattleUnit) -> bool:
+	return u != null and (on_own.has(u) or (u.handler != null and on_own.has(u.handler)))
+
+
+func _play_on_their_own() -> void:
+	if my_turn() and on_their_own(current):
+		_order({"do": "auto"})
+
+
+## Those of the company this PC gives orders for, still in the fight.
+func _my_fighters() -> Array:
+	return units.filter(func(u): return u.is_company() and u.is_alive() and plays_here(u))
+
+
+## O, or its button: on a turn of one's own, who fights on their own; while others act, everybody is taken back.
+func _on_own_requested() -> void:
+	if state == State.ENDED or state == State.PLACING or autoplay or hud.is_dialog_open():
+		return
+	if my_turn() and not on_their_own(current):
+		hud.open_own(current, _my_fighters().size(), on_own.size())
+	elif not on_own.is_empty():
+		_on_own_chosen("back")
+
+
+## "turn": whoever acts, this turn only; "one": until taken back; "all": everybody; "back": the player gives all the orders again.
+func _on_own_chosen(what: String) -> void:
+	match what:
+		"turn":
+			if my_turn():
+				_order({"do": "auto"})
+			return
+		"one":
+			on_own[current] = true
+		"all":
+			for u in _my_fighters():
+				on_own[u] = true
+		"back":
+			on_own.clear()
+			hud.log_message(tr("You give the orders again, from each one's next turn on."))
+	hud.own_changed(not on_own.is_empty())
+	hud.update_queue(current, turn_queue)
+	if what != "back" and my_turn():
+		_await_order()
 
 
 ## Step 40d: the captain finishes the battle without the friend whose orders are awaited.
@@ -1975,6 +2043,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_on_end_turn_requested()
 		elif event.keycode == KEY_W:
 			_on_wait_requested()
+		elif event.keycode == KEY_O:
+			_on_own_requested()  # step 44d
 		elif event.keycode == KEY_M and grid.in_bounds(_mouse_cell()):
 			Game.net.point_at(Vector2(_mouse_cell()))  # step 40f
 		elif event.keycode == KEY_Z:
@@ -2249,6 +2319,15 @@ func _play_order(o: Dictionary) -> void:
 			return
 	state = State.BUSY
 	match str(o["do"]):
+		"auto":  # step 44d
+			_ai_turn = true
+			u.picked = ""
+			hud.set_player_controls(false, false)
+			grid.clear_highlights()
+			await ai.take_turn(u)
+			_ai_turn = false
+			_end_turn()
+			return
 		"wait":
 			u.has_waited = true
 			turn_queue.append(u)
@@ -7583,7 +7662,8 @@ func _check_battle_end() -> bool:
 				body = tr("The company broke and fled in round %d.") % round_number
 		_:
 			title = tr("Defeat")
-			body = tr("The company was defeated in round %d.\nThe raiders keep your gold...") % round_number
+			body = tr("The company was defeated in round %d.\nThe raiders keep your gold...") % round_number if int(Game.pending_battle.get("stayed", 0)) <= 0 \
+				else tr("Everybody who went out fell, in round %d.\nThose who guarded the camp carry on without them.") % round_number  # step 44d
 
 	# Each man's deeds, and his XP: damage and kills always count; those on the field in a victory get the
 	# bonus; nobody gains anything in a defeat, and the dead gain nothing.

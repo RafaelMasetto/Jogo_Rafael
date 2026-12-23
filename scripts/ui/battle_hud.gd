@@ -9,6 +9,9 @@ signal retreat_requested
 signal restart_requested
 ## Step 40d: the captain does not wait for a friend's orders any more.
 signal play_on_requested
+## Step 44d: the button (or O) that hands fighters to the AI or takes them back; and what was chosen in its window (Battle._on_own_chosen).
+signal own_requested
+signal own_chosen(what: String)
 ## Ability button (Shield Wall, War Cry...).
 signal ability_requested(id: String)
 ## Step 23h-1: an item of the bag picked to take out (its place in the bag).
@@ -226,6 +229,10 @@ static func _strip_bbcode(text: String) -> String:
 
 ## Step 34a: whether the player sees a unit (Battle.shown); an enemy out of sight is a hooded `?` in the turn order.
 var is_shown: Callable = func(_u): return true
+## Step 44d: whether this PC's player has left a fighter to the AI (Battle.on_their_own).
+var is_on_own: Callable = func(_u): return false
+var _btn_own: Button
+var _some_on_own := false
 ## The hooded portrait of an enemy out of sight.
 const UNSEEN_COLOR := Color(0.16, 0.13, 0.12)
 
@@ -292,6 +299,13 @@ func update_queue(current: BattleUnit, queue: Array) -> void:
 			stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			box.add_child(stripe)
 			box.tooltip_text += "\n" + tr("Player: %s") % Players.name_of(u.data.player)
+		if is_on_own.call(u):  # step 44d
+			var mark := UIStyle.label(tr("AI"), 12, UIStyle.GOLD)
+			mark.name = "OwnMark"
+			mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			box.add_child(mark)
+			box.tooltip_text += "\n" + tr("On their own: the AI gives their orders until you take them back (O).")
 		box.tooltip_text += "\n" + tr("Click: shows where they stand. Right click: full sheet")
 		box.mouse_entered.connect(func():
 			_queue_hover = u
@@ -677,6 +691,8 @@ static func armor_tip_for(d: Combatant, body_now: int, head_now: int) -> String:
 ## hooked shield, AP it will lose.
 func _stance_text(u: BattleUnit) -> String:
 	var parts: Array = []
+	if is_on_own.call(u):  # step 44d
+		parts.append(tr("On their own: the AI gives their orders until you take them back (O)."))
 	if u.leashed != null:  # step 43a
 		parts.append(tr("%s at their heel (%s). %s") % [u.leashed.display_name, Pets.kind_name(u.leashed.kit_id).to_lower(), Pets.leash_text(u.leashed.kit_id)])
 	elif u.is_animal():
@@ -867,6 +883,7 @@ func set_player_controls(enabled: bool, can_wait: bool) -> void:
 	_btn_end.disabled = not enabled
 	_btn_wait.disabled = not (enabled and can_wait)
 	_btn_retreat.disabled = not enabled
+	_btn_own.disabled = not (enabled or _some_on_own)
 	if not enabled:
 		_confirm_overlay.visible = false
 		_ask_overlay.visible = false
@@ -1351,9 +1368,15 @@ func _build_bottom_bar() -> void:
 	top.add_theme_constant_override("separation", 8)
 	col.add_child(top)
 	_hint = UIStyle.wrapped_label("", 14)
-	_hint.custom_minimum_size = Vector2(700, 0)
+	_hint.custom_minimum_size = Vector2(560, 0)
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_hint)
+	_btn_own = UIStyle.small_button("", 0, 14)
+	_btn_own.name = "OnTheirOwn"
+	_btn_own.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_btn_own.pressed.connect(func(): own_requested.emit())
+	top.add_child(_btn_own)
+	own_changed(false)
 	var keys := UIStyle.small_button("?", 32, 15)
 	keys.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	keys.tooltip_text = tr("Every battle key  [F1]")
@@ -1478,6 +1501,7 @@ func open_bag(who: String, entries: Array, ap: int) -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bag_box.add_child(title)
 	var hint := UIStyle.wrapped_label(tr("Take an item out for %d AP: what it replaces goes into the bag in its place. Armor is changed only outside a fight.") % ap, 14, UIStyle.MUTED)
+	hint.custom_minimum_size = Vector2(560, 0)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bag_box.add_child(hint)
 	for i in entries.size():
@@ -1509,6 +1533,57 @@ func open_bag(who: String, entries: Array, ap: int) -> void:
 	close.pressed.connect(func(): _bag_overlay.visible = false)
 	_bag_box.add_child(close)
 	_bag_overlay.visible = true
+	_fit_bag_panel()
+	_fit_bag_panel.call_deferred()  # again once the text is laid out
+
+
+## Step 44d: the button's words: to hand fighters over, or, while some are on their own, to take them back.
+func own_changed(some: bool) -> void:
+	_some_on_own = some
+	_btn_own.text = tr("AI: on  [O]") if some else tr("AI  [O]")
+	_btn_own.tooltip_text = (tr("Some of the company fight on their own. On your turn: change who. While others act: take them all back.") if some \
+		else tr("Let fighters act on their own: the AI gives their orders, for this turn or until you take them back.")) + "\n" + tr("Key: %s") % "O"
+	if some:
+		_btn_own.disabled = false
+
+
+## Step 44d: who is handed to the AI: whoever acts ("u"), this turn or until taken back, or all "count" of them. "own": how many are already.
+func open_own(u: BattleUnit, count: int, own: int) -> void:
+	set_tooltip("")
+	UIStyle.clear_children(_bag_box)
+	var title := UIStyle.title(tr("On their own"), 24)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bag_box.add_child(title)
+	var text := UIStyle.wrapped_label(tr("The AI gives their orders, as it does the enemy's: it strikes, guards and catches its breath sensibly, but it does not know your plan. The O key takes them back at any time, from their next turn on."), 14, UIStyle.MUTED)
+	text.custom_minimum_size = Vector2(560, 0)  # (measured before it has a width, it wrapped at every letter)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bag_box.add_child(text)
+	var name := u.data.display_name
+	var choices := [["turn", tr("%s, this turn") % name, tr("The rest of this turn; the next is yours again.")],
+		["one", tr("%s, until I take them back") % name, tr("Every turn from this one on. The animal they lead does as they do.")]]
+	if count > 1:
+		choices.append(["all", tr("Everybody (%d)") % count, tr("The whole company, until you take them back.") if not Players.shared() else tr("All your fighters, until you take them back.")])
+	if own > 0:
+		choices.append(["back", tr("Take back those on their own (%d)") % own, tr("You give all the orders again.")])
+	for c in choices:
+		var b := UIStyle.button(c[1], 420)
+		b.name = "Own_" + c[0]
+		b.tooltip_text = c[2]
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		b.pressed.connect(func():
+			_bag_overlay.visible = false
+			own_chosen.emit(c[0]))
+		_bag_box.add_child(b)
+	var close := UIStyle.button(tr("Close  [Esc]"), 200)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(func(): _bag_overlay.visible = false)
+	_bag_box.add_child(close)
+	_bag_overlay.visible = true
+	_fit_bag_panel()
+	_fit_bag_panel.call_deferred()  # again once the text is laid out
+
+
+func _fit_bag_panel() -> void:
 	var panel: PanelContainer = _bag_overlay.get_child(0)
 	panel.reset_size()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
@@ -1555,6 +1630,7 @@ func open_keys() -> void:
 		[tr("Tab / Shift+Tab"), tr("Pick the next / previous enemy you can strike this turn")],
 		[tr("Enter"), tr("Use the picked attack on the picked enemy")],
 		["W", tr("Wait: act at the end of the round")],
+		["O", tr("Let whoever acts, or everybody, fight on their own; while others act, take them all back")],
 		[tr("Space"), tr("End the turn")],
 		[tr("Space (hold)"), tr("While the enemies or allies act: hurry them")],
 		["Esc", tr("Close a window; take back the picked attack")],

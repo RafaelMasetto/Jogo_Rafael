@@ -7,6 +7,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 *Updated with every commit, so whoever picks the project up next (on another PC) knows where to start.*
 
+- **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (`docs/world_map_overhaul.md`; the
+  owner: "way too bare bones... loads of new tiles for everything"): mountains of many sizes that join into ranges, seamless woods, swamps as a new terrain, all from Gemini.
+  **Nothing of it is in the game yet**: the plan is a draft (the swamps' rules are suggestions for the owner), and the temperate lands' eleven pictures are written
+  (`art_source/gemini/world_map_1_prompts.md`, first in the queue). **The owner paints the first five and stops** (two sheets of mountains, one of firs, two grounds); Claude cuts them and shows
+  whether they join. **Next for Claude: 41b**, the new drawing in the game, which can be built with today's pictures meanwhile.
+- **Gemini in PixelLab's place for the map too: a pilot** (the owner, 2026-12-22): `art_source/gemini/map_pilot_prompts.md`, four pictures in the queue: nine attachments and the
+  cart, the ants' and the boars' litter on the battlefield, the moor and the road as even patches that Claude makes seamless. No tool cuts them yet.
+- **Also written and in the queue** (2026-12-22): the five events about supplies, which were never in the queue (`event_pictures_supplies_prompts.md`); Shake awake's icon; the elf woman's sheets
+  10 to 12 (the death and the punch, the bows, the crossbow: 31 pictures). **Still with no action clips at all**: the winged, the orcs, the goblins, the skeleton and the draugr (they lunge and topple);
+  the orcs and goblins wait for the owner's word on their new bodies. The queue's four *repair* lines (the elf woman's bare sheets) were painted long ago: it always shows a repair.
+  **Not wired yet**: ten of her painted clips no action plays (parry, hook shield, ring the helm...).
+
 - **Step 36, hiding and surprise in battle, is done** (2026-12-22, `docs/hiding_and_surprise.md`, save version 65): lying low, the first blow, the
   bands' ambushes, the camp at night, the company's own ambush, the balance. Lie low's icon is painted and in; *Shake awake* has none, its button shows its name. **Worth a look in play**: whether a turn spent
   lying low is worth the first shot, whether an ambush feels fair, whether placing the fighters by hand beats the AI's placing, how often the
@@ -4437,3 +4449,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     answer accepted). Parts: ~~**40a** local co-op~~ (done 2026-12-22), **40b** the gamepad (set aside until the owner wants it), **40c** every order through one function and the same battle on two PCs,
     **40d** online battles, **40e** the map for all, **40f** the others' hands on it, **40g** Steam. Tried already: two battles of the AI's, the
     same line by line at two speeds; the fog, brought up to date on every frame, has to change first (40c).
+41. **The world map, made rich** (the owner, 2026-12-22: "We need to actually improve our map A LOT... loads of new tiles for everything... we need swamps, we need forest tiles
+    to work well and seamless"). **A plan, its first prompts written**: `docs/world_map_overhaul.md`. Parts: **41a** the first try, five pictures; **41b** the new drawing (a ground under each
+    terrain, pieces of many sizes that overlap); **41c** the temperate lands; **41d** swamps, a new terrain; **41e** the snow and the desert; **41f** water and ways;
+    **41g** settlements, lairs, attachments and tokens.

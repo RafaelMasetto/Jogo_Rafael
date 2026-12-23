@@ -5,6 +5,10 @@
 
 mode: a new chat for each picture, Helium, thinking on High
 
+world_map_1_prompts.md
+map_pilot_prompts.md
+event_pictures_supplies_prompts.md
+shake_awake_icon_prompts.md
 gemini_figures_pilot_prompts.md
 bodies_prompts.md
 ant_brood_prompts.md

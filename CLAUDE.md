@@ -81,7 +81,8 @@ started, prints the script errors and failed checks, and ends with one line per 
   says, for each picture: its file name, the pictures to attach (an earlier sheet as the style, a reference), and the
   text to paste, ready as it is (the owner's Gemini: Helium, thinking on High). Claude cuts, shrinks and snaps them (`tools/snap_palette.gd --size=WxH`) and
   wires them into the game. Don't paint these with PixelLab or through `tools/gemini_image.ps1`. PixelLab stays
-  only for the map's pixel art: tiles, map pieces and the battlefield's pieces; figures, their gear and their animations
+  only for the map's pixel art: tiles, map pieces and the battlefield's pieces (and Gemini is being tried for those too: the owner,
+  2026-12-22, `art_source/gemini/map_pilot_prompts.md` and `world_map_1_prompts.md`; no new PixelLab pieces meanwhile); figures, their gear and their animations
   come from Gemini too (below, the owner, 2026-12-20).
 - **The paint queue** (the owner, 2026-12-19: make the hand painting quicker, never at the cost of quality): the owner
   paints from `tools\paint_queue.ps1`, a window that shows the next picture, copies its prompt and attachments, and files

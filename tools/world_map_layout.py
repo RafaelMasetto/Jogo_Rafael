@@ -241,6 +241,8 @@ img = np.clip(land, 0, 255)
 # ---------------------------------------------------------------------------------------------- what stands on it
 
 massif = pieces(M + "mountains_a.jpeg", 240, 3, 2, colours=48)
+giant = pieces(M + "giants_a.jpeg", 256, 2, 2, colours=64)
+furred = pieces(M + "peaks_c.jpeg", 256, 3, 3, colours=48)
 peak = pieces(M + "mountains_b.jpeg", 256, 4, 3, colours=48)
 crag = pieces(M + "mountains_c.jpeg", 256, 4, 4, colours=48)
 rubble = [halve(c) for c in crag]
@@ -292,10 +294,27 @@ def crest(x, y):
     return value(mount, x, y - 0.35)
 
 
-scatter(5000, lambda x, y: crest(x, y) - 1.15, lambda *a: rng.choice([massif[i] for i in (0, 3, 3, 0, 2)]), 0.62, 0.46, taken, melt=0.3, shadow=0.14, flip=False)
-scatter(14000, lambda x, y: crest(x, y) - 0.45, lambda *a: rng.choice([peak[i] for i in (0, 0, 1, 1, 3, 5, 6, 10, 10, 11, 7)]), 0.50, 0.50, taken, melt=0.34, shadow=0.14, flip=False)
+def before_king(x, y, w):
+    """Whether a piece this wide (in tiles) with its foot here would hide a king: in front of him nothing stands but what reaches no higher than his knees."""
+    return any(abs(x - a) < 1.75 + w * 0.35 and -0.35 < y - b < 0.35 + w * 0.62 for a, b in throne)
+
+
+# The kings first: a few, far apart, on the crest itself, never two alike next to each other; the rest of the range climbs up to them.
+kings = [1, 3, 0, 2, 3]
+throne = []
+rng.shuffle(kings)
+for i, t in enumerate(np.linspace(0.09, 0.90, 5)):
+    x, y = SPINE[int(t * (len(SPINE) - 1))]
+    x, y = x + rng.uniform(-0.6, 0.6), y + 1.0 + rng.uniform(-0.3, 0.3)
+    put(giant[kings[i]], x, y, melt=0.34, shadow=0.12, flip=False)
+    throne.append((x, y))
+scatter(5000, lambda x, y: crest(x, y) - 1.0 if not before_king(x, y, 2.4) else 0, lambda *a: rng.choice([massif[i] for i in (0, 3, 3)]), 0.78, 0.60, taken, melt=0.3, shadow=0.14, flip=False)
+scatter(14000, lambda x, y: crest(x, y) - 0.45 if not before_king(x, y, 1.8) else 0, lambda *a: rng.choice([peak[i] for i in (0, 0, 1, 1, 3, 5, 6, 10, 10, 11, 7)]), 0.50, 0.50, taken, melt=0.34, shadow=0.14, flip=False)
+fur = noise(63, 6) * 0.9 + noise(64, 14) * 0.4                                # which flanks of the range are wooded
+scatter(9000, lambda x, y: 1 if -0.9 < value(mount, x, y) < 0.75 and value(fur, x, y) + 0.35 * (value(wood, x, y) > -2.5) > 0.12 and value(water, x, y) < -0.5 else 0,
+        lambda *a: furred[rng.choice((0, 1, 2, 3, 4, 6, 7, 8, 8))], 0.66, 0.5, taken, melt=0.22, shadow=0.16, light=1.08, flip=False)
 low = [halve(massif[3]), halve(massif[0])] + [halve(peak[i]) for i in (0, 1, 1, 3, 10)] + [rubble[i] for i in (2, 7, 7, 8)]
-scatter(20000, lambda x, y: value(mount, x, y) + 0.25, lambda *a: rng.choice(low), 0.52, 0.5, taken, melt=0.34, shadow=0.16, flip=False)
+scatter(24000, lambda x, y: value(mount, x, y) + 0.25 if not before_king(x, y, 0.75) else 0, lambda *a: rng.choice(low), 0.52, 0.5, taken, melt=0.34, shadow=0.16, flip=False)
 strewn = {}
 scatter(9000, lambda x, y: 1 if -1.15 < value(mount, x, y) < 0.3 and rng.random() < 1.2 + value(mount, x, y) else 0, lambda *a: halve(rng.choice([rubble[i] for i in (0, 1, 4, 4, 7, 9, 12)] + [thing[0], thing[0]])), 1.0, 0.8, strewn, melt=0.2, shadow=0.14, flip=False)
 hills = {}
@@ -318,7 +337,7 @@ def tree(x, y, v):
 
 crown = noise(60, 13)
 timber = noise(61, 11) * 0.9 + noise(62, 30) * 0.4
-scatter(9000, lambda x, y: 1 if -1.7 < value(mount, x, y) < 0.45 and value(wood, x, y) < 0 and value(timber, x, y) > 0.05 + abs(value(mount, x, y) + 0.5) * 0.35 and value(water, x, y) < -0.2 else 0,
+scatter(9000, lambda x, y: 1 if -1.7 < value(mount, x, y) < 0.45 and value(wood, x, y) < 0 and value(timber, x, y) + 0.5 * max(0, value(fur, x, y)) > 0.05 + abs(value(mount, x, y) + 0.5) * 0.35 and value(water, x, y) < -0.2 else 0,
         lambda x, y, v: fir[rng.choice([0, 1, 12, 13, 12, 13, 0, 6, 4] if value(mount, x, y) < -0.3 else [12, 13, 13, 6])], 0.62, 0.7, shadow=0.24, light=1.12)
 scatter(60000, lambda x, y: value(wood, x, y) + 0.12 if value(road, x, y - 0.1) < -0.12 else 0, tree, 0.43, 0.60, melt=0.0,
         shadow=lambda x, y, v: 0.30 if v < 0.5 else 0.16,
@@ -364,10 +383,13 @@ for y, x, p, melt, dark, light in sorted(stand, key=lambda s: s[0]):
 
 # The land's own light over everything on it: whole flanks brighter or darker together, in flat steps; far summits paler, valleys deeper and bluer.
 tone = levels(np.clip(slope * 0.5 + 0.5, 0, 1), 11)[..., None]
-img = img * (0.66 + 0.68 * tone)
+img = img * (0.72 + 0.56 * tone)
 # Old snow on whatever catches the light high up, thinning downward: the crest is one white-flecked line from end to end.
 bright = img.mean(2)
-snowy = (bright > 142 - 60 * np.clip(soft_h - 0.72, 0, 0.5)) & (grain < np.clip((soft_h - 0.70) * 3.2, 0, 0.92)) & (mount > 0.6)
+lofty = np.zeros((PH, PW))
+for x, y in throne:  # round each king's head and shoulders
+    lofty = np.maximum(lofty, np.clip(1.25 - np.hypot((gx - x) / 2.0, (gy - y + 1.7) / 1.3), 0, 1))
+snowy = (bright > 128) & (grain < np.clip((soft_h - 0.82) * 1.6, 0, 0.30) + lofty * 0.85) & (mount > 0.6)
 img[snowy] = img[snowy] * 0.35 + np.array([206, 211, 214]) * 0.65
 haze = levels(np.clip((soft_h - 0.75) * 1.6, 0, 1), 5)[..., None] * 0.16
 img = img * (1 - haze) + np.array([176, 182, 186]) * haze

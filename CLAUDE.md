@@ -97,7 +97,9 @@ started, prints the script errors and failed checks, and ends with one line per 
   picture "in Gemini" the downloads wait for *Sort the downloads* (2026-12-24). It checks each picture's shape, size and flat background
   against its prompt, so **say them in the usual words**: `16:9` or `1:1`, `large, high-resolution`, `pure white background` (or magenta,
   or chroma green). Those that ask for `large, high-resolution` are offered first, since Gemini soon gives only small ones: ask it only of
-  pictures that need it (not of icons shrunk to 48 pixels). After changing the tool run its `-SelfTest` and `tools\paint_queue_window_test.ps1`. Gemini can paint up to
+  pictures that need it. **Hardly any do** (measured 2026-12-24): the small download (1024 square, 1344x756) holds the map's sheets (256 pixels
+  across), the centaurs' gear, the animals' sheets, icon sheets and the 1080-wide strips with nothing lost. It is for sheets of people whose
+  small faces must read (the orc man's body came as a smudge). After changing the tool run its `-SelfTest` and `tools\paint_queue_window_test.ps1`. Gemini can paint up to
   four pictures in one chat, but with the queue the owner paints one picture a chat, several chats at once (2026-12-19):
   no need for a four-in-one copy. Never fake or skip a painted layer to save pictures (the owner turned
   down hair copied by code: Gemini's hair moves with each frame).

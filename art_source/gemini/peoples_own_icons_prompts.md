@@ -23,7 +23,7 @@ Cut each with `tools/cut_icon_sheet.gd`, `--grid=4x4 --size=48 --bg=1c1c1c`, int
 
 ## 1. The mine badger and the white hound (`sheet_k`)
 
-<!-- paint: art_source/gemini/pets_icons/sheet_k.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/pets_icons/sheet_c.jpeg; art_source/gemini/beasts/mine_badger_design.jpeg; art_source/gemini/beasts/white_hound_design.jpeg | prefix: Create a large, high-resolution image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 4x4 | note: paint after both designs are in. The hound has red ears and no other red -->
+<!-- paint: art_source/gemini/pets_icons/sheet_k.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/pets_icons/sheet_c.jpeg; art_source/gemini/beasts/mine_badger_design.jpeg; art_source/gemini/beasts/white_hound_design.jpeg | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 4x4 | note: paint after both designs are in. The hound has red ears and no other red -->
 
 > [the peoples own style above]
 >
@@ -51,7 +51,7 @@ Cut each with `tools/cut_icon_sheet.gd`, `--grid=4x4 --size=48 --bg=1c1c1c`, int
 
 ## 2. The hunting eagle and the coursers (`sheet_l`)
 
-<!-- paint: art_source/gemini/pets_icons/sheet_l.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/pets_icons/sheet_c.jpeg; art_source/gemini/beasts/hunting_eagle_design.jpeg; art_source/gemini/beasts/coursers_design.jpeg | prefix: Create a large, high-resolution image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 4x4 | note: paint after both designs are in. In cells 9 to 16 count: two dogs, eight legs -->
+<!-- paint: art_source/gemini/pets_icons/sheet_l.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/pets_icons/sheet_c.jpeg; art_source/gemini/beasts/hunting_eagle_design.jpeg; art_source/gemini/beasts/coursers_design.jpeg | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 4x4 | note: paint after both designs are in. In cells 9 to 16 count: two dogs, eight legs -->
 
 > [the peoples own style above]
 >

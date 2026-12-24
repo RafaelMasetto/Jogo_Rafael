@@ -28,7 +28,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 3. `barrow_mail`
 
-<!-- paint: art_source/gemini/centaur/gear/barrow_mail.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/barrow_mail.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/barrow_mail.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/barrow_mail.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: Barrow mail: **mail from a barrow, rusted black but whole**, a hauberk from the shoulders to the thighs with
@@ -41,7 +41,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 4. `barrow_plate`
 
-<!-- paint: art_source/gemini/centaur/gear/barrow_plate.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/barrow_plate.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/barrow_plate.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/barrow_plate.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: Barrow plate, a champion's burial plate no blade has dented in a thousand years: an **ancient breastplate and
@@ -55,7 +55,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 5. `boiled_jack`
 
-<!-- paint: art_source/gemini/centaur/gear/boiled_jack.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/boiled_jack.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/boiled_jack.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/boiled_jack.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: A boiled leather jack: a **close-fitting coat of leather boiled hard**, from the neck to the hips, in **broad
@@ -70,7 +70,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 6. `coat_of_plates`
 
-<!-- paint: art_source/gemini/centaur/gear/coat_of_plates.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/coat_of_plates.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/coat_of_plates.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/coat_of_plates.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: A coat of plates: a **sleeveless coat of heavy canvas, dyed dark blue**, from the shoulders to the hips, with
@@ -85,7 +85,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 7. `deathless_plate`
 
-<!-- paint: art_source/gemini/centaur/gear/deathless_plate.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/deathless_plate.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/deathless_plate.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/deathless_plate.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: Deathless plate, a barrow king's, of a steel nobody makes: **plate from the neck to the hips and over the
@@ -99,7 +99,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 8. `duellists_brigandine`
 
-<!-- paint: art_source/gemini/centaur/gear/duellists_brigandine.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/duellists_brigandine.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/duellists_brigandine.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/duellists_brigandine.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: A duellist's brigandine: a **close-cut coat of deep wine-red velvet**, from the neck to the hips, fitted to
@@ -114,7 +114,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 9. `full_plate`
 
-<!-- paint: art_source/gemini/centaur/gear/full_plate.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/full_plate.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/full_plate.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/full_plate.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: Knight's plate: **a whole harness of bright steel from the neck to the hips and down the arms**: a breastplate
@@ -130,7 +130,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 10. `gilded_hauberk`
 
-<!-- paint: art_source/gemini/centaur/gear/gilded_hauberk.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/gilded_hauberk.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/gilded_hauberk.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/gilded_hauberk.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: The Gilded Hauberk, a prince's wedding mail worn to war: a **long hauberk of rings each dipped in gold**, from
@@ -145,7 +145,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 11. `leather_armor`
 
-<!-- paint: art_source/gemini/centaur/gear/leather_armor.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/leather_armor.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/leather_armor.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/leather_armor.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: A leather cuirass: a **front and back of thick, stiff brown leather** shaped to the chest, from the base of
@@ -160,7 +160,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 12. `old_breastplate`
 
-<!-- paint: art_source/gemini/centaur/gear/old_breastplate.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/old_breastplate.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/old_breastplate.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/old_breastplate.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: An old breastplate: a **single dented iron breastplate**, rounded over the chest and belly, from the base of
@@ -175,7 +175,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 13. `plate_armor`
 
-<!-- paint: art_source/gemini/centaur/gear/plate_armor.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/plate_armor.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/plate_armor.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/plate_armor.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: A plate cuirass: a **breastplate and backplate of bright steel**, the breast with a sharp **centre ridge**
@@ -190,7 +190,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 14. `ring_jerkin`
 
-<!-- paint: art_source/gemini/centaur/gear/ring_jerkin.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/ring_jerkin.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/ring_jerkin.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/ring_jerkin.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: A ring jerkin, a poor man's mail: a **sleeveless jerkin of brown leather** from the shoulders to the hips,
@@ -204,7 +204,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 15. `riveted_mail`
 
-<!-- paint: art_source/gemini/centaur/gear/riveted_mail.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/riveted_mail.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/riveted_mail.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/riveted_mail.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: Riveted mail, a master's: a **long hauberk of fine riveted rings** from the shoulders to the knees, **long
@@ -219,7 +219,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 16. `scale_coat`
 
-<!-- paint: art_source/gemini/centaur/gear/scale_coat.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/scale_coat.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/scale_coat.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/scale_coat.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: A scale coat: a coat from the shoulders to the middle of the thighs, **covered all over, chest, belly, back,
@@ -238,7 +238,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 17. `the_iron_saint`
 
-<!-- paint: art_source/gemini/centaur/gear/the_iron_saint.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/the_iron_saint.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/the_iron_saint.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/the_iron_saint.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: The Iron Saint, plate made for a statue of a warrior saint: a **massive harness of dark iron from the neck to
@@ -254,7 +254,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 18. `the_red_jack`
 
-<!-- paint: art_source/gemini/centaur/gear/the_red_jack.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/the_red_jack.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/the_red_jack.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/the_red_jack.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: The Red Jack, worn by the captain of the Red Company through forty fights and never cut through: a **jack of
@@ -270,7 +270,7 @@ The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`)
 
 ### 19. `tunic`
 
-<!-- paint: art_source/gemini/centaur/gear/tunic.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/tunic.png | prefix: Edit the first attached picture and give it back as a large, high-resolution image, 16:9. -->
+<!-- paint: art_source/gemini/centaur/gear/tunic.png | attach: art_source/gemini/centaur/gear/refs/mannequins.png; art_source/gemini/centaur/gear/refs/tunic.png | prefix: Edit the first attached picture and give it back as an image, 16:9. -->
 > [the centaur piece above]
 >
 > The thing to add, as it is worn by men: A thick tunic of undyed wool, the cheapest thing a sellsword wears to a fight: it hangs from the shoulders to

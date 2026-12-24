@@ -227,6 +227,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   them apart. Google's help (support.google.com/gemini/answer/14286560) gives 1K downloads to an account without a plan and 2K to a paid one,
   and moves to a simpler model past the day's limit (answer/16275805): one of the two, for the owner to tell. **So the
   queue offers first the pictures whose prompt asks for a large one** (the owner's yes, the same day), with a tick box for the listed order.
+  **Hardly any needs it** (measured the same day; `CLAUDE.md`, *The paint queue*): large map and centaur sheets halved change 0.1% of the pixels the
+  game reads, or none, and the real small ones are as clean. So the 32 waiting prompts that asked for large (the map, the centaurs' gear, two icon
+  sheets) no longer do; nothing painted small has to be painted again for its size.
 - **The maul's sheets 9a-9c are baked (2026-12-21, see *Done*)**: the elf woman's nine two-handed maces each swing their own
   picture in the bash, the daze and the rising blow (`maul_nerve`). **Left**: nothing plays the daze or the rising blow
   yet (only the plain blow, `twelve_clip`); wiring the actions' own clips (Daze, Break their nerve) is for later. On the

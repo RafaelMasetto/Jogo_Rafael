@@ -1032,7 +1032,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 ### 37. Ice
 
-<!-- paint: art_source/gemini/world_map/ground_ice.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
+<!-- paint: art_source/gemini/world_map/ground_ice.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create an image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
 >
 > [the even ground above]
@@ -1049,7 +1049,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/north_swamp`, 4x4, 16 pieces: `north_swamp_1` to `north_swamp_16`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/north_swamp.png | attach: art_source/gemini/world_map/swamp_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 4x4 -->
+<!-- paint: art_source/gemini/world_map/north_swamp.png | attach: art_source/gemini/world_map/swamp_a.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 4x4 -->
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -1084,7 +1084,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/desert_giants`, 2x2, 4 pieces: `desert_giants_1` to `desert_giants_4`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/desert_giants.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 2x2 -->
+<!-- paint: art_source/gemini/world_map/desert_giants.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 2x2 -->
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -1108,7 +1108,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/desert_peaks`, 3x3, 9 pieces: `desert_peaks_1` to `desert_peaks_9`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/desert_peaks.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 3x3 -->
+<!-- paint: art_source/gemini/world_map/desert_peaks.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 3x3 -->
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -1135,7 +1135,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/desert_ranges`, 1x3, 3 pieces: `desert_ranges_1` to `desert_ranges_3`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/desert_ranges.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 1x3 -->
+<!-- paint: art_source/gemini/world_map/desert_ranges.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 1x3 -->
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -1159,7 +1159,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/desert_slopes`, 3x3, 9 pieces: `desert_slopes_1` to `desert_slopes_9`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/desert_slopes.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 3x3 -->
+<!-- paint: art_source/gemini/world_map/desert_slopes.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 3x3 -->
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -1185,7 +1185,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/desert_crags`, 4x4, 16 pieces: `desert_crags_1` to `desert_crags_16`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/desert_crags.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 4x4 -->
+<!-- paint: art_source/gemini/world_map/desert_crags.png | attach: art_source/gemini/world_map/mountains_b.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 4x4 -->
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -1219,7 +1219,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/dunes_a`, 3x3, 9 pieces: `dunes_a_1` to `dunes_a_9`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/dunes_a.png | attach: art_source/gemini/world_map/hills_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 3x3 -->
+<!-- paint: art_source/gemini/world_map/dunes_a.png | attach: art_source/gemini/world_map/hills_a.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 3x3 -->
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -1246,7 +1246,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/desert_trees`, 5x5, 25 pieces: `desert_trees_1` to `desert_trees_25`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/desert_trees.png | attach: art_source/gemini/world_map/trees_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, view and light as the attached sheet. These are other plants: copy none of its pieces. | grid: 5x5 -->
+<!-- paint: art_source/gemini/world_map/desert_trees.png | attach: art_source/gemini/world_map/trees_a.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, view and light as the attached sheet. These are other plants: copy none of its pieces. | grid: 5x5 -->
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -1270,7 +1270,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/desert_marks`, 4x4, 16 pieces: `desert_marks_1` to `desert_marks_16`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/desert_marks.png | attach: art_source/gemini/world_map/open_land_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 4x4 -->
+<!-- paint: art_source/gemini/world_map/desert_marks.png | attach: art_source/gemini/world_map/open_land_a.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 4x4 -->
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -1301,7 +1301,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 ### 47. Sand
 
-<!-- paint: art_source/gemini/world_map/ground_sand.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
+<!-- paint: art_source/gemini/world_map/ground_sand.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create an image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
 >
 > [the even ground above]
@@ -1316,7 +1316,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 ### 48. Cracked clay
 
-<!-- paint: art_source/gemini/world_map/ground_cracked.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create a large, high-resolution image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
+<!-- paint: art_source/gemini/world_map/ground_cracked.png | attach: art_source/gemini/map_pilot/ground_moor.png | prefix: Create an image, square 1:1, in the pixel art of the attached picture: take from it ONLY how crisp it is and the size of its pixels; draw nothing that is in it, and no magenta. -->
 > [the true pixels above]
 >
 > [the even ground above]
@@ -1335,7 +1335,7 @@ The first try (`world_map/first/north_crags.jpeg`, 2026-12-24) has the right pie
 
 `world_map/swamp_trees`, 5x5, 25 pieces: `swamp_trees_1` to `swamp_trees_25`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/swamp_trees.png | attach: art_source/gemini/world_map/swamp_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, view and light as the attached sheet. These are other plants: copy none of its pieces. | grid: 5x5 -->
+<!-- paint: art_source/gemini/world_map/swamp_trees.png | attach: art_source/gemini/world_map/swamp_a.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, view and light as the attached sheet. These are other plants: copy none of its pieces. | grid: 5x5 -->
 > [the true pixels above]
 >
 > [the piece sheet above]

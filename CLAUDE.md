@@ -142,7 +142,8 @@ started, prints the script errors and failed checks, and ends with one line per 
     `tools/import_figure_actions.gd`). **From the elf woman's sheet 4 on, the layers are painted over the mannequin** (the
     owner, 2026-12-18): once a bare sheet is in, Claude turns it into `actions_mannequin.png` (`tools/make_mannequin.gd`,
     a flat green figure) and every layer attaches that instead; the bake sees the green and cuts each thing by its
-    colour, far cleaner. A green thing (an elven cloak) would need a mannequin of another key colour.
+    colour, far cleaner. A green thing (an elven cloak) would need a mannequin of another key colour. **Hair goes over a dressed mannequin** (2026-12-24: Gemini refused hair alone on an undressed one lying down, as "unsafe"): paint the
+    clothes first, then `tools/dress_mannequin.py FOLDER` makes `actions_mannequin_dressed.png` from them, green too, and `DRESSED = $true` on the sheet in `figures_12_prompts.ps1` attaches it. Call the figure a "costume dummy", never a body.
 - **Corrections carry forward** (the owner, 2026-12-18: "keep our corrections throughout our generations, so we keep
   improving"): whatever a painted sheet teaches (a blade cut at the cell's top, a sweep shown flat-on that would slap
   with its flat, a blade tipping back after the blow started) goes into the **shared text** of its prompt generator, not

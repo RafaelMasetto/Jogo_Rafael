@@ -227,8 +227,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (the owner, the same day): F9 pastes, the small pictures are flagged. **How a download is known** (mended twice on 2026-12-24, after whole
   batches took the name of the chat beside theirs): the owner paints in two browsers at once and leaves a chat before its file has come and before its page can be read. So a watcher (`tools/paint_queue_watch.cs`) notes the
   **click on Download** and the chat's **address**, which is there at once, and learns from the page, whenever it can be read, which picture an address is about. Files take the clicks in order. Without a click: shape, background, number of pieces, likeness to the
-  attached pictures (alone 44 of 60 right in the last five dozens, so never green). **To see with the owner's next batch**: whether the Download button is recognised in both browsers (it was not in view to be tried);
-  `art_source/gemini/_paint_queue_log.txt` on this PC says what was clicked, suggested and corrected: **read it before changing anything**.
+  attached pictures (alone 44 of 60 right in the last five dozens, so never green). **It works** (the owner's batch of 16:14, the same day: nine of nine known by the
+  click, none corrected; the files came 8 to 17 seconds after it). That batch was all in one browser; the other one's button is still to be seen. `art_source/gemini/_paint_queue_log.txt` on this PC says what was clicked, suggested and corrected:
+  **read it before changing anything**.
   **The small downloads**: since 2026-12-19 the large ones come in unbroken runs (most of 4 to 18), then all are small for a while. Nothing in the files tells
   them apart. Google's help (support.google.com/gemini/answer/14286560) gives 1K downloads to an account without a plan and 2K to a paid one,
   and moves to a simpler model past the day's limit (answer/16275805): one of the two, for the owner to tell. **So the

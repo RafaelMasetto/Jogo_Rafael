@@ -338,7 +338,7 @@ static func icon(id: String) -> Control:
 
 func page(id: String) -> void:
 	# Its own picture, once painted ("place_smith"); the tavern's; or the settlement's.
-	var picture: String = "tavern" if id == "tavern" else "place_" + id if id != "church" else "place_church_" + PlacePictures.REGIONS[clampi(town.region, 0, PlacePictures.REGIONS.size() - 1)]
+	var picture: String = PlacePictures.regional("tavern", town) if id == "tavern" else "place_" + id if id != "church" else "place_church_" + PlacePictures.REGIONS[clampi(town.region, 0, PlacePictures.REGIONS.size() - 1)]
 	hud._add_picture(picture if PlacePictures.path(picture) != "" else PlacePictures.settlement(town), WorldHUD.TOWN_PICTURE)
 	var title := UIStyle.title(place_name(id, town), 28)
 	title.name = "PlaceTitle"

@@ -1032,8 +1032,9 @@ func _test_icons_and_missing_art() -> void:
 			"cull_the_stray", "broadside", "eat_the_blade", "carry_them_out", "come_up_under", "go_to_ground", "rip_the_straps", "far_cry", "lead_astray", "the_third_cry",
 			"stoop", "wings_in_the_face", "drop_a_stone", "one_each", "between_them", "set_the_pace"]:
 		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the pets' sheets B to L)" % id)
-	for b in ["handling", "pet_bond", "pet_drill", "pet_tame_boar", "pet_tame_spider", "pet_tame_spitter", "pet_tame_ant", "pet_tame_ant_soldier", "pet_tame_warg", "pet_tame_great_boar"]:
-		_check(SkillIcons.branch_picture(b) == SkillIcons.picture(b) and SkillIcons.picture(b) != null, "the branch %s has its own emblem (the pets' sheets C to J)" % b)
+	for b in ["pet_war_dog", "pet_bull_mastiff", "pet_elkhound", "pet_wolfhound", "pet_steppe_sheepdog", "pet_war_hog", "pet_caracal", "bg_houndsman", "pet_mine_badger", "pet_white_hound",
+			"pet_hunting_eagle", "pet_coursers", "pet_tame_wolf", "bg_bear_leader", "handling", "pet_bond", "pet_drill", "pet_tame_boar", "pet_tame_spider", "pet_tame_spitter", "pet_tame_ant", "pet_tame_ant_soldier", "pet_tame_warg", "pet_tame_great_boar"]:
+		_check(SkillIcons.branch_picture(b) == SkillIcons.picture(b) and SkillIcons.picture(b) != null, "the branch %s has its own emblem (the pets' sheets C to N)" % b)
 	for id in ["formic_spray", "haul_away", "burrow", "crushing_hold", "lock_jaws", "shield_the_brood", "rally_scent", "call_the_brood", "mark_for_the_brood", "cut_free",
 			"harry", "circle_the_prey", "lunge", "call_the_hunt", "bone_breaker", "dread_howl", "shake_and_fling", "scatter_bones", "pounce", "reel_in", "acid_spatter", "scuttle_back", "spawn", "cocoon", "silk_the_ground"]:
 		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the monsters' sheets A to C)" % id)

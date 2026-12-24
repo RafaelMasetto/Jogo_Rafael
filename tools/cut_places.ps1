@@ -21,6 +21,8 @@ $Centers = @{
     encounter_ants = 0.6; lair_ant_hill = 0.51  # step 29: the big ant and the spilled gold; the queen in the tunnel whole
     place_weaponsmith = 0.42; place_armourer = 0.39; place_leatherworker = 0.42; place_bowyer = 0.43  # step 42b: shown slimmer still
     place_church_heartlands = 0.5; place_church_north = 0.48; place_church_west = 0.5; place_church_east = 0.53; place_church_south = 0.48; place_church_desert = 0.49; place_alchemist = 0.52  # step 42c
+    tavern_north = 0.52; tavern_west = 0.42; tavern_east = 0.55; tavern_south = 0.58; tavern_desert = 0.58; tavern_heartlands = 0.6  # 2026-12-24: a tavern and a market for every region
+    market_north = 0.38; market_west = 0.415; market_east = 0.42; market_south = 0.385; market_desert = 0.395; market_heartlands = 0.44  # shown in a slimmer band, their heads in its middle
     place_goldsmith = 0.435  # step 42d: a shop, shown slimmer still
     place_fighting_pit = 0.54  # step 42f: every head whole in the window's slimmer band, the hawk-headed man's above all
     place_kennel = 0.49; place_inn = 0.55; place_smith = 0.55; place_surgeon = 0.56  # steps 42a, 43a: every head whole, in the windows' slimmer band too

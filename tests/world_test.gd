@@ -1899,6 +1899,9 @@ func _test_place_pictures() -> void:
 	for kind in Town.KINDS:
 		for region in PlacePictures.REGIONS:
 			names["%s_%s" % [kind, region]] = true
+	for region in PlacePictures.REGIONS:  # a tavern and a market for every region (2026-12-24)
+		names["tavern_" + region] = true
+		names["market_" + region] = true
 	for faction in GameData.FACTIONS:
 		names["encounter_" + faction] = true
 	for kind in Lair.KINDS:
@@ -1908,7 +1911,7 @@ func _test_place_pictures() -> void:
 	for id in Facilities.kinds_open():
 		_check(names.has("place_" + id) or id == "church", "the %s has its picture" % id)
 		_check(TownPages.icon(id) != null, "and its icon")
-	_check(names.size() == 66, "66 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
+	_check(names.size() == 78, "78 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
 	var painted := 0
 	for file in DirAccess.get_files_at(PlacePictures.DIR):
 		if not file.ends_with(".jpg"):
@@ -1954,6 +1957,12 @@ func _test_place_pictures() -> void:
 	var castle := Town.new()
 	castle.kind = "castle"
 	_check(PlacePictures.market(castle) == "quartermaster", "a castle's market shows the quartermaster")
+	var somewhere := Town.new()
+	for i in PlacePictures.REGIONS.size():
+		somewhere.region = i
+		for what in ["tavern", "market"]:
+			var own := "%s_%s" % [what, PlacePictures.REGIONS[i]]
+			_check(PlacePictures.regional(what, somewhere) == (own if PlacePictures.path(own) != "" else what), "the %s of the %s is its own, or the plain one until it is painted" % [what, PlacePictures.REGIONS[i]])
 	_check(PlacePictures.path("no_such_place") == "" and PlacePictures.strip("no_such_place", Vector2(10, 10)) == null,
 		"a picture not painted yet gives none")
 	var strip := PlacePictures.strip("tavern", Vector2(720, 100))

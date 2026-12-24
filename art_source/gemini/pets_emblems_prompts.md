@@ -1,5 +1,7 @@
 # The animals' emblems (2026-12-24): fourteen, two sheets
 
+**Painted, cut and in the game (2026-12-24).**
+
 Twelve branches of the animals' own skills and the two handlers' all show the same paw print. **An emblem for each**, beside those the wild boar and the six monsters have (`pets_icons/sheet_g` to `sheet_j`): not a scene, one animal as a badge, known at 24 pixels.
 
 | Sheet | Cells, left to right, top to bottom |

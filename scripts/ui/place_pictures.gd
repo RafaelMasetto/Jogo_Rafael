@@ -27,6 +27,12 @@ static func settlement(town: Town) -> String:
 	return "%s_%s" % [town.kind, REGIONS[clampi(town.region, 0, REGIONS.size() - 1)]]
 
 
+## A picture in this settlement's region ("tavern_north", 2026-12-24), or the plain one while the region's is not painted.
+static func regional(picture: String, town: Town) -> String:
+	var own := "%s_%s" % [picture, REGIONS[clampi(town.region, 0, REGIONS.size() - 1)]]
+	return own if path(own) != "" else picture
+
+
 static func encounter(party: EnemyParty) -> String:
 	return "encounter_" + party.faction
 
@@ -35,12 +41,12 @@ static func lair(the_lair: Lair) -> String:
 	return "lair_" + the_lair.kind
 
 
-## The market window's picture: a castle's quartermaster, else the market.
+## The market window's picture: a castle's quartermaster, else its region's market.
 ## Step 42b: an arms shop's own, once painted.
 static func market(town: Town, shop := "") -> String:
 	if shop != "" and path("place_" + shop) != "":
 		return "place_" + shop
-	return "quartermaster" if town.kind == "castle" else "market"
+	return "quartermaster" if town.kind == "castle" else regional("market", town)
 
 
 ## The picture as a control of this size, covering it (a slimmer box shows the middle band), or null if it is

@@ -1,5 +1,7 @@
 # A tavern and a market for every region (2026-12-24)
 
+**Painted, cut and in the game (2026-12-24).**
+
 The owner asked for more to paint, with several peoples in it. Until now every settlement of the world, from the fjords to the dunes, opened the same tavern (`places/tavern`) and the same market (`places/market`). **Twelve pictures**: `tavern_<region>` and `market_<region>`, for the six regions.
 Who drinks and trades in each follows where the peoples live: dwarves in the North, elves and the winged in the West, centaurs in the East, everybody in the Heartlands; the South and the Desert are roads' ends, where some of each wash up.
 

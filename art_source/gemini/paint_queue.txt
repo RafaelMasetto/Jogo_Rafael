@@ -5,8 +5,6 @@
 
 mode: a new chat for each picture, Helium, thinking on High
 
-taverns_markets_prompts.md
-pets_emblems_prompts.md
 world_map_3_prompts.md
 settlement_places_prompts.md
 world_map_2_prompts.md

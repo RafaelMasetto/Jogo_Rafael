@@ -415,9 +415,10 @@ const TOWN_PICTURE := Vector2(720, 200)
 const TAVERN_PICTURE := Vector2(720, 100)
 const PLACE_PICTURE := Vector2(620, 190)
 const PLACE_WIDTH := 660.0
-## The market's (or a castle quartermaster's) band, across the top of its wide window.
-const MARKET_PICTURE := Vector2(960, 120)
-## Step 42b: an arms shop's, taller: it has fewer things to list.
+## The market's (or a castle quartermaster's) band, across the top of its wide window; as tall as a shop's since every region has its own (2026-12-24),
+## for its people to be seen.
+const MARKET_PICTURE := Vector2(960, 150)
+## Step 42b: an arms shop's.
 const SHOP_PICTURE := Vector2(960, 150)
 
 

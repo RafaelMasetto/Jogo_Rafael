@@ -36,8 +36,8 @@ event (`road_man_in_ditch.jpeg`, `town_fair.png`...). Several tries of one: `tow
 - If it writes words, letters or signs, answer: *"The same picture with no text, letters or signs anywhere."*
 - The company's members can be of any race and either sex, so the mercenaries in these scenes stay plain:
   hooded, from behind, or half in shadow, never a hero in the middle.
-- **Now and then somebody in a picture is a dwarf, an elf, a centaur or one of the winged** (the owner, 2026-12-24): the pictures
-  had almost only humans in them. How often, and how each people looks, is in *The peoples* below; never just "a dwarf" or "a winged man".
+- **Now and then somebody in a picture is a dwarf, an elf, a centaur or one of the winged, and often there are several peoples at once**
+  (the owner, 2026-12-24): the pictures had almost only humans in them. How often, and how each people looks, is in *The peoples* below; never just "a dwarf" or "a winged man".
 - **Every prompt here is written out in full** (the owner's rule, `CLAUDE.md`): each picture should be splendid,
   creative and unlike every other in the game, and only detail gets that from Gemini. The first prompts of batches
   1 to 4 were short; the creatures' are the model to follow for every new one.
@@ -98,9 +98,15 @@ comes, it gets an entry here first, and its silhouette must not match any other'
 
 ## The peoples: how they look (read before putting one into a picture)
 
-The owner, 2026-12-24: "it helps with immersion if every now and then other races show up in those arts". **Now and then, where it suits the scene; no quota, and most pictures stay as they are.** A dwarf at a forge's door, a centaur who
+The owner, 2026-12-24: "it helps with immersion if every now and then other races show up in those arts". **Where it suits the scene; no quota.** A dwarf at a forge's door, a centaur who
 must wait outside the tavern: somebody who lives in this world, with something of their own to do, never a row of one of each. Most people are human (about seven in ten), then dwarves, and few of the others; the dwarves are at home in the North, the elves
 and the winged in the West, the centaurs in the East, but the roads, the towns and the company have all of them. Orcs and goblins are enemies: they are never townspeople or customers. A picture whose event says who somebody is keeps them so, and people taken from an attached picture stay as they were.
+
+**More than one people in a picture is welcome** (the owner, the same day, of the first batch: they "really do flesh the world out"; "I see no problem seeing a few dwarves, elves or whatever here and there"). What to write:
+- **A crowd, a market, a tavern, a gate, a camp, the company marching or eating**: two or three peoples as a matter of course, and more than one of a people where they would keep together: three dwarves sharing a bench, two elves who came to sell something, a winged man on the roof beam because there is room for his wings.
+- **A scene of two or three people**, or one about somebody: as the event says, all human if it says nothing; one of them another people now and then.
+- **Each has something to do in the story**, and stands among the others, never in a row of one of each and never posing as "the elf". One or two are near and told in full (their whole line below); those further back get a few words that still tell them apart ("two broad dwarves, a red beard and a grey one, no higher than the others' shoulders").
+- The fighting pit's second try is the model: an elf on the sand, a winged man on the fence, two dwarves shouting in the crowd, and everybody else human.
 
 **Say how they look every time.** "A dark-winged man" in the fighting pit's prompt came out as a naked, bald, grey gargoyle with bat-like wings, because nothing said that the winged have a bird's head. For the winged and the centaurs also attach their picture (`art_source/gemini/peoples/`, the game's own
 figures) and say in the prompt that it is pixel art, there only to show what that people looks like, and that the picture itself is painted.

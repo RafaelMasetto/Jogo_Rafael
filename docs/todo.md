@@ -221,6 +221,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   pace, the burrow above all.
 - **The pictures of 2026-12-24 are cut and in the game** (see *Done*), but for two sets: **the map's twenty** (`world_map_2_prompts.md`), whose drawing is not in the game yet (41b), and **the centaurs' barding** (45c: cut by
   `cut_centaur_gear.py`, but `import_centaurs.gd` has to learn to lay it along the horse). **Worth a look in play**: the war hog's *Rake the line*, whose tusk is drawn out into a long blade for two frames; the five breeds' actions, their pace.
+- **22 pictures painted on 2026-12-24 wait to be cut** (the owner: not yet): the last seven of the centaurs' chest pieces (`centaur/gear/`: `plate_armor`, `ring_jerkin`, `riveted_mail`, `scale_coat`, `the_iron_saint`, `the_red_jack`, `tunic`), the fighting pit again, eleven event pictures (`tools\cut_places.ps1 -Set events`)
+  and three bare sheets of the elf woman (`figures/elf_female/12/` `body`, `bows`, `crossbows`), whose mannequins Claude makes next (28 pictures wait for them). The event pictures and the pit have been looked at, and the dwarf, the elf, the winged man and the centaur in them came out right; the chest pieces and the elf's sheets have not. **Nothing else is ready to paint.**
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). **Made quicker on 2026-12-24** (see *Done*): one key pastes a picture, the downloads are sorted all together. **It works in Gemini**
@@ -610,7 +612,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Done
 
-- **Art: other peoples in the pictures, now and then** (2026-12-24, prompts only, the owner's ask: the art "usually only have humans appear"; no quota, for immersion). The rule is in `CLAUDE.md`, how each people looks in `event_pictures_prompts.md` (*The peoples*), the lesson in `icon_lessons.md` (20).
+- **Art: other peoples in the pictures, now and then** (2026-12-24, prompts only, the owner's ask: the art "usually only have humans appear"; no quota, for immersion). The rule is in `CLAUDE.md`, how each people looks in `event_pictures_prompts.md` (*The peoples*), the lesson in `icon_lessons.md` (20). **Several peoples in one picture** are welcome since the owner saw the first ones (the same day).
   Two reference pictures to attach, made of the game's own figures: `art_source/gemini/peoples/winged.png` and `centaurs.png`. Of the eleven event pictures still to paint, four have somebody new: a dwarf (`camp_grave_goods_polisher`), a winged one (`battle_captive_guide_gully`), a centaur (`town_sweetheart_wedding`), an elf
   (`town_lord_beast`). **The fighting pit is to paint again** (the owner's yes, the same day; `fighting_pit_prompts.md`, first in the queue): its winged man had come out as a grey gargoyle, and the bell-man with two spoons. Both are painted out of the picture it attaches; then cut it with `tools\cut_places.ps1 place_fighting_pit`. The first one's strip stays in the game until then. No tests run: nothing of the game changed.
 

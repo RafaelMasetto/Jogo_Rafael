@@ -181,4 +181,4 @@ drawn again by hand (`world_map/refs/`). The fields and the stones came back rig
 **What happened** (the fighting pit, 2026-12-24): "a dark-winged man perched on a post" came out as a naked, bald, grey gargoyle. The game's winged folk have a hawk's head, feathers and talons, and wear clothes like everybody; the prompt said none of it.
 
 **The rule:** whoever is not human gets the whole line of their people (`event_pictures_prompts.md`, *The peoples*): size, head, clothes, and what they must not look like; for the winged and the centaurs attach `peoples/winged.png` or `peoples/centaurs.png` too.
-**And do put them in now and then** (the owner, the same day: the pictures "usually only have humans"): a hand, a face or a figure of another people where it suits the cell. No quota; an icon about something else stays about that.
+**And do put them in now and then** (the owner, the same day: the pictures "usually only have humans"): a hand, a face or a figure of another people where it suits the cell. Where a cell has several people, they may be of several peoples. No quota; an icon about something else stays about that.

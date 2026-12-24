@@ -887,7 +887,7 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
-	const TO_PAINT: Array[String] = ["underfoot", "dead_weight", "faithful", "smells_the_grave", "long_legs", "thick_ruff", "lard", "lies_flat"]  # steps 43a, 43b: art_source/gemini/pets_prompts.md
+	const TO_PAINT: Array[String] = ["smells_the_grave", "long_legs", "thick_ruff", "lard", "lies_flat"]  # steps 43a, 43b: art_source/gemini/pets_prompts.md
 	for s in TO_PAINT:
 		_check(SkillIcons.picture(s) == null and SkillIcons.skill_icon(s) != null, "%s borrows its branch's emblem until it is painted (painted? take it off TO_PAINT)" % s)
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null and not TO_PAINT.has(s))

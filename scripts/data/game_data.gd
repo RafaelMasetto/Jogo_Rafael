@@ -4155,11 +4155,11 @@ const ACTIONS := {
 	# Step 23e: the beasts' own (their natural weapons' "actions").
 	"hamstring": {"name": "Hamstring", "short": "Hamstring", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.6, "on_hit": "hamstring", "cooldown": 2, "fatigue_extra": 4, "motion": "hamstring", "icon": "hamstring"},
 	# Step 43a: the company's animals (Pets), and their handlers' two.
-	"unleash": {"name": "Loose the animal", "short": "Unleash", "kind": "step", "ap": 3, "fatigue": 0, "icon": "call_the_hunt"},
-	"call_to_heel": {"name": "Call to heel", "short": "Heel", "kind": "ally", "ap": 2, "fatigue": 0, "icon": "harry"},
-	"worry_the_heels": {"name": "Worry the heels", "short": "Worry", "kind": "attack", "reach": "weapon", "damage": 0.7, "on_hit": "worry", "cooldown": 1, "fatigue_extra": 2, "motion": "harry", "icon": "hamstring"},
-	"fetch": {"name": "Fetch", "short": "Fetch", "kind": "step", "ap": 4, "fatigue": 6, "cooldown": 2, "icon": "circle_the_prey"},
-	"take_the_arm": {"name": "Take the arm", "short": "Arm", "kind": "attack", "reach": "weapon", "damage": 0.6, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "hamstring", "icon": "lock_jaws"},
+	"unleash": {"name": "Loose the animal", "short": "Unleash", "kind": "step", "ap": 3, "fatigue": 0, "icon": "unleash"},
+	"call_to_heel": {"name": "Call to heel", "short": "Heel", "kind": "ally", "ap": 2, "fatigue": 0, "icon": "call_to_heel"},
+	"worry_the_heels": {"name": "Worry the heels", "short": "Worry", "kind": "attack", "reach": "weapon", "damage": 0.7, "on_hit": "worry", "cooldown": 1, "fatigue_extra": 2, "motion": "worry_the_heels", "icon": "worry_the_heels"},
+	"fetch": {"name": "Fetch", "short": "Fetch", "kind": "step", "ap": 4, "fatigue": 6, "cooldown": 2, "icon": "fetch"},
+	"take_the_arm": {"name": "Take the arm", "short": "Arm", "kind": "attack", "reach": "weapon", "damage": 0.6, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "take_the_arm", "icon": "take_the_arm"},
 	"bay": {"name": "Bay", "short": "Bay", "kind": "attack", "reach": "sight", "range": 6, "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "icon": "call_the_hunt"},  # step 43b
 	"nose_down": {"name": "Nose down", "short": "Nose", "kind": "shout", "ap": 4, "fatigue": 4, "cooldown": 2, "icon": "circle_the_prey"},
 	"run_down": {"name": "Run down", "short": "Run", "kind": "attack", "reach": "charge", "range": 6, "ap": 5, "cooldown": 2, "fatigue_extra": 6, "icon": "charge"},
@@ -4170,7 +4170,7 @@ const ACTIONS := {
 	"squeal": {"name": "Squeal", "short": "Squeal", "kind": "shout", "ap": 4, "fatigue": 6, "cooldown": 3, "icon": "dread_howl"},
 	"over_their_heads": {"name": "Over their heads", "short": "Leap", "kind": "attack", "reach": "leap", "range": 3, "ap": 5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 4, "icon": "pounce"},
 	"go_for_the_hand": {"name": "Go for the hand", "short": "Hand", "kind": "attack", "reach": "weapon", "needs": "shooter", "damage": 0.6, "on_hit": "hand", "cooldown": 1, "fatigue_extra": 2, "icon": "hamstring"},
-	"to_his_knees": {"name": "To the knees", "short": "Knees", "kind": "attack", "reach": "weapon", "needs": "my_hold", "damage": 0.5, "on_hit": "knees", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
+	"to_his_knees": {"name": "To the knees", "short": "Knees", "kind": "attack", "reach": "weapon", "needs": "my_hold", "damage": 0.5, "on_hit": "knees", "cooldown": 2, "fatigue_extra": 6, "motion": "to_his_knees", "icon": "to_his_knees"},
 	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
 	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "motion": "blinding_spit", "icon": "blinding_spit"},

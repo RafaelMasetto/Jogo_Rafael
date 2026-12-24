@@ -3441,7 +3441,8 @@ func _test_beast_actions(b: Battle, merc: BattleUnit) -> void:
 			["razorback", "boar_razorback", ["razor_sweep", "gouging_run", "shake_it_off"]], ["razorback", "boar_white", ["razor_sweep", "gouging_run", "shake_it_off"]],
 			["gold_ant", "ant_gold", ["formic_spray", "haul_away", "burrow"]], ["gold_ant", "ant_red", ["formic_spray", "haul_away", "burrow"]],
 			["ant_soldier", "ant_soldier", ["lock_jaws", "crushing_hold", "shield_the_brood"]],
-			["ant_queen", "ant_queen", ["rally_scent", "call_the_brood", "mark_for_the_brood"]]]:
+			["ant_queen", "ant_queen", ["rally_scent", "call_the_brood", "mark_for_the_brood"]],
+			["war_dog", "war_dog", ["worry_the_heels"]], ["bull_mastiff", "bull_mastiff", ["take_the_arm", "to_his_knees"]]]:
 		var baked := PixelArt.beast_animations(t[1])
 		for clip in t[2]:
 			_check(baked.has(clip) and int(baked[clip]["frames"]) == 12, "%s has its %s, twelve frames" % [t[1], clip])

@@ -1,0 +1,30 @@
+{
+	"idle": {
+		"frames": 12,
+		"time": 0.08
+	},
+	"walk": {
+		"frames": 12,
+		"time": 0.03
+	},
+	"hit": {
+		"frames": 12,
+		"time": 0.03
+	},
+	"attack": {
+		"frames": 12,
+		"time": 0.035
+	},
+	"death": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"take_the_arm": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"to_his_knees": {
+		"frames": 12,
+		"time": 0.05
+	}
+}

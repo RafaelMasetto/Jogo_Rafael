@@ -258,7 +258,7 @@ func _tile(id: String) -> Button:
 	row.offset_right = -8
 	row.add_theme_constant_override("separation", 10)
 	b.add_child(row)
-	var pic := icon(id)
+	var pic := icon("quartermaster" if id == "market" and town.kind == "castle" else id)
 	if pic != null:
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER

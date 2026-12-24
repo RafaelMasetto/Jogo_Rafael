@@ -3,7 +3,8 @@
 The two animals every kennel can sell since step 43a (`docs/pets.md`): **the war dog** (`war_dog`, everywhere) and **the bull mastiff** (`bull_mastiff`, the Heartlands). Three of the wolves' looks stood in for them at first, so
 on the board a company's dog looked like an enemy's wolf: **that is what these pictures cure**. Their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) come first and are repeated here in full.
 
-**Painted and in (2026-12-23)**: both designs, which hold as they are (attach them as they came), and the kennel. Until the sheets are in, the game shows the designs themselves shrunk to the board (`tools/still_from_design.py`), the war dog 32 pixels high, the mastiff 33.
+**All ten are painted and in (2026-12-24)**: the designs hold, the sheets move well, the icons read at 48 pixels. Cut with: `cut_beast_sheet.gd -- "war_dog_a.jpeg,war_dog_b.jpeg" war_dog dog_1_war 32 0.965` (0.965, or the white tip of its tail goes with the background) and `... bull_mastiff dog_2_mastiff 33`;
+`cut_beast_actions.gd -- actions/war_dog_a.jpeg war_dog worry_the_heels white=0.965` and `... actions/bull_mastiff_a.jpeg bull_mastiff take_the_arm,to_his_knees`; then `python tools/clean_specks.py war_dog bull_mastiff:iron` (bits of the next picture, and the white twinkling through the chain). The icon *Dead weight* needs `--bg=1c1c1c`.
 
 **Ten pictures**, in this order: for each dog a design still, sheet A (the idle and the run), sheet B (the bite and the death) and its own actions; then the nine icons; then the kennel's picture for the town's page.
 
@@ -94,6 +95,24 @@ still. **Fetch**, **Unleash** and **Call to heel** only move the dog: they play 
 > trembling, the head low. (These four are used alone for a wound that does not kill: in frame 4 it could still stand up.) Frame 5: a front leg folds. Frame 6: it goes down on its elbows, the tail uncurling for the first time. Frame 7: the hindquarters
 > sink. Frame 8: it rolls slowly onto its side, away from us, the legs sliding out toward us. Frame 9: on its side, the head lifted a little, looking back to the left, where its handler is. Frame 10: the head sinks. Frame 11: the head on the ground, the
 > side falling. Frame 12: **still**, flat on its side on the ground line, the eye closed, the loose ear over it, the red rag spread on the ground beside the collar. A plain, quiet death: no pool of blood, no wound drawn, no tongue lolling like a joke.
+
+**The death again** (2026-12-24). In sheet B the last frames came as a dog **running, its legs off the ground**, and the last frame is the body that stays on the field. Only that move is painted again, on a sheet of its own; the cut takes the bite from sheet B and the death from here.
+
+<!-- paint: art_source/gemini/beasts/war_dog_death.png | attach: art_source/gemini/beasts/war_dog_b.jpeg; art_source/gemini/beasts/war_dog_design.jpeg | prefix: Create an image, 16:9. | note: the war dog's death alone, two rows: it must end lying on its side -->
+
+> [the dog sheet above]
+>
+> **This sheet has only 2 rows of 6 cells**, not four: one move of twelve frames. The dog is **exactly the one in the attached pictures**, the same size in its cell as in the first of them.
+>
+> [the war dog above]
+>
+> **Struck, and dying. It never runs, jumps or stretches out in this sheet: from frame 5 on it only goes down, and what touches the ground stays on the ground.** Frame 1: standing. Frame 2: a blow from the right knocks the head and shoulders back, the eyes shut, the mouth open, all four feet
+> planted. Frame 3: the front legs splayed, the back arched. Frame 4: it catches itself, trembling, the head low, still on four feet. Frame 5: the front legs fold and **the chest is on the ground**, the rump still up. Frame 6: the rump comes down: it lies on its belly like a dog by a fire, the head up.
+> Frame 7: it tips over **onto its side, its back to us no longer seen, its belly and the insides of its four legs turned toward us**. Frame 8: lying **flat on its side on the ground line, the whole length of its body touching the ground**, the four legs lying loosely out toward us one over the other, bent, the
+> head still lifted a hand's breadth, looking back to the left. Frame 9: the same, the head sinking. Frame 10: the cheek on the ground. Frame 11: the same, the side fallen in, the tail straight and slack on the ground behind it. Frame 12: **quite still, flat on its side**, the eye closed, the loose ear over
+> it, the red rag spread beside the collar.
+>
+> In frames 8 to 12 the dog is **no higher than a third of its standing height**, a long low shape lying on the ground. It must not look like a dog running, leaping, swimming, creeping or stretching; no leg points down as if it carried weight, no paw is under the body. No blood, no wound drawn.
 
 **Its own action: Worry the heels.**
 

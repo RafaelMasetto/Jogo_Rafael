@@ -19,6 +19,7 @@ $Centers = @{
     town_desert = 0.42; castle_desert = 0.42; game_over = 0.45
     lair_boar_wallow = 0.41; encounter_boars = 0.47  # step 26: the razorback's ridge and the great boar's crest whole
     encounter_ants = 0.6; lair_ant_hill = 0.51  # step 29: the big ant and the spilled gold; the queen in the tunnel whole
+    place_weaponsmith = 0.42; place_armourer = 0.39; place_leatherworker = 0.42; place_bowyer = 0.43  # step 42b: shown slimmer still
     place_kennel = 0.49; place_inn = 0.55; place_smith = 0.55; place_surgeon = 0.56  # steps 42a, 43a: every head whole, in the windows' slimmer band too
     # events
     tavern_bully = 0.42; battle_dying_enemy = 0.6; battle_trophy_banner = 0.46; battle_widow_son = 0.38

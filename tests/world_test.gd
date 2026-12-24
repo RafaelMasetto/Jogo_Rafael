@@ -1777,7 +1777,7 @@ func _test_place_pictures() -> void:
 		names["place_" + id] = true
 	for id in Facilities.kinds_open():
 		_check(names.has("place_" + id), "the %s has its picture" % id)
-		_check(TownPages.icon(id) != null or id == "kennel", "and its icon (the kennel's is on the sheet still to paint)")
+		_check(TownPages.icon(id) != null, "and its icon")
 	_check(names.size() == 52, "52 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
 	var painted := 0
 	for file in DirAccess.get_files_at(PlacePictures.DIR):
@@ -1790,7 +1790,7 @@ func _test_place_pictures() -> void:
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
 	# Step 29: the gold ants' two are prompted (places_prompts.md), not painted yet; their windows show no picture meanwhile.
-	var unpainted := ["encounter_ants", "lair_ant_hill", "place_weaponsmith", "place_armourer", "place_leatherworker", "place_bowyer"].filter(func(p): return PlacePictures.path(p) == "")
+	var unpainted := ["encounter_ants", "lair_ant_hill"].filter(func(p): return PlacePictures.path(p) == "")
 	_check(painted + unpainted.size() == names.size(), "every place has its painted picture (%d of %d; waiting: %s)" % [painted, names.size(), unpainted])
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0

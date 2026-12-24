@@ -1349,7 +1349,7 @@ func _test_ants() -> void:
 				for id in own[kit_id]:
 					_check(not GameData.WEAPONS[w].get("actions", []).has(id), "%s is no other's (%s)" % [id, w])
 		var passives: Array = GameData.KITS[kit_id]["skills"]
-		_check(passives.size() == 2 and passives.all(func(s): return GameData.KITS.keys().all(func(k): return k == kit_id or not GameData.KITS[k].get("skills", []).has(s))),
+		_check(passives.size() == 2 and passives.all(func(s): return GameData.KITS.keys().all(func(k): return k == kit_id or Pets.is_kind(k) or not GameData.KITS[k].get("skills", []).has(s))),
 			"%s: two passives, its own (%s)" % [kit_id, passives])
 	var bites := own.keys().map(func(k): return Combatant.create(k, _seeded(4), true).weapon())
 	_check(bites[1]["max_dmg"] > bites[0]["max_dmg"] and bites[1]["max_dmg"] > bites[2]["max_dmg"] and int(bites[2]["hit_bonus"]) == -10, "the soldier bites hardest, the queen is no fighter")

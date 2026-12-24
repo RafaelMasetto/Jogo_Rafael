@@ -81,6 +81,13 @@ func front() -> void:
 			var line := UIStyle.wrapped_label("%s. %s" % [Attachments.place_name(str(a["id"])), trouble], 14, UIStyle.BAD)
 			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			box.add_child(line)
+	if Taming.gate_text(town) != "":  # step 43e
+		var gate := UIStyle.wrapped_label(Taming.gate_text(town), 14, UIStyle.MUTED)
+		gate.name = "GateLine"
+		gate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		gate.tooltip_text = Taming.gate_tip()
+		gate.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.add_child(gate)
 	if town.is_sacked(Game.day()):
 		var sacked := UIStyle.wrapped_label(tr("Raiders sacked %s: nobody to hire and nothing to buy until day %d.") % [town.display_name, town.sacked_until], 14, UIStyle.BAD)
 		sacked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -536,7 +543,7 @@ func _wild_beasts() -> void:
 		sells.append([Game.cage["beast"], Pets.wild_name(Game.cage["beast"].kit_id), Taming.caged_text(), Taming.caged_tip(), Taming.caged_price(town)])
 	for i in Game.young.size():
 		var y: Dictionary = Game.young[i]
-		sells.append([y["beast"], "%s  —  %s" % [y["beast"].display_name, tr("young %s") % Pets.wild_name(y["beast"].kit_id).to_lower()], Taming.young_text(y), Taming.young_tip(), Taming.young_price(town, i)])
+		sells.append([y["beast"], "%s  —  %s" % [y["beast"].display_name, tr("young %s") % Pets.wild_name(y["beast"].kit_id).to_lower()], Taming.young_text(y), Taming.young_tip(y["beast"].kit_id), Taming.young_price(town, i)])
 	for s in sells:
 		var b := UIStyle.button(tr("Sell  %d") % int(s[4]), 150)
 		b.name = "SellWild_%d" % sells.find(s)

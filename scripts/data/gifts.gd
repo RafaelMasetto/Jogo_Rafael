@@ -95,7 +95,7 @@ const KIT := {
 	"centaur_harness": {"name": "Centaur harness", "price": 130, "desc": "Broad straps that sit where a back is strong: cut by those who know what a load is.",
 		"does": "The mule and the cart carry half as much again."},
 	"catch_pole": {"name": "Catch-pole and cage", "price": 150, "desc": "Six feet of ash with a noose at the end, and an iron cage on wheels for whatever ends up in the noose.",  # step 43d: kennels sell it
-		"does": "A hunter, a trapper, a houndsman or a bear-leader can catch a wolf or a wild boar alive in battle, one at a time, and break it in on the road."},
+		"does": "A hunter, a trapper, a houndsman or a bear-leader can catch a wolf or a wild boar alive in battle, one at a time, and break it in on the road; a bear-leader, a giant spider or a gold ant too."},
 }
 const TENT_HEALING := 1.15
 const WRAPS_KEEP := 1.5

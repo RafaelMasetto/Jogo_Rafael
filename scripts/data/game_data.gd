@@ -2546,6 +2546,68 @@ const KITS := {
 		"art": ["boar_brown", "boar_black", "boar_grizzled", "boar_red"],
 		"look": {},
 	},
+	# Step 43e: the monsters a bear-leader tames: a spider and a gold ant caught or raised, the other four only raised from a den's young. A little less armor
+	# than the wild ones (it grows with each level).
+	"tame_spider": {
+		"title": "Tamed spider", "plural": "Tamed spiders", "race": "beast", "kin": "spiders",
+		"right_hand": "fangs", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [110, 125], "stats": {"max_hp": [36, 44], "melee_skill": [52, 64], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+			"ranged_defense": [8, 12], "initiative": [98, 118], "resolve": [45, 55]},
+		"natural_armor": 30, "loot": 0, "skills": ["venom", "eight_eyes"],
+		"art": ["spider_black", "spider_cave", "spider_venom"],
+		"look": {},
+	},
+	"tame_ant": {
+		"title": "Tamed gold ant", "plural": "Tamed gold ants", "race": "beast", "kin": "ants",
+		"right_hand": "ant_mandibles", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [110, 125], "stats": {"max_hp": [24, 30], "melee_skill": [48, 56], "ranged_skill": [0, 0], "melee_defense": [10, 14],
+			"ranged_defense": [12, 16], "initiative": [110, 124], "resolve": [55, 65]},
+		"natural_armor": 32, "loot": 0, "skills": ["swarm", "alarm_scent"],
+		"art": ["ant_gold", "ant_red"],
+		"look": {},
+	},
+	"tame_warg": {
+		"title": "Tamed warg", "plural": "Tamed wargs", "race": "beast", "kin": "wolves",
+		"right_hand": "warg_bite", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [115, 130], "stats": {"max_hp": [44, 54], "melee_skill": [60, 66], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+			"ranged_defense": [8, 12], "initiative": [108, 124], "resolve": [55, 65]},
+		"natural_armor": 42, "loot": 0, "skills": ["tearing_jaws", "pack_leader"],
+		"art": ["warg"],
+		"look": {},
+	},
+	"tame_great_boar": {
+		"title": "Tamed great boar", "plural": "Tamed great boars", "race": "beast", "kin": "boars",
+		"right_hand": "great_tusks", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [125, 140], "stats": {"max_hp": [54, 64], "melee_skill": [60, 66], "ranged_skill": [0, 0], "melee_defense": [4, 8],
+			"ranged_defense": [8, 12], "initiative": [92, 106], "resolve": [68, 78]},
+		"natural_armor": 42, "loot": 0, "skills": ["dies_hard", "sire_of_the_sounder"],
+		"art": ["boar_great", "boar_great_black"],
+		"look": {},
+	},
+	"tame_spitter": {
+		"title": "Tamed spitting spider", "plural": "Tamed spitting spiders", "race": "beast", "kin": "spiders",
+		"right_hand": "acid_spit", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [115, 130], "stats": {"max_hp": [42, 52], "melee_skill": [30, 40], "ranged_skill": [60, 66], "melee_defense": [8, 12],
+			"ranged_defense": [14, 18], "initiative": [100, 116], "resolve": [55, 65]},
+		"natural_armor": 34, "loot": 0, "skills": ["venom", "corrosive"],
+		"art": ["spider_spitting"],
+		"look": {},
+	},
+	"tame_ant_soldier": {
+		"title": "Tamed ant soldier", "plural": "Tamed ant soldiers", "race": "beast", "kin": "ants",
+		"right_hand": "soldier_mandibles", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [115, 130], "stats": {"max_hp": [34, 42], "melee_skill": [54, 60], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+			"ranged_defense": [12, 16], "initiative": [100, 114], "resolve": [65, 75]},
+		"natural_armor": 52, "loot": 0, "skills": ["helmet_head", "soldier_caste"],
+		"art": ["ant_soldier"],
+		"look": {},
+	},
 	"wolf": {
 		"title": "Wolf", "plural": "Wolves", "race": "beast",
 		"right_hand": "bite", "chest": "", "head": "",
@@ -3681,7 +3743,8 @@ const SKILL_BRANCHES := {
 	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
 	"goblin": {"name": "Goblin", "group": "heritage", "when": "", "race": "goblin", "icon": "goblin_branch", "hint": "Only goblins have these, from birth. Always works."},  # step 38h
 	# Step 43c: what the company's animals learn (Pets): two branches for every kind, and one of each kind's own ("kits"). Nobody else has them.
-	"pet_bond": {"name": "Bond", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "tame_wolf", "tame_boar"], "icon": "beast", "hint": "What grows between an animal and whoever leads it. Any animal learns these. Always works."},
+	"pet_bond": {"name": "Bond", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "tame_wolf", "tame_boar",
+		"tame_spider", "tame_ant", "tame_warg", "tame_great_boar", "tame_spitter", "tame_ant_soldier"], "icon": "beast", "hint": "What grows between an animal and whoever leads it. Any animal learns these. Always works."},
 	"pet_drill": {"name": "Drill", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal"], "icon": "beast", "hint": "What the training yard teaches. Any animal learns these. Always works."},
 	"pet_war_dog": {"name": "War dog", "group": "animals", "when": "", "kits": ["war_dog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_bull_mastiff": {"name": "Bull mastiff", "group": "animals", "when": "", "kits": ["bull_mastiff"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
@@ -3693,6 +3756,13 @@ const SKILL_BRANCHES := {
 	# Step 43d: the tamed ones have Bond and their own; nobody has drilled them.
 	"pet_tame_wolf": {"name": "Wolf", "group": "animals", "when": "", "kits": ["tame_wolf"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_tame_boar": {"name": "Boar", "group": "animals", "when": "", "kits": ["tame_boar"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	# Step 43e: the monsters'.
+	"pet_tame_spider": {"name": "Spider", "group": "animals", "when": "", "kits": ["tame_spider"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_ant": {"name": "Gold ant", "group": "animals", "when": "", "kits": ["tame_ant"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_warg": {"name": "Warg", "group": "animals", "when": "", "kits": ["tame_warg"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_great_boar": {"name": "Great boar", "group": "animals", "when": "", "kits": ["tame_great_boar"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_spitter": {"name": "Spitting spider", "group": "animals", "when": "", "kits": ["tame_spitter"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_ant_soldier": {"name": "Gold-ant soldier", "group": "animals", "when": "", "kits": ["tame_ant_soldier"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 }
 
 ## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
@@ -4080,6 +4150,37 @@ const SKILLS := {
 	"neck_like_an_oak": {"branch": "pet_tame_boar", "tier": 4, "name": "Neck like an oak", "desc": "Toss is 10% surer to hit and ready a turn sooner.", "acts": {"toss": {"hit": 10, "cooldown": -1}}},
 	"worse_when_hurt": {"branch": "pet_tame_boar", "tier": 5, "name": "Worse when hurt", "desc": "Bristling: once wounded, its next blow does 5 more damage, instead of 2."},
 	"under_the_rim": {"branch": "pet_tame_boar", "tier": 6, "name": "Under the rim", "desc": "A new action. Its tusks go in under the shield: neither shield nor Shield Wall counts, and a hit leaves the shield useless until its bearer's next turn."},
+	# Step 43e, the monsters.
+	"thicker_thread": {"branch": "pet_tame_spider", "tier": 2, "name": "Thicker thread", "desc": "Web is ready again a turn sooner.", "acts": {"web": {"cooldown": -1}}},
+	"a_longer_drop": {"branch": "pet_tame_spider", "tier": 3, "name": "A longer drop", "desc": "Pounce reaches 2 tiles farther.", "acts": {"pounce": {"range": 2}}},
+	"slow_poison": {"branch": "pet_tame_spider", "tier": 4, "name": "Slow poison", "desc": "Its venom works a turn longer."},
+	"feels_the_thread": {"branch": "pet_tame_spider", "tier": 5, "name": "Feels the thread", "desc": "It is 15% surer of hitting whoever is netted or held fast."},
+	"silk_bandage": {"branch": "pet_tame_spider", "tier": 6, "name": "Silk bandage", "desc": "A new action. It spins its silk over a friend's wound: 8 Health back, and the bleeding stops. Each friend once a battle."},
+	"carries_farther": {"branch": "pet_tame_ant", "tier": 2, "name": "Carries farther", "desc": "Formic spray reaches a tile farther.", "acts": {"formic_spray": {"range": 1}}},
+	"a_new_hill": {"branch": "pet_tame_ant", "tier": 3, "name": "A new hill", "desc": "Swarm counts whoever of its own side stands beside the prey, not only ants."},
+	"digs_deeper": {"branch": "pet_tame_ant", "tier": 4, "name": "Digs deeper", "desc": "After Burrow it comes up as far as 8 tiles away, instead of 5."},
+	"ten_times_its_weight": {"branch": "pet_tame_ant", "tier": 5, "name": "Ten times its weight", "desc": "Haul away is 15% surer to hit and ready a turn sooner.", "acts": {"haul_away": {"hit": 15, "cooldown": -1}}},
+	"undermine": {"branch": "pet_tame_ant", "tier": 6, "name": "Undermine", "desc": "A new action. It takes the ground from under an enemy within 3 tiles: stuck to the end of their next turn, and 2 AP lost."},
+	"longer_bound": {"branch": "pet_tame_warg", "tier": 2, "name": "A longer bound", "desc": "Lunge reaches a tile farther.", "acts": {"lunge": {"range": 1}}},
+	"by_the_scruff": {"branch": "pet_tame_warg", "tier": 3, "name": "By the scruff", "desc": "Drag down is 10% surer to hit.", "acts": {"drag_down": {"hit": 10}}},
+	"one_pack": {"branch": "pet_tame_warg", "tier": 4, "name": "One pack", "desc": "Pack leader reaches its handler and every animal of the company within 5 tiles: +10 Resolve, and they do not run while it lives."},
+	"they_all_come": {"branch": "pet_tame_warg", "tier": 5, "name": "They all come", "desc": "Call the hunt sends every animal of the company at the prey, not only wolves."},
+	"cull_the_stray": {"branch": "pet_tame_warg", "tier": 6, "name": "Cull the stray", "desc": "A new action. Only at an enemy with none of their own beside them: half as much damage again, and 10% surer."},
+	"a_wider_path": {"branch": "pet_tame_great_boar", "tier": 2, "name": "A wider path", "desc": "Trample goes a tile farther.", "acts": {"trample": {"range": 1}}},
+	"resin_and_mud": {"branch": "pet_tame_great_boar", "tier": 3, "name": "Resin and mud", "desc": "15 more armor: it rubs on every pine it passes, and rolls in what is under it.", "mods": {"armor": 15}},
+	"a_ton_behind_it": {"branch": "pet_tame_great_boar", "tier": 4, "name": "A ton behind it", "desc": "Shoulder barge is 10% surer to hit and ready a turn sooner.", "acts": {"shoulder_barge": {"hit": 10, "cooldown": -1}}},
+	"sire_of_them_all": {"branch": "pet_tame_great_boar", "tier": 5, "name": "Sire of them all", "desc": "Sire of the sounder reaches its handler and every animal of the company within 4 tiles: 5% surer to hit while it stands."},
+	"broadside": {"branch": "pet_tame_great_boar", "tier": 6, "name": "Broadside", "desc": "A new action. It stands crosswise, a wall of bristle: until its next turn shots at a friend next to it are 30% less sure."},
+	"a_truer_eye": {"branch": "pet_tame_spitter", "tier": 2, "name": "A truer eye", "desc": "Blinding spit is 10% surer to hit.", "acts": {"blinding_spit": {"hit": 10}}},
+	"more_where_that_came_from": {"branch": "pet_tame_spitter", "tier": 3, "name": "More where that came from", "desc": "Acid spatter is ready again a turn sooner.", "acts": {"acid_spatter": {"cooldown": -1}}},
+	"down_to_the_bone": {"branch": "pet_tame_spitter", "tier": 4, "name": "Down to the bone", "desc": "Its Acid spatter burns 2 Health more."},
+	"up_the_wall": {"branch": "pet_tame_spitter", "tier": 5, "name": "Up the wall", "desc": "Scuttle back goes 2 tiles farther."},
+	"eat_the_blade": {"branch": "pet_tame_spitter", "tier": 6, "name": "Eat the blade", "desc": "A new action. It spits on a weapon: a hit, and that weapon does a quarter less damage for the rest of the battle."},
+	"jaws_like_a_vice": {"branch": "pet_tame_ant_soldier", "tier": 2, "name": "Jaws like a vice", "desc": "Lock jaws is 10% surer to hit.", "acts": {"lock_jaws": {"hit": 10}}},
+	"any_friend_is_brood": {"branch": "pet_tame_ant_soldier", "tier": 3, "name": "Any friend is brood", "desc": "Shield the brood works for whoever of its own side stands next to it."},
+	"slow_and_sure": {"branch": "pet_tame_ant_soldier", "tier": 4, "name": "Slow and sure", "desc": "Crushing hold does a quarter more damage.", "acts": {"crushing_hold": {"damage": 0.25}}},
+	"its_own_queen": {"branch": "pet_tame_ant_soldier", "tier": 5, "name": "Its own queen", "desc": "Soldier caste: it never wavers while its handler stands."},
+	"carry_them_out": {"branch": "pet_tame_ant_soldier", "tier": 6, "name": "Carry them out", "desc": "A new action. It takes a friend next to it in its jaws, as gently as an egg, and runs up to 3 tiles with them away from the enemy. Nobody gets a free attack."},
 	"pack_hunter": {"branch": "beast", "tier": 1, "name": "Pack hunter", "desc": "+10 to hit when another of its pack is already next to the prey.", "mods": {"flank_hit": 10}},
 	"venom": {"branch": "beast", "tier": 1, "name": "Venom", "desc": "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
 	# Step 23e-2: the late beasts against plate (the owner, 2026-12-15).
@@ -4303,6 +4404,13 @@ const ACTIONS := {
 	"unleash_second": {"name": "Loose the second", "short": "Second", "kind": "step", "ap": 3, "fatigue": 0, "icon": "unleash"},
 	"two_hunters": {"name": "Two hunters", "short": "Together", "kind": "attack", "reach": "weapon", "ap": 5, "cooldown": 3, "fatigue_extra": 4, "motion": "hamstring", "icon": "two_hunters"},
 	"under_the_rim": {"name": "Under the rim", "short": "Rim", "kind": "attack", "reach": "weapon", "ap": 5, "ignores_shield": true, "on_hit": "hook", "cooldown": 2, "fatigue_extra": 4, "motion": "toss", "icon": "under_the_rim"},
+	# Step 43e, the tamed monsters' thirds. "needs" "alone": nobody of theirs beside them; "on_ground": no flyer; "armed": a weapon that is no part of a body.
+	"silk_bandage": {"name": "Silk bandage", "short": "Silk", "kind": "ally", "ap": 4, "fatigue": 6, "motion": "web", "icon": "silk_bandage"},
+	"undermine": {"name": "Undermine", "short": "Mine", "kind": "attack", "reach": "sight", "range": 3, "needs": "on_ground", "ap": 4, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 8, "motion": "burrow", "icon": "undermine"},
+	"cull_the_stray": {"name": "Cull the stray", "short": "Cull", "kind": "attack", "reach": "weapon", "needs": "alone", "ap": 5, "hit": 10, "damage": 1.5, "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "cull_the_stray"},
+	"broadside": {"name": "Broadside", "short": "Broadside", "kind": "stance", "ap": 3, "fatigue": 4, "motion": "stand_at_bay", "icon": "broadside"},
+	"eat_the_blade": {"name": "Eat the blade", "short": "Blade", "kind": "attack", "reach": "weapon", "needs": "armed", "ap": 5, "no_damage": true, "on_hit": "etch", "cooldown": 2, "fatigue_extra": 2, "motion": "blinding_spit", "icon": "eat_the_blade"},
+	"carry_them_out": {"name": "Carry them out", "short": "Carry", "kind": "ally", "ap": 4, "cooldown": 3, "fatigue": 10, "icon": "carry_them_out"},
 	"to_his_knees": {"name": "To the knees", "short": "Knees", "kind": "attack", "reach": "weapon", "needs": "my_hold", "damage": 0.5, "on_hit": "knees", "cooldown": 2, "fatigue_extra": 6, "motion": "to_his_knees", "icon": "to_his_knees"},
 	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
@@ -4503,7 +4611,8 @@ const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "slip_p
 	"heels_in_the_mud", "bind_the_wound", "sound_the_horn", "war_cry",
 	"cast_the_net", "dirt_in_the_eyes", "set_a_snare", "bitter_draught", "play_dead", "wind_rider",  # (these six: step 18g-2)
 	"cold_nose", "drag_him_out", "hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air",  # step 43c, the animals'
-	"sic", "mends_the_paw", "two_hunters", "under_the_rim"]  # step 43d
+	"sic", "mends_the_paw", "two_hunters", "under_the_rim",  # step 43d
+	"silk_bandage", "undermine", "cull_the_stray", "broadside", "eat_the_blade", "carry_them_out"]  # step 43e
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
 ## its skill point back when the save loads (Combatant.from_dict).
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
@@ -4686,15 +4795,26 @@ const LOOK_RANGE := 3
 const BLIND_SIDE_HIT := 20
 const OF_THE_PACK_HIT := 10
 const WORSE_DAMAGE := 5
+## Step 43e, the tamed monsters' skills, each said in words by its own.
+const SLOW_POISON_TURNS := 1
+const THREAD_HIT := 15
+const SILK_HEALTH := 8
+const DEEPER_TILES := 3
+const UNDERMINE_AP := 2
+const BROADSIDE_LESS := 30
+const BONE_ACID := 2
+const WALL_TILES := 2
+const ETCHED_DAMAGE := 0.75
+const CARRY_TILES := 3
 ## Step 38a, the shared mechanics of the monsters' kits (docs/monster_kits.md, Battle.mech). The leaders' auras, by the passive
 ## that gives each: whom it reaches ("kin", see kin_of; never the leader itself) within "range" tiles, and what it does: "hit",
 ## "defense" or "resolve" added, "steadfast" (they take no test of nerve at all), "no_flight" (shaken at the worst). The same
 ## passive on two leaders counts once. The passives come to their kits in 38b on.
 const AURAS := {
 	"heart_of_the_hill": {"kin": "ants", "range": 6, "steadfast": true},
-	"pack_leader": {"kin": "wolves", "range": 5, "resolve": 10, "no_flight": true},
+	"pack_leader": {"kin": "wolves", "range": 5, "resolve": 10, "no_flight": true, "learned": "one_pack"},  # (step 43e, "learned": with this skill it reaches the company's animals and its handler)
 	"mother_of_the_brood": {"kin": "spiders", "range": 5, "resolve": 10},
-	"sire_of_the_sounder": {"kin": "boars", "range": 4, "hit": 5},
+	"sire_of_the_sounder": {"kin": "boars", "range": 4, "hit": 5, "learned": "sire_of_them_all"},
 	"lord_of_the_barrow": {"kin": "undead", "range": 5, "hit": 5},
 	"fear_of_the_chief": {"kin": "orcs", "range": 5, "no_flight": true},
 	"feared_above_all": {"kin": "orcs", "range": 99, "no_flight": true},
@@ -6176,7 +6296,7 @@ const BACKGROUNDS := {
 	"bear_leader": {
 		"name": "Bear-leader", "plural": "Bear-leaders",
 		"desc": "Walked a muzzled bear from fair to fair until the bear died of old age. Speaks low, stands still, and has most of the fingers.",
-		"perk": "Can noose wolves and boars alive, 10% more surely than others, break them in, and raise their young.",
+		"perk": "Can noose wolves and boars alive, 10% more surely than others, break them in, and raise their young; and alone knows how with giant spiders, gold ants, and the young of wargs and worse.",
 		"stats": {"max_hp": [38, 48], "melee_skill": [48, 57], "ranged_skill": [25, 35], "melee_defense": [2, 8],
 			"ranged_defense": [0, 6], "initiative": [96, 108], "resolve": [46, 56]},
 		"prowess": {"resolve": 3, "max_hp": 2, "melee_skill": 1},

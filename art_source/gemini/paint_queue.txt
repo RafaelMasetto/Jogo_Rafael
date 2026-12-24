@@ -12,6 +12,7 @@ pets_prompts.md
 pets_icons_2_prompts.md
 pets_icons_3_prompts.md
 taming_icons_prompts.md
+monster_leash_icons_prompts.md
 breeds_sheets_prompts.md
 centaur_barding_prompts.md
 world_map_2_prompts.md
@@ -24,6 +25,7 @@ gear_layers_prompts.md
 armor_prompts.md
 supply_icons_prompts.md
 lie_low_icon_prompts.md
+event_pictures_beasts_prompts.md
 event_pictures_trade_prompts.md
 event_pictures_scenes_prompts.md
 weapons_prompts.md

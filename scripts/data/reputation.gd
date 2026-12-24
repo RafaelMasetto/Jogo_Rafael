@@ -107,6 +107,8 @@ static func why_text(why: String) -> String:
 			return Loc.t("grave goods sold in the market")
 		"cart_saved":
 			return Loc.t("a merchant's cart saved from robbers")
+		"beasts":  # step 43e
+			return Loc.t("the beasts the company leads")
 		"alms":  # step 42c
 			return Loc.t("alms for the poor")
 		"rival_served":

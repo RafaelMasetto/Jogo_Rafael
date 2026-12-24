@@ -194,6 +194,17 @@ func _animal_start(unit: BattleUnit) -> void:
 			or (o.fatigue * 2 > o.max_fatigue and unit.ap >= battle.ability_ap(unit, "cold_nose") + unit.data.attack_ap()))
 		if not shaken.is_empty():
 			await battle.use_ability(unit, "cold_nose", shaken[0])
+	if battle.can_use_ability(unit, "carry_them_out"):  # step 43e: a friend badly hurt, with an enemy at them
+		var sinking := battle.ability_targets(unit, "carry_them_out").filter(func(o): return o.data.hp * 3 < o.data.max_hp and _adjacent_enemies(o, o.cell) > 0)
+		if not sinking.is_empty():
+			await battle.use_ability(unit, "carry_them_out", sinking[0])
+	if battle.can_use_ability(unit, "silk_bandage") and (_adjacent_enemies(unit, unit.cell) == 0 or unit.ap >= battle.ability_ap(unit, "silk_bandage") + unit.data.attack_ap()):
+		var bleeding := battle.ability_targets(unit, "silk_bandage").filter(func(o): return o.data.max_hp - o.data.hp >= GameData.SILK_HEALTH)
+		if not bleeding.is_empty():
+			await battle.use_ability(unit, "silk_bandage", bleeding[0])
+	if battle.can_use_ability(unit, "broadside") and stance_leaves_blow(unit, "broadside") and foes.any(func(e): return e.is_alive() and not e.is_fleeing() and bool(e.data.weapon()["ranged"])) \
+			and not battle.mates_beside(unit).is_empty():
+		await battle.use_ability(unit, "broadside")
 	if battle.can_use_ability(unit, "out_of_the_air") and foes.filter(func(e): return e.is_alive() and not e.is_fleeing() and bool(e.data.weapon()["ranged"])).size() >= 2 \
 			and battle.units.any(func(o): return o.team == unit.team and o != unit and o.is_alive() and BattleGrid.manhattan(o.cell, unit.cell) == 1):
 		await battle.use_ability(unit, "out_of_the_air")
@@ -802,6 +813,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	if id == "drag_him_out":  # out of their line, into the company's hands
 		var ours := battle.units.filter(func(o): return o != unit and o.team == unit.team and o.is_alive() and not o.is_fleeing() and BattleGrid.manhattan(o.cell, unit.cell) <= 2).size()
 		return 0.0 if battle.immovable(target) else 2.0 + 2.0 * mini(ours, 3) + 1.5 * battle.mates_beside(target).size()
+	if id == "undermine":  # step 43e: whoever would walk, before they get here
+		return 0.0 if target.rooted or target.is_fleeing() or target.data.weapon()["ranged"] or _adjacent_enemies(target, target.cell) > 0 else 5.0
 	if id == "mark_for_the_brood":
 		return 0.0  # step 38b: _brood_start's
 	if id == "acid_spatter":
@@ -853,7 +866,7 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		var path: Array = battle.mech.run_path(unit, target, battle.mech.act_range(unit, id))
 		score = (score + chance * path.size() * (2 if target.is_fleeing() else 1) + 2.0) * float(battle.path_risk(unit, path)["p_pass"])
 	if id == "charge" or id == "raiders_rush":  # step 38e: every tile adds to it, if nothing stops it on the way
-		var way: Array = battle.mech.run_path(unit, target, int(a["range"]), battle.mech.rush_end(unit))
+		var way: Array = battle.mech.run_path(unit, target, battle.mech.act_range(unit, id), battle.mech.rush_end(unit))
 		score = (score + chance * mini(GameData.CHARGE_MAX, way.size()) + 2.0) * float(battle.path_risk(unit, way)["p_pass"])
 	if id == "stab_and_scurry":  # step 38h: as a wolf's Harry
 		score += 3.0 if unit.ap - battle.ability_ap(unit, id) < unit.data.attack_ap() else -1.0
@@ -950,6 +963,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"crush":
 				if target.layer_condition(false) >= 0:
 					score += chance * 4.0
+			"etch":  # step 43e: a quarter of what that weapon has still to do
+				score += chance * 5.0
 			"splinter":
 				if target.data.has_shield() and not target.shield_split:
 					score += chance * target.data.shield_defense(false) / 2.0

@@ -224,6 +224,11 @@ var pet_unit2: BattleUnit = null
 var looked := false
 var sicced: BattleUnit = null
 var gone_wild := false
+## Step 43e: standing crosswise for its friends (a tamed great boar's Broadside); the weapon a spitter has eaten at, for the battle ("": none); whether a spider has
+## spun its silk over their wound this battle.
+var broadside := false
+var etched := ""
+var silked := false
 ## Step 43a: a dog at the heels (the next step costs GameData.WORRY_AP more), and brought to the knees by a mastiff (the next blow lands on the head).
 var worried := false
 var kneeling := false
@@ -517,6 +522,7 @@ func clear_stances() -> void:
 	throned = false  # step 38h
 	at_bay = false  # step 38e
 	swatting = false  # step 43c
+	broadside = false  # step 43e
 	bay_struck = []
 	whirling = false  # step 33b-2
 	whirl_free = false
@@ -568,6 +574,8 @@ func stance() -> String:
 		return "none_shall_pass"
 	if throned:
 		return "throne_of_shields"  # step 38h
+	if broadside:
+		return "broadside"  # step 43e
 	return "spearwall" if spearwall else ""
 
 

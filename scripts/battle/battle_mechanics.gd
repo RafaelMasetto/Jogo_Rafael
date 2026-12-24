@@ -129,8 +129,12 @@ func auras_on(u: BattleUnit) -> Array:
 	var list: Array = []
 	for id in GameData.AURAS:
 		var rule: Dictionary = GameData.AURAS[id]
-		if GameData.kin_of(u.data.kit_id) == str(rule["kin"]) and battle.units.any(func(o): return o != u and o.team == u.team and o.is_alive() \
-				and not o.is_fleeing() and not o.out_of_it() and o.data.knows(id) and BattleGrid.manhattan(o.cell, u.cell) <= int(rule["range"])):
+		var kin: bool = GameData.kin_of(u.data.kit_id) == str(rule["kin"])
+		if not kin and not (rule.has("learned") and (u.handler != null or u.pet_unit != null or u.pet_unit2 != null)):
+			continue
+		var learned := str(rule.get("learned", ""))  # step 43e: a tamed leader's skill, for its handler and the company's other animals
+		if battle.units.any(func(o): return o != u and o.team == u.team and o.is_alive() and not o.is_fleeing() and not o.out_of_it() and o.data.knows(id) \
+				and BattleGrid.manhattan(o.cell, u.cell) <= int(rule["range"]) and (kin or (o.data.knows(learned) and (u.handler != null or o.handler == u)))):
 			list.append([id, rule])
 	return list
 
@@ -246,6 +250,8 @@ func burrow(u: BattleUnit) -> void:
 ## Where it may come up: every free tile within "tiles" of where it dug in; if there is none, the nearest free ones.
 func surface_cells(u: BattleUnit, tiles := GameData.BURROW_TILES) -> Array:
 	var most: int = battle.grid.width + battle.grid.height
+	if u.data.knows("digs_deeper"):
+		tiles += GameData.DEEPER_TILES  # step 43e
 	var cells := _nearest_free(_within(u.burrowed_at, tiles), u.burrowed_at, 1000)
 	while cells.is_empty() and tiles < most:
 		tiles += 1
@@ -426,7 +432,9 @@ func lay_ground(cells: Array, kind: String, team: int) -> void:
 ## What lies on "cell" for "u" ("" for nothing, or its own side's).
 func ground_for(u: BattleUnit, cell: Vector2i) -> String:
 	var g: Dictionary = battle.grid.ground.get(cell, {})
-	return "" if g.is_empty() or int(g["team"]) == u.team else str(g["kind"])
+	if g.is_empty() or int(g["team"]) == u.team or (g["kind"] == "web" and u.data.heel_gift("tame_spider") > 0):  # (step 43e)
+		return ""
+	return str(g["kind"])
 
 
 ## The tiles that cost "u" another tile's AP to step on (a flyer goes over them).
@@ -470,8 +478,8 @@ func end_on_ground(u: BattleUnit, was_held: bool) -> void:
 
 
 ## Acid on someone: a little Health (never the last), and the body armor down a condition.
-func burn(u: BattleUnit) -> void:
-	var lost := mini(battle.rng.randi_range(GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y), u.data.hp - 1)
+func burn(u: BattleUnit, more := 0) -> void:
+	var lost := mini(battle.rng.randi_range(GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y) + more, u.data.hp - 1)
 	if lost > 0:
 		u.data.hp -= lost
 		_float(u, "-%d" % lost, Color(0.6, 0.85, 0.4))
@@ -723,6 +731,12 @@ func animal_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged 
 		list.append(["sic", GameData.SIC_HIT])
 	if u.handler != null and u.data.knows("one_of_the_pack") and u.handler.is_alive() and battle.units.has(u.handler) and BattleGrid.manhattan(u.handler.cell, target.cell) == 1:
 		list.append(["one_of_the_pack", GameData.OF_THE_PACK_HIT])
+	if u.data.knows("feels_the_thread") and (target.netted or target.held_by != null or target.rooted):  # step 43e
+		list.append(["feels_the_thread", GameData.THREAD_HIT])
+	if GameData.kit_race(u.data.kit_id) == "beast" and target.data.heel_gift("tame_warg") > 0:
+		list.append(["tame_warg", -Pets.WARG_FEAR])
+	if ranged and battle.units.any(func(o): return o.broadside and o != target and o.team == target.team and o.is_alive() and not o.is_fleeing() and BattleGrid.manhattan(o.cell, target.cell) == 1):
+		list.append(["broadside", -GameData.BROADSIDE_LESS])
 	if not ranged and target.data.heel_gift("tame_boar") > 0:
 		list.append(["tame_boar", -Pets.BRISTLES])
 	if target.bayed and u.data.knows("follows_its_voice"):
@@ -991,7 +1005,97 @@ func heel_tiles(u: BattleUnit, a: BattleUnit = null) -> int:
 
 ## Whether a noose would hold this one: a beast somebody can tame, under a third of its Health, and held, netted or off balance.
 func noosable(e: BattleUnit) -> bool:
-	return Pets.tame_of(e.data.kit_id) != "" and e.is_alive() and e.data.hp < e.data.max_hp * Taming.NOOSE_BELOW and seized(e)
+	return Taming.can_tame(null, e.data) and e.is_alive() and e.data.hp < e.data.max_hp * Taming.NOOSE_BELOW and seized(e)
+
+
+# ---- the tamed monsters' thirds (step 43e)
+
+## Whom a silk bandage would help: hurt or bleeding, not wrapped yet, and no undead nor thing.
+func wants_silk(o: BattleUnit) -> bool:
+	return not o.silked and not o.salted and not o.data.has_trait("undead") and (o.data.hp < o.data.max_hp or o.bleed_turns > 0)
+
+
+func silk_bandage(u: BattleUnit, target: BattleUnit) -> void:
+	var back := mini(GameData.SILK_HEALTH, target.data.max_hp - target.data.hp)
+	target.data.hp += back
+	target.silked = true
+	target.bleed = 0
+	target.bleed_turns = 0
+	target.queue_redraw()
+	_float(target, "+%d" % back, Color(0.6, 0.9, 0.55))
+	_say(Loc.t("%s spins its silk over %s's wound: %d Health back.") % [_name(u), _name(target), back])
+
+
+## The ground goes from under somebody who stands on it.
+func undermine(u: BattleUnit, target: BattleUnit) -> void:
+	if target.heels:
+		battle._stands_firm(target)
+		return
+	target.rooted = true
+	target.queue_redraw()
+	_float(target, Loc.t("Undermined!"))
+	_say(Loc.t("%s takes the ground from under %s, who sinks to the knees in it.") % [_name(u), _name(target)])
+	battle._lose_ap(target, GameData.UNDERMINE_AP)
+
+
+## A weapon spat on: a quarter less damage from it for the battle.
+func etch(target: BattleUnit) -> void:
+	target.etched = target.data.gear("right_hand")
+	_float(target, Loc.t("The blade smokes!"), Color(0.6, 0.85, 0.4))
+	_say(Loc.t("The spit eats at %s's %s: %d%% less damage for the rest of the battle.") % [_name(target), GameData.item_name(target.etched).to_lower(), roundi(100.0 * (1.0 - GameData.ETCHED_DAMAGE))])
+
+
+## Whether somebody holds a weapon worth spitting on, not eaten yet.
+func armed(e: BattleUnit) -> bool:
+	var id := e.data.gear("right_hand")
+	return id != "" and not GameData.is_natural(id) and not GameData.is_basic(id) and e.etched != id and not e.data.is_object()
+
+
+## Carry them out: where "u" would run with "o", {"way", "beside"}: of the tiles it can run to, the one that leaves the friend farthest from every enemy; {}
+## when nowhere is farther than now.
+func carry_plan(u: BattleUnit, o: BattleUnit) -> Dictionary:
+	if u.rooted or o.rooted or o.data.is_object() or o.cocooned or BattleGrid.manhattan(u.cell, o.cell) != 1:
+		return {}
+	var foes := battle.known_enemies(u).filter(func(e): return e.is_alive() and not e.is_fleeing() and not e.data.is_object())
+	if foes.is_empty():
+		return {}
+	var far := func(c: Vector2i) -> int: return foes.map(func(e): return BattleGrid.manhattan(e.cell, c)).min()
+	var before := _runs(u.cell, GameData.CARRY_TILES)
+	var best := {}
+	var best_key := []
+	for c in before:
+		for d in BattleGrid.DIRS:
+			var to: Vector2i = c + d
+			if not battle.grid.is_walkable(to) or not (to == u.cell or to == o.cell or battle.unit_at(to) == null):
+				continue
+			var key := [-far.call(to), -far.call(c), c.x, c.y, to.x, to.y]
+			if far.call(to) > far.call(o.cell) and (best.is_empty() or key < best_key):
+				best = {"to": c, "beside": to}
+				best_key = key
+	if best.is_empty():
+		return {}
+	var way: Array = []
+	var at: Vector2i = best["to"]
+	while at != u.cell:
+		way.push_front(at)
+		at = before[at]
+	best["way"] = way
+	return best
+
+
+func carry_out(u: BattleUnit, o: BattleUnit) -> void:
+	var plan := carry_plan(u, o)
+	if plan.is_empty():
+		return
+	_say(Loc.t("%s takes %s up in its jaws and carries them out of it.") % [_name(u), _name(o)])
+	o.wall_kept = false
+	o.set_shield_wall(false)
+	await u.move_along(plan["way"], battle.grid)
+	await o.move_along([plan["beside"]], battle.grid)
+	o.settle(battle.perch_height(plan["beside"]))
+	_arrived(u)
+	_arrived(o)
+	check_holds()
 
 
 ## The noose: caught, it leaves the field for the cage; missed, it goes for whoever tried.
@@ -1295,7 +1399,7 @@ func rallied(u: BattleUnit) -> bool:
 func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
 	var list: Array = []
 	if not ranged and u.data.knows("swarm"):
-		var others: int = battle.mates_beside(u, target.cell).filter(func(o): return GameData.kin_of(o.data.kit_id) == "ants").size()
+		var others: int = battle.mates_beside(u, target.cell).filter(func(o): return GameData.kin_of(o.data.kit_id) == "ants" or (u.data.knows("a_new_hill") and not o.is_fleeing())).size()
 		if others > 0:
 			list.append(["swarm", mini(GameData.SWARM_MOST, others * GameData.SWARM_HIT)])
 	if u.data.knows("scent_of_blood") and (target.bleed_turns > 0 or target.data.hp * 2 < target.data.max_hp):
@@ -1416,7 +1520,7 @@ func hunt_way(o: BattleUnit, prey: BattleUnit, tiles := GameData.HUNT_TILES) -> 
 func call_the_hunt(u: BattleUnit, prey: BattleUnit) -> void:
 	_say(Loc.t("%s howls, and the whole pack closes in on %s.") % [_name(u), _name(prey)])
 	for o in battle.units.duplicate():
-		if o == u or o.team != u.team or not o.is_alive() or o.is_fleeing() or GameData.kin_of(o.data.kit_id) != "wolves" or not battle.units.has(prey):
+		if o == u or o.team != u.team or not o.is_alive() or o.is_fleeing() or not (GameData.kin_of(o.data.kit_id) == "wolves" or (o.is_animal() and u.data.knows("they_all_come"))) or not battle.units.has(prey):
 			continue
 		var way := hunt_way(o, prey)
 		if way.is_empty():
@@ -1475,7 +1579,7 @@ func acid_spatter(u: BattleUnit, cell: Vector2i) -> void:
 	var cells: Array = battle.area_cells(cell)
 	for e in battle.enemies_of(u):
 		if e.is_alive() and not e.out_of_it() and not e.data.is_object() and cells.has(e.cell):
-			burn(e)
+			burn(e, GameData.BONE_ACID if u.data.knows("down_to_the_bone") else 0)
 	lay_ground(cells, "acid", u.team)
 
 
@@ -1483,7 +1587,7 @@ func acid_spatter(u: BattleUnit, cell: Vector2i) -> void:
 func scuttle_cells(u: BattleUnit) -> Dictionary:
 	if u.rooted:
 		return {}
-	var flood := battle.grid.flood(u.cell, GameData.SCUTTLE_TILES, battle.occupied_cells(u))
+	var flood := battle.grid.flood(u.cell, GameData.SCUTTLE_TILES + (GameData.WALL_TILES if u.data.knows("up_the_wall") else 0), battle.occupied_cells(u))
 	var out := {}
 	for c in flood:
 		if c != u.cell:
@@ -1516,7 +1620,8 @@ func silk_cells(u: BattleUnit, cell: Vector2i) -> Array:
 
 ## How many turns "u"'s venom works.
 func poison_turns(u: BattleUnit) -> int:
-	return GameData.POISON_TURNS + (GameData.MOTHER_VENOM_TURNS if u.data.knows("mother_of_the_brood") else 0) + (GameData.LINGERING_TURNS if u.data.knows("lingering") else 0)
+	return GameData.POISON_TURNS + (GameData.MOTHER_VENOM_TURNS if u.data.knows("mother_of_the_brood") else 0) + (GameData.LINGERING_TURNS if u.data.knows("lingering") else 0) \
+		+ (GameData.SLOW_POISON_TURNS if u.data.knows("slow_poison") else 0)
 
 
 # ------------------------------------------------------------------ the boars (step 38e)
@@ -1567,7 +1672,7 @@ func run_plans(u: BattleUnit, id: String) -> Dictionary:
 	var a: Dictionary = GameData.ACTIONS[id]
 	var plans := {}
 	for dir in BattleGrid.DIRS:
-		var plan := run_through(u, dir, int(a["range"]), int(a.get("most", 99)))
+		var plan := run_through(u, dir, act_range(u, id), int(a.get("most", 99)))
 		if not plan.is_empty():
 			plans[u.cell + dir] = plan
 	return plans

@@ -34,6 +34,7 @@ func _ready() -> void:
 	_test_breeds()  # step 43b
 	_test_learned()  # step 43c
 	_test_taming()  # step 43d
+	_test_monsters()  # step 43e
 	_test_flasks()  # step 42c
 	_test_feedback()
 	_test_attack_and_fall()
@@ -2661,7 +2662,7 @@ func _test_taming() -> void:
 	c.level = 3
 	var tip := b._action_tooltip(h, "noose", beast)
 	_check(tip.contains("35%"), "the odds are shown before: %s" % tip)
-	_check(["warg", "giant_spider", "great_boar", "raider"].all(func(k): return Pets.tame_of(k) == "") and Pets.tame_of("boar") == "tame_boar", "wolves and boars, nothing stronger")
+	_check(["warg", "great_boar", "raider"].all(func(k): return Pets.tame_of(k) == "") and Pets.tame_of("boar") == "tame_boar", "wolves and boars, and nothing of the great kinds")
 	for seed_value in 200:  # a throw that lands
 		b.rng.seed = seed_value
 		if b.rng.randi_range(1, 100) <= 35:
@@ -2749,6 +2750,163 @@ func _test_taming() -> void:
 	_check(after.size() == 2 and after[0]["fate"] == "" and after[1]["fate"] == "fell" and after[1]["pet"] == c.second_pet, "each its own fate")
 	# The record tells another PC whether the cage was empty, and who is in it.
 	_check(BattleRecord.BATTLE_KEYS.has("cage") and BattleRecord.OPTIONS.has("debug_cage") and str(BattleRecord.parts_of(b)["deeds"]).contains("caught"), "written down for the other PCs")
+
+
+## Step 43e: the tamed monsters: who may catch which, what each gives on the leash, what they learn, and their thirds.
+func _test_monsters() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 4305
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	b.round_number = 2
+	b.cage_open = true
+	var hand := func(background: String, cell: Vector2i) -> BattleUnit:
+		var c := Combatant.create_recruit(background, dice)
+		c.traits = []
+		c.skills = []
+		c.pet = null
+		c.set_gear("right_hand", "sword")
+		c.set_gear("left_hand", "")
+		c.set_gear("chest", "gambeson")
+		c.set_gear("usable", "")
+		var u := BattleUnit.new()
+		b.add_child(u)
+		u.setup(c, GameData.TEAM_PLAYER, cell, Vector2.ZERO)
+		b.number_of(u)
+		b.units.append(u)
+		return u
+	var h: BattleUnit = hand.call("hunter", Vector2i(6, 6))
+	var spider := _add_unit(b, "giant_spider", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	spider.data.level = 1
+	spider.data.hp = 3
+	spider.rooted = true
+	# The noose.
+	h.data.level = 1
+	_check(not b.actions_of(h).has("noose") and b.noose_reason(h, spider).contains("bear-leader"), "a hunter has no noose for a spider: %s" % b.noose_reason(h, spider))
+	h.data.background_id = "bear_leader"
+	_check(b.ability_targets(h, "noose") == [spider] and Taming.noose_chance(h.data, spider.data) == 15, "a bear-leader has, at 15%")
+	for wild in ["warg", "great_boar", "spitting_spider", "ant_soldier", "dire_wolf", "razorback", "spider_broodmother", "ant_queen"]:
+		_check(Pets.tame_of(wild) == "", "nobody nooses a %s" % wild)
+	b.units.erase(spider)
+	# On the leash.
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(7, 6))
+	var other := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(5, 6))
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(6, 7))
+	var at_heel := func(kind: String) -> void:
+		h.data.pet = Pets.make(kind, dice) if kind != "" else null
+		h.data.at_heel = kind != ""
+	at_heel.call("")
+	var crowd := b.surround_bonus(foe, h)
+	at_heel.call("tame_great_boar")
+	_check(crowd == 20 and b.surround_bonus(foe, h) == 0, "a great boar at the heel: nobody gains from the crowd (%d)" % crowd)
+	at_heel.call("tame_warg")
+	_check(b.mech.animal_hits(wolf, h, wolf.cell).has(["tame_warg", -Pets.WARG_FEAR]) and not b.mech.animal_hits(foe, h, foe.cell).any(func(l): return l[0] == "tame_warg"), "a warg: beasts strike less surely, people do not")
+	at_heel.call("tame_ant_soldier")
+	b._lose_ap(h, 4)
+	_check(h.ap_penalty == 1, "an ant soldier: 1 AP lost at most")
+	h.ap_penalty = 0
+	at_heel.call("tame_spider")
+	b.mech.lay_ground([Vector2i(9, 9)], "web", GameData.TEAM_ENEMY)
+	_check(b.mech.ground_for(h, Vector2i(9, 9)) == "", "a spider: no web on the ground is any trouble")
+	at_heel.call("")
+	_check(b.mech.ground_for(h, Vector2i(9, 9)) == "web", "without it, it is")
+	at_heel.call("tame_spitter")
+	foe.poison = 0
+	b._origin_on_wound(h, foe)
+	_check(foe.poison > 0, "a spitter: its handler's blade poisons")
+	at_heel.call("")
+	b.units.erase(other)
+	b.units.erase(wolf)
+	# What they learn.
+	var loose := func(kind: String, skill: String, cell: Vector2i) -> BattleUnit:
+		if h.pet_unit != null:
+			b.units.erase(h.pet_unit)
+			h.pet_unit = null
+		h.data.pet = Pets.make(kind, dice)
+		h.leashed = h.data.pet
+		if skill != "":
+			h.data.pet.skills.append(skill)
+		b.mech.unleash(h, cell)
+		h.pet_unit.ap = 9
+		return h.pet_unit
+	var a: BattleUnit = loose.call("tame_ant", "a_new_hill", Vector2i(8, 6))
+	_check(b.mech.scent_hits(a, foe, false).has(["swarm", GameData.SWARM_HIT]), "A new hill: its handler counts for the swarm")
+	a.data.skills.append("digs_deeper")
+	a.burrowed_at = Vector2i(12, 8)
+	_check(b.mech.surface_cells(a).any(func(c): return BattleGrid.manhattan(c, a.burrowed_at) == 8), "Digs deeper: as far as 8 tiles")
+	a = loose.call("tame_warg", "", Vector2i(8, 6))
+	_check(b.mech.auras_on(h).is_empty(), "a warg leads wolves, not people")
+	a.data.skills.append("one_pack")
+	_check(b.mech.aura(h, "resolve") == 10 and b.mech.kept_by_leader(h), "One pack: its handler too")
+	var stranger: BattleUnit = hand.call("farmer", Vector2i(8, 7))
+	_check(b.mech.auras_on(stranger).is_empty(), "nobody else")
+	a = loose.call("tame_great_boar", "sire_of_them_all", Vector2i(8, 6))
+	_check(b.mech.aura(h, "hit") == 5 and b.mech.act_range(a, "trample") == 3, "Sire of them all: its handler hits more surely")
+	a.data.skills.append("a_wider_path")
+	_check(b.mech.act_range(a, "trample") == 4, "A wider path")
+	a = loose.call("tame_spider", "slow_poison", Vector2i(8, 6))
+	_check(b.mech.poison_turns(a) == GameData.POISON_TURNS + 1, "Slow poison: a turn longer")
+	a.data.skills.append("feels_the_thread")
+	foe.netted = true
+	_check(b.mech.animal_hits(a, foe, a.cell).has(["feels_the_thread", GameData.THREAD_HIT]), "Feels the thread: surer of whoever is netted")
+	foe.netted = false
+	a = loose.call("tame_spitter", "up_the_wall", Vector2i(8, 6))
+	_check(b.mech.scuttle_cells(a).keys().any(func(c): return BattleGrid.manhattan(c, a.cell) == 5), "Up the wall: 5 tiles back")
+	a = loose.call("tame_ant_soldier", "its_own_queen", Vector2i(8, 6))
+	a.data.resolve = -300
+	b.rng.seed = 5
+	for _i in 20:
+		b.morale_check(a, 0)
+	_check(a.morale == GameData.Morale.STEADY, "Its own queen: it does not waver while its handler stands")
+	a.data.skills.append("any_friend_is_brood")
+	stranger.cell = Vector2i(8, 5)
+	_check(b.can_use_ability(a, "shield_the_brood"), "Any friend is brood")
+	# The thirds.
+	a = loose.call("tame_spider", "silk_bandage", Vector2i(8, 6))
+	stranger.data.hp = stranger.data.max_hp - 20
+	stranger.bleed = 3
+	stranger.bleed_turns = 2
+	_check(b.ability_targets(a, "silk_bandage") == [stranger], "a hurt friend beside it")
+	b.mech.silk_bandage(a, stranger)
+	_check(stranger.data.hp == stranger.data.max_hp - 12 and stranger.bleed_turns == 0 and b.ability_targets(a, "silk_bandage").is_empty(), "8 Health and no more blood, once")
+	a = loose.call("tame_ant", "undermine", Vector2i(10, 6))
+	_check(b.ability_targets(a, "undermine") == [foe], "within 3 tiles")
+	b.mech.undermine(a, foe)
+	_check(foe.rooted and foe.ap_penalty == GameData.UNDERMINE_AP and b.ability_targets(a, "undermine").is_empty(), "stuck, and slower")
+	foe.rooted = false
+	foe.ap_penalty = 0
+	a = loose.call("tame_warg", "cull_the_stray", Vector2i(8, 6))
+	_check(b.ability_targets(a, "cull_the_stray") == [foe], "alone, he is a stray")
+	var mate := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(7, 7))
+	_check(b.ability_targets(a, "cull_the_stray").is_empty(), "with somebody beside him he is not")
+	a = loose.call("tame_great_boar", "broadside", Vector2i(8, 6))
+	var bow := _add_unit(b, "raider_archer", GameData.TEAM_ENEMY, Vector2i(14, 5))
+	var shot := b.mech.animal_hits(bow, stranger, bow.cell, true).filter(func(l): return l[0] == "broadside").size()
+	a.broadside = true
+	_check(shot == 0 and b.mech.animal_hits(bow, stranger, bow.cell, true).has(["broadside", -GameData.BROADSIDE_LESS]) and a.stance() == "broadside", "Broadside: a wall for whoever stands beside it")
+	_check(not b.mech.animal_hits(bow, a, bow.cell, true).any(func(l): return l[0] == "broadside"), "not for itself")
+	a.clear_stances()
+	_check(not a.broadside, "until its next turn")
+	a = loose.call("tame_spitter", "eat_the_blade", Vector2i(8, 6))
+	_check(b.ability_targets(a, "eat_the_blade").has(foe), "a weapon in reach")
+	stranger.data.set_gear("chest", "")
+	stranger.armor_lost = 999
+	var before := b.damage_range(foe, stranger)
+	b.mech.etch(foe)
+	var after := b.damage_range(foe, stranger)
+	_check(after.y < before.y and after.y >= floori(before.y * 0.6) and not b.ability_targets(a, "eat_the_blade").has(foe), "eaten: %s instead of %s, once" % [after, before])
+	foe.data.set_gear("right_hand", "axe")
+	_check(b.damage_range(foe, stranger).y > after.y, "another weapon is whole")
+	a = loose.call("tame_ant_soldier", "carry_them_out", Vector2i(8, 6))
+	stranger.cell = Vector2i(8, 7)
+	var plan := b.mech.carry_plan(a, stranger)
+	var near := func(c: Vector2i) -> int: return [foe, mate, bow].map(func(e): return BattleGrid.manhattan(e.cell, c)).min()
+	_check(not plan.is_empty() and near.call(plan["beside"]) > near.call(stranger.cell) and BattleGrid.manhattan(plan["to"], plan["beside"]) == 1 and plan["way"].size() <= GameData.CARRY_TILES, "carried where the enemy is farther (%s)" % [plan])
+	stranger.rooted = true
+	_check(b.mech.carry_plan(a, stranger).is_empty(), "not somebody held fast")
+	_check(Pets.make("tame_warg", dice).raised and not Pets.make("tame_spider", dice).raised, "a tamed warg was raised: there is no other")
+	# What a band makes of them.
+	_check(Pets.fighter_share("tame_spider") == 0.5 and Pets.fighter_share("tame_warg") == 1.0 and Pets.fighter_share("war_dog") == 0.5, "the great ones are a whole fighter to a band")
 
 
 ## Step 43a (Pets): an animal on the leash, loosed, called back; what the war dog and the bull mastiff do; whoever falls; and what becomes of them.

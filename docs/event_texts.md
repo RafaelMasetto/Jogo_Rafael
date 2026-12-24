@@ -2132,6 +2132,31 @@ in play). Their pictures' prompts: `art_source/gemini/event_pictures_trade_promp
 - Give it back (reputation +10, Glory +2, everyone +3) / [Watchman, Castle guard, Border veteran, Grudge-keeper] ask who took it (given back,
   a warband revealed, reputation +10) / sell it to him (14 gold, reputation -4, everyone -2) / he is mistaken (reputation -6, everyone -3).
 
+---
+
+# Batch 7: beasts on the leash (step 43e)
+
+Four, about a tamed beast somebody leads ({beast}; {name} leads it), written with their code as batch 6. Their pictures' prompts: `art_source/gemini/event_pictures_beasts_prompts.md`.
+
+### 65. `town_child_beast`: Somebody who is not afraid / Alguém que não tem medo
+- Entering a settlement. Cooldown 40.
+- Let her (75%: reputation +8, everyone +3, the beast 40 XP; 25%: reputation -6, 5 gold, {name} -4) / carry her back (reputation +3) / [Shepherd, Farmer, Houndsman, Bear-leader] show her how (reputation +10, mood +4, everyone +2, 40 XP) / it has eaten already (reputation -4, everyone +2).
+
+### 66. `town_lord_beast`: Everybody has bears / Urso todo mundo tem
+- Entering a noble house's settlement. Cooldown 50.
+- Sell it (a third more than its worth, the house +6, {name} -15, everyone -3) / not for sale ({name} +6, the house -3) / let the guests look (60%: 45 gold, Glory +2, everyone +2; 40%: 20 gold, the house -5, everyone +4, 30 XP) / [Mummer, Drover, Grasping, Drinker] a story instead (30 gold, the house +3, mood +5).
+
+### 67. `road_sheep_gone`: Eleven sheep / Onze ovelhas
+- On a road near a village. Cooldown 40. *Hidden: 65% wolves, 35% guilty.*
+- Pay (60 gold, reputation +12 or +9) / hold its jaws against the bite (wolves: reputation +6, a wolf den marked, everyone +2; guilty: 40 gold, reputation -8, {name} -5) / [Hunter, Trapper, Shepherd, Houndsman] go up to the fold (wolves: a warband marked, reputation +10; guilty: reputation +4, two moods down) / walk on
+  (reputation -12, everyone -1).
+
+### 68. `camp_beast_gift`: What it brought / O que ele trouxe
+- At camp. Cooldown 35. *Hidden: 45% a deer, 30% a purse, 25% a boot.*
+- See what it is (12 fresh meat; or 35 gold; or a warband marked and 10 gold) / praise it (mood +6, 60 XP) / [Hunter, Trapper, Houndsman] follow its tracks (16 fresh meat, 20 XP) / a better knot (everyone +2).
+
+`battle_wounded_beast` has one more choice: [the four who tame] bring the cage up, when it is empty (75%: a wolf in the cage; 25%: a wounded arm).
+
 # Batches still to write
 
 - None. New ideas go here.

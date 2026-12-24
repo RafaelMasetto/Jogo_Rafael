@@ -22,7 +22,7 @@ const BATTLES := {
 	"allies": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_allies": ["militia", "militia", "militia_archer"], "debug_vip": true},
 	"large": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_company_size": 16, "debug_band_size": "even", "debug_company_level": 5},  # step 44b: a larger board
 	"animals": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_company_level": 4, "debug_pets": ["war_dog", "bull_mastiff", "war_dog"]},  # step 43a
-	"tamed": {"debug_enemy_faction": "wolves", "debug_enemy_tier": 1, "debug_company_level": 4, "debug_pets": ["tame_wolf", "tame_boar", "tame_wolf:7:two_hunters"], "debug_cage": true},  # step 43d
+	"tamed": {"debug_enemy_faction": "wolves", "debug_enemy_tier": 1, "debug_company_level": 4, "debug_pets": ["tame_wolf", "tame_spider:7:silk_bandage", "tame_warg:7:cull_the_stray", "tame_ant_soldier:7:carry_them_out"], "debug_cage": true},  # steps 43d and 43e
 }
 
 ## Real seconds a battle may take before it counts as stuck.

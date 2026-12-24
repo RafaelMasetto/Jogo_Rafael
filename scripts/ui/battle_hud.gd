@@ -703,6 +703,10 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Led by %s") % u.handler.data.display_name)
 		if Pets.half_wild(u.data):  # step 43d
 			parts.append(tr("Half wild: under %d Health it may go for whoever is nearest (%d%% to hold itself back each turn)") % [ceili(u.data.max_hp * GameData.WILD_BELOW), battle_nerve.call(u)])
+	if u.broadside:  # step 43e
+		parts.append(tr("Broadside: shots at whoever is next to it are %d%% less sure") % GameData.BROADSIDE_LESS)
+	if u.etched != "" and u.data.gear("right_hand") == u.etched:
+		parts.append(tr("The blade is eaten: %d%% less damage for the rest of the battle") % roundi(100.0 * (1.0 - GameData.ETCHED_DAMAGE)))
 	if u.sicced != null:
 		parts.append(tr("Pointed at %s: %d%% surer of hitting them") % [u.sicced.data.display_name, GameData.SIC_HIT])
 	if u.worried:

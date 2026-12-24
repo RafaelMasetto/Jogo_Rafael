@@ -159,6 +159,7 @@ or just open `project.godot` in an installed Godot 4.7.
     and Glory, sell some, or a Farmer, Shepherd or Monk teaches acorn bread). Older ones pay in supplies too: the
     stag (15 fresh meat), the scavengers' bread, the widow's village; bad meat needs salt pork, and throwing it out
     loses it; the stranger at the fire takes the last bread.
+  - **The four about beasts on the leash** (batch 7, step 43e): only while somebody leads a tamed wolf, boar or monster; *Taming* says which.
   - **The seven about trade** (batch 6, step 32f-2): three jars of wine cheap before the gates close (from an honest man in a hurry, or
     out of somebody's cellar), a village's grain hidden from its lord, two weavers and one contract, a dragonfly in amber (or in
     resin), a merchant's cart come home with nobody on it; and two about what the company carries: **grave goods** that will not lie
@@ -341,6 +342,13 @@ or just open `project.godot` in an installed Godot 4.7.
   - **Half wild until level 6**: under a third of its Health it tests its nerve (Resolve and 20) at the start of each turn, and if it fails it goes for whoever is nearest, friend or foe, for that turn.
   - **The young**: a cleared wolf den or boar wallow has one 35% of the time. Raised over 40 days (fewer with nights in camp) by the same people, for 1 food a night, it comes out *Faithful* and never half wild.
   - **On the leash** a wolf lets its handler find whoever lies low within 3 tiles, and a boar makes blows by hand at them 5% less sure.
+  - **Monsters** (step 43e), a **bear-leader's alone**: a **giant spider** (5%, and the bear-leader's 10) and a **gold ant** (10%) can be noosed and broken in (25 and 20 days); a **warg**, a **great boar**, a **spitting spider** and a **gold-ant soldier** are only raised from a den's young, 60 days (a spider's or an ant's 45). The four
+    beasts' dens have young ones; those of the great kind only where one of them has died, from Hard times on, half of the times. A band counts the four great ones as a whole fighter each, not half (`Pets.fighter_share`).
+  - **On a monster's leash**: a spider, no net and no web catches its handler; a gold ant digs up 1 to 3 gold on each night in camp (three ants at most); a warg, beasts are 10% less sure of hitting them; a great boar, enemies round them gain nothing from one another; a spitter, their blade poisons; an ant soldier, what takes AP from them takes
+    1 at most.
+  - **How settlements take them** (`Taming.manner`, `arrive`; said on the front page and on the animal's page): dogs, hogs and cats go anywhere. A tamed wolf or boar is **stared at**: 2 standing lost, once in 20 days a settlement. A monster **waits outside the gate** with a guard, 5 gold a day each; without the gold, 4 standing. Elves think
+    nothing of wolves and wargs, dwarves of gold ants, centaurs of wolves and boars, the winged of spiders.
+  - **Four events** about a tamed beast somebody leads (`Events`, batch 7, `{beast}`): a child who is not afraid of it, a lord who wants to buy it, a village whose sheep are gone, and what it brings home at night. The wounded wolf after a battle can go into an empty cage.
   - The Company screen shows the cage and the young under the resting animals, with the days left, the chance, and **Let it go**; a kennel buys either as it is. No kennel sells a tamed one.
   - **Two new backgrounds**: the **Houndsman** (towns and cities) joins **with a war dog**, said in the tavern; the **Bear-leader** (the East and the South alone, rare) throws the noose 10% more surely. **Handling** is a branch of five skills that all four have beside their own two; hunters and trappers of older saves get it.
 - **Finding a place**: the map's tooltip says a settlement's wealth and what it has **once the company has been there**; before that, only what it was told. In a tavern, **Ask the way** names the nearest settlement with
@@ -1579,6 +1587,7 @@ and how many blows it holds (step 19e).
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
+- Version 76 is for the monsters on the leash (step 43e): `"gate_days"` and `"stare_days"`, when each settlement last took notice of them. Older saves have none.
 - Version 75 is for taming (step 43d): the `"cage"`, the `"young"`, `"danced"` (the day each settlement last paid to see a beast dance), a fighter's `"second_pet"` and an animal's `"raised"`. Older saves have none; their hunters and trappers get the *Handling* skills in their pool.
 - Version 74 is for the houses of money, the stables and the training ground (step 42d): a town's `"orders"`, `"orders_day"`, `"hall"` and `"hall_day"`, and the `"xp"` somebody away is being taught. Older saves' trophy houses and halls lay out their first on the next visit.
 - Version 73 is for the church, the bathhouse and the alchemist (step 42c): a fighter's `"blessed"` (the last day it holds), the campaign's `"unmourned"` (the fallen no mass has been said for) and `"bathed_day"`, a town's `"alms_day"`. Older saves have none of it.
@@ -1894,6 +1903,10 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   - **The tamed ones** have their wild kind's three actions and two passives, *Bond* (not *Drill*) and a branch of their own. **Wolf**: *Bite and gone* (Harry ready sooner), *Cuts the string* (Hamstring 10% surer, nearly a full bite), *The blind side* (20% after Circle the prey, not 10), *One of the pack* (10% surer beside its handler's
     enemy), and the action *Two hunters*: a bite, and its handler strikes the same enemy too, if they reach. **Boar**: *A longer run* (Charge 2 tiles more), *Caked in mud* (armor +12), *Neck like an oak* (Toss 10% surer and sooner), *Worse when hurt* (Bristling 5, not 2), and the action *Under the rim*: past shield and wall, and the
     shield is useless until its bearer's next turn.
+  - **The monsters** (step 43e), the same way: their wild kind's actions and passives, *Bond*, and five skills of their own, the fifth an action. **Spider**: *Thicker thread*, *A longer drop*, *Slow poison*, *Feels the thread*, **Silk bandage** (a friend's wound: 8 Health and no more blood). **Gold ant**: *Carries farther*, *A new hill* (Swarm counts
+    anybody), *Digs deeper*, *Ten times its weight*, **Undermine** (an enemy within 3, no roll: stuck, and 2 AP lost). **Warg**: *A longer bound*, *By the scruff*, *One pack* (Pack leader reaches its handler and the company's animals), *They all come* (so does Call the hunt), **Cull the stray** (half as much damage again at whoever stands alone).
+    **Great boar**: *A wider path*, *Resin and mud* (armor +15), *A ton behind it*, *Sire of them all*, **Broadside** (shots at friends beside it 30% less sure). **Spitting spider**: *A truer eye*, *More where that came from*, *Down to the bone*, *Up the wall*, **Eat the blade** (a weapon does a quarter less for the battle). **Ant soldier**: *Jaws like
+    a vice*, *Any friend is brood*, *Slow and sure*, *Its own queen*, **Carry them out** (runs up to 3 tiles with a friend, away from the enemy, no free attacks).
   - **War dog**: *Worry the heels*, a bite for 70% that makes the target's next step cost 2 AP more; *Fetch* (4 AP), runs to a fallen enemy within 5 and back with their weapon, for its handler's bag (that weapon is no loot then); *Underfoot*, enemies next to it are 10% less sure
     against anybody else. **Bull mastiff**: *Take the arm*, a bite for 60% that holds (no step) and makes the held one 15% less sure; *To the knees*, only on one it holds: off balance, and the next blow lands on the head; *Dead weight*, only a wound, or
     being pushed off, opens its jaws. All of them: *Faithful*, below.
@@ -3102,7 +3115,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `tools\balance_runs.ps1 -CompanySize 8`)
 - `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`, `elkhound`, `wolfhound`, `steppe_sheepdog`, `war_hog`, `caracal`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
   first member's (step 43a) and `--open-menu=pet_skills` its skill tree. `KIND:LEVEL` gives one grown to a level, its skills at random, `KIND:LEVEL:SKILL+SKILL` with these first (step 43c)
-- `--cage`: the company has the catch-pole and its cage empty, in the standalone battle (whose hunter knows how to use it) and with `--new-game`; `--cage=full`: a wolf is in it already, and a piglet is being raised (step 43d). `--pets` takes `tame_wolf` and `tame_boar` too
+- `--cage`: the company has the catch-pole and its cage empty, in the standalone battle (whose hunter knows how to use it) and with `--new-game`; `--cage=full`: a wolf is in it already, and a piglet is being raised (step 43d). `--pets` takes `tame_wolf` and `tame_boar` too, and the monsters (43e): `tame_spider`, `tame_ant`, `tame_warg`, `tame_great_boar`, `tame_spitter`, `tame_ant_soldier`
 - `--flasks`: whoever shoots nothing and leads no animal carries one of the alchemist's flasks, and another in the bag, in the standalone battle and with `--new-game`; in battle, `--open-menu=pots` begins with smoke and fire on the field (step 42c)
 - `--open-menu=muster[:FACTION]`: the window to choose who fights a band of that faction; in battle, `--open-menu=own`, the one that hands fighters to the AI (step 44d)
 - `--band-size=KIND`: (standalone battle) the enemies are as many as a band of that size against this company (`stragglers`, `small`, `even`,

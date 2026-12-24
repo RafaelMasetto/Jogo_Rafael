@@ -913,7 +913,11 @@ func _test_icons_and_missing_art() -> void:
 		"nothing_outruns_it", "turns_him_twice", "end_of_the_course", "winter_coat", "the_whole_flock", "closer_than_a_shadow", "teaches_manners", "drive_them_off", "both_shoulders",
 		"ear_splitting", "cured_hide", "no_stopping_it", "rake_the_line", "flown_at_birds", "both_paws", "gone_again", "nine_lives", "out_of_the_air",  # steps 43a to 43c: art_source/gemini/pets_prompts.md
 		"reads_the_pack", "mends_the_paw", "dancing_bear", "let_them_look", "a_voice_they_know", "whip_and_chain", "raised_by_hand", "sic", "second_leash", "bite_and_gone", "cuts_the_string",
-		"the_blind_side", "one_of_the_pack", "two_hunters", "a_longer_run", "caked_in_mud", "neck_like_an_oak", "worse_when_hurt", "under_the_rim"]  # step 43d: taming_icons_prompts.md
+		"the_blind_side", "one_of_the_pack", "two_hunters", "a_longer_run", "caked_in_mud", "neck_like_an_oak", "worse_when_hurt", "under_the_rim",  # step 43d: taming_icons_prompts.md
+		"thicker_thread", "a_longer_drop", "slow_poison", "feels_the_thread", "silk_bandage", "carries_farther", "a_new_hill", "digs_deeper", "ten_times_its_weight", "undermine",
+		"longer_bound", "by_the_scruff", "one_pack", "they_all_come", "cull_the_stray", "a_wider_path", "resin_and_mud", "a_ton_behind_it", "sire_of_them_all", "broadside",
+		"a_truer_eye", "more_where_that_came_from", "down_to_the_bone", "up_the_wall", "eat_the_blade", "jaws_like_a_vice", "any_friend_is_brood", "slow_and_sure", "its_own_queen",
+		"carry_them_out"]  # step 43e: monster_leash_icons_prompts.md
 	for s in TO_PAINT:
 		_check(SkillIcons.picture(s) == null and SkillIcons.skill_icon(s) != null, "%s borrows its branch's emblem until it is painted (painted? take it off TO_PAINT)" % s)
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null and not TO_PAINT.has(s))

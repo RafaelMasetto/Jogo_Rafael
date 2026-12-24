@@ -22108,10 +22108,6 @@ msgid "%d%% to catch it alive: %d%% for its kind, and %d%% for each level betwee
 msgstr "%d%% de pegá-lo vivo: %d%% pela espécie, e %d%% por nível de diferença entre os dois (%d e %d). Se errar, ele ataca na hora."
 
 #: scripts/battle/battle.gd
-msgid "Only a wolf or a wild boar can be caught."
-msgstr "Só um lobo ou um javali pode ser capturado."
-
-#: scripts/battle/battle.gd
 msgid "Too strong yet: it has to be under a third of its Health (%d of %d now)."
 msgstr "Ainda forte demais: precisa estar com menos de um terço da Vida (%d de %d agora)."
 
@@ -22126,10 +22122,6 @@ msgstr "Não está ao lado dele."
 #: scripts/battle/battle.gd
 msgid "None of their animals is loosed."
 msgstr "Nenhum dos animais dele está solto."
-
-#: scripts/battle/battle.gd
-msgid "No wolf and no wild boar next to them."
-msgstr "Nenhum lobo e nenhum javali ao lado."
 
 #: scripts/battle/battle.gd
 msgid "No animal of the company's next to them is hurt."
@@ -22224,10 +22216,6 @@ msgid "Looses the animal on the second leash: it runs to a free tile within %d a
 msgstr "Solta o animal da segunda guia: ele corre até uma casa livre a até %d de distância e age a partir da próxima rodada, sob as suas ordens."
 
 #: scripts/data/pets.gd
-msgid "A noose on a pole, for a wolf or a wild boar next to them that is under a third of its Health and held, netted or off balance: caught, it is out of the fight and goes home in the cage. A miss, and it goes for them at once. The chance, by their level and the beast's, is shown over it. It takes the catch-pole and cage, empty."
-msgstr "Um laço na ponta de uma vara, para um lobo ou um javali ao lado, com menos de um terço da Vida e preso, na rede ou desequilibrado: pego, sai da luta e vai para casa na jaula. Se errar, ele ataca na hora. A chance, pelo nível dos dois, aparece sobre ele. É preciso ter a vara de laço e a jaula, vazia."
-
-#: scripts/data/pets.gd
 msgid "Points at an enemy they see: their loosed animals are %d%% surer of hitting him, until the end of each one's next turn."
 msgstr "Aponta para um inimigo que vê: os animais soltos dele acertam esse inimigo %d%% mais, até o fim do próximo turno de cada um."
 
@@ -22277,7 +22265,7 @@ msgstr "Com %s, %s"
 
 #: scripts/world/taming.gd
 msgid "A %s rides in the cage. About %d days to break it in, if somebody who knows how stays with the company."
-msgstr "Um %s viaja na jaula. Cerca de %d dias para amansá-lo, se alguém que saiba como ficar na companhia."
+msgstr "Na jaula, agora: %s. Cerca de %d dias de trabalho, se alguém que saiba como ficar na companhia."
 
 #: scripts/world/taming.gd
 msgid "%s is grown, and has known no other pack than the company: somebody may lead it now."
@@ -22297,27 +22285,27 @@ msgstr "De manhã a jaula está vazia, e as pegadas vão num sentido só. O bich
 
 #: scripts/world/taming.gd
 msgid "%s put a hand too far into the cage. The %s was waiting for it: %s."
-msgstr "%s enfiou a mão longe demais na jaula. O %s estava esperando: %s."
+msgstr "%s enfiou a mão longe demais na jaula. O bicho (%s) estava esperando: %s."
 
 #: scripts/world/taming.gd
 msgid "The %s lies with its face to the bars and will not eat. That is two days lost."
-msgstr "O %s deita com a cara nas grades e não quer comer. São dois dias perdidos."
+msgstr "O bicho da jaula (%s) deita com a cara nas grades e não quer comer. São dois dias perdidos."
 
 #: scripts/world/taming.gd
 msgid "The %s calls all night. Toward morning something answers, not far off."
-msgstr "O %s chama a noite inteira. Perto do amanhecer alguma coisa responde, não muito longe."
+msgstr "O bicho da jaula (%s) chama a noite inteira. Perto do amanhecer alguma coisa responde, não muito longe."
 
 #: scripts/world/taming.gd
 msgid "The %s calls all night. Nothing answers."
-msgstr "O %s chama a noite inteira. Nada responde."
+msgstr "O bicho da jaula (%s) chama a noite inteira. Nada responde."
 
 #: scripts/world/taming.gd
 msgid "The %s takes a strip of meat from %s's hand, and leaves the hand. That is a day won."
-msgstr "O %s pega uma tira de carne da mão de %s, e deixa a mão. É um dia ganho."
+msgstr "O bicho da jaula (%s) pega uma tira de carne da mão de %s, e deixa a mão. É um dia ganho."
 
 #: scripts/world/taming.gd
 msgid "The cage is opened on the road, and everybody stands well back. The %s does not say goodbye."
-msgstr "A jaula é aberta na estrada, e todos ficam bem longe. O %s não se despede."
+msgstr "A jaula é aberta na estrada, e todos ficam bem longe. O bicho (%s) não se despede."
 
 #: scripts/world/taming.gd
 msgid "Under the roots at the back of the den, a whelp with its eyes hardly open. %s puts it inside a coat and says nothing."
@@ -22427,10 +22415,6 @@ msgstr "Domadores de ursos"
 msgid "Walked a muzzled bear from fair to fair until the bear died of old age. Speaks low, stands still, and has most of the fingers."
 msgstr "Levou um urso de focinheira de feira em feira até o urso morrer de velho. Fala baixo, fica parado e ainda tem quase todos os dedos."
 
-#. data table: background bear_leader
-msgid "Can noose wolves and boars alive, 10% more surely than others, break them in, and raise their young."
-msgstr "Sabe laçar lobos e javalis vivos, 10% melhor que os outros, amansá-los e criar os filhotes."
-
 #. data table: wares and attachments (Trade, Attachments)
 msgid "Catch-pole and cage"
 msgstr "Vara de laço e jaula"
@@ -22438,10 +22422,6 @@ msgstr "Vara de laço e jaula"
 #. data table: wares and attachments (Trade, Attachments)
 msgid "Six feet of ash with a noose at the end, and an iron cage on wheels for whatever ends up in the noose."
 msgstr "Uma vara de freixo de dois metros com um laço na ponta, e uma jaula de ferro sobre rodas para o que acabar no laço."
-
-#. data table: wares and attachments (Trade, Attachments)
-msgid "A hunter, a trapper, a houndsman or a bear-leader can catch a wolf or a wild boar alive in battle, one at a time, and break it in on the road."
-msgstr "Um caçador, um armadilheiro, um matilheiro ou um domador de ursos pode pegar vivo um lobo ou um javali na batalha, um de cada vez, e amansá-lo na estrada."
 
 #. data table: a tamed beast's actions (Pets.WILD_TEXTS)
 msgid "A bite at the legs: a hit keeps the target from moving on its next turn."
@@ -22660,3 +22640,823 @@ msgstr "Matilheira"
 msgctxt "female"
 msgid "Bear-leader"
 msgstr "Domadora de ursos"
+
+#: scripts/autoload/game.gd
+msgid "In the morning there is a little heap of earth by %s's blanket, and %d gold in dust on top of it."
+msgstr "De manhã há um montinho de terra ao lado da manta de %s, e %d de ouro em pó em cima dele."
+
+#: scripts/battle/battle.gd
+msgid "Not next to it, with no wound to wrap, or wrapped already this battle."
+msgstr "Não está ao lado, não tem ferimento para enfaixar, ou já foi enfaixado nesta batalha."
+
+#: scripts/battle/battle.gd
+msgid "Not next to it, or nowhere it could run is farther from the enemy."
+msgstr "Não está ao lado, ou nenhum lugar aonde pudesse correr fica mais longe do inimigo."
+
+#: scripts/battle/battle.gd
+msgid "Too much for a noose: only wolves and wild boars, and for a bear-leader giant spiders and gold ants."
+msgstr "Demais para um laço: só lobos e javalis e, para um domador de ursos, aranhas gigantes e formigas-de-ouro."
+
+#: scripts/battle/battle.gd
+msgid "Only a bear-leader knows how to catch one of those."
+msgstr "Só um domador de ursos sabe pegar um desses."
+
+#: scripts/battle/battle.gd
+msgid "Nobody in reach stands alone."
+msgstr "Ninguém ao alcance está sozinho."
+
+#: scripts/battle/battle.gd
+msgid "No enemy on foot near enough."
+msgstr "Nenhum inimigo a pé perto o bastante."
+
+#: scripts/battle/battle.gd
+msgid "Nobody in reach holds a weapon that is not eaten already."
+msgstr "Ninguém ao alcance segura uma arma que já não esteja roída."
+
+#: scripts/battle/battle.gd
+msgid "No beast that can be caught next to them."
+msgstr "Nenhum bicho que se possa capturar ao lado."
+
+#: scripts/battle/battle.gd
+msgid "No friend next to it has a wound to wrap."
+msgstr "Nenhum amigo ao lado tem ferimento para enfaixar."
+
+#: scripts/battle/battle.gd
+msgid "Nobody next to it whom it could carry farther from the enemy."
+msgstr "Ninguém ao lado que pudesse ser levado para mais longe do inimigo."
+
+#: scripts/battle/battle.gd
+msgid "Broadside!"
+msgstr "De través!"
+
+#: scripts/battle/battle.gd
+msgid "%s stands crosswise: shots at whoever is next to it are %d%% less sure."
+msgstr "%s fica de través: tiros contra quem estiver ao lado são %d%% menos certeiros."
+
+#: scripts/battle/battle_mechanics.gd
+msgid "%s spins its silk over %s's wound: %d Health back."
+msgstr "%s tece sua seda sobre o ferimento de %s: %d de Vida de volta."
+
+#: scripts/battle/battle_mechanics.gd
+msgid "Undermined!"
+msgstr "Solapado!"
+
+#: scripts/battle/battle_mechanics.gd
+msgid "%s takes the ground from under %s, who sinks to the knees in it."
+msgstr "%s tira o chão de baixo de %s, que afunda nele até os joelhos."
+
+#: scripts/battle/battle_mechanics.gd
+msgid "The blade smokes!"
+msgstr "A lâmina fumega!"
+
+#: scripts/battle/battle_mechanics.gd
+msgid "The spit eats at %s's %s: %d%% less damage for the rest of the battle."
+msgstr "O cuspe rói a arma de %s (%s): %d%% menos dano pelo resto da batalha."
+
+#: scripts/battle/battle_mechanics.gd
+msgid "%s takes %s up in its jaws and carries them out of it."
+msgstr "%s apanha %s nas mandíbulas e o leva para fora dali."
+
+#: scripts/data/events.gd
+msgid "%s is gone."
+msgstr "%s se foi."
+
+#: scripts/data/events.gd
+msgid "In the cage: %s"
+msgstr "Na jaula: %s"
+
+#: scripts/data/pets.gd
+msgid "It sleeps under the wagon, folded up small, and wakes when anybody thinks of it. It has never once been late to supper."
+msgstr "Dorme debaixo da carroça, bem dobrada, e acorda quando alguém pensa nela. Nunca chegou atrasada para a ceia."
+
+#: scripts/data/pets.gd
+msgid "It has mistaken the company for its hill, and keeps it very tidy. Things that were lost turn up in a row by the fire."
+msgstr "Confundiu a companhia com o seu formigueiro, e o mantém muito arrumado. Coisas perdidas aparecem enfileiradas junto à fogueira."
+
+#: scripts/data/pets.gd
+msgid "Raised in a coat, then in a tent, and now in the open, because there is no longer any choice. It lets one person cut its claws."
+msgstr "Criado num casaco, depois numa tenda, e agora ao relento, porque já não há escolha. Deixa uma única pessoa lhe cortar as garras."
+
+#: scripts/data/pets.gd
+msgid "The piglet that screamed all the way from the wallow weighs what a horse weighs now. It still likes to be carried, and does not see the difficulty."
+msgstr "O filhote que berrou o caminho inteiro desde o chafurdeiro pesa hoje o que pesa um cavalo. Ainda gosta de colo, e não vê a dificuldade."
+
+#: scripts/data/pets.gd
+msgid "It spits only when told, at what it is told, and on Sundays at the cook. The bear-leader says that is a sign of affection."
+msgstr "Só cospe quando mandam, no que mandam, e aos domingos no cozinheiro. Quem a criou diz que é sinal de afeto."
+
+#: scripts/data/pets.gd
+msgid "A head like a helmet and no thoughts in it but one: that this is the hill, and these are the eggs."
+msgstr "Uma cabeça como um elmo e um só pensamento dentro dela: que este é o formigueiro, e estes são os ovos."
+
+#: scripts/data/pets.gd
+msgid "On the leash: no net and no web catches its handler."
+msgstr "Na coleira: nenhuma rede e nenhuma teia prende o condutor."
+
+#: scripts/data/pets.gd
+msgid "On the leash: each night in camp it digs, and brings its handler %d to %d gold (for up to %d such ants)."
+msgstr "Na coleira: a cada noite no acampamento ela cava, e traz ao condutor de %d a %d de ouro (até %d formigas assim)."
+
+#: scripts/data/pets.gd
+msgid "On the leash: beasts strike %d%% less surely at its handler."
+msgstr "Na coleira: as feras acertam o condutor %d%% menos."
+
+#: scripts/data/pets.gd
+msgid "On the leash: enemies all round its handler gain nothing from one another."
+msgstr "Na coleira: os inimigos em volta do condutor não ganham nada uns com os outros."
+
+#: scripts/data/pets.gd
+msgid "On the leash: its handler's blade is wet with its venom, and whoever it wounds is poisoned."
+msgstr "Na coleira: a lâmina do condutor fica molhada com a peçonha dela, e quem ela ferir é envenenado."
+
+#: scripts/data/pets.gd
+msgid "On the leash: whatever takes AP from its handler takes 1 at most."
+msgstr "Na coleira: o que tirar PA do condutor tira 1 no máximo."
+
+#: scripts/data/pets.gd
+msgid "Health %d/%d · Aim %d · Spit %d-%d · Defense %d · Armor %d · Initiative %d · Resolve %d"
+msgstr "Vida %d/%d · Pontaria %d · Cuspe %d-%d · Defesa %d · Armadura %d · Iniciativa %d · Determinação %d"
+
+#: scripts/data/pets.gd
+msgid "A noose on a pole, for a wolf or a wild boar next to them (a bear-leader's: a giant spider or a gold ant too) that is under a third of its Health and held, netted or off balance: caught, it is out of the fight and goes home in the cage. A miss, and it goes for them at once. The chance, by their level and the beast's, is shown over it. It takes the catch-pole and cage, empty."
+msgstr "Um laço na ponta de uma vara, para um lobo ou um javali ao lado (para um domador de ursos, também uma aranha gigante ou uma formiga-de-ouro), com menos de um terço da Vida e preso, na rede ou desequilibrado: pego, sai da luta e vai para casa na jaula. Se errar, ele ataca na hora. A chance, pelo nível dos dois, aparece sobre ele. É preciso ter a vara de laço e a jaula, vazia."
+
+#: scripts/data/pets.gd
+msgid "Spins its silk over the wound of a friend next to it: %d Health back, and the bleeding stops. Each friend once a battle."
+msgstr "Tece sua seda sobre o ferimento de um amigo ao lado: %d de Vida de volta, e o sangramento para. Cada amigo uma vez por batalha."
+
+#: scripts/data/pets.gd
+msgid "Takes the ground from under an enemy within %d tiles, with no roll: they are stuck to the end of their next turn, and lose %d AP on it. Not somebody who flies."
+msgstr "Tira o chão de baixo de um inimigo a até %d casas, sem rolagem: ele fica preso até o fim do próximo turno, e perde %d PA nele. Não serve contra quem voa."
+
+#: scripts/data/pets.gd
+msgid "Only at an enemy with none of their own beside them: %d%% of a bite's damage, %d%% surer to hit."
+msgstr "Só contra um inimigo sem ninguém dos seus ao lado: %d%% do dano de uma mordida, %d%% mais certeiro."
+
+#: scripts/data/pets.gd
+msgid "Stands crosswise until its next turn: shots and throws at a friend next to it are %d%% less sure."
+msgstr "Fica de través até o próximo turno: tiros e arremessos contra um amigo ao lado são %d%% menos certeiros."
+
+#: scripts/data/pets.gd
+msgid "Spits on the weapon an enemy holds: no damage, but a hit makes that weapon do %d%% less for the rest of the battle."
+msgstr "Cospe na arma que um inimigo segura: nenhum dano, mas um acerto faz essa arma causar %d%% menos pelo resto da batalha."
+
+#: scripts/data/pets.gd
+msgid "Takes a friend next to it in its jaws and runs up to %d tiles with them, to wherever the enemy is farthest. Nobody gets a free attack on either."
+msgstr "Apanha um amigo ao lado nas mandíbulas e corre até %d casas com ele, para onde o inimigo estiver mais longe. Ninguém ganha ataque livre contra nenhum dos dois."
+
+#: scripts/data/reputation.gd
+msgid "the beasts the company leads"
+msgstr "as feras que a companhia conduz"
+
+#: scripts/ui/battle_hud.gd
+msgid "Broadside: shots at whoever is next to it are %d%% less sure"
+msgstr "De través: tiros contra quem estiver ao lado são %d%% menos certeiros"
+
+#: scripts/ui/battle_hud.gd
+msgid "The blade is eaten: %d%% less damage for the rest of the battle"
+msgstr "A lâmina está roída: %d%% menos dano pelo resto da batalha"
+
+#: scripts/world/taming.gd
+msgid "Behind the last web hangs one egg nobody has trodden on, warm as bread. %s wraps it in a scarf, and by evening the scarf is moving."
+msgstr "Atrás da última teia pende um ovo em que ninguém pisou, quente como pão. %s o embrulha num cachecol, e ao anoitecer o cachecol está se mexendo."
+
+#: scripts/world/taming.gd
+msgid "In the deepest chamber lies a fat white grub, as long as an arm, waiting to be fed. %s feeds it. That settles the matter."
+msgstr "Na câmara mais funda há uma larva branca e gorda, comprida como um braço, esperando comida. %s lhe dá de comer. Assunto resolvido."
+
+#: scripts/world/taming.gd
+msgid "It is far too big for its age. This is one of the great kind: %s."
+msgstr "É grande demais para a idade. Este é dos grandes: %s."
+
+#: scripts/world/taming.gd
+msgid "A bear-leader, and nobody else,"
+msgstr "Um domador de ursos, e mais ninguém,"
+
+#: scripts/world/taming.gd
+msgid "Raised by hand over %d days, fewer with nights in camp, while a bear-leader is with the company: nobody else knows how. It eats 1 food a night. Once grown it is Faithful and never half wild. A kennel buys it, for more the older it is."
+msgstr "Criado à mão durante %d dias, menos com noites no acampamento, enquanto um domador de ursos estiver na companhia: ninguém mais sabe. Come 1 de comida por noite. Crescido, é Fiel e nunca meio selvagem. Um canil o compra, por mais quanto mais velho."
+
+#: scripts/world/taming.gd
+msgid "%s: %s cannot come in. The watch stands by outside the gate, for %d gold."
+msgstr "%s: %s não pode entrar. A guarda fica de olho do lado de fora do portão, por %d de ouro."
+
+#: scripts/world/taming.gd
+msgid "%s: %s cannot come in, and there is no gold for the watch. The gate is shut behind the company, and people stand on the wall all day."
+msgstr "%s: %s não pode entrar, e não há ouro para a guarda. O portão se fecha atrás da companhia, e há gente em cima do muro o dia inteiro."
+
+#: scripts/world/taming.gd
+msgid "%s: mothers call their children in as %s goes by."
+msgstr "%s: as mães chamam os filhos para dentro quando %s passa."
+
+#: scripts/world/taming.gd
+msgid "Outside the gate, with the watch: %s."
+msgstr "Do lado de fora do portão, com a guarda: %s."
+
+#: scripts/world/taming.gd
+msgid "Stared at: %s."
+msgstr "Encarados na rua: %s."
+
+#: scripts/world/taming.gd
+msgid "Dogs, hogs and cats go anywhere. A tamed wolf or boar is stared at: %d standing, once in %d days a settlement. A tamed monster waits outside the gate, with a guard who is paid %d gold a day for each; without the gold, %d standing. Elves think nothing of wolves and wargs, dwarves of gold ants, centaurs of wolves and boars, the winged of spiders."
+msgstr "Cães, porcos e gatos entram em qualquer lugar. Um lobo ou javali manso é encarado: %d de reputação, uma vez a cada %d dias em cada povoado. Um monstro manso espera do lado de fora do portão, com um guarda pago a %d de ouro por dia por cada um; sem o ouro, %d de reputação. Os elfos não estranham lobos nem wargs; os anões, as formigas-de-ouro; os centauros, lobos e javalis; os alados, as aranhas."
+
+#: scripts/world/taming.gd
+msgid "In settlements it waits outside the gate, with a guard at %d gold a day."
+msgstr "Nos povoados, espera do lado de fora do portão, com um guarda a %d de ouro por dia."
+
+#: scripts/world/taming.gd
+msgid "In settlements people stare at it, and talk (%d standing, once in %d days in each)."
+msgstr "Nos povoados as pessoas o encaram, e falam (%d de reputação, uma vez a cada %d dias em cada um)."
+
+#: scripts/world/taming.gd
+msgid "Not among: %s."
+msgstr "Menos entre: %s."
+
+#. data table: class tame_spider
+msgid "Tamed spider"
+msgstr "Aranha mansa"
+
+#. data table: class tame_spider
+msgid "Tamed spiders"
+msgstr "Aranhas mansas"
+
+#. data table: class tame_ant
+msgid "Tamed gold ant"
+msgstr "Formiga-de-ouro mansa"
+
+#. data table: class tame_ant
+msgid "Tamed gold ants"
+msgstr "Formigas-de-ouro mansas"
+
+#. data table: class tame_warg
+msgid "Tamed warg"
+msgstr "Warg manso"
+
+#. data table: class tame_warg
+msgid "Tamed wargs"
+msgstr "Wargs mansos"
+
+#. data table: class tame_great_boar
+msgid "Tamed great boar"
+msgstr "Grande javali manso"
+
+#. data table: class tame_great_boar
+msgid "Tamed great boars"
+msgstr "Grandes javalis mansos"
+
+#. data table: class tame_spitter
+msgid "Tamed spitting spider"
+msgstr "Aranha cuspideira mansa"
+
+#. data table: class tame_spitter
+msgid "Tamed spitting spiders"
+msgstr "Aranhas cuspideiras mansas"
+
+#. data table: class tame_ant_soldier
+msgid "Tamed ant soldier"
+msgstr "Formiga soldado mansa"
+
+#. data table: class tame_ant_soldier
+msgid "Tamed ant soldiers"
+msgstr "Formigas soldados mansas"
+
+#. data table: background bear_leader
+msgid "Can noose wolves and boars alive, 10% more surely than others, break them in, and raise their young; and alone knows how with giant spiders, gold ants, and the young of wargs and worse."
+msgstr "Sabe laçar lobos e javalis vivos, 10% melhor que os outros, amansá-los e criar os filhotes; e só ele sabe lidar com aranhas gigantes, formigas-de-ouro e os filhotes de wargs e coisas piores."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} brings the cage up."
+msgstr "{name2} traz a jaula."
+
+#. data table: event (Events.EVENTS)
+msgid "It takes four of them, two cloaks and most of an hour. By dark she lies on straw behind the bars with the wound washed, and has bitten the bucket in half."
+msgstr "São precisos quatro deles, dois mantos e quase uma hora. Ao anoitecer ela está deitada na palha atrás das grades, com o ferimento lavado, e partiu o balde ao meio com uma mordida."
+
+#. data table: event (Events.EVENTS)
+msgid "She had one more leap in her, and had been keeping it. Afterwards she lies still, and this time it is true."
+msgstr "Ela ainda tinha um salto guardado. Depois fica imóvel, e desta vez é verdade."
+
+#. data table: event (Events.EVENTS)
+msgid "Somebody who is not afraid"
+msgstr "Alguém que não tem medo"
+
+#. data table: event (Events.EVENTS)
+msgid "The road before the gate of {settlement} empties round {beast}, as roads do. One child does not go. She is five, or six, with no shoes and a crust in her hand, and she walks straight up, looks {beast} in the eye, and holds out the crust.\n{name} has the leash in both hands and has stopped breathing. So has everybody else."
+msgstr "A estrada diante do portão de {settlement} se esvazia em volta de {beast}, como as estradas fazem. Uma criança não sai. Tem cinco anos, ou seis, está descalça e com um pedaço de pão na mão; vem direto, olha {beast} nos olhos e estende o pão.\n{name} segura a guia com as duas mãos e parou de respirar. Todo mundo parou."
+
+#. data table: event (Events.EVENTS)
+msgid "Let her."
+msgstr "Deixem a menina."
+
+#. data table: event (Events.EVENTS)
+msgid "{beast} takes the crust as if it were made of glass, and stands there with it, not knowing what comes next. Somebody laughs, too loudly. By evening every child in {settlement} has been told to stay away, and has been."
+msgstr "{beast} pega o pão como se fosse de vidro, e fica parado com ele, sem saber o que vem depois. Alguém ri, alto demais. Ao anoitecer, toda criança de {settlement} ouviu que não devia chegar perto, e chegou."
+
+#. data table: event (Events.EVENTS)
+msgid "{beast} takes the crust, and the sleeve with it. The child is not hurt. She is furious about the sleeve. Her mother is furious about the rest."
+msgstr "{beast} pega o pão, e a manga junto. A menina não se machuca. Está furiosa por causa da manga. A mãe está furiosa por causa do resto."
+
+#. data table: event (Events.EVENTS)
+msgid "Shorten the leash, and carry her back."
+msgstr "Encurtem a guia, e levem a menina de volta."
+
+#. data table: event (Events.EVENTS)
+msgid "{name} hands the leash to the nearest pair of hands, gets an arm round the child, and takes her to a woman the colour of whey. All the way there she holds the crust out over {name}'s shoulder."
+msgstr "{name} passa a guia para as mãos mais próximas, pega a menina no braço e a leva até uma mulher branca como soro de leite. O caminho todo ela estende o pão por cima do ombro de {name}."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} kneels down beside her."
+msgstr "{name2} se ajoelha ao lado dela."
+
+#. data table: event (Events.EVENTS)
+msgid "\"Flat hand,\" says {name2}. \"Fingers together. Look at the ground, not at the eyes.\" She does it perfectly. When it is over she asks what the beast is called, and says the name twice over to herself, so as to have it."
+msgstr "\"Mão aberta\", diz {name2}. \"Dedos juntos. Olhe para o chão, não para os olhos.\" Ela faz tudo certo. Quando acaba, pergunta como o bicho se chama, e repete o nome duas vezes para si mesma, para ficar com ele."
+
+#. data table: event (Events.EVENTS)
+msgid "Say, so that everyone hears, that it has eaten already."
+msgstr "Digam, para todos ouvirem, que ele já comeu."
+
+#. data table: event (Events.EVENTS)
+msgid "The company thinks this is very funny. Nobody else does. The road stays empty until you have gone, and so does the tavern."
+msgstr "A companhia acha muita graça. Ninguém mais acha. A estrada fica vazia até vocês irem embora, e a taverna também."
+
+#. data table: event (Events.EVENTS)
+msgid "Everybody has bears"
+msgstr "Urso todo mundo tem"
+
+#. data table: event (Events.EVENTS)
+msgid "A steward in good boots walks twice round {beast}, at the length of a spear, and then a third time.\n\"{house} has a pit,\" he says, \"and a wall round it, and guests at the end of the month. There are bears. Everybody has bears. It would be {offer} gold for this, today, and no questions about where it has been sleeping.\"\n{name} says nothing, and winds the leash once more round the hand."
+msgstr "Um intendente de botas boas dá duas voltas em {beast}, à distância de uma lança, e depois uma terceira.\n\"{house} tem um fosso\", diz ele, \"com um muro em volta, e convidados no fim do mês. Há ursos. Urso todo mundo tem. Seriam {offer} de ouro por este aqui, hoje, e nenhuma pergunta sobre onde ele tem dormido.\"\n{name} não diz nada, e dá mais uma volta da guia na mão."
+
+#. data table: event (Events.EVENTS)
+msgid "Sell it ({offer} gold)."
+msgstr "Vendam ({offer} de ouro)."
+
+#. data table: event (Events.EVENTS)
+msgid "{name} takes off the collar, puts it in a pocket, and gives the steward the bare rope. {beast} goes along quite quietly, and looks back once, at the gate. Nobody asks {name} for anything that evening."
+msgstr "{name} tira a coleira, guarda no bolso e entrega ao intendente só a corda. {beast} vai junto sem barulho, e olha para trás uma vez, no portão. Ninguém pede nada a {name} naquela noite."
+
+#. data table: event (Events.EVENTS)
+msgid "It is not for sale."
+msgstr "Não está à venda."
+
+#. data table: event (Events.EVENTS)
+msgid "\"Everything is for sale,\" says the steward, not unkindly. Then he looks at {name}'s face. \"Ah,\" he says. \"In that case, keep it away from the walls at night. There are people here who hunt.\""
+msgstr "\"Tudo está à venda\", diz o intendente, sem maldade. Então olha para o rosto de {name}. \"Ah\", diz. \"Nesse caso, mantenham-no longe dos muros à noite. Há gente aqui que caça.\""
+
+#. data table: event (Events.EVENTS)
+msgid "Let the guests come and look at it, for a price."
+msgstr "Deixem os convidados virem olhar, por um preço."
+
+#. data table: event (Events.EVENTS)
+msgid "Eleven of them come, in furs, and stand behind the company's shields and squeal. {beast} yawns. It is the yawn they talk about afterwards."
+msgstr "Vêm onze, de peles, e ficam atrás dos escudos da companhia dando gritinhos. {beast} boceja. É do bocejo que falam depois."
+
+#. data table: event (Events.EVENTS)
+msgid "One of the young ones throws a chicken bone, for a wager. {beast} brings back the bone. It also brings back the hat."
+msgstr "Um dos mais novos joga um osso de galinha, por aposta. {beast} traz o osso de volta. Traz também o chapéu."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} has a story to sell instead."
+msgstr "{name2} tem uma história para vender no lugar."
+
+#. data table: event (Events.EVENTS)
+msgid "\"It ate the last lord who bought it,\" says {name2}, and tells him how, with both arms. The steward goes home without the beast and thirty gold lighter, very pleased, with a tale that will be his own by Sunday."
+msgstr "\"Ele comeu o último senhor que o comprou\", diz {name2}, e conta como, com os dois braços. O intendente vai para casa sem o bicho e com trinta moedas a menos, muito satisfeito, com uma história que até domingo será dele."
+
+#. data table: event (Events.EVENTS)
+msgid "Eleven sheep"
+msgstr "Onze ovelhas"
+
+#. data table: event (Events.EVENTS)
+msgid "Nine men with hayforks stand across the road, and a tenth with a lantern, though it is noon. They are from {settlement}. They have lost eleven sheep since Sunday, and on Sunday the company camped two hills away.\nNobody points at {beast}. Everybody is looking at it."
+msgstr "Nove homens com forcados estão atravessados na estrada, e um décimo com uma lanterna, embora seja meio-dia. São de {settlement}. Perderam onze ovelhas desde domingo, e no domingo a companhia acampou a duas colinas dali.\nNinguém aponta para {beast}. Todos estão olhando para ele."
+
+#. data table: event (Events.EVENTS)
+msgid "Pay for the sheep (60 gold)."
+msgstr "Paguem as ovelhas (60 de ouro)."
+
+#. data table: event (Events.EVENTS)
+msgid "The oldest counts the coins along the shaft of his hayfork, twice. \"That's handsome,\" he says. Three days later, with the company far away, they lose the twelfth, and they feel badly about it for years."
+msgstr "O mais velho conta as moedas ao longo do cabo do forcado, duas vezes. \"É generoso\", diz. Três dias depois, com a companhia já longe, perdem a décima segunda, e se sentem mal por isso durante anos."
+
+#. data table: event (Events.EVENTS)
+msgid "The oldest counts the coins along the shaft of his hayfork, twice. \"That's handsome,\" he says, and stands aside. {beast} does not look at the sheep in the next field in a way that {name} notices."
+msgstr "O mais velho conta as moedas ao longo do cabo do forcado, duas vezes. \"É generoso\", diz, e sai da frente. {beast} não olha para as ovelhas do campo seguinte, de um jeito que {name} percebe."
+
+#. data table: event (Events.EVENTS)
+msgid "Show them its jaws, and hold them against the bite."
+msgstr "Mostrem as mandíbulas dele, e comparem com a mordida."
+
+#. data table: event (Events.EVENTS)
+msgid "They have brought a leg along, in a sack. The bite is too narrow by a thumb. \"Wolves, then,\" says the oldest, and takes his hat off to {beast}, which nobody has done before. He says where he thinks they lie up."
+msgstr "Trouxeram uma perna, num saco. A mordida é estreita demais por um polegar. \"Lobos, então\", diz o mais velho, e tira o chapéu para {beast}, coisa que ninguém tinha feito antes. Diz onde acha que eles se escondem."
+
+#. data table: event (Events.EVENTS)
+msgid "They have brought a leg along, in a sack. It fits. It fits very well. There is a silence, and then there is a bill."
+msgstr "Trouxeram uma perna, num saco. Encaixa. Encaixa muito bem. Faz-se um silêncio, e depois se faz uma conta."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} goes up to the fold with them."
+msgstr "{name2} sobe até o curral com eles."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} walks once round the fold with both hands behind the back. \"Five of them. The big one is lame in front. They go home that way.\" The men look at the hill, and at their hayforks, and then at the company."
+msgstr "{name2} dá uma volta no curral com as duas mãos nas costas. \"São cinco. O grande manca da frente. Voltam para casa por ali.\" Os homens olham para a colina, e para os forcados, e depois para a companhia."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} looks at the tracks round the fold for a long time, and rubs out the clearest of them with a boot. \"Wolves,\" says {name2}. It is a week before {name2} laughs at anything."
+msgstr "{name2} olha por muito tempo as pegadas em volta do curral, e apaga a mais nítida com a bota. \"Lobos\", diz {name2}. Leva uma semana até {name2} rir de alguma coisa."
+
+#. data table: event (Events.EVENTS)
+msgid "Walk on, and let them move."
+msgstr "Sigam em frente, e eles que saiam."
+
+#. data table: event (Events.EVENTS)
+msgid "They move. They count the company as it goes by, and the beast, and they will remember both numbers."
+msgstr "Eles saem. Contam a companhia enquanto ela passa, e o bicho, e vão lembrar os dois números."
+
+#. data table: event (Events.EVENTS)
+msgid "What it brought"
+msgstr "O que ele trouxe"
+
+#. data table: event (Events.EVENTS)
+msgid "{name} wakes to a weight on the blankets. {beast} has been out in the dark, nobody knows how, because the knot is still tied; and it has come back with something. It has laid it on {name}'s feet, and it is waiting to be told."
+msgstr "{name} acorda com um peso na manta. {beast} esteve lá fora no escuro, ninguém sabe como, porque o nó continua dado; e voltou com alguma coisa. Pôs a coisa em cima dos pés de {name}, e está esperando que lhe digam algo."
+
+#. data table: event (Events.EVENTS)
+msgid "See what it is."
+msgstr "Vejam o que é."
+
+#. data table: event (Events.EVENTS)
+msgid "A young roebuck, hardly chewed. The cook is woken. Nobody minds."
+msgstr "Um veadinho novo, quase sem mordidas. Acordam o cozinheiro. Ninguém reclama."
+
+#. data table: event (Events.EVENTS)
+msgid "A purse, with the strap bitten through. There is most of a belt on the strap. There is nobody in the belt, and {name} decides, after some thought, not to go and look."
+msgstr "Uma bolsa, com a correia cortada a dente. Na correia está quase um cinto inteiro. No cinto não há ninguém, e {name} decide, depois de pensar um pouco, não ir olhar."
+
+#. data table: event (Events.EVENTS)
+msgid "A boot, a good one, still warm. At first light its owner hops out of the trees with both hands in the air. He was sent to count the company, he says, and he is quite ready to say by whom."
+msgstr "Uma bota, das boas, ainda quente. À primeira luz o dono sai pulando do meio das árvores com as duas mãos para cima. Foi mandado para contar a companhia, diz, e está disposto a dizer por quem."
+
+#. data table: event (Events.EVENTS)
+msgid "Praise it, and give it the first of whatever it is."
+msgstr "Elogiem, e deem a ele o primeiro pedaço, seja do que for."
+
+#. data table: event (Events.EVENTS)
+msgid "{name} does it properly, with both hands and in a very stupid voice, and only then sees that half the camp is awake and listening. Nobody ever finds out what the thing was. {beast} has eaten it."
+msgstr "{name} faz a coisa direito, com as duas mãos e uma voz muito boba, e só então vê que metade do acampamento está acordada e escutando. Ninguém nunca descobre o que era. {beast} comeu."
+
+#. data table: event (Events.EVENTS)
+msgid "{name2} follows its tracks back."
+msgstr "{name2} segue as pegadas de volta."
+
+#. data table: event (Events.EVENTS)
+msgid "They lead over two brooks and through a thorn hedge to a hollow full of hares, and a line of snares that somebody set last winter and never came back for. {name2} comes home at noon, torn to pieces, and very content."
+msgstr "Elas passam por dois riachos e uma cerca de espinhos até um vale cheio de lebres, e uma fileira de armadilhas que alguém armou no inverno passado e nunca voltou para buscar. {name2} chega ao meio-dia, em farrapos, e muito contente."
+
+#. data table: event (Events.EVENTS)
+msgid "Tie it up again, with a better knot."
+msgstr "Amarrem de novo, com um nó melhor."
+
+#. data table: event (Events.EVENTS)
+msgid "{name} ties three, and a fourth that a sailor once taught. In the morning {beast} is asleep beside the rope. The rope has been coiled."
+msgstr "{name} dá três, e um quarto que um marinheiro ensinou uma vez. De manhã {beast} está dormindo ao lado da corda. A corda foi enrolada."
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "A hunter, a trapper, a houndsman or a bear-leader can catch a wolf or a wild boar alive in battle, one at a time, and break it in on the road; a bear-leader, a giant spider or a gold ant too."
+msgstr "Um caçador, um armadilheiro, um matilheiro ou um domador de ursos pode pegar vivo um lobo ou um javali na batalha, um de cada vez, e amansá-lo na estrada; um domador de ursos, também uma aranha gigante ou uma formiga-de-ouro."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Throws its silk over an enemy next to it: a hit nets them, no moving on their next turn and an easy mark until then."
+msgstr "Joga sua seda sobre um inimigo ao lado: um acerto o enreda, sem se mover no próximo turno e alvo fácil até lá."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Leaps at an enemy over whoever is in the way, with no free attack, surer to hit. Once a battle."
+msgstr "Salta sobre um inimigo por cima de quem estiver no caminho, sem ataque livre, mais certeiro. Uma vez por batalha."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Drags somebody in a web or a net a tile nearer, with no roll."
+msgstr "Arrasta para uma casa mais perto alguém preso numa teia ou rede, sem rolagem."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "A squirt of acid from a little way off: a little damage, all of it straight to Health, whatever the armor."
+msgstr "Um esguicho de ácido de uma pequena distância: um pouco de dano, todo direto na Vida, seja qual for a armadura."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Drags off a tile its way somebody who is held, netted or off balance."
+msgstr "Arrasta uma casa para o seu lado alguém preso, na rede ou desequilibrado."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Digs into the ground, out of reach, and comes up on its next turn some way off. Once a battle."
+msgstr "Cava a terra, fora de alcance, e sai no próximo turno a alguma distância. Uma vez por batalha."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "A slow bite that pulls them over: a hit costs the target AP on their next turn."
+msgstr "Uma mordida lenta que puxa para o chão: um acerto custa PA ao alvo no próximo turno."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Leaps in a straight line at an enemy and bites, surer to hit, with no free attack on the way."
+msgstr "Salta em linha reta sobre um inimigo e morde, mais certeiro, sem ataque livre no caminho."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "A howl: every other wolf of its side runs at the nearest enemy, at once. Once a battle."
+msgstr "Um uivo: todo outro lobo do seu lado corre até o inimigo mais próximo, na hora. Uma vez por batalha."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Runs in a straight line through whoever stands there: each is struck, and loses AP on their next turn."
+msgstr "Corre em linha reta por cima de quem estiver ali: cada um é atingido, e perde PA no próximo turno."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Until its next turn, every enemy who steps next to it is gored first."
+msgstr "Até o próximo turno, todo inimigo que chegar ao lado é rasgado primeiro."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "A shove of its whole weight: a hit drives the target back up to 2 tiles, and into whoever is behind."
+msgstr "Um empurrão com o peso todo: um acerto joga o alvo até 2 casas para trás, e contra quem estiver atrás."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Spits at the eyes: a hit makes the target strike less surely until the end of their next turn."
+msgstr "Cospe nos olhos: um acerto faz o alvo golpear com menos certeza até o fim do próximo turno."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Spatters a tile and those next to it: Health and armor burned, with no roll, and the acid stays on the ground."
+msgstr "Respinga uma casa e as vizinhas: Vida e armadura queimadas, sem rolagem, e o ácido fica no chão."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Runs back from its enemies, with no free attack on it."
+msgstr "Corre para longe dos inimigos, sem ataque livre contra ela."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Jaws that close on a leg: whoever they hold cannot move until it lets go."
+msgstr "Mandíbulas que se fecham numa perna: quem elas seguram não se move até que soltem."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Only on whoever is in its jaws: it cannot miss, and the armor drops a condition."
+msgstr "Só em quem está nas mandíbulas: não erra, e a armadura cai uma condição."
+
+#. data table: a tamed beast's actions (Pets.WILD_TEXTS)
+msgid "Until its next turn, the first blow at an ant next to it lands on it instead, and it strikes back."
+msgstr "Até o próximo turno, o primeiro golpe contra uma formiga ao lado cai nela, e ela revida."
+
+#. data table: skill thicker_thread
+msgid "Thicker thread"
+msgstr "Fio mais grosso"
+
+#. data table: skill thicker_thread
+msgid "Web is ready again a turn sooner."
+msgstr "Teia fica pronta um turno antes."
+
+#. data table: skill a_longer_drop
+msgid "A longer drop"
+msgstr "Queda mais longa"
+
+#. data table: skill a_longer_drop
+msgid "Pounce reaches 2 tiles farther."
+msgstr "Salto alcança 2 casas a mais."
+
+#. data table: skill slow_poison
+msgid "Slow poison"
+msgstr "Veneno lento"
+
+#. data table: skill slow_poison
+msgid "Its venom works a turn longer."
+msgstr "A peçonha dela dura um turno a mais."
+
+#. data table: skill feels_the_thread
+msgid "Feels the thread"
+msgstr "Sente o fio"
+
+#. data table: skill feels_the_thread
+msgid "It is 15% surer of hitting whoever is netted or held fast."
+msgstr "Acerta 15% mais quem estiver na rede ou preso."
+
+#. data table: skill silk_bandage
+msgid "Silk bandage"
+msgstr "Bandagem de seda"
+
+#. data table: skill silk_bandage
+msgid "A new action. It spins its silk over a friend's wound: 8 Health back, and the bleeding stops. Each friend once a battle."
+msgstr "Uma ação nova. Tece a seda sobre o ferimento de um amigo: 8 de Vida de volta, e o sangramento para. Cada amigo uma vez por batalha."
+
+#. data table: skill carries_farther
+msgid "Carries farther"
+msgstr "Vai mais longe"
+
+#. data table: skill carries_farther
+msgid "Formic spray reaches a tile farther."
+msgstr "Jato fórmico alcança uma casa a mais."
+
+#. data table: skill a_new_hill
+msgid "A new hill"
+msgstr "Um novo formigueiro"
+
+#. data table: skill a_new_hill
+msgid "Swarm counts whoever of its own side stands beside the prey, not only ants."
+msgstr "Enxame conta qualquer um do seu lado que esteja junto à presa, não só formigas."
+
+#. data table: skill digs_deeper
+msgid "Digs deeper"
+msgstr "Cava mais fundo"
+
+#. data table: skill digs_deeper
+msgid "After Burrow it comes up as far as 8 tiles away, instead of 5."
+msgstr "Depois de Cavar, sai a até 8 casas de distância, em vez de 5."
+
+#. data table: skill ten_times_its_weight
+msgid "Ten times its weight"
+msgstr "Dez vezes o próprio peso"
+
+#. data table: skill ten_times_its_weight
+msgid "Haul away is 15% surer to hit and ready a turn sooner."
+msgstr "Arrastar acerta 15% mais e fica pronto um turno antes."
+
+#. data table: skill undermine
+msgid "Undermine"
+msgstr "Solapar"
+
+#. data table: skill undermine
+msgid "A new action. It takes the ground from under an enemy within 3 tiles: stuck to the end of their next turn, and 2 AP lost."
+msgstr "Uma ação nova. Tira o chão de baixo de um inimigo a até 3 casas: preso até o fim do próximo turno, e 2 PA perdidos."
+
+#. data table: skill longer_bound
+msgid "A longer bound"
+msgstr "Um salto mais longo"
+
+#. data table: skill longer_bound
+msgid "Lunge reaches a tile farther."
+msgstr "Bote alcança uma casa a mais."
+
+#. data table: skill by_the_scruff
+msgid "By the scruff"
+msgstr "Pelo cangote"
+
+#. data table: skill by_the_scruff
+msgid "Drag down is 10% surer to hit."
+msgstr "Derrubar acerta 10% mais."
+
+#. data table: skill one_pack
+msgid "One pack"
+msgstr "Uma só matilha"
+
+#. data table: skill one_pack
+msgid "Pack leader reaches its handler and every animal of the company within 5 tiles: +10 Resolve, and they do not run while it lives."
+msgstr "Líder da matilha alcança o condutor e todo animal da companhia a até 5 casas: +10 de Determinação, e não fogem enquanto ele viver."
+
+#. data table: skill they_all_come
+msgid "They all come"
+msgstr "Vêm todos"
+
+#. data table: skill they_all_come
+msgid "Call the hunt sends every animal of the company at the prey, not only wolves."
+msgstr "Chamar a caça manda todo animal da companhia contra a presa, não só lobos."
+
+#. data table: skill cull_the_stray
+msgid "Cull the stray"
+msgstr "Pegar o desgarrado"
+
+#. data table: skill cull_the_stray
+msgid "A new action. Only at an enemy with none of their own beside them: half as much damage again, and 10% surer."
+msgstr "Uma ação nova. Só contra um inimigo sem ninguém dos seus ao lado: metade a mais de dano, e 10% mais certeiro."
+
+#. data table: skill a_wider_path
+msgid "A wider path"
+msgstr "Um caminho mais largo"
+
+#. data table: skill a_wider_path
+msgid "Trample goes a tile farther."
+msgstr "Atropelar vai uma casa mais longe."
+
+#. data table: skill resin_and_mud
+msgid "Resin and mud"
+msgstr "Resina e lama"
+
+#. data table: skill resin_and_mud
+msgid "15 more armor: it rubs on every pine it passes, and rolls in what is under it."
+msgstr "15 a mais de armadura: esfrega-se em todo pinheiro por que passa, e rola no que houver embaixo."
+
+#. data table: skill a_ton_behind_it
+msgid "A ton behind it"
+msgstr "Uma tonelada por trás"
+
+#. data table: skill a_ton_behind_it
+msgid "Shoulder barge is 10% surer to hit and ready a turn sooner."
+msgstr "Tranco acerta 10% mais e fica pronto um turno antes."
+
+#. data table: skill sire_of_them_all
+msgid "Sire of them all"
+msgstr "Pai de todos"
+
+#. data table: skill sire_of_them_all
+msgid "Sire of the sounder reaches its handler and every animal of the company within 4 tiles: 5% surer to hit while it stands."
+msgstr "Pai da vara alcança o condutor e todo animal da companhia a até 4 casas: acertam 5% mais enquanto ele estiver de pé."
+
+#. data table: skill broadside
+msgid "Broadside"
+msgstr "De través"
+
+#. data table: skill broadside
+msgid "A new action. It stands crosswise, a wall of bristle: until its next turn shots at a friend next to it are 30% less sure."
+msgstr "Uma ação nova. Fica de través, uma parede de cerdas: até o próximo turno, tiros contra um amigo ao lado são 30% menos certeiros."
+
+#. data table: skill a_truer_eye
+msgid "A truer eye"
+msgstr "Olho mais certeiro"
+
+#. data table: skill a_truer_eye
+msgid "Blinding spit is 10% surer to hit."
+msgstr "Cuspe cegante acerta 10% mais."
+
+#. data table: skill more_where_that_came_from
+msgid "More where that came from"
+msgstr "De onde veio esse tem mais"
+
+#. data table: skill more_where_that_came_from
+msgid "Acid spatter is ready again a turn sooner."
+msgstr "Respingo ácido fica pronto um turno antes."
+
+#. data table: skill down_to_the_bone
+msgid "Down to the bone"
+msgstr "Até o osso"
+
+#. data table: skill down_to_the_bone
+msgid "Its Acid spatter burns 2 Health more."
+msgstr "O Respingo ácido dela queima 2 de Vida a mais."
+
+#. data table: skill up_the_wall
+msgid "Up the wall"
+msgstr "Parede acima"
+
+#. data table: skill up_the_wall
+msgid "Scuttle back goes 2 tiles farther."
+msgstr "Recuar depressa vai 2 casas mais longe."
+
+#. data table: skill eat_the_blade
+msgid "Eat the blade"
+msgstr "Roer a lâmina"
+
+#. data table: skill eat_the_blade
+msgid "A new action. It spits on a weapon: a hit, and that weapon does a quarter less damage for the rest of the battle."
+msgstr "Uma ação nova. Cospe numa arma: um acerto, e essa arma causa um quarto a menos de dano pelo resto da batalha."
+
+#. data table: skill jaws_like_a_vice
+msgid "Jaws like a vice"
+msgstr "Mandíbulas de torno"
+
+#. data table: skill jaws_like_a_vice
+msgid "Lock jaws is 10% surer to hit."
+msgstr "Travar mandíbulas acerta 10% mais."
+
+#. data table: skill any_friend_is_brood
+msgid "Any friend is brood"
+msgstr "Todo amigo é ninhada"
+
+#. data table: skill any_friend_is_brood
+msgid "Shield the brood works for whoever of its own side stands next to it."
+msgstr "Proteger a ninhada vale para qualquer um do seu lado que esteja junto dela."
+
+#. data table: skill slow_and_sure
+msgid "Slow and sure"
+msgstr "Devagar e sempre"
+
+#. data table: skill slow_and_sure
+msgid "Crushing hold does a quarter more damage."
+msgstr "Aperto esmagador causa um quarto a mais de dano."
+
+#. data table: skill its_own_queen
+msgid "Its own queen"
+msgstr "A sua própria rainha"
+
+#. data table: skill its_own_queen
+msgid "Soldier caste: it never wavers while its handler stands."
+msgstr "Casta das soldados: nunca vacila enquanto o condutor estiver de pé."
+
+#. data table: skill carry_them_out
+msgid "Carry them out"
+msgstr "Tirar dali"
+
+#. data table: skill carry_them_out
+msgid "A new action. It takes a friend next to it in its jaws, as gently as an egg, and runs up to 3 tiles with them away from the enemy. Nobody gets a free attack."
+msgstr "Uma ação nova. Apanha um amigo ao lado nas mandíbulas, com a delicadeza de quem leva um ovo, e corre até 3 casas com ele para longe do inimigo. Ninguém ganha ataque livre."
+
+#. data table: skill branch pet_tame_spider
+msgid "Spider"
+msgstr "Aranha"
+
+#. data table: action undermine
+msgid "Mine"
+msgstr "Solapar"
+
+#. data table: action cull_the_stray
+msgid "Cull"
+msgstr "Desgarrado"
+
+#. data table: action eat_the_blade
+msgid "Blade"
+msgstr "Lâmina"
+
+#. data table: action carry_them_out
+msgid "Carry"
+msgstr "Levar"

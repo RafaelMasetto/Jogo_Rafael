@@ -1240,6 +1240,10 @@ const EVENTS := {
 					"effects": [["mood", 6, "name2"], ["mood_all", 2]]},
 				{"chance": 40, "text": "She bites.", "effects": [["injury", "wounded_arm", "name2"]]},
 			]},
+			{"text": "{name2} brings the cage up.", "needs": {"background": ["hunter", "trapper", "houndsman", "bear_leader"]}, "cage": true, "outcomes": [  # step 43e
+				{"chance": 75, "text": "It takes four of them, two cloaks and most of an hour. By dark she lies on straw behind the bars with the wound washed, and has bitten the bucket in half.", "effects": [["cage", "wolf"], ["mood", 4, "name2"]]},
+				{"chance": 25, "text": "She had one more leap in her, and had been keeping it. Afterwards she lies still, and this time it is true.", "effects": [["injury", "wounded_arm", "name2"], ["gold", 20]]},
+			]},
 		],
 	},
 	"battle_banshee": {
@@ -1542,6 +1546,90 @@ const EVENTS := {
 			]},
 		],
 	},
+	# ---------------------------------------------------------------- batch 7 (step 43e): beasts on the leash. {beast}: a tamed one somebody leads; {name}: who.
+	"town_child_beast": {
+		"place": "town", "cooldown": 40, "needs": {"beast": "led"},
+		"title": "Somebody who is not afraid",
+		"text": "The road before the gate of {settlement} empties round {beast}, as roads do. One child does not go. She is five, or six, with no shoes and a crust in her hand, and she walks straight up, looks {beast} in the eye, and holds out the crust.\n{name} has the leash in both hands and has stopped breathing. So has everybody else.",
+		"choices": [
+			{"text": "Let her.", "outcomes": [
+				{"chance": 75, "text": "{beast} takes the crust as if it were made of glass, and stands there with it, not knowing what comes next. Somebody laughs, too loudly. By evening every child in {settlement} has been told to stay away, and has been.", "effects": [["rep", 8], ["mood_all", 3], ["beast_xp", 40]]},
+				{"chance": 25, "text": "{beast} takes the crust, and the sleeve with it. The child is not hurt. She is furious about the sleeve. Her mother is furious about the rest.", "effects": [["rep", -6], ["gold", -5], ["mood", -4]]},
+			]},
+			{"text": "Shorten the leash, and carry her back.", "outcomes": [
+				{"text": "{name} hands the leash to the nearest pair of hands, gets an arm round the child, and takes her to a woman the colour of whey. All the way there she holds the crust out over {name}'s shoulder.", "effects": [["rep", 3]]},
+			]},
+			{"text": "{name2} kneels down beside her.", "needs": {"background": ["shepherd", "farmer", "houndsman", "bear_leader"]}, "outcomes": [
+				{"text": "\"Flat hand,\" says {name2}. \"Fingers together. Look at the ground, not at the eyes.\" She does it perfectly. When it is over she asks what the beast is called, and says the name twice over to herself, so as to have it.", "effects": [["rep", 10], ["mood", 4, "name2"], ["mood_all", 2], ["beast_xp", 40]]},
+			]},
+			{"text": "Say, so that everyone hears, that it has eaten already.", "outcomes": [
+				{"text": "The company thinks this is very funny. Nobody else does. The road stays empty until you have gone, and so does the tavern.", "effects": [["rep", -4], ["mood_all", 2]]},
+			]},
+		],
+	},
+	"town_lord_beast": {
+		"place": "town", "cooldown": 50, "needs": {"beast": "led", "house": true},
+		"title": "Everybody has bears",
+		"text": "A steward in good boots walks twice round {beast}, at the length of a spear, and then a third time.\n\"{house} has a pit,\" he says, \"and a wall round it, and guests at the end of the month. There are bears. Everybody has bears. It would be {offer} gold for this, today, and no questions about where it has been sleeping.\"\n{name} says nothing, and winds the leash once more round the hand.",
+		"choices": [
+			{"text": "Sell it ({offer} gold).", "outcomes": [
+				{"text": "{name} takes off the collar, puts it in a pocket, and gives the steward the bare rope. {beast} goes along quite quietly, and looks back once, at the gate. Nobody asks {name} for anything that evening.", "effects": [["sell_beast"], ["rep_house", 6], ["mood", -15], ["mood_all", -3]]},
+			]},
+			{"text": "It is not for sale.", "outcomes": [
+				{"text": "\"Everything is for sale,\" says the steward, not unkindly. Then he looks at {name}'s face. \"Ah,\" he says. \"In that case, keep it away from the walls at night. There are people here who hunt.\"", "effects": [["mood", 6], ["rep_house", -3]]},
+			]},
+			{"text": "Let the guests come and look at it, for a price.", "outcomes": [
+				{"chance": 60, "text": "Eleven of them come, in furs, and stand behind the company's shields and squeal. {beast} yawns. It is the yawn they talk about afterwards.", "effects": [["gold", 45], ["glory", 2], ["mood_all", 2]]},
+				{"chance": 40, "text": "One of the young ones throws a chicken bone, for a wager. {beast} brings back the bone. It also brings back the hat.", "effects": [["gold", 20], ["rep_house", -5], ["mood_all", 4], ["beast_xp", 30]]},
+			]},
+			{"text": "{name2} has a story to sell instead.", "needs": {"background": ["mummer", "drover"], "trait": ["grasping", "drinker"]}, "outcomes": [
+				{"text": "\"It ate the last lord who bought it,\" says {name2}, and tells him how, with both arms. The steward goes home without the beast and thirty gold lighter, very pleased, with a tale that will be his own by Sunday.", "effects": [["gold", 30], ["rep_house", 3], ["mood", 5, "name2"]]},
+			]},
+		],
+	},
+	"road_sheep_gone": {
+		"place": "road", "cooldown": 40, "needs": {"beast": "led", "village": 6}, "states": {"wolves": 65, "guilty": 35},
+		"title": "Eleven sheep",
+		"text": "Nine men with hayforks stand across the road, and a tenth with a lantern, though it is noon. They are from {settlement}. They have lost eleven sheep since Sunday, and on Sunday the company camped two hills away.\nNobody points at {beast}. Everybody is looking at it.",
+		"choices": [
+			{"text": "Pay for the sheep (60 gold).", "cost": 60, "outcomes": [
+				{"if": "wolves", "text": "The oldest counts the coins along the shaft of his hayfork, twice. \"That's handsome,\" he says. Three days later, with the company far away, they lose the twelfth, and they feel badly about it for years.", "effects": [["gold", -60], ["rep", 12]]},
+				{"if": "guilty", "text": "The oldest counts the coins along the shaft of his hayfork, twice. \"That's handsome,\" he says, and stands aside. {beast} does not look at the sheep in the next field in a way that {name} notices.", "effects": [["gold", -60], ["rep", 9], ["mood", -2]]},
+			]},
+			{"text": "Show them its jaws, and hold them against the bite.", "outcomes": [
+				{"if": "wolves", "text": "They have brought a leg along, in a sack. The bite is too narrow by a thumb. \"Wolves, then,\" says the oldest, and takes his hat off to {beast}, which nobody has done before. He says where he thinks they lie up.", "effects": [["rep", 6], ["reveal_lair", "wolves"], ["mood_all", 2]]},
+				{"if": "guilty", "text": "They have brought a leg along, in a sack. It fits. It fits very well. There is a silence, and then there is a bill.", "effects": [["gold", -40], ["rep", -8], ["mood", -5]]},
+			]},
+			{"text": "{name2} goes up to the fold with them.", "needs": {"background": ["hunter", "trapper", "shepherd", "houndsman"]}, "outcomes": [
+				{"if": "wolves", "text": "{name2} walks once round the fold with both hands behind the back. \"Five of them. The big one is lame in front. They go home that way.\" The men look at the hill, and at their hayforks, and then at the company.", "effects": [["reveal_party"], ["rep", 10], ["xp", 20, "name2"]]},
+				{"if": "guilty", "text": "{name2} looks at the tracks round the fold for a long time, and rubs out the clearest of them with a boot. \"Wolves,\" says {name2}. It is a week before {name2} laughs at anything.", "effects": [["rep", 4], ["mood", -6, "name2"], ["mood", -3]]},
+			]},
+			{"text": "Walk on, and let them move.", "outcomes": [
+				{"text": "They move. They count the company as it goes by, and the beast, and they will remember both numbers.", "effects": [["rep", -12], ["mood_all", -1]]},
+			]},
+		],
+	},
+	"camp_beast_gift": {
+		"place": "camp", "cooldown": 35, "needs": {"beast": "led"}, "states": {"deer": 45, "purse": 30, "boot": 25},
+		"title": "What it brought",
+		"text": "{name} wakes to a weight on the blankets. {beast} has been out in the dark, nobody knows how, because the knot is still tied; and it has come back with something. It has laid it on {name}'s feet, and it is waiting to be told.",
+		"choices": [
+			{"text": "See what it is.", "outcomes": [
+				{"if": "deer", "text": "A young roebuck, hardly chewed. The cook is woken. Nobody minds.", "effects": [["supply", "game", 12], ["mood_all", 3]]},
+				{"if": "purse", "text": "A purse, with the strap bitten through. There is most of a belt on the strap. There is nobody in the belt, and {name} decides, after some thought, not to go and look.", "effects": [["gold", 35], ["mood", -2]]},
+				{"if": "boot", "text": "A boot, a good one, still warm. At first light its owner hops out of the trees with both hands in the air. He was sent to count the company, he says, and he is quite ready to say by whom.", "effects": [["reveal_party"], ["gold", 10], ["mood_all", 4]]},
+			]},
+			{"text": "Praise it, and give it the first of whatever it is.", "outcomes": [
+				{"text": "{name} does it properly, with both hands and in a very stupid voice, and only then sees that half the camp is awake and listening. Nobody ever finds out what the thing was. {beast} has eaten it.", "effects": [["mood", 6], ["mood_all", 2], ["beast_xp", 60]]},
+			]},
+			{"text": "{name2} follows its tracks back.", "needs": {"background": ["hunter", "trapper", "houndsman"]}, "outcomes": [
+				{"text": "They lead over two brooks and through a thorn hedge to a hollow full of hares, and a line of snares that somebody set last winter and never came back for. {name2} comes home at noon, torn to pieces, and very content.", "effects": [["supply", "game", 16], ["xp", 20, "name2"], ["mood", 3, "name2"]]},
+			]},
+			{"text": "Tie it up again, with a better knot.", "outcomes": [
+				{"text": "{name} ties three, and a fourth that a sailor once taught. In the morning {beast} is asleep beside the rope. The rope has been coiled.", "effects": [["mood_all", 2]]},
+			]},
+		],
+	},
 }
 
 
@@ -1670,11 +1758,33 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 				# Step 32f-2: one of these trade goods or valuables is carried.
 				if not want.any(func(g): return Game.goods.has(str(g))):
 					return false
+			"beast":
+				# Step 43e: somebody leads a tamed beast.
+				if led_beasts().is_empty():
+					return false
 			"house":
 				# Step 32f-2: the settlement belongs to a noble house.
 				if town == null or town.house_id < 0:
 					return false
 	return true
+
+
+## Step 43e: the tamed beasts somebody leads: [[who, the animal], ...].
+static func led_beasts() -> Array:
+	var out: Array = []
+	for m in Game.company:
+		for p in m.animals():
+			if Pets.is_tamed(p):
+				out.append([m, p])
+	return out
+
+
+## The beast a running event is about (null: gone).
+static func beast_of(ev: Dictionary) -> Combatant:
+	for led in led_beasts():
+		if led[1].display_name == str(ev.get("beast", "")):
+			return led[1]
+	return null
 
 
 ## The events that could come up at this place now: their conditions hold and their cooldown is over. "priority": 1
@@ -1762,6 +1872,14 @@ static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Di
 				who = fits[rng.randi() % fits.size()]
 	else:
 		who = _pick_who(str(e.get("who", "random")), rng)
+	var beast := ""
+	if e.get("needs", {}).has("beast"):  # step 43e: about whoever leads it
+		var led := led_beasts()
+		if led.is_empty():
+			return {}
+		var pick: Array = led[rng.randi() % led.size()]
+		who = pick[0]
+		beast = pick[1].display_name
 	var state := ""
 	if e.has("states"):
 		state = _weighted(e["states"], rng)
@@ -1777,6 +1895,8 @@ static func start(id: String, ctx: Dictionary, rng: RandomNumberGenerator) -> Di
 		"choices": [], "text": text, "ctx": {"faction": ctx.get("faction", ""), "loot": ctx.get("loot", 0)},
 		"days": away_days, "picture": str(e.get("pictures", {}).get(state, "")),
 	}
+	if beast != "":
+		ev["beast"] = beast
 	if not ctx.get("fallen", []).is_empty():
 		ev["fallen"] = str(ctx["fallen"][0])
 	var rival := _rival_of(town)
@@ -1865,6 +1985,9 @@ static func _amounts(ev: Dictionary) -> Dictionary:
 	var r = ev.get("recruit")
 	if r is Combatant:
 		out["price"] = r.hire_price
+	var beast := beast_of(ev)
+	if beast != null:  # step 43e: a third more than its worth, twice what a kennel gives and more
+		out["offer"] = roundi(int(Pets.KINDS[beast.kit_id]["price"]) * (1.0 + Pets.LEVEL_WORTH * (beast.level - 1)) * 1.33 / 10.0) * 10
 	return out
 
 
@@ -1929,6 +2052,8 @@ static func open_choices(choices: Array, ev: Dictionary) -> Array:
 			continue  # a choice of another hidden state (step 15d: the married one back, or a kinsman)
 		if cost_of(choice, ev) > Game.gold:
 			continue  # the company cannot pay for it: not shown
+		if choice.get("cage", false) and not Taming.cage_ready():
+			continue  # step 43e: no cage, or somebody is in it
 		if not choice.has("needs"):
 			out.append(choice)
 			continue
@@ -2101,6 +2226,7 @@ static func fill(text: String, ev: Dictionary) -> String:
 		if rival != null:
 			text = text.replace("{rival}", rival.display_name)
 	text = text.replace("{fallen}", str(ev.get("fallen", "")))
+	text = text.replace("{beast}", str(ev.get("beast", "")))  # step 43e
 	var stranger = ev.get("recruit")
 	if stranger is Combatant:
 		text = text.replace("{recruit}", stranger.display_name)
@@ -2371,6 +2497,19 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 				if PLAIN_WEAPON.has(family):
 					Game.stash.append(str(PLAIN_WEAPON[family]))
 					lines.append(Loc.t("To the stash: %s") % GameData.item_name(str(PLAIN_WEAPON[family])))
+		"beast_xp":  # step 43e
+			var beast := beast_of(ev)
+			if beast != null:
+				_xp(beast, int(effect[1]), lines, rng)
+		"sell_beast":
+			var beast := beast_of(ev)
+			if beast != null and m != null:
+				Game.forget_pet(m, beast)
+				_gold(int(ev.get("amounts", {}).get("offer", 0)), lines)
+				lines.append(Loc.t("%s is gone.") % beast.display_name)
+		"cage":  # [cage, a wild kit]
+			if Taming.put_in(Combatant.create(str(effect[1]), rng, true)):
+				lines.append(Loc.t("In the cage: %s") % Pets.wild_name(Game.cage["beast"].kit_id).to_lower())
 		"supply":
 			# Step 30f-2: [supply, kind, units]: to the supplies.
 			Game.gain_supply(str(effect[1]), int(effect[2]))

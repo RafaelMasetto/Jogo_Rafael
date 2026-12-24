@@ -641,6 +641,11 @@ func _build_pet(m: Combatant) -> Control:
 		var wild := UIStyle.wrapped_label(Pets.wild_text(p), 14, UIStyle.BAD if Pets.half_wild(p) else UIStyle.TEXT)
 		wild.name = "PetWild"
 		col.add_child(wild)
+		var manner := UIStyle.wrapped_label(Taming.manner_text(p.kit_id), 14, UIStyle.MUTED)  # step 43e
+		manner.name = "PetManner"
+		manner.tooltip_text = Taming.gate_tip()
+		manner.mouse_filter = Control.MOUSE_FILTER_PASS
+		col.add_child(manner)
 	col.add_child(UIStyle.header(tr("Loosed"), 15))
 	for k in Pets.knacks(p):
 		col.add_child(UIStyle.wrapped_label("%s. %s" % k, 14, UIStyle.TEXT))
@@ -677,7 +682,7 @@ func _add_wild_rows(list: VBoxContainer) -> void:
 	for i in Game.young.size():
 		var y: Dictionary = Game.young[i]
 		list.add_child(_wild_row("Young_%d" % i, y["beast"], "%s  —  %s" % [y["beast"].display_name, tr("young %s") % Pets.wild_name(y["beast"].kit_id).to_lower()],
-			Taming.young_text(y), Taming.young_tip(), null))
+			Taming.young_text(y), Taming.young_tip(y["beast"].kit_id), null))
 
 
 static func _wild_row(id: String, beast: Combatant, title: String, words: String, tip: String, button: Button) -> Control:

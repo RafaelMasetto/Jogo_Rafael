@@ -974,6 +974,9 @@ var pets: Array = []
 var cage := {}
 var young: Array = []
 var danced := {}
+## Step 43e (Taming.arrive): the last day each settlement's watch was paid for the monsters outside its gate, and its people last talked about the others (id -> day).
+var gate_days := {}
+var stare_days := {}
 
 
 ## Every animal of the company's, led or resting (those of members away are away with them).
@@ -1018,7 +1021,7 @@ func going() -> Array:
 ## How large a company a band meets (BandSize): its people, and half as many again for the animals they lead; without those who stay behind.
 func strength_in_numbers() -> int:
 	var them := company.filter(func(m): return not staying.has(m)) if not staying.is_empty() else company
-	return them.size() + roundi(them.reduce(func(n, m): return n + m.animals().size(), 0) / 2.0)
+	return them.size() + roundi(them.reduce(func(n, m): return n + m.animals().reduce(func(s, p): return s + Pets.fighter_share(p.kit_id), 0.0), 0.0))  # (step 43e: the great ones whole)
 
 
 ## "m" takes the resting animal at "index": a quiver comes off to the stash, and an animal they led goes to rest.
@@ -1410,6 +1413,7 @@ func visit_town(town: Town) -> void:
 		Goods.restock_hall(town, day())
 	if Facilities.has(town, "kennel") and not town.is_sacked(day()) and day() - town.kennel_day >= Pets.STOCK_DAYS:
 		town.refresh_kennel(rng, day())  # step 43a
+	Taming.arrive(town)  # step 43e
 	_dance(town)  # step 43d
 	_refresh_contract_offers(town)
 	town.remember_wares(day())  # step 32a
@@ -1877,6 +1881,8 @@ func start_supplies() -> void:
 	cage = {}  # step 43d
 	young = []
 	danced = {}
+	gate_days = {}  # step 43e
+	stare_days = {}
 	supplies = []
 	for id in Supplies.START:
 		supplies.append(Supplies.entry(id, day()))
@@ -2070,6 +2076,13 @@ func _live_off_the_land(on_day: int) -> void:
 		gain_supply(id, int(haul[id]), on_day)
 	if not haul.is_empty():
 		add_log(tr("From the land around the camp: %s.") % Supplies.haul_text(haul))
+	var diggers := company.filter(func(m): return m.animals().any(func(p): return p.kit_id == "tame_ant")).slice(0, Pets.DIGGERS)  # step 43e
+	if not diggers.is_empty():
+		var dug := 0
+		for _m in diggers:
+			dug += rng.randi_range(Pets.DUG.x, Pets.DUG.y)
+		gold += dug
+		add_log(tr("In the morning there is a little heap of earth by %s's blanket, and %d gold in dust on top of it.") % [diggers[0].display_name, dug])
 
 
 ## Step 30e: the units of food the beasts eat a night (the mule 1, the cart's horse 2).
@@ -3043,6 +3056,16 @@ func _load_reputation(d: Dictionary) -> void:
 
 
 ## JSON keys are text: {3: 10} is saved as {"3": 10}.
+## The days by settlement of a save: {"3": 12.0} -> {3: 12}.
+static func _days_from(saved) -> Dictionary:
+	var out := {}
+	if saved is Dictionary:
+		for k in saved:
+			if str(k).is_valid_int() and (saved[k] is float or saved[k] is int):
+				out[int(str(k))] = int(saved[k])
+	return out
+
+
 static func _keys_to_text(values: Dictionary) -> Dictionary:
 	var out := {}
 	for key in values:
@@ -4463,6 +4486,8 @@ func to_save_dict(with_world := true) -> Dictionary:
 		"cage": Taming.cage_to_dict(),  # step 43d (version 75)
 		"young": Taming.young_to_list(),
 		"danced": _keys_to_text(danced),
+		"gate_days": _keys_to_text(gate_days),  # step 43e (version 76)
+		"stare_days": _keys_to_text(stare_days),
 		"kit": kit.duplicate(),
 		"goods": goods.duplicate(),
 		"last_ambush": last_ambush,  # step 36c (version 63)
@@ -4640,11 +4665,9 @@ func apply_save_dict(d: Dictionary, with_world := true) -> bool:
 	pets = Pets.from_list(d.get("pets"))  # step 43a (version 69); older saves have none
 	cage = Taming.cage_from(d.get("cage"))  # step 43d (version 75)
 	young = Taming.young_from(d.get("young"))
-	danced = {}
-	if d.get("danced") is Dictionary:
-		for k in d["danced"]:
-			if str(k).is_valid_int():
-				danced[int(str(k))] = int(d["danced"][k])
+	danced = _days_from(d.get("danced"))
+	gate_days = _days_from(d.get("gate_days"))  # step 43e (version 76)
+	stare_days = _days_from(d.get("stare_days"))
 	beasts = []
 	for id in d.get("beasts", []):  # step 30e (save version 53)
 		if Supplies.BEASTS.has(str(id)) and not beasts.has(str(id)):

@@ -4,7 +4,7 @@ The owner's ask (2026-12-23): animals a mercenary leads in **a slot of their own
 their own; a few different ones by region (war dogs, war hounds, perhaps war hogs); kennels in some settlements that sell them; and a **taming** system for beasts and perhaps monsters, not easy, and only for a few
 backgrounds.
 
-**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **43a, 43b, 43c and 43d are in the game** (2026-12-23 and 24, save version 75): the slot, the leash, the kennel, the seven kinds, collars and coats, levels and skills, and taming wolves and boars. The README says how they are now.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **43a to 43e are in the game** (2026-12-23 and 24, save version 76): the slot, the leash, the kennel, the seven kinds, collars and coats, levels and skills, taming wolves and boars, and the monsters. The README says how they are now.
 
 ## In short
 
@@ -170,12 +170,13 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
 - ~~**43d. Taming**: the two backgrounds, Handling, the noose, the cage, wolves and boars; then their young~~ (done 2026-12-24). As built: the noose is for a beast under a third of its Health **and** held, netted or off balance; a boar takes 14 days and 20%; a caught beast keeps its level up to 4; the days in camp count half as
   much again; the call brings a pack of its kin 8 tiles away; the last throw is 65%. The bear-leader's own, until there are monsters (43e): 10% more on the noose. *Dancing bear* and *Let them look* work with any tamed beast. A young one waits in the wagon without a tamer, and a kennel buys it. The third actions: *Two hunters* and *Under the
   rim*. Balance, two beside five at level 4, *Strong*, bandits, six battles each: 2 won with none, 5 with war dogs, 5 with tamed wolves, 6 with tamed boars, all at level 4; the wolves went wild in two of the six.
-- **43e. Monsters** on the leash, how settlements take it, events.
+- ~~**43e. Monsters** on the leash, how settlements take it, events~~ (done 2026-12-24). As built: the spider's base chance is 5% and the ant's 10%, and the bear-leader's 10% comes on top; the great kinds are raised in 60 days, found only where one has died, from Hard times on, and count as a whole fighter to a band. Each has a gift on the
+  leash and five skills, of which some turn its old bonds (the swarm, the pack, the sounder, the queen) to the company. A tamed boar is stared at like a wolf. Each people but the humans takes some kind as it comes. Balance, two beside five at level 4 against *Strong* bandits grown to match them (`--band-size=even`), six battles each: 2 won with none, 3 with war dogs, 2 with ant soldiers, 4 with wargs, 5 with spiders, gold ants and great boars, 6 with spitters; few battles, a first look.
 - **43f. The peoples' own animals.**
 
 ## The order with the settlements (42) and the company's size (44)
 
-~~44a, 44b → 42a → 43a → 44c, 44d → 42b → 43b → 43c → 42c → 42d → 43d~~ → 43e → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
+~~44a, 44b → 42a → 43a → 44c, 44d → 42b → 43b → 43c → 42c → 42d → 43d → 43e~~ → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
 
 ## The owner's answers (2026-12-23)
 

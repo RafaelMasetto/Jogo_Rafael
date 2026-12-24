@@ -9,7 +9,7 @@ second try. Until they are painted each borrows the beasts' emblem. Sheet A of t
 | `sheet_d` | `shakes_the_arm`, `jaws_of_the_pit`, `wide_as_a_door`, `bull_baiter` / `drag_him_out`, `voice_of_the_valley`, `follows_its_voice`, `nose_to_the_wind` / `tells_them_where`, `hold_at_bay`, `the_long_run`, `at_their_stride` / `nothing_outruns_it`, `turns_him_twice`, `end_of_the_course`, `pet_drill` (the branch's emblem) |
 | `sheet_e` | `winter_coat`, `the_whole_flock`, `closer_than_a_shadow`, `teaches_manners` / `drive_them_off`, `both_shoulders`, `ear_splitting`, `cured_hide` / `no_stopping_it`, `rake_the_line`, `flown_at_birds`, `both_paws` / `gone_again`, `nine_lives`, `out_of_the_air`, a second try at `out_of_the_air` |
 
-**`sheet_c` is cut and in** (2026-12-24) but for `nips_to_the_bone`, painted again in `pets_icons_2_prompts.md`.
+**`sheet_c` is cut and in** (2026-12-24), `nips_to_the_bone` from its own picture (`pets_icons_2_prompts.md`).
 
 Cut each with `tools/cut_icon_sheet.gd`, `--grid=4x4 --size=48 --bg=1c1c1c`, into `assets/ui/skill_icons/`; then take the names off `TO_PAINT` in `tests/progression_test.gd`, and give the seven new actions (`cold_nose`, `drag_him_out`, `hold_at_bay`, `end_of_the_course`,
 `drive_them_off`, `rake_the_line`, `out_of_the_air`) their own `"icon"`.

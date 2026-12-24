@@ -297,10 +297,10 @@ The strip at the top of the kennel's page, as the inn's, the smith's and the sur
 # The breeds (step 43b): the elkhound, the wolfhound, the steppe sheepdog, the war hog and the caracal
 
 One breed a region, sold beside the war dog. Until they are painted **the first two dogs, recoloured by code, stand in for them**: good enough to be told from the enemy, no more. **The five designs come first, and the icons.** Each animal's sheets A and B and its actions'
-sheet are written once its design holds, so that they describe the animal as it came out, with whatever the designs teach (**the elkhound's, the wolfhound's, the sheepdog's and the caracal's: `breeds_sheets_prompts.md`**). No design attaches a dog (CLAUDE.md: Gemini copies the body of any kindred animal it is given): the brown boar is there for the pixels only, and for the
+sheet are written once its design holds, so that they describe the animal as it came out, with whatever the designs teach (**all five: `breeds_sheets_prompts.md`**). No design attaches a dog (CLAUDE.md: Gemini copies the body of any kindred animal it is given): the brown boar is there for the pixels only, and for the
 war hog, a kinsman of the boar, a wolf is.
 
-**Heights on the board**, in pixels (the grey wolf is 40, the war dog 32, the mastiff 33): elkhound 30, wolfhound 44, steppe sheepdog 38, war hog 36, caracal 27. To cut: `tools/still_from_design.py`, over the stand-ins in `art_source/pixellab/beasts/`.
+**Heights on the board**, in pixels (the grey wolf is 40, the war dog 32, the mastiff 33): elkhound 30, wolfhound 44, steppe sheepdog 38, war hog 40 (the second design; the first was to be 36), caracal 27. To cut: `tools/still_from_design.py`, over the stand-ins in `art_source/pixellab/beasts/`.
 
 <!-- paint-style: breed design -->
 

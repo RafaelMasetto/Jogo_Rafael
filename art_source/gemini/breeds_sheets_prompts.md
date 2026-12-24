@@ -1,17 +1,17 @@
-# The breeds in motion: the elkhound, the wolfhound, the steppe sheepdog and the caracal (step 43b)
+# The breeds in motion: the elkhound, the wolfhound, the steppe sheepdog, the caracal and the war hog (step 43b)
 
-Their designs hold and stand in the game as stills (2026-12-24, `pets_prompts.md`, 4 to 8). Here are their animation sheets, fourteen pictures, each describing the animal **as it came out**. Until an animal's sheets are in, it glides and lunges without moving its legs.
+Their designs hold and stand in the game as stills (2026-12-24, `pets_prompts.md`, 4 to 8). Here are their animation sheets, eighteen pictures, each describing the animal **as it came out**. Until an animal's sheets are in, it glides and lunges without moving its legs.
 
 | Picture | What is on it | Rows |
 |---|---|---|
 | `beasts/<look>_a` | the idle and the run | 4 |
-| `beasts/<look>_b` | the bite (the caracal's: a blow of the paw) and the death; the hit is cut from the death's first frames | 4 |
-| `beasts/actions/<look>_a` | two actions of its own: the elkhound's *Bay* and *Nose down*, the wolfhound's *Turn the quarry* and *End of the course*, the sheepdog's *Stand him off* and *Drive them off*, the caracal's *Over their heads* and *Go for the hand* | 4 |
-| `beasts/actions/<look>_b` | the elkhound's *Hold at bay*, the caracal's *Out of the air*: learned late, so painted last | 2 |
+| `beasts/<look>_b` | the bite (the caracal's: a blow of the paw; the war hog's: its tusks) and the death; the hit is cut from the death's first frames | 4 |
+| `beasts/actions/<look>_a` | two actions of its own: the elkhound's *Bay* and *Nose down*, the wolfhound's *Turn the quarry* and *End of the course*, the sheepdog's *Stand him off* and *Drive them off*, the caracal's *Over their heads* and *Go for the hand*, the war hog's *Shoulder a gap* and *Squeal* | 4 |
+| `beasts/actions/<look>_b` | the elkhound's *Hold at bay*, the caracal's *Out of the air*, the war hog's *Rake the line*: learned late, so painted last | 2 |
 
 *Run down* is the wolfhound's run and its bite, and *Watch over* only needs the sheepdog's idle: no sheet.
 
-**When they are in** (Claude): `tools/cut_beast_sheet.gd -- "<look>_a.jpeg,<look>_b.jpeg" <look> <folder> <height>` (folders `dog_3_elkhound` 30, `dog_4_wolfhound` 44, `dog_5_sheepdog` 38, `cat_1_caracal` 27; a stricter white, 0.965, for the pale sheepdog), then
+**When they are in** (Claude): `tools/cut_beast_sheet.gd -- "<look>_a.jpeg,<look>_b.jpeg" <look> <folder> <height>` (folders `dog_3_elkhound` 30, `dog_4_wolfhound` 44, `dog_5_sheepdog` 38, `cat_1_caracal` 27, `hog_1_war` 40; a stricter white, 0.965, for the pale sheepdog), then
 `tools/cut_beast_actions.gd -- actions/<look>_a.jpeg <look> bay,nose_down` and so on, `tools/clean_specks.py <look>`, the two importers; the look comes off `STILL_LOOKS` in `tests/factions_test.gd` and each action gets its own name as its `"motion"`. The wolfhound at full stretch is
 nearly as wide as the cutter's canvas (96 pixels): look at its run's nose and tail.
 
@@ -276,7 +276,68 @@ nearly as wide as the cutter's canvas (96 pixels): look at its run's nose and ta
 >
 > The two must be told apart at a glance: the first **leaves the ground**, long and curved; in the second the **hind paws never do**, and it stands upright like a little man. Neither is the slash of its other sheet.
 
-# Learned late: two sheets of two rows
+# The war hog (`war_hog`)
+
+Its design was painted twice; this is the second, the owner's choice (2026-12-24): bred for war, nothing of a farm pig. It stands **40** pixels high on the board (folder `hog_1_war`), its hump and mane above a mastiff's back.
+
+<!-- paint-style: war hog -->
+> The animal is **the war hog of the attached design**, a breed made to break lines of shields: **a battering ram, enormous in front, hard and spare behind**. The great shoulders are its highest point, the back slopes down to narrow, sinewy quarters, the belly is firm and tucked up, the legs are long and hard, the hooves black and split. A **long straight wedge of a head**, carried low; small pricked torn ears, a **gold ring** in the near one; a small,
+> fixed amber eye. A short, tight **black** coat seamed with pale scars; **one broad bone-white band round the shoulders and down the near foreleg**; from the brow over the neck to the shoulders **a stiff, square-cut mane dyed brick red**; a pale scarred **brand of a rising sun** on the near ham; a thin straight tail with a tuft. **Two long lower tusks, sheathed in bright iron points**, curve up past the snout, two short ivory ones behind them.
+> It is heavy, sober and quick, and it never backs away.
+>
+> It must not look like: a farm pig (no pink, no hanging belly, no flap ears, no curly tail), a wild boar (no shaggy brown coat), a warthog, a rhinoceros, a bull.
+
+## War hog, sheet A: the idle and the run
+
+<!-- paint: art_source/gemini/beasts/war_hog_a.png | attach: art_source/gemini/beasts/war_hog_design.jpeg; art_source/gemini/beasts/wolf_grey.png | prefix: Create a large, high-resolution image, 16:9. | grid: 6x4 | note: the war hog's idle and run -->
+> [the breed sheet above]
+>
+> **This sheet has exactly 6 columns and 4 rows: two moves.** The first attached picture is the animal: draw it smaller, about two thirds of its cell's width when it stands. The second is another beast's sheet of this game: use it **only for how crisp the pixels are and how a beast stands in its cell**, not for the animal, nor for the number of cells.
+>
+> [the war hog above]
+>
+> Rows 1 and 2: **held back, waiting for the word**, a loop (frame 12 leads straight back into frame 1). It wants to go. The hind feet and one forefoot stay planted. Frames 1 to 3: a deep breath, the block of the shoulders swelling, the red mane rising a pixel. Frames 4 to 6: **the near forehoof rakes the ground once, slowly, backwards**, and is set down again. Frames 7 to 9: the breath goes out, the head sinks a
+> little, the lower jaw grinds sideways, whetting the iron points against the short tusks. Frames 10 to 12: one ear turns back to its handler and forward again, the tuft of the tail flicks, the head comes back to where it was.
+>
+> Rows 3 and 4: **the charge, in place**, a loop (frame 12 leads back into frame 1), two whole bounds, one a row. **The head is down the whole time, the tusks dead level at the height of a man's knees, and does not move by a pixel**; everything else drives it. Gathered, the hind hooves under the belly (1 and 7); the hard quarters shove, the back a straight slope (2 and 8); a low, flat, short flight, the forelegs folded tight under
+> the chest (3 and 9); the forehooves strike, one just after the other (4 and 10); the great shoulders roll over them (5 and 11); the hind legs swing in (6 and 12). The mane shakes stiffly all in one piece, the ears are flat, the tail straight out. Quick for its weight, and nothing on it wobbles: it is all muscle.
+
+## War hog, sheet B: the tusks and the death
+
+<!-- paint: art_source/gemini/beasts/war_hog_b.png | attach: art_source/gemini/beasts/war_hog_a.png; art_source/gemini/beasts/war_hog_design.jpeg | prefix: Create a large, high-resolution image, 16:9. | grid: 6x4 | note: the war hog's blow with the tusks and its death -->
+> [the breed sheet above]
+>
+> **This sheet has exactly 6 columns and 4 rows: two moves.** The animal is exactly the one in the attached pictures, the same size in its cell as in the first of them. Two new moves, not the ones attached.
+>
+> [the war hog above]
+>
+> Rows 1 and 2: **the blow: the tusks ripped upward**. It does not bite. Frame 1: standing as in the attached sheet's first frame. Frame 2: the head goes down until the snout nearly touches the ground. Frame 3: the weight sinks onto the hind legs. Frame 4: a half step forward, the shoulder dropping, the points almost along the ground. Frame 5: the neck begins to swing up. Frame 6: **the head is thrown up and to the right with the whole
+> shoulder behind it, the iron points tearing upward from a man's knee to his hip**, the forefeet just off the ground (the blow). Frame 7: the top of the swing, the throat showing, the mane laid back. Frame 8: the forefeet land. Frame 9: a second, short hook of the head to the left. Frame 10: the head comes down, the small eye looking up from under the brow. Frame 11: it shakes its mane straight. Frame 12: standing as in frame 1.
+>
+> Rows 3 and 4: **struck, and dying.** Frame 1: standing. Frame 2: a blow from the right: **the head hardly moves**, only the eye shuts and a shudder runs back along the coat. Frame 3: it plants its forefeet wider. Frame 4: it stands, breathing, the tusks lowered. Frame 5: one foreleg gives; it is on one knee, still facing what struck it. Frame 6: both knees on the ground, the tusks resting on it, the quarters still up and still pushing. Frame 7: the
+> hind legs slide back and the belly comes down. Frame 8: it lies on its chest, the head up by a last effort. Frame 9: the head sinks. Frame 10: the heavy body leans over toward us, onto its near side. Frame 11: the legs, loose and bent, settle one on the other before it. Frame 12: **still**, on its side like a felled tree, the back of the mane against the ground, the eye closed, one iron point catching the light.
+>
+> [the breed death above]
+
+## War hog, its actions: Shoulder a gap, and Squeal
+
+<!-- paint: art_source/gemini/beasts/actions/war_hog_a.png | attach: art_source/gemini/beasts/war_hog_a.png; art_source/gemini/beasts/war_hog_design.jpeg | prefix: Create a large, high-resolution image, 16:9. | grid: 6x4 | note: the war hog's actions: Shoulder a gap, Squeal -->
+> [the breed sheet above]
+>
+> **This sheet has exactly 6 columns and 4 rows: two moves.** The animal is exactly the one in the attached pictures, the same size in its cell as in the first of them. Two new moves, not the ones attached. **No man and no shield is drawn.**
+>
+> [the war hog above]
+>
+> Rows 1 and 2: **shoulder a gap**: it goes in between two shields as a wedge goes into a log. The tusks are not used: this is **the shoulder**. Frame 1: standing as in the attached sheet's first frame. Frame 2: the head goes down and is tucked in to the chest, the brow forward. Frame 3: it leans back, all four legs bent. Frame 4: a low rush of one bound begins, the hind legs driving. Frame 5: the forefeet land far forward, the near shoulder
+> first. Frame 6: **the whole white-banded shoulder slams into the empty air before it**, the body hard aslant behind it, the hind hooves digging (the blow). Frame 7: it does not stop: it heaves, the head coming up like a lever. Frame 8: a heave to the left, the mane bent over by the strain. Frame 9: a heave to the right. Frame 10: it stands in the gap it has made, legs wide, filling it. Frame 11: one snort, the head turned a little to
+> each side of the way. Frame 12: standing as in frame 1.
+>
+> Rows 3 and 4: **the squeal**: every beast that hears it wants to be somewhere else. Frame 1: standing as in the attached sheet's first frame. Frame 2: it stops chewing; the ears go flat. Frame 3: a breath so deep that the ribs show. Frame 4: the head begins to rise. Frame 5: the jaws open, the throat **raw red** behind the iron points. Frame 6: **the head is flung straight up, the jaws as wide as they go, every bristle of the red mane on
+> end, the whole body stiff as a trumpet** (the blow). Frame 7: held, trembling. Frame 8: held, the head shaken to the left, the forehooves stamping. Frame 9: and to the right. Frame 10: the jaws half close. Frame 11: the head comes down, the mane settling. Frame 12: standing as in frame 1, listening to the quiet.
+>
+> The two must be told apart at a glance: the first is **low, forward and all shoulder**, the mouth shut; in the second the **feet stay where they are and the head goes up**.
+
+# Learned late: three sheets of two rows
 
 ## Elkhound: Hold at bay
 
@@ -305,3 +366,18 @@ nearly as wide as the cutter's canvas (96 pixels): look at its run's nose and ta
 > paw swats flat across from the right to the left** (the blow). Frame 7: the swing turns the whole body half round its own length, the red thong making a loop. Frame 8: falling, the back arched, the paws already finding the ground. Frame 9: it lands without a sound. Frame 10: it puts one forepaw down on something small on the ground. Frame 11: it looks at it, without interest, the tail's tip tapping. Frame 12: standing as in frame 1.
 >
 > It must not look like *Over their heads*, which goes forward and long: this one goes **straight up and comes straight down**.
+
+## War hog: Rake the line
+
+<!-- paint: art_source/gemini/beasts/actions/war_hog_b.png | attach: art_source/gemini/beasts/war_hog_a.png; art_source/gemini/beasts/war_hog_design.jpeg | prefix: Create a large, high-resolution image, 16:9. | grid: 6x2 | note: the war hog's third action, two rows only -->
+> [the breed sheet above]
+>
+> **This sheet has only 2 rows of 6 cells: one move of twelve frames.** The animal is exactly the one in the attached pictures, the same size in its cell as in the first of them. No man is drawn.
+>
+> [the war hog above]
+>
+> **Rake the line**: three men stand side by side, and it mows them at the shins, as a scythe takes barley. The tusks go **from side to side, low, never upward**. Frame 1: standing as in the attached sheet's first frame. Frame 2: the head goes down and is **turned far to the left, away from us**, the neck wound up like a rope. Frame 3: the forelegs spread, the chest almost on the ground. Frame 4: the swing begins, the points a hand above the ground.
+> Frame 5: straight ahead, at full speed, the mane streaming away to the left. Frame 6: **the end of the first sweep, the head far round toward us**, so that both iron points and the whole scarred brow are seen from the front, the hindquarters slewed out the other way (the blow). Frame 7: the hooves scrape for a hold. Frame 8: **back again**, the head swinging away from us. Frame 9: straight ahead. Frame 10: the end of the second sweep. Frame 11: it
+> stands, legs wide, blowing. Frame 12: standing as in frame 1.
+>
+> It must not look like its blow with the tusks, which rips **upward**, nor like *Shoulder a gap*, which goes **forward**: this one goes **across**.

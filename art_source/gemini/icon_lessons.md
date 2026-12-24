@@ -128,3 +128,12 @@ people be cut off by the frame: a still life with a bare foot in it, a face and 
   sheet matched the set at the first try.
 - A concrete object that carries the idea (an hourglass for speed, a thistle seed for stillness, a coin for a decision).
 - A *must not look like* list naming the nearest other icon of the set.
+
+## 14. A joke about the wrong use reads as a painter's mistake
+
+**What happened** (the shops, 2026-12-24; the owner: "weird things"): the bowyer's prompt had a boy who "holds a crossbow the wrong way round and looks into the end of it", the leatherworker's a man "cross-legged on the cutting
+table itself". Gemini painted both as asked: a crossbow aimed stock first, a big man sitting on his own counter among the goods, a customer's bare foot beside them. Nobody sees a joke in a small strip, only a mistake.
+
+**The rule:** everybody uses things **the right way round and in the right place**; the humour comes from faces, sizes and what people think of each other, never from a misused tool. People are behind a counter, not on it. For anything with two
+ends (a crossbow, a spear, a boot, an arrow) say **what is at each end, from left to right, and which end is at the body**: Gemini turns a crossbow round by itself. Never attach the wrong try to its repaint: the fault is copied. The words are in
+the shops' shared style.

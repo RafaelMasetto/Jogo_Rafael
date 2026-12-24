@@ -162,7 +162,9 @@ chest up, large, and the goods at the height of their hands and face. Until they
 > visible brushwork, a clear light side and shadow side, deep shadows. Dark, muted, weathered colours: soot, mud, dark timber, wet grey stone, worn iron, dull brass; deep red only for blood. Grim, bleak, weathered, crooked, lived in; nothing lush, bright,
 > cheerful or heroic. A plain, worn medieval world, no magic. **We stand close, at the counter**: people are seen from the chest up and are large. **The game shows only a very slim strip across the middle**, about a quarter of the picture's height: every
 > face, every hand and every thing that tells the trade lies side by side **between three eighths and five eighths of the height**; above that there is only dim wall, rafters and hanging shapes, below it only the counter's front and shadow, nothing that would be
-> missed. The scene is told from left to right, like a frieze. Things have their true size against the hands and faces beside them. No text, no letters, no price marks, no signs with writing, no borders, no frames.
+> missed. The scene is told from left to right, like a frieze. **The counter is a counter**: everybody
+> stands or sits on the floor **behind** it, hidden by it from the waist or the chest down; nobody sits, kneels or puts a foot on it, and only goods and tools lie on top. **Everyone holds a tool or a weapon the right way round, as
+> somebody who uses it every day**: the grip in the hand, the working end away from the body, never pointed at another person. Things have their true size against the hands and faces beside them. No text, no letters, no price marks, no signs with writing, no borders, no frames.
 
 ## The weaponsmith
 
@@ -193,26 +195,43 @@ chest up, large, and the goods at the height of their hands and face. Until they
 
 ## The leatherworker
 
-<!-- paint: art_source/gemini/places/place_leatherworker.png | attach: art_source/gemini/places/tavern.jpeg; art_source/gemini/places/place_kennel.jpeg | prefix: Create an image, 16:9. | note: the leatherworker's shop; shown as a very slim strip -->
+**The first try** (`places/first/place_leatherworker.jpeg`, 2026-12-24) had him cross-legged on top of the counter, as this prompt asked, and a customer's bare foot beside him among the goods; the owner: weird. Now all three are behind it. The first try is
+**not** attached: Gemini would copy the pose.
+
+<!-- paint: art_source/gemini/places/place_leatherworker.png | attach: art_source/gemini/places/tavern.jpeg; art_source/gemini/places/place_kennel.jpeg | prefix: Create a large, high-resolution image, 16:9. | note: the leatherworker's shop AGAIN: everybody behind the counter, nobody on it -->
 > [the shop picture style above]
 >
-> **A leatherworker's low loft at dusk, under hanging hides, warm, brown and close.** The light comes from the right, from a small round window with the last orange of the day in it, and shines **through** the hides so that they glow like dull amber and every vein in them shows. In
-> the middle, cross-legged on the cutting table itself so that his face is level with ours, sits the leatherworker: a **huge, soft, slope-shouldered man of thirty-five with a boy's round face, a thick brown plait down his chest and spectacles of horn on the end of his nose**,
-> absurdly delicate, one waxed thread between his teeth, drawing two needles at once through the shoulder seam of a boiled-leather jack that lies across his knees like a sleeping animal; his fingertips are stained walnut black. To his left his **mother, ninety and no bigger than a
-> child, her face as creased and brown as the leather itself**, is asleep sitting up with a half-stitched glove on her hand, the needle still in it. To his right, a **lanky mercenary with a carrot-red beard and one bare foot up on the bench** wiggles his toes above a new boot,
-> comparing them doubtfully; the old boot beside it has no sole left. Between them, at the height of their hands: a fan of awls stuck in a cork, a half-moon knife, a pile of paired gloves tied with string, a quilted gambeson folded with its stuffing coming out at one elbow, a pot of
-> yellow wax with a wooden spoon. The air is thick with dust in the orange light.
-> It must **not** look like: a butcher's or a tannery with carcasses and blood, a tailor's elegant shop, a saddler with a horse; no whole animal skins with heads or paws, no iron armour, no swords.
+> **A leatherworker's low loft at dusk, under hanging hides, warm, brown and close.** The light comes from the right, from a small round window with the last orange of the day in it, and shines **through** the hides so that they glow like dull amber and every vein in them shows. A
+> long, scarred cutting table runs across the whole picture between us and three people. In the middle, **on a stool on the floor behind the table, so that the table's edge hides him from the ribs down**, sits the leatherworker, seen from the front: a **huge, soft, slope-shouldered
+> man of thirty-five with a boy's round clean-shaven face, a thick brown plait down his chest and round horn spectacles on the end of his nose, his small intent eyes seen clearly over them**. A boiled-leather jack, dark as wet bark, lies **flat on the table in front of him**, and he bends
+> over it, forearms on the wood, absurdly delicate, pulling two needles apart, one in each hand, so that one waxed thread stands tight between them out of the shoulder seam; his fingertips are stained walnut black, his mouth is shut and holds nothing. At the left end of the table his
+> **mother, ninety and no bigger than a child, her face as creased and brown as the leather itself**, has fallen asleep in a high-backed chair, chin sunk on her shawl; her two small bare hands lie on the table's edge, still closed round a half-stitched glove with the needle standing in its
+> seam. At the right end stands a **lanky mercenary with a carrot-red beard and a patched green hood**, leaning over the table on one elbow: with his other hand he holds a **new boot up before his nose** and squints down into it, doubtful, like a man looking for a mouse in a jug; the old boot
+> lies on its side in front of him, its sole hanging loose like a tongue. The boots are plain medieval ones, ankle-high, of one soft piece of brown leather with a flat thin sole and one toggle at the side. Between the three, on the table at the height of their hands: a fan of awls stuck in a
+> cork, a half-moon knife, a pile of paired gloves tied with string, a quilted gambeson folded with its stuffing coming out at one elbow, a pot of yellow wax with a wooden spoon. The air is thick with dust in the orange light.
+> It must **not** look like: anybody sitting, kneeling or lying on the table, a leg, a knee or a foot anywhere in the picture, a tailor cross-legged; threads hanging from a mouth like whiskers; modern lace-up boots with thick soles; a butcher's or a tannery with carcasses and blood, a tailor's
+> elegant shop, a saddler with a horse; no whole animal skins with heads or paws, no iron armour, no swords.
 
 ## The bowyer
 
-<!-- paint: art_source/gemini/places/place_bowyer.png | attach: art_source/gemini/places/tavern.jpeg; art_source/gemini/places/place_inn.jpeg | prefix: Create an image, 16:9. | note: the bowyer's shop; shown as a very slim strip -->
+**The first try** (`places/first/place_bowyer.jpeg`, 2026-12-24) had the boy aim a crossbow with its bow against his own face and its stock pointing forward: this prompt asked for "the wrong way round", as a joke, and it reads as a painter's mistake. He also stood in front of the drawn
+bow. Now the partner is at the left, where leaning away from the bow makes sense, and the boy at the right behind her, aiming out of the picture, the crossbow the right way round. The first try is **not** attached: Gemini would copy the crossbow.
+
+<!-- paint: art_source/gemini/places/place_bowyer.png | attach: art_source/gemini/places/tavern.jpeg; art_source/gemini/places/place_inn.jpeg | prefix: Create a large, high-resolution image, 16:9. | note: the bowyer's shop AGAIN: look at the crossbow, its butt at the boy's shoulder, its bow at the far right end -->
 > [the shop picture style above]
 >
-> **A bowyer's open-sided shed at the edge of a wet wood, in soft green rain light.** Behind the people there is no wall, only posts and, beyond them, out of focus, dripping grey-green trunks. In the middle, seen from the side from the chest up and facing left, the bowyer draws a new bow to try it:
-> a **wiry elf woman past her youth, long pointed ears, silver-streaked copper hair tied back with a strip of bark, one cheek marked by an old white burn from a snapped string**, in a moss-brown wool tunic with the sleeves bound to her forearms. The string is back at the corner
-> of her mouth, **there is no arrow on it**, and her eyes are shut: she is listening to the wood. The bow's pale new yew, cream outside and orange within, curves across the middle of the picture like a drawn line. On the right her partner, a **fat, freckled human man with a bald
-> crown and curly yellow side-hair**, leans away from her out of long habit, one eye shut in case it breaks, while his hands go on by themselves binding a grey goose feather to an arrow with red thread. On the left a **boy of a mercenary, sixteen at most, in a helmet too big
-> for him**, holds a crossbow the wrong way round and looks into the end of it with interest. Along the bench at the height of their hands: a row of arrowheads from needle-thin to broad as a leaf laid out by size, a quiver packed so tightly that the feathers make one grey ball, a short javelin
-> with a barbed iron, curls of pale shavings, a glue pot with a brush. Everything is damp, green and silver, but for the orange heart of the yew and the red thread.
-> It must **not** look like: a forest elf in armour or a warrior's portrait, an archery contest, a fairy-tale treehouse; no target, no arrow on the string, no glowing leaves, no swords.
+> **A bowyer's open-sided shed at the edge of a wet wood, in soft green rain light.** Behind the people there is no wall, only posts and, beyond them, out of focus, dripping grey-green trunks. A long workbench runs across the picture between us and three people. In the middle, seen from
+> the side from the chest up and facing left, the bowyer draws a new bow to try it: a **wiry elf woman past her youth, long pointed ears, silver-streaked copper hair tied back with a strip of bark, one cheek marked by an old white burn from a snapped string**, in a moss-brown wool tunic
+> with the sleeves bound to her forearms. The string is back at the corner of her mouth, **there is no arrow on it**, and her eyes are shut: she is listening to the wood. The bow's pale new yew, cream outside and orange within, curves across the picture like a drawn line, tilted a little so
+> that it points up over everybody's head into the rafters. On the left her partner, a **fat, freckled human man with a bald crown and curly yellow side-hair**, sits low behind the bench and leans well away from her out of long habit, one eye shut in case it breaks, while his hands go on by
+> themselves binding a grey goose feather with red thread to the tail of one arrow; that arrow has feathers at that end only, and its other end is still bare wood.
+>
+> On the right, behind her back, a **boy of a mercenary, sixteen at most, in a kettle helmet too big for him**, tries a crossbow he cannot afford. He is seen **from the side, facing right**, away from the other two, aiming out into the wood past the right edge of the picture. **From left
+> to right the crossbow goes: his shoulder; the broad wooden butt of the stock pressed into that shoulder, his cheek laid along its top; his right hand under the stock at the long iron trigger lever; his left hand farther right, holding the stock up from below; and last, at the far right
+> end, farthest from his face, the short steel bow set crosswise, with the iron foot-stirrup in front of it.** The bow and the stirrup are the end that points away from him, at the trees. The string is slack, no bolt lies in the groove. The whole crossbow is inside the picture, with clear
+> wood behind it. The tip of his tongue shows with the effort of holding it level.
+>
+> Along the bench at the height of their hands: a row of bare iron arrowheads with empty sockets, from needle-thin to broad as a leaf, laid out by size, a quiver packed so tightly that the feathers make one grey ball, a short javelin with a barbed iron, curls of pale shavings, a glue pot
+> with a brush. Everything is damp, green and silver, but for the orange heart of the yew and the red thread.
+> It must **not** look like: a crossbow held backwards, its steel bow near the boy's face or its wooden butt pointing away from him; a gun; anybody in front of a drawn bow or a crossbow; an arrow with feathers at both ends; a forest elf in armour or a warrior's portrait, an archery contest,
+> a fairy-tale treehouse; no target, no arrow on the string, no glowing leaves, no swords.

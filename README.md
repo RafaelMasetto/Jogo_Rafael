@@ -2387,11 +2387,20 @@ tools/import_battle_pieces.gd copies the painted battlefield pieces from art_sou
 tools/snap_palette.gd         snaps a picture's colours to the grimdark world palette
 tools/paint_queue.ps1         the owner's painting window: the next Gemini picture to paint (from the prompt files named in
                               art_source/gemini/paint_queue.txt, skipping those already saved and holding back those whose
-                              attachments are not made yet), its prompt and its attachments a click each to copy, and each
-                              new picture in Downloads filed under its name by itself (a redo numbered _2, or for a figure
-                              sheet replacing the old one, kept in art_source/gemini/_replaced/), then shown with a grid and
-                              a flicker against its first attachment; -List prints the queue, -Show NAME a prompt as it is
-                              copied, -SelfTest checks the reading and the filing (PAINT QUEUE TEST: PASSED)
+                              attachments are not made yet). **F9** in Gemini's box pastes its attachments, then its prompt,
+                              and shows the next one (F8 or F7 if F9 is taken; Enter is the owner's; a pause between the two
+                              pastes can be set). With one picture in Gemini its download is filed by itself; with several they
+                              wait, and *Sort the downloads* shows them side by side, each with the picture it probably is (by
+                              the chat open when it came, else by shape and order), to correct and file all at once. A redo is
+                              numbered _2, or for a figure sheet replaces the old one, kept in art_source/gemini/_replaced/.
+                              Shape, size and flat background are checked against the prompt; a grid, and a flicker against
+                              the first attachment. What is in Gemini and what waits is remembered on this PC
+                              (_paint_queue_state.json, not in git), and pictures downloaded while it was closed are offered.
+                              -List prints the queue, -Show NAME a prompt as it is copied, -SelfTest checks the reading, the
+                              checks and the filing (PAINT QUEUE TEST: PASSED)
+tools/paint_queue_window_test.ps1  checks the window itself (the paste key, the sorting, undo, the memory) on made-up files, with
+                              no real key, clipboard or picture touched; -Pictures FOLDER draws the two windows (PAINT QUEUE
+                              WINDOW TEST: PASSED)
 tools/cut_icon_sheet.gd       cuts a painted sheet of icons (a 4x4 grid from Gemini) into one picture per cell:
                               clears the background, crops to the drawing, shrinks (--size=48); see the script
 tools/cut_place.gd            cuts a painted picture (16:9, Gemini) to a 3:1 strip at a chosen height and shrinks

@@ -85,16 +85,18 @@ started, prints the script errors and failed checks, and ends with one line per 
   2026-12-22, `art_source/gemini/map_pilot_prompts.md` and `world_map_1_prompts.md`; no new PixelLab pieces meanwhile); figures, their gear and their animations
   come from Gemini too (below, the owner, 2026-12-20).
 - **The paint queue** (the owner, 2026-12-19: make the hand painting quicker, never at the cost of quality): the owner
-  paints from `tools\paint_queue.ps1`, a window that shows the next picture, copies its prompt and attachments, and files
-  each download under its name. **Every new prompt file must work in it**: name the file in
+  paints from `tools\paint_queue.ps1`, a window that shows the next picture, pastes its attachments and prompt into Gemini
+  with one key (F9, since 2026-12-24), and files the downloads under their names, sorted all together and confirmed by the owner. **Every new prompt file must work in it**: name the file in
   `art_source/gemini/paint_queue.txt` (in painting order; take it out once its last picture is in), and above each
   picture's blockquote put `<!-- paint: art_source/gemini/<folder>/<name>.png | attach: <path>; <path> | prefix: Create
   an image, 16:9. | grid: 5x3 -->` (paths from the repository's root; `prefix` is anything the owner would otherwise
   type, the size first; `note` a word to the owner), and `<!-- paint-style: NAME -->` above a shared style's blockquote
   so "[the NAME above]" is filled in. The figure files written by `figures_12_prompts.ps1` need no markers. Check with
   `tools\paint_queue.ps1 -List` and `-Show NAME`. The owner paints several at once: each copied prompt starts with the
-  picture's name (`armor/sheet_a`), which Gemini is asked to write as its reply's first line, and when more than one
-  picture is "in Gemini" a download asks which it is (2026-12-19, after downloads were filed under the picture on show). Gemini can paint up to
+  picture's name (`armor/sheet_a`), which Gemini is asked to write as its reply's first line, and with more than one
+  picture "in Gemini" the downloads wait for *Sort the downloads* (2026-12-24). It checks each picture's shape, size and flat background
+  against its prompt, so **say them in the usual words**: `16:9` or `1:1`, `large, high-resolution`, `pure white background` (or magenta,
+  or chroma green). After changing the tool run its `-SelfTest` and `tools\paint_queue_window_test.ps1`. Gemini can paint up to
   four pictures in one chat, but with the queue the owner paints one picture a chat, several chats at once (2026-12-19):
   no need for a four-in-one copy. Never fake or skip a painted layer to save pictures (the owner turned
   down hair copied by code: Gemini's hair moves with each frame).

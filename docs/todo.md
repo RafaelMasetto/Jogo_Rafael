@@ -217,8 +217,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   pace, the burrow above all.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
-  paint queue*). Not yet tried in Gemini itself: whether "Copy files" pastes the attachments into Gemini's box (if not,
-  "Show files" and a drag).
+  paint queue*). **Made quicker on 2026-12-24** (see *Done*): one key pastes a picture, the downloads are sorted all together. **To try in
+  Gemini itself**: whether F9's two pastes both land (if the prompt is missed, a longer pause, in the window), and whether the sorting knows
+  a download by the chat that was open (*Known by the chat*) or only guesses. **To find out**: why most of 2026-12-24's downloads came at
+  half size (50 of 59, 1344x756 or 1024x1024 and the like).
 - **The maul's sheets 9a-9c are baked (2026-12-21, see *Done*)**: the elf woman's nine two-handed maces each swing their own
   picture in the bash, the daze and the rising blow (`maul_nerve`). **Left**: nothing plays the daze or the rising blow
   yet (only the plain blow, `twelve_clip`); wiring the actions' own clips (Daze, Break their nerve) is for later. On the
@@ -591,6 +593,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+
+- **The paint queue made quicker** (2026-12-24, the owner's ask; `tools/paint_queue.ps1`, the README's files). Four things: **F9** pressed in Gemini's box pastes the attachments, then the prompt, and shows the next picture (only with a browser in front; Enter stays the owner's); with several pictures in Gemini the downloads **wait and are sorted
+  all together**, each with a suggested name, in place of a question for each; each picture's **shape, size and flat background** are checked against its prompt while the chat is still open; and what is in Gemini and what waits is **remembered** when the window closes. A download is no longer filed under the picture on show.
+  - **How a download is known**: nothing in the file says which chat it came from. The queue reads the page of the Gemini chat open when it came (as a screen reader does) for the picture's name; else it goes by shape and order. Always a suggestion: nothing is filed from the sorting window before the owner presses the button.
+  - **Also**: the question window ran out of room past nine pictures in Gemini; reading the queue again after each filing no longer reads every prompt file and lists every folder anew.
+  - Tests: `-SelfTest` 42 checks, the new `tools/paint_queue_window_test.ps1` 25; the checks run over the 474 pictures already painted gave no false alarm on shape or background (66 are smaller than asked). The list and the prompts come out as before. No game file changed, so the nine suites were not run. **Not tried in Gemini itself.**
 
 - **Step 42e, wealth that moves** (2026-12-24, save version 77; `docs/facilities.md`, the README's *Wealth moves*). What happens to a settlement (contracts done for it, carts, robbers, fires, a sack, wares in plenty or none) is weighed every 20 days; enough of it and it is a step richer, and builds a place or opens one again, or a step poorer, and the
   newest shuts. Both show on its front page as grey tiles, its wealth says whether it rises or sinks and why, and the news travels. The company knows of a settlement what it saw there last or has heard since, no longer what is there now.

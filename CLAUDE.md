@@ -171,7 +171,8 @@ started, prints the script errors and failed checks, and ends with one line per 
 - **Other peoples in the pictures, now and then** (the owner, 2026-12-24: the art "usually only have humans appear"; "it helps with immersion if every now and then other races
   show up"): events, places, icons, portraits. Where it suits the scene, somebody in it is a dwarf, an elf, a centaur or one of the winged, **and often more than one people at once** (the owner, the same day, after seeing the first: they "really do flesh the world out";
   "I see no problem seeing a few dwarves, elves or whatever here and there"): a few dwarves at a table, an elf and a winged man in a crowd. A crowd, a market, a tavern, a camp or the company on the march has two or three peoples in it as a matter of course. **No quota** still: a scene
-  of two or three people, or one that is about somebody, stays as it is, and nobody stands in a row of one of each. Always
+  of two or three people, or one that is about somebody, stays as it is, and nobody stands in a row of one of each. **How many of whom is Claude's to judge, scene by scene** (the owner, the same day: "more or less of a given people, or only a given people, feel free to do so"): an
+  all-dwarf hall, a camp of centaurs alone, a village with nobody but humans. Always
   with their people's line from *The peoples* in `art_source/gemini/event_pictures_prompts.md` (the winged have a **hawk's head**; "a winged man" alone came out as a gargoyle), and `art_source/gemini/peoples/winged.png` or `centaurs.png` attached.
 - **Every monster its own kit** (the owner, 2026-12-21): a stronger monster of a kind never does the weaker one's actions
   with bigger numbers. Every beast has three actions no other monster has (besides its plain blow), one to three

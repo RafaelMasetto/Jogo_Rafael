@@ -237,6 +237,31 @@ public class PicSense {
         return r;
     }
 
+    // Whether a picture is made of n big pixels across (the map's sheets: 256): how much stronger its colour steps repeat at that beat than at
+    // the others. A sheet on the grid gives 70 and more, one with finer pixels under 5 (measured 2026-12-24). 0 if it cannot be read.
+    public static double Beat(string path, int n) {
+        try {
+            using (MemoryStream ms = new MemoryStream(File.ReadAllBytes(path)))
+            using (Bitmap b = new Bitmap(ms)) {
+                int w = b.Width, h = b.Height; if (w < n * 3) return 0;
+                BitmapData d = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+                byte[] row = new byte[w * 4]; double[] g = new double[w - 1];
+                for (int y = 0; y < h; y += 2) {
+                    Marshal.Copy(d.Scan0 + y * d.Stride, row, 0, row.Length);
+                    for (int x = 0; x < w - 1; x++) for (int k = 0; k < 3; k++) g[x] += Math.Abs(row[x * 4 + 4 + k] - row[x * 4 + k]);
+                }
+                b.UnlockBits(d);
+                List<double> all = new List<double>(); double at = 0;
+                for (int f = n * 7 / 10; f <= n * 16 / 10; f++) {
+                    double re = 0, im = 0; for (int x = 0; x < g.Length; x++) { double t = 2 * Math.PI * f * x / w; re += g[x] * Math.Cos(t); im += g[x] * Math.Sin(t); }
+                    double m = Math.Sqrt(re * re + im * im); all.Add(m); if (f == n) at = m;
+                }
+                all.Sort(); return at / Math.Max(1e-9, all[all.Count / 2]);
+            }
+        }
+        catch { return 0; }
+    }
+
     // How alike this picture is to one that was attached to its prompt: 0 to about 4.5.
     public double Like(PicSense a) {
         double c = 0; for (int i = 0; i < 512; i++) c += Math.Sqrt(Colours[i] * a.Colours[i]);

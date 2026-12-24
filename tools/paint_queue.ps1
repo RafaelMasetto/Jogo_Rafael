@@ -292,14 +292,14 @@ function Get-Expected($Item) {
     $key = ''
     $b = [regex]::Match($Item.Prompt, '(?i)background pure (white)|pure (magenta|chroma green|white)(?: background| \(#)')
     if ($b.Success) { $key = ($b.Groups[1].Value + $b.Groups[2].Value).ToLower() -replace 'chroma ', '' }
-    return [pscustomobject]@{ Ratio = $ratio; Shape = $shape; Key = $key; Large = (Test-Large $Item); Grid = $(if ($key -and $Item.Grid) { $Item.Grid } else { '' }) }
+    return [pscustomobject]@{ Ratio = $ratio; Shape = $shape; Key = $key; Large = (Test-Large $Item); Pixels = $(if ($Item.Prompt -match 'exactly (\d+) pixels wide and \d+ pixels high, enlarged') { [int]$Matches[1] } else { 0 }); Grid = $(if ($key -and $Item.Grid) { $Item.Grid } else { '' }) }
 }
 
 function Get-PictureFacts([string]$Path) {
     # What PicSense (tools/paint_queue_watch.cs) sees in a picture, with Edge as Test-Ground asks for it. $null: cannot be read (WebP).
     $s = [PicSense]::Of($Path)
     if ($null -eq $s) { return $null }
-    return [pscustomobject]@{ Width = $s.Width; Height = $s.Height; Ratio = $s.Ratio; Grid = $s.Grid; Edge = @{ white = $s.White; magenta = $s.Magenta; green = $s.Green }; Sense = $s }
+    return [pscustomobject]@{ Width = $s.Width; Height = $s.Height; Ratio = $s.Ratio; Path = $Path; Grid = $s.Grid; Edge = @{ white = $s.White; magenta = $s.Magenta; green = $s.Green }; Sense = $s }
 }
 
 function Test-Ground($Edge, [string]$Key) {
@@ -316,6 +316,10 @@ function Get-Warnings($Facts, $Expected) {
     if ($Expected.Ratio -gt 0 -and [Math]::Abs($Facts.Ratio / $Expected.Ratio - 1) -gt 0.06) { $w += "Shape: the prompt asks for $($Expected.Shape), this is $($Facts.Width) x $($Facts.Height)." }
     if ($Expected.Large -and $Facts.Width * $Facts.Height -lt 2000000) { $w += "Small: a large picture was asked for, this is $($Facts.Width) x $($Facts.Height)." }
     if (-not (Test-Ground $Facts.Edge $Expected.Key)) { $w += $(if ($Expected.Key) { "Background: it should be plain $($Expected.Key) to the edges." } else { 'Background: the prompt asks for no flat magenta or green one. Another picture?' }) }
+    if ($Expected.Pixels -and $Facts.Path) {
+        $beat = [PicSense]::Beat($Facts.Path, $Expected.Pixels)
+        if ($beat -gt 0 -and $beat -lt 15) { $w += "Pixels: too fine or uneven, not $($Expected.Pixels) big ones across. Ask again." }
+    }
     if ($Expected.Grid -and $Facts.Grid -and $Facts.Grid -ne $Expected.Grid) { $w += "Count the pieces: $($Expected.Grid) asked, this looks like $($Facts.Grid)." }
     return $w
 }
@@ -565,6 +569,13 @@ function Invoke-SelfTest {
     $grid = New-Object System.Drawing.Bitmap(1200, 800); $gg = [System.Drawing.Graphics]::FromImage($grid); $gg.Clear([System.Drawing.Color]::White)
     foreach ($gx in 0..5) { foreach ($gy in 0..3) { $gg.FillRectangle([System.Drawing.Brushes]::Navy, $gx * 200 + 50, $gy * 200 + 50, 100, 100) } }
     $gp = Join-Path $tmp 'dl/grid.png'; $grid.Save($gp); $gg.Dispose(); $grid.Dispose()
+    foreach ($t in @(@(256, 'coarse'), @(1024, 'fine'))) {
+        $tiny = New-Object System.Drawing.Bitmap($t[0], $t[0]); $rnd = New-Object Random 5
+        for ($x = 0; $x -lt $t[0]; $x++) { for ($y = 0; $y -lt [Math]::Min(40, 10240 / $t[0]); $y++) { $v = $rnd.Next(256); $tiny.SetPixel($x, $y, [System.Drawing.Color]::FromArgb($v, $v, $v)) } }
+        $wide = New-Object System.Drawing.Bitmap(1024, 1024); $gw = [System.Drawing.Graphics]::FromImage($wide); $gw.InterpolationMode = 'NearestNeighbor'; $gw.PixelOffsetMode = 'Half'
+        $gw.DrawImage($tiny, 0, 0, 1024, 1024); $gw.Dispose(); $wide.Save((Join-Path $tmp "dl/$($t[1]).png")); $wide.Dispose(); $tiny.Dispose()
+    }
+    Check ([PicSense]::Beat((Join-Path $tmp 'dl/coarse.png'), 256) -gt 15 -and [PicSense]::Beat((Join-Path $tmp 'dl/fine.png'), 256) -lt 15) "the size of the pixels: $([PicSense]::Beat((Join-Path $tmp 'dl/coarse.png'), 256)), $([PicSense]::Beat((Join-Path $tmp 'dl/fine.png'), 256))"
     Check ([PicSense]::Of($gp).Grid -eq '6x4') "the pieces counted: $([PicSense]::Of($gp).Grid)"
     Check ([PicSense]::Of($gp).Like([PicSense]::Of($gp)) -gt [PicSense]::Of($gp).Like([PicSense]::Of($good))) 'a picture is most like itself'
 
@@ -1150,7 +1161,7 @@ function Update-Card($card) {
     if ($o) {
         $want = Get-Expected $o.Item
         $wrong = @(Get-Warnings $card.Facts $want)
-        $doubt = @($wrong | Where-Object { $_ -notlike 'Small*' })   # a small picture may still be the right one
+        $doubt = @($wrong | Where-Object { $_ -notlike 'Small*' -and $_ -notlike 'Pixels*' })   # a small picture may still be the right one
         if ($card.Chat -eq $o.Name -and $card.Sure -and $card.Download -and -not $doubt.Count) { $text = (@('Known: Download was clicked in its chat.') + $wrong) -join ' ' }
         elseif ($wrong.Count) { $text = $wrong -join ' '; $color = [System.Drawing.Color]::Firebrick }
         elseif ($card.Chat -and $card.Chat -eq $o.Name) { $text = 'Probably, by your clicks: look at it.'; $color = [System.Drawing.Color]::DarkOrange }

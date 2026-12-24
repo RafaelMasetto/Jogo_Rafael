@@ -728,7 +728,36 @@ func _clear_white(img: Image) -> Image:
 			continue
 		img.set_pixel(p.x, p.y, Color(0, 0, 0, 0))
 		stack.append_array([p + Vector2i.RIGHT, p + Vector2i.LEFT, p + Vector2i.DOWN, p + Vector2i.UP])
+	_clear_paper(img)
 	return img
+
+
+## The paper shut in by the figure (between an arm on the hip and the side: the elf woman reaching for an arrow, 2026-12-24), which the
+## white from outside does not reach: a patch of pure white this big (in the sheet's pixels) is no eye and no light on the skin.
+const PAPER := 30
+
+
+func _clear_paper(img: Image) -> void:
+	var seen := {}
+	for y in img.get_height():
+		for x in img.get_width():
+			var from := Vector2i(x, y)
+			if seen.has(from) or img.get_pixel(x, y).a < 0.5 or not _pure_white(img.get_pixel(x, y)):
+				continue
+			var patch: Array[Vector2i] = [from]
+			seen[from] = true
+			var i := 0
+			while i < patch.size():
+				for step in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+					var q: Vector2i = patch[i] + step
+					if q.x < 0 or q.y < 0 or q.x >= img.get_width() or q.y >= img.get_height() or seen.has(q) or img.get_pixelv(q).a < 0.5 or not _white(img.get_pixelv(q)):
+						continue
+					seen[q] = true
+					patch.append(q)
+				i += 1
+			if patch.size() >= PAPER:
+				for q in patch:
+					img.set_pixelv(q, Color(0, 0, 0, 0))
 
 
 ## Which pixels of a sheet are its background: the white reached from the edges of the picture or of a cell (the cells

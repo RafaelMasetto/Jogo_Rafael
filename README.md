@@ -2767,7 +2767,7 @@ shoot and topple as before. **A beast's own actions** (step 37) play clips of th
 action's `motion` in `GameData.ACTIONS`): so far Hamstring for every wolf but the grey, the warg's Drag down, the black spider's Web and the spitting spider's
 Blinding spit; a look whose clip is not painted yet plays its bite. **People's special moves** (step 25e, 2026-12-24) do too: `Paperdoll.SPECIAL_MOVES` names each action's clip by the
 weapon's kind (Ring the helm, the Headsman's cut, the Roundhouse, Hook shield, Break their nerve, Find the gap, Last kindness...), and `STRIKE_FRAMES` the frame it lands on, as painted; `SPECIAL_GUARDS`
-gives a stance its weapon's own guard (the sword's roof). An action plays its clip when all of the figure is painted for it, **the elf woman so far**, and the plain blow until then; a sheet baked later plays
+gives a stance its weapon's own guard (the sword's roof). An action plays its clip when all of the figure is painted for it, **the elf woman so far, her bow's shot and *Rain of arrows* among them**, and the plain blow until then; a sheet baked later plays
 with nothing to change. The Roundhouse is one swing, striking each of them as it goes round. **People** (step 25): a paper-doll set may have Gemini's action clips (`attack_slash`,
 `attack_thrust`, `attack_heavy`, `attack_shoot`, `death`, painted as "the same sheet with only X added" and baked by
 `tools/import_figure_actions.gd` from `art_source/gemini/figures/<set>/`); a person plays their weapon's blow

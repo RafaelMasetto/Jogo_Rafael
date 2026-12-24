@@ -331,11 +331,25 @@
 		"side": 32.0
 	},
 	"maul_nerve": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.05,
 		"gemini": true,
 		"twelve": true,
-		"above": 32,
+		"above": 32.0,
+		"side": 32.0
+	},
+	"bow_shoot": {
+		"frames": 12,
+		"time": 0.04,
+		"gemini": true,
+		"twelve": true,
+		"side": 32
+	},
+	"bow_rain": {
+		"frames": 12,
+		"time": 0.045,
+		"gemini": true,
+		"twelve": true,
 		"side": 32
 	}
 }

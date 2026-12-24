@@ -155,7 +155,7 @@ an attachment by its id (`Attachments.PLACES`). They can go into the game before
 
 ## The cities
 
-<!-- paint: art_source/gemini/world_map/cities_a.png | attach: art_source/gemini/world_map/refs/cities_a_256.png; art_source/gemini/world_map/parts_south.png | prefix: Create an image, square 1:1: the first attached picture drawn again as crisp, true pixel art, its pixels exactly as big as in the second attached sheet. | grid: 2x2 | note: again, only for the size of its pixels: the first came out too fine -->
+<!-- paint: art_source/gemini/world_map/cities_a.png | attach: art_source/gemini/world_map/refs/cities_a_256.png; art_source/gemini/world_map/parts_heartlands.png | prefix: Create an image, square 1:1: the first attached picture drawn again as crisp, true pixel art, its pixels exactly as big as in the second attached sheet. | grid: 2x2 | note: a third time, only for the size of its pixels: the second came out too fine as well -->
 > **This sheet once more, on the right pixels.** The first attached picture shows the very four pieces to paint, each in its cell, already at the right size of pixel but only shrunk by a machine: smeared, its small things broken. **Keep every piece, its place, its outline, its size and its colours, and draw it again by hand on that same coarse grid**: 256 big square pixels across the whole picture, 128 to a cell, not one detail finer than such a pixel. What the smearing broke is made whole and simpler: a pole, a rung, a beam is one whole pixel wide. A city house is a roof of three or four pixels and one dark pixel for a door: fewer, bigger houses than in the first. The second attached sheet shows how big the pixels are and how clean: copy none of its pieces.
 >
 > [the true pixels above]
@@ -267,7 +267,9 @@ and the camp when it sinks or has been sacked.
 >
 > They must **not** look like: whole villages, one house painted five times, the pieces of the attached sheets, toys.
 
-<!-- paint: art_source/gemini/world_map/parts_west.png | attach: art_source/gemini/map_pilot/attachments_a.png; art_source/gemini/world_map/settle_west.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the two attached sheets. Copy none of their pieces. | grid: 5x5 | note: west: 25 small parts to stand round its settlements. It waits for settle_west -->
+<!-- paint: art_source/gemini/world_map/parts_west.png | attach: art_source/gemini/world_map/refs/parts_west_256.png; art_source/gemini/world_map/parts_heartlands.png | prefix: Create an image, square 1:1: the first attached picture drawn again as crisp, true pixel art, its pixels exactly as big as in the second attached sheet. | grid: 5x5 | note: again, only for the size of its pixels: the first came out too fine -->
+> **This sheet once more, on the right pixels.** The first attached picture shows the very twenty-five pieces to paint, each in its cell, already at the right size of pixel but only shrunk by a machine: smeared, its small things broken. **Keep every piece, its place, its outline, its size and its colours, and draw it again by hand on that same coarse grid**: 256 big square pixels across the whole picture, 51 to a cell, not one detail finer than such a pixel. What the smearing broke is made whole and simpler: a pole, a rung, a beam is one whole pixel wide. The second attached sheet shows how big the pixels are and how clean: copy none of its pieces.
+>
 > [the true pixels above]
 >
 > [the standing things above]
@@ -312,7 +314,9 @@ and the camp when it sinks or has been sacked.
 >
 > They must **not** look like: whole villages, one house painted five times, the pieces of the attached sheets, toys.
 
-<!-- paint: art_source/gemini/world_map/parts_desert.png | attach: art_source/gemini/map_pilot/attachments_a.png; art_source/gemini/world_map/settle_desert.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the two attached sheets. Copy none of their pieces. | grid: 5x5 | note: desert: 25 small parts to stand round its settlements. It waits for settle_desert -->
+<!-- paint: art_source/gemini/world_map/parts_desert.png | attach: art_source/gemini/world_map/refs/parts_desert_256.png; art_source/gemini/world_map/parts_heartlands.png | prefix: Create an image, square 1:1: the first attached picture drawn again as crisp, true pixel art, its pixels exactly as big as in the second attached sheet. | grid: 5x5 | note: again, only for the size of its pixels: the first came out too fine -->
+> **This sheet once more, on the right pixels.** The first attached picture shows the very twenty-five pieces to paint, each in its cell, already at the right size of pixel but only shrunk by a machine: smeared, its small things broken. **Keep every piece, its place, its outline, its size and its colours, and draw it again by hand on that same coarse grid**: 256 big square pixels across the whole picture, 51 to a cell, not one detail finer than such a pixel. What the smearing broke is made whole and simpler: a pole, a rung, a beam is one whole pixel wide. The second attached sheet shows how big the pixels are and how clean: copy none of its pieces.
+>
 > [the true pixels above]
 >
 > [the standing things above]
@@ -413,7 +417,9 @@ and the camp when it sinks or has been sacked.
 >
 > They must **not** look like: the eight of the first attached sheet, villages, sixteen huts.
 
-<!-- paint: art_source/gemini/world_map/attach_dwarf_elf.png | attach: art_source/gemini/map_pilot/attachments_a.png; art_source/gemini/world_map/settle_peoples.png; art_source/gemini/world_map/attach_regions.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the first attached sheet. Copy none of its pieces. | grid: 4x4 | note: dwarves above (rows 1 and 2), elves below (rows 3 and 4). It waits for the peoples' settlements -->
+<!-- paint: art_source/gemini/world_map/attach_dwarf_elf.png | attach: art_source/gemini/world_map/refs/attach_dwarf_elf_256.png; art_source/gemini/world_map/attach_regions.png | prefix: Create an image, square 1:1: the first attached picture drawn again as crisp, true pixel art, its pixels exactly as big as in the second attached sheet. | grid: 4x4 | note: again, only for the size of its pixels: the first came out too fine -->
+> **This sheet once more, on the right pixels.** The first attached picture shows the very sixteen pieces to paint, each in its cell, already at the right size of pixel but only shrunk by a machine: smeared, its small things broken. **Keep every piece, its place, its outline, its size and its colours, and draw it again by hand on that same coarse grid**: 256 big square pixels across the whole picture, 64 to a cell, not one detail finer than such a pixel. What the smearing broke is made whole and simpler: a pole, a rung, a beam is one whole pixel wide. The second attached sheet shows how big the pixels are and how clean: copy none of its pieces.
+>
 > [the true pixels above]
 >
 > [the standing things above]
@@ -439,7 +445,9 @@ and the camp when it sinks or has been sacked.
 >
 > They must **not** look like: human farms, fairy houses, dungeons, the pieces of the attached sheets.
 
-<!-- paint: art_source/gemini/world_map/attach_winged_centaur.png | attach: art_source/gemini/map_pilot/attachments_a.png; art_source/gemini/world_map/settle_peoples.png; art_source/gemini/world_map/attach_regions.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the first attached sheet. Copy none of its pieces. | grid: 4x4 | note: the winged above (rows 1 and 2), centaurs below (rows 3 and 4). It waits for the peoples' settlements -->
+<!-- paint: art_source/gemini/world_map/attach_winged_centaur.png | attach: art_source/gemini/world_map/refs/attach_winged_centaur_256.png; art_source/gemini/world_map/attach_regions.png | prefix: Create an image, square 1:1: the first attached picture drawn again as crisp, true pixel art, its pixels exactly as big as in the second attached sheet. | grid: 4x4 | note: again, only for the size of its pixels: the first came out too fine -->
+> **This sheet once more, on the right pixels.** The first attached picture shows the very sixteen pieces to paint, each in its cell, already at the right size of pixel but only shrunk by a machine: smeared, its small things broken. **Keep every piece, its place, its outline, its size and its colours, and draw it again by hand on that same coarse grid**: 256 big square pixels across the whole picture, 64 to a cell, not one detail finer than such a pixel. What the smearing broke is made whole and simpler: a pole, a rung, a beam is one whole pixel wide. The second attached sheet shows how big the pixels are and how clean: copy none of its pieces.
+>
 > [the true pixels above]
 >
 > [the standing things above]

@@ -43,6 +43,15 @@ $MANNEQUIN = 'Create an image, 16:9: the attached sprite sheet (the first pictur
 # (2026-12-24: with a flat silhouette of the elf woman, no skin, on a real person and LIES on its back, and only hair added to it, Gemini refused
 # three of the death's four hair sheets, I can't generate unsafe images. So the figure is a costume dummy in every prompt, and where its clothes
 # are painted already (DRESSED on a sheet) the hair goes over a dressed one, tools/dress_mannequin.py.)
+# (The same evening it refused the last two over the dressed dummy too: a coat all of one green reads as none. So where a figure lies down (STAND on
+# a sheet) the hair goes on a wig stand, tools/dress_mannequin.py --stand: head, arms and a quilted top, no legs, no skin, no face; and the prompt speaks of a wig.)
+$STAND = 'Create an image, 16:9: the attached sprite sheet (the first picture) redrawn exactly as it is, keep the background pure white: the same 24 pictures of a wig stand, the same cells, pixel for pixel, the same size and position in every cell. The wig stand is a shop''s puppet cut out of flat card in two greens only: a plain round head with pointed ears, two arms, and a short quilted top with diamond stitching; it ends there, below the top is nothing but white, and nothing is ever added there. In each cell the stand is tilted or set down another way. Keep it exactly as it is wherever it shows: the same two flat greens, no shading, no features, no other colour on it. Add only one thing: {THING}, the one that sits on the same green stand in the second attached picture, drawn in its own colours with its own dark outline, crisp pixel art, worn on the head in all 24 cells, the same length and the same shape every time, following the tilt of the head and trailing a little behind its movement. Its strands fall as in the second picture: some behind the near shoulder and arm, one in front. In cells 9 to 12 (the last four of the second row) the stand is laid on its side, the head at the left: there the wig is on the head all the same, turned with it, its loose ends spread flat beside it at the bottom, never hanging upward or sideways in the air. '
+$WIGS = @{
+  'hair-hair-1-long-silver' = 'a wig of long, straight, silver-white hair with cool grey shadows, smooth over the crown, falling loose to the small of the back, one thinner lock before the ear'
+  'hair-hair-2-golden-braid' = 'a wig of golden hair drawn smooth over the crown and gathered behind the ear into one thick braid that hangs down over the near shoulder, bound at its end with a dark thong'
+  'hair-hair-3-black-topknot' = 'a wig of straight blue-black hair, a round knot as big as a fist tied high at the back of the crown with a grey band under it, the rest falling loose and straight behind the near shoulder to the elbow, and one long thin lock before the ear, hanging down the front to the end of the quilted top'
+  'hair-hair-4-wavy-auburn' = 'a wig of thick, wavy, dark auburn hair, red-brown in the light and nearly black in its folds, swept over the brow to one side, falling in heavy waves behind the near shoulder to the elbow, and one curling lock before the ear, down to the collar'
+}
 $MANNEQUIN_TAIL = 'Nothing on the added thing is green: no green tint, no green reflection, no green shadow or rim of light on it, and no white outline around it; where it covers the figure, the figure does not show through. Which hand is which: the figure faces the viewer, so its RIGHT hand is the one on the LEFT side of the picture and its LEFT hand the one on the right side. Every frame shows it: none left empty. Change nothing else: not a pose, not a hand, not the dummy''s greens, not the background. Keep the background pure white.'
 # What every sheet so far taught about weapons (the owner, 2026-12-18: keep the corrections, so each sheet gets better):
 # a blade cut at the cell's top or laid across her head (the greatsword's first painting), a level sweep shown flat-on
@@ -294,7 +303,7 @@ Rows 3 and 4: ringing the enemy''s helm with the flail, a level swing at the hei
   # Sheets 10 to 12 (the plan's sheets 23, 19 and 20), written 2026-12-22: the owner wants as much art in the game as can be before a test
   # campaign. The death first (nine pictures, and she no longer topples like a plank), then the bows and the crossbow, which she
   # shoots standing still today. The death ends lying down, so three of the grid's sentences (FIT) do not hold for it.
-  @{ FOLDER = 'body'; TITLE = 'Sheet 10: the death, and the punch'; MANNEQUIN = $true; DRESSED = $true
+  @{ FOLDER = 'body'; TITLE = 'Sheet 10: the death, and the punch'; MANNEQUIN = $true; DRESSED = $true; STAND = $true
     NOTE = 'The plan''s sheet 23 (`body/`): the death every fighter needs (Play dead plays it too), and the fists of whoever has no weapon. No weapon and no shield is painted on it: the fallen let go of theirs. She is hit, clutches at it, her knees go, she kneels, tips over to the left and rolls onto her back; the last frame stays on the field for the rest of the battle, so it is the one that matters most. Look at frames 8 to 12 first: a body cut by the cell''s edge, or drawn smaller than she stands, is painted again.'
     FIT = @(
       ,@('{P} feet on the same ground line in every cell of a row.', '{P} feet on the same ground line in every cell of a row (in frames 9 to 12 of the first move {S} LIES along that same line).')
@@ -389,6 +398,11 @@ foreach ($sh in $SHEETS) {
   foreach ($w in ($P.WORN + $P.HAIR)) {
     # Hair goes over the dressed dummy where there is one.
     $dressed = $sh.DRESSED -and $w[0].StartsWith('hair-')
+    if ($dressed -and $sh.STAND) {
+      L; L "**``$dir/$($w[0]).png``**  attach: ``$dir/actions_mannequin_stand.png``, then ``refs/$($P.SET)_$($w[0])_stand.png``"
+      L; L (Quote ($STAND.Replace('{THING}', $WIGS[$w[0]]) + 'Nothing on the wig is green: no green tint, no green reflection, no green shadow or rim of light on it, and no white outline around it; where it covers the stand, the stand does not show through. Every cell shows it: none left empty. Change nothing else: not a tilt, not an arm, not the greens, not the background. Keep the background pure white.'))
+      continue
+    }
     if ($dressed) { L; L "**``$dir/$($w[0]).png``**  attach: ``$dir/actions_mannequin_dressed.png``, then ``refs/$($P.SET)_$($w[0])_dressed.png``" }
     else { L; L "**``$dir/$($w[0]).png``**  attach: ``$over``, then ``refs/$($P.SET)_$($w[0]).png``" }
     # A spinning sheet (BACK, 2026-12-18): the mannequin is flat, so Gemini cannot see where she turns away; the 7b roundhouse's

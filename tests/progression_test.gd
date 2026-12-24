@@ -1554,7 +1554,7 @@ func _test_art() -> void:
 	move_sheets.append_array(Paperdoll.SPECIAL_GUARDS.values())
 	_check(move_sheets.all(func(clip): return baked_clips.has(clip)), "every special move has a sheet to be painted on")
 	var own_moves := {"war_maul": {"daze": 8, "break_their_nerve": 7}, "greatsword": {"overhead_cut": 9}, "war_axe": {"roundhouse": 5},
-		"axe": {"hook_shield": 10}, "club": {"daze": 8}, "flail": {"daze": 8}, "dagger": {"find_the_gap": 8, "last_kindness": 9}}
+		"axe": {"hook_shield": 10}, "club": {"daze": 8}, "flail": {"daze": 8}, "dagger": {"find_the_gap": 8, "last_kindness": 9}, "bow": {"rain_of_arrows": 8}, "goblin_bow": {"rain_of_arrows": 8}}
 	for weapon in own_moves:
 		elf_woman.set_gear("right_hand", weapon)
 		var moves_of := PixelArt.unit_animations(elf_woman, GameData.TEAM_PLAYER)
@@ -1562,6 +1562,9 @@ func _test_art() -> void:
 			var move: Dictionary = moves_of.get(id, {})
 			_check(int(move.get("frames", 0)) == 12 and int(move.get("strike", 0)) == own_moves[weapon][id] and move.get("texture") != moves_of["attack"]["texture"],
 				"an elf woman's %s: %s has its own twelve frames and lands on frame %d" % [weapon, id, own_moves[weapon][id]])
+	elf_woman.set_gear("right_hand", "bow")
+	var shot: Dictionary = PixelArt.unit_animations(elf_woman, GameData.TEAM_PLAYER)["attack"]
+	_check(int(shot["frames"]) == 12 and int(shot.get("strike", 0)) == 8, "she draws her bow in twelve frames, and the arrow leaves on the eighth")
 	elf_woman.set_gear("right_hand", "sword")
 	var fencer := PixelArt.unit_animations(elf_woman, GameData.TEAM_PLAYER)
 	_check(int(fencer.get("guard", {}).get("frames", 0)) == 12 and int(fencer.get("guard", {}).get("hold", 0)) == 4,

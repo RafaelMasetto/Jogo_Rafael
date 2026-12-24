@@ -3046,8 +3046,9 @@ Portuguese texts run about a third longer than English ones, so a window must ne
   offsets) so they follow when the canvas changes size; anything placed by code listens to the viewport's
   `size_changed` (or the HUD root's `resized`) and places itself again.
 - Map windows (`WorldHUD._open_modal()`) get a wished size; they grow to fit their content, up to the screen
-  minus `UIStyle.MODAL_MARGIN`, and scroll beyond that. The battle's end window scrolls the same way. A window
-  that scrolls is widened by its bar and `UIStyle.SCROLL_BAR_GAP`, so the bar never covers its content; scroll
+  minus `UIStyle.MODAL_MARGIN`, and scroll beyond that. The battle's end window scrolls the same way. A map window
+  always has room for its bar and `UIStyle.SCROLL_BAR_GAP` beside its content, whether it scrolls or not. **A window's width must never depend on
+  its height**: when it was widened only for the bar, a text one line longer in the narrow window looped until the game crashed; scroll
   bars are drawn in the windows' wood and brass (`UIStyle.make_theme()`).
 - Text is drawn smoothed (`UIStyle.smooth_text()` on each HUD's root): the project draws with the nearest pixel,
   and on a canvas scaled by a fraction (a 1366x768 screen, a window smaller than 1280x720) text drawn so loses

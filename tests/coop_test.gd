@@ -35,6 +35,7 @@ func _ready() -> void:
 	_test_level_ups_text()
 	_test_setup_screen()
 	_test_windows()
+	await _test_windows_settle()
 	_test_words_from_afar()
 	_test_starts_from_afar()
 	await _test_at_the_door()
@@ -249,6 +250,54 @@ func _test_windows() -> void:
 	_check(give != null and give.text == "Hand to Bia", "a button hands them over")
 	give.pressed.emit()
 	_check(Game.company[0].player == 1, "to the other player")
+	map.free()
+
+
+## A map window must come to rest whatever its text (2026-12-24: "Everybody has bears" crashed the game, a line of its story fitting only beside the
+## scroll bar: the window grew wider for the bar, needed it no more, grew narrow, and so on without end). The words that did it, then stories
+## that begin at another word each time, so their lines break elsewhere, from a few lines to more than the screen holds.
+func _test_windows_settle() -> void:
+	Game.new_campaign()
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	var turns := [0]
+	var refit := Callable(hud, "_queue_place_modal")
+	var count := func() -> void:
+		turns[0] += 1
+		if turns[0] > 60 and hud._modal_box.minimum_size_changed.is_connected(refit):
+			hud._modal_box.minimum_size_changed.disconnect(refit)  # it goes round and round: stop it before it takes the test down with it
+	hud._modal_panel.resized.connect(count)
+	var words := ("A steward in good boots walks twice round Ansa, at the length of a spear, and then a third time. There are bears. Everybody has bears. "
+		+ "It would be gold for this, today, and no questions about where it has been sleeping, and guests at the end of the month. ").repeat(20).split(" ", false)
+	var stories: Array = ["A steward in good boots walks twice round Ansa, at the length of a spear, and then a third time.\n\"House Zlatogor has a pit,\" he says, \"and a wall round it, and guests at the end of the month. There are bears. Everybody has bears. It would be 350 gold for this, today, and no questions about where it has been sleeping.\"\nMatthias Crooktooth says nothing, and winds the leash once more round the hand."]
+	for start in 40:
+		for n in [30, 55, 80, 105, 130, 700]:
+			stories.append(" ".join(words.slice(start, start + n)))
+	var restless: Array = []
+	var widths := {}
+	var scrolled := 0
+	for story in stories:
+		turns[0] = 0
+		hud._open_modal(WorldHUD.EVENT_SIZE, "event")
+		var picture := Control.new()
+		picture.custom_minimum_size = WorldHUD.EVENT_PICTURE
+		hud._modal_box.add_child(picture)
+		var page := UIStyle.parchment()
+		page.add_child(UIStyle.wrapped_label(story, 15, UIStyle.TEXT))
+		hud._modal_box.add_child(page)
+		for i in 4:
+			hud._modal_box.add_child(UIStyle.button("Choice", WorldHUD.EVENT_PICTURE.x))
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if turns[0] > 60:
+			restless.append(str(story).length())
+			hud._modal_box.minimum_size_changed.connect(refit)
+		widths[hud._modal_panel.size.x] = true
+		scrolled += int(hud._modal_scroll.get_v_scroll_bar().visible)
+	_check(restless.is_empty(), "every window comes to rest (%d of %d never did: stories of %s letters)" % [restless.size(), stories.size(), restless.slice(0, 12)])
+	_check(widths.size() == 1, "and is as wide with its scroll bar as without it: %s" % [widths.keys()])
+	_check(scrolled > 10 and scrolled < stories.size() - 50, "short stories and long ones: %d of %d scroll" % [scrolled, stories.size()])
 	map.free()
 
 

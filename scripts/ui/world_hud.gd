@@ -1937,7 +1937,7 @@ func _queue_place_modal() -> void:
 
 
 ## Sizes the window: at least its asked-for size, as big as its content needs, never bigger
-## than the screen (then its content scrolls); centered.
+## than the screen (then its content scrolls); centered. Its width must never depend on its height.
 func _place_modal() -> void:
 	_modal_place_queued = false
 	var margin := Vector2(UIStyle.MODAL_MARGIN, UIStyle.MODAL_MARGIN)
@@ -1945,10 +1945,10 @@ func _place_modal() -> void:
 	var most := screen - margin * 2.0
 	var frame := _modal_panel.get_theme_stylebox("panel").get_minimum_size()
 	var content := _modal_box.get_combined_minimum_size() + frame
-	# Too tall: the content scrolls, and the window is widened by the bar and its gap, so the bar never lies over
-	# the content (the settlement's Accept buttons sat under it).
-	if content.y > most.y:
-		content.x += _modal_scroll.get_v_scroll_bar().get_combined_minimum_size().x + UIStyle.SCROLL_BAR_GAP
+	# Room for the scroll bar and its gap beside the content (the settlement's Accept buttons sat under it), whether it
+	# shows or not. Widening the window only when it did made some texts loop until the game crashed (2026-12-24): in the
+	# narrow window a line more, so the bar; in the window widened for it a line less, so no bar; and narrow again.
+	content.x += _modal_scroll.get_v_scroll_bar().get_combined_minimum_size().x + UIStyle.SCROLL_BAR_GAP
 	var want := _modal_size.max(content).min(most)
 	_modal_panel.size = want
 	# A content too wide to shrink keeps the panel wider than asked: keep its left edge on screen.

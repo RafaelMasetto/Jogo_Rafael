@@ -218,6 +218,14 @@ func _ready() -> void:
 	elif Game.open_menu.begins_with("encounter") or Game.open_menu.begins_with("muster") or Game.open_menu.begins_with("laid") or Game.open_menu.begins_with("lair") or Game.open_menu == "game_over":
 		_open_test_window(Game.open_menu)
 		Game.open_menu = ""
+	elif Game.open_menu == "company_centaur":  # step 45a, for the screenshots: a centaur first in the company, dressed, and more in the stash
+		Game.open_menu = ""
+		var horse := Combatant.create_recruit("steppe_runner", Game.rng, "centaur")
+		horse.set_gear("barding", "mail_trapper")
+		horse.set_gear("hooves", "spiked_shoes")
+		Game.company.push_front(horse)
+		Game.stash.append_array(["plate_barding", "saddlebags", "light_shoes", "war_shoes", "leather_leggings"])
+		open_company()
 	elif Game.open_menu in ["company", "skills", "pet", "pet_skills"]:  # (pet, step 43a: the page of the first member's animal, with --pets)
 		var tree := Game.open_menu == "skills"
 		var animal := Game.open_menu.begins_with("pet")

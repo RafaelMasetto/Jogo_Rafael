@@ -1059,7 +1059,7 @@ func worn_points() -> int:
 
 ## The order a battle's lost body points come off the pieces: the body armor first, then the legs, the feet and the hands
 ## (step 33e). The head's layer is the helmet alone (step 20b).
-const WEAR_ORDER := ["chest", "legs", "feet", "hands"]
+const WEAR_ORDER := ["chest", "legs", "feet", "barding", "hooves", "hands"]
 
 
 # ---- step 20b: two layers, head and body
@@ -1247,6 +1247,8 @@ func misfit_reason(item_id: String) -> String:
 ## Why the item cannot be used ("" if it can).
 func equip_block_reason(item_id: String) -> String:
 	var slot := GameData.item_slot(item_id)
+	if GameData.is_centaur_gear(item_id) and not has_slot(slot):
+		return Loc.t("Made for a horse's half: only a centaur can wear it.")  # step 45a
 	if slot != "" and not has_slot(slot):
 		return Loc.t("%s has nowhere to wear that.") % display_name
 	if slot != "" and not GameData.item_fits(item_id, body_type()):
@@ -1303,8 +1305,21 @@ func has_bag() -> bool:
 	return has_slot("usable")
 
 
+## Step 45a: how many things it holds: saddlebags add to it.
+func bag_size() -> int:
+	return GameData.BAG_SIZE + int(GameData.item(gear("barding")).get("bag", 0))
+
+
 func bag_full() -> bool:
-	return bag.size() >= GameData.BAG_SIZE
+	return bag.size() >= bag_size()
+
+
+## Step 45a: what no longer fits in the bag, the last things first, taken out of it: [{"id", "lost"}, ...].
+func bag_spill() -> Array:
+	var out: Array = []
+	while bag.size() > bag_size():
+		out.append(bag.pop_back())
+	return out
 
 
 ## The item ids in the bag, in order.
@@ -1385,12 +1400,13 @@ func wear_to_bag(slot: String) -> bool:
 	if slot == "right_hand" or gear(slot) == "" or not has_bag() or bag_full():
 		return false
 	var lost := int(armor_wear.get(slot, 0))
-	return bag_put(unequip(slot), lost)
+	bag.append({"id": unequip(slot), "lost": lost})  # (step 45a: saddlebags make their own bag too small: Game._spill_bag)
+	return true
 
 
 ## Strong warbands sometimes show up with better gear (and leave it as loot).
 ## The slots roll in this order, the one from before the seven slots, so a seeded warband stays the same.
-const UPGRADE_ORDER := ["right_hand", "chest", "head", "left_hand", "legs", "feet", "hands", "accessory"]
+const UPGRADE_ORDER := ["right_hand", "chest", "head", "left_hand", "legs", "feet", "hands", "accessory", "barding", "hooves"]  # (step 45a: the centaurs' last)
 
 
 func upgrade_gear(rng: RandomNumberGenerator, chance: float) -> void:
@@ -1420,6 +1436,8 @@ func gear_to_grade(grade: int, rng: RandomNumberGenerator, lift := 0.0) -> void:
 	var maker := GameData.race_maker(race_id)
 	for slot in UPGRADE_ORDER:
 		var id := gear(slot)
+		if id == "" and slot == "barding" and grade >= 1 and has_slot(slot):
+			id = str(GameData.ARMOR_PATHS["barding"][0])  # step 45a: as everybody's trousers give way to leg armor from Quality up
 		if id == "" or GameData.is_unique(id):
 			continue
 		var g := grade + (1 if lift > 0.0 and rng.randf() < lift else 0)
@@ -2054,7 +2072,7 @@ func blow_fatigue() -> int:
 ## Step 19d: what a tile walked costs them in fatigue (less with Quick feet), never below 1.
 func step_fatigue() -> int:
 	var free := clampf(skill_modf("no_step_fatigue"), 0.0, 1.0)  # step 22b: a Tunnel-digger on hills; step 18f: Light step
-	var cost := maxi(1, GameData.STEP_FATIGUE + skill_mod("step_fatigue"))
+	var cost := maxi(1, GameData.STEP_FATIGUE + skill_mod("step_fatigue") - int(GameData.item(gear("hooves")).get("step", 0)))  # (step 45a: light shoes)
 	return roundi(cost * (1.0 - free))  # step 35a: Light step fading with the Load
 
 
@@ -2407,7 +2425,7 @@ static func from_dict(d: Dictionary) -> Combatant:
 		m.set_gear("left_hand", "")
 	# Saves from before legs and feet were items (version 18 or older): everyone was drawn in their race's
 	# trousers and boots, so they put them on now (weightless, no armor: no stat moves).
-	if not (saved_gear is Dictionary and (saved_gear.has("legs") or saved_gear.has("feet"))):
+	if not (saved_gear is Dictionary and (saved_gear.has("legs") or saved_gear.has("feet") or saved_gear.has("hooves"))):
 		m.put_on_basic_pair()
 	# Saves without shields (version 3 or older): those of a class with a shield get theirs,
 	# and base initiative goes up by its weight (the battle one stays as before).

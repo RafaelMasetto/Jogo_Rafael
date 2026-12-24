@@ -17,7 +17,6 @@ monster_leash_icons_prompts.md
 breeds_sheets_prompts.md
 peoples_own_prompts.md
 peoples_own_icons_prompts.md
-centaur_barding_prompts.md
 world_map_2_prompts.md
 centaur_gear_2_prompts.md
 gemini_figures_pilot_prompts.md

@@ -434,8 +434,8 @@ func _test_bag() -> void:
 
 ## The seven slots (step 8a): the tables, the bodies that have them and the saves that carry them.
 func _test_slots() -> void:
-	_check(GameData.GEAR_SLOTS.size() == 9 and GameData.GEAR_SLOTS.all(func(s): return GameData.SLOT_NAMES.has(s)), "nine slots (23h-1: the usable item; 33e: the hands), each with a name")
-	_check(GameData.BODY_TYPES["humanoid"] == GameData.GEAR_SLOTS, "a humanoid has all eight")
+	_check(GameData.GEAR_SLOTS.size() == 11 and GameData.GEAR_SLOTS.all(func(s): return GameData.SLOT_NAMES.has(s)), "nine slots (23h-1: the usable item; 33e: the hands), each with a name")
+	_check(GameData.BODY_TYPES["humanoid"] == GameData.GEAR_SLOTS.filter(func(s): return s != "barding" and s != "hooves"), "a humanoid has all but a centaur's two")
 	for id in GameData.ARMORS:
 		_check(GameData.GEAR_SLOTS.has(GameData.item_slot(id)) and GameData.item_slot(id) != "right_hand", "%s goes in a known slot" % id)
 	for id in GameData.WEAPONS:
@@ -455,7 +455,7 @@ func _test_slots() -> void:
 	m.set_gear("head", "")
 	_check(not m.equipment.has("head"), "an empty slot leaves the dictionary")
 	m.set_gear("head", "hood")
-	_check(m.gear("head") == "hood" and m.gear_slots() == GameData.GEAR_SLOTS, "set_gear puts it on; a man has every slot")
+	_check(m.gear("head") == "hood" and m.gear_slots() == GameData.BODY_TYPES["humanoid"], "set_gear puts it on; a man has nine slots")
 	var copy := Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
 	_check(copy.equipment == m.equipment and not m.to_dict().has("weapon_id"), "the equipment goes through a save whole, without the old fields")
 	var junk := m.to_dict()
@@ -477,13 +477,14 @@ func _test_slots() -> void:
 		"a version 17 save loads into the new slots")
 	_check(loaded.initiative == m.initiative, "an old save keeps its initiative")
 	_test_legs_and_feet()
+	_test_barding()  # step 45a
 	_test_accessories()
 	_test_icons_and_missing_art()
 
-	# A centaur has no legs or feet; a beast changes nothing but keeps its fangs.
+	# A centaur has a barding and hooves in place of legs and feet (step 45a); a beast changes nothing but keeps its fangs.
 	var centaur := Combatant.create("spearman", rng, false, "centaur")
 	_check(centaur.body_type() == "centaur" and not centaur.has_slot("legs") and not centaur.has_slot("feet")
-		and centaur.has_slot("accessory") and centaur.has_slot("usable") and centaur.gear_slots().size() == 7, "a centaur has seven slots (23h-1: the usable item; 33e: the hands)")
+		and centaur.has_slot("barding") and centaur.has_slot("hooves") and centaur.gear_slots().size() == 9, "a centaur has nine slots too")
 	_check(centaur.can_equip("chainmail") and centaur.unequip("legs") == "", "a centaur wears a chest piece, has no legs to undress")
 	var wolf := Combatant.create("wolf", rng, true)
 	_check(wolf.body_type() == "beast" and wolf.gear_slots().is_empty() and GameData.is_natural(wolf.gear("right_hand")), "a wolf keeps its fangs and has no slots")
@@ -496,14 +497,84 @@ func _test_slots() -> void:
 	_check(wolf_copy != null and wolf_copy.gear("right_hand") == wolf.gear("right_hand"), "a saved wolf keeps its fangs")
 
 
+## Step 45a: what a centaur wears on the horse's half: who can, what it is worth beside a person's legs and feet, the wear, the bag, old saves.
+func _test_barding() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 451
+	var horse := Combatant.create("spearman", rng, false, "centaur")
+	var man := Combatant.create("spearman", rng, false, "human")
+	_check(horse.gear("hooves") == "plain_shoes" and horse.gear("barding") == "" and horse.gear("legs") == "" and horse.gear("feet") == "", "born in plain shoes, and nothing else")
+	for id in GameData.ARMORS:
+		var theirs := GameData.is_centaur_gear(id)
+		if theirs and not GameData.is_basic(id):
+			_check(horse.can_equip(id) and not man.can_equip(id) and man.equip_block_reason(id).contains("only a centaur"), "%s: a centaur's alone" % id)
+			_check(not GameData.gear_for_sale().has(id) and GameData.item_details(id).contains("only a centaur"), "%s: in no shop's common stock, and it says whose it is" % id)
+		if ["legs", "feet"].has(GameData.item_slot(id)):
+			_check(not horse.can_equip(id) and not theirs, "%s: no centaur's" % id)
+	# Each barding is a person's legs and feet of the grade together.
+	for i in 4:
+		var id := str(GameData.ARMOR_PATHS["barding"][i])
+		var legs := str(GameData.ARMOR_PATHS["legs"][i])
+		var feet := str(GameData.ARMOR_PATHS["feet"][i])
+		for key in ["armor", "fatigue"]:
+			_check(int(GameData.item(id)[key]) == int(GameData.item(legs)[key]) + int(GameData.item(feet)[key]), "%s: %s of %s and %s together" % [id, key, legs, feet])
+	# A whole kit of a grade weighs and holds on a centaur what it does on a person.
+	for grade in range(1, 4):
+		var loads: Array = []
+		for c in [Combatant.create("spearman", rng, false, "human"), Combatant.create("spearman", rng, false, "centaur")]:
+			c.gear_to_grade(grade, rng)
+			loads.append([c.armor_load(), c.total_armor() - c.skill_mod("armor")])
+		_check(loads[0] == loads[1], "grade %d: the same Load and armor on both (%s)" % [grade, loads])
+	# Its points are the body's, after the chest's.
+	horse.set_gear("chest", "chainmail")
+	horse.set_gear("barding", "mail_trapper")
+	var chest := int(GameData.item("chainmail")["armor"])
+	_check(horse.body_armor() >= chest + 50 and horse.armor_breakdown().contains("Mail trapper 50"), "the body's armor, and it is told: %s" % horse.armor_breakdown())
+	horse.wear_armor(chest + 10)
+	_check(horse.piece_left("chest") == 0 and horse.piece_left("barding") == 40, "the chest wears down first, then the barding")
+	horse.armor_wear.clear()
+	# The shoes.
+	var walk := horse.step_fatigue()
+	horse.set_gear("hooves", "light_shoes")
+	_check(horse.step_fatigue() == maxi(1, walk - 1), "light shoes: a tile costs 1 fatigue less")
+	# The saddlebags: two places more, and what no longer fits goes to the stash.
+	Game.stash.clear()
+	Game.stash_wear.clear()
+	Game.company = [horse]
+	horse.bag.clear()
+	horse.set_gear("barding", "saddlebags")
+	for id in ["axe", "dagger", "club", "helmet", "hood"]:
+		_check(horse.bag_put(id), "%s in the saddlebags" % id)
+	_check(horse.bag_full() and horse.bag_size() == 5 and man.bag_size() == GameData.BAG_SIZE, "five, no more")
+	_check(Combatant.from_dict(JSON.parse_string(JSON.stringify(horse.to_dict()))).bag.size() == 5, "five through a save")
+	Game.stash = ["mail_trapper"]
+	_check(Game.equip_from_stash(horse, 0) and horse.bag_ids() == ["axe", "dagger", "club"] and Game.stash.has("hood") and Game.stash.has("helmet") and Game.stash.has("saddlebags"), "a trapper on: the last two and the bags to the stash: %s" % [Game.stash])
+	horse.set_gear("barding", "saddlebags")
+	Game.stash.clear()
+	_check(Game.wear_to_bag(horse, "barding") and horse.bag.size() == 3 and Game.stash == ["saddlebags"] and horse.gear("barding") == "", "into their own bag, already full: they end in the stash, and are not lost")
+	# Older saves: plain shoes, no barding. Shoes taken off stay off.
+	var old := horse.to_dict()
+	old["equipment"].erase("barding")
+	old["equipment"].erase("hooves")
+	var back := Combatant.from_dict(old)
+	_check(back.gear("hooves") == "plain_shoes" and back.gear("barding") == "", "a centaur of an older save")
+	horse.set_gear("hooves", "")
+	_check(Combatant.from_dict(horse.to_dict()).gear("hooves") == "", "barefoot stays barefoot")
+	Game.company = []
+	Game.stash.clear()
+
+
 ## Legs and feet are items (step 8b): everyone's basic pair, the better ones, saves, markets and the figure.
 func _test_legs_and_feet() -> void:
 	for id in GameData.ARMORS:
 		var a: Dictionary = GameData.ARMORS[id]
 		if GameData.is_basic(id):
-			_check(["legs", "feet"].has(a["slot"]) and int(a["armor"]) == 0 and int(a["fatigue"]) == 0, "%s: basic, no fatigue, no armor" % id)
+			_check(["legs", "feet", "hooves"].has(a["slot"]) and int(a["armor"]) == 0 and int(a["fatigue"]) == 0, "%s: basic, no fatigue, no armor" % id)
 	for race_id in GameData.RACES:
 		var pair := GameData.basic_pair(race_id)
+		if race_id == "centaur":
+			_check(pair == {"hooves": "plain_shoes"} and GameData.is_basic("plain_shoes"), "a centaur is born shod (step 45a)")
+			continue
 		_check(GameData.item_slot(pair["legs"]) == "legs" and GameData.item_slot(pair["feet"]) == "feet"
 			and GameData.is_basic(pair["legs"]) and GameData.is_basic(pair["feet"]), "%s: a basic pair of legs and feet" % race_id)
 	var stats := {"leather_leggings": [15, 2], "mail_chausses": [30, 8], "hobnailed_boots": [12, 3]}  # step 33b-1: armor x3
@@ -1160,8 +1231,9 @@ func _test_art() -> void:
 	# (2026-12-22: orcs' and goblins' armor and grave clothes fit only their own, so one of them wears those.)
 	var makers := {"orc": Combatant.create("orc_warrior", rng, true, "orc"), "goblin": Combatant.create("goblin_skirmisher", rng, true, "goblin"),
 		"undead": Combatant.create("skeleton", rng, true, "skeleton")}
+	var horse := Combatant.create("spearman", rng, false, "centaur")  # step 45a
 	for id in ids:
-		var who: Combatant = m if GameData.fits_race(id, m.race_id) else makers[GameData.item(id)["faction"]]
+		var who: Combatant = horse if GameData.is_centaur_gear(id) else m if GameData.fits_race(id, m.race_id) else makers[GameData.item(id)["faction"]]
 		if GameData.item_slot(id) == "left_hand":
 			who.equip("sword")  # shield only with a one-handed weapon
 		who.equip(id)
@@ -1849,11 +1921,12 @@ func _test_company_ui() -> void:
 		equip.pressed.emit()
 	_check(m.gear("right_hand") == "axe" and Game.stash == ["sword"], "clicking Equip swaps the weapon")
 	# Seven compact slot rows; Remove only on what is worn, never on the right hand.
-	var rows := GameData.GEAR_SLOTS.map(func(slot): return screen.find_child("Slot_" + slot, true, false))
+	var slots := m.gear_slots()
+	var rows := slots.map(func(slot): return screen.find_child("Slot_" + slot, true, false))
 	_check(rows.all(func(r): return r != null), "the sheet has a row for each of the eight slots")
 	if rows.all(func(r): return r != null):
 		for i in rows.size():
-			var slot: String = GameData.GEAR_SLOTS[i]
+			var slot: String = slots[i]
 			var has_remove: bool = _find_button(rows[i], "Remove") != null
 			_check(has_remove == (slot != "right_hand" and m.gear(slot) != ""), "slot %s: Remove only on worn gear, never the right hand" % slot)
 		_check(_has_label(rows[4], "Wool trousers") and _has_label(rows[5], "Leather boots") and _has_label(rows[6], "—"), "trousers and boots on the legs and feet rows, a dash for the empty accessory")

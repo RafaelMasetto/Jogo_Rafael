@@ -492,7 +492,7 @@ func _build_gear(m: Combatant) -> Control:
 		row.add_child(_item_icon(id, 24))
 		var slot_label := UIStyle.label(GameData.slot_name(slot), 13, EMPTY_SLOT_COLOR if empty else UIStyle.MUTED)
 		slot_label.custom_minimum_size.x = 92
-		if slot == "usable" or slot == "hands":  # step 23h-1 (33e: the hands): a new slot, explained
+		if ["usable", "hands", "barding", "hooves"].has(slot):  # step 23h-1 (33e: the hands): a new slot, explained
 			slot_label.tooltip_text = Glossary.tip(slot)
 			slot_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(slot_label)
@@ -522,7 +522,7 @@ func _build_gear(m: Combatant) -> Control:
 				var bag := UIStyle.small_button(tr("To bag"), 80)
 				bag.name = "ToBag_" + slot
 				bag.disabled = m.bag_full()
-				bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), GameData.BAG_SIZE] if bag.disabled \
+				bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), m.bag_size()] if bag.disabled \
 					else tr("Puts it in %s's bag, to swap in battle (%d AP).") % [m.display_name, GameData.BAG_SWAP_AP]
 				bag.pressed.connect(_wear_to_bag.bind(slot))
 				UIStyle.deed(bag, "wear_to_bag", m)
@@ -752,7 +752,7 @@ func _build_bag(m: Combatant) -> Control:
 	row.name = "Bag"
 	row.add_theme_constant_override("separation", 6)
 	row.custom_minimum_size.y = 28
-	var head := UIStyle.label(tr("Bag (%d of %d)") % [m.bag.size(), GameData.BAG_SIZE], 13, UIStyle.MUTED if not m.bag.is_empty() else EMPTY_SLOT_COLOR)
+	var head := UIStyle.label(tr("Bag (%d of %d)") % [m.bag.size(), m.bag_size()], 13, UIStyle.MUTED if not m.bag.is_empty() else EMPTY_SLOT_COLOR)
 	head.name = "BagHead"
 	head.custom_minimum_size.x = 124
 	head.tooltip_text = Glossary.tip("bag")
@@ -1195,7 +1195,7 @@ func _build_stash(m: Combatant) -> Control:
 			var bag := UIStyle.small_button(tr("To bag"), 90)
 			bag.name = "StashToBag_%d" % i
 			bag.disabled = m.bag_full()
-			bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), GameData.BAG_SIZE] if bag.disabled \
+			bag.tooltip_text = tr("The bag is full (%d of %d).") % [m.bag.size(), m.bag_size()] if bag.disabled \
 				else tr("Puts it in %s's bag, to swap in battle (%d AP).") % [m.display_name, GameData.BAG_SWAP_AP]
 			bag.pressed.connect(_stash_to_bag.bind(i))
 			UIStyle.deed(bag, "stash_to_bag", m)

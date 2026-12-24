@@ -222,7 +222,7 @@ static func item_icon(id: String) -> Image:
 				img = _layer(from, parts[0][0], parts[0][1])
 		"left_hand":
 			img = shield_picture(item)
-		"accessory", "hands", "usable":  # step 33f-2: the gloves' painted icons too; 42c: the flasks', once painted
+		"accessory", "hands", "usable", "barding", "hooves":  # step 33f-2: the gloves' painted icons too; 42c: the flasks', once painted; 45a: the centaurs' own
 			var path := ITEM_ICON_DIR + id + ".png"
 			if ResourceLoader.exists(path):
 				img = _rgba((load(path) as Texture2D).get_image())

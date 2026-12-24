@@ -642,6 +642,21 @@ func _test_peoples_own() -> void:
 	_check(not hits.call(pet, foe).has("own_people"), "peoples: a man's coursers")
 	man.data.race_id = "centaur"
 	_check(hits.call(pet, foe)["own_people"] == GameData.OWN_PEOPLE_HIT and b.mech.nerve_of(pet) == nerve + GameData.OWN_PEOPLE_RESOLVE, "peoples: a centaur's do better")
+	# Step 45a: war shoes: whoever a centaur's Trample pushes is off balance.
+	man.data.skills.append("trample")
+	man.data.set_gear("hooves", "war_shoes")
+	_place(man, Vector2i(12, 6))
+	_place(foe, Vector2i(13, 6))
+	for u in b.units:
+		if u != man and u != foe and u.cell.y >= 5 and u.cell.y <= 7:
+			_place(u, Vector2i(u.cell.x, 13))
+	foe.data.set_gear("hooves", "")
+	foe.heels = false
+	man.trampled = false
+	man.steps_taken = GameData.TRAMPLE_TILES
+	owed = foe.ap_penalty
+	await b._origin_on_hit(man, foe, false, false)
+	_check(man.trampled and foe.cell == Vector2i(14, 6) and foe.ap_penalty == owed + GameData.SWEEP_AP, "war shoes: trampled, pushed and off balance")
 	b.queue_free()
 	await get_tree().process_frame
 	Game.debug_pets = []

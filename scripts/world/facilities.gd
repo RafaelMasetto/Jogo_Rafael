@@ -238,6 +238,8 @@ static func trade_of(id: String) -> String:
 		return "bowyer" if bool(GameData.WEAPONS[id].get("ranged", false)) or GameData.is_thrown(id) else "weaponsmith"
 	if GameData.item_ammo(id) != "":
 		return "bowyer"
+	if GameData.is_centaur_gear(id):  # step 45a: shoes are the market's
+		return "" if GameData.item_slot(id) == "hooves" else "armourer" if Trade.item_ware(id) == "iron" else "leatherworker"
 	if GameData.armor_path(id) == "light_armor" or LEATHER_PIECES.has(id):
 		return "leatherworker"
 	match GameData.item_slot(id):

@@ -145,7 +145,8 @@ extends RefCounted
 ## begin from the wealth and the places they have.
 ## v78: the fighting pit (step 42f, Pit): a town's "bouts", "pit_day" and "pit_fought"; older saves' pits lay out their first bouts on the next visit.
 ## v79: the peoples' own animals (step 43f): four kinds more in "pet", "pets" and a town's "kennel", which an older game would drop; older saves need nothing.
-const SAVE_VERSION := 79
+## v80: the centaurs' own slots (step 45a): "barding" and "hooves" in their gear; an older save's centaurs get plain shoes and no barding.
+const SAVE_VERSION := 80
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

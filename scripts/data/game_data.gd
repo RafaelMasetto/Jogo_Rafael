@@ -1509,6 +1509,29 @@ const ARMORS := {
 	"hobnailed_boots": {"slot": "feet", "name": "Hobnailed boots", "armor": 12, "fatigue": 3, "price": 35},
 	"plate_greaves": {"slot": "legs", "name": "Plate greaves", "armor": 48, "fatigue": 12, "price": 360, "late": true},  # step 23b
 	"sabatons": {"slot": "feet", "name": "Sabatons", "armor": 26, "fatigue": 6, "price": 190, "late": true},  # step 23b
+	# Step 45a, a centaur's own (docs/centaur_gear.md): the barding on the horse's half, each piece worth a person's legs and feet of its grade together, and the shoes.
+	# "slows": the free tiles of the Gallop it takes; "bag": the places it adds to the bag; "step": the fatigue each tile costs less; "holds": nothing pushes them;
+	# "stumbles": whom their Trample pushes is off balance.
+	"padded_trapper": {"slot": "barding", "name": "Padded trapper", "armor": 27, "fatigue": 5, "price": 80,
+		"desc": "Quilted linen over the back and the flanks, tied under the belly, with somebody's old blue shirt for a patch."},
+	"leather_barding": {"slot": "barding", "name": "Boiled leather barding", "armor": 38, "fatigue": 9, "price": 155,
+		"desc": "Oxblood plates of boiled leather, laced so that they slide over one another at a gallop."},
+	"mail_trapper": {"slot": "barding", "name": "Mail trapper", "armor": 50, "fatigue": 13, "price": 280,
+		"desc": "A coat of mail for the half that has no arms to lift a shield."},
+	"plate_barding": {"slot": "barding", "name": "Plate barding", "armor": 74, "fatigue": 18, "price": 550, "late": true, "slows": 1,
+		"desc": "Fluted steel over shoulder, flank and rump, edged in brass. The ground hears it coming."},
+	"the_fordkeeper": {"slot": "barding", "name": "The Fordkeeper", "armor": 90, "fatigue": 16, "price": 1500, "slows": 1,
+		"unique": true, "loot_only": true,
+		"story": "Made for a mare of the eastern steppe who stood in a ford for a day and a night, alone, while her herd crossed behind her. The river left its line on the steel, and no smith has been able to polish it out."},
+	"saddlebags": {"slot": "barding", "name": "Saddlebags", "armor": 3, "fatigue": 2, "price": 60, "bag": 2,
+		"desc": "Two bags of brown leather, a rolled blanket and a copper pan. Nobody has ever asked a centaur to carry them twice."},
+	"plain_shoes": {"slot": "hooves", "name": "Plain shoes", "armor": 0, "fatigue": 0, "price": 0, "basic": true},
+	"light_shoes": {"slot": "hooves", "name": "Light shoes", "armor": 0, "fatigue": 0, "price": 90, "step": 1,
+		"desc": "Thin, bright and filed to nothing, for those who mean to be elsewhere by evening."},
+	"spiked_shoes": {"slot": "hooves", "name": "Spiked shoes", "armor": 3, "fatigue": 1, "price": 110, "holds": true,
+		"desc": "Four square spikes to a shoe. Ice, mud and other people's shoulders are all the same to them."},
+	"war_shoes": {"slot": "hooves", "name": "War shoes", "armor": 6, "fatigue": 2, "price": 160, "stumbles": true,
+		"desc": "Heavy as a mace head, with a bar across the heel. They are not made for the road."},
 	# Step 33e: the hands (gloves and gauntlets, a slot of their own, the owner 2026-12-19), a path of five grades. Their
 	# points count with the body's, as the legs' and feet's do. Drawn as an icon (PixelArt.glove_image) until 33f's art.
 	"leather_gloves": {"slot": "hands", "name": "Leather gloves", "armor": 9, "fatigue": 1, "price": 30, "look": "leather",
@@ -1680,11 +1703,11 @@ const BONUS_STATS := ["resolve", "initiative"]
 ## The eight places a unit wears gear, in the order the sheets show them. Weapons go in the right hand,
 ## shields in the left, body armor on the chest ("slot" on each item of ARMORS). Step 23h-1: the usable item ("usable"),
 ## the quivers' place from 23h-2 on.
-## Step 33e: the hands (gloves and gauntlets), after the feet.
-const GEAR_SLOTS := ["right_hand", "left_hand", "head", "chest", "legs", "feet", "hands", "accessory", "usable"]
+## Step 33e: the hands (gloves and gauntlets), after the feet. Step 45a: a centaur has a barding and hooves in place of legs and feet (BODY_TYPES).
+const GEAR_SLOTS := ["right_hand", "left_hand", "head", "chest", "legs", "feet", "barding", "hooves", "hands", "accessory", "usable"]
 const SLOT_NAMES := {
 	"right_hand": "Right hand", "left_hand": "Left hand", "head": "Head", "chest": "Chest",
-	"legs": "Legs", "feet": "Feet", "hands": "Hands", "accessory": "Accessory", "usable": "Usable item",
+	"legs": "Legs", "feet": "Feet", "barding": "Barding", "hooves": "Hooves", "hands": "Hands", "accessory": "Accessory", "usable": "Usable item",
 }
 ## Step 23h-1, the bag: how many items of any kind each person carries besides what they wear (Combatant.bag), the AP a
 ## swap of one with what they hold costs in battle (Battle.swap_from_bag), and the slots a swap may change in battle
@@ -1697,7 +1720,7 @@ const BAG_BATTLE_SLOTS := ["right_hand", "left_hand", "usable"]
 ## An item may list the bodies it "fit"s ("fit": ["humanoid"]); without it, it fits any body with its slot.
 const BODY_TYPES := {
 	"humanoid": ["right_hand", "left_hand", "head", "chest", "legs", "feet", "hands", "accessory", "usable"],
-	"centaur": ["right_hand", "left_hand", "head", "chest", "hands", "accessory", "usable"],
+	"centaur": ["right_hand", "left_hand", "head", "chest", "barding", "hooves", "hands", "accessory", "usable"],
 	"beast": [],
 	"object": [],  # a cargo wagon wears nothing
 }
@@ -1724,6 +1747,7 @@ const UPGRADES := {
 	"helmet": "kettle_hat", "kettle_hat": "sallet", "sallet": "barbute",
 	"spangenhelm": "closed_helmet", "closed_helmet": "bascinet", "bascinet": "great_helm",
 	"leather_gloves": "riveted_gloves", "riveted_gloves": "mail_mittens", "mail_mittens": "plate_gauntlets",
+	"padded_trapper": "leather_barding", "leather_barding": "mail_trapper", "mail_trapper": "plate_barding",  # step 45a
 	"splinted_leggings": "mail_chausses", "mail_chausses": "plate_greaves",
 	"iron_toed_boots": "splinted_boots", "splinted_boots": "sabatons",
 	"buckler": "steel_buckler", "steel_buckler": "spiked_buckler", "spiked_buckler": "duellists_buckler",
@@ -1826,6 +1850,7 @@ const ARMOR_PATHS := {
 	"hands": ["leather_gloves", "riveted_gloves", "mail_mittens", "plate_gauntlets", "the_saints_hands"],
 	"legs": ["leather_leggings", "splinted_leggings", "mail_chausses", "plate_greaves", "the_marchers_greaves"],
 	"feet": ["hobnailed_boots", "iron_toed_boots", "splinted_boots", "sabatons", "the_long_road"],
+	"barding": ["padded_trapper", "leather_barding", "mail_trapper", "plate_barding", "the_fordkeeper"],  # step 45a
 	"buckler": ["buckler", "steel_buckler", "spiked_buckler", "duellists_buckler", "the_masters_buckler"],
 	"round_shield": ["wooden_shield", "iron_rimmed_shield", "reinforced_shield", "bossed_war_shield", "the_sea_kings_board"],
 	"heater": ["board_heater", "painted_heater", "heater_shield", "knights_heater", "the_last_blazon"],
@@ -1837,7 +1862,7 @@ const ARMOR_PATHS := {
 ## Step 33e: what each armor path's pieces are called in an item's summary ("closed helmet (Quality), ...").
 const ARMOR_KIND_NAMES := {
 	"light_armor": "light armor", "medium_armor": "medium armor", "heavy_armor": "heavy armor",
-	"open_helmet": "open helmet", "closed_helmet": "closed helmet", "hands": "gloves", "legs": "leg armor", "feet": "boots",
+	"open_helmet": "open helmet", "closed_helmet": "closed helmet", "hands": "gloves", "legs": "leg armor", "feet": "boots", "barding": "barding", "hooves": "horseshoes",
 	"buckler": "buckler", "round_shield": "round shield", "heater": "heater shield", "tower_shield": "tower shield",
 	"amulet": "amulet", "ring": "ring", "medallion": "medallion",
 }
@@ -3692,7 +3717,7 @@ const WORN_WEAPON_DAMAGE := 0.75
 ## branches work by it: Light at full up to LOAD_LIGHT_MAX, Medium from there to LOAD_HEAVY_MIN - 1, Heavy from
 ## LOAD_HEAVY_MIN; each band widened on both sides by the fighter's Room, (Endurance - 100) / ROOM_STEP within
 ## ±ROOM_MAX (strength gives room: it only widens as they grow); outside it a skill fades over LOAD_FADE, to nothing.
-const LOAD_SLOTS := ["chest", "head", "legs", "feet", "hands"]
+const LOAD_SLOTS := ["chest", "head", "legs", "feet", "barding", "hooves", "hands"]
 const LOAD_LIGHT_MAX := 21  # step 35b: 25 and 43 at first; moved so the Quality kits fall where they look (the owner)
 const LOAD_HEAVY_MIN := 36
 const LOAD_FADE := 10
@@ -5370,6 +5395,8 @@ static func item_summary(id: String) -> String:
 	if helm_ranged_hit(id) != 0:  # step 33e
 		text += ", " + Loc.t("%d to hit with shots and throws") % helm_ranged_hit(id)
 		text += ", " + Loc.t("%d sight") % helm_sight(id)  # step 34a
+	if horse_text(id) != "":
+		text += ", " + horse_text(id)  # step 45a
 	if kind != "":
 		text = kind + ", " + text
 	elif a.has("type"):
@@ -5644,8 +5671,11 @@ static func is_basic(id: String) -> bool:
 
 
 ## The basic legs and feet a race is born in: {"legs": id, "feet": id}.
+## Step 45a: a centaur's are the shoes it stands in: {"hooves": id}.
 static func basic_pair(race_id: String) -> Dictionary:
 	var r := race(race_id)
+	if str(r.get("body", "")) == "centaur":
+		return {"hooves": "plain_shoes"}
 	return {"legs": str(r.get("legs", "wool_trousers")), "feet": str(r.get("feet", "leather_boots"))}
 
 
@@ -5683,6 +5713,12 @@ static func item_details(id: String) -> String:
 		lines.append(Loc.t("A closed helmet: more armor, but its narrow sight costs %d to hit with every shot and throw (%d for a Masterwork or Named one, with a better visor).") \
 			% [absi(CLOSED_HELM_RANGED_HIT), absi(CLOSED_HELM_RANGED_HIT_FINE)])
 		lines.append(Loc.t("In battle its wearer sees %d tiles less far (%d for a Masterwork or Named one).") % [absi(SIGHT_CLOSED_HELM), absi(SIGHT_CLOSED_HELM_FINE)])  # step 34a
+	if horse_tip(id) != "":
+		lines.append(horse_tip(id))  # step 45a
+	if is_centaur_gear(id):
+		if item_slot(id) == "barding":
+			lines.append(Loc.t("Barding: its armor counts with the body's, after the chest's."))
+		lines.append(Loc.t("Made for a horse's half: only a centaur can wear it.") + ("" if is_basic(id) or is_loot_only(id) else " " + Loc.t("Sold where centaurs live; elsewhere hardly ever, and only in cities and castles.")))
 	if item_slot(id) == "hands":
 		lines.append(Loc.t("Gloves and gauntlets: their armor counts with the body's, as the legs' and the feet's does."))
 	if LOAD_SLOTS.has(item_slot(id)) and int(item(id).get("fatigue", 0)) > 0:  # step 35a
@@ -5706,6 +5742,8 @@ static func item_details(id: String) -> String:
 		lines.append(fit_tip(id))
 	if is_late(id) and maker != "":
 		lines.append(Loc.t("Their legendary grade: only their deadly and legendary warbands carry it."))
+	elif is_late(id) and is_centaur_gear(id):
+		lines.append(Loc.t("Masterwork: sold from Hard times on, by the armourers of rich settlements of centaurs and now and then by castles' quartermasters."))  # step 45a
 	elif is_late(id):  # step 23b; step 42b
 		var who := Facilities.trade_of(id)
 		lines.append(Loc.t("Masterwork: sold from Hard times on, by castles' quartermasters and, in rich settlements, by the %s; worn by the deadly and legendary warbands.") % Facilities.name_of(who).to_lower() if who != "" \
@@ -5760,10 +5798,11 @@ static func is_rare(id: String) -> bool:
 static var _for_sale: Array = []
 
 
-## Step 42b: every piece of gear somebody may sell: neither fangs, everyday clothes, what only the field gives, nor quivers.
+## Step 42b: every piece of gear somebody may sell: neither fangs, everyday clothes, what only the field gives, nor quivers (nor, step 45a, what only a centaur
+## can wear, which is laid out apart: Town.lay_barding).
 static func gear_for_sale() -> Array:
 	if _for_sale.is_empty():
-		_for_sale = (WEAPONS.keys() + ARMORS.keys()).filter(func(id): return not is_natural(id) and not is_loot_only(id) and not is_basic(id) and item_ammo(id) == "" and not is_flask(id))
+		_for_sale = (WEAPONS.keys() + ARMORS.keys()).filter(func(id): return not is_natural(id) and not is_loot_only(id) and not is_basic(id) and item_ammo(id) == "" and not is_flask(id) and not is_centaur_gear(id))
 	return _for_sale
 
 
@@ -5937,12 +5976,14 @@ static func grade_tip(id: String) -> String:
 			step = Loc.t("it defends better, and costs more.")
 		"accessory":
 			step = Loc.t("its bonus is greater, and it costs more.")
-		"chest", "head", "legs", "feet", "hands":
+		"chest", "head", "legs", "feet", "hands", "barding":
 			step = Loc.t("it holds more, and costs more.")
 	var text := Loc.t("Grade: %s, %d of %d (%s). Each grade up is a clear step: %s") \
 		% [grade_name(grade), GRADES.find(grade) + 1, GRADES.size(), ", ".join(names), step]
 	if is_rare(id) and not is_loot_only(id) and not is_late(id):  # step 33e: the accessories
 		text += " " + (Loc.t("Sold now and then in towns, cities and castles.") if grade == "common" else Loc.t("Sold now and then by castles' quartermasters."))
+	elif is_centaur_gear(id):
+		pass  # step 45a: where it is sold is said for all of it (item_details)
 	elif is_heavy_body(id) and not is_loot_only(id) and not is_late(id):  # step 35c
 		text += " " + Loc.t("Heavy body armor: sold only by the armourers of cities and castles, and by quartermasters.")
 	elif not is_loot_only(id) and not is_late(id):
@@ -5966,7 +6007,43 @@ static func is_heavy_body(id: String) -> bool:
 
 ## Step 35c: whether a piece is worn for its armor points, and so priced by them.
 static func priced_by_armor(id: String) -> bool:
-	return int(item(id).get("armor", 0)) > 0 and item_slot(id) in ["chest", "head", "legs", "feet", "hands"]
+	return int(item(id).get("armor", 0)) > 0 and (item_slot(id) in ["chest", "head", "legs", "feet", "hands"] or armor_path(id) == "barding")
+
+
+## Step 45a: made for a centaur's horse half: nobody else can wear it, so it takes nobody else's place in a shop (Town.lay_barding).
+static func is_centaur_gear(id: String) -> bool:
+	return item_slot(id) in ["barding", "hooves"]
+
+
+## Step 45a: what a barding or a shoe does besides its armor, in a few words ("" for nothing), and in full.
+static func horse_text(id: String) -> String:
+	var a := item(id)
+	if a.has("slows"):
+		return Loc.t("%d free tile less") % int(a["slows"])
+	if a.has("bag"):
+		return Loc.t("%d more places in the bag") % int(a["bag"])
+	if a.has("step"):
+		return Loc.t("%d fatigue less a tile") % int(a["step"])
+	if a.has("holds"):
+		return Loc.t("cannot be pushed")
+	if a.has("stumbles"):
+		return Loc.t("Trample knocks off balance")
+	return ""
+
+
+static func horse_tip(id: String) -> String:
+	var a := item(id)
+	if a.has("slows"):
+		return Loc.t("Its weight takes %d of the %d tiles a centaur gallops for no AP each turn; the free tiles a skill gives them stay.") % [int(a["slows"]), GALLOP_FREE_STEPS]
+	if a.has("bag"):
+		return Loc.t("The bag holds %d things instead of %d. Taken off, whatever no longer fits goes to the stash.") % [BAG_SIZE + int(a["bag"]), BAG_SIZE]
+	if a.has("step"):
+		return Loc.t("Each tile they move costs %d fatigue less, down to 1.") % int(a["step"])
+	if a.has("holds"):
+		return Loc.t("Nothing pushes them back, drags them or swings them round.")
+	if a.has("stumbles"):
+		return Loc.t("Whoever their Trample pushes back is off balance too: %d AP lost on their next turn. Trample is a skill of the centaurs' own; for one who has not learned it, these shoes are only armor.") % SWEEP_AP
+	return ""
 
 
 ## Step 33e: what kind of armor, shield or accessory a piece is, in words ("closed helmet", "round shield", "ring"), "" for
@@ -5981,7 +6058,7 @@ static func armor_kind(id: String) -> String:
 				key = "%s_armor" % str(a.get("type", ""))
 			"head":
 				key = "closed_helmet" if is_closed_helm(id) else "open_helmet"
-			"hands", "legs", "feet":
+			"hands", "legs", "feet", "hooves":
 				key = str(a["slot"])
 			"left_hand":
 				key = {"buckler": "buckler", "wooden": "round_shield", "reinforced": "round_shield", "heater": "heater",

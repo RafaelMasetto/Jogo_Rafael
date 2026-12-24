@@ -717,7 +717,7 @@ func _test_armor_grades() -> void:
 		"the price's tooltip says an armor's worth goes by its points")
 	# Every piece people make is on a path, but the clothes (the tunic, the hood, the basic pair) and the quivers.
 	for id in GameData.ARMORS:
-		if GameData.is_basic(id) or id in ["tunic", "hood"] or GameData.item_slot(id) == "usable":
+		if GameData.is_basic(id) or id in ["tunic", "hood", "saddlebags"] or ["usable", "hooves"].has(GameData.item_slot(id)):
 			_check(GameData.item_grade(id) == "", "%s has no grade" % id)
 		elif str(GameData.item(id).get("faction", "")) == "":
 			_check(on_paths.has(id), "%s, a piece people make, is on a path" % id)
@@ -932,7 +932,7 @@ func _test_named_pieces() -> void:
 		_check(GameData.item_details(id).contains("One of a kind"), "%s says it is one of a kind" % id)
 		_check(GameData.is_loot_only(id) and not GameData.is_late(id), "%s is never sold" % id)
 		_check(PixelArt.item_texture(id) != null, "%s has an icon" % id)
-	_check(slots.size() == 8, "named pieces for every slot but the usable item (33f: the legs and feet too) (%s)" % [slots.keys()])
+	_check(slots.size() == 9, "named pieces for every slot but the usable item and the hooves (33f: the legs and feet too; 45a: the barding) (%s)" % [slots.keys()])
 	var city := Town.new()
 	city.kind = "city"
 	var sold := false

@@ -230,7 +230,7 @@ static func fill_market(t: Town, rng: RandomNumberGenerator, day: int, stage: in
 ## The pieces of a group people make and markets sell, of these grades.
 static func pieces(group: String, grades: Array) -> Array:
 	return (GameData.WEAPONS.keys() + GameData.ARMORS.keys()).filter(func(id): return in_group(id, group) and grades.has(GameData.item_grade(id)) \
-		and not GameData.is_loot_only(id) and not GameData.is_unique(id) and not GameData.is_natural(id))
+		and not GameData.is_loot_only(id) and not GameData.is_unique(id) and not GameData.is_natural(id) and not GameData.is_centaur_gear(id))
 
 
 static func _grades_sold(t: Town) -> Array:

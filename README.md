@@ -659,8 +659,8 @@ orders sent between them, so a battle has to come out the same on each from the 
   Blood fury. Sheet C (2026-12-17) gives the Bows, Crossbows, Shield and steel and Two weapons branches their emblems,
   and sheet D the six actions of step 18g-2 their pictures (Cast the net, Dirt in the eyes, Set a snare, Bitter draught,
   Play dead, Wind rider), cut as whole scenes too.
-- **Gear**: each mercenary has **eight slots**: **right hand** (the weapon), **left hand** (a shield, if the
-  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet**, an **accessory** and, since step 23h-1, a
+- **Gear**: each mercenary has **nine slots**: **right hand** (the weapon), **left hand** (a shield, if the
+  weapon is one-handed), **head**, **chest** (body armor), **legs**, **feet**, **hands**, an **accessory** and, since step 23h-1, a
   **usable item** (the quivers, below; its row's tooltip says what it is for). The armor points of
   every piece add up into a second layer of health that blows wear down (step 20a-1, below the weapons' table). Every piece but the accessories, weapons and shields
   too, has a **fatigue** (step 19b, it was *weight*): together they take that much off the wearer's **fatigue pool**
@@ -676,9 +676,16 @@ orders sent between them, so a battle has to come out the same on each from the 
   but no market sells or buys them and they never drop as loot. Leather leggings, mail chausses and hobnailed
   boots are better, and the figure shows what is worn (humans in their own art; the other peoples in their basic
   pieces recoloured until theirs is made).
-- **Bodies**: the body decides the slots. People have all eight; centaurs have no legs or feet to dress; beasts
+- **Bodies**: the body decides the slots. People have nine; centaurs have as many, a barding and hooves in place of the legs and feet (below); beasts
   (wolves, spiders) change nothing and keep their fangs as a natural weapon. An item can be made to fit only some
   bodies.
+- **The centaurs' own slots** (step 45a, `docs/centaur_gear.md`; the owner: "they must have somewhat different slots than others"): **barding** and **hooves** (`GameData.is_centaur_gear`), which nobody else can wear, as they wear no legs nor boots.
+  - **Barding**, one path of five grades, each piece worth a person's legs and feet of its grade together, in armor and weight, so the same kit gives a centaur the same Load and armor as anybody: **padded trapper** (Common, armor 27, fatigue 5, 80 gold), **boiled leather** (38, 9, 155), **mail trapper** (50, 13, 280), **plate**
+    (74, 18, 550) and the Named **The Fordkeeper** (90, 16). Plate, the Named one too, takes **one of the Gallop's two free tiles**. Its armor is the body's, worn down after the chest's. In the same slot, **saddlebags** (armor 3, 60 gold): the bag holds 5 things instead of 3; without them, what no longer fits goes to the stash.
+  - **Shoes**, kinds and not grades: the plain ones everybody is born in; **light** (90 gold: each tile 1 fatigue less), **spiked** (110: nothing pushes, drags or swings them round), **war shoes** (160: whoever their Trample pushes is off balance too).
+  - **Sold where centaurs live** (`Town.lay_barding`): in every market of theirs padded trappers, saddlebags and two kinds of shoes; at their armourers and leatherworkers a piece or two by the settlement's wealth. A harness camp at work puts one or two better bardings in its settlement's market. In other cities and castles, one piece one time in
+    five. All of it on top of the stock, never in the place of a piece for everybody. The Fordkeeper lies only in the hoards found by a company that has a centaur.
+  - Their icons are painted (2026-12-24); on the figure the barding does not show yet (45c). **Measured**: eight centaurs in Professional gear carried a Load of 17 where people had 30; now 30. Against *Very strong* bandits (12 battles) they won 10 before and after, with 5.9 of 8 standing at the end instead of 4.7 (people: 11, 5.7).
 - **Whose armor fits whom** (the owner, 2026-12-22; `GameData.fits_race`): body armor, helmets, legs and boots are cut for a
   body. The company wears the free peoples' own and **the undead's** (they were people once), but for the rotted grave
   wrappings and grave cap; **orcs' and goblins' armor fits only orcs and goblins** (far too big, far too small) and is loot to
@@ -1385,7 +1392,7 @@ AP taken back.
   Leaving an enemy's side still gives a free attack; if it hits up there, the winged lands on the next tile of the
   path where it can. Only flies in light armor (gambeson, leather or none): winged who would wear chainmail come in leather.
   In heavier armor, they go on foot (the sheet says so).
-- **Gallop** (centaurs): the movement tooltip shows how many tiles are free. Centaurs take up 1 tile, like everyone else.
+- **Gallop** (centaurs; 2 tiles, 1 in plate barding): the movement tooltip shows how many tiles are free. Centaurs take up 1 tile, like everyone else.
 - **Settlements' people**: besides humans, each village, town and city has a more common race, which shows up
   **4 times more** in the tavern. It depends on the surrounding terrain: mountains draw dwarves, forests draw elves,
   hills draw the winged and open fields draw centaurs. Each race is the people of at least one settlement.
@@ -1602,6 +1609,7 @@ and how many blows it holds (step 19e).
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
+- Version 80 is for the centaurs' own slots (step 45a): `"barding"` and `"hooves"` in a centaur's `"equipment"`. An older save's centaurs get plain shoes and no barding.
 - Version 79 is for the peoples' own animals (step 43f): four kinds more, which an older game would drop. Older saves need nothing.
 - Version 78 is for the fighting pit (step 42f): a town's `"bouts"`, `"pit_day"` and `"pit_fought"`. Older saves' pits lay out their first bouts on the next visit.
 - Version 77 is for wealth that moves (step 42e): a town's `"roots"`, `"fortune"`, `"fortune_day"`, `"works"`, `"shut"`, `"seen_places"` and `"seen_wealth"`. Older saves' settlements begin from the wealth and the places they have, all of them known where the company has been.
@@ -2547,7 +2555,7 @@ tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolle
                               its tooltip), step 21b's breakdowns (every stat of forty recruits sums to the sheet, the
                               sources named, the gear compared, on the screen), the gear's fatigue and the fatigue pool (Broad back, flight, item
                               texts, the oldest saves' Initiative; fatigue in battle is in the combat and battle
-                              input tests), gear (the eight slots, the bag (23h-1: its size, swaps and their
+                              input tests), gear (the slots, the bag (23h-1: its size, swaps and their
                               wear, two-handed weapons, the save, mending, the Company screen's buttons), the quivers
                               (23h-2: what each weapon needs, every archer kit and recruit armed, the reasons, the
                               market's), thrown weapons (23h-3: the left hand for anyone, not a second weapon, the

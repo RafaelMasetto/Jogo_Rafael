@@ -219,6 +219,8 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 	for id in GameData.WEAPONS.keys() + GameData.ARMORS.keys():
 		if GameData.is_natural(id) or GameData.is_loot_only(id) or GameData.is_basic(id):
 			continue  # beasts' fangs, faction gear and everyone's basic clothes never show up in a market
+		if GameData.is_centaur_gear(id):
+			continue  # step 45a: laid out apart (lay_barding)
 		if GameData.item_ammo(id) != "" or GameData.is_flask(id):
 			continue  # step 23h-2: quivers are always on sale, outside the dice (below)
 		if GameData.is_heavy_body(id) and (not HEAVY_ARMOR_KINDS.has(kind) or kind != "castle"):
@@ -287,7 +289,46 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 	if kind == "city" or kind == "castle":
 		market.append_array(["great_quiver", "great_bolt_case"])
 	Gifts.fill_market(self, rng, day, stage)  # step 32d
+	market.append_array(lay_barding("", day, stage))  # step 45a
 	market_day = day
+
+
+## Step 45a: what a centaur alone can wear, on top of the rest of a stock, never in the place of a piece for everybody. Its dice are the place's and the day's own.
+## "shop": "" for the market, "armourer" or "leatherworker". Where centaurs live, the market has padded trappers, saddlebags and two of the three kinds of shoes, and
+## the arms shops a piece or two of their trade by the settlement's wealth; a harness camp at work puts one or two better pieces in the market; in other cities
+## and castles there is a piece one time in ELSEWHERE.
+const ELSEWHERE := 5
+
+
+func lay_barding(shop: String, day: int, stage: int) -> Array:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([cell.x, cell.y, day, shop, "barding"])
+	var pick := func(from: Array) -> String: return str(from[dice.randi() % from.size()])
+	var line: Array = GameData.ARMOR_PATHS["barding"].filter(func(id): return not GameData.is_unique(id) and (not GameData.is_late(id) or (stage >= 1 and (shop != "" or kind == "castle"))))
+	var theirs := favored_race == "centaur" and kind != "castle"
+	var out: Array = []
+	if shop != "":
+		if not theirs:
+			return out
+		var grades: Dictionary = SHOP_GRADES[clampi(wealth, 0, SHOP_GRADES.size() - 1)]
+		var pool := line.filter(func(id): return Facilities.trade_of(id) == shop and (GameData.item_grade(id) == "common" or int(grades.get(GameData.item_grade(id), 0)) > 0))
+		for _i in dice.randi_range(1, 2):
+			if not pool.is_empty():
+				out.append(pick.call(pool))
+				pool.erase(out[-1])  # no two alike
+		return out
+	var shoes := ["light_shoes", "spiked_shoes", "war_shoes"]
+	if theirs:
+		shoes.remove_at(dice.randi() % shoes.size())
+		out = ["padded_trapper", "saddlebags"] + shoes
+	if Gifts.at(self).has(Gifts.GIFTS["harness_camp"]):
+		var better := line.slice(1)
+		for _i in dice.randi_range(1, 2):
+			out.append(pick.call(better))
+			better.erase(out[-1])
+	elif not theirs and (kind == "city" or kind == "castle") and dice.randi_range(1, ELSEWHERE) == 1:
+		out.append(pick.call(line + shoes))
+	return out
 
 
 ## Step 23b: whether this market sells the late game's gear in this stage of the campaign: the quartermasters', since step 42b.
@@ -341,6 +382,8 @@ func refresh_shop(id: String, rng: RandomNumberGenerator, day: int, stage: int) 
 				break
 	if id == "bowyer":
 		stock.append_array(["great_quiver", "great_bolt_case"])
+	if id == "armourer" or id == "leatherworker":
+		stock.append_array(lay_barding(id, day, stage))  # step 45a
 	shops[id] = {"stock": stock, "day": day}
 
 

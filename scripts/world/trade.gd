@@ -343,6 +343,8 @@ static func item_ware(id: String) -> String:
 		return "cloth"
 	if ["leather_gloves", "leather_leggings", "hobnailed_boots"].has(id):
 		return "hides"
+	if GameData.is_centaur_gear(id):  # step 45a
+		return "cloth" if id == "padded_trapper" else "hides" if ["leather_barding", "saddlebags"].has(id) else "iron"
 	match GameData.armor_path(id):
 		"light_armor":
 			return "hides"

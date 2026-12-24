@@ -3768,6 +3768,65 @@ func _test_camp_followers() -> void:
 
 ## Step 42b: the arms shops: whose trade each piece is, what each lays out by the settlement's wealth, buying and selling there, the market's rare find,
 ## the save, a sack, and their windows.
+## Step 45a: a centaur's gear: where centaurs live, a harness camp's, and one time in five in other cities and castles; always on top of a stock, never in anybody's place.
+func _test_barding_for_sale() -> void:
+	var town := _start(4501)
+	town.attachments = []
+	town.facilities = ["armourer", "leatherworker"]
+	var theirs := func(list: Array) -> Array: return list.filter(func(id): return GameData.is_centaur_gear(id))
+	var seen := {}
+	for people in ["centaur", "human"]:
+		for kind in Town.KINDS:
+			town.favored_race = people
+			town.kind = kind
+			town.wealth = Facilities.Wealth.RICH
+			var stocks := 0
+			var late_market := false
+			for day in range(1, 101):
+				var dice := RandomNumberGenerator.new()
+				dice.seed = day
+				town.refresh_market(dice, day, 2)
+				var laid: Array = theirs.call(town.market)
+				_check(not laid.any(func(id): return GameData.is_basic(id) or GameData.is_unique(id)), "neither plain shoes nor The Fordkeeper: %s" % [laid]) if day < 4 else null
+				late_market = late_market or laid.any(func(id): return GameData.is_late(id))
+				stocks += 1 if not laid.is_empty() else 0
+				if people == "centaur" and kind == "town" and day < 6:
+					_check(laid.has("padded_trapper") and laid.has("saddlebags") and laid.size() == 4, "among centaurs, always: %s" % [laid])
+			seen[people + kind] = stocks
+			_check(late_market == (kind == "castle"), "Masterwork in a %s's market only in castles (%s)" % [kind, people]) if kind == "castle" or people == "centaur" else null
+	_check(seen["centaurvillage"] == 100 and seen["centaurtown"] == 100 and seen["centaurcity"] == 100, "every market of theirs: %s" % [seen])
+	_check(seen["humanvillage"] == 0 and seen["humantown"] == 0 and seen["humancity"] > 8 and seen["humancity"] < 35 and seen["humancastle"] > 8 and seen["humancastle"] < 35, "elsewhere seldom, in cities and castles")
+	# The rest of a stock is the same with them or without.
+	town.kind = "city"
+	var stock := {}
+	for people in ["centaur", "human"]:
+		town.favored_race = people
+		var dice := RandomNumberGenerator.new()
+		dice.seed = 7
+		town.refresh_market(dice, 7, 0)
+		stock[people] = town.market.filter(func(id): return not GameData.is_centaur_gear(id))
+	_check(stock["centaur"] == stock["human"], "nobody's piece gives way to a barding")
+	# The arms shops.
+	town.favored_race = "centaur"
+	for wealth in [Facilities.Wealth.POOR, Facilities.Wealth.RICH]:
+		town.wealth = wealth
+		var forged := {}
+		for day in 60:
+			for shop in ["armourer", "leatherworker"]:
+				for id in town.lay_barding(shop, day, 2):
+					forged[id] = true
+					_check(Facilities.trade_of(id) == shop, "%s is the %s's" % [id, shop]) if day < 5 else null
+		_check(forged.has("plate_barding") == (wealth == Facilities.Wealth.RICH) and forged.has("leather_barding"), "by its wealth: %s" % [forged.keys()])
+	# A harness camp at work.
+	town.kind = "village"
+	town.favored_race = "human"
+	town.attachments = [{"id": "harness_camp", "cell": town.cell + Vector2i(1, 0)}]
+	_check(range(20).all(func(day): return not town.lay_barding("", day, 0).is_empty()), "a harness camp always has a piece")
+	_check(MarketView.company_compare("mail_trapper") == "Nobody in the company can wear it.", "the market says nobody can wear it")
+	Game.company.append(Combatant.create_recruit("steppe_runner", Game.rng, "centaur"))
+	_check(MarketView.company_compare("mail_trapper").contains("armor +50"), "... until there is a centaur: %s" % MarketView.company_compare("mail_trapper"))
+
+
 ## Step 42f: the pit: who waits there, the odds, who may go in, the wager, and two bouts played to their end: a person's and a dog's.
 func _test_fighting_pit() -> void:
 	var town := _start(4206)
@@ -4136,6 +4195,7 @@ const ARMS := ["weaponsmith", "armourer", "leatherworker", "bowyer"]
 
 
 func _test_arms_shops() -> void:
+	_test_barding_for_sale()  # step 45a
 	var town := _start(4202)
 	town.kind = "city"
 	town.attachments = []
@@ -4168,7 +4228,7 @@ func _test_arms_shops() -> void:
 	Game.visit_town(town)
 	for id in ARMS:
 		var laid: Array = town.wares_of(id)
-		var own := laid.filter(func(p): return GameData.item_ammo(p) == "")
+		var own := laid.filter(func(p): return GameData.item_ammo(p) == "" and not GameData.is_centaur_gear(p))
 		_check(own.size() >= 4 and own.size() <= 7 and laid.all(func(p): return Facilities.trade_of(p) == id and laid.count(p) == 1), "%s lays out %s" % [id, laid])
 	var before: Array = town.wares_of("weaponsmith").duplicate()
 	town.refresh_shops(Game.rng, Game.day() + 1, 0)

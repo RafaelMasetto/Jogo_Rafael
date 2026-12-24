@@ -2317,6 +2317,15 @@ func _test_race_movement() -> void:
 	_check(b.move_cost(horse, 2) == 0 and b.move_cost(horse, 3) == 2, "the first 2 tiles cost no AP")
 	_check(b.move_flood(horse, b.move_steps(horse, horse.ap)).has(Vector2i(8, 2)), "gallop reaches 6 tiles")
 	_check(b._can_wait(horse), "a centaur that has not moved can still wait")
+	# Step 45a: plate takes one of the free tiles, spiked shoes hold.
+	for row in [["", 2], ["padded_trapper", 2], ["mail_trapper", 2], ["saddlebags", 2], ["plate_barding", 1], ["the_fordkeeper", 1]]:
+		horse.data.set_gear("barding", row[0])
+		_check(b.gallop_steps(horse) == row[1], "%s: %d free tiles" % [row[0] if row[0] != "" else "no barding", row[1]])
+	horse.data.set_gear("barding", "")
+	_check(not b.immovable(horse), "in plain shoes, it can be pushed")
+	horse.data.set_gear("hooves", "spiked_shoes")
+	_check(b.immovable(horse), "in spiked ones, not")
+	horse.data.set_gear("hooves", "plain_shoes")
 	b._pay_step(horse)
 	_check(horse.free_steps == 1 and horse.ap == 9, "1st step is free")
 	_check(not b._can_wait(horse), "after a free move, it can no longer wait")

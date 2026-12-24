@@ -61,7 +61,7 @@ func _rebuild() -> void:
 
 ## List indices sorted by type (weapons, armor, helmets, leggings, boots, usable items, the rest) and price.
 static func _sorted_indices(items: Array) -> Array:
-	var order := {"right_hand": 0, "chest": 1, "head": 2, "legs": 3, "feet": 4, "usable": 5}
+	var order := {"right_hand": 0, "chest": 1, "head": 2, "legs": 3, "feet": 4, "usable": 5, "barding": 7, "hooves": 8}
 	var keys: Array = []
 	for i in items.size():
 		var slot_order: int = order.get(GameData.item_slot(items[i]), 6)
@@ -325,7 +325,7 @@ static func gear_line(town: Town, id: String) -> String:
 static func company_compare(id: String) -> String:
 	var slot := GameData.item_slot(id)
 	var by_worn := {}
-	if not Game.company.is_empty() and Game.company.all(func(m): return not GameData.fits_race(id, m.race_id)):
+	if not Game.company.is_empty() and Game.company.all(func(m): return not GameData.fits_race(id, m.race_id) or (GameData.is_centaur_gear(id) and not m.has_slot(slot))):
 		return Loc.t("Nobody in the company can wear it.")
 	for m in Game.company:
 		if not m.gear_slots().has(slot):

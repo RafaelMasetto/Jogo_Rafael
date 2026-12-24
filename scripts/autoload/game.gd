@@ -1495,6 +1495,7 @@ func equip_from_stash(merc: Combatant, stash_index: int, in_slot := "") -> bool:
 	merc.set_wear(slot, lost)
 	if old != "":
 		stash_add(old, old_lost)
+	_spill_bag(merc)
 	if old_shield != "" and merc.gear("left_hand") == "" and GameData.item_slot(item_id) == "right_hand":
 		stash_add(old_shield, shield_lost)
 		add_log((tr("%s put the second weapon away: the new one needs both hands.") if second \
@@ -1509,7 +1510,17 @@ func unequip_to_stash(merc: Combatant, slot: String) -> bool:
 	if old == "":
 		return false
 	stash_add(old, lost)
+	_spill_bag(merc)
 	return true
+
+
+## Step 45a: saddlebags taken off, what the bag no longer holds goes to the stash.
+func _spill_bag(merc: Combatant) -> void:
+	var over := merc.bag_spill()
+	for e in over:
+		stash_add(str(e["id"]), int(e.get("lost", 0)))
+	if not over.is_empty():
+		add_log(tr("%s's bag holds less now. In the stash: %s.") % [merc.display_name, ", ".join(over.map(func(e): return GameData.item_name(str(e["id"]))))])
 
 
 # ------------------------------------------------------------------ the bag (step 23h-1)
@@ -1536,12 +1547,16 @@ func bag_to_stash(merc: Combatant, bag_index: int) -> bool:
 
 ## Outside a fight: swaps the bag's item at "bag_index" with what is worn in its slot, for nothing.
 func bag_swap(merc: Combatant, bag_index: int) -> bool:
-	return merc.swap_from_bag(bag_index)
+	var done := merc.swap_from_bag(bag_index)
+	_spill_bag(merc)
+	return done
 
 
 ## Puts what is worn in a slot (any but the right hand) in the bag. False if it is full.
 func wear_to_bag(merc: Combatant, slot: String) -> bool:
-	return merc.wear_to_bag(slot)
+	var done := merc.wear_to_bag(slot)
+	_spill_bag(merc)
+	return done
 
 
 # ------------------------------------------------------------------ worn armor (step 20a-1)
@@ -4821,6 +4836,8 @@ func pick_unique(dice: RandomNumberGenerator, slots: Array = [], ranged := -1, m
 		var slot := GameData.item_slot(id)
 		if not slots.is_empty() and not slots.has(slot):
 			continue
+		if GameData.is_centaur_gear(id) and not company.any(func(m): return m.has_slot(slot)):
+			continue  # step 45a: a hoard holds one only for a company that has a centaur
 		if ranged >= 0 and slot == "right_hand" and bool(GameData.item(id).get("ranged", false)) != (ranged == 1):
 			continue  # a bow only for a bowman
 		if maker != "*" and str(GameData.item(id).get("faction", "")) != maker:

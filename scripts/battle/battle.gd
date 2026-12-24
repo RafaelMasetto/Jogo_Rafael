@@ -135,7 +135,8 @@ var _injured: Array = []
 var _loot_items: Array = []
 
 ## Chance that each piece of a defeated enemy's gear goes to the company.
-const ITEM_DROP_CHANCE := {"right_hand": 0.2, "chest": 0.1, "head": 0.1, "left_hand": 0.15, "legs": 0.1, "feet": 0.1, "hands": 0.1, "accessory": 0.25}
+const ITEM_DROP_CHANCE := {"right_hand": 0.2, "chest": 0.1, "head": 0.1, "left_hand": 0.15, "legs": 0.1, "feet": 0.1, "hands": 0.1, "accessory": 0.25,
+	"barding": 0.1, "hooves": 0.1}
 ## Alt held (or --hold-alt): each enemy's hit chance and damage over their head, and a red tint on the
 ## tiles the enemies can strike next turn.
 var _alt_shown := false
@@ -444,7 +445,7 @@ func _dress_build(c: Combatant, build: String, grade: int) -> void:
 	var g := maxi(0, grade)
 	c.set_gear("chest", str(GameData.ARMOR_PATHS[build + "_armor"][g]))
 	c.set_gear("head", str(GameData.ARMOR_PATHS["closed_helmet" if build == "heavy" else "open_helmet"][g]))
-	for slot in ["legs", "feet", "hands"]:
+	for slot in ["legs", "feet", "hands"] if not c.has_slot("barding") else ["barding", "hands"]:  # (step 45a)
 		c.set_gear(slot, str(GameData.ARMOR_PATHS[slot][0 if build == "light" else g]))
 
 
@@ -3257,7 +3258,7 @@ func ally_cells(u: BattleUnit) -> Dictionary:
 
 ## Free tiles at the start of each turn (the centaurs' Gallop).
 func gallop_steps(u: BattleUnit) -> int:
-	return GameData.GALLOP_FREE_STEPS if u.data.has_trait("gallop") else 0
+	return maxi(0, GameData.GALLOP_FREE_STEPS - int(GameData.item(u.data.gear("barding")).get("slows", 0))) if u.data.has_trait("gallop") else 0  # (step 45a: plate barding)
 
 
 ## Free tiles at the start of each of its turns: the gallop plus skills (Light step).
@@ -4169,6 +4170,8 @@ func walk_fatigue(u: BattleUnit, steps: int) -> int:
 func immovable(u: BattleUnit, roll := false) -> bool:
 	if u.data.heel_gift("war_hog") > 0:
 		return true  # step 43b
+	if GameData.item(u.data.gear("hooves")).get("holds", false):
+		return true  # step 45a: spiked shoes
 	if u.heels or u.data.knows("deck_legs") or u.data.knows("heavy_with_eggs") or u.data.knows("ironback"):
 		return true
 	var s := u.data.skill_strength("rooted")  # step 20a-3: Rooted
@@ -4382,6 +4385,8 @@ func _origin_on_hit(u: BattleUnit, target: BattleUnit, ranged: bool, free: bool,
 		if await _push(u, target):
 			u.trampled = true
 			hud.log_message(tr("%s tramples forward.") % _name_bb(u))
+			if GameData.item(u.data.gear("hooves")).get("stumbles", false) and target.is_alive() and _lose_ap(target, GameData.SWEEP_AP):  # step 45a: war shoes
+				_float_text(target, tr("Off balance!"), Color(0.95, 0.85, 0.5), 26.0)
 			await u.move_along([there], grid)
 			if u == current:
 				grid.set_active_cell(u.cell)

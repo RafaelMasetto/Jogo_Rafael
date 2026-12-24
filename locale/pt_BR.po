@@ -15352,8 +15352,8 @@ msgstr "Funciona com Carga média (o peso de toda a armadura vestida): inteira d
 msgid "Works at a heavy Load (the weight of all the armor worn): in full from 36, fading to nothing 10 below; a strong fighter has more room."
 msgstr "Funciona com Carga pesada (o peso de toda a armadura vestida): inteira a partir de 36, sumindo até 10 abaixo; um combatente forte tem mais folga."
 
-msgid "Load: the weight of all the armor a fighter wears (body, head, legs, feet and hands; each piece's fatigue). The Light, Medium and Heavy armor skills work by it: Light in full up to 21, Medium from 22 to 35, Heavy from 36; outside its band a skill fades over 10 points, to nothing (a skill with a number gives part of it, one with none works as a chance)."
-msgstr "Carga: o peso de toda a armadura que um combatente veste (corpo, cabeça, pernas, pés e mãos; a fadiga de cada peça). As habilidades de armadura leve, média e pesada funcionam por ela: leve inteira até 21, média de 22 a 35, pesada a partir de 36; fora da sua faixa uma habilidade some ao longo de 10 pontos (uma com número dá parte dele, uma sem número funciona como uma chance)."
+msgid "Load: the weight of all the armor a fighter wears (body, head, legs, feet and hands, or a centaur's barding and hooves; each piece's fatigue). The Light, Medium and Heavy armor skills work by it: Light in full up to 21, Medium from 22 to 35, Heavy from 36; outside its band a skill fades over 10 points, to nothing (a skill with a number gives part of it, one with none works as a chance)."
+msgstr "Carga: o peso de toda a armadura que um combatente veste (corpo, cabeça, pernas, pés e mãos, ou a barda e os cascos de um centauro; a fadiga de cada peça). As habilidades de armadura leve, média e pesada funcionam por ela: leve inteira até 21, média de 22 a 35, pesada a partir de 36; fora da sua faixa uma habilidade some ao longo de 10 pontos (uma com número dá parte dele, uma sem número funciona como uma chance)."
 
 #: step 35b (the Light and Medium trees buffed, Rhythm a skill)
 msgid "First strike: +%d%% (Quick reflexes; they have not acted yet this round)"
@@ -24141,3 +24141,123 @@ msgstr "Ritmo"
 
 msgid "No friend near enough to run beside."
 msgstr "Nenhum amigo perto o bastante para correr ao lado."
+
+msgid "%s's bag holds less now. In the stash: %s."
+msgstr "Na bolsa de %s agora cabe menos. Na bagagem: %s."
+
+msgid "Made for a horse's half: only a centaur can wear it."
+msgstr "Feito para a metade de cavalo: só um centauro pode usar."
+
+msgid "Barding: its armor counts with the body's, after the chest's."
+msgstr "Barda: a armadura dela conta com a do corpo, depois da do peito."
+
+msgid "Sold where centaurs live; elsewhere hardly ever, and only in cities and castles."
+msgstr "Vende-se onde vivem centauros; em outros lugares quase nunca, e só em cidades e castelos."
+
+msgid "Masterwork: sold from Hard times on, by the armourers of rich settlements of centaurs and now and then by castles' quartermasters."
+msgstr "Obra-prima: à venda dos Tempos difíceis em diante, com os armeiros de povoados ricos de centauros e, de vez em quando, nas Intendências dos castelos."
+
+msgid "%d free tile less"
+msgstr "%d casa livre a menos"
+
+msgid "%d more places in the bag"
+msgstr "%d lugares a mais na bolsa"
+
+msgid "%d fatigue less a tile"
+msgstr "%d de fadiga a menos por casa"
+
+msgid "cannot be pushed"
+msgstr "ninguém empurra"
+
+msgid "Trample knocks off balance"
+msgstr "Atropelar desequilibra"
+
+msgid "Its weight takes %d of the %d tiles a centaur gallops for no AP each turn; the free tiles a skill gives them stay."
+msgstr "O peso tira %d das %d casas que um centauro galopa sem gastar PA a cada turno; as casas livres que uma habilidade dá continuam."
+
+msgid "The bag holds %d things instead of %d. Taken off, whatever no longer fits goes to the stash."
+msgstr "Na bolsa cabem %d coisas em vez de %d. Sem os alforjes, o que não couber vai para a bagagem."
+
+msgid "Each tile they move costs %d fatigue less, down to 1."
+msgstr "Cada casa que ele anda custa %d de fadiga a menos, até o mínimo de 1."
+
+msgid "Nothing pushes them back, drags them or swings them round."
+msgstr "Nada o empurra, arrasta ou faz girar."
+
+msgid "Whoever their Trample pushes back is off balance too: %d AP lost on their next turn. Trample is a skill of the centaurs' own; for one who has not learned it, these shoes are only armor."
+msgstr "Quem é empurrado pelo Atropelar também se desequilibra: %d PA perdidos no próximo turno. Atropelar é uma habilidade só dos centauros; para quem não a aprendeu, estas ferraduras são só armadura."
+
+msgid "Padded trapper"
+msgstr "Barda acolchoada"
+
+msgid "Quilted linen over the back and the flanks, tied under the belly, with somebody's old blue shirt for a patch."
+msgstr "Linho acolchoado sobre o dorso e os flancos, amarrado sob a barriga, com a velha camisa azul de alguém como remendo."
+
+msgid "Boiled leather barding"
+msgstr "Barda de couro fervido"
+
+msgid "Oxblood plates of boiled leather, laced so that they slide over one another at a gallop."
+msgstr "Placas de couro fervido cor de sangue de boi, amarradas para deslizar umas sobre as outras no galope."
+
+msgid "Mail trapper"
+msgstr "Barda de malha"
+
+msgid "A coat of mail for the half that has no arms to lift a shield."
+msgstr "Uma cota de malha para a metade que não tem braços para erguer um escudo."
+
+msgid "Plate barding"
+msgstr "Barda de placas"
+
+msgid "Fluted steel over shoulder, flank and rump, edged in brass. The ground hears it coming."
+msgstr "Aço canelado sobre espádua, flanco e garupa, com bordas de latão. O chão ouve quando ela vem."
+
+msgid "The Fordkeeper"
+msgstr "O Guarda-Vau"
+
+msgid "Made for a mare of the eastern steppe who stood in a ford for a day and a night, alone, while her herd crossed behind her. The river left its line on the steel, and no smith has been able to polish it out."
+msgstr "Feita para uma égua da estepe do leste que ficou num vau por um dia e uma noite, sozinha, enquanto a manada atravessava atrás dela. O rio deixou sua marca no aço, e nenhum ferreiro conseguiu poli-la."
+
+msgid "Saddlebags"
+msgstr "Alforjes"
+
+msgid "Two bags of brown leather, a rolled blanket and a copper pan. Nobody has ever asked a centaur to carry them twice."
+msgstr "Duas bolsas de couro marrom, um cobertor enrolado e uma panela de cobre. Ninguém pediu duas vezes a um centauro que os carregasse."
+
+msgid "Plain shoes"
+msgstr "Ferraduras simples"
+
+msgid "Light shoes"
+msgstr "Ferraduras leves"
+
+msgid "Thin, bright and filed to nothing, for those who mean to be elsewhere by evening."
+msgstr "Finas, brilhantes e limadas até quase nada, para quem pretende estar em outro lugar ao anoitecer."
+
+msgid "Spiked shoes"
+msgstr "Ferraduras com cravos"
+
+msgid "Four square spikes to a shoe. Ice, mud and other people's shoulders are all the same to them."
+msgstr "Quatro cravos quadrados em cada ferradura. Gelo, lama e os ombros dos outros dão no mesmo para elas."
+
+msgid "War shoes"
+msgstr "Ferraduras de guerra"
+
+msgid "Heavy as a mace head, with a bar across the heel. They are not made for the road."
+msgstr "Pesadas como a cabeça de uma maça, com uma barra no talão. Não foram feitas para a estrada."
+
+msgid "barding"
+msgstr "barda"
+
+msgid "horseshoes"
+msgstr "ferraduras"
+
+msgid "Barding"
+msgstr "Barda"
+
+msgid "Barding: what a centaur wears on the horse's half, in place of leg armor and boots, from a padded trapper to plate. Its armor counts with the body's and wears down after the chest's; its weight counts in the Load. Plate takes one of the two tiles they gallop for no AP; saddlebags hold two things more. Sold where centaurs live."
+msgstr "Barda: o que um centauro usa na metade de cavalo, no lugar da armadura das pernas e das botas, da acolchoada à de placas. A armadura dela conta com a do corpo e se gasta depois da do peito; o peso conta na Carga. A de placas tira uma das duas casas que ele galopa sem gastar PA; com alforjes cabem duas coisas a mais. Vende-se onde vivem centauros."
+
+msgid "Hooves"
+msgstr "Cascos"
+
+msgid "Hooves: a centaur's shoes. Light ones save fatigue with every tile, spiked ones hold their ground against any push, war shoes throw whoever is trampled off balance. Hardly any armor. Sold where centaurs live."
+msgstr "Cascos: as ferraduras de um centauro. As leves poupam fadiga a cada casa, as com cravos firmam o pé contra qualquer empurrão, as de guerra desequilibram quem for atropelado. Quase nenhuma armadura. Vendem-se onde vivem centauros."

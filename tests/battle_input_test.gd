@@ -1330,7 +1330,8 @@ func _test_camera() -> void:
 		await get_tree().process_frame
 	var spot := b.board_to_screen(b.current.position)
 	_check(b.view_rect.has_point(spot), "camera: close up, whoever acts is brought into view")
-	# A right click that does not move: their sheet.
+	# A right click that does not move: a picked action back first (a thrust may still be affordable), then their sheet.
+	b.current.picked = ""
 	var cell_mid := b.board_to_screen(b.grid.cell_rect(b.current.cell).get_center())
 	Game.screenshot_mouse = cell_mid
 	_check(b._mouse_cell() == b.current.cell, "camera: the tile under the mouse, close up")

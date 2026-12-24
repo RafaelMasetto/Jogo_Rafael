@@ -910,7 +910,7 @@ orders sent between them, so a battle has to come out the same on each from the 
 | Medallion | Tin medal (Resolve +5, Initiative +3; 70) | Silver medal (Resolve +8, Initiative +4; 170) | Bronze medallion (Resolve +15, Initiative +5; 280) | Gilded medallion (Resolve +18, Initiative +8; 500) | The Captain's Star (Resolve +22, Initiative +10; 1150) |
 
 Step 33c: every path has a weapon at every grade, the Common's damage times 1.25, 1.55, 1.95 and 2.3 up the grades
-(thrown weapons three grades); "p" is pierce. The AP: daggers 3, swords, cleavers and one-handed blunt weapons 4, spears,
+(thrown weapons three grades); "p" is pierce. The AP: daggers 3, swords, cleavers, one-handed spears and blunt weapons 4, two-handed spears,
 axes, flails, polearms and bows 5, two-handed swords, axes, cleavers, blunt weapons and flails and crossbows 6. Prices:
 Common up to 90, Quality 170 (war spear 190, war axe and war maul 200, war hammer 120), Professional 340 (the old ones
 kept), Masterwork 620 (the old ones kept), Named 1100 to 1300. The new weapons borrow pictures, tinted by grade (iron,
@@ -1904,7 +1904,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 - **Bows** lose 5% per tile from 4 tiles away on.
 - **Damage** (step 20a-1): the weapon's roll, split by the target's armor while it lasts (see *Armor that wears down*);
   at least 1 on Health. A hit on the head (step 20b: 20% in melee, 15% a shot) does a quarter more and meets the helmet alone.
-- **Two-handed spears and polearms** reach 2 tiles: you can attack from behind an ally. A **one-handed spear** reaches 1 (the owner, 2026-12-24; every spear reached 2 before): the reach is what giving up the shield buys.
+- **Two-handed spears and polearms** reach 2 tiles: you can attack from behind an ally. A **one-handed spear** reaches 1 (the owner, 2026-12-24; every spear reached 2 before): the reach is what giving up the shield buys. In return its blow costs 4 AP, a two-handed one's 5.
 - The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks,
   a **lair** is cramped with both, and a fight at a settlement's walls (a raid, see *World map*) is among
   its **fences, huts and crates**. However crowded, every battlefield leaves the melee a way through: at least

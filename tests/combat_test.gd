@@ -1779,6 +1779,7 @@ func _test_line_of_sight() -> void:
 		var w: Dictionary = GameData.WEAPONS[id]
 		if str(w.get("family", "")) == "spear":
 			_check(int(w["max_range"]) == (2 if bool(w.get("two_handed", false)) else 1), "%s: 2 tiles only in two hands" % id)
+			_check(int(w["ap"]) == (5 if bool(w.get("two_handed", false)) else 4), "%s: a one-handed thrust costs 4 AP" % id)
 			_check(bool(w.get("two_handed", false)) or not str(w.get("desc", "")).contains("2 tiles"), "%s does not say it reaches 2" % id)
 
 

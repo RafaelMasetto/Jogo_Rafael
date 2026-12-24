@@ -219,10 +219,18 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   the queen's B. **Every beast's own action sheets are painted, cut and baked**: nothing left to paint in this set. Burrow
   plays the first half of its clip where the ant digs in and the second where it comes up. **Worth a look in play**: the clips'
   pace, the burrow above all.
+- **73 pictures looked at against their prompts and right (2026-12-24), to cut and wire**: the five breeds' sheets and actions (`breeds_sheets_prompts.md`; end the
+  sheepdog's death at frame 11, in 12 it curls up again), the four peoples' animals' designs (`peoples_own_prompts.md`: their sheets can be written now; the white hound's pixels are coarser than the
+  others'), 20 sheets and grounds of the map (`world_map_2_prompts.md`), the centaurs' barding with its icons and seven chest pieces (`cut_centaur_gear.py`), the
+  bathhouse, the fighting pit and the five places of 42d, the pets' icons (`pets_icons/sheet_b`, `d` to `j`) and `supply_icons/sheet_e`, `f`. **Worth a look once cut**: the war hog's rake
+  (`actions/war_hog_b`), whose tusk is drawn out into a long blade in frames 4 and 9.
 - **The paint queue (2026-12-19)**: the owner paints the Gemini pictures from `tools\paint_queue.ps1` (README, tools), which
   reads the files named in `art_source/gemini/paint_queue.txt`; every new prompt file gets its markers (CLAUDE.md, *The
   paint queue*). **Made quicker on 2026-12-24** (see *Done*): one key pastes a picture, the downloads are sorted all together. **It works in Gemini**
-  (the owner, the same day): F9 pastes, the small pictures are flagged. Not said yet: whether the sorting knows a download by its open chat.
+  (the owner, the same day): F9 pastes, the small pictures are flagged. **Eleven pictures took the name of the one after them** (the owner's batch of
+  14:03): a file comes some seconds after the click, and the queue read the chat open by then, the next one, and called it "known". Put right the same day,
+  each looked at against its prompt; the queue now goes by all the chats open in the last seconds, believes none the shape or the background contradicts, shows
+  each picture's title under it, and says *Known* only when no other chat could be it.
   **The small downloads**: since 2026-12-19 the large ones come in unbroken runs (most of 4 to 18), then all are small for a while. Nothing in the files tells
   them apart. Google's help (support.google.com/gemini/answer/14286560) gives 1K downloads to an account without a plan and 2K to a paid one,
   and moves to a simpler model past the day's limit (answer/16275805): one of the two, for the owner to tell. **So the
@@ -614,7 +622,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   all together**, each with a suggested name, in place of a question for each; each picture's **shape, size and flat background** are checked against its prompt while the chat is still open; and what is in Gemini and what waits is **remembered** when the window closes. A download is no longer filed under the picture on show.
   - **How a download is known**: nothing in the file says which chat it came from. The queue reads the page of the Gemini chat open when it came (as a screen reader does) for the picture's name; else it goes by shape and order. Always a suggestion: nothing is filed from the sorting window before the owner presses the button.
   - **Also**: the question window ran out of room past nine pictures in Gemini; reading the queue again after each filing no longer reads every prompt file and lists every folder anew.
-  - Tests: `-SelfTest` 42 checks, the new `tools/paint_queue_window_test.ps1` 30; the checks run over the 474 pictures already painted gave no false alarm on shape or background (66 are smaller than asked). The list and the prompts come out as before. No game file changed, so the nine suites were not run. Tried by the owner in Gemini the same day: it works.
+  - Tests: `-SelfTest` 54 checks, the new `tools/paint_queue_window_test.ps1` 32; the checks run over the 474 pictures already painted gave no false alarm on shape or background (66 are smaller than asked). The list and the prompts come out as before. No game file changed, so the nine suites were not run. Tried by the owner in Gemini the same day: it works.
 
 - **Step 42f, the fighting pit** (2026-12-24, save version 78; `docs/facilities.md`, the README's *The fighting pit*), the last of the fifteen places. One of the company against one of the pit's for a wager, or one of its animals against a beast, its handler giving the orders from the rail. A real battle in a ring of sand; whoever falls gets up
   with 1 Health, and nobody dies, is injured or scarred.

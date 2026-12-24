@@ -2411,7 +2411,7 @@ tools/paint_queue.ps1         the owner's painting window: the next Gemini pictu
                               and shows the next one (F8 or F7 if F9 is taken; Enter is the owner's; a pause between the two
                               pastes can be set). With one picture in Gemini its download is filed by itself; with several they
                               wait, and *Sort the downloads* shows them side by side, each with the picture it probably is (by
-                              the chat open when it came, else by shape and order), to correct and file all at once. A redo is
+                              the chats open in the last seconds before it came, else by shape, background and order), to correct and file all at once. A redo is
                               numbered _2, or for a figure sheet replaces the old one, kept in art_source/gemini/_replaced/.
                               Shape, size and flat background are checked against the prompt; a grid, and a flicker against
                               the first attachment. What is in Gemini and what waits is remembered on this PC

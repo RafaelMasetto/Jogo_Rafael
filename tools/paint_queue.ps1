@@ -20,8 +20,8 @@
 # picture's name (Gemini is asked to write it as its reply's first line). The two Copy buttons do the same by hand.
 #
 # Filing: a new picture in Downloads goes to the only picture on that list by itself; with several (or none) the downloads wait, and
-# "Sort the downloads" shows them all side by side, each with the picture it probably is: by the chat open in the browser when it came,
-# else by its shape and the order they were sent. Nothing is filed there before the owner says so. Files are named by what they really
+# "Sort the downloads" shows them all side by side, each with the picture it probably is: by the chats that were open in the last
+# seconds before it came (Get-ChatGuess), else by its shape, its background and the order they were sent. Nothing is filed there before the owner says so. Files are named by what they really
 # are (PNG, JPEG, WebP). A second try of a hand-written sheet is numbered (sheet_a_2); a figure sheet is replaced (the bake reads one
 # file), the old one kept in art_source/gemini/_replaced/ (not in git).
 #
@@ -287,37 +287,40 @@ function Get-Expected($Item) {
     $ratio = 0.0
     if ($shape) { $p = $shape -split ':'; $ratio = [double]$p[0] / [double]$p[1] }
     $key = ''
-    $b = [regex]::Match($Item.Prompt, '(?i)background pure (white)|pure (magenta|chroma green|white) background')
+    $b = [regex]::Match($Item.Prompt, '(?i)background pure (white)|pure (magenta|chroma green|white)(?: background| \(#)')
     if ($b.Success) { $key = ($b.Groups[1].Value + $b.Groups[2].Value).ToLower() -replace 'chroma ', '' }
     return [pscustomobject]@{ Ratio = $ratio; Shape = $shape; Key = $key; Large = (Test-Large $Item) }
 }
 
-function Get-PictureFacts([string]$Path, [string]$Key) {
-    # Width, height, and the share of the picture's edge that has the background's colour (-1 if not asked). $null: cannot be read (WebP).
+function Get-PictureFacts([string]$Path) {
+    # Width, height, and Edge: the share of the picture's edge that is flat white, magenta and green. $null: cannot be read (WebP).
     $img = Load-Image $Path
     if ($null -eq $img) { return $null }
-    $share = -1.0
-    if ($Key) {
-        $bmp = New-Object System.Drawing.Bitmap($img)
-        $hit = 0; $n = 0; $inX = [int]($bmp.Width * 0.006); $inY = [int]($bmp.Height * 0.006)
-        for ($i = 1; $i -lt 60; $i++) {
-            $x = [int]($bmp.Width * $i / 60); $y = [int]($bmp.Height * $i / 60)
-            foreach ($c in @($bmp.GetPixel($x, $inY), $bmp.GetPixel($x, $bmp.Height - 1 - $inY), $bmp.GetPixel($inX, $y), $bmp.GetPixel($bmp.Width - 1 - $inX, $y))) {
-                $n++
-                $ok = switch ($Key) {
-                    'white' { $c.R -gt 232 -and $c.G -gt 232 -and $c.B -gt 232 }
-                    'magenta' { $c.R -gt 170 -and $c.B -gt 170 -and $c.G -lt 110 }
-                    'green' { $c.G -gt 150 -and $c.R -lt 130 -and $c.B -lt 130 }
-                }
-                if ($ok) { $hit++ }
-            }
-        }
-        $share = $hit / $n
-        $bmp.Dispose()
-    }
-    $facts = [pscustomobject]@{ Width = $img.Width; Height = $img.Height; Ratio = $img.Width / $img.Height; Share = $share }
+    $facts = Get-ImageFacts $img
     $img.Dispose()
     return $facts
+}
+
+function Get-ImageFacts($img) {
+    $n = 0; $white = 0; $magenta = 0; $green = 0
+    $inX = [int]($img.Width * 0.006); $inY = [int]($img.Height * 0.006)
+    for ($i = 1; $i -lt 60; $i++) {
+        $x = [int]($img.Width * $i / 60); $y = [int]($img.Height * $i / 60)
+        foreach ($c in @($img.GetPixel($x, $inY), $img.GetPixel($x, $img.Height - 1 - $inY), $img.GetPixel($inX, $y), $img.GetPixel($img.Width - 1 - $inX, $y))) {
+            $n++; $r = $c.R; $g = $c.G; $b = $c.B
+            if ($r -gt 232 -and $g -gt 232 -and $b -gt 232) { $white++ }
+            elseif ($r -gt 170 -and $b -gt 170 -and $g -lt 110) { $magenta++ }
+            elseif ($g -gt 150 -and $r -lt 130 -and $b -lt 130) { $green++ }
+        }
+    }
+    return [pscustomobject]@{ Width = $img.Width; Height = $img.Height; Ratio = $img.Width / $img.Height; Edge = @{ white = $white / $n; magenta = $magenta / $n; green = $green / $n } }
+}
+
+function Test-Ground($Edge, [string]$Key) {
+    # Whether a picture's edge is the flat background its prompt asks for; with none asked, it must not be a flat magenta or green one.
+    if ($null -eq $Edge) { return $true }
+    if ($Key) { return $Edge[$Key] -ge 0.6 }
+    return $Edge['magenta'] -lt 0.9 -and $Edge['green'] -lt 0.9
 }
 
 function Get-Warnings($Facts, $Expected) {
@@ -326,27 +329,31 @@ function Get-Warnings($Facts, $Expected) {
     if ($null -eq $Facts) { return $w }
     if ($Expected.Ratio -gt 0 -and [Math]::Abs($Facts.Ratio / $Expected.Ratio - 1) -gt 0.06) { $w += "Shape: the prompt asks for $($Expected.Shape), this is $($Facts.Width) x $($Facts.Height)." }
     if ($Expected.Large -and $Facts.Width * $Facts.Height -lt 2000000) { $w += "Small: a large picture was asked for, this is $($Facts.Width) x $($Facts.Height)." }
-    if ($Expected.Key -and $Facts.Share -ge 0 -and $Facts.Share -lt 0.6) { $w += "Background: it should be plain $($Expected.Key) to the edges." }
+    if (-not (Test-Ground $Facts.Edge $Expected.Key)) { $w += $(if ($Expected.Key) { "Background: it should be plain $($Expected.Key) to the edges." } else { 'Background: the prompt asks for no flat magenta or green one. Another picture?' }) }
     return $w
 }
 
 function Get-Suggestions($Arrivals, $Candidates) {
-    # Which picture each download probably is. Arrivals: Ratio and Chat (the picture named in the chat open when it came, or ''),
-    # in the order they came. Candidates: Name, Ratio, Filed, in the order they were sent. Returns one index (or -1) per arrival:
-    # first by the chat, then those still to come by shape and order, then the rest of them, then the filed ones (a redo).
+    # Which picture each download probably is. Arrivals: Ratio, Edge (Get-ImageFacts) and Chat (Get-ChatGuess, or ''), in the order they
+    # came. Candidates: Name, Ratio, Key, Filed, in the order they were sent. Returns one index (or -1) per arrival: first by the chat,
+    # unless the shape or the background says no; then those still to come by shape and background, then by background, then the rest
+    # of them, then the filed ones (a redo).
     $a = @($Arrivals); $c = @($Candidates)
     $res = New-Object 'int[]' $a.Count
     for ($i = 0; $i -lt $a.Count; $i++) { $res[$i] = -1 }
     $used = @{}
-    foreach ($pass in 'chat', 'shape', 'order', 'redo') {
+    foreach ($pass in 'chat', 'shape', 'ground', 'order', 'redo') {
         for ($i = 0; $i -lt $a.Count; $i++) {
             if ($res[$i] -ge 0) { continue }
             for ($j = 0; $j -lt $c.Count; $j++) {
                 if ($used[$j]) { continue }
-                $sameShape = $a[$i].Ratio -gt 0 -and $c[$j].Ratio -gt 0 -and [Math]::Abs($a[$i].Ratio / $c[$j].Ratio - 1) -le 0.06
+                $known = $a[$i].Ratio -gt 0 -and $c[$j].Ratio -gt 0
+                $same = $known -and [Math]::Abs($a[$i].Ratio / $c[$j].Ratio - 1) -le 0.06
+                $ground = Test-Ground $a[$i].Edge $c[$j].Key
                 $ok = switch ($pass) {
-                    'chat' { $a[$i].Chat -ne '' -and $a[$i].Chat -eq $c[$j].Name }
-                    'shape' { -not $c[$j].Filed -and $sameShape }
+                    'chat' { $a[$i].Chat -and $a[$i].Chat -eq $c[$j].Name -and $ground -and ($same -or -not $known) }
+                    'shape' { -not $c[$j].Filed -and $same -and $ground }
+                    'ground' { -not $c[$j].Filed -and $ground }
                     'order' { -not $c[$j].Filed }
                     'redo' { $true }
                 }
@@ -355,6 +362,17 @@ function Get-Suggestions($Arrivals, $Candidates) {
         }
     }
     return , $res
+}
+
+function Get-ChatGuess($Visits, [string[]]$Taken, [long]$Now, [double]$Seconds = 25) {
+    # Whose download has just come. A download takes a few seconds and the owner is often in the next chat by then (2026-12-24: eleven
+    # pictures took the name of the one after them). So of the chats open in the last seconds, the earliest that has not given its
+    # picture yet. Visits: Name, From, To (ticks), in order. Returns Chat ('' if it cannot be told) and Sure (no other could be it).
+    $since = $Now - [long]($Seconds * 10000000)
+    $recent = @($Visits | Where-Object { $_.To -ge $since } | ForEach-Object { $_.Name } | Select-Object -Unique)
+    $left = @($recent | Where-Object { $Taken -notcontains $_ })
+    if ($left.Count) { return [pscustomobject]@{ Chat = $left[0]; Sure = ($recent.Count -eq 1) } }
+    return [pscustomobject]@{ Chat = $(if ($recent.Count -eq 1) { $recent[0] } else { '' }); Sure = $false }   # one chat only, again: a redo
 }
 
 function Find-ChatName([string]$PageText, [string[]]$Names) {
@@ -385,7 +403,7 @@ function Read-State([string]$RootDir) {
     try {
         $j = Get-Content -LiteralPath $p -Raw -Encoding UTF8 | ConvertFrom-Json
         $s.InGemini = @($j.InGemini | Where-Object { $_ -and $_.Target } | ForEach-Object { [pscustomobject]@{ Target = [string]$_.Target; Line = [int]$_.Line; Filed = [bool]$_.Filed } })
-        $s.Tray = @($j.Tray | Where-Object { $_ -and $_.Path } | ForEach-Object { [pscustomobject]@{ Path = [string]$_.Path; Chat = [string]$_.Chat } })
+        $s.Tray = @($j.Tray | Where-Object { $_ -and $_.Path } | ForEach-Object { [pscustomobject]@{ Path = [string]$_.Path; Chat = [string]$_.Chat; Sure = [bool]$_.Sure } })
         $s.Ignored = @($j.Ignored | Where-Object { $_ } | ForEach-Object { [string]$_ })
         if ($j.LastSeen) { $s.LastSeen = [long]$j.LastSeen }
         if ($j.Pause) { $s.Pause = [int]$j.Pause }
@@ -516,12 +534,14 @@ function Invoke-SelfTest {
     Check ((Get-Expected $items[0]).Shape -eq '16:9') 'a figure sheet is 16:9 without saying so'
     Check ((Get-Expected ([pscustomobject]@{ Target = 'a'; Note = ''; Prompt = 'Weapons 22:1, keep the background pure white' })).Shape -eq '') '22:1 is not 2:1'
     Check ((Get-Expected ([pscustomobject]@{ Target = 'a'; Note = ''; Prompt = 'keep the background pure white' })).Key -eq 'white') 'a white background'
+    Check ((Get-Expected ([pscustomobject]@{ Target = 'a'; Note = ''; Prompt = 'between them, is **one flat, pure magenta (#FF00FF)** and nothing else' })).Key -eq 'magenta') 'the map''s way of saying it'
+    Check ((Get-Expected ([pscustomobject]@{ Target = 'a'; Note = ''; Prompt = 'draw nothing that is in it, and no magenta' })).Key -eq '') 'no magenta is no background'
     $good = Make 2688 1512 ([System.Drawing.Color]::Magenta) 'good.png'
-    Check (@(Get-Warnings (Get-PictureFacts $good $e.Key) $e).Count -eq 0) 'nothing wrong with a good picture'
+    Check (@(Get-Warnings (Get-PictureFacts $good) $e).Count -eq 0) 'nothing wrong with a good picture'
     $bad = Make 800 800 ([System.Drawing.Color]::White) 'bad.png'
-    $w = @(Get-Warnings (Get-PictureFacts $bad $e.Key) $e)
+    $w = @(Get-Warnings (Get-PictureFacts $bad) $e)
     Check ($w.Count -eq 3 -and $w[0] -like 'Shape*' -and $w[1] -like 'Small*' -and $w[2] -like 'Background*') "shape, size and background told: $($w -join ' ')"
-    Check ($null -eq (Get-PictureFacts $txt 'white')) 'a file that cannot be drawn has no facts'
+    Check ($null -eq (Get-PictureFacts $txt)) 'a file that cannot be drawn has no facts'
 
     # Which download is which.
     $cs = @([pscustomobject]@{ Name = 'a'; Ratio = 1.0; Filed = $false }, [pscustomobject]@{ Name = 'b'; Ratio = 1.7778; Filed = $false }, [pscustomobject]@{ Name = 'c'; Ratio = 1.0; Filed = $false }, [pscustomobject]@{ Name = 'd'; Ratio = 1.0; Filed = $true })
@@ -533,6 +553,24 @@ function Invoke-SelfTest {
     Check ((Find-ChatName "Picture name: x/a`n... Picture name: x/b`nx/b" @('x/a', 'x/b')) -eq 'x/b') 'the chat''s last prompt names it'
     Check ((Find-ChatName 'x/sheet_a2 and x/sheet_a' @('x/sheet_a', 'x/sheet_b')) -eq 'x/sheet_a') 'a name alone in the page'
     Check ((Find-ChatName 'x/a or x/b' @('x/a', 'x/b')) -eq '' -and (Find-ChatName 'Hello' @('x/a')) -eq '') 'an unclear page names nothing'
+
+    # A download by its shape and its background: what the queue got wrong on 2026-12-24.
+    $flat = { param($m, $w) @{ magenta = $m; white = $w; green = 0.0 } }
+    $c3 = @([pscustomobject]@{ Name = 'marks'; Ratio = 1.0; Key = 'magenta'; Filed = $false }, [pscustomobject]@{ Name = 'mail'; Ratio = 1.7778; Key = 'white'; Filed = $false }, [pscustomobject]@{ Name = 'cracked'; Ratio = 1.0; Key = ''; Filed = $false })
+    $a3 = @([pscustomobject]@{ Ratio = 1.0; Edge = (& $flat 0.0 0.0); Chat = 'marks' }, [pscustomobject]@{ Ratio = 1.0; Edge = (& $flat 1.0 0.0); Chat = 'mail' }, [pscustomobject]@{ Ratio = 1.778; Edge = (& $flat 0.0 1.0); Chat = 'cracked' })
+    Check (((Get-Suggestions $a3 $c3) -join ',') -eq '2,0,1') 'a chat the shape or the background contradicts is not believed'
+    # ...and the chats themselves: every file comes when the owner is already in the next chat.
+    $sec = 10000000; $names = 'ice', 'swamp', 'crags', 'ranges', 'giants', 'dunes'
+    $vis = @(); $taken = @(); $got = @()
+    for ($k = 0; $k -lt $names.Count; $k++) {
+        $vis += [pscustomobject]@{ Name = $names[$k]; From = ($k * 6 * $sec); To = ($k * 6 + 6) * $sec }
+        if ($k -gt 0) { $r = Get-ChatGuess $vis $taken (($k * 6 + 1) * $sec); $got += $r.Chat; $taken += $r.Chat; Check (-not $r.Sure) 'two chats open lately: not sure' }
+    }
+    $r = Get-ChatGuess $vis $taken (37 * $sec); $got += $r.Chat
+    Check (($got -join ' ') -eq ($names -join ' ')) "each download goes to its own chat, not the next: $($got -join ' ')"
+    $r = Get-ChatGuess $vis @() (58 * $sec); Check ($r.Chat -eq 'dunes' -and $r.Sure) 'one chat open for long: known'
+    $r = Get-ChatGuess $vis @('dunes') (58 * $sec); Check ($r.Chat -eq 'dunes' -and -not $r.Sure) 'the same chat again: perhaps a redo'
+    Check ((Get-ChatGuess @() @() (5 * $sec)).Chat -eq '') 'no chat read, no guess'
 
     # Remembering.
     $fresh = Read-State $tmp
@@ -635,7 +673,7 @@ $script:seen = @{}
 $script:pending = @{}
 $script:memory = Read-State $Root
 $script:inGemini = New-Object System.Collections.Generic.List[object]   # { Target, Line, Filed }: the pictures sent to Gemini
-$script:tray = New-Object System.Collections.Generic.List[object]       # { Path, Chat }: downloads waiting to be sorted
+$script:tray = New-Object System.Collections.Generic.List[object]       # { Path, Chat, Sure }: downloads waiting to be sorted
 $script:sorting = $false
 
 function Update-Queue {
@@ -990,7 +1028,7 @@ function Show-Filed {
     $lblFiled.Text = 'Filed: ' + (Get-Rel $last.Filed.Path) + $size
     $pic.Image = if ($script:gridOn) { New-GridImage $img $last.Item.Grid } else { $img }
     $want = Get-Expected $last.Item
-    $wrong = @(Get-Warnings (Get-PictureFacts $last.Filed.Path $want.Key) $want)
+    $wrong = @(Get-Warnings (Get-PictureFacts $last.Filed.Path) $want)
     if ($wrong.Count) { $lblChecks.ForeColor = [System.Drawing.Color]::Firebrick; $lblChecks.Text = "Worth asking Gemini again while the chat is open?`n`n" + ($wrong -join "`n`n") }
     elseif ($img) { $lblChecks.ForeColor = [System.Drawing.Color]::DarkGreen; $lblChecks.Text = 'Shape, size and background as asked. The rest is for your eyes.' }
     else { $lblChecks.Text = '' }
@@ -1030,7 +1068,7 @@ $btnUndo.Add_Click({
     Undo-Picture $last.Filed
     $script:filedStack.RemoveAt($script:filedStack.Count - 1)
     $script:seen[$last.Filed.Download] = $true
-    $script:tray.Add([pscustomobject]@{ Path = $last.Filed.Download; Chat = '' })
+    $script:tray.Add([pscustomobject]@{ Path = $last.Filed.Download; Chat = ''; Sure = $false })
     $e = Get-Entry $last.Item
     if ($e) { $e.Filed = $false }
     Update-AfterFiling
@@ -1073,7 +1111,8 @@ function Get-SortOptions {
     $add = {
         param($it, [bool]$filed, [bool]$guess)
         if ($null -eq $it -or @($out | Where-Object { $_.Item -eq $it }).Count) { return }
-        $out.Add([pscustomobject]@{ Item = $it; Name = (Get-ShortName $it); Ratio = (Get-Expected $it).Ratio; Filed = $filed; Guess = $guess })
+        $e = Get-Expected $it
+        $out.Add([pscustomobject]@{ Item = $it; Name = (Get-ShortName $it); Ratio = $e.Ratio; Key = $e.Key; Filed = $filed; Guess = $guess })
     }
     foreach ($e in $script:inGemini) { if (-not $e.Filed) { & $add (Find-Listed $script:items $e) $false $true } }
     for ($i = $script:inGemini.Count - 1; $i -ge 0; $i--) { if ($script:inGemini[$i].Filed) { & $add (Find-Listed $script:items $script:inGemini[$i]) $true $true } }
@@ -1090,14 +1129,14 @@ function Update-Card($card) {
     $text = ''; $color = [System.Drawing.Color]::DarkGreen
     if ($o) {
         $want = Get-Expected $o.Item
-        $facts = $card.Facts
-        if ($want.Key -and $facts) { $facts = Get-PictureFacts $card.Path $want.Key }
-        $wrong = @(Get-Warnings $facts $want)
+        $wrong = @(Get-Warnings $card.Facts $want)
         if ($wrong.Count) { $text = $wrong -join ' '; $color = [System.Drawing.Color]::Firebrick }
-        elseif ($card.Chat -and $card.Chat -eq $o.Name) { $text = 'Known by the chat that was open.' }
+        elseif ($card.Chat -and $card.Chat -eq $o.Name -and $card.Sure) { $text = 'Known: its chat was the only one open.' }
+        elseif ($card.Chat -and $card.Chat -eq $o.Name) { $text = 'Probably, by the chats you went through: look at it.'; $color = [System.Drawing.Color]::DimGray }
         elseif ($o.Filed) { $text = 'Filed already: this is a redo.' }
         else { $text = 'A guess, by its shape and the order: look at it.'; $color = [System.Drawing.Color]::DimGray }
     }
+    if ($o) { $text = $o.Item.Heading + "`n" + $text }   # what the picture should show, to hold against the one above
     $card.Note.Text = $text; $card.Note.ForeColor = $color
     $card.Was = $card.Box.SelectedIndex
     $n = @($script:cards | Where-Object { Get-CardOption $_ }).Count
@@ -1140,23 +1179,23 @@ function New-SortWindow {
     $names = @($script:options | ForEach-Object { $_.Name + $(if ($_.Filed) { '   (a redo)' } else { '' }) }) + @($LaterText, $AloneText)
     $script:cards = @(foreach ($t in $script:tray) {
             $img = Load-Image $t.Path
-            $facts = if ($img) { [pscustomobject]@{ Width = $img.Width; Height = $img.Height; Ratio = $img.Width / $img.Height; Share = -1.0 } } else { $null }
+            $facts = if ($img) { Get-ImageFacts $img } else { $null }
             $panel = New-Object System.Windows.Forms.Panel
-            $panel.Size = New-Object System.Drawing.Size(316, 262)
+            $panel.Size = New-Object System.Drawing.Size(316, 282)
             $thumb = New-Object System.Windows.Forms.PictureBox
             $thumb.SetBounds(6, 6, 304, 174); $thumb.SizeMode = 'Zoom'; $thumb.Image = $img; $thumb.Cursor = 'Hand'
             $box = New-Object System.Windows.Forms.ComboBox
             $box.DropDownStyle = 'DropDownList'; $box.SetBounds(6, 184, 304, 24); $box.DropDownWidth = 420; $box.MaxDropDownItems = 25
             $box.Items.AddRange($names)
             $note = New-Object System.Windows.Forms.Label
-            $note.SetBounds(6, 212, 304, 46)
+            $note.SetBounds(6, 212, 304, 66)
             $panel.Controls.AddRange(@($thumb, $box, $note)); $flow.Controls.Add($panel)
-            $card = [pscustomobject]@{ Path = $t.Path; Chat = $t.Chat; Facts = $facts; Panel = $panel; Thumb = $thumb; Box = $box; Note = $note; Was = -1 }
+            $card = [pscustomobject]@{ Path = $t.Path; Chat = $t.Chat; Sure = $t.Sure; Facts = $facts; Panel = $panel; Thumb = $thumb; Box = $box; Note = $note; Was = -1 }
             $thumb.Tag = $card; $box.Tag = $card
             $card
         })
     $likely = @($script:options | Where-Object { $_.Guess })
-    $guess = Get-Suggestions @($script:cards | ForEach-Object { [pscustomobject]@{ Ratio = $(if ($_.Facts) { $_.Facts.Ratio } else { 0.0 }); Chat = $_.Chat } }) $likely
+    $guess = Get-Suggestions @($script:cards | ForEach-Object { [pscustomobject]@{ Ratio = $(if ($_.Facts) { $_.Facts.Ratio } else { 0.0 }); Edge = $(if ($_.Facts) { $_.Facts.Edge } else { $null }); Chat = $_.Chat } }) $likely
     $later = $script:options.Count
     for ($i = 0; $i -lt $script:cards.Count; $i++) { $script:cards[$i].Box.SelectedIndex = $(if ($guess[$i] -ge 0) { $guess[$i] } else { $later }) }
     foreach ($c in $script:cards) {
@@ -1228,7 +1267,27 @@ function Read-OpenChat {
     return ''
 }
 
-function Add-Arrival([string]$path, [string]$chat) {
+$script:visits = New-Object System.Collections.Generic.List[object]   # { Name, From, To }: the chats the owner went through, newest last
+
+function Watch-Chats {
+    # Which chat is open, noted at every look while several pictures are in Gemini and a browser is in front.
+    if ($script:inGemini.Count -lt 2 -or $Browsers -notcontains (Get-FrontProgram)) { return }
+    $name = Read-OpenChat
+    if (-not $name) { return }
+    $now = (Get-Date).ToUniversalTime().Ticks
+    $last = if ($script:visits.Count) { $script:visits[$script:visits.Count - 1] } else { $null }
+    if ($last -and $last.Name -eq $name) { $last.To = $now } else { $script:visits.Add([pscustomobject]@{ Name = $name; From = $now; To = $now }) }
+    while ($script:visits.Count -gt 60) { $script:visits.RemoveAt(0) }
+}
+
+function Get-ArrivalChat {
+    # Get-ChatGuess for a download that begins to show now: the chats already spoken for are those waiting to be sorted and the filed.
+    $taken = @($script:tray | ForEach-Object { $_.Chat }) + @($script:pending.Values | ForEach-Object { $_.Chat.Chat }) +
+        @($script:inGemini | Where-Object { $_.Filed } | ForEach-Object { Find-Listed $script:items $_ } | Where-Object { $_ } | ForEach-Object { Get-ShortName $_ })
+    return Get-ChatGuess $script:visits.ToArray() @($taken | Where-Object { $_ }) (Get-Date).ToUniversalTime().Ticks
+}
+
+function Add-Arrival([string]$path, $chat) {
     # A finished download: filed at once when only one picture is in Gemini, else it waits to be sorted with the others.
     $script:seen[$path] = $true
     if (-not (Get-ImageExt $path)) { $lblStatus.Text = 'Not a picture, left in Downloads: ' + (Split-Path -Leaf $path); return }
@@ -1242,7 +1301,7 @@ function Add-Arrival([string]$path, [string]$chat) {
             return
         }
     }
-    $script:tray.Add([pscustomobject]@{ Path = $path; Chat = $chat })
+    $script:tray.Add([pscustomobject]@{ Path = $path; Chat = $chat.Chat; Sure = $chat.Sure })
     Save-Memory
     if (-not $script:sorting) { Update-GemList }
     $lblStatus.Text = "$($script:tray.Count) download(s) wait to be sorted: go on downloading, and press Sort when they are all in."
@@ -1251,10 +1310,11 @@ function Add-Arrival([string]$path, [string]$chat) {
 function Watch-Downloads {
     # A new picture is taken once its size has stopped changing (Chrome writes .crdownload first, then renames).
     if (-not (Test-Path -LiteralPath $Downloads)) { return }
+    Watch-Chats
     foreach ($f in @(Get-ChildItem -LiteralPath $Downloads -File -ErrorAction SilentlyContinue | Sort-Object CreationTimeUtc)) {
         if ($script:seen.ContainsKey($f.FullName) -or $ImageExts -notcontains $f.Extension.ToLower()) { continue }
         $was = $script:pending[$f.FullName]
-        if ($null -eq $was) { $script:pending[$f.FullName] = [pscustomobject]@{ Length = $f.Length; Chat = (Read-OpenChat) }; continue }
+        if ($null -eq $was) { $script:pending[$f.FullName] = [pscustomobject]@{ Length = $f.Length; Chat = (Get-ArrivalChat) }; continue }
         if ($was.Length -ne $f.Length -or $f.Length -eq 0) { $was.Length = $f.Length; continue }
         try { Add-Arrival $f.FullName $was.Chat; $script:pending.Remove($f.FullName) }
         catch { $script:seen.Remove($f.FullName); $lblStatus.Text = 'Could not take ' + $f.Name + ' yet, trying again: ' + $_.Exception.Message }
@@ -1266,7 +1326,7 @@ function Watch-Downloads {
 foreach ($e in $script:memory.InGemini) { $script:inGemini.Add($e) }
 foreach ($t in $script:memory.Tray) { if (Test-Path -LiteralPath $t.Path) { $script:tray.Add($t) } }
 $missed = @(Get-MissedDownloads $Downloads $script:memory)
-foreach ($m in $missed) { $script:tray.Add([pscustomobject]@{ Path = $m; Chat = '' }) }
+foreach ($m in $missed) { $script:tray.Add([pscustomobject]@{ Path = $m; Chat = ''; Sure = $false }) }
 foreach ($f in (Get-ChildItem -LiteralPath $Downloads -File -ErrorAction SilentlyContinue)) { $script:seen[$f.FullName] = $true }
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 500

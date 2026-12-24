@@ -72,7 +72,7 @@ Drop '2' 'Gemini_1.png'; $script:openChat = 'icons/sheet_c'; Drop '3' 'Gemini_2.
 Check ($script:tray.Count -eq 3 -and $btnSort.Text -eq 'Sort the downloads (3)') "three wait: $($btnSort.Text)"
 $dlg = New-SortWindow
 Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'bca') 'suggested by shape and by the open chat'
-Check ($script:cards[0].Note.Text -like 'Small*' -and $script:cards[1].Note.Text -like 'Known by the chat*' -and $script:cards[2].Note.Text -like 'A guess*') "notes: $($script:cards[0].Note.Text)"
+Check ($script:cards[0].Note.Text -like 'Sheet b*Small*' -and $script:cards[1].Note.Text -like '*Known: its chat*' -and $script:cards[2].Note.Text -like '*A guess*') "notes: $($script:cards[0].Note.Text)"
 $script:cards[2].Box.SelectedIndex = 2
 Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'bac') 'choosing another one''s name swaps the two'
 $script:cards[2].Box.SelectedIndex = 0
@@ -123,6 +123,17 @@ $script:inGemini.Clear(); $chkLarge.Checked = $true; Update-Queue; Show-Item $sc
 Check ((Get-Names (Get-ToSend)) -eq 'bade') "it waits at first: $(Get-Names (Get-ToSend))"
 Copy-Item -LiteralPath (Join-Path $Root '1.png') -Destination (& $at 'sheet_x.png'); Update-AfterFiling
 Check ((Get-Names @($script:current)) -eq 'c' -and (Get-Names (Get-ToSend)) -eq 'bcade') 'then it is the next one'
+
+# Downloads that come when the next chat is already open.
+Get-ChildItem -LiteralPath (Join-Path $Root 'art_source/gemini/icons') -Filter 'sheet_*' | Remove-Item
+$script:inGemini.Clear(); $script:tray.Clear(); $script:visits.Clear(); Update-Queue
+foreach ($n in 0, 3, 4) { $script:inGemini.Add([pscustomobject]@{ Target = $script:items[$n].Target; Line = $script:items[$n].Line; Filed = $false }) }
+$script:openChat = 'icons/sheet_e'; Watch-Chats; $script:openChat = 'icons/sheet_a'; Watch-Chats; Drop '1' 'Gemini_7.png'
+$script:openChat = 'icons/sheet_d'; Watch-Chats; Drop '3' 'Gemini_8.png'; Drop '1' 'Gemini_9.png'
+Check ((@($script:tray | ForEach-Object { $_.Chat -replace 'icons/sheet_', '' }) -join '') -eq 'ead') "each to its own chat, not the next: $(@($script:tray | ForEach-Object { $_.Chat }) -join ' ')"
+$dlg = New-SortWindow
+Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'ead' -and $script:cards[0].Note.Text -like '*Probably*') "and said to be probable: $($script:cards[0].Note.Text)"
+$dlg.Dispose()
 
 # The key itself: Windows' message for it reaches the queue (posted to the queue's own window, no key is pressed).
 Add-Type 'using System; using System.Runtime.InteropServices; public static class Poster { [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }'

@@ -20655,10 +20655,6 @@ msgid "The Desert's tufted cat, flown at birds from the wrist of princes. It obe
 msgstr "O gato de orelhas de pincel do Deserto, lançado às aves do punho dos príncipes. Obedece porque pensou no assunto."
 
 #: scripts/data/pets.gd
-msgid "On the leash: its handler sees %d tile farther."
-msgstr "Na coleira: o condutor enxerga %d casa mais longe."
-
-#: scripts/data/pets.gd
 msgid "On the leash: its handler has %d more Initiative."
 msgstr "Na coleira: o condutor tem %d a mais de Iniciativa."
 
@@ -20921,3 +20917,551 @@ msgstr "Buscar a mão"
 #: scripts/data/pets.gd
 msgid "Hand"
 msgstr "Mão"
+
+#: scripts/data/pets.gd
+msgid "(%s strikes the first shot out of the air)"
+msgstr "(%s derruba no ar o primeiro disparo)"
+
+#: scripts/data/pets.gd
+msgid "Nine lives!"
+msgstr "Sete vidas!"
+
+#: scripts/data/pets.gd
+msgid "%s should be dead, twists out of it somehow and lands on its feet with 1 Health."
+msgstr "%s devia estar morto, contorce-se sabe-se lá como e cai de pé com 1 de Vida."
+
+#: scripts/data/pets.gd
+msgid "It holds nobody, or has no free ground behind it."
+msgstr "Não segura ninguém, ou não tem chão livre atrás de si."
+
+#: scripts/data/pets.gd
+msgid "Only at somebody it has just run down or turned, in reach."
+msgstr "Só em quem acabou de perseguir ou desviar, ao alcance."
+
+#: scripts/data/pets.gd
+msgid "The animal is more than %d tiles away."
+msgstr "O animal está a mais de %d casas."
+
+#: scripts/data/pets.gd
+msgid "No friend next to it is tired or shaken."
+msgstr "Nenhum aliado ao lado dele está cansado ou abalado."
+
+#: scripts/data/pets.gd
+msgid "Rakes the line!"
+msgstr "Varre a fileira!"
+
+#: scripts/data/pets.gd
+msgid "%s swings its tusks from side to side."
+msgstr "%s balança as presas de um lado para o outro."
+
+#: scripts/data/pets.gd
+msgid "Eyes up!"
+msgstr "Olho no céu!"
+
+#: scripts/data/pets.gd
+msgid "%s crouches with its eyes on the sky: the first shot at it, or at a friend beside it, will not arrive."
+msgstr "%s se agacha com os olhos no céu: o primeiro disparo contra ele, ou contra um aliado ao lado, não vai chegar."
+
+#: scripts/data/pets.gd
+msgid "%s shakes %s by the arm: %d Health."
+msgstr "%s sacode %s pelo braço: %d de Vida."
+
+#: scripts/data/pets.gd
+msgid "Gone!"
+msgstr "Sumiu!"
+
+#: scripts/data/pets.gd
+msgid "%s pushes its nose into %s's hand."
+msgstr "%s enfia o focinho na mão de %s."
+
+#: scripts/data/pets.gd
+msgid "%s takes heart."
+msgstr "%s recobra o ânimo."
+
+#: scripts/data/pets.gd
+msgid "Good dog!"
+msgstr "Bom garoto!"
+
+#: scripts/data/pets.gd
+msgid "%s drags %s out by the arm."
+msgstr "%s arrasta %s para fora pelo braço."
+
+#: scripts/data/pets.gd
+msgid "%s holds %s at bay: no way round it, and no hitting it."
+msgstr "%s mantém %s acuado: não há como dar a volta nem como acertá-lo."
+
+#: scripts/data/pets.gd
+msgid "Swat!"
+msgstr "Pata nele!"
+
+#: scripts/data/pets.gd
+msgid "%s leaps, and %s's shot is on the ground in two pieces."
+msgstr "%s salta, e o disparo de %s está no chão em dois pedaços."
+
+#: scripts/data/pets.gd
+msgid "Level %d (the most an animal reaches)"
+msgstr "Nível %d (o máximo a que um animal chega)"
+
+#: scripts/data/pets.gd
+msgid "Level %d  ·  XP %d of %d"
+msgstr "Nível %d  ·  XP %d de %d"
+
+#: scripts/data/pets.gd
+msgid "It gains XP like the people, for damage, kills and won battles, when it has been loosed; its handler gets none of it. Each level raises, by themselves: %s, and its hide by %d; every %d levels its bite does 1 damage more. A skill point at levels 3, 5, 7, 9 and 11, and no higher than %d."
+msgstr "Ganha XP como as pessoas, por dano, mortes e batalhas vencidas, quando foi solto; o condutor não recebe nada disso. Cada nível aumenta, por si só: %s, e o couro em %d; a cada %d níveis a mordida causa 1 de dano a mais. Um ponto de habilidade nos níveis 3, 5, 7, 9 e 11, e não passa do %d."
+
+#: scripts/data/pets.gd
+msgid "On the leash: its handler sees %d tile(s) farther."
+msgstr "Na coleira: o condutor enxerga %d casa(s) mais longe."
+
+#: scripts/data/pets.gd
+msgid "Pushes its nose into the hand of a friend next to it: shaken or fleeing, they take heart by a step, and they shed %d fatigue."
+msgstr "Enfia o focinho na mão de um aliado ao lado: abalado ou em fuga, ele recobra um grau de ânimo, e perde %d de fadiga."
+
+#: scripts/data/pets.gd
+msgid "Only with somebody in its jaws: backs straight away from them, up to %d tiles, and they come with it, still held. It needs free ground behind it."
+msgstr "Só com alguém nas mandíbulas: recua em linha reta, até %d casas, e a presa vem junto, ainda segura. Precisa de chão livre atrás de si."
+
+#: scripts/data/pets.gd
+msgid "Dances before an enemy next to it, always out of reach and never out of the way: until the end of their next turn they cannot move, and strike at it %d%% less surely."
+msgstr "Dança diante de um inimigo ao lado, sempre fora de alcance e nunca fora do caminho: até o fim do próximo turno ele não pode se mover, e acerta o cão %d%% menos."
+
+#: scripts/data/pets.gd
+msgid "Only at somebody it has run down or turned, this turn or the one before: %d%% of a bite's damage, and %d%% likelier to land on the head."
+msgstr "Só em quem perseguiu ou desviou, neste turno ou no anterior: %d%% do dano de uma mordida, e %d%% mais chance de pegar na cabeça."
+
+#: scripts/data/pets.gd
+msgid "At every enemy next to it, for %d%% of the damage: each one hit is driven a tile back, or staggered where there is no room."
+msgstr "Em cada inimigo ao lado, com %d%% do dano: quem é atingido recua uma casa, ou cambaleia onde não há espaço."
+
+#: scripts/data/pets.gd
+msgid "At an enemy next to it and at whoever stands at their two sides, for %d%% of the damage: each one hit is knocked off balance."
+msgstr "Em um inimigo ao lado e em quem estiver dos dois lados dele, com %d%% do dano: quem é atingido se desequilibra."
+
+#: scripts/data/pets.gd
+msgid "Until its next turn, the first arrow, bolt or throw at it, or at a friend next to it, is struck out of the air and hits nobody."
+msgstr "Até o próximo turno dele, a primeira flecha, virote ou arremesso contra ele, ou contra um aliado ao lado, é derrubado no ar e não acerta ninguém."
+
+#: scripts/data/pets.gd
+msgid "Held at bay by %s: cannot move, and strikes at it %d%% less surely"
+msgstr "Acuado por %s: não pode se mover, e acerta o cão %d%% menos"
+
+#: scripts/data/pets.gd
+msgid "Eyes up: the first shot at it, or at a friend beside it, is struck out of the air"
+msgstr "Olho no céu: o primeiro disparo contra ele, ou contra um aliado ao lado, é derrubado no ar"
+
+#: scripts/data/pets.gd
+msgid "%d skill point(s) to spend"
+msgstr "%d ponto(s) de habilidade a gastar"
+
+#: scripts/data/pets.gd
+msgid "no skill point to spend"
+msgstr "nenhum ponto de habilidade a gastar"
+
+#: scripts/data/pets.gd
+msgid "What %s has learned and may learn: Bond and Drill, every animal's, and its breed's own."
+msgstr "O que %s aprendeu e pode aprender: Laço e Adestramento, de todo animal, e o que é só da raça."
+
+#: scripts/data/pets.gd
+msgid "Every skill always works: there is no gear to think of   ·   ★ learned"
+msgstr "Toda habilidade sempre funciona: não há equipamento a considerar   ·   ★ aprendida"
+
+#: scripts/data/pets.gd
+msgid "A skill point comes at levels 3, 5, 7, 9 and 11."
+msgstr "Um ponto de habilidade vem nos níveis 3, 5, 7, 9 e 11."
+
+#: scripts/data/pets.gd
+msgid "Two on one"
+msgstr "Dois contra um"
+
+#: scripts/data/pets.gd
+msgid "Its handler is 8% surer of hitting an enemy who stands next to it."
+msgstr "O condutor acerta 8% mais um inimigo que esteja ao lado dele."
+
+#: scripts/data/pets.gd
+msgid "Comes when called"
+msgstr "Vem quando chamam"
+
+#: scripts/data/pets.gd
+msgid "Its handler calls it to heel from up to 3 tiles away, for 1 AP."
+msgstr "O condutor o chama de volta de até 3 casas, por 1 PA."
+
+#: scripts/data/pets.gd
+msgid "One temper"
+msgstr "Um só gênio"
+
+#: scripts/data/pets.gd
+msgid "It tests its nerve with its handler's Resolve, if theirs is higher and they are on the field."
+msgstr "Testa a coragem com a Determinação do condutor, se for maior e ele estiver em campo."
+
+#: scripts/data/pets.gd
+msgid "Eats from the hand"
+msgstr "Come na mão"
+
+#: scripts/data/pets.gd
+msgid "Whatever lowers its handler's mood lowers it half as much while they lead it."
+msgstr "O que abate o humor do condutor abate só a metade enquanto o conduzir."
+
+#: scripts/data/pets.gd
+msgid "Will not leave them"
+msgstr "Não os abandona"
+
+#: scripts/data/pets.gd
+msgid "If its handler falls with it on the leash or within 2 tiles, they are 25% likelier to be found alive after the battle."
+msgstr "Se o condutor cair com ele na coleira ou a até 2 casas, tem 25% mais chance de ser achado vivo depois da batalha."
+
+#: scripts/data/pets.gd
+msgid "Loosed running"
+msgstr "Solto na corrida"
+
+#: scripts/data/pets.gd
+msgid "It acts in the very round it is loosed, right after its handler, unless it has acted in that round already."
+msgstr "Age na mesma rodada em que é solto, logo depois do condutor, a menos que já tenha agido nela."
+
+#: scripts/data/pets.gd
+msgid "Low to the ground"
+msgstr "Corre abaixado"
+
+#: scripts/data/pets.gd
+msgid "Shots and throws at it are 10% less sure."
+msgstr "Disparos e arremessos contra ele são 10% menos certeiros."
+
+#: scripts/data/pets.gd
+msgid "Used to steel"
+msgstr "Afeito ao aço"
+
+#: scripts/data/pets.gd
+msgid "A coat never slows it, and gives it a quarter more armor."
+msgstr "A manta nunca o atrasa, e lhe dá um quarto a mais de armadura."
+
+#: scripts/data/pets.gd
+msgid "Knows the word"
+msgstr "Conhece a ordem"
+
+#: scripts/data/pets.gd
+msgid "Its actions that wait two turns or more are ready a turn sooner."
+msgstr "As ações dele que esperam dois turnos ou mais ficam prontas um turno antes."
+
+#: scripts/data/pets.gd
+msgid "Old campaigner"
+msgstr "Velho de guerra"
+
+#: scripts/data/pets.gd
+msgid "+15 Resolve, and its wounds heal twice as fast."
+msgstr "+15 de Determinação, e as feridas saram duas vezes mais rápido."
+
+#: scripts/data/pets.gd
+msgid "Nips to the bone"
+msgstr "Morde até o osso"
+
+#: scripts/data/pets.gd
+msgid "Worry the heels does the full damage of a bite."
+msgstr "Morder os calcanhares causa o dano inteiro de uma mordida."
+
+#: scripts/data/pets.gd
+msgid "Soft mouth"
+msgstr "Boca macia"
+
+#: scripts/data/pets.gd
+msgid "Fetch reaches 3 tiles farther and costs 2 AP less."
+msgstr "Buscar alcança 3 casas a mais e custa 2 PA a menos."
+
+#: scripts/data/pets.gd
+msgid "One ear open"
+msgstr "Uma orelha em pé"
+
+#: scripts/data/pets.gd
+msgid "On the leash, it is worth two dogs to the night watch."
+msgstr "Na coleira, vale por dois cães para a vigia da noite."
+
+#: scripts/data/pets.gd
+msgid "In everybody's way"
+msgstr "No caminho de todos"
+
+#: scripts/data/pets.gd
+msgid "Underfoot: the enemies next to it are 18% less sure of hitting anybody else, instead of 10%."
+msgstr "Entre as pernas: os inimigos ao lado dele acertam qualquer outro 18% menos, em vez de 10%."
+
+#: scripts/data/pets.gd
+msgid "Cold nose"
+msgstr "Focinho gelado"
+
+#: scripts/data/pets.gd
+msgid "A new action. A nose pushed into a friend's hand: they take heart by a step and shed 15 fatigue."
+msgstr "Uma nova ação. Um focinho na mão de um aliado: ele recobra um grau de ânimo e perde 15 de fadiga."
+
+#: scripts/data/pets.gd
+msgid "Shakes the arm"
+msgstr "Sacode o braço"
+
+#: scripts/data/pets.gd
+msgid "Whoever it holds loses 4 Health at the start of each of their turns, whatever their armor, but never the last one."
+msgstr "Quem ele segura perde 4 de Vida no início de cada turno seu, seja qual for a armadura, mas nunca o último ponto."
+
+#: scripts/data/pets.gd
+msgid "Jaws of the pit"
+msgstr "Mandíbulas da arena"
+
+#: scripts/data/pets.gd
+msgid "Whoever it holds strikes 25% less surely, instead of 15%."
+msgstr "Quem ele segura acerta 25% menos, em vez de 15%."
+
+#: scripts/data/pets.gd
+msgid "Wide as a door"
+msgstr "Largo como uma porta"
+
+#: scripts/data/pets.gd
+msgid "On the leash, free attacks at its handler are 20% less sure, instead of 10%."
+msgstr "Na coleira, os ataques livres contra o condutor são 20% menos certeiros, em vez de 10%."
+
+#: scripts/data/pets.gd
+msgid "Bull-baiter"
+msgstr "Derruba-touros"
+
+#: scripts/data/pets.gd
+msgid "To the knees is 15% surer to hit and ready a turn sooner."
+msgstr "De joelhos acerta 15% mais e fica pronta um turno antes."
+
+#: scripts/data/pets.gd
+msgid "Drag him out"
+msgstr "Arrastar para fora"
+
+#: scripts/data/pets.gd
+msgid "A new action. Backs away up to 2 tiles with whoever it holds in its jaws, out of their line and into the company's."
+msgstr "Uma nova ação. Recua até 2 casas com quem segura nas mandíbulas, para fora da linha deles e para dentro da nossa."
+
+#: scripts/data/pets.gd
+msgid "Voice of the valley"
+msgstr "Voz do vale"
+
+#: scripts/data/pets.gd
+msgid "Bay reaches 3 tiles farther."
+msgstr "Latir alcança 3 casas a mais."
+
+#: scripts/data/pets.gd
+msgid "Follows its own voice"
+msgstr "Segue a própria voz"
+
+#: scripts/data/pets.gd
+msgid "It is 15% surer of hitting whoever it has bayed at."
+msgstr "Acerta 15% mais em quem está marcado por um latido."
+
+#: scripts/data/pets.gd
+msgid "Nose to the wind"
+msgstr "Focinho ao vento"
+
+#: scripts/data/pets.gd
+msgid "On the leash, its handler sees 2 tiles farther, instead of 1."
+msgstr "Na coleira, o condutor enxerga 2 casas mais longe, em vez de 1."
+
+#: scripts/data/pets.gd
+msgid "Tells them where"
+msgstr "Diz onde estão"
+
+#: scripts/data/pets.gd
+msgid "Shots at whoever it bays at are 18% surer, instead of 10%."
+msgstr "Os disparos contra quem ele late são 18% mais certeiros, em vez de 10%."
+
+#: scripts/data/pets.gd
+msgid "Hold at bay"
+msgstr "Acuar"
+
+#: scripts/data/pets.gd
+msgid "A new action. Dances before an enemy next to it: until the end of their next turn they cannot move, and strike at it 20% less surely."
+msgstr "Uma nova ação. Dança diante de um inimigo ao lado: até o fim do próximo turno ele não pode se mover, e acerta o cão 20% menos."
+
+#: scripts/data/pets.gd
+msgid "The long run"
+msgstr "A longa corrida"
+
+#: scripts/data/pets.gd
+msgid "Run down covers 2 tiles more."
+msgstr "Perseguir cobre 2 casas a mais."
+
+#: scripts/data/pets.gd
+msgid "At their stride"
+msgstr "No mesmo passo"
+
+#: scripts/data/pets.gd
+msgid "On the leash, its handler has 20 more Initiative, instead of 10."
+msgstr "Na coleira, o condutor tem 20 a mais de Iniciativa, em vez de 10."
+
+#: scripts/data/pets.gd
+msgid "Nothing outruns it"
+msgstr "Nada lhe escapa"
+
+#: scripts/data/pets.gd
+msgid "One more tile it moves each turn costs no AP: three with Long legs."
+msgstr "Mais uma casa que ele anda a cada turno não custa PA: três com Pernas longas."
+
+#: scripts/data/pets.gd
+msgid "Turns him twice"
+msgstr "Desvia duas vezes"
+
+#: scripts/data/pets.gd
+msgid "Turn the quarry drives the target two tiles."
+msgstr "Desviar a presa empurra o alvo duas casas."
+
+#: scripts/data/pets.gd
+msgid "End of the course"
+msgstr "Fim da caçada"
+
+#: scripts/data/pets.gd
+msgid "A new action. Only at somebody it has just run down or turned: it pulls them down by the neck, for half as much damage again, and likelier on the head."
+msgstr "Uma nova ação. Só em quem acabou de perseguir ou desviar: puxa-o ao chão pelo pescoço, com metade a mais de dano, e mais chance de pegar na cabeça."
+
+#: scripts/data/pets.gd
+msgid "Winter coat"
+msgstr "Pelo de inverno"
+
+#: scripts/data/pets.gd
+msgid "Thick ruff halves the first two wounds of each round, instead of one."
+msgstr "Juba espessa corta pela metade as duas primeiras feridas de cada rodada, em vez de uma."
+
+#: scripts/data/pets.gd
+msgid "The whole flock"
+msgstr "O rebanho inteiro"
+
+#: scripts/data/pets.gd
+msgid "Watch over bites the first two who strike its friend, instead of one."
+msgstr "Vigiar morde os dois primeiros que golpearem o aliado, em vez de um."
+
+#: scripts/data/pets.gd
+msgid "Closer than a shadow"
+msgstr "Mais perto que a sombra"
+
+#: scripts/data/pets.gd
+msgid "On the leash, its handler has 10 more Defense, instead of 5."
+msgstr "Na coleira, o condutor tem 10 a mais de Defesa, em vez de 5."
+
+#: scripts/data/pets.gd
+msgid "Teaches manners"
+msgstr "Ensina modos"
+
+#: scripts/data/pets.gd
+msgid "Whoever it goes for because they struck its friend loses 2 AP on their next turn."
+msgstr "Quem ele ataca por ter golpeado o aliado perde 2 PA no próximo turno."
+
+#: scripts/data/pets.gd
+msgid "Drive them off"
+msgstr "Enxotar"
+
+#: scripts/data/pets.gd
+msgid "A new action. Goes for every enemy next to it at once: little harm done, but each one hit is driven a tile back."
+msgstr "Uma nova ação. Avança em todos os inimigos ao lado de uma vez: fere pouco, mas quem é atingido recua uma casa."
+
+#: scripts/data/pets.gd
+msgid "Both shoulders"
+msgstr "Com os dois ombros"
+
+#: scripts/data/pets.gd
+msgid "Shoulder a gap does four fifths of a blow's damage, instead of two."
+msgstr "Abrir uma brecha causa quatro quintos do dano de um golpe, em vez de dois."
+
+#: scripts/data/pets.gd
+msgid "Ear-splitting"
+msgstr "De furar os ouvidos"
+
+#: scripts/data/pets.gd
+msgid "Squeal reaches 2 tiles farther, and the beasts that hear it hold their nerve 15% less often."
+msgstr "Guinchar alcança 2 casas a mais, e as feras que o ouvem mantêm a coragem 15% menos vezes."
+
+#: scripts/data/pets.gd
+msgid "Cured hide"
+msgstr "Couro curtido"
+
+#: scripts/data/pets.gd
+msgid "+12 armor."
+msgstr "+12 de armadura."
+
+#: scripts/data/pets.gd
+msgid "No stopping it"
+msgstr "Ninguém o segura"
+
+#: scripts/data/pets.gd
+msgid "Shoulder a gap costs 1 AP less and is ready a turn sooner."
+msgstr "Abrir uma brecha custa 1 PA a menos e fica pronta um turno antes."
+
+#: scripts/data/pets.gd
+msgid "Rake the line"
+msgstr "Varrer a fileira"
+
+#: scripts/data/pets.gd
+msgid "A new action. Tusks swung from side to side: an enemy next to it and whoever stands at their two sides, each one hit knocked off balance."
+msgstr "Uma nova ação. Presas de um lado para o outro: um inimigo ao lado e quem estiver dos dois lados dele, desequilibrando quem for atingido."
+
+#: scripts/data/pets.gd
+msgid "Flown at birds"
+msgstr "Caçador de pássaros"
+
+#: scripts/data/pets.gd
+msgid "Over their heads leaps a tile farther."
+msgstr "Por cima deles salta uma casa a mais."
+
+#: scripts/data/pets.gd
+msgid "Both paws"
+msgstr "Com as duas patas"
+
+#: scripts/data/pets.gd
+msgid "Go for the hand does the full damage of its claws."
+msgstr "Buscar a mão causa o dano inteiro das garras."
+
+#: scripts/data/pets.gd
+msgid "Gone again"
+msgstr "Some de novo"
+
+#: scripts/data/pets.gd
+msgid "When it ends its turn beside a tree or a rock with no enemy next to it, it is hidden there."
+msgstr "Quando termina o turno ao lado de uma árvore ou pedra sem inimigo por perto, fica escondido ali."
+
+#: scripts/data/pets.gd
+msgid "Nine lives"
+msgstr "Sete vidas"
+
+#: scripts/data/pets.gd
+msgid "Once a battle, a blow that would kill it leaves it 1 Health."
+msgstr "Uma vez por batalha, um golpe que o mataria o deixa com 1 de Vida."
+
+#: scripts/data/pets.gd
+msgid "Out of the air"
+msgstr "No ar"
+
+#: scripts/data/pets.gd
+msgid "A new action. Until its next turn, it strikes the first arrow, bolt or throw at it, or at a friend next to it, out of the air."
+msgstr "Uma nova ação. Até o próximo turno dele, derruba no ar a primeira flecha, virote ou arremesso contra ele, ou contra um aliado ao lado."
+
+#: scripts/data/pets.gd
+msgid "Bond"
+msgstr "Laço"
+
+#: scripts/data/pets.gd
+msgid "What grows between an animal and whoever leads it. Any animal learns these. Always works."
+msgstr "O que cresce entre um animal e quem o conduz. Qualquer animal as aprende. Sempre funciona."
+
+#: scripts/data/pets.gd
+msgid "Drill"
+msgstr "Adestramento"
+
+#: scripts/data/pets.gd
+msgid "What the training yard teaches. Any animal learns these. Always works."
+msgstr "O que se ensina no pátio de treino. Qualquer animal as aprende. Sempre funciona."
+
+#: scripts/data/pets.gd
+msgid "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."
+msgstr "Só esta raça as aprende: melhoram os dons e as ações dela, e a última é uma ação a mais. Sempre funciona."
+
+#: scripts/data/pets.gd
+msgid "Animals"
+msgstr "Animais"
+
+#: scripts/data/pets.gd
+msgid "Drive off"
+msgstr "Enxotar"
+
+#: scripts/data/pets.gd
+msgid "Rake"
+msgstr "Varrer"
+
+#: scripts/data/pets.gd
+msgid "Swat"
+msgstr "No ar"

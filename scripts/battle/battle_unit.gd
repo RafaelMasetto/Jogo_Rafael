@@ -227,6 +227,18 @@ var hand_hurt := false
 var stood_off: BattleUnit = null
 var watching: BattleUnit = null
 var ruff_round := -1
+## Step 43c, what the animals learn. How many wounds the ruff has halved this round; how many more strikers a sheepdog on watch goes for; whether the bay at it
+## makes shots surer still. The last round it acted in. Whom a wolfhound has run down or turned, and until which round. Held at bay by an elkhound until
+## the end of its next turn. A caracal ready to swat a shot, until its next turn; its nine lives spent.
+var ruff_count := 0
+var watch_left := 0
+var bayed_more := false
+var acted_round := -1
+var quarry: BattleUnit = null
+var quarry_until := 0
+var kept_by: BattleUnit = null
+var swatting := false
+var lives_used := false
 var rallied_by: BattleUnit = null
 var brood_marked_until := 0
 var alarmed_round := -1
@@ -483,6 +495,7 @@ func clear_stances() -> void:
 	barring = false
 	throned = false  # step 38h
 	at_bay = false  # step 38e
+	swatting = false  # step 43c
 	bay_struck = []
 	whirling = false  # step 33b-2
 	whirl_free = false

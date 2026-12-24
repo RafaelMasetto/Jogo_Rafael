@@ -240,7 +240,7 @@ var debug_company_race := ""
 ## --band-size=KIND (step 44a): the standalone battle's enemies are as many as a band of that size (BandSize.KINDS) against its company; "":
 ## the list as it is.
 var debug_band_size := ""
-## --pets=KIND,KIND (step 43a, Pets.KINDS): the first of the company who shoot nothing lead these, in the standalone battle and with --new-game.
+## --pets=KIND,KIND:LEVEL,KIND:LEVEL:SKILL+SKILL (steps 43a and 43c, Pets.KINDS; with a level, these skills, then others at random): the first of the company who shoot nothing lead these, in the standalone battle and with --new-game.
 var debug_pets: Array = []
 ## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
 ## as a company buys it in the market: 1 the middle game's gear, 2 the late game's masterwork where it has some.
@@ -421,7 +421,7 @@ func _ready() -> void:
 		elif arg.begins_with("--company-race="):
 			debug_company_race = arg.get_slice("=", 1)
 		elif arg.begins_with("--pets="):
-			debug_pets = Array(arg.get_slice("=", 1).split(",", false)).filter(func(k): return Pets.is_kind(k))
+			debug_pets = Array(arg.get_slice("=", 1).split(",", false)).filter(func(k): return Pets.is_kind(k.get_slice(":", 0)))
 		elif arg.begins_with("--band-size="):
 			debug_band_size = arg.get_slice("=", 1)
 		elif arg.begins_with("--company-gear="):
@@ -736,7 +736,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 			continue
 		if merc.hungry_days > 0:  # step 30b: no healing while hungry
 			continue
-		merc.heal_buffer += merc.max_hp * rate * dd * (1.0 - dark if awake.has(merc) else 1.0)
+		merc.heal_buffer += merc.max_hp * rate * (GameData.CAMPAIGNER_HEALING if merc.has_skill("old_campaigner") else 1.0) * dd * (1.0 - dark if awake.has(merc) else 1.0)
 		var whole := floori(merc.heal_buffer)
 		if whole > 0:
 			healed += mini(whole, merc.max_hp - merc.hp)
@@ -959,7 +959,10 @@ func give_debug_pets(who: Array, seed_value: int) -> void:
 	var free := who.filter(func(m): return m.can_lead() and m.ammo_needed() == "")
 	for i in mini(debug_pets.size(), free.size()):
 		free[i].set_gear("usable", "")
-		free[i].pet = Pets.make(str(debug_pets[i]), dice, who.filter(func(m): return m.pet != null).map(func(m): return m.pet.display_name))
+		free[i].pet = Pets.make(str(debug_pets[i]).get_slice(":", 0), dice, who.filter(func(m): return m.pet != null).map(func(m): return m.pet.display_name))
+		if str(debug_pets[i]).contains(":"):
+			var first := Array(str(debug_pets[i]).get_slice(":", 2).split("+", false)) if str(debug_pets[i]).count(":") > 1 else []
+			Pets.raise(free[i].pet, int(str(debug_pets[i]).get_slice(":", 1)), dice, first)  # step 43c
 
 
 ## Step 44d: who guards the camp while the others fight the battle at hand (Combatants; none once it is over), and whom the player left out the
@@ -1004,7 +1007,7 @@ func pet_price(town: Town, p: Combatant) -> int:
 
 
 func pet_sell_price(town: Town, p: Combatant) -> int:
-	return maxi(1, roundi((int(Pets.KINDS[p.kit_id]["price"]) + Pets.gear_worth(p)) * Pets.SELL_SHARE * price_factor(town)))
+	return maxi(1, roundi((int(Pets.KINDS[p.kit_id]["price"]) * (1.0 + Pets.LEVEL_WORTH * (p.level - 1)) + Pets.gear_worth(p)) * Pets.SELL_SHARE * price_factor(town)))
 
 
 ## Buys the kennel's animal at "index": it goes with the wagon until somebody leads it.
@@ -1767,7 +1770,7 @@ func sell_item(town: Town, stash_index: int, shop := "") -> bool:
 func pending_level_ups() -> int:
 	var n := 0
 	for m in company:
-		if m.level_ups > 0 or m.skill_points > 0:
+		if m.level_ups > 0 or m.skill_points > 0 or m.pet_pending():
 			n += 1
 	return n
 

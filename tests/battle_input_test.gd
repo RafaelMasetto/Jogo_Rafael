@@ -486,6 +486,62 @@ func _test_breeds() -> void:
 			pair[1].fatigue = 0
 			await b.use_ability(pair[1], "go_for_the_hand", bow), func(): return bow.hand_hurt)
 		_check(bow.hand_hurt and b.ammo_reason(bow) != "", "breeds: no shot from that hand")
+		# Step 43c, learned: the shot that does not arrive.
+		pair[1].data.skills.append("out_of_the_air")
+		_place(pair[1], Vector2i(4, 10))
+		await b.use_ability(pair[1], "out_of_the_air")
+		_check(pair[1].swatting and b.hit_chance(bow, pair[0], bow.cell) == 0 and b.hud._stance_text(pair[1]).contains("Eyes up"), "learned: the first shot is as good as lost")
+		var whole: int = pair[0].data.hp
+		await b._resolve_attack(bow, pair[0])
+		_check(pair[0].data.hp == whole and not pair[1].swatting and b.hit_chance(bow, pair[0], bow.cell) > 0, "learned: out of the air, once")
+	# Step 43c: the sheepdog that bites back twice, and drives them off; the hog's tusks along a line; what a mastiff drags out.
+	pair = by.call("steppe_sheepdog")
+	pair[1].data.skills.append_array(["the_whole_flock", "teaches_manners", "drive_them_off"])
+	_place(pair[0], Vector2i(10, 6))
+	_place(pair[1], Vector2i(9, 6))
+	_place(foes[1], Vector2i(16, 12))
+	_place(foes[2], Vector2i(16, 11))
+	_place(foes[0], Vector2i(11, 6))
+	foes[0].ap_penalty = 0
+	foes[0].heels = false
+	pair[0].data.max_hp = 500
+	pair[0].data.hp = 500
+	pair[1].data.max_hp = 500
+	pair[1].data.hp = 500
+	await b.use_ability(pair[1], "watch_over", pair[0])
+	await b._resolve_attack(foes[0], pair[0])
+	_check(pair[1].watching == pair[0] and foes[0].ap_penalty >= GameData.MANNERS_AP, "learned: still on watch, and he has been taught manners (%d)" % foes[0].ap_penalty)
+	await b._resolve_attack(foes[0], pair[0])
+	_check(pair[1].watching == null, "learned: twice, no more")
+	_place(pair[1], Vector2i(12, 8))
+	_place(foes[0], Vector2i(13, 8))
+	_place(foes[1], Vector2i(12, 9))
+	await _until(func():
+		pair[1].ap = 9
+		pair[1].cooldowns = {}
+		pair[1].fatigue = 0
+		await b.use_ability(pair[1], "drive_them_off"), func(): return foes[0].cell != Vector2i(13, 8) or foes[1].cell != Vector2i(12, 9))
+	_check(foes[0].cell == Vector2i(14, 8) or foes[1].cell == Vector2i(12, 10), "learned: driven off (%s, %s)" % [foes[0].cell, foes[1].cell])
+	_place(pair[1], Vector2i(2, 7))
+	pair = by.call("war_hog")
+	pair[1].data.skills.append("rake_the_line")
+	_place(pair[1], Vector2i(12, 8))
+	for i in 3:
+		_place(foes[i], Vector2i(13, 7 + i))
+		foes[i].ap_penalty = 0
+		foes[i].heels = false
+	await _until(func():
+		pair[1].ap = 9
+		pair[1].cooldowns = {}
+		pair[1].fatigue = 0
+		await b.use_ability(pair[1], "rake_the_line", foes[1]), func(): return foes.slice(0, 3).all(func(e): return e.ap_penalty > 0))
+	_check(foes.slice(0, 3).all(func(e): return e.ap_penalty > 0), "learned: the whole line off balance")
+	foes[1].held_by = null
+	foes[1].rooted = false
+	foes[1].ap_penalty = 0
+	b.mech.grip(pair[1], foes[1])  # (any jaws will do)
+	await b.mech.drag_out(pair[1], foes[1])
+	_check(pair[1].cell == Vector2i(10, 8) and foes[1].cell == Vector2i(11, 8) and foes[1].held_by == pair[1] and foes[1].rooted, "learned: dragged out two tiles, still held (%s, %s)" % [pair[1].cell, foes[1].cell])
 	b.queue_free()
 	await get_tree().process_frame
 	Engine.time_scale = 8.0

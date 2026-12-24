@@ -32,6 +32,7 @@ func _ready() -> void:
 	_test_big_battles()  # step 44b
 	_test_animals()  # step 43a
 	_test_breeds()  # step 43b
+	_test_learned()  # step 43c
 	_test_feedback()
 	_test_attack_and_fall()
 	_test_battle_pieces()
@@ -2708,6 +2709,7 @@ func _test_animals() -> void:
 	var before := m.hit_chance(big, man, big.cell)
 	keeper.data.hp = 0
 	m.mech.handler_fell(keeper, man)
+	big.set_morale(GameData.Morale.STEADY)  # (one time in twenty even the bravest is shaken)
 	_check(big.avenges == man and m.hit_chance(big, man, big.cell) == mini(95, before + GameData.FAITHFUL_HIT), "Faithful: after whoever did it")
 	_check(m.company_fighting() == 0 and m.is_over(), "but with nobody of the company left the battle is lost")
 	var other := Combatant.create("spearman", dice, false)
@@ -2746,6 +2748,177 @@ func _test_animals() -> void:
 
 
 ## Step 43b (Pets): the five breeds: what each gives on the leash, its two actions and its passive; collars and coats.
+## Step 43c: what the animals learn, in battle.
+func _test_learned() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 434
+	var put := func(on: Battle, who: Combatant, team: int, cell: Vector2i) -> BattleUnit:
+		who.traits = []
+		var u := BattleUnit.new()
+		on.add_child(u)
+		u.setup(who, team, cell, on.grid.cell_to_world(cell))
+		on.number_of(u)
+		on.units.append(u)
+		return u
+	# A handler at 6,6, their animal loosed at "at", an enemy at "foe": [battle, handler, animal, enemy].
+	var field := func(kind: String, at: Vector2i, foe: Vector2i) -> Array:
+		var b := _make_battle()
+		b.ai = BattleAI.new(b)
+		b.round_number = 2
+		var c := Combatant.create("swordsman", dice, false)
+		c.skills = []
+		c.set_gear("usable", "")
+		c.pet = Pets.make(kind, dice)
+		var h: BattleUnit = put.call(b, c, GameData.TEAM_PLAYER, Vector2i(6, 6))
+		b.mech.unleash(h, Vector2i(6, 7))
+		h.pet_unit.cell = at
+		h.pet_unit.ap = 9
+		var e := Combatant.create("raider", dice, true)
+		e.skills = []
+		var enemy: BattleUnit = put.call(b, e, GameData.TEAM_ENEMY, foe)
+		return [b, h, h.pet_unit, enemy]
+	# Bond.
+	var f: Array = field.call("war_dog", Vector2i(7, 6), Vector2i(7, 5))
+	var b: Battle = f[0]
+	var hits := func(on: Battle, u: BattleUnit, at: BattleUnit, ranged := false) -> Dictionary:
+		var out := {}
+		for row in on.mech.animal_hits(u, at, u.cell, ranged):
+			out[row[0]] = row[1]
+		return out
+	var before := b.hit_chance(f[1], f[3], f[1].cell)
+	f[2].data.skills.append("two_on_one")
+	_check(hits.call(b, f[1], f[3]) == {"two_on_one": GameData.TWO_ON_ONE_HIT} and b.hit_chance(f[1], f[3], f[1].cell) == mini(95, before + 8), "two on one")
+	f[2].cell = Vector2i(9, 6)
+	_check(hits.call(b, f[1], f[3]).is_empty(), "... not from across the field")
+	f[1].ap = 9
+	_check(not b.can_use_ability(f[1], "call_to_heel") and b.ability_ap(f[1], "call_to_heel") == 2, "too far to call")
+	f[2].data.skills.append("comes_when_called")
+	_check(b.can_use_ability(f[1], "call_to_heel") and b.ability_ap(f[1], "call_to_heel") == 1, "comes when called, from three tiles, for 1 AP")
+	f[2].cell = Vector2i(10, 6)
+	_check(not b.can_use_ability(f[1], "call_to_heel"), "... not from four")
+	f[1].data.resolve = 90
+	f[2].data.resolve = 40
+	_check(b.mech.nerve_of(f[2]) == 40, "its own nerve")
+	f[2].data.skills.append("one_temper")
+	_check(b.mech.nerve_of(f[2]) == f[1].data.current_resolve(), "one temper: its handler's")
+	f[2].cell = Vector2i(6, 8)
+	_check(is_equal_approx(b.survive_chance(f[1].data, GameData.Outcome.VICTORY), GameData.SURVIVE_CHANCE[GameData.Outcome.VICTORY]), "alone, the odds as ever")
+	f[2].data.skills.append("will_not_leave_them")
+	b.mech.handler_fell(f[1], f[3])
+	_check(is_equal_approx(b.survive_chance(f[1].data, GameData.Outcome.VICTORY), minf(1.0, GameData.SURVIVE_CHANCE[GameData.Outcome.VICTORY] + GameData.LEAVE_CHANCE)), "with a dog beside them, better")
+	# Drill.
+	f = field.call("war_dog", Vector2i(6, 7), Vector2i(12, 7))
+	b = f[0]
+	_check(not b.turn_queue.has(f[2]), "loosed, it waits for the next round")
+	b.mech.call_to_heel(f[1])
+	f[2].data.skills.append_array(["loosed_running", "knows_the_word", "low_to_the_ground"])
+	b.mech.unleash(f[1], Vector2i(6, 7))
+	_check(b.turn_queue.has(f[2]) and b.turn_queue[0] == f[2], "loosed running: it is next")
+	b.turn_queue.erase(f[2])
+	f[2].acted_round = b.round_number
+	b.mech.call_to_heel(f[1])
+	b.mech.unleash(f[1], Vector2i(6, 7))
+	_check(not b.turn_queue.has(f[2]), "... never twice in a round")
+	_check(b.action_cooldown(f[2], "fetch") == 1 and b.action_cooldown(f[2], "worry_the_heels") == 1, "knows the word: a turn sooner, never none")
+	_check(hits.call(b, f[3], f[2], true) == {"low_to_the_ground": -GameData.GROUND_LESS} and hits.call(b, f[3], f[2]).is_empty(), "low to the ground, for shots")
+	# The war dog's.
+	f = field.call("war_dog", Vector2i(7, 6), Vector2i(7, 5))
+	b = f[0]
+	_check(hits.call(b, f[3], f[1])["underfoot"] == -GameData.UNDERFOOT_LESS, "underfoot")
+	f[2].data.skills.append_array(["in_everybodys_way", "nips_to_the_bone", "soft_mouth", "cold_nose"])
+	_check(hits.call(b, f[3], f[1])["underfoot"] == -GameData.UNDERFOOT_MORE, "in everybody's way")
+	_check(b.damage_range(f[2], f[3], "worry_the_heels") == b.damage_range(f[2], f[3], "bite") and b.ability_ap(f[2], "fetch") == 2, "nips to the bone; a soft mouth")
+	f[1].fatigue = 0
+	f[1].set_morale(GameData.Morale.STEADY)
+	_check(not b.can_use_ability(f[2], "cold_nose"), "nobody needs its nose")
+	f[1].set_morale(GameData.Morale.SHAKEN)
+	f[1].fatigue = 40
+	_check(b.ability_targets(f[2], "cold_nose") == [f[1]], "shaken and tired")
+	b.mech.cold_nose(f[2], f[1])
+	_check(f[1].morale == GameData.Morale.STEADY and f[1].fatigue == 40 - GameData.NOSE_FATIGUE, "a cold nose")
+	# The mastiff's.
+	f = field.call("bull_mastiff", Vector2i(8, 6), Vector2i(9, 6))
+	b = f[0]
+	f[2].data.skills.append_array(["shakes_the_arm", "jaws_of_the_pit", "wide_as_a_door", "bull_baiter", "drag_him_out"])
+	_check(not b.can_use_ability(f[2], "drag_him_out"), "nobody held, nobody dragged")
+	b.mech.grip(f[2], f[3])
+	_check(hits.call(b, f[3], f[1])["dead_weight"] == -GameData.ARM_LESS_MORE, "jaws of the pit")
+	f[3].data.hp = 10
+	b.mech.shake_held(f[3])
+	_check(f[3].data.hp == 6, "shaken by the arm: 4 Health")
+	b.mech.shake_held(f[3])
+	b.mech.shake_held(f[3])
+	_check(f[3].data.hp == 1, "... never the last one")
+	_check(b.action_cooldown(f[2], "to_his_knees") == 1 and b.can_use_ability(f[2], "drag_him_out"), "bull-baiter; and somebody to drag")
+	b.grid.blocked[Vector2i(7, 6)] = true
+	_check(not b.can_use_ability(f[2], "drag_him_out"), "a rock behind it")
+	# The elkhound's.
+	f = field.call("elkhound", Vector2i(8, 6), Vector2i(9, 6))
+	b = f[0]
+	b.mech.bay(f[2], f[3])
+	_check(hits.call(b, f[1], f[3], true)["bay"] == GameData.BAY_HIT and hits.call(b, f[2], f[3]).is_empty(), "a bay")
+	f[2].data.skills.append_array(["voice_of_the_valley", "tells_them_where", "follows_its_voice", "hold_at_bay"])
+	b.mech.bay(f[2], f[3])
+	_check(hits.call(b, f[1], f[3], true)["bay"] == GameData.BAY_HIT_MORE and hits.call(b, f[2], f[3]) == {"follows_its_voice": GameData.VOICE_HIT} and b.mech.act_range(f[2], "bay") == 9, "a better one, and its own bite surer")
+	b.mech.hold_at_bay(f[2], f[3])
+	_check(f[3].rooted and hits.call(b, f[3], f[2]) == {"hold_at_bay": -GameData.HELD_OFF_LESS} and hits.call(b, f[3], f[1]).is_empty(), "held at bay: rooted, and unsure of the hound alone")
+	# The wolfhound's.
+	f = field.call("wolfhound", Vector2i(2, 5), Vector2i(10, 5))
+	b = f[0]
+	var free: int = b.turn_free_steps(f[2])
+	_check(not b.ability_targets(f[2], "run_down").has(f[3]), "too far to run down")
+	f[2].data.skills.append_array(["the_long_run", "nothing_outruns_it", "end_of_the_course"])
+	_check(b.ability_targets(f[2], "run_down") == [f[3]] and b.turn_free_steps(f[2]) == free + 1, "the long run, and one more free tile")
+	f[2].cell = Vector2i(9, 5)
+	_check(not b.can_use_ability(f[2], "end_of_the_course"), "no quarry yet")
+	b.mech.set_quarry(f[2], f[3])
+	for slot in ["chest", "head", "legs", "feet"]:
+		f[3].data.set_gear(slot, "")
+	_check(b.can_use_ability(f[2], "end_of_the_course") and b.damage_range(f[2], f[3], "end_of_the_course").y > b.damage_range(f[2], f[3], "bite").y, "the end of the course")
+	b.round_number += 2
+	_check(not b.can_use_ability(f[2], "end_of_the_course"), "... too late")
+	# The sheepdog's ruff.
+	f = field.call("steppe_sheepdog", Vector2i(8, 6), Vector2i(9, 6))
+	b = f[0]
+	f[2].ruff_round = b.round_number
+	f[2].ruff_count = 1
+	_check(not b.mech.ruff_ready(f[2]), "one wound halved")
+	f[2].data.skills.append("winter_coat")
+	_check(b.mech.ruff_ready(f[2]), "a winter coat: two")
+	f[2].ruff_count = 2
+	_check(not b.mech.ruff_ready(f[2]), "... not three")
+	# The hog's.
+	f = field.call("war_hog", Vector2i(8, 6), Vector2i(9, 6))
+	b = f[0]
+	var mate: BattleUnit = put.call(b, Combatant.create("raider", dice, true), GameData.TEAM_ENEMY, Vector2i(9, 7))
+	put.call(b, Combatant.create("raider", dice, true), GameData.TEAM_ENEMY, Vector2i(10, 6))
+	var armor := f[2].data.total_armor() as int
+	f[2].data.skills.append_array(["cured_hide", "no_stopping_it", "ear_splitting", "both_shoulders"])
+	_check(b.mech.line_of(f[2], f[3]) == [f[3], mate] and f[2].data.total_armor() == armor + 12, "rake the line: him and who stands beside him; a cured hide")
+	_check(b.ability_ap(f[2], "shoulder_a_gap") == 4 and b.action_cooldown(f[2], "shoulder_a_gap") == 1, "no stopping it")
+	var wolf: BattleUnit = put.call(b, Combatant.create("wolf", dice, true), GameData.TEAM_ENEMY, Vector2i(8, 1))
+	_check(b.mech.beasts_near(f[2]) == [wolf], "ear-splitting, five tiles off")
+	# The caracal's.
+	f = field.call("caracal", Vector2i(7, 6), Vector2i(12, 6))
+	b = f[0]
+	f[2].data.skills.append_array(["nine_lives", "flown_at_birds", "both_paws"])
+	f[2].data.hp = 9
+	_check(b._propped(f[2], 30) == 8 and b._propped(f[2], 30) == 30, "nine lives, once")
+	_check(b.mech.act_range(f[2], "over_their_heads") == 4, "flown at birds")
+	f[2].swatting = true
+	_check(b.mech.swatter(f[1]) == f[2] and b.mech.swatter(f[2]) == f[2] and b.hit_chance(f[3], f[1], f[3].cell, Battle.NO_CELL) >= 0, "it watches the sky for both")
+	b.mech.swat(f[1], f[3])
+	_check(b.mech.swatter(f[1]) == null, "one shot, no more")
+	b.fog = true
+	b.grid.obstacles[Vector2i(7, 7)] = "tree"
+	b.grid.blocked[Vector2i(7, 7)] = true
+	b.mech.gone_again(f[2])
+	_check(not f[2].low, "it has not learned to vanish")
+	f[2].data.skills.append("gone_again")
+	b.mech.gone_again(f[2])
+	_check(f[2].low == b.grid.cover_beside(f[2].cell) and f[2].low, "gone again")
+
+
 func _test_breeds() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 431
@@ -2852,6 +3025,7 @@ func _test_breeds() -> void:
 	dog.ruff_round = -1
 	var first := b._blow_outcome(foe, dog, 30).x
 	dog.ruff_round = b.round_number
+	dog.ruff_count = 1
 	_check(first == ceili(b._blow_outcome(foe, dog, 30).x / 2.0), "a thick ruff: the first wound of a round halved")
 	# The war hog: shoulders a gap in a line, squeals, and never loses AP.
 	f = field.call("war_hog", Vector2i(8, 10))

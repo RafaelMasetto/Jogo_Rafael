@@ -9,6 +9,7 @@ centaur_gear_prompts.md
 settlement_places_prompts.md
 pets_prompts.md
 pets_icons_2_prompts.md
+pets_icons_3_prompts.md
 world_map_2_prompts.md
 centaur_gear_2_prompts.md
 gemini_figures_pilot_prompts.md

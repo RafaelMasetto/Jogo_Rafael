@@ -694,13 +694,17 @@ func _stance_text(u: BattleUnit) -> String:
 	if is_on_own.call(u):  # step 44d
 		parts.append(tr("On their own: the AI gives their orders until you take them back (O)."))
 	if u.leashed != null:  # step 43a
-		parts.append(tr("%s at their heel (%s). %s") % [u.leashed.display_name, Pets.kind_name(u.leashed.kit_id).to_lower(), Pets.leash_text(u.leashed.kit_id)])
+		parts.append(tr("%s at their heel (%s). %s") % [u.leashed.display_name, Pets.kind_name(u.leashed.kit_id).to_lower(), Pets.leash_text(u.leashed.kit_id, u.leashed)])
 	elif u.is_animal():
 		parts.append(tr("Led by %s") % u.handler.data.display_name)
 	if u.worried:
 		parts.append(tr("A dog at the heels: the next step costs %d AP more") % GameData.WORRY_AP)
 	if u.bayed:  # step 43b
-		parts.append(tr("Bayed at: seen by all, and shots at them are %d%% surer") % GameData.BAY_HIT)
+		parts.append(tr("Bayed at: seen by all, and shots at them are %d%% surer") % (GameData.BAY_HIT_MORE if u.bayed_more else GameData.BAY_HIT))
+	if u.kept_by != null:  # step 43c
+		parts.append(tr("Held at bay by %s: cannot move, and strikes at it %d%% less surely") % [u.kept_by.data.display_name, GameData.HELD_OFF_LESS])
+	if u.swatting:
+		parts.append(tr("Eyes up: the first shot at it, or at a friend beside it, is struck out of the air"))
 	if u.hand_hurt:
 		parts.append(tr("Claws in the hand: no shot and no throw until the end of their next turn"))
 	if u.stood_off != null:

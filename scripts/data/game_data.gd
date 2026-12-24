@@ -3574,7 +3574,7 @@ const SKILL_TREE_VERSION := 11  # step 33b-2: the Cleavers, Flails and Polearms 
 ## backgrounds' and the dwarves' with 18g.
 const OLD_SKILL_STATS := {"second_wind": [7, {"max_hp": 10}], "field_hand": [8, {"max_hp": 5}], "broad_shoulders": [8, {"max_hp": 5}],
 	"iron_chin": [8, {"max_hp": 5}], "soot_and_sweat": [8, {"max_hp": 5}], "iron_constitution": [8, {"max_hp": 10}]}
-const SKILL_GROUPS := {"weapons": "Weapons", "styles": "Fighting styles", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race"}
+const SKILL_GROUPS := {"weapons": "Weapons", "styles": "Fighting styles", "armor": "Armor", "roles": "Roles", "calling": "Background", "heritage": "Race", "animals": "Animals"}
 const SKILL_BRANCHES := {
 	"swords": {"name": "Swords", "group": "weapons", "when": "sword", "hint": "Works while wielding a sword."},
 	"spears": {"name": "Spears", "group": "weapons", "when": "spear", "hint": "Works while wielding a spear."},
@@ -3646,6 +3646,16 @@ const SKILL_BRANCHES := {
 	"undead": {"name": "Undead", "group": "heritage", "when": "", "race": "skeleton", "icon": "undead_branch", "hint": "Only the undead have these, from the grave. Always works."},
 	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
 	"goblin": {"name": "Goblin", "group": "heritage", "when": "", "race": "goblin", "icon": "goblin_branch", "hint": "Only goblins have these, from birth. Always works."},  # step 38h
+	# Step 43c: what the company's animals learn (Pets): two branches for every kind, and one of each kind's own ("kits"). Nobody else has them.
+	"pet_bond": {"name": "Bond", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal"], "icon": "beast", "hint": "What grows between an animal and whoever leads it. Any animal learns these. Always works."},
+	"pet_drill": {"name": "Drill", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal"], "icon": "beast", "hint": "What the training yard teaches. Any animal learns these. Always works."},
+	"pet_war_dog": {"name": "War dog", "group": "animals", "when": "", "kits": ["war_dog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_bull_mastiff": {"name": "Bull mastiff", "group": "animals", "when": "", "kits": ["bull_mastiff"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_elkhound": {"name": "Elkhound", "group": "animals", "when": "", "kits": ["elkhound"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_wolfhound": {"name": "Wolfhound", "group": "animals", "when": "", "kits": ["wolfhound"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_steppe_sheepdog": {"name": "Steppe sheepdog", "group": "animals", "when": "", "kits": ["steppe_sheepdog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_war_hog": {"name": "War hog", "group": "animals", "when": "", "kits": ["war_hog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_caracal": {"name": "Caracal", "group": "animals", "when": "", "kits": ["caracal"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 }
 
 ## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
@@ -3967,6 +3977,52 @@ const SKILLS := {
 	"lard": {"branch": "beast", "tier": 1, "name": "Lard", "desc": "No blow ever costs it AP: it is neither dazed nor knocked off balance."},
 	"lies_flat": {"branch": "beast", "tier": 1, "name": "Lies flat", "desc": "Loosed beside a tree or a rock, it begins hidden there, until it strikes, moves or is found."},
 	"faithful": {"branch": "beast", "tier": 1, "name": "Faithful", "desc": "When its handler falls and it keeps its nerve, it is 10% surer of hitting whoever did it."},
+	# Step 43c, the animals': a branch's five at levels 3 to 7, the kinds' own ending with an action more.
+	"two_on_one": {"branch": "pet_bond", "tier": 2, "name": "Two on one", "desc": "Its handler is 8% surer of hitting an enemy who stands next to it."},
+	"comes_when_called": {"branch": "pet_bond", "tier": 3, "name": "Comes when called", "desc": "Its handler calls it to heel from up to 3 tiles away, for 1 AP."},
+	"one_temper": {"branch": "pet_bond", "tier": 4, "name": "One temper", "desc": "It tests its nerve with its handler's Resolve, if theirs is higher and they are on the field."},
+	"eats_from_the_hand": {"branch": "pet_bond", "tier": 5, "name": "Eats from the hand", "desc": "Whatever lowers its handler's mood lowers it half as much while they lead it."},
+	"will_not_leave_them": {"branch": "pet_bond", "tier": 6, "name": "Will not leave them", "desc": "If its handler falls with it on the leash or within 2 tiles, they are 25% likelier to be found alive after the battle."},
+	"loosed_running": {"branch": "pet_drill", "tier": 2, "name": "Loosed running", "desc": "It acts in the very round it is loosed, right after its handler, unless it has acted in that round already."},
+	"low_to_the_ground": {"branch": "pet_drill", "tier": 3, "name": "Low to the ground", "desc": "Shots and throws at it are 10% less sure."},
+	"used_to_steel": {"branch": "pet_drill", "tier": 4, "name": "Used to steel", "desc": "A coat never slows it, and gives it a quarter more armor."},
+	"knows_the_word": {"branch": "pet_drill", "tier": 5, "name": "Knows the word", "desc": "Its actions that wait two turns or more are ready a turn sooner."},
+	"old_campaigner": {"branch": "pet_drill", "tier": 6, "name": "Old campaigner", "desc": "+15 Resolve, and its wounds heal twice as fast.", "mods": {"resolve": 15}},
+	"nips_to_the_bone": {"branch": "pet_war_dog", "tier": 2, "name": "Nips to the bone", "desc": "Worry the heels does the full damage of a bite.", "acts": {"worry_the_heels": {"damage": 0.3}}},
+	"soft_mouth": {"branch": "pet_war_dog", "tier": 3, "name": "Soft mouth", "desc": "Fetch reaches 3 tiles farther and costs 2 AP less.", "acts": {"fetch": {"ap": -2}}},
+	"one_ear_open": {"branch": "pet_war_dog", "tier": 4, "name": "One ear open", "desc": "On the leash, it is worth two dogs to the night watch."},
+	"in_everybodys_way": {"branch": "pet_war_dog", "tier": 5, "name": "In everybody's way", "desc": "Underfoot: the enemies next to it are 18% less sure of hitting anybody else, instead of 10%."},
+	"cold_nose": {"branch": "pet_war_dog", "tier": 6, "name": "Cold nose", "desc": "A new action. A nose pushed into a friend's hand: they take heart by a step and shed 15 fatigue."},
+	"shakes_the_arm": {"branch": "pet_bull_mastiff", "tier": 2, "name": "Shakes the arm", "desc": "Whoever it holds loses 4 Health at the start of each of their turns, whatever their armor, but never the last one."},
+	"jaws_of_the_pit": {"branch": "pet_bull_mastiff", "tier": 3, "name": "Jaws of the pit", "desc": "Whoever it holds strikes 25% less surely, instead of 15%."},
+	"wide_as_a_door": {"branch": "pet_bull_mastiff", "tier": 4, "name": "Wide as a door", "desc": "On the leash, free attacks at its handler are 20% less sure, instead of 10%."},
+	"bull_baiter": {"branch": "pet_bull_mastiff", "tier": 5, "name": "Bull-baiter", "desc": "To the knees is 15% surer to hit and ready a turn sooner.", "acts": {"to_his_knees": {"hit": 15, "cooldown": -1}}},
+	"drag_him_out": {"branch": "pet_bull_mastiff", "tier": 6, "name": "Drag him out", "desc": "A new action. Backs away up to 2 tiles with whoever it holds in its jaws, out of their line and into the company's."},
+	"voice_of_the_valley": {"branch": "pet_elkhound", "tier": 2, "name": "Voice of the valley", "desc": "Bay reaches 3 tiles farther.", "acts": {"bay": {"range": 3}}},
+	"follows_its_voice": {"branch": "pet_elkhound", "tier": 3, "name": "Follows its own voice", "desc": "It is 15% surer of hitting whoever it has bayed at."},
+	"nose_to_the_wind": {"branch": "pet_elkhound", "tier": 4, "name": "Nose to the wind", "desc": "On the leash, its handler sees 2 tiles farther, instead of 1."},
+	"tells_them_where": {"branch": "pet_elkhound", "tier": 5, "name": "Tells them where", "desc": "Shots at whoever it bays at are 18% surer, instead of 10%."},
+	"hold_at_bay": {"branch": "pet_elkhound", "tier": 6, "name": "Hold at bay", "desc": "A new action. Dances before an enemy next to it: until the end of their next turn they cannot move, and strike at it 20% less surely."},
+	"the_long_run": {"branch": "pet_wolfhound", "tier": 2, "name": "The long run", "desc": "Run down covers 2 tiles more.", "acts": {"run_down": {"range": 2}}},
+	"at_their_stride": {"branch": "pet_wolfhound", "tier": 3, "name": "At their stride", "desc": "On the leash, its handler has 20 more Initiative, instead of 10."},
+	"nothing_outruns_it": {"branch": "pet_wolfhound", "tier": 4, "name": "Nothing outruns it", "desc": "One more tile it moves each turn costs no AP: three with Long legs.", "mods": {"free_steps": 1}},
+	"turns_him_twice": {"branch": "pet_wolfhound", "tier": 5, "name": "Turns him twice", "desc": "Turn the quarry drives the target two tiles."},
+	"end_of_the_course": {"branch": "pet_wolfhound", "tier": 6, "name": "End of the course", "desc": "A new action. Only at somebody it has just run down or turned: it pulls them down by the neck, for half as much damage again, and likelier on the head."},
+	"winter_coat": {"branch": "pet_steppe_sheepdog", "tier": 2, "name": "Winter coat", "desc": "Thick ruff halves the first two wounds of each round, instead of one."},
+	"the_whole_flock": {"branch": "pet_steppe_sheepdog", "tier": 3, "name": "The whole flock", "desc": "Watch over bites the first two who strike its friend, instead of one."},
+	"closer_than_a_shadow": {"branch": "pet_steppe_sheepdog", "tier": 4, "name": "Closer than a shadow", "desc": "On the leash, its handler has 10 more Defense, instead of 5."},
+	"teaches_manners": {"branch": "pet_steppe_sheepdog", "tier": 5, "name": "Teaches manners", "desc": "Whoever it goes for because they struck its friend loses 2 AP on their next turn."},
+	"drive_them_off": {"branch": "pet_steppe_sheepdog", "tier": 6, "name": "Drive them off", "desc": "A new action. Goes for every enemy next to it at once: little harm done, but each one hit is driven a tile back."},
+	"both_shoulders": {"branch": "pet_war_hog", "tier": 2, "name": "Both shoulders", "desc": "Shoulder a gap does four fifths of a blow's damage, instead of two.", "acts": {"shoulder_a_gap": {"damage": 0.4}}},
+	"ear_splitting": {"branch": "pet_war_hog", "tier": 3, "name": "Ear-splitting", "desc": "Squeal reaches 2 tiles farther, and the beasts that hear it hold their nerve 15% less often."},
+	"cured_hide": {"branch": "pet_war_hog", "tier": 4, "name": "Cured hide", "desc": "+12 armor.", "mods": {"armor": 12}},
+	"no_stopping_it": {"branch": "pet_war_hog", "tier": 5, "name": "No stopping it", "desc": "Shoulder a gap costs 1 AP less and is ready a turn sooner.", "acts": {"shoulder_a_gap": {"ap": -1, "cooldown": -1}}},
+	"rake_the_line": {"branch": "pet_war_hog", "tier": 6, "name": "Rake the line", "desc": "A new action. Tusks swung from side to side: an enemy next to it and whoever stands at their two sides, each one hit knocked off balance."},
+	"flown_at_birds": {"branch": "pet_caracal", "tier": 2, "name": "Flown at birds", "desc": "Over their heads leaps a tile farther.", "acts": {"over_their_heads": {"range": 1}}},
+	"both_paws": {"branch": "pet_caracal", "tier": 3, "name": "Both paws", "desc": "Go for the hand does the full damage of its claws.", "acts": {"go_for_the_hand": {"damage": 0.4}}},
+	"gone_again": {"branch": "pet_caracal", "tier": 4, "name": "Gone again", "desc": "When it ends its turn beside a tree or a rock with no enemy next to it, it is hidden there."},
+	"nine_lives": {"branch": "pet_caracal", "tier": 5, "name": "Nine lives", "desc": "Once a battle, a blow that would kill it leaves it 1 Health."},
+	"out_of_the_air": {"branch": "pet_caracal", "tier": 6, "name": "Out of the air", "desc": "A new action. Until its next turn, it strikes the first arrow, bolt or throw at it, or at a friend next to it, out of the air."},
 	"pack_hunter": {"branch": "beast", "tier": 1, "name": "Pack hunter", "desc": "+10 to hit when another of its pack is already next to the prey.", "mods": {"flank_hit": 10}},
 	"venom": {"branch": "beast", "tier": 1, "name": "Venom", "desc": "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
 	# Step 23e-2: the late beasts against plate (the owner, 2026-12-15).
@@ -4170,6 +4226,14 @@ const ACTIONS := {
 	"squeal": {"name": "Squeal", "short": "Squeal", "kind": "shout", "ap": 4, "fatigue": 6, "cooldown": 3, "icon": "dread_howl"},
 	"over_their_heads": {"name": "Over their heads", "short": "Leap", "kind": "attack", "reach": "leap", "range": 3, "ap": 5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 4, "icon": "pounce"},
 	"go_for_the_hand": {"name": "Go for the hand", "short": "Hand", "kind": "attack", "reach": "weapon", "needs": "shooter", "damage": 0.6, "on_hit": "hand", "cooldown": 1, "fatigue_extra": 2, "icon": "hamstring"},
+	# Step 43c: each kind's third, once it has learned it (SKILL_ACTIONS).
+	"cold_nose": {"name": "Cold nose", "short": "Nose", "kind": "ally", "ap": 3, "fatigue": 0, "cooldown": 2, "icon": "call_to_heel"},
+	"drag_him_out": {"name": "Drag him out", "short": "Drag", "kind": "attack", "reach": "weapon", "needs": "my_drag", "ap": 4, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 8, "icon": "take_the_arm"},
+	"hold_at_bay": {"name": "Hold at bay", "short": "At bay", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "icon": "dread_howl"},
+	"end_of_the_course": {"name": "End of the course", "short": "Pull down", "kind": "attack", "reach": "weapon", "needs": "my_quarry", "damage": 1.5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 6, "icon": "lunge"},
+	"drive_them_off": {"name": "Drive them off", "short": "Drive off", "kind": "around", "ap": 5, "damage": 0.3, "on_hit": "push", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "icon": "shield_the_brood"},
+	"rake_the_line": {"name": "Rake the line", "short": "Rake", "kind": "attack", "reach": "adjacent", "ap": 6, "damage": 0.6, "on_hit": "off_balance", "cooldown": 3, "fatigue_extra": 8, "icon": "shoulder_barge"},
+	"out_of_the_air": {"name": "Out of the air", "short": "Swat", "kind": "stance", "ap": 3, "fatigue": 4, "cooldown": 2, "icon": "sees_it_coming"},
 	"to_his_knees": {"name": "To the knees", "short": "Knees", "kind": "attack", "reach": "weapon", "needs": "my_hold", "damage": 0.5, "on_hit": "knees", "cooldown": 2, "fatigue_extra": 6, "motion": "to_his_knees", "icon": "to_his_knees"},
 	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
@@ -4368,7 +4432,8 @@ const SHIELD_ACTIONS := ["shield_wall", "shield_shove"]
 ## (18e) and War cry.
 const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "slip_past", "trade_places", "call_them_out",
 	"heels_in_the_mud", "bind_the_wound", "sound_the_horn", "war_cry",
-	"cast_the_net", "dirt_in_the_eyes", "set_a_snare", "bitter_draught", "play_dead", "wind_rider"]  # (these six: step 18g-2)
+	"cast_the_net", "dirt_in_the_eyes", "set_a_snare", "bitter_draught", "play_dead", "wind_rider",  # (these six: step 18g-2)
+	"cold_nose", "drag_him_out", "hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air"]  # step 43c, the animals'
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
 ## its skill point back when the save loads (Combatant.from_dict).
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
@@ -4510,6 +4575,27 @@ const WATCH_TILES := 3
 const STAND_OFF_LESS := 10
 const SQUEAL_RANGE := 3
 const HANDLER_FELL := -10
+## Step 43c, what the animals learn: each number is its skill's (GameData.SKILLS says it in words).
+const TWO_ON_ONE_HIT := 8
+const CALL_TILES := 3
+const CALL_AP := 1
+const LEAVE_TILES := 2
+const LEAVE_CHANCE := 0.25
+const GROUND_LESS := 10
+const STEEL_ARMOR := 1.25
+const CAMPAIGNER_HEALING := 2.0
+const SOFT_MOUTH_TILES := 3
+const UNDERFOOT_MORE := 18
+const NOSE_FATIGUE := 15
+const SHAKE_HEALTH := 4
+const ARM_LESS_MORE := 25
+const DRAG_TILES := 2
+const VOICE_HIT := 15
+const BAY_HIT_MORE := 18
+const HELD_OFF_LESS := 20
+const MANNERS_AP := 2
+const SQUEAL_MORE := 2
+const SQUEAL_NERVE := -15
 ## Step 38a, the shared mechanics of the monsters' kits (docs/monster_kits.md, Battle.mech). The leaders' auras, by the passive
 ## that gives each: whom it reaches ("kin", see kin_of; never the leader itself) within "range" tiles, and what it does: "hit",
 ## "defense" or "resolve" added, "steadfast" (they take no test of nerve at all), "no_flight" (shaken at the worst). The same

@@ -315,6 +315,9 @@ or just open `project.godot` in an installed Godot 4.7.
     **caracal** they are seen from a tile nearer when they lie low. One of the winged cannot fly with one at the heel.
   - **Collars and coats** (step 43b, `Pets.GEAR`): a kennel sells them for each animal, which wears them from then on, one collar and one coat: a spiked collar (90: Defense +5, beasts 10% less sure of hitting it) or a brass-bound one (80: Resolve +10); a quilted coat (110: armor +10), boiled
     leather (230: armor +22, Initiative -6) or, for the mastiff and the war hog, mail (480: armor +38, Initiative -14). Half of what it wore is taken off the price of the next.
+  - **They grow** (step 43c, `Pets.grow`): an animal that was loosed gains XP as the people do (damage, kills, won battles), on the same table, **up to level 11**; its handler gets none of it. There is nothing to pick: each level its breed's four gifts rise by themselves (a mastiff's Health most of all, a wolfhound's Attack, a
+    caracal's Defense), its hide gives 2 armor more, and every third level its bite does 1 damage more. **A skill point at levels 3, 5, 7, 9 and 11**, five for fifteen skills in three branches, opening from level 3 to level 7: **Bond** and **Drill**, any animal's, and its breed's own, the last of which is **an action more**.
+    The *Sheet* on the handler's page shows its level and opens its skill tree; ▲ on the handler's name says it has one to choose. A kennel gives 15% of its price more for each level.
   - **To a band, a led animal is half a fighter** (`Game.strength_in_numbers`): warbands grow by it.
 - **Finding a place**: the map's tooltip says a settlement's wealth and what it has **once the company has been there**; before that, only what it was told. In a tavern, **Ask the way** names the nearest settlement with
   what this one lacks, for nothing, and the map remembers it.
@@ -1544,6 +1547,7 @@ and how many blows it holds (step 19e).
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
+- Version 72 lets the animals grow (step 43c), in the fields the people have (level, XP, skills). Older saves' animals begin at level 1.
 - Version 70 brings the arms shops (step 42b): a settlement's `"shops"` (what each has laid out, and since when) and its market's `"find"`. An older save's shops lay out their first stock on the next visit.
 - Version 69 brings the company's animals (step 43a): a fighter's `"pet"`, the resting `"pets"`, a settlement's `"kennel"` and `"kennel_day"`. Older saves have none; their kennels fill at the first visit.
 - Version 68 gives settlements their wealth and the places drawn for them (step 42a): each has its `"wealth"`, `"facilities"` and `"heard"`. An older save draws them from its land when it loads, the same every time; about half its towns lose their surgeon.
@@ -1858,6 +1862,14 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
     the first enemy to strike them by hand is bitten at once, if it can get to him in 3 tiles; *Stand him off*: until the end of his next turn he cannot step up to the one it guards and is 10% less sure; *Thick ruff*, the first wound of a round halved. **War hog**: *Shoulder a gap*, shoves an enemy (and
     their neighbour, if need be) aside and takes their ground, 40% of the damage and AP lost; *Squeal*, every other beast within 3 tests its nerve, the company's too; *Lard*, no blow costs it AP. **Caracal**: *Over their heads*, a leap of 3 over whoever is in the way, 25% likelier to the head; *Go for the
     hand*, an archer or thrower it hits cannot shoot on their next turn; *Lies flat*, loosed beside cover it begins hidden.
+  - **What they learn** (step 43c; `GameData.SKILLS`, the branches `pet_...`; levels 3 to 7 in this order). **Bond**: *Two on one* (its handler 8% surer of an enemy beside it), *Comes when called* (to heel from 3 tiles, 1 AP), *One temper* (its handler's Resolve, if higher), *Eats from the hand* (what lowers its handler's
+    mood does it half as much), *Will not leave them* (a handler who falls with it on the leash or within 2 tiles is found alive 25% more often). **Drill**: *Loosed running* (acts in the round it is loosed), *Low to the ground* (shots 10% less sure), *Used to steel* (a coat never slows it and gives a quarter more), *Knows the word*
+    (longer waits a turn shorter), *Old campaigner* (+15 Resolve, heals twice as fast).
+  - **Each breed's own**: four that better its gifts and actions, and a third action. **War dog**: Worry the heels at full damage, Fetch from farther for less, two dogs' worth on the night watch, Underfoot 18%; ***Cold nose***: a friend beside it takes heart by a step and sheds 15 fatigue. **Mastiff**: 4 Health a turn off whoever it
+    holds, who is 25% less sure; 20% on the leash; To the knees surer and sooner; ***Drag him out***: backs away up to 2 tiles with whoever it holds. **Elkhound**: Bay from 9 tiles, worth 18%; its own bite 15% surer of whom it bayed at; 2 tiles of sight on the leash; ***Hold at bay***: an enemy beside it cannot move and is 20% less sure of
+    it. **Wolfhound**: Run down 8 tiles, Turn the quarry 2, three free tiles, 20 Initiative on the leash; ***End of the course***: one and a half times a bite at somebody it has just run down or turned. **Sheepdog**: bites back two strikers, who lose 2 AP; two wounds halved; 10 Defense on the leash; ***Drive them off***: every enemy
+    beside it pushed back a tile. **War hog**: Shoulder a gap harder, cheaper and sooner, Squeal over 5 tiles and worse to hear, +12 armor; ***Rake the line***: an enemy and both his neighbours off balance. **Caracal**: leaps 4 tiles, both paws at the hand, hidden again when it ends its turn beside cover, one mortal blow survived;
+    ***Out of the air***: the first shot at it, or at a friend beside it, until its next turn, hits nobody.
   - **It falls: it is dead**, no throw and no injury. Its handler alone tests their nerve, and mourns it after (mood -8). **Its handler falls**: it tests its nerve, hard (one on the leash tears loose beside them first), and if it holds it is 10% surer of whoever did it; after the battle it goes with the wagon.
   - **A retreat** leaves behind one that is loose and not next to its handler (mood -5); a defeat loses them all. Animals alone hold no field: the last of the people down, the battle is lost.
   - Fighters played by the AI loose theirs when an enemy is within 8 tiles, and call one back under 35% Health. It never fetches.
@@ -3041,7 +3053,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--company-size=N`: (standalone battle) the company has N people (1 to 200), the five backgrounds over again; with `--new-game`, a campaign that begins with N (step 44b) (step 23e;
   `tools\balance_runs.ps1 -CompanySize 8`)
 - `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`, `elkhound`, `wolfhound`, `steppe_sheepdog`, `war_hog`, `caracal`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
-  first member's (step 43a)
+  first member's (step 43a) and `--open-menu=pet_skills` its skill tree. `KIND:LEVEL` gives one grown to a level, its skills at random, `KIND:LEVEL:SKILL+SKILL` with these first (step 43c)
 - `--open-menu=muster[:FACTION]`: the window to choose who fights a band of that faction; in battle, `--open-menu=own`, the one that hands fighters to the AI (step 44d)
 - `--band-size=KIND`: (standalone battle) the enemies are as many as a band of that size against this company (`stragglers`, `small`, `even`,
   `large`, `host`; without it, the list as it is; step 44a, `tools\balance_runs.ps1 -BandSize even`)

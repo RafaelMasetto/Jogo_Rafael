@@ -195,15 +195,19 @@ func _ready() -> void:
 	elif Game.open_menu.begins_with("encounter") or Game.open_menu.begins_with("muster") or Game.open_menu.begins_with("laid") or Game.open_menu.begins_with("lair") or Game.open_menu == "game_over":
 		_open_test_window(Game.open_menu)
 		Game.open_menu = ""
-	elif Game.open_menu in ["company", "skills", "pet"]:  # (pet, step 43a: the page of the first member's animal, with --pets)
+	elif Game.open_menu in ["company", "skills", "pet", "pet_skills"]:  # (pet, step 43a: the page of the first member's animal, with --pets)
 		var tree := Game.open_menu == "skills"
-		var animal := Game.open_menu == "pet"
+		var animal := Game.open_menu.begins_with("pet")
+		var its_tree := Game.open_menu == "pet_skills"  # step 43c
 		Game.open_menu = ""
 		open_company(tree)
 		if animal:
 			var sheet := hud.find_child("PetSheet", true, false) as Button
 			if sheet != null:
 				sheet.pressed.emit()
+			var grown := hud.find_child("PetTree", true, false) as Button
+			if its_tree and grown != null:
+				grown.pressed.emit()
 	elif Game.open_menu == "quest":
 		Game.open_menu = ""
 		open_quest()

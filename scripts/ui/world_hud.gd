@@ -267,7 +267,7 @@ func refresh_roster() -> void:
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_theme_constant_override("separation", 0)
-		var merc_pending := merc.level_ups > 0 or merc.skill_points > 0
+		var merc_pending := merc.level_ups > 0 or merc.skill_points > 0 or merc.pet_pending()
 		var mark := "  ▲" if merc_pending else ""
 		# Trimmed, not plain: a long name or a list of injuries must not widen the side panel.
 		info.add_child(UIStyle.trimmed_label(merc.display_name + mark, 13, UIStyle.GOLD if merc_pending else UIStyle.TEXT))

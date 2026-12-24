@@ -76,7 +76,8 @@ static func carry_out(kind: String, v: Dictionary) -> bool:
 		"level_up":
 			return v.get("fields") is Array and Game.level_up(m, v["fields"].map(func(f): return str(f)))
 		"learn":
-			return Game.learn_skill(m, id)
+			var who: Combatant = m.pet if v.get("pet", false) == true else m  # step 43c: the animal they lead
+			return who != null and Game.learn_skill(who, id)
 		"lead_pet":  # step 43a
 			return Game.lead_pet(m, _place(Game.pets.map(func(p): return p.display_name), v))
 		"rest_pet":

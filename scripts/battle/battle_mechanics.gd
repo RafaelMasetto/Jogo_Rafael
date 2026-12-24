@@ -632,6 +632,8 @@ func unleash(u: BattleUnit, cell: Vector2i) -> void:
 	battle.units.append(a)
 	if a.data.knows("lies_flat") and battle.fog and battle.grid.cover_beside(cell):
 		a.low = true  # step 43b
+	if a.data.knows("loosed_running") and a.acted_round != battle.round_number and not battle.turn_queue.has(a):
+		battle.turn_queue.push_front(a)  # step 43c
 	battle.refresh_fog()
 	_float(u, Loc.t("Go!"), Color(1.0, 0.85, 0.4))
 	_say(Loc.t("%s looses %s.") % [_name(u), _name(a)])
@@ -651,6 +653,7 @@ func call_to_heel(u: BattleUnit) -> void:
 	a.rooted = false
 	a.low = false
 	a.watching = null
+	a.swatting = false
 	u.leashed = a.data
 	u.data.at_heel = true
 	check_holds()
@@ -668,6 +671,9 @@ func animal_fell(a: BattleUnit) -> void:
 ## A handler fell: the animal on the leash tears loose beside them, and whichever it is tests its nerve, hard; if it holds, it goes for whoever did it
 ## (Faithful).
 func handler_fell(u: BattleUnit, killer: BattleUnit) -> void:
+	if u.data.pet != null and u.data.pet.has_skill("will_not_leave_them") and (u.leashed != null or (u.pet_unit != null and u.pet_unit.is_alive() \
+			and battle.units.has(u.pet_unit) and BattleGrid.manhattan(u.pet_unit.cell, u.cell) <= GameData.LEAVE_TILES)):
+		not_left[u.data] = true  # step 43c
 	if u.leashed != null:
 		var free := cells_round(u.cell, 1, 2)
 		if free.is_empty():
@@ -685,16 +691,26 @@ func handler_fell(u: BattleUnit, killer: BattleUnit) -> void:
 func animal_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged := false) -> Array:
 	var list: Array = []
 	if ranged and target.bayed:  # step 43b
-		list.append(["bay", GameData.BAY_HIT])
+		list.append(["bay", GameData.BAY_HIT_MORE if target.bayed_more else GameData.BAY_HIT])
+	if ranged and target.data.knows("low_to_the_ground"):  # step 43c
+		list.append(["low_to_the_ground", -GameData.GROUND_LESS])
+	if u.pet_unit != null and u.pet_unit.data.knows("two_on_one") and battle.units.has(u.pet_unit) and u.pet_unit.is_alive() and not u.pet_unit.is_fleeing() \
+			and BattleGrid.manhattan(u.pet_unit.cell, target.cell) == 1:
+		list.append(["two_on_one", GameData.TWO_ON_ONE_HIT])
+	if target.bayed and u.data.knows("follows_its_voice"):
+		list.append(["follows_its_voice", GameData.VOICE_HIT])
+	if u.kept_by != null and u.kept_by == target:
+		list.append(["hold_at_bay", -GameData.HELD_OFF_LESS])
 	if u.stood_off != null:
 		list.append(["stand_him_off", -GameData.STAND_OFF_LESS])
 	if not ranged and not target.data.trappings.is_empty() and GameData.kit_race(u.data.kit_id) == "beast" and Pets.gear_sum(target.data, "beasts") > 0:
 		list.append(["spiked_collar", -Pets.gear_sum(target.data, "beasts")])
 	if u.held_by != null and u.held_by.data.knows("dead_weight"):
-		list.append(["dead_weight", -GameData.ARM_LESS])
-	if not target.data.knows("underfoot") and battle.units.any(func(o): return o.team != u.team and o.is_alive() and not o.is_fleeing() and o.data.knows("underfoot") \
-			and BattleGrid.manhattan(o.cell, from_cell) == 1):
-		list.append(["underfoot", -GameData.UNDERFOOT_LESS])
+		list.append(["dead_weight", -(GameData.ARM_LESS_MORE if u.held_by.data.knows("jaws_of_the_pit") else GameData.ARM_LESS)])
+	var dogs := [] if target.data.knows("underfoot") else battle.units.filter(func(o): return o.team != u.team and o.is_alive() and not o.is_fleeing() and o.data.knows("underfoot") \
+			and BattleGrid.manhattan(o.cell, from_cell) == 1)
+	if not dogs.is_empty():
+		list.append(["underfoot", -(GameData.UNDERFOOT_MORE if dogs.any(func(o): return o.data.knows("in_everybodys_way")) else GameData.UNDERFOOT_LESS)])
 	if u.avenges != null and u.avenges == target and u.data.knows("faithful"):
 		list.append(["faithful", GameData.FAITHFUL_HIT])
 	return list
@@ -721,7 +737,7 @@ func fetch_ways(u: BattleUnit) -> Dictionary:
 	var h := u.handler
 	if h == null or not h.is_alive() or not battle.units.has(h) or h.data.bag_full():
 		return out
-	var before := _runs(u.cell, GameData.FETCH_TILES)
+	var before := _runs(u.cell, GameData.FETCH_TILES + (GameData.SOFT_MOUTH_TILES if u.data.knows("soft_mouth") else 0))  # step 43c
 	for f in fallen:
 		if not is_instance_valid(f["unit"]) or f["unit"].team == u.team or fetched.has(f["unit"].data) or out.has(f["cell"]):
 			continue
@@ -759,6 +775,7 @@ func fetch(u: BattleUnit, cell: Vector2i) -> void:
 ## Bays at "target": seen by the whole company until the end of its next turn, and easier to shoot.
 func bay(u: BattleUnit, target: BattleUnit) -> void:
 	target.bayed = true
+	target.bayed_more = target.bayed_more or u.data.knows("tells_them_where")  # step 43c
 	_give_away(target)
 	_float(u, Loc.t("Bays!"), Color(1.0, 0.85, 0.4))
 	_say(Loc.t("%s bays at %s: everybody knows where they are.") % [_name(u), _name(target)])
@@ -841,13 +858,18 @@ func watch_bites(target: BattleUnit, attacker: BattleUnit) -> void:
 			while at != o.cell:
 				way.push_front(at)
 				at = before[at]
-			o.watching = null
+			o.watching = null  # (while it bites, it watches nobody)
 			await o.move_along(way, battle.grid)
 			_arrived(o)
 		o.watching = null
 		_float(o, Loc.t("Not them!"), Color(1.0, 0.82, 0.45))
 		_say(Loc.t("%s goes for whoever struck %s.") % [_name(o), _name(target)])
 		await battle.free_attack(o, attacker)
+		if o.data.knows("teaches_manners") and attacker.is_alive() and battle.units.has(attacker):  # step 43c
+			battle._lose_ap(attacker, GameData.MANNERS_AP)
+		o.watch_left -= 1
+		if o.watch_left > 0 and o.is_alive() and battle.units.has(o) and target.is_alive():
+			o.watching = target
 
 
 ## Whom a sheepdog guards: the one it watches over, else its handler, else itself.
@@ -911,14 +933,151 @@ func open_gap(u: BattleUnit, target: BattleUnit) -> void:
 ## The beasts within a squeal's reach, of either side.
 func beasts_near(u: BattleUnit) -> Array:
 	return battle.units.filter(func(o): return o != u and o.is_alive() and not o.out_of_it() and GameData.kit_race(o.data.kit_id) == "beast" \
-		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.SQUEAL_RANGE)
+		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.SQUEAL_RANGE + (GameData.SQUEAL_MORE if u.data.knows("ear_splitting") else 0))
 
 
 func squeal(u: BattleUnit) -> void:
 	_float(u, Loc.t("Squeals!"), Color(1.0, 0.85, 0.4))
 	_say(Loc.t("%s squeals, and nothing on four legs or eight wants to be near it.") % _name(u))
 	for o in beasts_near(u):
-		battle.morale_check(o, GameData.NERVE_BONUS)
+		battle.morale_check(o, GameData.NERVE_BONUS + (GameData.SQUEAL_NERVE if u.data.knows("ear_splitting") else 0))
+
+
+# ---- what they learn (step 43c)
+
+## The company's people whose animal would not leave them where they fell: Combatant -> true (Battle.survive_chance).
+var not_left := {}
+
+
+## How far an action reaches, with what they have learned of it.
+func act_range(u: BattleUnit, id: String) -> int:
+	return int(GameData.ACTIONS[id]["range"]) + int(u.data.act_mod(id, "range"))
+
+
+## From how far their animal comes to heel.
+func heel_tiles(u: BattleUnit) -> int:
+	return GameData.CALL_TILES if u.pet_unit != null and u.pet_unit.data.knows("comes_when_called") else 1
+
+
+## The Resolve their nerve is tested with: an animal of One temper has its handler's, when that is higher.
+func nerve_of(u: BattleUnit) -> int:
+	var own := u.data.current_resolve()
+	if u.handler != null and u.data.knows("one_temper") and u.handler.is_alive() and battle.units.has(u.handler):
+		return maxi(own, u.handler.data.current_resolve())
+	return own
+
+
+## Whether a thick ruff would halve the next wound.
+func ruff_ready(u: BattleUnit) -> bool:
+	return u.data.knows("thick_ruff") and (u.ruff_round != battle.round_number or u.ruff_count < (2 if u.data.knows("winter_coat") else 1))
+
+
+## The turn of somebody held by a mastiff that shakes the arm begins.
+func shake_held(u: BattleUnit) -> void:
+	if u.held_by == null or not holds(u.held_by, u) or not u.held_by.data.knows("shakes_the_arm") or u.data.hp <= 1:
+		return
+	var lost := mini(GameData.SHAKE_HEALTH, u.data.hp - 1)
+	u.data.hp -= lost
+	u.queue_redraw()
+	_float(u, "-%d" % lost, Color(1.0, 0.42, 0.35))
+	_say(Loc.t("%s shakes %s by the arm: %d Health.") % [_name(u.held_by), _name(u), lost])
+
+
+## Its turn ends beside cover, with nobody at its side: a caracal is gone again.
+func gone_again(u: BattleUnit) -> void:
+	if u.low or not battle.fog or not u.data.knows("gone_again") or u.is_fleeing() or not battle.grid.cover_beside(u.cell) \
+			or battle.enemies_of(u).any(func(e): return e.is_alive() and BattleGrid.manhattan(e.cell, u.cell) == 1):
+		return
+	u.low = true
+	battle.settle_fog()
+	_float(u, Loc.t("Gone!"), Color(0.72, 0.86, 0.78))
+
+
+func set_quarry(u: BattleUnit, target: BattleUnit) -> void:
+	u.quarry = target
+	u.quarry_until = battle.round_number + 1
+
+
+## Whom a cold nose would do good: a friend shaken, fleeing or tired.
+func wants_nose(o: BattleUnit) -> bool:
+	return o.morale != GameData.Morale.STEADY or (o.fatigue >= GameData.NOSE_FATIGUE and not o.data.never_tires())
+
+
+func cold_nose(u: BattleUnit, target: BattleUnit) -> void:
+	_say(Loc.t("%s pushes its nose into %s's hand.") % [_name(u), _name(target)])
+	target.add_fatigue(-mini(GameData.NOSE_FATIGUE, target.fatigue))
+	if target.morale != GameData.Morale.STEADY:
+		battle._recover_step(target)
+		_say(Loc.t("%s takes heart.") % _name(target))
+	_float(target, Loc.t("Good dog!"), Color(0.6, 0.9, 0.55))
+
+
+## Where a mastiff steps back to with whoever it holds: straight away from them (NO_CELL: something is in the way).
+func drag_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
+	var to := u.cell + (u.cell - target.cell)
+	return to if BattleGrid.manhattan(u.cell, target.cell) == 1 and battle.grid.is_walkable(to) and battle.unit_at(to) == null else Battle.NO_CELL
+
+
+func drag_out(u: BattleUnit, target: BattleUnit) -> void:
+	if battle.immovable(target, true):
+		battle._stands_firm(target)
+		return
+	_say(Loc.t("%s drags %s out by the arm.") % [_name(u), _name(target)])
+	for _i in GameData.DRAG_TILES:
+		var to := drag_cell(u, target)
+		if to == Battle.NO_CELL or target.held_by != u or not target.is_alive():
+			break
+		var left := u.cell
+		target.held_by = null  # (its jaws do not let go while it moves)
+		await u.move_along([to], battle.grid)
+		await _shift(target, left)
+		if target.is_alive() and battle.units.has(target) and holds(u, target):
+			grip(u, target)
+	_arrived(u)
+	battle.settle_fog()
+
+
+func hold_at_bay(u: BattleUnit, target: BattleUnit) -> void:
+	if target.heels:
+		battle._stands_firm(target)
+		return
+	target.rooted = true
+	target.kept_by = u
+	target.queue_redraw()
+	_float(target, Loc.t("At bay!"))
+	_say(Loc.t("%s holds %s at bay: no way round it, and no hitting it.") % [_name(u), _name(target)])
+
+
+## Rake the line: the one in front of it, then whoever stands at their two sides.
+func line_of(u: BattleUnit, target: BattleUnit) -> Array:
+	var ahead := target.cell - u.cell
+	var out: Array = [target]
+	for side in [Vector2i(ahead.y, ahead.x), Vector2i(-ahead.y, -ahead.x)]:
+		var o := battle.unit_at(target.cell + side)
+		if o != null and o.team != u.team and o.is_alive():
+			out.append(o)
+	return out
+
+
+## The caracal that would strike the next shot at "target" out of the air: the target itself, or one beside it.
+func swatter(target: BattleUnit) -> BattleUnit:
+	if target.swatting:
+		return target
+	for o in battle.mates_beside(target):
+		if o.swatting and o.is_alive() and not o.is_fleeing():
+			return o
+	return null
+
+
+## A shot at "target" is past: if a caracal took it, that was its one.
+func swat(target: BattleUnit, shooter: BattleUnit) -> void:
+	var cat := swatter(target)
+	if cat == null:
+		return
+	cat.swatting = false
+	cat.queue_redraw()
+	_float(cat, Loc.t("Swat!"), Color(1.0, 0.85, 0.4))
+	_say(Loc.t("%s leaps, and %s's shot is on the ground in two pieces.") % [_name(cat), _name(shooter)])
 
 
 ## Whoever is no longer held (its holder dead, gone, pushed off, dazed or off balance) is free at once: a friend can do it.

@@ -44,6 +44,24 @@ const GEAR := {
 	"mail_coat": {"slot": "coat", "price": 480, "name": "Mail coat", "armor": 38, "initiative": -14, "only": ["bull_mastiff", "war_hog"]},
 }
 const GEAR_SLOTS := ["collar", "coat"]
+## Step 43c: an animal grows on the people's XP table, no higher than this. Each level its breed's four gifts rise (stat -> how strongly, as Prowess's
+## flames: GameData.PROWESS_RISE); every BITE_EVERY levels its bite does 1 damage more, and each level its hide thickens. A skill point every second
+## level, five in all.
+const MAX_LEVEL := 11
+const POINT_EVERY := 2
+const BITE_EVERY := 3
+const HIDE_RISE := 2
+## What each level adds to the price a kennel gives for it.
+const LEVEL_WORTH := 0.15
+const GROWS := {
+	"war_dog": {"max_hp": 2, "melee_skill": 2, "melee_defense": 2, "initiative": 1},
+	"bull_mastiff": {"max_hp": 3, "melee_skill": 2, "resolve": 2, "melee_defense": 1},
+	"elkhound": {"max_hp": 2, "melee_skill": 2, "melee_defense": 1, "resolve": 2},
+	"wolfhound": {"max_hp": 2, "melee_skill": 3, "melee_defense": 1, "initiative": 2},
+	"steppe_sheepdog": {"max_hp": 3, "melee_skill": 1, "melee_defense": 2, "resolve": 2},
+	"war_hog": {"max_hp": 3, "melee_skill": 2, "melee_defense": 1, "resolve": 1},
+	"caracal": {"max_hp": 1, "melee_skill": 2, "melee_defense": 3, "initiative": 2},
+}
 const FELL_MOOD := -8
 const LOST_MOOD := -5
 
@@ -69,6 +87,56 @@ static func sold_in(region_key: String) -> Array:
 	return KINDS.keys().filter(func(k): return not KINDS[k].has("regions") or KINDS[k]["regions"].has(region_key))
 
 
+# ------------------------------------------------------------------ growing (step 43c)
+
+## Whether reaching this level gives it a skill point: 3, 5, 7, 9 and 11.
+static func gives_point(level: int) -> bool:
+	return level >= 1 + POINT_EVERY and level <= MAX_LEVEL and (level - 1) % POINT_EVERY == 0
+
+
+## A level up: its breed's gifts rise by themselves. What each rose by is kept in last_veteran_rise, for whoever tells it.
+static func grow(c: Combatant, dice: RandomNumberGenerator) -> void:
+	c.last_veteran_rise = {}
+	for stat in GROWS[c.kit_id]:
+		var span: Array = GameData.PROWESS_RISE[stat][int(GROWS[c.kit_id][stat])]
+		var rise := dice.randi_range(int(span[0]), int(span[1]))
+		c.set(stat, int(c.get(stat)) + rise)
+		if stat == "max_hp":
+			c.hp += rise
+		c.last_veteran_rise[stat] = rise
+
+
+## Grown to a level at once, its points spent on "first", then at random (--pets=KIND:LEVEL, the tests).
+static func raise(c: Combatant, to: int, dice: RandomNumberGenerator, first: Array = []) -> void:
+	c.gain_xp(maxi(0, GameData.XP_FOR_LEVEL[clampi(to, 1, MAX_LEVEL)] - c.xp), dice)
+	for id in first:
+		c.learn_skill(str(id))
+	while c.skill_points > 0:
+		var open := c.learnable_skills()
+		if open.is_empty():
+			return
+		c.learn_skill(str(open[dice.randi() % open.size()]))
+
+
+## What its level adds to its bite and to its hide (0 for whoever is no animal of the company's).
+static func bite_rise(c: Combatant) -> int:
+	return floori((c.level - 1) / float(BITE_EVERY)) if is_pet(c) else 0
+
+
+static func hide_rise(c: Combatant) -> int:
+	return (c.level - 1) * HIDE_RISE if is_pet(c) else 0
+
+
+## "Level 3, 260 of 450 XP": its level and what is left to the next.
+static func level_text(c: Combatant) -> String:
+	return Loc.t("Level %d (the most an animal reaches)") % c.level if c.next_level_xp() < 0 else Loc.t("Level %d  ·  XP %d of %d") % [c.level, c.xp, c.next_level_xp()]
+
+
+static func level_tip(c: Combatant) -> String:
+	return Loc.t("It gains XP like the people, for damage, kills and won battles, when it has been loosed; its handler gets none of it. Each level raises, by themselves: %s, and its hide by %d; every %d levels its bite does 1 damage more. A skill point at levels 3, 5, 7, 9 and 11, and no higher than %d.") % [
+		", ".join(GROWS[c.kit_id].keys().map(func(s): return GameData.stat_name(s))), HIDE_RISE, BITE_EVERY, MAX_LEVEL]
+
+
 # ------------------------------------------------------------------ collars and coats (step 43b)
 
 static func gear_fits(id: String, c: Combatant) -> bool:
@@ -80,6 +148,11 @@ static func gear_sum(c: Combatant, key: String) -> int:
 	var n := 0
 	for slot in c.trappings:
 		n += int(GEAR[c.trappings[slot]].get(key, 0))
+	if c.has_skill("used_to_steel"):  # step 43c
+		if key == "initiative":
+			return maxi(0, n)
+		if key == "armor":
+			return roundi(n * GameData.STEEL_ARMOR)
 	return n
 
 
@@ -141,19 +214,20 @@ static func desc(kit_id: String) -> String:
 	return ""
 
 
-## What it gives its handler while on the leash.
-static func leash_text(kit_id: String) -> String:
+## What it gives its handler while on the leash ("c": this very animal, with what it has learned).
+static func leash_text(kit_id: String, c: Combatant = null) -> String:
+	var knows := func(id: String) -> bool: return c != null and c.has_skill(id)  # step 43c
 	match kit_id:
 		"war_dog":
-			return Loc.t("On the leash: the night watch is %d%% likelier to see a band coming (for up to %d such dogs).") % [WATCH, WATCH_DOGS]
+			return Loc.t("On the leash: the night watch is %d%% likelier to see a band coming (for up to %d such dogs).") % [WATCH * (2 if knows.call("one_ear_open") else 1), WATCH_DOGS]
 		"bull_mastiff":
-			return Loc.t("On the leash: free attacks at its handler are %d%% less sure.") % GUARD
+			return Loc.t("On the leash: free attacks at its handler are %d%% less sure.") % (GUARD * (2 if knows.call("wide_as_a_door") else 1))
 		"elkhound":
-			return Loc.t("On the leash: its handler sees %d tile farther.") % KEEN
+			return Loc.t("On the leash: its handler sees %d tile(s) farther.") % (KEEN * (2 if knows.call("nose_to_the_wind") else 1))
 		"wolfhound":
-			return Loc.t("On the leash: its handler has %d more Initiative.") % QUICK
+			return Loc.t("On the leash: its handler has %d more Initiative.") % (QUICK * (2 if knows.call("at_their_stride") else 1))
 		"steppe_sheepdog":
-			return Loc.t("On the leash: its handler has %d more Defense, against shots too.") % SHIELDING
+			return Loc.t("On the leash: its handler has %d more Defense, against shots too.") % (SHIELDING * (2 if knows.call("closer_than_a_shadow") else 1))
 		"war_hog":
 			return Loc.t("On the leash: nothing pushes its handler off their tile.")
 		"caracal":
@@ -173,54 +247,72 @@ static func knacks(c: Combatant) -> Array:
 	var out: Array = []
 	for id in GameData.item_actions(c.gear("right_hand")):
 		if id != "bite":
-			out.append([GameData.action_name(id), action_text(id)])
+			out.append([GameData.action_name(id), action_text(id, c)])
 	for id in c.skills:
 		out.append([GameData.skill_name(id), GameData.skill_desc(id)])
 	return out
 
 
 ## What each of the animals' own actions does (Battle.action_desc and the Company screen).
-static func action_text(id: String) -> String:
+static func action_text(id: String, c: Combatant = null) -> String:
+	var share := roundi((float(GameData.ACTIONS[id].get("damage", 1.0)) + (c.act_mod(id, "damage") if c != null else 0.0)) * 100.0)
+	var reach := int(GameData.ACTIONS[id].get("range", 0)) + (int(c.act_mod(id, "range")) if c != null else 0)
+	var knows := func(skill: String) -> bool: return c != null and c.has_skill(skill)  # step 43c
 	match id:
 		"unleash":
 			return Loc.t("Looses the animal at their heel: it runs to a free tile within %d and acts from the next round on, under your orders.") % GameData.UNLEASH_TILES
 		"call_to_heel":
 			return Loc.t("Calls their animal, next to them, back to the leash: off the field and out of harm, to be loosed again later.")
 		"worry_the_heels":
-			return Loc.t("A bite at the heels, for %d%% of the damage: a hit makes the target's next step cost %d AP more.") % [roundi(float(GameData.ACTIONS[id]["damage"]) * 100.0), GameData.WORRY_AP]
+			return Loc.t("A bite at the heels, for %d%% of the damage: a hit makes the target's next step cost %d AP more.") % [share, GameData.WORRY_AP]
 		"fetch":
-			return Loc.t("Runs to a fallen enemy within %d tiles and back, and brings their weapon to its handler's bag, if there is room: to be drawn in the fight, or kept.") % GameData.FETCH_TILES
+			return Loc.t("Runs to a fallen enemy within %d tiles and back, and brings their weapon to its handler's bag, if there is room: to be drawn in the fight, or kept.") % (GameData.FETCH_TILES + (GameData.SOFT_MOUTH_TILES if knows.call("soft_mouth") else 0))
 		"take_the_arm":
 			return Loc.t("Takes the weapon arm in its jaws, for %d%% of the damage: whoever it holds cannot move, and strikes %d%% less surely, until it lets go.") % [
-				roundi(float(GameData.ACTIONS[id]["damage"]) * 100.0), GameData.ARM_LESS]
+				share, GameData.ARM_LESS_MORE if knows.call("jaws_of_the_pit") else GameData.ARM_LESS]
 		"to_his_knees":
 			return Loc.t("Only on somebody it holds: drags them down, off balance, and the next blow that hits them lands on the head.")
 		"bay":
-			return Loc.t("Bays at an enemy it sees within %d tiles: until the end of their next turn the whole company sees them, fog or not, and shots at them are %d%% surer.") % [int(GameData.ACTIONS[id]["range"]), GameData.BAY_HIT]
+			return Loc.t("Bays at an enemy it sees within %d tiles: until the end of their next turn the whole company sees them, fog or not, and shots at them are %d%% surer.") % [reach, GameData.BAY_HIT_MORE if knows.call("tells_them_where") else GameData.BAY_HIT]
 		"nose_down":
 			return Loc.t("Finds every enemy hidden within %d tiles, by the nose: they are seen until the end of their next turn, and lie low no longer.") % GameData.NOSE_RANGE
 		"run_down":
-			return Loc.t("Runs up to %d tiles in a straight line at an enemy and bites: each tile it ran adds %d damage, twice that to one who flees. Free attacks, a levelled spear or anything in the way stop it.") % [int(GameData.ACTIONS[id]["range"]), GameData.RUN_DAMAGE]
+			return Loc.t("Runs up to %d tiles in a straight line at an enemy and bites: each tile it ran adds %d damage, twice that to one who flees. Free attacks, a levelled spear or anything in the way stop it.") % [reach, GameData.RUN_DAMAGE]
 		"turn_the_quarry":
-			return Loc.t("Snaps at a flank, for %d%% of the damage: a hit drives the target one tile toward its handler, or straight back when they are not on the field.") % roundi(float(GameData.ACTIONS[id]["damage"]) * 100.0)
+			return Loc.t("Snaps at a flank, for %d%% of the damage: a hit drives the target one tile toward its handler, or straight back when they are not on the field.") % share
 		"watch_over":
-			return Loc.t("Watches over a friend within %d tiles: until its next turn, the first enemy who strikes them by hand is bitten at once, if it can get to him in %d tiles.") % [int(GameData.ACTIONS[id]["range"]), GameData.WATCH_TILES]
+			return Loc.t("Watches over a friend within %d tiles: until its next turn, the first enemy who strikes them by hand is bitten at once, if it can get to him in %d tiles.") % [reach, GameData.WATCH_TILES]
 		"stand_him_off":
 			return Loc.t("Growls at an enemy next to it: until the end of his next turn he cannot step up to the one it guards (whom it watches over, or its handler), and strikes %d%% less surely.") % GameData.STAND_OFF_LESS
 		"shoulder_a_gap":
-			return Loc.t("Shoves an enemy aside, for %d%% of the damage, and takes their ground: a hit moves them a tile to one side, their neighbour with them if need be, and costs them AP. It needs room at one end of the line.") % roundi(float(GameData.ACTIONS[id]["damage"]) * 100.0)
+			return Loc.t("Shoves an enemy aside, for %d%% of the damage, and takes their ground: a hit moves them a tile to one side, their neighbour with them if need be, and costs them AP. It needs room at one end of the line.") % share
 		"squeal":
-			return Loc.t("Every other beast within %d tiles tests its nerve, the company's own too.") % GameData.SQUEAL_RANGE
+			return Loc.t("Every other beast within %d tiles tests its nerve, the company's own too.") % (GameData.SQUEAL_RANGE + (GameData.SQUEAL_MORE if knows.call("ear_splitting") else 0))
 		"over_their_heads":
-			return Loc.t("Leaps up to %d tiles, over whoever is in the way, onto an enemy, with no free attack, and claws at the face: %d%% likelier to land on the head. It needs a free tile beside its prey.") % [int(GameData.ACTIONS[id]["range"]), int(GameData.ACTIONS[id]["head_hit"])]
+			return Loc.t("Leaps up to %d tiles, over whoever is in the way, onto an enemy, with no free attack, and claws at the face: %d%% likelier to land on the head. It needs a free tile beside its prey.") % [reach, int(GameData.ACTIONS[id]["head_hit"])]
 		"go_for_the_hand":
-			return Loc.t("Only at somebody with a bow, a crossbow or something to throw, for %d%% of the damage: a hit, and they cannot shoot or throw until the end of their next turn.") % roundi(float(GameData.ACTIONS[id]["damage"]) * 100.0)
+			return Loc.t("Only at somebody with a bow, a crossbow or something to throw, for %d%% of the damage: a hit, and they cannot shoot or throw until the end of their next turn.") % share
+		# Step 43c: the thirds, learned.
+		"cold_nose":
+			return Loc.t("Pushes its nose into the hand of a friend next to it: shaken or fleeing, they take heart by a step, and they shed %d fatigue.") % GameData.NOSE_FATIGUE
+		"drag_him_out":
+			return Loc.t("Only with somebody in its jaws: backs straight away from them, up to %d tiles, and they come with it, still held. It needs free ground behind it.") % GameData.DRAG_TILES
+		"hold_at_bay":
+			return Loc.t("Dances before an enemy next to it, always out of reach and never out of the way: until the end of their next turn they cannot move, and strike at it %d%% less surely.") % GameData.HELD_OFF_LESS
+		"end_of_the_course":
+			return Loc.t("Only at somebody it has run down or turned, this turn or the one before: %d%% of a bite's damage, and %d%% likelier to land on the head.") % [share, int(GameData.ACTIONS[id]["head_hit"])]
+		"drive_them_off":
+			return Loc.t("At every enemy next to it, for %d%% of the damage: each one hit is driven a tile back, or staggered where there is no room.") % share
+		"rake_the_line":
+			return Loc.t("At an enemy next to it and at whoever stands at their two sides, for %d%% of the damage: each one hit is knocked off balance.") % share
+		"out_of_the_air":
+			return Loc.t("Until its next turn, the first arrow, bolt or throw at it, or at a friend next to it, is struck out of the air and hits nobody.")
 	return ""
 
 
 ## The whole of it, for a tooltip.
 static func tip(c: Combatant) -> String:
-	var lines: Array = ["%s, %s" % [c.display_name, kind_name(c.kit_id)], desc(c.kit_id), numbers(c), leash_text(c.kit_id)]
+	var lines: Array = ["%s, %s" % [c.display_name, kind_name(c.kit_id)], desc(c.kit_id), numbers(c), leash_text(c.kit_id, c), level_text(c)]
 	for k in knacks(c):
 		lines.append("%s: %s" % k)
 	for slot in c.trappings:

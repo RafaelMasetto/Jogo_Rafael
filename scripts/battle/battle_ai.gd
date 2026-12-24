@@ -151,6 +151,14 @@ func _animal_start(unit: BattleUnit) -> void:
 		var theirs := near.filter(func(o): return o.team != unit.team and not battle.feels_no_fear(o)).size()
 		if theirs >= 2 and theirs * 2 > near.size():
 			await battle.use_ability(unit, "squeal")
+	if battle.can_use_ability(unit, "cold_nose"):  # step 43c: for whoever has lost heart, or is spent while there is time for a bite too
+		var shaken := battle.ability_targets(unit, "cold_nose").filter(func(o): return o.morale != GameData.Morale.STEADY \
+			or (o.fatigue * 2 > o.max_fatigue and unit.ap >= battle.ability_ap(unit, "cold_nose") + unit.data.attack_ap()))
+		if not shaken.is_empty():
+			await battle.use_ability(unit, "cold_nose", shaken[0])
+	if battle.can_use_ability(unit, "out_of_the_air") and foes.filter(func(e): return e.is_alive() and not e.is_fleeing() and bool(e.data.weapon()["ranged"])).size() >= 2 \
+			and battle.units.any(func(o): return o.team == unit.team and o != unit and o.is_alive() and BattleGrid.manhattan(o.cell, unit.cell) == 1):
+		await battle.use_ability(unit, "out_of_the_air")
 	if battle.can_use_ability(unit, "watch_over"):
 		var friends := battle.ability_targets(unit, "watch_over").filter(func(o): return _adjacent_enemies(o, o.cell) > 0)
 		if not friends.is_empty():
@@ -473,7 +481,7 @@ func _charge_worth(unit: BattleUnit, id: String) -> float:
 		return 4.0 if run_pick(unit, id) != Battle.NO_CELL else 0.0
 	var most := 0.0
 	for e in battle.known_enemies(unit):
-		var way: Array = battle.mech.run_path(unit, e, int(GameData.ACTIONS[id]["range"]))
+		var way: Array = battle.mech.run_path(unit, e, battle.mech.act_range(unit, id))
 		if not way.is_empty():
 			most = maxf(most, (1.0 + way.size() + battle.hit_chance(unit, e, unit.cell) / 50.0) * float(battle.path_risk(unit, way)["p_pass"]))
 	return most
@@ -751,6 +759,11 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		return 0.0  # step 43b: _animal_start's
 	if id == "stand_him_off":  # the last thing of a turn, with too little left to bite
 		return 3.0 if target.stood_off == null and not target.is_fleeing() and unit.ap < unit.data.attack_ap() + 3 else 0.0
+	if id == "hold_at_bay":  # step 43c: so too, on whoever would walk past it
+		return 4.0 if not target.rooted and not target.is_fleeing() and not target.data.weapon()["ranged"] and unit.ap < unit.data.attack_ap() + 3 else 0.0
+	if id == "drag_him_out":  # out of their line, into the company's hands
+		var ours := battle.units.filter(func(o): return o != unit and o.team == unit.team and o.is_alive() and not o.is_fleeing() and BattleGrid.manhattan(o.cell, unit.cell) <= 2).size()
+		return 0.0 if battle.immovable(target) else 2.0 + 2.0 * mini(ours, 3) + 1.5 * battle.mates_beside(target).size()
 	if id == "mark_for_the_brood":
 		return 0.0  # step 38b: _brood_start's
 	if id == "acid_spatter":
@@ -794,8 +807,12 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	if battle.grievous_min(unit, id) > 0 and target.bleeds_on() and target.bleed_turns <= 0 and avg >= battle.grievous_min(unit, id):
 		score += chance * GameData.BLEED_DAMAGE * GameData.BLEED_TURNS * 0.7  # step 33b-2: a grievous wound bleeds on
 	score += chance * avg
+	if id == "rake_the_line":  # step 43c: and whoever stands at their sides
+		for o in battle.mech.line_of(unit, target).slice(1):
+			var there := battle.damage_range(unit, o, id)
+			score += battle.hit_chance(unit, o, unit.cell, Battle.NO_CELL, false, id) / 100.0 * ((there.x + there.y) / 2.0 + battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE)
 	if id == "run_down":  # step 43b
-		var path: Array = battle.mech.run_path(unit, target, int(a["range"]))
+		var path: Array = battle.mech.run_path(unit, target, battle.mech.act_range(unit, id))
 		score = (score + chance * path.size() * (2 if target.is_fleeing() else 1) + 2.0) * float(battle.path_risk(unit, path)["p_pass"])
 	if id == "charge" or id == "raiders_rush":  # step 38e: every tile adds to it, if nothing stops it on the way
 		var way: Array = battle.mech.run_path(unit, target, int(a["range"]), battle.mech.rush_end(unit))
@@ -821,6 +838,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 					score += chance * target.data.shield_defense(false) / 2.0
 			"push":
 				score += chance * 1.0
+				if id == "drive_them_off" and not battle.immovable(target) and battle.mates_near_foe(unit, target):
+					score += chance * 4.0  # step 43c: off a friend's throat
 			"swing_round":  # step 18c: the AP it costs them, a little for the place
 				score += chance * GameData.DAZE_AP * AP_DENIED_VALUE
 			"opened":  # worth what it adds to a blow they can still make this turn

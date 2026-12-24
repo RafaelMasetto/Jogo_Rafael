@@ -133,7 +133,8 @@ extends RefCounted
 ## v69: the company's animals (step 43a, Pets): a fighter's "pet", the resting "pets", a town's "kennel" and "kennel_day"; older saves have none.
 ## v70: the arms shops (step 42b): a town's "shops" and its market's "find"; older saves' shops lay out their first stock on the next visit.
 ## v71: the animals' collars and coats (step 43b): "trappings"; older saves' wear none.
-const SAVE_VERSION := 71
+## v72: the animals grow (step 43c): their levels, XP and skills are the fields the people have; older saves' animals begin at level 1.
+const SAVE_VERSION := 72
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

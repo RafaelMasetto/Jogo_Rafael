@@ -77,7 +77,7 @@ func _rebuild() -> void:
 	add_child(body)
 	body.add_child(_build_roster())
 	if tree_open:
-		body.add_child(_build_tree(Game.company[selected]))
+		body.add_child(_build_tree(_tree_of()))
 	elif pet_open and Game.company[selected].pet != null:
 		body.add_child(_build_pet(Game.company[selected]))
 	else:
@@ -203,7 +203,7 @@ func _build_roster() -> Control:
 		lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		lines.alignment = BoxContainer.ALIGNMENT_CENTER
 		lines.add_theme_constant_override("separation", 0)
-		var pending := m.level_ups > 0 or m.skill_points > 0
+		var pending := m.level_ups > 0 or m.skill_points > 0 or m.pet_pending()
 		var mark := "  ▲" if pending else ""
 		lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var name_line := UIStyle.trimmed_label(m.display_name + mark, 14, UIStyle.GOLD if pending else UIStyle.TEXT)
@@ -609,16 +609,31 @@ func _build_pet(m: Combatant) -> Control:
 	col.add_child(numbers)
 	if p.hungry_days > 0:
 		col.add_child(UIStyle.wrapped_label(tr("Hungry: it does not heal until it is fed."), 14, UIStyle.BAD))
+	var grown := HBoxContainer.new()  # step 43c
+	grown.add_theme_constant_override("separation", 12)
+	var level := UIStyle.wrapped_label(Pets.level_text(p) + "  ·  " + (tr("%d skill point(s) to spend") % p.skill_points if p.skill_points > 0 else tr("no skill point to spend")), 14,
+		UIStyle.GOLD if p.skill_points > 0 else UIStyle.TEXT)
+	level.name = "PetLevel"
+	level.tooltip_text = Pets.level_tip(p)
+	level.mouse_filter = Control.MOUSE_FILTER_PASS
+	level.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grown.add_child(level)
+	var tree := UIStyle.small_button(tr("Open skill tree"), 180)
+	tree.name = "PetTree"
+	tree.tooltip_text = tr("What %s has learned and may learn: Bond and Drill, every animal's, and its breed's own.") % p.display_name
+	tree.pressed.connect(_open_tree)
+	grown.add_child(tree)
+	col.add_child(grown)
 	var wears := UIStyle.wrapped_label(" ".join(p.trappings.values().map(func(id): return Pets.gear_text(id))) if not p.trappings.is_empty() else tr("No collar and no coat: a kennel sells them."), 14,
 		UIStyle.TEXT if not p.trappings.is_empty() else UIStyle.MUTED)  # step 43b
 	wears.name = "PetWears"
 	col.add_child(wears)
-	col.add_child(UIStyle.wrapped_label(Pets.leash_text(p.kit_id), 14, UIStyle.TEXT))
+	col.add_child(UIStyle.wrapped_label(Pets.leash_text(p.kit_id, p), 14, UIStyle.TEXT))
 	col.add_child(UIStyle.header(tr("Loosed"), 15))
 	for k in Pets.knacks(p):
 		col.add_child(UIStyle.wrapped_label("%s. %s" % k, 14, UIStyle.TEXT))
 	col.add_child(UIStyle.wrapped_label(tr("Loosing it costs its handler %d AP, calling it back from beside them %d. It takes its own turns, under your orders. If it falls, it is dead.") % [
-		int(GameData.ACTIONS["unleash"]["ap"]), int(GameData.ACTIONS["call_to_heel"]["ap"])], 13, UIStyle.MUTED))
+		int(GameData.ACTIONS["unleash"]["ap"]), GameData.CALL_AP if p.has_skill("comes_when_called") else int(GameData.ACTIONS["call_to_heel"]["ap"])], 13, UIStyle.MUTED))
 	var back := UIStyle.small_button(tr("Back to %s") % m.display_name, 260)
 	back.name = "PetBack"
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -840,14 +855,15 @@ func _build_tree(m: Combatant) -> Control:
 	var points_text := tr("Level %d  ·  skill points: %d") % [m.level, m.skill_points]
 	var points_label := UIStyle.label(points_text, 13, UIStyle.GOLD if m.skill_points > 0 else UIStyle.MUTED)
 	points_label.mouse_filter = Control.MOUSE_FILTER_STOP
-	points_label.tooltip_text = level_tip(m)
+	points_label.tooltip_text = level_tip(m) if not Pets.is_pet(m) else Pets.level_tip(m)  # step 43c
 	titles.add_child(points_label)
 	top.add_child(titles)
 	var back := UIStyle.small_button(tr("Back to the sheet"), 170)
+	back.name = "TreeBack"
 	back.pressed.connect(_close_tree)
 	top.add_child(back)
 	col.add_child(top)
-	col.add_child(UIStyle.wrapped_label(tr("◆ fits the %s   ·   in use: works with the gear they have on now   ·   ★ learned") % m.title().to_lower(), 12))
+	col.add_child(UIStyle.wrapped_label(tr("Every skill always works: there is no gear to think of   ·   ★ learned") if Pets.is_pet(m) else tr("◆ fits the %s   ·   in use: works with the gear they have on now   ·   ★ learned") % m.title().to_lower(), 12))
 
 	# The branches shown: only those open to them (their own background's and race's, never another's: step 12e) with
 	# skills from their own pool (step 12d). The columns: only the tiers those branches use (step 18a: eight tiers,
@@ -1008,7 +1024,7 @@ func _tree_info(m: Combatant) -> Control:
 		if m.skill_points > 0:
 			hint += " " + tr("Green borders: can be learned now.")
 		else:
-			hint += " " + tr("Each new level gives a skill point.")
+			hint += " " + (tr("A skill point comes at levels 3, 5, 7, 9 and 11.") if Pets.is_pet(m) else tr("Each new level gives a skill point."))
 		text.add_child(UIStyle.wrapped_label(hint, 14, UIStyle.GOLD))
 		return panel
 	var branch := GameData.skill_branch(id)
@@ -1041,7 +1057,8 @@ func _tree_info(m: Combatant) -> Control:
 		learn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		learn.disabled = not m.can_learn_skill(id)
 		learn.pressed.connect(_confirm_skill)
-		UIStyle.deed(learn, "learn", m)
+		learn.name = "LearnSkill"
+		UIStyle.deed(learn, "learn", Game.company[selected])  # (step 43c: an animal's is its handler's player's)
 		row.add_child(learn)
 	return panel
 
@@ -1256,6 +1273,12 @@ func _confirm_level_up() -> void:
 	_rebuild()
 
 
+## Step 43c: whose tree is open: the one selected, or from an animal's page, the animal.
+func _tree_of() -> Combatant:
+	var m: Combatant = Game.company[selected]
+	return m.pet if pet_open and m.pet != null else m
+
+
 func _open_tree() -> void:
 	tree_open = true
 	_skill_pick = ""
@@ -1276,7 +1299,7 @@ func _select_skill(id: String) -> void:
 
 ## Learns the selected skill; it stays selected, to read what it now does.
 func _confirm_skill() -> void:
-	_ask("learn", {"id": _skill_pick})
+	_ask("learn", {"id": _skill_pick, "pet": pet_open and Pets.is_pet(_tree_of())})
 	_rebuild()
 
 

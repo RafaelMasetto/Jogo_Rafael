@@ -102,6 +102,8 @@ func _test_skill_tree() -> void:
 				wanted = 14 if tier == 1 else 0
 			if branch == "goblin":  # step 38h: from their kits
 				wanted = 11 if tier == 1 else 0
+			if info["group"] == "animals":  # step 43c: five each, at levels 3 to 7
+				wanted = 1 if tier >= 2 and tier <= 6 else 0
 			if branch == "orc":  # step 23e-3: Blood fury and Too stubborn to fall, from birth
 				wanted = 13 if tier == 1 else 0  # (step 38g: and the ranks' eleven)
 			if info["group"] == "calling" and tier == 5:
@@ -138,6 +140,7 @@ func _test_skill_tree() -> void:
 	_test_kit_skills()
 	_test_more_skills()
 	_test_skill_pool()
+	_test_animals_grow()  # step 43c
 	# The old skills keep the levels they had before the tree.
 	var old_levels := {"sturdy": 2, "quick_learner": 2, "broad_back": 2, "fleet_footed": 2, "shieldbearer": 2,
 		"fearless": 4, "sentinel": 4, "brute_force": 6, "executioner": 6, "war_cry": 6}
@@ -887,7 +890,12 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
-	const TO_PAINT: Array[String] = ["smells_the_grave", "long_legs", "thick_ruff", "lard", "lies_flat"]  # steps 43a, 43b: art_source/gemini/pets_prompts.md
+	const TO_PAINT: Array[String] = ["smells_the_grave", "long_legs", "thick_ruff", "lard", "lies_flat",
+		"two_on_one", "comes_when_called", "one_temper", "eats_from_the_hand", "will_not_leave_them", "loosed_running", "low_to_the_ground", "used_to_steel", "knows_the_word",
+		"old_campaigner", "nips_to_the_bone", "soft_mouth", "one_ear_open", "in_everybodys_way", "cold_nose", "shakes_the_arm", "jaws_of_the_pit", "wide_as_a_door",
+		"bull_baiter", "drag_him_out", "voice_of_the_valley", "follows_its_voice", "nose_to_the_wind", "tells_them_where", "hold_at_bay", "the_long_run", "at_their_stride",
+		"nothing_outruns_it", "turns_him_twice", "end_of_the_course", "winter_coat", "the_whole_flock", "closer_than_a_shadow", "teaches_manners", "drive_them_off", "both_shoulders",
+		"ear_splitting", "cured_hide", "no_stopping_it", "rake_the_line", "flown_at_birds", "both_paws", "gone_again", "nine_lives", "out_of_the_air"]  # steps 43a to 43c: art_source/gemini/pets_prompts.md
 	for s in TO_PAINT:
 		_check(SkillIcons.picture(s) == null and SkillIcons.skill_icon(s) != null, "%s borrows its branch's emblem until it is painted (painted? take it off TO_PAINT)" % s)
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null and not TO_PAINT.has(s))
@@ -2777,6 +2785,69 @@ func _test_second_weapon() -> void:
 
 
 ## Step 12d: each character's own skill pool: its size, what is always in it, the rules and saves.
+## Step 43c: an animal grows by itself to level 11, with five points for its own branches, which nobody else has.
+func _test_animals_grow() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 433
+	var person := Combatant.create_recruit("hunter", dice)
+	for kind in Pets.KINDS:
+		var p := Pets.make(kind, dice)
+		var before := {}
+		for stat in Pets.GROWS[kind]:
+			before[stat] = p.get(stat)
+		var bite := p.weapon_damage()
+		var hide := p.total_armor()
+		var wage := p.wage
+		_check(p.gain_xp(100, dice) == 1 and p.level == 2 and p.skill_points == 0 and p.level_ups == 0 and p.wage == wage, "%s: level 2, nothing to choose, no wage" % kind)
+		_check(before.keys().all(func(s): return p.get(s) > before[s]) and p.hp == p.max_hp and p.total_armor() == hide + Pets.HIDE_RISE, "%s: its gifts have risen" % kind)
+		p.gain_xp(150, dice)
+		_check(p.level == 3 and p.skill_points == 1, "%s: a point at level 3" % kind)
+		p.gain_xp(200, dice)
+		_check(p.weapon_damage() == bite + Vector2i(1, 1), "%s: a harder bite at level 4" % kind)
+		p.gain_xp(99999, dice)
+		_check(p.level == Pets.MAX_LEVEL and p.skill_points == 5 and p.next_level_xp() == -1, "%s: level 11 and five points" % kind)
+		var open := GameData.SKILL_BRANCHES.keys().filter(func(b): return p.branch_open(b))
+		_check(open == ["pet_bond", "pet_drill", "pet_" + kind], "%s learns from three branches (%s)" % [kind, open])
+		_check(p.learnable_skills().size() == 15 and not p.can_learn_skill("dodge"), "%s: fifteen to choose from" % kind)
+		_check(open.all(func(b): return not person.branch_open(b)) and not Pets.make("caracal" if kind != "caracal" else "war_dog", dice).branch_open("pet_" + kind), "nobody else learns a %s's" % kind)
+		var third := str(GameData.branch_skill("pet_" + kind, 6))
+		_check(GameData.SKILL_ACTIONS.has(third) and not p.action_ids().has(third) and p.learn_skill(third) and p.action_ids().has(third), "%s: %s is an action once learned" % [kind, third])
+		_check(Pets.knacks(p).any(func(k): return k[0] == GameData.action_name(third)) and Pets.action_text(third, p) != "", "%s: its page tells %s" % [kind, third])
+		var again := Pets.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())))
+		_check(again.level == 11 and again.skill_points == 4 and again.skills == p.skills and again.weapon_damage() == p.weapon_damage(), "%s: saved as it has grown" % kind)
+	# What works outside a battle: the leash's gifts doubled, the coat, the mood, the texts.
+	for row in [["wolfhound", "at_their_stride", "current_initiative", Pets.QUICK], ["elkhound", "nose_to_the_wind", "sight", Pets.KEEN]]:
+		var m := Combatant.create_recruit("farmer", dice)
+		m.pet = Pets.make(row[0], dice)
+		m.at_heel = true
+		var was: int = m.call(row[2])
+		var told := Pets.leash_text(row[0], m.pet)
+		m.pet.skills.append(row[1])
+		_check(m.call(row[2]) == was + row[3] and Pets.leash_text(row[0], m.pet) != told, "%s: twice the gift, and the text says so" % row[1])
+	var hog := Pets.make("war_hog", dice)
+	hog.trappings = {"coat": "mail_coat"}
+	var in_mail := [hog.current_initiative(), hog.total_armor()]
+	hog.skills.append("used_to_steel")
+	_check(hog.current_initiative() == in_mail[0] + 14 and hog.total_armor() == in_mail[1] + roundi(38 * 0.25), "used to steel: no slower, and a quarter more")
+	var glum := Combatant.create_recruit("farmer", dice)
+	glum.traits = []
+	glum.mood = 50
+	glum.pet = Pets.make("war_dog", dice)
+	_check(glum.change_mood(-8) == -8, "a blow to the mood")
+	glum.pet.skills.append("eats_from_the_hand")
+	_check(glum.change_mood(-8) == -4 and glum.change_mood(-1) == -1 and glum.change_mood(4) == 4, "half as bad with a dog at the hand")
+	glum.pet.skill_points = 1
+	_check(not glum.pet_pending(), "a point and no level for any skill: nothing pending")
+	glum.pet.level = 3
+	_check(glum.pet_pending(), "a skill to choose")
+	# Asked for by its handler's player.
+	var kept := Game.company
+	Game.company = [glum] as Array[Combatant] if kept.is_typed() else [glum]
+	var pick := str(glum.pet.learnable_skills()[0])
+	_check(Requests.carry_out("learn", {"who": 0, "name": glum.display_name, "id": pick, "pet": true}) and glum.pet.has_skill(pick) and not glum.has_skill(pick), "learned through a request")
+	Game.company = kept
+
+
 func _test_skill_pool() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 52

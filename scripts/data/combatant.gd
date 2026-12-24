@@ -596,7 +596,7 @@ func is_object() -> bool:
 ## Total armor points, whole (every slot's piece + a beast's hide + the dwarves' thick skin + skills): step 20a-1's second
 ## layer of health (armor_left: what is left of it now).
 func total_armor() -> int:
-	var natural := int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0))  # beasts' hide and chitin
+	var natural := int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0)) + Pets.hide_rise(self)  # beasts' hide and chitin (step 43c: thicker each level)
 	var worn := 0
 	for id in equipment.values():
 		worn += int(GameData.item(id).get("armor", 0))
@@ -645,7 +645,7 @@ func gear_bonus(stat: String) -> int:
 ## Initiative used in battle: the base plus skills and accessories. (Since step 19b the gear no longer takes any off;
 ## the fatigue built up in a battle will, in 19c.)
 func current_initiative() -> int:
-	return initiative + skill_mod("initiative") + gear_bonus("initiative") + (Pets.QUICK if heel() == "wolfhound" else 0) + (0 if trappings.is_empty() else Pets.gear_sum(self, "initiative"))
+	return initiative + skill_mod("initiative") + gear_bonus("initiative") + (Pets.QUICK * heel_worth("at_their_stride") if heel() == "wolfhound" else 0) + (0 if trappings.is_empty() else Pets.gear_sum(self, "initiative"))
 
 
 ## Resolve for morale checks: the stat plus skills that depend on the gear (Unyielding) and accessories.
@@ -656,6 +656,16 @@ func current_resolve() -> int:
 ## Step 43b: the kind of the animal at their heel in this battle ("": none, or loosed): what it gives while there (Pets.leash_text).
 func heel() -> String:
 	return pet.kit_id if at_heel and pet != null else ""
+
+
+## Step 43c: whether the animal they lead has a skill to choose now.
+func pet_pending() -> bool:
+	return pet != null and pet.skill_points > 0 and not pet.learnable_skills().is_empty()
+
+
+## Step 43c: how many times over the leash's gift counts: twice once the animal has learned this.
+func heel_worth(skill: String) -> int:
+	return 2 if pet != null and pet.has_skill(skill) else 1
 
 
 ## Step 21b: the stat as the Company screen shows it (Defense with the shield and skills, Initiative and Resolve with skills
@@ -775,7 +785,7 @@ func shield_defense(ranged: bool) -> int:
 ## Total defense against an attack: the stat plus the shield and skills.
 func defense(ranged: bool) -> int:
 	return (ranged_defense if ranged else melee_defense) + shield_defense(ranged) \
-		+ skill_mod("ranged_defense" if ranged else "defense") + (Pets.SHIELDING if heel() == "steppe_sheepdog" else 0) + (0 if trappings.is_empty() else Pets.gear_sum(self, "defense"))
+		+ skill_mod("ranged_defense" if ranged else "defense") + (Pets.SHIELDING * heel_worth("closer_than_a_shadow") if heel() == "steppe_sheepdog" else 0) + (0 if trappings.is_empty() else Pets.gear_sum(self, "defense"))
 
 
 func is_two_handed() -> bool:
@@ -797,7 +807,7 @@ func weapon_damage() -> Vector2i:
 	if hand == "" and has_two_weapons():
 		return _of_right(weapon_damage)
 	var w := weapon()
-	var bonus := skill_mod("damage")
+	var bonus := skill_mod("damage") + Pets.bite_rise(self)  # step 43c
 	var least := int(w["min_dmg"])
 	if has_skill("practised_arm"):  # step 18f: never below the middle
 		least = ceili((least + int(w["max_dmg"])) / 2.0)
@@ -920,7 +930,7 @@ func sight_parts() -> Array:
 	if knows("eagle_eye"):
 		parts.append([GameData.skill_name("eagle_eye"), GameData.SIGHT_EAGLE_EYE])
 	if heel() == "elkhound":
-		parts.append([Pets.kind_name("elkhound"), Pets.KEEN])  # step 43b
+		parts.append([Pets.kind_name("elkhound"), Pets.KEEN * heel_worth("nose_to_the_wind")])  # step 43b
 	return parts
 
 
@@ -1000,7 +1010,7 @@ func armor_breakdown() -> String:
 		var name := GameData.item_name(gear(slot))
 		parts.append("%s %d" % [name, piece_armor(slot)] if piece_left(slot) == piece_armor(slot) \
 			else Loc.t("%s %d of %d") % [name, piece_left(slot), piece_armor(slot)])
-	var natural := int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0))
+	var natural := int(GameData.KITS.get(kit_id, {}).get("natural_armor", 0)) + Pets.hide_rise(self)
 	if natural > 0:
 		parts.append(Loc.t("hide %d") % natural)
 	if skill_mod("armor") > 0:
@@ -1399,7 +1409,7 @@ const LATE_UPGRADE_MIN := 0.75
 # ------------------------------------------------------------------ experience and levels
 
 func max_level() -> int:
-	return GameData.MAX_LEVEL
+	return Pets.MAX_LEVEL if Pets.is_kind(kit_id) else GameData.MAX_LEVEL  # step 43c
 
 
 ## Total XP needed for the next level (or -1 at the maximum level).
@@ -1429,6 +1439,11 @@ func gain_xp(amount: int, rng: RandomNumberGenerator) -> int:
 	var gained := 0
 	while level < max_level() and xp >= next_level_xp():
 		level += 1
+		if Pets.is_kind(kit_id):  # step 43c: an animal rises by itself, and asks no wage
+			Pets.grow(self, rng)
+			skill_points += 1 if Pets.gives_point(level) else 0
+			gained += 1
+			continue
 		if GameData.is_veteran_level(level):
 			_veteran_rise(rng)
 		else:
@@ -1659,6 +1674,8 @@ func branch_active(branch: String) -> bool:
 ## race; every other branch for everyone.
 func branch_open(branch: String) -> bool:
 	var b: Dictionary = GameData.SKILL_BRANCHES.get(branch, {})
+	if b.has("kits") or Pets.is_kind(kit_id):  # step 43c: the company's animals learn their own, and nothing else
+		return Array(b.get("kits", [])).has(kit_id)
 	if b.has("background") and str(b["background"]) != background_id:
 		return false
 	if b.has("race") and str(b["race"]) != race_id:
@@ -1870,7 +1887,10 @@ func _unapply_skill(id: String) -> void:
 ## Moves their mood (see Mood.scaled for "kind"), kept between 0 and Mood.MAX. Returns the change made.
 func change_mood(amount: int, kind := "") -> int:
 	var before := mood
-	mood = clampi(mood + Mood.scaled(self, amount, kind), 0, Mood.MAX)
+	var change := Mood.scaled(self, amount, kind)
+	if change < 0 and pet != null and pet.has_skill("eats_from_the_hand"):  # step 43c
+		change = mini(-1, roundi(change / 2.0))
+	mood = clampi(mood + change, 0, Mood.MAX)
 	return mood - before
 
 

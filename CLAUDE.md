@@ -167,6 +167,9 @@ started, prints the script errors and failed checks, and ends with one line per 
   the design sheet of `art_source/gemini/event_pictures_prompts.md` (*The creatures*), with its own silhouette,
   size, skin, colours and object, and a *must not look like* list; a new creature gets its line there first,
   unlike every other. Gemini otherwise paints every spirit as the same gaunt grey ghoul.
+- **Other peoples in the pictures, now and then** (the owner, 2026-12-24: the art "usually only have humans appear"; "it helps with immersion if every now and then other races
+  show up"): events, places, icons, portraits. Where it suits the scene, somebody in it is a dwarf, an elf, a centaur or one of the winged. **No quota**: most pictures need none, and never one of each in a row. Always
+  with their people's line from *The peoples* in `art_source/gemini/event_pictures_prompts.md` (the winged have a **hawk's head**; "a winged man" alone came out as a gargoyle), and `art_source/gemini/peoples/winged.png` or `centaurs.png` attached.
 - **Every monster its own kit** (the owner, 2026-12-21): a stronger monster of a kind never does the weaker one's actions
   with bigger numbers. Every beast has three actions no other monster has (besides its plain blow), one to three
   passives (at least one its own), and a role of its own within its kind; the armed peoples (undead, orcs, goblins) one

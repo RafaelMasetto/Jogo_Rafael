@@ -608,6 +608,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Done
 
+- **Art: other peoples in the pictures, now and then** (2026-12-24, prompts only, the owner's ask: the art "usually only have humans appear"; no quota, for immersion). The rule is in `CLAUDE.md`, how each people looks in `event_pictures_prompts.md` (*The peoples*), the lesson in `icon_lessons.md` (20).
+  Two reference pictures to attach, made of the game's own figures: `art_source/gemini/peoples/winged.png` and `centaurs.png`. Of the eleven event pictures still to paint, four have somebody new: a dwarf (`camp_grave_goods_polisher`), a winged one (`battle_captive_guide_gully`), a centaur (`town_sweetheart_wedding`), an elf
+  (`town_lord_beast`). **Seen on the way**: the fighting pit's winged man was painted as a grey gargoyle; the picture is in the game as it is, to paint again only if the owner wants. No tests run: nothing of the game changed.
+
 - **Step 45c, the barding on the figure** (2026-12-24, no new save version; `docs/centaur_gear.md`). The five bardings and the saddlebags, cut from the owner's six pictures, lie on the centaurs standing, galloping and struck, under the chest piece and behind the arm.
   - **In the code**: `tools/lay_barding.gd` (new), used by `tools/import_centaurs.gd` (`-- --only=barding-mail-trapper` for one, in seconds); `"barding"` in `Paperdoll.WORN_ORDER`. Matching blocks of the picture, as the chest pieces are fitted, would have torn a pattern on a plain flat coat; the line of the back does not.
   - Window shots: `battle_centaurs`.

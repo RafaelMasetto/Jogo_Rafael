@@ -36,6 +36,8 @@ event (`road_man_in_ditch.jpeg`, `town_fair.png`...). Several tries of one: `tow
 - If it writes words, letters or signs, answer: *"The same picture with no text, letters or signs anywhere."*
 - The company's members can be of any race and either sex, so the mercenaries in these scenes stay plain:
   hooded, from behind, or half in shadow, never a hero in the middle.
+- **Now and then somebody in a picture is a dwarf, an elf, a centaur or one of the winged** (the owner, 2026-12-24): the pictures
+  had almost only humans in them. How often, and how each people looks, is in *The peoples* below; never just "a dwarf" or "a winged man".
 - **Every prompt here is written out in full** (the owner's rule, `CLAUDE.md`): each picture should be splendid,
   creative and unlike every other in the game, and only detail gets that from Gemini. The first prompts of batches
   1 to 4 were short; the creatures' are the model to follow for every new one.
@@ -93,6 +95,22 @@ comes, it gets an entry here first, and its silhouette must not match any other'
 | **Hunting eagle** (the company's own, step 43f; the winged folk; a battle figure) | **in the air, talons swung forward**, two great wings thrown up and back like open hands, the tail a fan; the body no bigger than a cat's | feathers edged pale **like scales of mail**, legs feathered to the toes; huge amber eyes under a flat scowling brow | **walnut brown, old gold** on crown and nape, ash-grey bars under the wings, one black band on the tail | **sky-blue leather cuffs** on the ankles, a **silver bell** on two short thongs | a bald eagle, a vulture, a heraldic eagle, a phoenix, a griffin, a hooded falcon on a glove |
 | **Coursers** (the company's own, step 43f; the centaurs; a battle figure of two) | **two dogs, always side by side**, the far one half a body ahead: dry, light, arched racing dogs a little over a man's knee | **short thin coat**, veins under the skin; brown excited eyes; she with ears up and head high, he with ears flat and head low | she **barley fawn** with white socks, he **dark brindle, burnt wood**, with a black mask | the **one strap of white and crimson horsehair that joins their collars**, a bronze disc with a hoof print hanging from it | one dog with two heads, greyhounds with race numbers, the wolfhound, sledge dogs |
 | **Wild Hunt** (Heartlands, the sky) | a **charge of horsemen** across the storm, led by one huge rider | the riders are dead hunters in rotted furs and old hunting finery, faces in shadow under hoods and hats, never gaunt grey faces with white hair | storm black, **smoky orange torchlight**, the black hounds' **ember-red eyes** | the leader: a one-eyed old huntsman in a **wide-brimmed hat** and a long dark cloak, a **spear** raised, on a huge **black eight-legged horse** (the repaint gave him four legs: kept, it reads well); the riders' **burning torches** and hunting horns; **black hounds** | white horses, white-haired ghosts, a grey misty blur |
+
+## The peoples: how they look (read before putting one into a picture)
+
+The owner, 2026-12-24: "it helps with immersion if every now and then other races show up in those arts". **Now and then, where it suits the scene; no quota, and most pictures stay as they are.** A dwarf at a forge's door, a centaur who
+must wait outside the tavern: somebody who lives in this world, with something of their own to do, never a row of one of each. Most people are human (about seven in ten), then dwarves, and few of the others; the dwarves are at home in the North, the elves
+and the winged in the West, the centaurs in the East, but the roads, the towns and the company have all of them. Orcs and goblins are enemies: they are never townspeople or customers. A picture whose event says who somebody is keeps them so, and people taken from an attached picture stay as they were.
+
+**Say how they look every time.** "A dark-winged man" in the fighting pit's prompt came out as a naked, bald, grey gargoyle with bat-like wings, because nothing said that the winged have a bird's head. For the winged and the centaurs also attach their picture (`art_source/gemini/peoples/`, the game's own
+figures) and say in the prompt that it is pixel art, there only to show what that people looks like, and that the picture itself is painted.
+
+| People | Size and shape | Head and skin | Clothes and marks | Never |
+|---|---|---|---|---|
+| **Dwarf** | to a human's shoulder, as broad as one or broader; a long deep body on short, thick, slightly bowed legs, no neck, big square hands | ruddy; a big broad nose, a heavy brow; the men with great beards (red and braided, black and forked, blond with rings, grey), the women **beardless**, round strong faces, thick braids (auburn, black, blond, copper) | the same worn clothes as everybody, thick and well stitched | a gnome with a pointed hat, a child, a hobbit, a fat man, horned helmets |
+| **Elf** | a human's height or a little more, narrow, long-limbed | fair or very pale, **long pointed ears** that show through the hair, a fine sharp face, no beard; hair pale blond, silver, black or copper, long or tied | the same worn clothes, as muddy as anybody's | a glowing elf-lord, a fairy, silk robes, jewels, a leaf crown |
+| **Centaur** | a human from the waist up on **the body of a small sturdy horse, four legs**, the crown a head and a half above a standing human; needs a horse's room | a human face, hair and beard; coat dun as dry grass, or grey, black, chestnut, with dark legs and a dark tail | dressed from the waist up, the horse's body bare or under a blanket, straps and bags; unshod hooves | a rider, a unicorn, a Greek statue, bare-chested in the cold, two legs or five |
+| **Winged** | a human's height, stocky; **two great feathered wings folded at the back**, their tips near the ground; arms and hands besides the wings | **the head of a hawk or an eagle**: feathers, a short hooked beak, fierce round eyes; the men mostly walnut brown with a cream breast and yellow hands, the women slate grey with a pale throat; some with a crest, owl's tufts or beaded tassels | dressed as everybody, a coat cut open at the back for the wings; **bird's feet with talons** | an angel, a human face, bat's wings, a gargoyle, a demon, a naked grey body, wings in place of arms |
 
 ## On the road (3)
 

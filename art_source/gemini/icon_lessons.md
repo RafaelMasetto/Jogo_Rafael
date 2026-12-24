@@ -175,3 +175,10 @@ drawn again by hand (`world_map/refs/`). The fields and the stones came back rig
 **What happened** (the war hog, 2026-12-24; the owner: "It resembles too much a giant pig bred for eating"): the prompt opened with "a farm boar that grew too big and too bad-tempered to be bacon", with a swinging belly and ears like cabbage leaves, and hung the war on it afterwards as iron caps and scars. Gemini painted the bacon.
 
 **The rule:** a fighting animal's **body** says that it fights: where the weight is, where the muscles show, how it stands just before it moves, where the eye looks. Gear, brands and scars only sign it. No joke about what else it could have been, and none of the soft words (belly, folds, floppy, creased) for a beast that should be feared.
+
+## 20. "A winged man" gets a gargoyle
+
+**What happened** (the fighting pit, 2026-12-24): "a dark-winged man perched on a post" came out as a naked, bald, grey gargoyle. The game's winged folk have a hawk's head, feathers and talons, and wear clothes like everybody; the prompt said none of it.
+
+**The rule:** whoever is not human gets the whole line of their people (`event_pictures_prompts.md`, *The peoples*): size, head, clothes, and what they must not look like; for the winged and the centaurs attach `peoples/winged.png` or `peoples/centaurs.png` too.
+**And do put them in now and then** (the owner, the same day: the pictures "usually only have humans"): a hand, a face or a figure of another people where it suits the cell. No quota; an icon about something else stays about that.

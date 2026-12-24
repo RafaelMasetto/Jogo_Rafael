@@ -252,23 +252,27 @@ for it "large")
 > scrap of wool; **the fingertips are rubbed raw**, and there is a small smear of blood on the gold, which is being
 > polished away. The other treasures of the attached picture, the ivory comb with garnets, the bronze arm-ring, the four coins,
 > already lie finished in their straight row at the edge of the embers, throwing little red points of light up onto the sleeper's chin. On
-> the right two of the company have crept up with a shuttered lantern, a bearded man and a small freckled woman; she has one hand stretched out to
-> touch the sleeper's shoulder and has not dared, he has crammed his knuckles into his mouth and we cannot tell **whether it is to stop a laugh
+> the right two of the company have crept up with a shuttered lantern, a small freckled human woman and **a dwarf**, no taller than her shoulder and twice as broad,
+> with a big blunt nose, a ruddy face and a great red beard in two braids, a blanket round him like a cloak; she has one hand stretched out to
+> touch the sleeper's shoulder and has not dared, he has crammed his thick knuckles into his mouth and we cannot tell **whether it is to stop a laugh
 > or a scream**. Frost on every blanket behind them, black sky, the standing stones. Colours: ember red and old gold, everything else
 > nearly black, the frost a faint green-grey.
-> **It must not show a ghost, a skeleton, open or glowing eyes, or anyone possessed in a theatrical way**: a tired person, asleep,
+> **It must not show a ghost, a skeleton, open or glowing eyes, a gnome or a pointed hat, or anyone possessed in a theatrical way**: a tired person, asleep,
 > doing a servant's work for somebody who is not there.
 
 ## A choice turns the scene over: after a battle (3)
 
 **`battle_captive_guide_gully`** (The captive: a gully full of friends)
-<!-- paint: art_source/gemini/event_pictures/battle_captive_guide_gully.png | attach: art_source/gemini/event_pictures/battle_captive_guide.jpeg | prefix: Create an image, 16:9, in exactly the same painting style and palette as the attached picture. -->
+<!-- paint: art_source/gemini/event_pictures/battle_captive_guide_gully.png | attach: art_source/gemini/event_pictures/battle_captive_guide.jpeg; art_source/gemini/peoples/winged.png | prefix: Create an image, 16:9, in exactly the same painting style and palette as the first attached picture. | note: one of the company is of the winged: a hawk's head, never a gargoyle or an angel -->
 > [the style above]
 >
 > The bottom of **a narrow, crooked gully** in the hills of the attached picture, two walls of wet black shale leaning toward each other so that
 > the sky is only a jagged white crack that runs across the top of the picture; a thin stream among fallen stones, a dead sheep's skull, no way out but
 > the way in. We are at the back of the company, looking along it from behind: five or six mercenaries in single file, helmets and cloaks and
-> shoulders, **all stopped in the middle of a step**, the nearest one's shield just beginning to come up. Ahead of them, in the centre
+> shoulders, **all stopped in the middle of a step**, the nearest one's shield just beginning to come up. **The third in the file is one of the winged folk**, a people
+> with a hawk's head: from behind we see a sleek walnut-brown feathered head turned a little, so that the short hooked beak shows against the light, a plain
+> padded coat, and two great brown feathered wings folded tight, which **scrape the wet rock on both sides: there is no room here to open them**. (The second
+> attached picture is pixel art and shows only what this people looks like; take nothing else from it, and paint them as the rest is painted.) Ahead of them, in the centre
 > of the frame where a shaft of white light falls to the gully's floor, stands **the captive of the attached picture**, the same bearded
 > man in a ragged brown fur-collared coat. He has turned round to face them. **He has slipped his ropes and is holding them out in one hand, neatly
 > coiled, as one gives back something borrowed**; the other hand scratches his beard; and on his face is a small, embarrassed, not
@@ -277,7 +281,7 @@ for it "large")
 > with bows, spears and lifted stones, too dark against the light to tell what they are or even whether they are men, small and large
 > ones. A trickle of pebbles, knocked loose, is falling down the left wall and is the only thing that moves. Colours: slate black, cold
 > white, the brown coat, the pale rope.
-> **It must not show the fight, a wide valley, or clear faces, armour or skin on the ambushers**: they are only outlines; the one clear
+> **It must not show the fight, a wide valley, clear faces, armour or skin on the ambushers, spread wings, an angel, a gargoyle or a second winged one**: the ambushers are only outlines; the one clear
 > face is his.
 
 **`battle_legion_tomb_pay`** (The legionary's tomb: his pay, never spent)
@@ -319,7 +323,7 @@ for it "large")
 ## A choice turns the scene over: in a settlement (3)
 
 **`town_sweetheart_wedding`** (Someone in the settlement: the wedding)
-<!-- paint: art_source/gemini/event_pictures/town_sweetheart_wedding.png | attach: art_source/gemini/event_pictures/town_sweetheart.jpeg | prefix: Create an image, 16:9, in exactly the same painting style and palette as the attached picture. -->
+<!-- paint: art_source/gemini/event_pictures/town_sweetheart_wedding.png | attach: art_source/gemini/event_pictures/town_sweetheart.jpeg; art_source/gemini/peoples/centaurs.png | prefix: Create an image, 16:9, in exactly the same painting style and palette as the first attached picture. | note: a centaur woman stands at the end of the company's line; count her legs, four -->
 > [the style above]
 >
 > The poor thatched village of the attached picture on the evening of the wedding: a wet lane, a sky of torn violet cloud, and in the middle of it all
@@ -333,9 +337,11 @@ for it "large")
 > to see; a long plank table on barrels with bread, a cheese, one roast goose for forty people. On the right, awkwardly in a line,
 > stands **the company, scrubbed, with wet combed hair and all their scars**, hands not knowing what to do without weapons: a giant with a
 > flower behind his ear and tears running openly into his beard, a hard-faced woman staring very fixedly at the sky, and **between them a gap
-> just one person wide, which nobody has closed up**. Their packs lie ready by the road behind them. Colours: tallow gold, violet dusk,
+> just one person wide, which nobody has closed up**. At the far end of the line, a head taller than the others, stands **a centaur woman**: a human woman in a mended grey wool
+> coat, with a long brown braid, down to the waist, and from there the body of a small sturdy dun horse on four dark legs, brushed until it shines; somebody has plaited rowan berries into her
+> tail, and she looks round at it, not sure what she thinks. (The second attached picture is pixel art and shows only what her people looks like; take nothing else from it, and paint her as the rest is painted.) Their packs lie ready by the road behind them. Colours: tallow gold, violet dusk,
 > mud brown, the red berries.
-> **It must not look like a noble wedding, a white dress, a church, a merry peasant dance or a summer's day**: happiness, in the cold,
+> **It must not look like a noble wedding, a white dress, a church, a merry peasant dance or a summer's day**, and nobody is riding a horse: happiness, in the cold,
 > with a gap in the line.
 
 **`town_two_guilds_smashed`** (One contract, two weavers: in agreement at last)

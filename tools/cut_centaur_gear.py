@@ -78,15 +78,26 @@ def cut(path):
     for sex, ((dx, dy), (c0, c1)) in SEXES.items():
         body, piece = bodies[sex], {}
         wrong = seen = 0
+        blocks = {(col, row): read(img, col, row) for row in range(90) for col in range(c0, c1)}
+        # White on the body is the piece's light, unless it hangs together with the white outside: then it is the ground, showing
+        # where Gemini drew the arm a block thinner (the women's far arm, 2026-12-24).
+        ground = [q for q, c in blocks.items() if c == "white" and not (0 <= q[0] + dx < CANVAS[0] and 0 <= q[1] + dy < CANVAS[1] and body.getpixel((q[0] + dx, q[1] + dy))[3] > 127)]
+        outside = set(ground)
+        while ground:
+            col, row = ground.pop()
+            for q in ((col + 1, row), (col - 1, row), (col, row + 1), (col, row - 1)):
+                if q not in outside and blocks.get(q) == "white":
+                    outside.add(q)
+                    ground.append(q)
         for row in range(90):
             for col in range(c0, c1):
                 x, y = col + dx, row + dy
                 if not (0 <= x < CANVAS[0] and 0 <= y < CANVAS[1]):
                     continue
-                c, on = read(img, col, row), body.getpixel((x, y))[3] > 127
+                c, on = blocks[(col, row)], body.getpixel((x, y))[3] > 127
                 seen += on
                 wrong += (c is None) != on and not (on and c is not None and c != "white") and not (not on and c not in (None, "white"))
-                if c == "white" and on:
+                if c == "white" and on and (col, row) not in outside:
                     c = (246, 244, 238)  # white on the body is the piece's brightest light: the body is green
                 if c is not None and c != "white":
                     piece[(x, y)] = c

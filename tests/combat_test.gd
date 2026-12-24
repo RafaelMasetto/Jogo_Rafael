@@ -4042,7 +4042,10 @@ func _test_beast_actions(b: Battle, merc: BattleUnit) -> void:
 			["gold_ant", "ant_gold", ["formic_spray", "haul_away", "burrow"]], ["gold_ant", "ant_red", ["formic_spray", "haul_away", "burrow"]],
 			["ant_soldier", "ant_soldier", ["lock_jaws", "crushing_hold", "shield_the_brood"]],
 			["ant_queen", "ant_queen", ["rally_scent", "call_the_brood", "mark_for_the_brood"]],
-			["war_dog", "war_dog", ["worry_the_heels"]], ["bull_mastiff", "bull_mastiff", ["take_the_arm", "to_his_knees"]]]:
+			["war_dog", "war_dog", ["worry_the_heels"]], ["bull_mastiff", "bull_mastiff", ["take_the_arm", "to_his_knees"]],
+			["elkhound", "elkhound", ["bay", "nose_down", "hold_at_bay"]], ["wolfhound", "wolfhound", ["turn_the_quarry", "end_of_the_course"]],
+			["steppe_sheepdog", "steppe_sheepdog", ["stand_him_off", "drive_them_off"]], ["war_hog", "war_hog", ["shoulder_a_gap", "squeal", "rake_the_line"]],
+			["caracal", "caracal", ["over_their_heads", "go_for_the_hand", "out_of_the_air"]]]:
 		var baked := PixelArt.beast_animations(t[1])
 		for clip in t[2]:
 			_check(baked.has(clip) and int(baked[clip]["frames"]) == 12, "%s has its %s, twelve frames" % [t[1], clip])

@@ -1,5 +1,7 @@
 # The fighting pit (step 42f)
 
+**Painted, cut and in the game (2026-12-24).**
+
 One picture for the pit's window, the last of the fifteen places. Until it is in, the window shows the settlement's picture. Cut it with `tools\cut_places.ps1` into `assets/illustrations/places/` (`place_fighting_pit`), then take it off the waiting list in
 `tests/world_test.gd`.
 

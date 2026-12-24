@@ -978,18 +978,7 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
-	const TO_PAINT: Array[String] = ["smells_the_grave", "long_legs", "thick_ruff", "lard", "lies_flat",
-		"shakes_the_arm", "jaws_of_the_pit", "wide_as_a_door",
-		"bull_baiter", "drag_him_out", "voice_of_the_valley", "follows_its_voice", "nose_to_the_wind", "tells_them_where", "hold_at_bay", "the_long_run", "at_their_stride",
-		"nothing_outruns_it", "turns_him_twice", "end_of_the_course", "winter_coat", "the_whole_flock", "closer_than_a_shadow", "teaches_manners", "drive_them_off", "both_shoulders",
-		"ear_splitting", "cured_hide", "no_stopping_it", "rake_the_line", "flown_at_birds", "both_paws", "gone_again", "nine_lives", "out_of_the_air",  # steps 43a to 43c: art_source/gemini/pets_prompts.md
-		"reads_the_pack", "mends_the_paw", "dancing_bear", "let_them_look", "a_voice_they_know", "whip_and_chain", "raised_by_hand", "sic", "second_leash", "bite_and_gone", "cuts_the_string",
-		"the_blind_side", "one_of_the_pack", "two_hunters", "a_longer_run", "caked_in_mud", "neck_like_an_oak", "worse_when_hurt", "under_the_rim",  # step 43d: taming_icons_prompts.md
-		"thicker_thread", "a_longer_drop", "slow_poison", "feels_the_thread", "silk_bandage", "carries_farther", "a_new_hill", "digs_deeper", "ten_times_its_weight", "undermine",
-		"longer_bound", "by_the_scruff", "one_pack", "they_all_come", "cull_the_stray", "a_wider_path", "resin_and_mud", "a_ton_behind_it", "sire_of_them_all", "broadside",
-		"a_truer_eye", "more_where_that_came_from", "down_to_the_bone", "up_the_wall", "eat_the_blade", "jaws_like_a_vice", "any_friend_is_brood", "slow_and_sure", "its_own_queen",
-		"carry_them_out",  # step 43e: monster_leash_icons_prompts.md
-		"loose_skin", "treads_on_nothing", "on_the_wing", "two_of_them", "longer_gallery", "mine_hide", "straight_up", "turns_and_turns", "rip_the_straps", "over_two_valleys", "calm_beside_it",
+	const TO_PAINT: Array[String] = ["loose_skin", "treads_on_nothing", "on_the_wing", "two_of_them", "longer_gallery", "mine_hide", "straight_up", "turns_and_turns", "rip_the_straps", "over_two_valleys", "calm_beside_it",
 		"a_colder_voice", "deeper_into_the_trees", "the_third_cry", "out_of_the_sun", "sees_the_hare", "up_again", "beats_about", "drop_a_stone", "wider_apart", "a_good_start", "littermates",
 		"nowhere_to_look", "set_the_pace"]  # step 43f: peoples_own_icons_prompts.md
 	for s in TO_PAINT:
@@ -1000,6 +989,12 @@ func _test_icons_and_missing_art() -> void:
 	_check(bad_size.is_empty(), "every skill's picture is %d px (not: %s)" % [SkillIcons.SIZE, ", ".join(bad_size)])
 	_check(SkillIcons.skill_icon("keep_at_bay") == SkillIcons.picture("keep_at_bay") and SkillIcons.skill_mark("keep_at_bay") == 0,
 		"Keep at bay shows its own picture, with no tier numeral")
+	for id in ["bay", "nose_down", "run_down", "turn_the_quarry", "watch_over", "stand_him_off", "shoulder_a_gap", "squeal", "over_their_heads", "go_for_the_hand", "drag_him_out",
+			"hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air", "noose", "sic", "mends_the_paw", "two_hunters", "silk_bandage", "undermine",
+			"cull_the_stray", "broadside", "eat_the_blade", "carry_them_out"]:
+		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the pets' sheets B to J)" % id)
+	for b in ["handling", "pet_bond", "pet_drill", "pet_tame_boar", "pet_tame_spider", "pet_tame_spitter", "pet_tame_ant", "pet_tame_ant_soldier", "pet_tame_warg", "pet_tame_great_boar"]:
+		_check(SkillIcons.branch_picture(b) == SkillIcons.picture(b) and SkillIcons.picture(b) != null, "the branch %s has its own emblem (the pets' sheets C to J)" % b)
 	for id in ["formic_spray", "haul_away", "burrow", "crushing_hold", "lock_jaws", "shield_the_brood", "rally_scent", "call_the_brood", "mark_for_the_brood", "cut_free",
 			"harry", "circle_the_prey", "lunge", "call_the_hunt", "bone_breaker", "dread_howl", "shake_and_fling", "scatter_bones", "pounce", "reel_in", "acid_spatter", "scuttle_back", "spawn", "cocoon", "silk_the_ground"]:
 		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the monsters' sheets A to C)" % id)

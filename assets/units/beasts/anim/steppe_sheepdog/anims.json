@@ -1,0 +1,30 @@
+{
+	"idle": {
+		"frames": 12,
+		"time": 0.08
+	},
+	"walk": {
+		"frames": 12,
+		"time": 0.03
+	},
+	"hit": {
+		"frames": 12,
+		"time": 0.03
+	},
+	"attack": {
+		"frames": 12,
+		"time": 0.035
+	},
+	"death": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"drive_them_off": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"stand_him_off": {
+		"frames": 12,
+		"time": 0.05
+	}
+}

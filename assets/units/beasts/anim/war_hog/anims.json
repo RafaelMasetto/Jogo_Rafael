@@ -1,0 +1,34 @@
+{
+	"idle": {
+		"frames": 12,
+		"time": 0.08
+	},
+	"walk": {
+		"frames": 12,
+		"time": 0.03
+	},
+	"hit": {
+		"frames": 12,
+		"time": 0.03
+	},
+	"attack": {
+		"frames": 12,
+		"time": 0.035
+	},
+	"death": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"rake_the_line": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"shoulder_a_gap": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"squeal": {
+		"frames": 12,
+		"time": 0.05
+	}
+}

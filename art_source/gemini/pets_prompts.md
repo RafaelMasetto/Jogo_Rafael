@@ -1,5 +1,7 @@
 # The company's animals: Gemini prompts (step 43a, the war dog and the bull mastiff)
 
+**Painted, cut and in the game (2026-12-24).**
+
 The two animals every kennel can sell since step 43a (`docs/pets.md`): **the war dog** (`war_dog`, everywhere) and **the bull mastiff** (`bull_mastiff`, the Heartlands). Three of the wolves' looks stood in for them at first, so
 on the board a company's dog looked like an enemy's wolf: **that is what these pictures cure**. Their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) come first and are repeated here in full.
 

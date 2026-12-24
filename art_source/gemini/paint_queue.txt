@@ -6,16 +6,6 @@
 mode: a new chat for each picture, Helium, thinking on High
 
 settlement_places_prompts.md
-body_and_soul_prompts.md
-money_and_training_prompts.md
-fighting_pit_prompts.md
-pets_prompts.md
-pets_icons_2_prompts.md
-pets_icons_3_prompts.md
-taming_icons_prompts.md
-monster_leash_icons_prompts.md
-breeds_sheets_prompts.md
-peoples_own_prompts.md
 peoples_own_icons_prompts.md
 world_map_2_prompts.md
 centaur_gear_2_prompts.md

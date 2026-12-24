@@ -3846,7 +3846,7 @@ const SKILL_BRANCHES := {
 	"bg_houndsman": {"name": "Houndsman", "group": "calling", "when": "", "background": "houndsman", "icon": "beast", "hint": "Only someone of this background learns these. Always works."},
 	"bg_bear_leader": {"name": "Bear-leader", "group": "calling", "when": "", "background": "bear_leader", "icon": "beast", "hint": "Only someone of this background learns these. Always works."},
 	# Step 43d: beside each one's own two, for those who know animals ("backgrounds": any of these).
-	"handling": {"name": "Handling", "group": "calling", "when": "", "backgrounds": ["hunter", "trapper", "houndsman", "bear_leader"], "icon": "beast", "hint": "Only hunters, trappers, houndsmen and bear-leaders learn these: they make whatever animal they lead worth more. Always works."},
+	"handling": {"name": "Handling", "group": "calling", "when": "", "backgrounds": ["hunter", "trapper", "houndsman", "bear_leader"], "hint": "Only hunters, trappers, houndsmen and bear-leaders learn these: they make whatever animal they lead worth more. Always works."},
 	# ---- Race skills (step 12e): only someone of that race sees and learns them ("race").
 	"race_human": {"name": "Human", "group": "heritage", "when": "", "race": "human", "hint": "Only someone of this race learns these. Always works."},
 	"race_dwarf": {"name": "Dwarf", "group": "heritage", "when": "", "race": "dwarf", "hint": "Only someone of this race learns these. Always works."},
@@ -3861,8 +3861,8 @@ const SKILL_BRANCHES := {
 	"goblin": {"name": "Goblin", "group": "heritage", "when": "", "race": "goblin", "icon": "goblin_branch", "hint": "Only goblins have these, from birth. Always works."},  # step 38h
 	# Step 43c: what the company's animals learn (Pets): two branches for every kind, and one of each kind's own ("kits"). Nobody else has them.
 	"pet_bond": {"name": "Bond", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "mine_badger", "white_hound", "hunting_eagle", "coursers", "tame_wolf", "tame_boar",
-		"tame_spider", "tame_ant", "tame_warg", "tame_great_boar", "tame_spitter", "tame_ant_soldier"], "icon": "beast", "hint": "What grows between an animal and whoever leads it. Any animal learns these. Always works."},
-	"pet_drill": {"name": "Drill", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "mine_badger", "white_hound", "hunting_eagle", "coursers"], "icon": "beast", "hint": "What the training yard teaches. Any animal learns these. Always works."},
+		"tame_spider", "tame_ant", "tame_warg", "tame_great_boar", "tame_spitter", "tame_ant_soldier"], "hint": "What grows between an animal and whoever leads it. Any animal learns these. Always works."},
+	"pet_drill": {"name": "Drill", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "mine_badger", "white_hound", "hunting_eagle", "coursers"], "hint": "What the training yard teaches. Any animal learns these. Always works."},
 	"pet_war_dog": {"name": "War dog", "group": "animals", "when": "", "kits": ["war_dog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_bull_mastiff": {"name": "Bull mastiff", "group": "animals", "when": "", "kits": ["bull_mastiff"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_elkhound": {"name": "Elkhound", "group": "animals", "when": "", "kits": ["elkhound"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
@@ -3876,14 +3876,14 @@ const SKILL_BRANCHES := {
 	"pet_coursers": {"name": "Coursers", "group": "animals", "when": "", "kits": ["coursers"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	# Step 43d: the tamed ones have Bond and their own; nobody has drilled them.
 	"pet_tame_wolf": {"name": "Wolf", "group": "animals", "when": "", "kits": ["tame_wolf"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
-	"pet_tame_boar": {"name": "Boar", "group": "animals", "when": "", "kits": ["tame_boar"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_boar": {"name": "Boar", "group": "animals", "when": "", "kits": ["tame_boar"], "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	# Step 43e: the monsters'.
-	"pet_tame_spider": {"name": "Spider", "group": "animals", "when": "", "kits": ["tame_spider"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
-	"pet_tame_ant": {"name": "Gold ant", "group": "animals", "when": "", "kits": ["tame_ant"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
-	"pet_tame_warg": {"name": "Warg", "group": "animals", "when": "", "kits": ["tame_warg"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
-	"pet_tame_great_boar": {"name": "Great boar", "group": "animals", "when": "", "kits": ["tame_great_boar"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
-	"pet_tame_spitter": {"name": "Spitting spider", "group": "animals", "when": "", "kits": ["tame_spitter"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
-	"pet_tame_ant_soldier": {"name": "Gold-ant soldier", "group": "animals", "when": "", "kits": ["tame_ant_soldier"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_spider": {"name": "Spider", "group": "animals", "when": "", "kits": ["tame_spider"], "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_ant": {"name": "Gold ant", "group": "animals", "when": "", "kits": ["tame_ant"], "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_warg": {"name": "Warg", "group": "animals", "when": "", "kits": ["tame_warg"], "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_great_boar": {"name": "Great boar", "group": "animals", "when": "", "kits": ["tame_great_boar"], "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_spitter": {"name": "Spitting spider", "group": "animals", "when": "", "kits": ["tame_spitter"], "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_ant_soldier": {"name": "Gold-ant soldier", "group": "animals", "when": "", "kits": ["tame_ant_soldier"], "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 }
 
 ## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
@@ -4520,24 +4520,24 @@ const ACTIONS := {
 	"worry_the_heels": {"name": "Worry the heels", "short": "Worry", "kind": "attack", "reach": "weapon", "damage": 0.7, "on_hit": "worry", "cooldown": 1, "fatigue_extra": 2, "motion": "worry_the_heels", "icon": "worry_the_heels"},
 	"fetch": {"name": "Fetch", "short": "Fetch", "kind": "step", "ap": 4, "fatigue": 6, "cooldown": 2, "icon": "fetch"},
 	"take_the_arm": {"name": "Take the arm", "short": "Arm", "kind": "attack", "reach": "weapon", "damage": 0.6, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "take_the_arm", "icon": "take_the_arm"},
-	"bay": {"name": "Bay", "short": "Bay", "kind": "attack", "reach": "sight", "range": 6, "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "icon": "call_the_hunt"},  # step 43b
-	"nose_down": {"name": "Nose down", "short": "Nose", "kind": "shout", "ap": 4, "fatigue": 4, "cooldown": 2, "icon": "circle_the_prey"},
-	"run_down": {"name": "Run down", "short": "Run", "kind": "attack", "reach": "charge", "range": 6, "ap": 5, "cooldown": 2, "fatigue_extra": 6, "icon": "charge"},
-	"turn_the_quarry": {"name": "Turn the quarry", "short": "Turn", "kind": "attack", "reach": "weapon", "damage": 0.5, "on_hit": "turn", "cooldown": 1, "fatigue_extra": 2, "icon": "harry"},
-	"watch_over": {"name": "Watch over", "short": "Watch", "kind": "ally", "range": 2, "ap": 3, "fatigue": 0, "icon": "shield_the_brood"},
-	"stand_him_off": {"name": "Stand him off", "short": "Stand off", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 2, "icon": "dread_howl"},
-	"shoulder_a_gap": {"name": "Shoulder a gap", "short": "Gap", "kind": "attack", "reach": "adjacent", "needs": "gap", "ap": 5, "damage": 0.4, "on_hit": "gap", "throws_back": true, "cooldown": 2, "fatigue_extra": 4, "icon": "shoulder_barge"},
-	"squeal": {"name": "Squeal", "short": "Squeal", "kind": "shout", "ap": 4, "fatigue": 6, "cooldown": 3, "icon": "dread_howl"},
-	"over_their_heads": {"name": "Over their heads", "short": "Leap", "kind": "attack", "reach": "leap", "range": 3, "ap": 5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 4, "icon": "pounce"},
-	"go_for_the_hand": {"name": "Go for the hand", "short": "Hand", "kind": "attack", "reach": "weapon", "needs": "shooter", "damage": 0.6, "on_hit": "hand", "cooldown": 1, "fatigue_extra": 2, "icon": "hamstring"},
+	"bay": {"name": "Bay", "short": "Bay", "kind": "attack", "reach": "sight", "range": 6, "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "motion": "bay", "icon": "bay"},  # step 43b
+	"nose_down": {"name": "Nose down", "short": "Nose", "kind": "shout", "ap": 4, "fatigue": 4, "cooldown": 2, "motion": "nose_down", "icon": "nose_down"},
+	"run_down": {"name": "Run down", "short": "Run", "kind": "attack", "reach": "charge", "range": 6, "ap": 5, "cooldown": 2, "fatigue_extra": 6, "icon": "run_down"},
+	"turn_the_quarry": {"name": "Turn the quarry", "short": "Turn", "kind": "attack", "reach": "weapon", "damage": 0.5, "on_hit": "turn", "cooldown": 1, "fatigue_extra": 2, "motion": "turn_the_quarry", "icon": "turn_the_quarry"},
+	"watch_over": {"name": "Watch over", "short": "Watch", "kind": "ally", "range": 2, "ap": 3, "fatigue": 0, "icon": "watch_over"},
+	"stand_him_off": {"name": "Stand him off", "short": "Stand off", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 2, "motion": "stand_him_off", "icon": "stand_him_off"},
+	"shoulder_a_gap": {"name": "Shoulder a gap", "short": "Gap", "kind": "attack", "reach": "adjacent", "needs": "gap", "ap": 5, "damage": 0.4, "on_hit": "gap", "throws_back": true, "cooldown": 2, "fatigue_extra": 4, "motion": "shoulder_a_gap", "icon": "shoulder_a_gap"},
+	"squeal": {"name": "Squeal", "short": "Squeal", "kind": "shout", "ap": 4, "fatigue": 6, "cooldown": 3, "motion": "squeal", "icon": "squeal"},
+	"over_their_heads": {"name": "Over their heads", "short": "Leap", "kind": "attack", "reach": "leap", "range": 3, "ap": 5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 4, "motion": "over_their_heads", "icon": "over_their_heads"},
+	"go_for_the_hand": {"name": "Go for the hand", "short": "Hand", "kind": "attack", "reach": "weapon", "needs": "shooter", "damage": 0.6, "on_hit": "hand", "cooldown": 1, "fatigue_extra": 2, "motion": "go_for_the_hand", "icon": "go_for_the_hand"},
 	# Step 43c: each kind's third, once it has learned it (SKILL_ACTIONS).
 	"cold_nose": {"name": "Cold nose", "short": "Nose", "kind": "ally", "ap": 3, "fatigue": 0, "cooldown": 2, "icon": "cold_nose"},
-	"drag_him_out": {"name": "Drag him out", "short": "Drag", "kind": "attack", "reach": "weapon", "needs": "my_drag", "ap": 4, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 8, "icon": "take_the_arm"},
-	"hold_at_bay": {"name": "Hold at bay", "short": "At bay", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "icon": "dread_howl"},
-	"end_of_the_course": {"name": "End of the course", "short": "Pull down", "kind": "attack", "reach": "weapon", "needs": "my_quarry", "damage": 1.5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 6, "icon": "lunge"},
-	"drive_them_off": {"name": "Drive them off", "short": "Drive off", "kind": "around", "ap": 5, "damage": 0.3, "on_hit": "push", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "icon": "shield_the_brood"},
-	"rake_the_line": {"name": "Rake the line", "short": "Rake", "kind": "attack", "reach": "adjacent", "ap": 6, "damage": 0.6, "on_hit": "off_balance", "cooldown": 3, "fatigue_extra": 8, "icon": "shoulder_barge"},
-	"out_of_the_air": {"name": "Out of the air", "short": "Swat", "kind": "stance", "ap": 3, "fatigue": 4, "cooldown": 2, "icon": "sees_it_coming"},
+	"drag_him_out": {"name": "Drag him out", "short": "Drag", "kind": "attack", "reach": "weapon", "needs": "my_drag", "ap": 4, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 8, "icon": "drag_him_out"},
+	"hold_at_bay": {"name": "Hold at bay", "short": "At bay", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "motion": "hold_at_bay", "icon": "hold_at_bay"},
+	"end_of_the_course": {"name": "End of the course", "short": "Pull down", "kind": "attack", "reach": "weapon", "needs": "my_quarry", "damage": 1.5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 6, "motion": "end_of_the_course", "icon": "end_of_the_course"},
+	"drive_them_off": {"name": "Drive them off", "short": "Drive off", "kind": "around", "ap": 5, "damage": 0.3, "on_hit": "push", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "motion": "drive_them_off", "icon": "drive_them_off"},
+	"rake_the_line": {"name": "Rake the line", "short": "Rake", "kind": "attack", "reach": "adjacent", "ap": 6, "damage": 0.6, "on_hit": "off_balance", "cooldown": 3, "fatigue_extra": 8, "motion": "rake_the_line", "icon": "rake_the_line"},
+	"out_of_the_air": {"name": "Out of the air", "short": "Swat", "kind": "stance", "ap": 3, "fatigue": 4, "cooldown": 2, "motion": "out_of_the_air", "icon": "out_of_the_air"},
 	# Step 43f, the peoples' own. "needs" "below": far enough down to stoop on; "far": 4 tiles away or more; "leadable", "shaken": whom a white hound can work on; "armored"; "two_marks".
 	"come_up_under": {"name": "Up from below", "short": "Dig", "kind": "attack", "reach": "leap", "range": 4, "ap": 5, "hit": 5, "ignores_shield": true, "cooldown": 2, "fatigue_extra": 6, "icon": "burrow"},
 	"go_to_ground": {"name": "Go to ground", "short": "Earth", "kind": "stance", "ap": 3, "fatigue": 4, "icon": "heap_of_bones"},

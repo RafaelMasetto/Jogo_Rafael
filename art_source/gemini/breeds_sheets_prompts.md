@@ -1,5 +1,7 @@
 # The breeds in motion: the elkhound, the wolfhound, the steppe sheepdog, the caracal and the war hog (step 43b)
 
+**Painted, cut and in the game (2026-12-24).** `elkhound` with `30 0.93 grid=65,34,1219,688`, `wolfhound` with `44 0.88 grid=24,0,1295,756`, `steppe_sheepdog` with `38 0.965 skip=12`, `caracal` with `27 0.93`, `war_hog` with `40 0.93`; the actions with the same white.
+
 Their designs hold and stand in the game as stills (2026-12-24, `pets_prompts.md`, 4 to 8). Here are their animation sheets, eighteen pictures, each describing the animal **as it came out**. Until an animal's sheets are in, it glides and lunges without moving its legs.
 
 | Picture | What is on it | Rows |

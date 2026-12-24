@@ -10,7 +10,7 @@ extends SceneTree
 ## canvas with its feet on the canvas's ground line, where it stood in its cell left to right.
 ##
 ## Usage (from the project folder):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT] [WHITE] [skip=N,N]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT] [WHITE] [skip=N,N] [grid=L,T,W,H]
 ## HEIGHT: the standing figure's height in pixels on the board (default 60). WHITE (default 0.88): how light the sheet's
 ## white is; a white beast (the snow wolf) takes a stricter one, 0.97, so its fur is not taken for the white. Then run tools/import_beasts.gd and
 ## tools/import_beast_animations.gd.
@@ -19,7 +19,10 @@ extends SceneTree
 ## columns by 4 rows, two clips of twelve read like a book. A: rows 1-2 the idle, rows 3-4 the walk; B: rows 1-2 the
 ## bite, rows 3-4 the death. The hit is the death's first frames and back (as the 6x5 hit is its flinches).
 ## A third sheet, A,B,D (the war dog, 2026-12-24): a death painted again by itself, 6 columns by 2 rows, in the place of B's; the hit stays
-## B's. "skip=7,8" after WHITE leaves out frames of the death (counted from 1), the last one held in their place, so it is twelve still.
+## B's. "skip=7,8" after WHITE leaves out frames of the death (counted from 1), the last one held in their place, so it is twelve still
+## (of sheet B's own death too, when there is no third sheet: the sheepdog's twelfth, where it curls up again).
+## "grid=65,34,1219,688": where the grid lies in the sheet, in its pixels, when Gemini drew the animals closer together than the picture's sixths
+## and quarters (the elkhound, the wolfhound: their noses were cut off into the next frame). The same for both sheets.
 ## tools/import_beast_animations.gd plays a 12-frame clip at half the time a frame, so it lasts as long as six.
 
 const SheetWhite := preload("res://tools/sheet_white.gd")
@@ -34,10 +37,21 @@ var white_floor := 0.88
 ## The 12-frame sheets (painted 2026-12-20 on) get their pale fringe cleared after the shrink (SheetWhite.clear_fringe);
 ## the older 30-frame looks are cut as they were (the snow wolf's white fur would read as fringe).
 var fringe := false
+## The part of a sheet its grid fills (grid=); empty: all of it.
+var grid := Rect2i()
 
 
 func _init() -> void:
 	var args := Array(OS.get_cmdline_user_args())
+	var skip: Array = []
+	for arg in args.duplicate():
+		if String(arg).begins_with("skip="):
+			skip = String(arg).trim_prefix("skip=").split(",")
+			args.erase(arg)
+		elif String(arg).begins_with("grid="):
+			var g := String(arg).trim_prefix("grid=").split(",")
+			grid = Rect2i(int(g[0]), int(g[1]), int(g[2]), int(g[3]))
+			args.erase(arg)
 	if args.size() < 3:
 		print("Usage: ... --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT]")
 		quit(1)
@@ -84,9 +98,11 @@ func _init() -> void:
 				return
 			var again: Array = d["cells"][0] + d["cells"][1]
 			death_size = float((again[0] as Image).get_used_rect().size.y) / first.get_used_rect().size.y
-			var skip: Array = String(args[5]).trim_prefix("skip=").split(",") if args.size() > 5 else []
-			var kept := range(again.size()).filter(func(i): return not skip.has(str(i + 1))).map(func(i): return again[i])
-			while kept.size() < again.size():
+			frames["death"] = again
+		if not skip.is_empty():
+			var all: Array = frames["death"]
+			var kept := range(all.size()).filter(func(i): return not skip.has(str(i + 1))).map(func(i): return all[i])
+			while kept.size() < all.size():
 				kept.append(kept[-1])
 			frames["death"] = kept
 	else:
@@ -134,6 +150,9 @@ func _cut(path: String, rows: int, size: Vector2i = Vector2i.ZERO) -> Dictionary
 	sheet.convert(Image.FORMAT_RGBA8)
 	if size != Vector2i.ZERO and sheet.get_size() != size:
 		sheet.resize(size.x, size.y, Image.INTERPOLATE_NEAREST)
+	var whole := sheet.get_size()
+	if grid.has_area():
+		sheet = sheet.get_region(grid)
 	var cell := Vector2i(sheet.get_width() / COLS, sheet.get_height() / rows)
 	var cells := []
 	for r in rows:
@@ -141,7 +160,7 @@ func _cut(path: String, rows: int, size: Vector2i = Vector2i.ZERO) -> Dictionary
 		for c in COLS:
 			row.append(SheetWhite.clear(sheet.get_region(Rect2i(c * cell.x, r * cell.y, cell.x, cell.y)), white_floor, MIN_PATCH))
 		cells.append(row)
-	return {"cell": cell, "cells": cells, "size": sheet.get_size()}
+	return {"cell": cell, "cells": cells, "size": whole}
 
 
 ## A frame shrunk by `scale` and set on the canvas: feet on its bottom row, across it where it stood in its cell.

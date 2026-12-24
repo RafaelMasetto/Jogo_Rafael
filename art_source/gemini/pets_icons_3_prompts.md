@@ -1,5 +1,7 @@
 # What the animals learn: 45 icons (step 43c)
 
+**Painted, cut and in the game (2026-12-24).**
+
 The skills of the animals' three branches (`docs/pets.md`, *Growing*): *Bond* and *Drill*, every animal's, and five for each of the seven kinds, the last of them an action more. Three sheets of sixteen, square, four by four; the sixteenth cells are two branch emblems and one
 second try. Until they are painted each borrows the beasts' emblem. Sheet A of the dogs' icons is **not** attached (its faults would be copied: `pets_icons_2_prompts.md`); `icon_lessons.md` is in the style below.
 

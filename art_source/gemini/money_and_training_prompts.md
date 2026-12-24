@@ -1,5 +1,7 @@
 # The trophy house, the merchants' hall, the goldsmith, the stables and the training ground (step 42d)
 
+**Painted, cut and in the game (2026-12-24).**
+
 Five pictures for windows, and one sheet with the two new beasts of burden. Until they are in, the windows show the settlement's picture, the goldsmith's the market's, and the ponies and the ox wagon a drawn pack frame. Cut the pictures with `tools\cut_places.ps1` into
 `assets/illustrations/places/`; **the goldsmith's is a shop's**, shown twice as slim as the others, so its people are painted from close by. The icons: `tools/cut_icon_sheet.gd --grid=2x1 --size=48 --trim` into `assets/ui/supply_icons/` (`ponies`, `ox_wagon`). Then take
 them off the waiting lists in `tests/world_test.gd`.

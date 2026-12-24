@@ -1668,7 +1668,7 @@ func _test_supply_icons() -> void:
 		for file in DirAccess.get_files_at(Supplies.ICON_DIR):
 			if file.ends_with(".png"):
 				_check(names.has(file.get_basename()), "the supply icon %s is one the game asks for" % file)
-	_check(names.all(func(id): return Supplies.icon_texture(id) != null or id in ["ponies", "ox_wagon", Taming.POLE]), "every icon of the four sheets is painted (%d of %d)" % [painted, names.size()])
+	_check(names.all(func(id): return Supplies.icon_texture(id) != null), "every icon of the four sheets is painted (%d of %d)" % [painted, names.size()])
 
 
 ## Step 31a: the calendar (four seasons of 60 days from early spring), winter's snow creeping south over the temperate
@@ -1920,7 +1920,7 @@ func _test_place_pictures() -> void:
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
 	# Step 29: the gold ants' two are prompted (places_prompts.md), not painted yet; their windows show no picture meanwhile.
-	var unpainted := (["encounter_ants", "lair_ant_hill", "place_bathhouse", "place_trophy_house", "place_merchants_hall", "place_goldsmith", "place_stables", "place_training_ground", "place_fighting_pit"]).filter(func(p): return PlacePictures.path(p) == "")
+	var unpainted := (["encounter_ants", "lair_ant_hill"]).filter(func(p): return PlacePictures.path(p) == "")
 	_check(painted + unpainted.size() == names.size(), "every place has its painted picture (%d of %d; waiting: %s)" % [painted, names.size(), unpainted])
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0

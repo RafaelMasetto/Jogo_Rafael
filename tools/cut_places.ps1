@@ -21,6 +21,8 @@ $Centers = @{
     encounter_ants = 0.6; lair_ant_hill = 0.51  # step 29: the big ant and the spilled gold; the queen in the tunnel whole
     place_weaponsmith = 0.42; place_armourer = 0.39; place_leatherworker = 0.42; place_bowyer = 0.43  # step 42b: shown slimmer still
     place_church_heartlands = 0.5; place_church_north = 0.48; place_church_west = 0.5; place_church_east = 0.53; place_church_south = 0.48; place_church_desert = 0.49; place_alchemist = 0.52  # step 42c
+    place_goldsmith = 0.435  # step 42d: a shop, shown slimmer still
+    place_fighting_pit = 0.583  # step 42f: the beaten one whole
     place_kennel = 0.49; place_inn = 0.55; place_smith = 0.55; place_surgeon = 0.56  # steps 42a, 43a: every head whole, in the windows' slimmer band too
     # events
     tavern_bully = 0.42; battle_dying_enemy = 0.6; battle_trophy_banner = 0.46; battle_widow_son = 0.38

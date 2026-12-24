@@ -1,5 +1,7 @@
 # Taming: 23 icons (step 43d)
 
+**Painted, cut and in the game (2026-12-24).**
+
 What the handlers know (`docs/pets.md`, *Taming*), the noose, what a tamed wolf and a tamed boar learn, and the catch-pole and cage among the company's kit. Three pictures. Until they are painted the skills borrow the beasts' emblem, the noose shows its name, and the kit a
 pack frame. `icon_lessons.md` is in the style of `pets_icons_3_prompts.md`, which is used here as it is.
 

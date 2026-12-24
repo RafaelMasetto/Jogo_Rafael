@@ -1,5 +1,7 @@
 # The monsters on the leash: 36 icons (step 43e)
 
+**Painted, cut and in the game (2026-12-24).**
+
 What the six monsters a bear-leader tames learn (`docs/pets.md`, *Monsters*): five skills each, the last of them an action nobody else has, and an emblem for each one's branch. **Three sheets of twelve**, four by three, two kinds a sheet, so that each animal
 stays the same through its six cells. Until they are painted each borrows the beasts' emblem. `icon_lessons.md` is in the style of `taming_icons_prompts.md`, used here as it is.
 

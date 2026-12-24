@@ -1,5 +1,7 @@
 # The peoples' own animals (step 43f): the mine badger, the white hound, the hunting eagle and the coursers
 
+**Painted, cut and in the game (2026-12-24).** The four designs, as stills (`still_from_design.py`, the white hound with `white`). Their animation sheets are still to be written.
+
 Four more animals of the company's, each sold only where its people lives (`docs/pets.md`, *The peoples' own*). Until they are painted **stand-ins made by code** are in the game: the wolfhound whitened and doubled, a badger and an eagle drawn by hand. **The four designs come first, and the icons**
 (`peoples_own_icons_prompts.md`); each animal's sheets A and B and its actions' are written once its design holds, so that they describe the animal as it came out. No design attaches a kindred animal (CLAUDE.md: Gemini copies its body): the brown boar is there for the pixels only.
 

@@ -1,0 +1,34 @@
+{
+	"idle": {
+		"frames": 12,
+		"time": 0.08
+	},
+	"walk": {
+		"frames": 12,
+		"time": 0.03
+	},
+	"hit": {
+		"frames": 12,
+		"time": 0.03
+	},
+	"attack": {
+		"frames": 12,
+		"time": 0.035
+	},
+	"death": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"bay": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"hold_at_bay": {
+		"frames": 12,
+		"time": 0.05
+	},
+	"nose_down": {
+		"frames": 12,
+		"time": 0.05
+	}
+}

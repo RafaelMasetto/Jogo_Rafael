@@ -1,7 +1,7 @@
 extends Node
 
 ## Looks that stand as a still until their Gemini sheet is painted (none now: the boars' were, until step 26a).
-const STILL_LOOKS := ["elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "mine_badger", "white_hound", "hunting_eagle", "coursers"]
+const STILL_LOOKS := ["mine_badger", "white_hound", "hunting_eagle", "coursers"]
 ## Automated test of the enemy factions and their lairs:
 ## - every faction builds its warbands at every tier, with the right races, gear and looks;
 ## - the undead never waver or flee; goblins dodge free attacks; maces and fangs pierce armor;

@@ -1,13 +1,14 @@
 """Step 43a: a creature's design still (Gemini, one big picture on white) shrunk to a figure of the board, to stand in the game until its
 animation sheets are painted: the white flooded out, box-shrunk to HEIGHT pixels, its edge darkened as the other beasts' outline.
 
-Usage: python tools/still_from_design.py PICTURE OUT.png HEIGHT
+Usage: python tools/still_from_design.py PICTURE OUT.png HEIGHT [white]
+white: a white animal (the white hound): what its outline shuts in is itself, never the ground, so it must have no closed gap to show.
 Used: war_dog_design.jpeg 32, bull_mastiff_design.jpeg 33 (into art_source/pixellab/beasts/dog_*/east.png; then tools/import_beasts.gd)."""
 import sys
 from PIL import Image, ImageDraw
 import numpy as np
 GAP=150  # a pure white patch shut in by the figure (between two legs) is ground from this many pixels of the halved picture on; a smaller one is a glint
-def cut(src,h):
+def cut(src,h,whole=False):
     im=Image.open(src).convert('RGB'); im=im.resize((im.width//2,im.height//2),Image.BOX)
     a=np.asarray(im).astype(int); white=(a.min(axis=2)>=226)
     m=Image.fromarray((white*255).astype('uint8')).convert('L')
@@ -19,7 +20,7 @@ def cut(src,h):
     for y,x in zip(*np.where(left==255)):
         if pure.getpixel((int(x),int(y)))!=255: continue
         before=np.asarray(pure).copy()==128; ImageDraw.floodfill(pure,(int(x),int(y)),128); part=(np.asarray(pure)==128)&~before
-        if part.sum()>=GAP: clear=clear|part
+        if part.sum()>=GAP and not whole: clear=clear|part
     al=(~clear).astype(float)
     ys,xs=np.where(al>0); 
     # drop JPEG specks far from the figure: keep rows/cols with some mass
@@ -37,4 +38,4 @@ def cut(src,h):
     out=np.dstack([np.clip(C,0,255),on*255]).astype('uint8'); return Image.fromarray(out)
 
 
-cut(sys.argv[1], int(sys.argv[3])).save(sys.argv[2])
+cut(sys.argv[1], int(sys.argv[3]), 'white' in sys.argv[4:]).save(sys.argv[2])

@@ -223,8 +223,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   (the owner, the same day): F9 pastes, the small pictures are flagged. Not said yet: whether the sorting knows a download by its open chat.
   **The small downloads**: since 2026-12-19 the large ones come in unbroken runs (most of 4 to 18), then all are small for a while. Nothing in the files tells
   them apart. Google's help (support.google.com/gemini/answer/14286560) gives 1K downloads to an account without a plan and 2K to a paid one,
-  and moves to a simpler model past the day's limit (answer/16275805): one of the two, for the owner to tell. **So what needs to be large
-  is best painted first.**
+  and moves to a simpler model past the day's limit (answer/16275805): one of the two, for the owner to tell. **So the
+  queue offers first the pictures whose prompt asks for a large one** (the owner's yes, the same day), with a tick box for the listed order.
 - **The maul's sheets 9a-9c are baked (2026-12-21, see *Done*)**: the elf woman's nine two-handed maces each swing their own
   picture in the bash, the daze and the rising blow (`maul_nerve`). **Left**: nothing plays the daze or the rising blow
   yet (only the plain blow, `twelve_clip`); wiring the actions' own clips (Daze, Break their nerve) is for later. On the
@@ -602,7 +602,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   all together**, each with a suggested name, in place of a question for each; each picture's **shape, size and flat background** are checked against its prompt while the chat is still open; and what is in Gemini and what waits is **remembered** when the window closes. A download is no longer filed under the picture on show.
   - **How a download is known**: nothing in the file says which chat it came from. The queue reads the page of the Gemini chat open when it came (as a screen reader does) for the picture's name; else it goes by shape and order. Always a suggestion: nothing is filed from the sorting window before the owner presses the button.
   - **Also**: the question window ran out of room past nine pictures in Gemini; reading the queue again after each filing no longer reads every prompt file and lists every folder anew.
-  - Tests: `-SelfTest` 42 checks, the new `tools/paint_queue_window_test.ps1` 25; the checks run over the 474 pictures already painted gave no false alarm on shape or background (66 are smaller than asked). The list and the prompts come out as before. No game file changed, so the nine suites were not run. Tried by the owner in Gemini the same day: it works.
+  - Tests: `-SelfTest` 42 checks, the new `tools/paint_queue_window_test.ps1` 30; the checks run over the 474 pictures already painted gave no false alarm on shape or background (66 are smaller than asked). The list and the prompts come out as before. No game file changed, so the nine suites were not run. Tried by the owner in Gemini the same day: it works.
 
 - **Step 42f, the fighting pit** (2026-12-24, save version 78; `docs/facilities.md`, the README's *The fighting pit*), the last of the fifteen places. One of the company against one of the pit's for a wager, or one of its animals against a beast, its handler giving the orders from the rail. A real battle in a ring of sand; whoever falls gets up
   with 1 Health, and nobody dies, is injured or scarred.

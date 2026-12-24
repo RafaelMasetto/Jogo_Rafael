@@ -96,7 +96,8 @@ started, prints the script errors and failed checks, and ends with one line per 
   picture's name (`armor/sheet_a`), which Gemini is asked to write as its reply's first line, and with more than one
   picture "in Gemini" the downloads wait for *Sort the downloads* (2026-12-24). It checks each picture's shape, size and flat background
   against its prompt, so **say them in the usual words**: `16:9` or `1:1`, `large, high-resolution`, `pure white background` (or magenta,
-  or chroma green). After changing the tool run its `-SelfTest` and `tools\paint_queue_window_test.ps1`. Gemini can paint up to
+  or chroma green). Those that ask for `large, high-resolution` are offered first, since Gemini soon gives only small ones: ask it only of
+  pictures that need it (not of icons shrunk to 48 pixels). After changing the tool run its `-SelfTest` and `tools\paint_queue_window_test.ps1`. Gemini can paint up to
   four pictures in one chat, but with the queue the owner paints one picture a chat, several chats at once (2026-12-19):
   no need for a four-in-one copy. Never fake or skip a painted layer to save pictures (the owner turned
   down hair copied by code: Gemini's hair moves with each frame).

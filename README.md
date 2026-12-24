@@ -2405,6 +2405,8 @@ tools/paint_queue.ps1         the owner's painting window: the next Gemini pictu
                               Shape, size and flat background are checked against the prompt; a grid, and a flicker against
                               the first attachment. What is in Gemini and what waits is remembered on this PC
                               (_paint_queue_state.json, not in git), and pictures downloaded while it was closed are offered.
+                              Pictures whose prompt asks for a *large, high-resolution* one are offered first (a tick box):
+                              Gemini gives large ones for a while, then only small ones.
                               -List prints the queue, -Show NAME a prompt as it is copied, -SelfTest checks the reading, the
                               checks and the filing (PAINT QUEUE TEST: PASSED)
 tools/paint_queue_window_test.ps1  checks the window itself (the paste key, the sorting, undo, the memory) on made-up files, with

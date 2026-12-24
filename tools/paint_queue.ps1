@@ -276,6 +276,8 @@ function Undo-Picture($Filed) {
 
 # ---------------------------------------------------------------------------------------------------------------- checking
 
+function Test-Large($Item) { return $Item.Prompt -match '(?i)large, high-resolution' }   # the prompt asks for a large picture
+
 function Get-Expected($Item) {
     # What the prompt asks for: Ratio (width / height, 0 if it does not say), Shape (its words), Key (the flat background's
     # colour: magenta, green, white or none) and Large (it asks for a large, high-resolution picture).
@@ -287,7 +289,7 @@ function Get-Expected($Item) {
     $key = ''
     $b = [regex]::Match($Item.Prompt, '(?i)background pure (white)|pure (magenta|chroma green|white) background')
     if ($b.Success) { $key = ($b.Groups[1].Value + $b.Groups[2].Value).ToLower() -replace 'chroma ', '' }
-    return [pscustomobject]@{ Ratio = $ratio; Shape = $shape; Key = $key; Large = ($Item.Prompt -match '(?i)large, high-resolution') }
+    return [pscustomobject]@{ Ratio = $ratio; Shape = $shape; Key = $key; Large = (Test-Large $Item) }
 }
 
 function Get-PictureFacts([string]$Path, [string]$Key) {
@@ -377,7 +379,7 @@ function Get-StatePath([string]$RootDir) { return Join-Path $RootDir 'art_source
 function Read-State([string]$RootDir) {
     # What the window knew when it was last open (this PC only, not in git): the pictures in Gemini, the downloads still to sort and
     # those told to be left alone, and when it last looked. An unreadable file is a fresh start.
-    $s = [pscustomobject]@{ InGemini = @(); Tray = @(); Ignored = @(); LastSeen = $null; Pause = 900 }
+    $s = [pscustomobject]@{ InGemini = @(); Tray = @(); Ignored = @(); LastSeen = $null; Pause = 900; LargeFirst = $true }
     $p = Get-StatePath $RootDir
     if (-not (Test-Path -LiteralPath $p)) { return $s }
     try {
@@ -387,6 +389,7 @@ function Read-State([string]$RootDir) {
         $s.Ignored = @($j.Ignored | Where-Object { $_ } | ForEach-Object { [string]$_ })
         if ($j.LastSeen) { $s.LastSeen = [long]$j.LastSeen }
         if ($j.Pause) { $s.Pause = [int]$j.Pause }
+        if ($null -ne $j.LargeFirst) { $s.LargeFirst = [bool]$j.LargeFirst }
     }
     catch { Write-Warning "The paint queue's memory could not be read, starting fresh: $($_.Exception.Message)" }
     return $s
@@ -395,7 +398,7 @@ function Read-State([string]$RootDir) {
 function Write-State([string]$RootDir, $State) {
     # Written beside and then put in place, so a crash halfway does not lose the old one.
     $p = Get-StatePath $RootDir
-    $json = [pscustomobject]@{ InGemini = @($State.InGemini); Tray = @($State.Tray); Ignored = @($State.Ignored); LastSeen = $State.LastSeen; Pause = $State.Pause } | ConvertTo-Json -Depth 4
+    $json = [pscustomobject]@{ InGemini = @($State.InGemini); Tray = @($State.Tray); Ignored = @($State.Ignored); LastSeen = $State.LastSeen; Pause = $State.Pause; LargeFirst = $State.LargeFirst } | ConvertTo-Json -Depth 4
     [IO.File]::WriteAllText("$p.new", $json, (New-Object Text.UTF8Encoding $false))
     Move-Item -LiteralPath "$p.new" -Destination $p -Force
 }
@@ -407,6 +410,16 @@ function Get-MissedDownloads([string]$Folder, $State) {
     return @(Get-ChildItem -LiteralPath $Folder -File -ErrorAction SilentlyContinue | Where-Object {
             $_.Name -like 'Gemini_*' -and $ImageExts -contains $_.Extension.ToLower() -and $_.CreationTimeUtc.Ticks -gt $State.LastSeen -and $have -notcontains $_.FullName
         } | Sort-Object CreationTimeUtc | ForEach-Object { $_.FullName })
+}
+
+function Get-SendOrder($Items, [bool]$LargeFirst) {
+    # The order the pictures are offered in: the queue's own, or those whose prompt asks for a large picture first (Gemini gives large
+    # ones for a while and then only small ones), each half in the queue's order.
+    $all = @($Items)
+    if (-not $LargeFirst) { return $all }
+    $large = New-Object System.Collections.Generic.List[object]; $rest = New-Object System.Collections.Generic.List[object]
+    foreach ($it in $all) { if (Test-Large $it) { $large.Add($it) } else { $rest.Add($it) } }
+    return $large.ToArray() + $rest.ToArray()
 }
 
 function Find-Listed($Items, $Entry) {
@@ -614,6 +627,7 @@ $Browsers = @('chrome', 'brave', 'msedge', 'firefox', 'opera', 'vivaldi')
 })
 
 $script:items = @()
+$script:order = @()   # the items in the order they are offered (Get-SendOrder)
 $script:states = @{}
 $script:current = $null
 $script:filedStack = New-Object System.Collections.Generic.List[object]   # what was filed, the last at the end: Undo goes back one by one
@@ -627,6 +641,7 @@ $script:sorting = $false
 function Update-Queue {
     $script:items = @(Get-PaintItems $Root)
     $script:states = Get-States $Root $script:items
+    $script:order = @(Get-SendOrder $script:items $chkLarge.Checked)
 }
 function Find-Same($it) {
     # The same picture in the queue just read again (the objects are new after Update-Queue).
@@ -638,7 +653,7 @@ function Get-Ready { return @($script:items | Where-Object { (Get-State $_).Stat
 function Get-Entry($it) { return @($script:inGemini | Where-Object { $_.Target -eq $it.Target -and $_.Line -eq $it.Line })[0] }
 function Get-ToSend {
     # Ready, and not in Gemini already: what Next and the paste key go through.
-    return @(Get-Ready | Where-Object { -not (Get-Entry $_) })
+    return @($script:order | Where-Object { (Get-State $_).State -eq 'ready' -and -not (Get-Entry $_) })
 }
 function Save-Memory {
     $script:memory.InGemini = $script:inGemini.ToArray()
@@ -646,6 +661,7 @@ function Save-Memory {
     $script:memory.Ignored = @($script:memory.Ignored | Where-Object { Test-Path -LiteralPath $_ })
     $script:memory.LastSeen = (Get-Date).ToUniversalTime().Ticks
     $script:memory.Pause = [int]$numPause.Value
+    $script:memory.LargeFirst = $chkLarge.Checked
     try { Write-State $Root $script:memory } catch { $lblStatus.Text = 'Could not write what is in Gemini: ' + $_.Exception.Message }
 }
 function Get-Sound([bool]$good) { if ($good) { [System.Media.SystemSounds]::Asterisk.Play() } else { [System.Media.SystemSounds]::Hand.Play() } }
@@ -693,10 +709,14 @@ $btnAll = New-Button 'All pictures...' 220 436 130
 $btnRefresh = New-Button 'Refresh' 355 436 90 'Reads the prompt files and the pictures again.'
 
 $chkWatch = New-Object System.Windows.Forms.CheckBox
-$chkWatch.Text = 'Watch the downloads'; $chkWatch.Checked = $true; $chkWatch.SetBounds(10, 472, 200, 22)
+$chkWatch.Text = 'Watch the downloads'; $chkWatch.Checked = $true; $chkWatch.SetBounds(10, 472, 190, 22)
 $chkTop = New-Object System.Windows.Forms.CheckBox
-$chkTop.Text = 'Always on top'; $chkTop.Checked = $false; $chkTop.SetBounds(215, 472, 130, 22)
+$chkTop.Text = 'Always on top'; $chkTop.Checked = $false; $chkTop.SetBounds(425, 472, 115, 22)
 $chkTop.Add_CheckedChanged({ $form.TopMost = $chkTop.Checked })
+$chkLarge = New-Object System.Windows.Forms.CheckBox
+$chkLarge.Text = 'Those that need to be large first'; $chkLarge.Checked = $script:memory.LargeFirst; $chkLarge.SetBounds(205, 472, 215, 22)
+$tips.SetToolTip($chkLarge, 'Gemini gives large pictures for a while, then only small ones: the pictures whose prompt asks for a large one are offered first. Untick it for the order of paint_queue.txt, once they come small.')
+$chkLarge.Add_CheckedChanged({ $script:order = @(Get-SendOrder $script:items $chkLarge.Checked); Save-Memory; Show-Item (Get-NextToSend $null) })
 
 $lblFiled = New-Object System.Windows.Forms.Label
 $lblFiled.SetBounds(10, 500, 840, 30)
@@ -730,7 +750,7 @@ $numPause.Minimum = 200; $numPause.Maximum = 6000; $numPause.Increment = 100; $n
 $numPause.Value = [Math]::Max(200, [Math]::Min(6000, $script:memory.Pause))
 $tips.SetToolTip($numPause, 'The paste key pastes the files, waits this long, then pastes the prompt. Longer if Gemini misses the prompt.')
 
-$form.Controls.AddRange(@($lblCount, $lblMode, $lblTitle, $lblTarget, $lblAttach, $lblNote, $txtPrompt, $lblKey, $chkWatch, $chkTop, $lblFiled, $pic,
+$form.Controls.AddRange(@($lblCount, $lblMode, $lblTitle, $lblTarget, $lblAttach, $lblNote, $txtPrompt, $lblKey, $chkWatch, $chkTop, $chkLarge, $lblFiled, $pic,
         $lblChecks, $lblStatus, $lblGem, $lstGem, $lblPause, $numPause))
 
 function Get-Rel([string]$p) { return $p.Substring($Root.Length).TrimStart('\', '/') -replace '\\', '/' }
@@ -741,7 +761,8 @@ function Show-Item($it) {
     $counts = @{ ready = 0; waiting = 0; done = 0; repair = 0 }
     foreach ($x in $script:items) { $counts[(Get-State $x).State]++ }
     $inG = @($script:inGemini | Where-Object { -not $_.Filed }).Count
-    $lblCount.Text = "To send: $($toSend.Count)    in Gemini: $inG    waiting on something: $($counts.waiting)    done: $($counts.done)"
+    $big = @($toSend | Where-Object { Test-Large $_ }).Count
+    $lblCount.Text = "To send: $($toSend.Count)$(if ($big) { " ($big large)" })    in Gemini: $inG    waiting on something: $($counts.waiting)    done: $($counts.done)"
     Update-GemList
     if ($null -eq $it) {
         $lblTitle.Text = 'Nothing left to send.'
@@ -753,7 +774,7 @@ function Show-Item($it) {
     $pos = [array]::IndexOf($toSend, $it)
     $where = if ($pos -ge 0) { "($($pos + 1) of $($toSend.Count))  " } elseif ($s.State -eq 'ready') { '(in Gemini)  ' } else { "($($s.State))  " }
     $lblTitle.Text = $where + $it.Heading
-    $lblTarget.Text = 'Saves as: ' + $it.Target + $(if ($it.Tries -eq 'replace') { '   (a redo replaces it)' } else { '   (a redo is numbered _2, _3...)' })
+    $lblTarget.Text = $(if (Test-Large $it) { 'LARGE.  ' } else { '' }) + 'Saves as: ' + $it.Target + $(if ($it.Tries -eq 'replace') { '   (a redo replaces it)' } else { '   (a redo is numbered _2, _3...)' })
     $att = for ($k = 0; $k -lt $it.Attach.Count; $k++) {
         $f = Find-Picture $Root $it.Attach[$k]
         "$($k + 1). " + $(if ($f) { Get-Rel $f } else { $it.Attach[$k] + '  (NOT MADE YET)' })
@@ -792,8 +813,8 @@ function Get-NextToSend($after) {
     # The first picture to send that comes after this one in the queue, else the first of all.
     $toSend = @(Get-ToSend)
     if (-not $toSend.Count) { return $null }
-    $from = [array]::IndexOf($script:items, $after)
-    foreach ($x in $toSend) { if ([array]::IndexOf($script:items, $x) -gt $from) { return $x } }
+    $from = [array]::IndexOf($script:order, $after)
+    foreach ($x in $toSend) { if ([array]::IndexOf($script:order, $x) -gt $from) { return $x } }
     return $toSend[0]
 }
 
@@ -806,8 +827,8 @@ function Move-Shown([int]$step) {
     if ($step -gt 0) { Show-Item (Get-NextToSend $script:current); return }
     $toSend = @(Get-ToSend)
     if (-not $toSend.Count) { Show-Item $null; return }
-    $from = [array]::IndexOf($script:items, $script:current)
-    $before = @($toSend | Where-Object { [array]::IndexOf($script:items, $_) -lt $from })
+    $from = [array]::IndexOf($script:order, $script:current)
+    $before = @($toSend | Where-Object { [array]::IndexOf($script:order, $_) -lt $from })
     Show-Item $(if ($before.Count) { $before[-1] } else { $toSend[-1] })
 }
 
@@ -986,8 +1007,14 @@ function Save-Arrival($it, [string]$path) {
 function Update-AfterFiling {
     $script:gridOn = $false; $btnGrid.Text = 'Show the grid'
     $keep = $script:current
+    $had = @(Get-Ready | ForEach-Object { $_.Target })
     Update-Queue
     $same = Find-Same $keep
+    # A filed picture may open others (a second sheet attaches the first): large ones go before the small ones, not after them all.
+    if ($chkLarge.Checked -and (-not $same -or -not (Test-Large $same))) {
+        $new = @(Get-ToSend | Where-Object { (Test-Large $_) -and $had -notcontains $_.Target })
+        if ($new.Count) { $same = $new[0] }
+    }
     # What was on show is painted now: on to the next. Otherwise it stays, the owner may be about to send it.
     if ($same -and (Get-State $same).State -ne 'done') { Show-Item $same } else { Show-Item (Get-NextToSend $same) }
     Show-Filed

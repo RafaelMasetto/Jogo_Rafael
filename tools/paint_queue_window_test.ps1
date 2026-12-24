@@ -47,6 +47,12 @@ $script:openChat = ''
 function Read-OpenChat { return $script:openChat }
 $numPause.Value = 200
 
+# The large ones first.
+Check ($chkLarge.Checked -and (Get-Names (Get-ToSend)) -eq 'bacde' -and (Get-Names @($script:current)) -eq 'b') 'the large one is offered first'
+Check ($lblCount.Text -like 'To send: 5 (1 large)*' -and $lblTarget.Text -like 'LARGE.*') "and said to be large: $($lblCount.Text)"
+$chkLarge.Checked = $false
+Check ((Get-Names @($script:current)) -eq 'a' -and -not (Read-State $Root).LargeFirst) 'unticked: the order of the queue, and remembered'
+
 # The paste key.
 Check ((Get-Names (Get-ToSend)) -eq 'abcde') "five to send: $(Get-Names (Get-ToSend))"
 $script:frontProgram = 'notepad'; Start-Paste
@@ -109,6 +115,14 @@ Check ($null -eq $script:current -and $lblTitle.Text -eq 'Nothing left to send.'
 $script:inGemini.Clear(); $script:inGemini.Add([pscustomobject]@{ Target = $script:items[0].Target; Line = $script:items[0].Line; Filed = $true }); $script:inGemini.Add([pscustomobject]@{ Target = $script:items[1].Target; Line = $script:items[1].Line; Filed = $false })
 Press $btnGemClear
 Check ((Get-Names $script:inGemini) -eq 'b') 'only the filed ones are taken off'
+
+# A large picture opened by a filing comes before the small ones left.
+$opened = $script:items[2]; $opened.Prompt = 'Create a large, high-resolution image.'; $opened.Attach = @('art_source/gemini/icons/sheet_x.png')
+Get-ChildItem -LiteralPath (Join-Path $Root 'art_source/gemini/icons') -Filter 'sheet_*' | Remove-Item
+$script:inGemini.Clear(); $chkLarge.Checked = $true; Update-Queue; Show-Item $script:items[3]
+Check ((Get-Names (Get-ToSend)) -eq 'bade') "it waits at first: $(Get-Names (Get-ToSend))"
+Copy-Item -LiteralPath (Join-Path $Root '1.png') -Destination (& $at 'sheet_x.png'); Update-AfterFiling
+Check ((Get-Names @($script:current)) -eq 'c' -and (Get-Names (Get-ToSend)) -eq 'bcade') 'then it is the next one'
 
 # The key itself: Windows' message for it reaches the queue (posted to the queue's own window, no key is pressed).
 Add-Type 'using System; using System.Runtime.InteropServices; public static class Poster { [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }'

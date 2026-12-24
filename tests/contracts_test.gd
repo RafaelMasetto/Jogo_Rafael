@@ -4313,6 +4313,7 @@ func _test_kennel() -> void:
 	town.region = WorldState.Region.HEARTLANDS
 	town.wealth = Facilities.Wealth.RICH
 	town.facilities = ["kennel"]
+	town.favored_race = "human"
 	var kinds := {}
 	for i in 30:
 		town.refresh_kennel(Game.rng, Game.day())
@@ -4322,6 +4323,28 @@ func _test_kennel() -> void:
 	_check(kinds.size() == 2, "in the Heartlands, war dogs and mastiffs")
 	for key in WorldNames.REGION_KEYS:  # step 43b
 		_check(Pets.sold_in(key).size() == 2 and Pets.sold_in(key)[0] == "war_dog", "%s: war dogs and a breed of its own (%s)" % [key, Pets.sold_in(key)])
+	# Step 43f: a people's own, where that people lives and nowhere else.
+	var own := {"dwarf": "mine_badger", "elf": "white_hound", "winged": "hunting_eagle", "centaur": "coursers"}
+	for people in own:
+		_check(Pets.sold_in("north", people) == ["war_dog", "elkhound", own[people]], "the %s sell theirs too: %s" % [people, Pets.sold_in("north", people)])
+	_check(Pets.sold_in("north", "human").size() == 2, "the humans have none of their own")
+	town.favored_race = "winged"
+	var sold_there := {}
+	for i in 30:
+		town.refresh_kennel(Game.rng, Game.day())
+		for p in town.kennel:
+			sold_there[p.kit_id] = true
+	_check(sold_there.size() == 3 and sold_there.has("hunting_eagle"), "among the winged, eagles: %s" % [sold_there.keys()])
+	var eagle := Pets.make("hunting_eagle", Game.rng)
+	var had_pet: Combatant = Game.company[0].pet
+	var eyes_before := Ambush.eyes(Game.company, "forest").size()
+	Game.company[0].pet = eagle
+	_check(Ambush.eyes(Game.company, "forest").size() == eyes_before + 1 and Ambush.eyes(Game.company, "forest")[-1] == [eagle.display_name, "Hunting eagle", Ambush.EAGLE_EYE], "an eagle over the road")
+	eagle.skills.append("sees_the_hare")
+	_check(Ambush.eyes(Game.company, "forest")[-1][2] == Ambush.EAGLE_EYE_MORE, "... that sees more")
+	Game.company[0].pet = had_pet
+	_check(Pets.gear_fits("spiked_collar", eagle) and not Pets.gear_fits("quilted_coat", eagle), "a collar, but no coat for an eagle")
+	_check(Pets.tip(eagle).contains("winged") and Pets.people_text("war_dog") == "", "its tooltip says whose it is")
 	town.kennel = [Pets.make("war_dog", Game.rng), Pets.make("war_dog", Game.rng, ["Bruno"]), Pets.make("elkhound", Game.rng), Pets.make("war_dog", Game.rng)]
 	for i in 4:
 		town.kennel[i].display_name = ["Ula", "Vik", "Wim", "Xan"][i]

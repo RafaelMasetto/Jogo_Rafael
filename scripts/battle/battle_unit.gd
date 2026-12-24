@@ -229,6 +229,17 @@ var gone_wild := false
 var broadside := false
 var etched := ""
 var silked := false
+## Step 43f, the peoples' own. A badger gone to ground until its next turn; the last round its loose skin answered, and how often in it. Until the end of its next turn: an
+## eagle's wings in the face (no free attack from it; "beaten": it strikes less surely too), and a pair of coursers one on each side ("between_more": those with Nowhere to
+## look). Coursers running at its side: its next turn's first tiles are free.
+var earthed := false
+var skin_round := -1
+var skin_count := 0
+var winged := false
+var beaten := false
+var between := false
+var between_more := false
+var paced := false
 ## Step 43a: a dog at the heels (the next step costs GameData.WORRY_AP more), and brought to the knees by a mastiff (the next blow lands on the head).
 var worried := false
 var kneeling := false
@@ -523,6 +534,7 @@ func clear_stances() -> void:
 	at_bay = false  # step 38e
 	swatting = false  # step 43c
 	broadside = false  # step 43e
+	earthed = false  # step 43f
 	bay_struck = []
 	whirling = false  # step 33b-2
 	whirl_free = false
@@ -576,6 +588,8 @@ func stance() -> String:
 		return "throne_of_shields"  # step 38h
 	if broadside:
 		return "broadside"  # step 43e
+	if earthed:
+		return "go_to_ground"  # step 43f
 	return "spearwall" if spearwall else ""
 
 

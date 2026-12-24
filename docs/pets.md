@@ -4,7 +4,7 @@ The owner's ask (2026-12-23): animals a mercenary leads in **a slot of their own
 their own; a few different ones by region (war dogs, war hounds, perhaps war hogs); kennels in some settlements that sell them; and a **taming** system for beasts and perhaps monsters, not easy, and only for a few
 backgrounds.
 
-**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **43a to 43e are in the game** (2026-12-23 and 24, save version 76): the slot, the leash, the kennel, the seven kinds, collars and coats, levels and skills, taming wolves and boars, and the monsters. The README says how they are now.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **All of it is in the game** (43a to 43f, 2026-12-23 and 24, save version 79): the slot, the leash, the kennel, the seven kinds, collars and coats, levels and skills, taming wolves and boars, the monsters, and the peoples' own. The README says how they are now.
 
 ## In short
 
@@ -80,7 +80,22 @@ sent pigs against war elephants.) *Lard*: a hit never takes AP from it nor dazes
 **Caracal.** *Leash*: its handler moves off without a sound: hidden from 1 tile nearer. **Over their heads**: leaps up to 3 tiles over anyone in between and claws. **Go for the hand**: an archer it hits cannot shoot on his next turn. *Lies flat*: loosed
 beside cover, it starts hidden.
 
-**The peoples' own**, later: the dwarves' badger, which digs; the elves' white hound with red ears; the eagle of the winged, let fly from the fist; the centaurs' pair of coursers, two in one slot.
+**The peoples' own** (43f): sold only where that people lives, led by anybody, and best by one of them (5% surer, 10 Resolve).
+
+| Animal | Whose | Price | Role | On the leash |
+|---|---|---|---|---|
+| **Mine badger** | the dwarves' | 330 | goes under the line, and will not be moved | no blow from hiding surprises its handler |
+| **White hound** | the elves' | 380 | works on their nerve, and pulls them out of the line | 10 Resolve |
+| **Hunting eagle** | the winged's | 360 | strikes from above and is gone | an ambush 12% less likely; it keeps nobody on the ground |
+| **Coursers** | the centaurs' | 400 | two mouths, for two enemies or one | the first tile a turn free |
+
+**Mine badger.** **Up from below**: underground to an enemy within 4, and no shield counts. **Go to ground**: no shot hits it, blows 20% less sure. *Loose skin*: whoever wounds it by hand is clawed at once, once a round. Third: **Rip the straps**, three times its claws in armor, no wound.
+
+**White hound** (the hounds of the otherworld: loud when far, soft when near). **The far cry**: an enemy 4 to 8 tiles away tests his nerve, the harder the farther. **Lead astray**: if his nerve fails he follows it 2 tiles. *Treads on nothing*: no free attack on it. Third: **The third cry**, whoever is shaken loses a turn.
+
+**Hunting eagle.** **Stoop**: 3 to 7 tiles, over anybody, 130%, and up again. **Wings in the face**: he gives nobody a free attack. *On the wing*. Third: **Drop a stone**, 5 to 9 whatever the armor, and 2 AP.
+
+**Coursers** (two dogs, one sheet, two names). **One each**: a bite and a quarter at each of two enemies. **Between them**: everybody else's blows by hand 10% surer. *Two of them*: a plain bite, and another, above half their Health. Third: **Set the pace**, a friend's first 3 tiles free.
 
 ## Growing
 
@@ -172,11 +187,13 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
   rim*. Balance, two beside five at level 4, *Strong*, bandits, six battles each: 2 won with none, 5 with war dogs, 5 with tamed wolves, 6 with tamed boars, all at level 4; the wolves went wild in two of the six.
 - ~~**43e. Monsters** on the leash, how settlements take it, events~~ (done 2026-12-24). As built: the spider's base chance is 5% and the ant's 10%, and the bear-leader's 10% comes on top; the great kinds are raised in 60 days, found only where one has died, from Hard times on, and count as a whole fighter to a band. Each has a gift on the
   leash and five skills, of which some turn its old bonds (the swarm, the pack, the sounder, the queen) to the company. A tamed boar is stared at like a wolf. Each people but the humans takes some kind as it comes. Balance, two beside five at level 4 against *Strong* bandits grown to match them (`--band-size=even`), six battles each: 2 won with none, 3 with war dogs, 2 with ant soldiers, 4 with wargs, 5 with spiders, gold ants and great boars, 6 with spitters; few battles, a first look.
-- **43f. The peoples' own animals.**
+- ~~**43f. The peoples' own animals**~~ (done 2026-12-24). As built: the coursers are one fighter drawn as two, so that co-op, saves and the one slot need nothing new; the eagle rises again after every Stoop (left among them it was dead by the fifth round, and won no more than nothing did). Balance, two beside five at level 4 against *Medium* bandits
+  grown to match them, twelve battles each: 3 won with none and 3 with war dogs, 5 with eagles, 6 with white hounds, 7 with badgers and 7 with coursers; still few battles. **To weigh in play**: whether the far cry and the third cry together shut an enemy out of the fight, whether a badger under a shield wall is too good against shields, whether anybody
+  travels to the elves for a dog.
 
 ## The order with the settlements (42) and the company's size (44)
 
-~~44a, 44b → 42a → 43a → 44c, 44d → 42b → 43b → 43c → 42c → 42d → 43d → 43e → 42e → 42f~~ → 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
+~~44a, 44b → 42a → 43a → 44c, 44d → 42b → 43b → 43c → 42c → 42d → 43d → 43e → 42e → 42f → 43f~~. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
 
 ## The owner's answers (2026-12-23)
 

@@ -340,7 +340,10 @@ or just open `project.godot` in an installed Godot 4.7.
   - **Who leads one**: anybody, **in the usable-item slot**: a quiver or an animal, never both (the quiver goes to the stash). On the Company screen the resting ones stand above the stash with **Lead**; the slot shows the animal, with **Sheet** (its own page: numbers, actions,
     what it gives on the leash) and **Rest** (to the wagon). There is no limit to how many the company has; each eats 1 food a night, before the beasts of burden, and unfed does not heal. They heal by days as people do, and at an inn. They earn no XP yet (43c).
   - **On the leash**: each **war dog** led (three at most count) makes the night watch 6% likelier to see a band coming; a **mastiff** makes free attacks at its handler 10% less sure; an **elkhound** lets its handler see a tile farther, a **wolfhound** gives them 10 Initiative, a **sheepdog** 5 Defense (against shots too), a **war hog** keeps anything from pushing them, and with a
-    **caracal** they are seen from a tile nearer when they lie low. One of the winged cannot fly with one at the heel.
+    **caracal** they are seen from a tile nearer when they lie low. One of the winged cannot fly with one at the heel (but an eagle).
+  - **The peoples' own** (step 43f; `"people"` in `Pets.KINDS`): four more, sold only by the kennels of settlements where that people lives: the dwarves' **mine badger** (330), the elves' **white hound** (380), the winged folk's **hunting eagle** (360; a collar, but no coat) and the centaurs' **brace of coursers** (400; two dogs in
+    one slot, with two names, that act as one and eat for two). Anybody may lead one; **led by one of its own people** it is 5% surer to hit and has 10 more Resolve. **On the leash**: with a badger no blow from hiding surprises its handler; a white hound gives them 10 Resolve; coursers, the first tile they move each turn for no AP; an eagle, loosed or not,
+    watches the road, and an ambush is 12% less likely (one counts, on top of the company's own eyes).
   - **Collars and coats** (step 43b, `Pets.GEAR`): a kennel sells them for each animal, which wears them from then on, one collar and one coat: a spiked collar (90: Defense +5, beasts 10% less sure of hitting it) or a brass-bound one (80: Resolve +10); a quilted coat (110: armor +10), boiled
     leather (230: armor +22, Initiative -6) or, for the mastiff and the war hog, mail (480: armor +38, Initiative -14). Half of what it wore is taken off the price of the next.
   - **They grow** (step 43c, `Pets.grow`): an animal that was loosed gains XP as the people do (damage, kills, won battles), on the same table, **up to level 11**; its handler gets none of it. There is nothing to pick: each level its breed's four gifts rise by themselves (a mastiff's Health most of all, a wolfhound's Attack, a
@@ -566,7 +569,7 @@ orders sent between them, so a battle has to come out the same on each from the 
 - **A battle is written down as it goes** (`BattleRecord`): how it began (the company, the band, the allies, the seed and what else it reads of the
   campaign), the orders, and a fingerprint of all the rules read at the end of each turn. The last battle played by hand stays in
   `last_battle.json`, beside the saves folder; `--replay=FILE` plays one again and says at which turn, and in what, it came apart, if it does.
-- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes eighteen battles into `tests/coop_records/` (every people, every way a battle
+- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes nineteen battles into `tests/coop_records/` (every people, every way a battle
   begins); committed and pulled, `tools\coop_check.ps1` on the other plays them again and compares every turn. About a minute each.
 
 ### Progression
@@ -1599,6 +1602,7 @@ and how many blows it holds (step 19e).
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
+- Version 79 is for the peoples' own animals (step 43f): four kinds more, which an older game would drop. Older saves need nothing.
 - Version 78 is for the fighting pit (step 42f): a town's `"bouts"`, `"pit_day"` and `"pit_fought"`. Older saves' pits lay out their first bouts on the next visit.
 - Version 77 is for wealth that moves (step 42e): a town's `"roots"`, `"fortune"`, `"fortune_day"`, `"works"`, `"shut"`, `"seen_places"` and `"seen_wealth"`. Older saves' settlements begin from the wealth and the places they have, all of them known where the company has been.
 - Version 76 is for the monsters on the leash (step 43e): `"gate_days"` and `"stare_days"`, when each settlement last took notice of them. Older saves have none.
@@ -1929,6 +1933,10 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
     the first enemy to strike them by hand is bitten at once, if it can get to him in 3 tiles; *Stand him off*: until the end of his next turn he cannot step up to the one it guards and is 10% less sure; *Thick ruff*, the first wound of a round halved. **War hog**: *Shoulder a gap*, shoves an enemy (and
     their neighbour, if need be) aside and takes their ground, 40% of the damage and AP lost; *Squeal*, every other beast within 3 tests its nerve, the company's too; *Lard*, no blow costs it AP. **Caracal**: *Over their heads*, a leap of 3 over whoever is in the way, 25% likelier to the head; *Go for the
     hand*, an archer or thrower it hits cannot shoot on their next turn; *Lies flat*, loosed beside cover it begins hidden.
+  - **The peoples' own** (step 43f). **Mine badger**: *Up from below*, underground to an enemy within 4, past anybody, and no shield counts; *Go to ground*, until its next turn no shot hits it and blows by hand are 20% less sure; *Loose skin*, whoever wounds it by hand is clawed at once, once a round. **White hound**: *The far cry*, an enemy 4 to
+    8 tiles away tests their nerve, 5% harder for each tile beyond four; *Lead astray*, an enemy within 5 whose nerve fails follows it 2 tiles out of their line; *Treads on nothing*, no free attack on it, ever. **Hunting eagle**: *Stoop*, on an enemy 3 to 7 tiles away over anybody, 130% of its talons, and up again out of reach; *Wings in the face*,
+    whoever is hit gives nobody a free attack until the end of their next turn; *On the wing*, it flies, and blows by hand are 10% less sure. **Coursers**: *One each*, a bite and a quarter at an enemy beside them and at another within 2; *Between them*, blows by hand at an enemy are 10% surer for everybody else; *Two of them*, a plain bite is followed by
+    another, above half of their Health.
   - **What they learn** (step 43c; `GameData.SKILLS`, the branches `pet_...`; levels 3 to 7 in this order). **Bond**: *Two on one* (its handler 8% surer of an enemy beside it), *Comes when called* (to heel from 3 tiles, 1 AP), *One temper* (its handler's Resolve, if higher), *Eats from the hand* (what lowers its handler's
     mood does it half as much), *Will not leave them* (a handler who falls with it on the leash or within 2 tiles is found alive 25% more often). **Drill**: *Loosed running* (acts in the round it is loosed), *Low to the ground* (shots 10% less sure), *Used to steel* (a coat never slows it and gives a quarter more), *Knows the word*
     (longer waits a turn shorter), *Old campaigner* (+15 Resolve, heals twice as fast).
@@ -1937,6 +1945,9 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
     it. **Wolfhound**: Run down 8 tiles, Turn the quarry 2, three free tiles, 20 Initiative on the leash; ***End of the course***: one and a half times a bite at somebody it has just run down or turned. **Sheepdog**: bites back two strikers, who lose 2 AP; two wounds halved; 10 Defense on the leash; ***Drive them off***: every enemy
     beside it pushed back a tile. **War hog**: Shoulder a gap harder, cheaper and sooner, Squeal over 5 tiles and worse to hear, +12 armor; ***Rake the line***: an enemy and both his neighbours off balance. **Caracal**: leaps 4 tiles, both paws at the hand, hidden again when it ends its turn beside cover, one mortal blow survived;
     ***Out of the air***: the first shot at it, or at a friend beside it, until its next turn, hits nobody.
+  - **The peoples' own learn** (step 43f). **Mine badger**: digs 2 tiles farther, +12 armor, Up from below surer and sooner, claws back twice a round; ***Rip the straps***: no wound, but three times its claws' damage off the armor. **White hound**: the cry 3 tiles farther, 20 Resolve on the leash, its voice 15% harder to hold out against, led 3 tiles astray;
+    ***The third cry***: an enemy already shaken loses their next turn, with no roll. **Hunting eagle**: Stoop harder, then sooner, 20% off an ambush, wings that make them strike 15% less surely; ***Drop a stone***: 5 to 9 Health within 8 tiles, whatever the armor, no roll, and 2 AP lost. **Coursers**: One each from 3 tiles, two free tiles on the leash, both
+    bite down to a quarter of their Health, Between them 18%; ***Set the pace***: the first 3 tiles a friend within 3 moves on their next turn cost no AP.
   - **It falls: it is dead**, no throw and no injury. Its handler alone tests their nerve, and mourns it after (mood -8). **Its handler falls**: it tests its nerve, hard (one on the leash tears loose beside them first), and if it holds it is 10% surer of whoever did it; after the battle it goes with the wagon.
   - **A retreat** leaves behind one that is loose and not next to its handler (mood -5); a defeat loses them all. Animals alone hold no field: the last of the people down, the battle is lost.
   - Fighters played by the AI loose theirs when an enemy is within 8 tiles, and call one back under 35% Health. It never fetches.
@@ -3142,7 +3153,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--company-race=R`: (standalone battle) the whole company of one people (`centaur`...); with `--new-game`, those `--company-size` adds
 - `--company-size=N`: (standalone battle) the company has N people (1 to 200), the five backgrounds over again; with `--new-game`, a campaign that begins with N (step 44b) (step 23e;
   `tools\balance_runs.ps1 -CompanySize 8`)
-- `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`, `elkhound`, `wolfhound`, `steppe_sheepdog`, `war_hog`, `caracal`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
+- `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`, `elkhound`, `wolfhound`, `steppe_sheepdog`, `war_hog`, `caracal`, `mine_badger`, `white_hound`, `hunting_eagle`, `coursers`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
   first member's (step 43a) and `--open-menu=pet_skills` its skill tree. `KIND:LEVEL` gives one grown to a level, its skills at random, `KIND:LEVEL:SKILL+SKILL` with these first (step 43c)
 - `--bout=N`: with `--open-town=city --open-place=fighting_pit`, the pit's bout N (0 to 2 people's, 3 and 4 animals', which need `--pets`) begins at once (step 42f, for the window shots)
 - `--fortunes`: with `--new-game`, something is being built and something has shut in every settlement (step 42e, for the window shots)

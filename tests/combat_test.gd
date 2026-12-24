@@ -3066,8 +3066,12 @@ func _test_animals() -> void:
 	var wing := Combatant.create("spearman", dice, false, "winged")
 	wing.set_gear("chest", "tunic")
 	_check(wing.can_fly(), "one of the winged flies")
+	wing.pet = Pets.make("war_dog", dice)
 	wing.at_heel = true
 	_check(not wing.can_fly(), "but not with a dog on the leash")
+	wing.pet = Pets.make("hunting_eagle", dice)
+	_check(wing.can_fly() and wing.pet.can_fly(), "with an eagle on the fist, they do (step 43f)")
+	wing.pet = Pets.make("war_dog", dice)
 	for id in ["unleash", "call_to_heel", "worry_the_heels", "fetch", "take_the_arm", "to_his_knees"]:
 		_check(m.action_desc(big, id).length() > 60, "the tooltip says what %s does" % id)
 

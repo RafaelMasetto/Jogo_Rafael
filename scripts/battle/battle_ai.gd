@@ -205,6 +205,13 @@ func _animal_start(unit: BattleUnit) -> void:
 	if battle.can_use_ability(unit, "broadside") and stance_leaves_blow(unit, "broadside") and foes.any(func(e): return e.is_alive() and not e.is_fleeing() and bool(e.data.weapon()["ranged"])) \
 			and not battle.mates_beside(unit).is_empty():
 		await battle.use_ability(unit, "broadside")
+	if battle.can_use_ability(unit, "set_the_pace"):  # step 43f: for whoever has farthest to walk to a fight, once the pair has a bite left or nobody to bite
+		var walkers := battle.ability_targets(unit, "set_the_pace").filter(func(o): return not o.paced and not o.is_fleeing() and not bool(o.data.weapon()["ranged"]) and _adjacent_enemies(o, o.cell) == 0)
+		if not walkers.is_empty() and _adjacent_enemies(unit, unit.cell) == 0 and not foes.is_empty() and BattleGrid.manhattan(unit.cell, foes[0].cell) > 5:
+			await battle.use_ability(unit, "set_the_pace", walkers[0])
+	if battle.can_use_ability(unit, "go_to_ground") and stance_leaves_blow(unit, "go_to_ground") and foes.filter(func(e): return e.is_alive() and not e.is_fleeing() \
+			and (bool(e.data.weapon()["ranged"]) or BattleGrid.manhattan(e.cell, unit.cell) == 1)).size() >= 2:
+		await battle.use_ability(unit, "go_to_ground")
 	if battle.can_use_ability(unit, "out_of_the_air") and foes.filter(func(e): return e.is_alive() and not e.is_fleeing() and bool(e.data.weapon()["ranged"])).size() >= 2 \
 			and battle.units.any(func(o): return o.team == unit.team and o != unit and o.is_alive() and BattleGrid.manhattan(o.cell, unit.cell) == 1):
 		await battle.use_ability(unit, "out_of_the_air")
@@ -813,6 +820,19 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	if id == "drag_him_out":  # out of their line, into the company's hands
 		var ours := battle.units.filter(func(o): return o != unit and o.team == unit.team and o.is_alive() and not o.is_fleeing() and BattleGrid.manhattan(o.cell, unit.cell) <= 2).size()
 		return 0.0 if battle.immovable(target) else 2.0 + 2.0 * mini(ours, 3) + 1.5 * battle.mates_beside(target).size()
+	# Step 43f, the peoples' own: a voice for whoever may listen, a pair round whoever a friend is at, a stone.
+	if id == "far_cry":
+		return (1.0 - battle.morale_chance(target, battle.mech.voice_nerve(unit, target, true)) / 100.0) * NERVE_VALUE if not target.is_fleeing() else 0.0
+	if id == "lead_astray":
+		return (1.0 - battle.morale_chance(target, battle.mech.voice_nerve(unit, target, false)) / 100.0) * (3.0 + 1.5 * battle.mates_beside(target).size())
+	if id == "the_third_cry":
+		return target.data.max_ap * AP_DENIED_VALUE * 0.6
+	if id == "drop_a_stone":
+		var stone := (GameData.STONE_DAMAGE.x + GameData.STONE_DAMAGE.y) / 2.0
+		return stone + GameData.STONE_AP * AP_DENIED_VALUE + (12.0 if stone >= target.data.hp else 0.0)
+	if id == "between_them":
+		var at_them := battle.units.filter(func(o): return o != unit and o.team == unit.team and o.is_alive() and not o.is_fleeing() and BattleGrid.manhattan(o.cell, target.cell) == 1).size()
+		return 0.0 if target.between or target.is_fleeing() else 2.5 * at_them
 	if id == "undermine":  # step 43e: whoever would walk, before they get here
 		return 0.0 if target.rooted or target.is_fleeing() or target.data.weapon()["ranged"] or _adjacent_enemies(target, target.cell) > 0 else 5.0
 	if id == "mark_for_the_brood":
@@ -862,6 +882,12 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		for o in battle.mech.line_of(unit, target).slice(1):
 			var there := battle.damage_range(unit, o, id)
 			score += battle.hit_chance(unit, o, unit.cell, Battle.NO_CELL, false, id) / 100.0 * ((there.x + there.y) / 2.0 + battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE)
+	if id == "stoop":  # step 43f: rather on somebody alone than into the middle of them
+		score -= 1.5 * battle.mates_beside(target).size()
+	if id == "one_each":
+		var second := battle.mech.other_mark(unit, target)
+		var bite := battle.damage_range(unit, second, id)
+		score += battle.hit_chance(unit, second, unit.cell, Battle.NO_CELL, false, id) / 100.0 * (bite.x + bite.y) / 2.0
 	if id == "run_down":  # step 43b
 		var path: Array = battle.mech.run_path(unit, target, battle.mech.act_range(unit, id))
 		score = (score + chance * path.size() * (2 if target.is_fleeing() else 1) + 2.0) * float(battle.path_risk(unit, path)["p_pass"])
@@ -963,6 +989,12 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"crush":
 				if target.layer_condition(false) >= 0:
 					score += chance * 4.0
+			"straps":  # step 43f: the armor every blow after it does not meet
+				var claws := unit.data.weapon_damage()
+				score += chance * minf(target.body_now(), (claws.x + claws.y) / 2.0 * GameData.STRAPS_TIMES) * ARMOR_WEAR_VALUE
+			"wings":  # so that whoever is stuck beside them may walk
+				if not target.winged:
+					score += chance * (2.0 + 1.5 * battle.units.filter(func(o): return o.team == unit.team and o.is_alive() and bool(o.data.weapon()["ranged"]) and BattleGrid.manhattan(o.cell, target.cell) == 1).size())
 			"etch":  # step 43e: a quarter of what that weapon has still to do
 				score += chance * 5.0
 			"splinter":

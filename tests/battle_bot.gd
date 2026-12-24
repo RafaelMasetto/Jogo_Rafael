@@ -23,6 +23,8 @@ const BATTLES := {
 	"large": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_company_size": 16, "debug_band_size": "even", "debug_company_level": 5},  # step 44b: a larger board
 	"animals": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_company_level": 4, "debug_pets": ["war_dog", "bull_mastiff", "war_dog"]},  # step 43a
 	"tamed": {"debug_enemy_faction": "wolves", "debug_enemy_tier": 1, "debug_company_level": 4, "debug_pets": ["tame_wolf", "tame_spider:7:silk_bandage", "tame_warg:7:cull_the_stray", "tame_ant_soldier:7:carry_them_out"], "debug_cage": true},  # steps 43d and 43e
+	"peoples": {"debug_enemy_faction": "orcs", "debug_enemy_tier": 2, "debug_company_level": 4,
+		"debug_pets": ["mine_badger:7:rip_the_straps", "white_hound:7:the_third_cry", "hunting_eagle:7:drop_a_stone", "coursers:7:set_the_pace"]},  # step 43f
 	"pit": {"bout": 0},  # step 42f: a bout, of a campaign's
 	"pit_beasts": {"bout": 1},
 }

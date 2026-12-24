@@ -111,7 +111,7 @@ func _test_skill_tree() -> void:
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			if branch == "beast":  # step 23e: all at tier 1, from birth (the kits' "skills"; step 23e-2: Tearing jaws, Elder)
-				wanted = 31 if tier == 1 else 0  # step 43b: the breeds' five; 43a: the dogs' three; step 26: Headlong charge, Ripping tusks, Dies hard; 38b: the ants' six, 38c: the wolves' four, 38d: the spiders' three, 38e: the boars' three (and Thick hide gone)
+				wanted = 35 if tier == 1 else 0  # step 43f: the peoples' own four; 43b: the breeds' five; 43a: the dogs' three; step 26: Headlong charge, Ripping tusks, Dies hard; 38b: the ants' six, 38c: the wolves' four, 38d: the spiders' three, 38e: the boars' three (and Thick hide gone)
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
@@ -917,7 +917,10 @@ func _test_icons_and_missing_art() -> void:
 		"thicker_thread", "a_longer_drop", "slow_poison", "feels_the_thread", "silk_bandage", "carries_farther", "a_new_hill", "digs_deeper", "ten_times_its_weight", "undermine",
 		"longer_bound", "by_the_scruff", "one_pack", "they_all_come", "cull_the_stray", "a_wider_path", "resin_and_mud", "a_ton_behind_it", "sire_of_them_all", "broadside",
 		"a_truer_eye", "more_where_that_came_from", "down_to_the_bone", "up_the_wall", "eat_the_blade", "jaws_like_a_vice", "any_friend_is_brood", "slow_and_sure", "its_own_queen",
-		"carry_them_out"]  # step 43e: monster_leash_icons_prompts.md
+		"carry_them_out",  # step 43e: monster_leash_icons_prompts.md
+		"loose_skin", "treads_on_nothing", "on_the_wing", "two_of_them", "longer_gallery", "mine_hide", "straight_up", "turns_and_turns", "rip_the_straps", "over_two_valleys", "calm_beside_it",
+		"a_colder_voice", "deeper_into_the_trees", "the_third_cry", "out_of_the_sun", "sees_the_hare", "up_again", "beats_about", "drop_a_stone", "wider_apart", "a_good_start", "littermates",
+		"nowhere_to_look", "set_the_pace"]  # step 43f: peoples_own_icons_prompts.md
 	for s in TO_PAINT:
 		_check(SkillIcons.picture(s) == null and SkillIcons.skill_icon(s) != null, "%s borrows its branch's emblem until it is painted (painted? take it off TO_PAINT)" % s)
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null and not TO_PAINT.has(s))

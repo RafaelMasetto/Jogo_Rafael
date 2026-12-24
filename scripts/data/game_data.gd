@@ -1092,6 +1092,56 @@ const WEAPONS := {
 		"price": 0, "sprite": "", "actions": ["bite", "over_their_heads", "go_for_the_hand"],
 		"desc": "Four hooks on each paw, never blunted by walking.",
 	},
+	"badger_claws": {
+		"name": "Digging claws",
+		"family": "natural",
+		"kind": "cut",
+		"min_dmg": 8, "max_dmg": 12,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "", "actions": ["bite", "come_up_under", "go_to_ground"],
+		"desc": "Made for rock. Everything else is easier.",
+	},
+	"pale_bite": {
+		"name": "Cold bite",
+		"family": "natural",
+		"min_dmg": 9, "max_dmg": 13,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "", "actions": ["bite", "far_cry", "lead_astray"],
+		"desc": "It does not hurt at first.",
+	},
+	"talons": {
+		"name": "Talons",
+		"family": "natural",
+		"kind": "pierce",
+		"min_dmg": 8, "max_dmg": 13,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "", "actions": ["bite", "stoop", "wings_in_the_face"],
+		"desc": "Eight hooks that close by themselves.",
+	},
+	"brace_bite": {
+		"name": "Quick bite",
+		"family": "natural",
+		"min_dmg": 7, "max_dmg": 10,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "", "actions": ["bite", "one_each", "between_them"],
+		"desc": "One bites, and then there is the other one.",
+	},
 	"warg_bite": {
 		"name": "Crushing bite",
 		"family": "natural",
@@ -2525,6 +2575,47 @@ const KITS := {
 		"art": ["caracal"],
 		"look": {},
 	},
+	# Step 43f, the peoples' own (Pets.KINDS "people"): sold where that people lives.
+	"mine_badger": {
+		"title": "Mine badger", "plural": "Mine badgers", "race": "beast",
+		"right_hand": "badger_claws", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [125, 140], "stats": {"max_hp": [34, 40], "melee_skill": [54, 60], "ranged_skill": [0, 0], "melee_defense": [10, 14],
+			"ranged_defense": [14, 18], "initiative": [78, 92], "resolve": [68, 76]},
+		"natural_armor": 34, "loot": 0, "skills": ["loose_skin", "faithful"],
+		"art": ["mine_badger"],
+		"look": {},
+	},
+	"white_hound": {
+		"title": "White hound", "plural": "White hounds", "race": "beast",
+		"right_hand": "pale_bite", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [110, 125], "stats": {"max_hp": [32, 38], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [16, 20],
+			"ranged_defense": [18, 22], "initiative": [116, 132], "resolve": [60, 68]},
+		"natural_armor": 10, "loot": 0, "skills": ["treads_on_nothing", "faithful"],
+		"art": ["white_hound"],
+		"look": {},
+	},
+	"hunting_eagle": {
+		"title": "Hunting eagle", "plural": "Hunting eagles", "race": "beast",
+		"right_hand": "talons", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [100, 115], "stats": {"max_hp": [28, 34], "melee_skill": [60, 66], "ranged_skill": [0, 0], "melee_defense": [20, 24],
+			"ranged_defense": [14, 18], "initiative": [128, 146], "resolve": [52, 60]},
+		"natural_armor": 8, "loot": 0, "skills": ["on_the_wing", "faithful"],
+		"art": ["hunting_eagle"],
+		"look": {},
+	},
+	"coursers": {
+		"title": "Brace of coursers", "plural": "Braces of coursers", "race": "beast",
+		"right_hand": "brace_bite", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [120, 135], "stats": {"max_hp": [38, 44], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [12, 16],
+			"ranged_defense": [12, 16], "initiative": [122, 138], "resolve": [50, 58]},
+		"natural_armor": 10, "loot": 0, "skills": ["two_of_them", "faithful"],
+		"art": ["coursers"],
+		"look": {},
+	},
 	# Step 43d: the wild ones once broken in (Taming): their wild kind's kit, looks and numbers, at level 1.
 	"tame_wolf": {
 		"title": "Tamed wolf", "plural": "Tamed wolves", "race": "beast", "kin": "wolves",
@@ -2990,6 +3081,7 @@ const BEAST_LOOK_NAMES := {
 	"spiderling": "Spiderling",  # step 38d
 	"war_dog": "War dog", "bull_mastiff": "Bull mastiff",  # step 43a
 	"elkhound": "Elkhound", "wolfhound": "Wolfhound", "steppe_sheepdog": "Steppe sheepdog", "war_hog": "War hog", "caracal": "Caracal",  # step 43b
+	"mine_badger": "Mine badger", "white_hound": "White hound", "hunting_eagle": "Hunting eagle", "coursers": "Brace of coursers",  # step 43f
 	"boar_brown": "Wild boar", "boar_black": "Black boar", "boar_grizzled": "Grizzled boar", "boar_red": "Red boar",  # step 26
 	"boar_great": "Great boar", "boar_great_black": "Black great boar", "boar_razorback": "Razorback", "boar_white": "White boar",
 	"ant_gold": "Gold ant", "ant_red": "Red gold ant", "ant_soldier": "Gold-ant soldier", "ant_queen": "Gold-ant queen",  # step 29
@@ -3743,9 +3835,9 @@ const SKILL_BRANCHES := {
 	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
 	"goblin": {"name": "Goblin", "group": "heritage", "when": "", "race": "goblin", "icon": "goblin_branch", "hint": "Only goblins have these, from birth. Always works."},  # step 38h
 	# Step 43c: what the company's animals learn (Pets): two branches for every kind, and one of each kind's own ("kits"). Nobody else has them.
-	"pet_bond": {"name": "Bond", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "tame_wolf", "tame_boar",
+	"pet_bond": {"name": "Bond", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "mine_badger", "white_hound", "hunting_eagle", "coursers", "tame_wolf", "tame_boar",
 		"tame_spider", "tame_ant", "tame_warg", "tame_great_boar", "tame_spitter", "tame_ant_soldier"], "icon": "beast", "hint": "What grows between an animal and whoever leads it. Any animal learns these. Always works."},
-	"pet_drill": {"name": "Drill", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal"], "icon": "beast", "hint": "What the training yard teaches. Any animal learns these. Always works."},
+	"pet_drill": {"name": "Drill", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "mine_badger", "white_hound", "hunting_eagle", "coursers"], "icon": "beast", "hint": "What the training yard teaches. Any animal learns these. Always works."},
 	"pet_war_dog": {"name": "War dog", "group": "animals", "when": "", "kits": ["war_dog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_bull_mastiff": {"name": "Bull mastiff", "group": "animals", "when": "", "kits": ["bull_mastiff"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_elkhound": {"name": "Elkhound", "group": "animals", "when": "", "kits": ["elkhound"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
@@ -3753,6 +3845,10 @@ const SKILL_BRANCHES := {
 	"pet_steppe_sheepdog": {"name": "Steppe sheepdog", "group": "animals", "when": "", "kits": ["steppe_sheepdog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_war_hog": {"name": "War hog", "group": "animals", "when": "", "kits": ["war_hog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_caracal": {"name": "Caracal", "group": "animals", "when": "", "kits": ["caracal"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_mine_badger": {"name": "Mine badger", "group": "animals", "when": "", "kits": ["mine_badger"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_white_hound": {"name": "White hound", "group": "animals", "when": "", "kits": ["white_hound"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_hunting_eagle": {"name": "Hunting eagle", "group": "animals", "when": "", "kits": ["hunting_eagle"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_coursers": {"name": "Coursers", "group": "animals", "when": "", "kits": ["coursers"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	# Step 43d: the tamed ones have Bond and their own; nobody has drilled them.
 	"pet_tame_wolf": {"name": "Wolf", "group": "animals", "when": "", "kits": ["tame_wolf"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_tame_boar": {"name": "Boar", "group": "animals", "when": "", "kits": ["tame_boar"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
@@ -4140,6 +4236,31 @@ const SKILLS := {
 	"gone_again": {"branch": "pet_caracal", "tier": 4, "name": "Gone again", "desc": "When it ends its turn beside a tree or a rock with no enemy next to it, it is hidden there."},
 	"nine_lives": {"branch": "pet_caracal", "tier": 5, "name": "Nine lives", "desc": "Once a battle, a blow that would kill it leaves it 1 Health."},
 	"out_of_the_air": {"branch": "pet_caracal", "tier": 6, "name": "Out of the air", "desc": "A new action. Until its next turn, it strikes the first arrow, bolt or throw at it, or at a friend next to it, out of the air."},
+	# Step 43f, the peoples' own.
+	"loose_skin": {"branch": "beast", "tier": 1, "name": "Loose skin", "desc": "It turns round inside its own hide: whoever wounds it by hand from the next tile is clawed at once, once a round."},
+	"treads_on_nothing": {"branch": "beast", "tier": 1, "name": "Treads on nothing", "desc": "Nobody hears it leave: it walks away from enemies, and past them, with no free attack on it."},
+	"on_the_wing": {"branch": "beast", "tier": 1, "name": "On the wing", "desc": "It flies over everything and everybody, and blows by hand at it are 10% less sure."},
+	"two_of_them": {"branch": "beast", "tier": 1, "name": "Two of them", "desc": "There are two, and each bites: a plain bite is followed by another. Below half of their Health one of them hangs back."},
+	"longer_gallery": {"branch": "pet_mine_badger", "tier": 2, "name": "A longer gallery", "desc": "Up from below reaches 2 tiles farther.", "acts": {"come_up_under": {"range": 2}}},
+	"mine_hide": {"branch": "pet_mine_badger", "tier": 3, "name": "Hide of the mines", "desc": "+12 armor.", "mods": {"armor": 12}},
+	"straight_up": {"branch": "pet_mine_badger", "tier": 4, "name": "Straight up", "desc": "Up from below is 10% surer to hit and ready a turn sooner.", "acts": {"come_up_under": {"hit": 10, "cooldown": -1}}},
+	"turns_and_turns": {"branch": "pet_mine_badger", "tier": 5, "name": "Turns and turns again", "desc": "Loose skin answers twice a round, instead of once."},
+	"rip_the_straps": {"branch": "pet_mine_badger", "tier": 6, "name": "Rip the straps", "desc": "A new action. Its claws go for buckles and straps: no wound, but a hit tears off three times their damage in armor."},
+	"over_two_valleys": {"branch": "pet_white_hound", "tier": 2, "name": "Over two valleys", "desc": "The far cry reaches 3 tiles farther.", "acts": {"far_cry": {"range": 3}}},
+	"calm_beside_it": {"branch": "pet_white_hound", "tier": 3, "name": "Calm beside it", "desc": "On the leash, its handler has 20 more Resolve, instead of 10."},
+	"a_colder_voice": {"branch": "pet_white_hound", "tier": 4, "name": "A colder voice", "desc": "Whoever hears The far cry, or is led astray, holds out 15% less often."},
+	"deeper_into_the_trees": {"branch": "pet_white_hound", "tier": 5, "name": "Deeper into the trees", "desc": "Whoever it leads astray follows it for 3 tiles, instead of 2."},
+	"the_third_cry": {"branch": "pet_white_hound", "tier": 6, "name": "The third cry", "desc": "A new action. Only at somebody whose nerve is shaken already: they hear it beside them, and lose their next turn."},
+	"out_of_the_sun": {"branch": "pet_hunting_eagle", "tier": 2, "name": "Out of the sun", "desc": "Stoop does nearly a third more damage.", "acts": {"stoop": {"damage": 0.4}}},
+	"sees_the_hare": {"branch": "pet_hunting_eagle", "tier": 3, "name": "Sees the hare breathe", "desc": "Led by somebody, it makes an ambush on the road 20% less likely, instead of 12%."},
+	"up_again": {"branch": "pet_hunting_eagle", "tier": 4, "name": "Up again", "desc": "Stoop is ready again a turn sooner.", "acts": {"stoop": {"cooldown": -1}}},
+	"beats_about": {"branch": "pet_hunting_eagle", "tier": 5, "name": "Beats about their ears", "desc": "Whoever has its wings in the face also strikes 15% less surely until the end of their next turn."},
+	"drop_a_stone": {"branch": "pet_hunting_eagle", "tier": 6, "name": "Drop a stone", "desc": "A new action. From high above, a stone the size of a fist on an enemy within 8 tiles: a little harm whatever the armor, and 2 AP lost."},
+	"wider_apart": {"branch": "pet_coursers", "tier": 2, "name": "Wider apart", "desc": "One each: the second may be up to 3 tiles away, instead of 2."},
+	"a_good_start": {"branch": "pet_coursers", "tier": 3, "name": "A good start", "desc": "On the leash, the first two tiles their handler moves each turn cost no AP, instead of one."},
+	"littermates": {"branch": "pet_coursers", "tier": 4, "name": "Littermates", "desc": "Neither hangs back until they are below a quarter of their Health."},
+	"nowhere_to_look": {"branch": "pet_coursers", "tier": 5, "name": "Nowhere to look", "desc": "Blows by hand at whoever is Between them are 18% surer, instead of 10%."},
+	"set_the_pace": {"branch": "pet_coursers", "tier": 6, "name": "Set the pace", "desc": "A new action. They run at a friend's side: the first 3 tiles that friend moves on their next turn cost no AP."},
 	"bite_and_gone": {"branch": "pet_tame_wolf", "tier": 2, "name": "Bite and gone", "desc": "Harry is ready again a turn sooner.", "acts": {"harry": {"cooldown": -1}}},
 	"cuts_the_string": {"branch": "pet_tame_wolf", "tier": 3, "name": "Cuts the string", "desc": "Hamstring is 10% surer to hit and does nearly the full damage of a bite.", "acts": {"hamstring": {"hit": 10, "damage": 0.3}}},
 	"the_blind_side": {"branch": "pet_tame_wolf", "tier": 4, "name": "The blind side", "desc": "After Circle the prey its next bite at them is 20% surer, instead of 10%."},
@@ -4392,6 +4513,19 @@ const ACTIONS := {
 	"drive_them_off": {"name": "Drive them off", "short": "Drive off", "kind": "around", "ap": 5, "damage": 0.3, "on_hit": "push", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "icon": "shield_the_brood"},
 	"rake_the_line": {"name": "Rake the line", "short": "Rake", "kind": "attack", "reach": "adjacent", "ap": 6, "damage": 0.6, "on_hit": "off_balance", "cooldown": 3, "fatigue_extra": 8, "icon": "shoulder_barge"},
 	"out_of_the_air": {"name": "Out of the air", "short": "Swat", "kind": "stance", "ap": 3, "fatigue": 4, "cooldown": 2, "icon": "sees_it_coming"},
+	# Step 43f, the peoples' own. "needs" "below": far enough down to stoop on; "far": 4 tiles away or more; "leadable", "shaken": whom a white hound can work on; "armored"; "two_marks".
+	"come_up_under": {"name": "Up from below", "short": "Dig", "kind": "attack", "reach": "leap", "range": 4, "ap": 5, "hit": 5, "ignores_shield": true, "cooldown": 2, "fatigue_extra": 6, "icon": "burrow"},
+	"go_to_ground": {"name": "Go to ground", "short": "Earth", "kind": "stance", "ap": 3, "fatigue": 4, "icon": "heap_of_bones"},
+	"rip_the_straps": {"name": "Rip the straps", "short": "Straps", "kind": "attack", "reach": "weapon", "needs": "armored", "ap": 5, "no_damage": true, "on_hit": "straps", "cooldown": 1, "fatigue_extra": 4, "icon": "sweep"},
+	"far_cry": {"name": "The far cry", "short": "Cry", "kind": "attack", "reach": "sight", "range": 8, "needs": "far", "ap": 4, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "icon": "dread_howl"},
+	"lead_astray": {"name": "Lead astray", "short": "Astray", "kind": "attack", "reach": "sight", "range": 5, "needs": "leadable", "ap": 4, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "icon": "circle_the_prey"},
+	"the_third_cry": {"name": "The third cry", "short": "Third cry", "kind": "attack", "reach": "sight", "range": 6, "needs": "shaken", "ap": 5, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 8, "icon": "word_of_the_king"},
+	"stoop": {"name": "Stoop", "short": "Stoop", "kind": "attack", "reach": "leap", "range": 7, "needs": "below", "ap": 5, "damage": 1.3, "cooldown": 2, "fatigue_extra": 6, "icon": "diving_strike"},
+	"wings_in_the_face": {"name": "Wings in the face", "short": "Wings", "kind": "attack", "reach": "weapon", "damage": 0.6, "on_hit": "wings", "cooldown": 1, "fatigue_extra": 2, "icon": "calls_the_wind"},
+	"drop_a_stone": {"name": "Drop a stone", "short": "Stone", "kind": "attack", "reach": "sight", "range": 8, "ap": 5, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 8, "icon": "wind_rider"},
+	"one_each": {"name": "One each", "short": "One each", "kind": "attack", "reach": "weapon", "needs": "two_marks", "ap": 4, "damage": 1.25, "cooldown": 1, "fatigue_extra": 4, "icon": "sweeping_blows"},
+	"between_them": {"name": "Between them", "short": "Between", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "icon": "circle_the_prey"},
+	"set_the_pace": {"name": "Set the pace", "short": "Pace", "kind": "ally", "range": 3, "ap": 3, "cooldown": 2, "fatigue": 6, "icon": "second_wind"},
 	# Step 42c: the flasks' ("flask": the one carried is gone once used).
 	"oil_the_blade": {"name": "Oil the blade", "short": "Oil", "kind": "shout", "ap": 3, "fatigue": 0, "flask": true, "icon": "oil_the_blade"},
 	"throw_smoke": {"name": "Throw the smoke pot", "short": "Smoke", "kind": "step", "ap": 4, "fatigue": 3, "flask": true, "icon": "throw_smoke"},
@@ -4612,7 +4746,8 @@ const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "slip_p
 	"cast_the_net", "dirt_in_the_eyes", "set_a_snare", "bitter_draught", "play_dead", "wind_rider",  # (these six: step 18g-2)
 	"cold_nose", "drag_him_out", "hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air",  # step 43c, the animals'
 	"sic", "mends_the_paw", "two_hunters", "under_the_rim",  # step 43d
-	"silk_bandage", "undermine", "cull_the_stray", "broadside", "eat_the_blade", "carry_them_out"]  # step 43e
+	"silk_bandage", "undermine", "cull_the_stray", "broadside", "eat_the_blade", "carry_them_out",  # step 43e
+	"rip_the_straps", "the_third_cry", "drop_a_stone", "set_the_pace"]  # step 43f
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
 ## its skill point back when the save loads (Combatant.from_dict).
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
@@ -4754,6 +4889,30 @@ const WATCH_TILES := 3
 const STAND_OFF_LESS := 10
 const SQUEAL_RANGE := 3
 const HANDLER_FELL := -10
+## Step 43f, the peoples' own animals. What being led by one of its own people gives an animal (surer to hit, Resolve). A badger gone to ground: how much less surely it
+## is struck by hand (shots miss it); how many times its claws' damage rips off in armor. How far a white hound has to be for its cry to frighten, and how much harder each tile
+## beyond makes it; how far somebody follows it. Blows at an eagle; how much less surely whoever has its wings in the face may strike; its stone. Coursers: how far apart they
+## bite, how much surer blows are at whoever they stand round, below which share of their Health one hangs back, and the free tiles at their side.
+const OWN_PEOPLE_HIT := 5
+const OWN_PEOPLE_RESOLVE := 10
+const EARTH_LESS := 20
+const STRAPS_TIMES := 3
+const FAR_CRY_FROM := 4
+const FAR_CRY_TILE := 5
+const COLD_VOICE := -15
+const ASTRAY_TILES := 2
+const ASTRAY_MORE := 3
+const WING_LESS := 10
+const BEATEN_LESS := 15
+const STONE_DAMAGE := Vector2i(5, 9)
+const STONE_AP := 2
+const APART_TILES := 2
+const APART_MORE := 3
+const BETWEEN_HIT := 10
+const BETWEEN_MORE := 18
+const TWO_ABOVE := 0.5
+const TWO_ABOVE_MORE := 0.25
+const PACE_TILES := 3
 ## Step 42c, the alchemist's flasks: how far a pot is thrown and how many rounds its smoke hangs; what the fire does to whoever stands where it breaks, and to
 ## whoever ends a turn in it; how many turns the oil's poison works; the fatigue the salts take away.
 const POT_RANGE := 4
@@ -5268,6 +5427,8 @@ static func skill_name(id: String) -> String:
 		return Pets.gear_name(id)  # step 43b: the same
 	if Pets.is_kind(id):
 		return Pets.kind_name(id)  # step 43d: an animal at somebody's heel
+	if id == "own_people":
+		return Loc.t("led by its own people")  # step 43f
 	if not SKILLS.has(id) and ACTIONS.has(id):
 		return action_name(id)  # step 38b: what an action left on someone, among the parts of the odds
 	var name := str(SKILLS.get(id, {}).get("name", ""))

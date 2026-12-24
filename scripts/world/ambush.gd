@@ -20,6 +20,9 @@ const MOST_EYES := 4
 const ROAD_EYE := 25
 const LEAST := 5
 const EYES_SIGHT := 8
+## Step 43f: a hunting eagle somebody leads, above the road, on top of the company's own eyes; more once it Sees the hare breathe. One counts, the best.
+const EAGLE_EYE := 12
+const EAGLE_EYE_MORE := 20
 const EYED := ["hunter", "trapper", "shepherd", "watchman"]
 const ROAD_WISE := ["drover", "cliff_lookout"]
 ## Only bands of Medium strength (EnemyParty.TIER_NAMES) and more, none in the first days, none twice within GAP_DAYS.
@@ -137,7 +140,19 @@ static func eyes(company: Array, ground: String) -> Array:
 			why = Loc.t("sees %d tiles") % c.sight()
 		if why != "" and good.size() < MOST_EYES:
 			good.append([c.display_name, why, EYE])
-	return wise + good
+	return wise + good + _from_above(company)
+
+
+static func _from_above(company: Array) -> Array:
+	var best: Array = []
+	for m in company:
+		if m.hp <= 0:
+			continue
+		for p in m.animals():
+			var sees := EAGLE_EYE_MORE if p.has_skill("sees_the_hare") else EAGLE_EYE
+			if p.kit_id == "hunting_eagle" and p.hp > 0 and (best.is_empty() or sees > int(best[0][2])):
+				best = [[p.display_name, Pets.kind_name(p.kit_id), sees]]
+	return best
 
 
 ## What the chance is made of, a line each: the ground and the band, then who watches, then what is left.

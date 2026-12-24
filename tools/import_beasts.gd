@@ -31,6 +31,8 @@ const LOOKS := {
 	# Step 43b: stand-ins, those two recoloured, until the breeds' own designs are painted.
 	"elkhound": "dog_3_elkhound/east.png", "wolfhound": "dog_4_wolfhound/east.png", "steppe_sheepdog": "dog_5_sheepdog/east.png",
 	"war_hog": "hog_1_war/east.png", "caracal": "cat_1_caracal/east.png",
+	# Step 43f: stand-ins, two recoloured hounds and two drawn by hand, until the peoples' own are painted.
+	"mine_badger": "badger_1_mine/east.png", "white_hound": "dog_6_white/east.png", "hunting_eagle": "eagle_1_hunting/east.png", "coursers": "dog_7_coursers/east.png",
 	"spiderling": "spider_6_spiderling/east.png",  # step 38d: from its two 12-frame sheets
 }
 

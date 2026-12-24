@@ -731,6 +731,16 @@ func animal_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged 
 		list.append(["sic", GameData.SIC_HIT])
 	if u.handler != null and u.data.knows("one_of_the_pack") and u.handler.is_alive() and battle.units.has(u.handler) and BattleGrid.manhattan(u.handler.cell, target.cell) == 1:
 		list.append(["one_of_the_pack", GameData.OF_THE_PACK_HIT])
+	if Pets.led_by_own(u.data, u.handler.data if u.handler != null else null):  # step 43f
+		list.append(["own_people", GameData.OWN_PEOPLE_HIT])
+	if not ranged and target.data.knows("on_the_wing"):
+		list.append(["on_the_wing", -GameData.WING_LESS])
+	if not ranged and target.earthed:
+		list.append(["go_to_ground", -GameData.EARTH_LESS])
+	if not ranged and target.between and not (u.data.knows("two_of_them")):  # (those two have their hands full with being there)
+		list.append(["between_them", GameData.BETWEEN_MORE if target.between_more else GameData.BETWEEN_HIT])
+	if u.beaten:
+		list.append(["beats_about", -GameData.BEATEN_LESS])
 	if u.data.knows("feels_the_thread") and (target.netted or target.held_by != null or target.rooted):  # step 43e
 		list.append(["feels_the_thread", GameData.THREAD_HIT])
 	if GameData.kit_race(u.data.kit_id) == "beast" and target.data.heel_gift("tame_warg") > 0:
@@ -1217,7 +1227,7 @@ func sic(u: BattleUnit, target: BattleUnit) -> void:
 
 ## The Resolve their nerve is tested with: an animal of One temper has its handler's, when that is higher.
 func nerve_of(u: BattleUnit) -> int:
-	var own := u.data.current_resolve()
+	var own := u.data.current_resolve() + (GameData.OWN_PEOPLE_RESOLVE if Pets.led_by_own(u.data, u.handler.data if u.handler != null else null) else 0)  # (step 43f)
 	if u.handler != null and u.data.knows("one_temper") and u.handler.is_alive() and battle.units.has(u.handler):
 		return maxi(own, u.handler.data.current_resolve())
 	return own
@@ -1334,6 +1344,118 @@ func swat(target: BattleUnit, shooter: BattleUnit) -> void:
 	cat.queue_redraw()
 	_float(cat, Loc.t("Swat!"), Color(1.0, 0.85, 0.4))
 	_say(Loc.t("%s leaps, and %s's shot is on the ground in two pieces.") % [_name(cat), _name(shooter)])
+
+
+# ---- the peoples' own (step 43f)
+
+## Up from below: into the ground here, and out of it beside "target".
+func come_up(u: BattleUnit, target: BattleUnit, cell: Vector2i) -> void:
+	_say(Loc.t("%s goes into the ground, and the earth runs toward %s.") % [_name(u), _name(target)])
+	u.moved = true
+	await u.dig_in()
+	u.come_up()
+	u.cell = cell
+	u.position = battle.grid.cell_to_world(cell)
+	_float(u, Loc.t("Up from below!"), Color(1.0, 0.82, 0.45))
+	_arrived(u)
+
+
+## Loose skin: whoever has wounded it by hand from the next tile is clawed at once.
+func turn_in_skin(u: BattleUnit, foe: BattleUnit) -> void:
+	if not u.data.knows("loose_skin") or not u.is_alive() or not battle.units.has(u) or u.is_fleeing() or u.out_of_it() or not foe.is_alive() or not battle.units.has(foe) \
+			or BattleGrid.manhattan(u.cell, foe.cell) != 1:
+		return
+	if u.skin_round != battle.round_number:
+		u.skin_round = battle.round_number
+		u.skin_count = 0
+	if u.skin_count >= (2 if u.data.knows("turns_and_turns") else 1):
+		return
+	u.skin_count += 1
+	_float(u, Loc.t("Turns in its skin!"), Color(1.0, 0.82, 0.45))
+	await battle.free_attack(u, foe)
+
+
+func rip_straps(u: BattleUnit, target: BattleUnit) -> void:
+	var claws := u.data.weapon_damage()
+	_float(target, Loc.t("The straps!"), Color(0.75, 0.78, 0.82))
+	battle._wear_armor(u, target, battle.rng.randi_range(claws.x, claws.y) * GameData.STRAPS_TIMES, "right_hand")
+
+
+## What a white hound's voice is tested with: on top of their Resolve.
+func voice_nerve(u: BattleUnit, target: BattleUnit, cry: bool) -> int:
+	return GameData.NERVE_BONUS + (GameData.COLD_VOICE if u.data.knows("a_colder_voice") else 0) \
+		- (GameData.FAR_CRY_TILE * maxi(0, BattleGrid.manhattan(u.cell, target.cell) - GameData.FAR_CRY_FROM) if cry else 0)
+
+
+func far_cry(u: BattleUnit, target: BattleUnit) -> void:
+	_float(u, Loc.t("The far cry!"), Color(0.75, 0.9, 1.0))
+	_say(Loc.t("%s cries, and %s hears it from very far away.") % [_name(u), _name(target)])
+	var was := target.morale
+	battle.morale_check(target, voice_nerve(u, target, true))
+	if target.morale == was:
+		_say(Loc.t("%s keeps their nerve.") % _name(target))
+
+
+## Lead astray: the tiles "target" would follow it over, one nearer at a time.
+func astray_way(u: BattleUnit, target: BattleUnit) -> Array:
+	var way: Array = []
+	var at := target.cell
+	for _i in GameData.ASTRAY_MORE if u.data.knows("deeper_into_the_trees") else GameData.ASTRAY_TILES:
+		var best := Battle.NO_CELL
+		for d in BattleGrid.DIRS:
+			var c: Vector2i = at + d
+			if battle.grid.is_walkable(c) and battle.unit_at(c) == null and BattleGrid.manhattan(c, u.cell) < BattleGrid.manhattan(at, u.cell) and best == Battle.NO_CELL:
+				best = c
+		if best == Battle.NO_CELL:
+			break
+		way.append(best)
+		at = best
+	return way
+
+
+func lead_astray(u: BattleUnit, target: BattleUnit) -> void:
+	_float(u, Loc.t("This way..."), Color(0.75, 0.9, 1.0))
+	if battle.rng.randi_range(1, 100) <= battle.morale_chance(target, voice_nerve(u, target, false)):
+		_say(Loc.t("%s sees a white hound turn away, and stays where they are.") % _name(target))
+		return
+	if battle.immovable(target, true):
+		battle._stands_firm(target)
+		return
+	_say(Loc.t("%s follows the white hound a little way, and could not say why.") % _name(target))
+	for c in astray_way(u, target):
+		if not target.is_alive() or not battle.units.has(target):
+			break
+		await _shift(target, c)
+	battle.settle_fog()
+
+
+func third_cry(u: BattleUnit, target: BattleUnit) -> void:
+	target.frozen = true
+	_float(target, Loc.t("Frozen!"), Color(0.7, 0.88, 1.0))
+	_say(Loc.t("%s cries a third time, very softly, and %s hears it at their shoulder: they lose their next turn.") % [_name(u), _name(target)])
+
+
+func drop_stone(u: BattleUnit, target: BattleUnit) -> void:
+	var dmg := battle.rng.randi_range(GameData.STONE_DAMAGE.x, GameData.STONE_DAMAGE.y)
+	_float(u, Loc.t("Drops a stone!"), Color(1.0, 0.82, 0.45))
+	_say(Loc.t("%s lets a stone fall on %s: [color=#ff8a70]%d damage[/color].") % [_name(u), _name(target), dmg])
+	await battle._shield_wound(u, target, dmg)
+	if target.is_alive() and battle.units.has(target):
+		battle._lose_ap(target, GameData.STONE_AP)
+
+
+## Whether both of a pair of coursers bite: until they are badly hurt.
+func both_bite(u: BattleUnit) -> bool:
+	return u.data.knows("two_of_them") and u.data.hp > u.data.max_hp * (GameData.TWO_ABOVE_MORE if u.data.knows("littermates") else GameData.TWO_ABOVE)
+
+
+## One each: whom the second goes for: the nearest enemy to them besides "target", in sight, near enough.
+func other_mark(u: BattleUnit, target: BattleUnit) -> BattleUnit:
+	var most := GameData.APART_MORE if u.data.knows("wider_apart") else GameData.APART_TILES
+	var near := battle.enemies_of(u).filter(func(e): return e != target and e.is_alive() and not e.out_of_it() and BattleGrid.manhattan(e.cell, u.cell) <= most \
+		and (not battle.fog or battle.sees_unit(u, e)))
+	near.sort_custom(func(a, b): return [BattleGrid.manhattan(a.cell, u.cell), battle.number_of(a)] < [BattleGrid.manhattan(b.cell, u.cell), battle.number_of(b)])
+	return near[0] if not near.is_empty() else null
 
 
 ## Whoever is no longer held (its holder dead, gone, pushed off, dazed or off balance) is free at once: a friend can do it.

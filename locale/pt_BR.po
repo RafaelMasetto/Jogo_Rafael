@@ -23712,3 +23712,432 @@ msgstr "%s perdeu para %s na arena de %s, e com a luta a aposta de %d de ouro."
 
 msgid "%s has reached a new level: open the Company [I] to choose what to improve."
 msgstr "%s chegou a um novo nível: abra a Companhia [I] para escolher o que melhorar."
+
+msgid "Then the other one bites: %d%% to hit, %d-%d damage"
+msgstr "Depois morde o outro: %d%% de acerto, %d-%d de dano"
+
+msgid "And the other one of %s."
+msgstr "E o outro de %s."
+
+msgid "Wings!"
+msgstr "Asas!"
+
+msgid "%s has wings in the face: nobody who walks away is struck at until the end of their next turn."
+msgstr "%s tem asas batendo no rosto: até o fim do próximo turno, quem se afasta não leva golpe."
+
+msgid "Nobody far enough away to be frightened by it."
+msgstr "Ninguém longe o bastante para se assustar com ele."
+
+msgid "Nobody near enough who would follow it."
+msgstr "Ninguém perto o bastante que o seguiria."
+
+msgid "Nobody near enough is shaken."
+msgstr "Ninguém abalado por perto."
+
+msgid "Nobody far enough below, with a free tile beside them."
+msgstr "Ninguém longe o bastante lá embaixo, com uma casa livre ao lado."
+
+msgid "Nobody in reach has any armor left."
+msgstr "Ninguém ao alcance tem armadura inteira."
+
+msgid "It takes two enemies near enough, one for each, and both of them fit to bite."
+msgstr "São precisos dois inimigos perto o bastante, um para cada, e os dois em condições de morder."
+
+msgid "Nobody near enough, with a free tile beside them."
+msgstr "Ninguém perto o bastante, com uma casa livre ao lado."
+
+msgid "Gone to ground!"
+msgstr "Entocado!"
+
+msgid "%s digs itself in to the ears: no shot will find it, and few blows."
+msgstr "%s se enterra até as orelhas: nenhum tiro o acha, e poucos golpes."
+
+msgid "Stoop!"
+msgstr "Mergulho!"
+
+msgid "%s falls out of the sky on %s."
+msgstr "%s cai do céu sobre %s."
+
+msgid "One each!"
+msgstr "Um para cada!"
+
+msgid "%s part: one for %s, one for %s."
+msgstr "%s se separam: um vai em %s, o outro em %s."
+
+msgid "Between them!"
+msgstr "Entre os dois!"
+
+msgid "%s has one of them on each side, and does not know where to look."
+msgstr "%s tem um deles de cada lado, e não sabe para onde olhar."
+
+msgid "Run!"
+msgstr "Corre!"
+
+msgid "%s run at %s's side: their next steps will be light ones."
+msgstr "%s correm ao lado de %s: seus próximos passos serão leves."
+
+msgid "%s goes into the ground, and the earth runs toward %s."
+msgstr "%s entra na terra, e o chão corre na direção de %s."
+
+msgid "Up from below!"
+msgstr "De baixo para cima!"
+
+msgid "Turns in its skin!"
+msgstr "Vira dentro da pele!"
+
+msgid "The straps!"
+msgstr "As correias!"
+
+msgid "The far cry!"
+msgstr "O grito distante!"
+
+msgid "%s cries, and %s hears it from very far away."
+msgstr "%s grita, e %s ouve de muito longe."
+
+msgid "This way..."
+msgstr "Por aqui..."
+
+msgid "%s sees a white hound turn away, and stays where they are."
+msgstr "%s vê um cão branco dar as costas, e fica onde está."
+
+msgid "%s follows the white hound a little way, and could not say why."
+msgstr "%s segue o cão branco um pouco, e não saberia dizer por quê."
+
+msgid "%s cries a third time, very softly, and %s hears it at their shoulder: they lose their next turn."
+msgstr "%s grita pela terceira vez, bem baixinho, e %s ouve junto ao ombro: perde o próximo turno."
+
+msgid "Drops a stone!"
+msgstr "Solta uma pedra!"
+
+msgid "%s lets a stone fall on %s: [color=#ff8a70]%d damage[/color]."
+msgstr "%s deixa cair uma pedra sobre %s: [color=#ff8a70]%d de dano[/color]."
+
+msgid "led by its own people"
+msgstr "com alguém do seu povo"
+
+msgid "The animal of a people (%s): sold only where they live. Led by one of them, it is %d%% surer to hit and has %d more Resolve."
+msgstr "O animal de um povo (%s): vendido só onde ele vive. Com alguém desse povo, acerta com %d%% a mais e tem mais %d de Determinação."
+
+msgid "The dwarves send it ahead into a new gallery, and go where it goes. It has never been in a hurry, and never once turned back."
+msgstr "Os anões o mandam na frente numa galeria nova, e vão aonde ele for. Nunca teve pressa, e nem uma única vez voltou atrás."
+
+msgid "White, with ears red as a wound. The elves say its cry is loud when it is far away, and soft when it stands beside you, and they do not say whose it is."
+msgstr "Branco, com orelhas vermelhas como uma ferida. Os elfos dizem que seu grito é alto quando ele está longe e baixo quando está ao seu lado, e não dizem de quem ele é."
+
+msgid "The winged take it from the nest and teach it nothing: they fly beside it until it has seen how they hunt. It weighs less than a cat, and wolves are afraid of it."
+msgstr "Os alados a tiram do ninho e não lhe ensinam nada: voam ao lado dela até que tenha visto como eles caçam. Pesa menos que um gato, e os lobos têm medo dela."
+
+msgid "A sister and a brother of one litter, one fawn and one brindle, bred to run all day beside a centaur. Nobody has ever managed to buy only one."
+msgstr "Uma irmã e um irmão da mesma ninhada, ela baia, ele tigrado, criados para correr o dia inteiro ao lado de um centauro. Ninguém jamais conseguiu comprar só um."
+
+msgid "On the leash: it hears what comes over the ground, and no blow from hiding takes its handler by surprise."
+msgstr "Na coleira: ouve o que vem pelo chão, e nenhum golpe às escondidas pega de surpresa quem o conduz."
+
+msgid "On the leash: its handler has %d more Resolve."
+msgstr "Na coleira: quem o conduz tem mais %d de Determinação."
+
+msgid "Led by somebody, it watches the road from above: an ambush is %d%% less likely (one eagle counts). On the fist, it keeps none of the winged on the ground."
+msgstr "Com quem a conduz, vigia a estrada do alto: uma emboscada é %d%% menos provável (conta uma águia só). No punho, não prende nenhum alado ao chão."
+
+msgid "On the leash: the first %d tile(s) its handler moves each turn cost no AP."
+msgstr "Na coleira: as primeiras %d casas que quem os conduz anda a cada turno não custam PA."
+
+msgid "Goes into the ground and comes up beside an enemy within %d tiles, under whoever is in the way, with no free attack, and claws at the legs: no shield counts. It needs a free tile beside its prey."
+msgstr "Entra na terra e sai ao lado de um inimigo a até %d casas, por baixo de quem estiver no caminho, sem ataque livre contra ele, e arranha as pernas: nenhum escudo conta. Precisa de uma casa livre ao lado da presa."
+
+msgid "Digs itself in to the ears until its next turn: no shot or throw hits it, and blows by hand are %d%% less sure."
+msgstr "Enterra-se até as orelhas até o próximo turno: nenhum tiro ou arremesso o acerta, e golpes corpo a corpo têm %d%% a menos de acerto."
+
+msgid "Only at somebody whose armor still holds: no wound, but a hit tears off %d times its claws' damage in armor."
+msgstr "Só em quem ainda tem armadura inteira: nenhuma ferida, mas um acerto arranca %d vezes o dano das garras em armadura."
+
+msgid "Only at an enemy %d to %d tiles away: they test their nerve, and the farther they are the louder they hear it, %d%% harder for each tile."
+msgstr "Só num inimigo a de %d a %d casas: ele testa a coragem, e quanto mais longe está mais alto ouve, %d%% mais difícil por casa."
+
+msgid "Lets an enemy within %d tiles see it, and turns away: if their nerve fails they follow it %d tiles out of their line, with no free attack on them for it."
+msgstr "Deixa que um inimigo a até %d casas o veja, e dá as costas: se a coragem dele falha, ele o segue por %d casas para fora da fileira, sem ataque livre contra ele por isso."
+
+msgid "Only at an enemy within %d tiles who is shaken already: they lose their next turn, with no roll."
+msgstr "Só num inimigo a até %d casas que já esteja abalado: perde o próximo turno, sem teste."
+
+msgid "Falls on an enemy %d to %d tiles away out of the sky, over whoever is in the way, for %d%% of its talons' damage, and rises again a tile out of reach. It needs a free tile beside its prey."
+msgstr "Cai do céu sobre um inimigo a de %d a %d casas, por cima de quem estiver no caminho, com %d%% do dano das garras, e sobe de novo uma casa para fora de alcance. Precisa de uma casa livre ao lado da presa."
+
+msgid "Wings beaten in the face, for %d%% of the damage: whoever is hit gives nobody a free attack until the end of their next turn, and friends walk away from them."
+msgstr "Bate as asas no rosto, com %d%% do dano: quem é atingido não dá ataque livre em ninguém até o fim do próximo turno, e os amigos podem se afastar dele."
+
+msgid "A stone from high above on an enemy within %d tiles, with no roll: %d to %d Health, whatever the armor, and %d AP lost on their next turn."
+msgstr "Uma pedra do alto sobre um inimigo a até %d casas, sem teste: de %d a %d de Vida, seja qual for a armadura, e %d PA perdidos no próximo turno."
+
+msgid "Each takes one, and has it all to itself: a bite at an enemy next to them and another at a second enemy within %d tiles, each for %d%% of the damage. Only while both bite."
+msgstr "Cada um pega um, só para si: uma mordida num inimigo ao lado e outra num segundo inimigo a até %d casas, cada uma com %d%% do dano. Só enquanto os dois mordem."
+
+msgid "One on each side of an enemy next to them: until the end of his next turn, every blow by hand at him is %d%% surer."
+msgstr "Um de cada lado de um inimigo vizinho: até o fim do próximo turno dele, todo golpe corpo a corpo contra ele tem %d%% a mais de acerto."
+
+msgid "Runs at the side of a friend within %d tiles: the first %d tiles that friend moves on their next turn cost no AP."
+msgstr "Correm ao lado de um amigo a até %d casas: as primeiras %d casas que ele andar no próximo turno não custam PA."
+
+msgid "Gone to ground: no shot hits it, and blows by hand are %d%% less sure"
+msgstr "Entocado: nenhum tiro o acerta, e golpes corpo a corpo têm %d%% a menos de acerto"
+
+msgid "Wings in the face: gives nobody a free attack until the end of their next turn"
+msgstr "Asas no rosto: não dá ataque livre em ninguém até o fim do próximo turno"
+
+msgid "and strikes %d%% less surely"
+msgstr "e golpeia com %d%% a menos de acerto"
+
+msgid "One of them on each side: blows by hand at them are %d%% surer"
+msgstr "Um deles de cada lado: golpes corpo a corpo contra ele têm %d%% a mais de acerto"
+
+msgid "Coursers at their side: the first %d tiles of their next turn cost no AP"
+msgstr "Galgos ao lado: as primeiras %d casas do próximo turno não custam PA"
+
+msgid "Led by its own people: %d%% surer to hit, %d more Resolve"
+msgstr "Com alguém do seu povo: %d%% a mais de acerto, mais %d de Determinação"
+
+msgid "Digging claws"
+msgstr "Garras de cavar"
+
+msgid "Made for rock. Everything else is easier."
+msgstr "Feitas para a rocha. Todo o resto é mais fácil."
+
+msgid "Cold bite"
+msgstr "Mordida fria"
+
+msgid "It does not hurt at first."
+msgstr "No começo não dói."
+
+msgid "Talons"
+msgstr "Garras de águia"
+
+msgid "Eight hooks that close by themselves."
+msgstr "Oito ganchos que se fecham sozinhos."
+
+msgid "Quick bite"
+msgstr "Mordida rápida"
+
+msgid "One bites, and then there is the other one."
+msgstr "Um morde, e aí ainda tem o outro."
+
+msgid "Mine badger"
+msgstr "Texugo das minas"
+
+msgid "Mine badgers"
+msgstr "Texugos das minas"
+
+msgid "White hound"
+msgstr "Cão branco"
+
+msgid "White hounds"
+msgstr "Cães brancos"
+
+msgid "Hunting eagle"
+msgstr "Águia de caça"
+
+msgid "Hunting eagles"
+msgstr "Águias de caça"
+
+msgid "Brace of coursers"
+msgstr "Parelha de galgos"
+
+msgid "Braces of coursers"
+msgstr "Parelhas de galgos"
+
+msgid "Loose skin"
+msgstr "Pele solta"
+
+msgid "It turns round inside its own hide: whoever wounds it by hand from the next tile is clawed at once, once a round."
+msgstr "Gira dentro do próprio couro: quem o fere corpo a corpo da casa vizinha leva uma arranhada na hora, uma vez por rodada."
+
+msgid "Treads on nothing"
+msgstr "Pisa no nada"
+
+msgid "Nobody hears it leave: it walks away from enemies, and past them, with no free attack on it."
+msgstr "Ninguém o ouve sair: afasta-se dos inimigos, e passa por eles, sem ataque livre contra ele."
+
+msgid "On the wing"
+msgstr "Em pleno voo"
+
+msgid "It flies over everything and everybody, and blows by hand at it are 10% less sure."
+msgstr "Voa por cima de tudo e de todos, e golpes corpo a corpo contra ela têm 10% a menos de acerto."
+
+msgid "Two of them"
+msgstr "São dois"
+
+msgid "There are two, and each bites: a plain bite is followed by another. Below half of their Health one of them hangs back."
+msgstr "São dois, e cada um morde: a uma mordida simples segue-se outra. Abaixo da metade da Vida, um deles fica para trás."
+
+msgid "A longer gallery"
+msgstr "Galeria mais longa"
+
+msgid "Up from below reaches 2 tiles farther."
+msgstr "De baixo para cima alcança 2 casas a mais."
+
+msgid "Hide of the mines"
+msgstr "Couro das minas"
+
+msgid "Straight up"
+msgstr "Direto para cima"
+
+msgid "Up from below is 10% surer to hit and ready a turn sooner."
+msgstr "De baixo para cima tem 10% a mais de acerto e fica pronto um turno antes."
+
+msgid "Turns and turns again"
+msgstr "Vira e torna a virar"
+
+msgid "Loose skin answers twice a round, instead of once."
+msgstr "Pele solta responde duas vezes por rodada, em vez de uma."
+
+msgid "Rip the straps"
+msgstr "Arrancar as correias"
+
+msgid "A new action. Its claws go for buckles and straps: no wound, but a hit tears off three times their damage in armor."
+msgstr "Uma ação nova. As garras vão nas fivelas e correias: nenhuma ferida, mas um acerto arranca três vezes o dano delas em armadura."
+
+msgid "Over two valleys"
+msgstr "Por dois vales"
+
+msgid "The far cry reaches 3 tiles farther."
+msgstr "O grito distante alcança 3 casas a mais."
+
+msgid "Calm beside it"
+msgstr "Calma ao lado dele"
+
+msgid "On the leash, its handler has 20 more Resolve, instead of 10."
+msgstr "Na coleira, quem o conduz tem mais 20 de Determinação, em vez de 10."
+
+msgid "A colder voice"
+msgstr "Uma voz mais fria"
+
+msgid "Whoever hears The far cry, or is led astray, holds out 15% less often."
+msgstr "Quem ouve O grito distante, ou é desencaminhado, resiste 15% menos vezes."
+
+msgid "Deeper into the trees"
+msgstr "Mais fundo na mata"
+
+msgid "Whoever it leads astray follows it for 3 tiles, instead of 2."
+msgstr "Quem ele desencaminha o segue por 3 casas, em vez de 2."
+
+msgid "The third cry"
+msgstr "O terceiro grito"
+
+msgid "A new action. Only at somebody whose nerve is shaken already: they hear it beside them, and lose their next turn."
+msgstr "Uma ação nova. Só em quem já está abalado: ouve o grito junto de si, e perde o próximo turno."
+
+msgid "Out of the sun"
+msgstr "De dentro do sol"
+
+msgid "Stoop does nearly a third more damage."
+msgstr "Mergulho causa quase um terço a mais de dano."
+
+msgid "Sees the hare breathe"
+msgstr "Vê a lebre respirar"
+
+msgid "Led by somebody, it makes an ambush on the road 20% less likely, instead of 12%."
+msgstr "Com quem a conduz, torna uma emboscada na estrada 20% menos provável, em vez de 12%."
+
+msgid "Up again"
+msgstr "De novo no alto"
+
+msgid "Stoop is ready again a turn sooner."
+msgstr "Mergulho fica pronto um turno antes."
+
+msgid "Beats about their ears"
+msgstr "Bate nas orelhas"
+
+msgid "Whoever has its wings in the face also strikes 15% less surely until the end of their next turn."
+msgstr "Quem leva as asas no rosto também golpeia com 15% a menos de acerto até o fim do próximo turno."
+
+msgid "A new action. From high above, a stone the size of a fist on an enemy within 8 tiles: a little harm whatever the armor, and 2 AP lost."
+msgstr "Uma ação nova. Lá do alto, uma pedra do tamanho de um punho num inimigo a até 8 casas: um pouco de dano seja qual for a armadura, e 2 PA perdidos."
+
+msgid "Wider apart"
+msgstr "Mais afastados"
+
+msgid "One each: the second may be up to 3 tiles away, instead of 2."
+msgstr "Um para cada: o segundo pode estar a até 3 casas, em vez de 2."
+
+msgid "A good start"
+msgstr "Uma boa largada"
+
+msgid "On the leash, the first two tiles their handler moves each turn cost no AP, instead of one."
+msgstr "Na coleira, as duas primeiras casas que quem os conduz anda a cada turno não custam PA, em vez de uma."
+
+msgid "Littermates"
+msgstr "Da mesma ninhada"
+
+msgid "Neither hangs back until they are below a quarter of their Health."
+msgstr "Nenhum fica para trás até estarem abaixo de um quarto da Vida."
+
+msgid "Nowhere to look"
+msgstr "Sem ter para onde olhar"
+
+msgid "Blows by hand at whoever is Between them are 18% surer, instead of 10%."
+msgstr "Golpes corpo a corpo contra quem está Entre os dois têm 18% a mais de acerto, em vez de 10%."
+
+msgid "Set the pace"
+msgstr "Dar o ritmo"
+
+msgid "A new action. They run at a friend's side: the first 3 tiles that friend moves on their next turn cost no AP."
+msgstr "Uma ação nova. Correm ao lado de um amigo: as 3 primeiras casas que ele andar no próximo turno não custam PA."
+
+msgid "Coursers"
+msgstr "Galgos"
+
+msgid "Up from below"
+msgstr "De baixo para cima"
+
+msgid "Dig"
+msgstr "Cavar"
+
+msgid "Go to ground"
+msgstr "Entocar-se"
+
+msgid "Earth"
+msgstr "Toca"
+
+msgid "Straps"
+msgstr "Correias"
+
+msgid "The far cry"
+msgstr "O grito distante"
+
+msgid "Lead astray"
+msgstr "Desencaminhar"
+
+msgid "Astray"
+msgstr "Desviar"
+
+msgid "Third cry"
+msgstr "3º grito"
+
+msgid "Stoop"
+msgstr "Mergulho"
+
+msgid "Wings in the face"
+msgstr "Asas no rosto"
+
+msgid "Wings"
+msgstr "Asas"
+
+msgid "Drop a stone"
+msgstr "Soltar uma pedra"
+
+msgid "Stone"
+msgstr "Pedra"
+
+msgid "One each"
+msgstr "Um para cada"
+
+msgid "Between them"
+msgstr "Entre os dois"
+
+msgid "Between"
+msgstr "Entre"
+
+msgid "Pace"
+msgstr "Ritmo"
+
+msgid "No friend near enough to run beside."
+msgstr "Nenhum amigo perto o bastante para correr ao lado."

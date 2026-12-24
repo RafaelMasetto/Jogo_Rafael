@@ -707,6 +707,16 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Broadside: shots at whoever is next to it are %d%% less sure") % GameData.BROADSIDE_LESS)
 	if u.etched != "" and u.data.gear("right_hand") == u.etched:
 		parts.append(tr("The blade is eaten: %d%% less damage for the rest of the battle") % roundi(100.0 * (1.0 - GameData.ETCHED_DAMAGE)))
+	if u.earthed:  # step 43f
+		parts.append(tr("Gone to ground: no shot hits it, and blows by hand are %d%% less sure") % GameData.EARTH_LESS)
+	if u.winged:
+		parts.append(tr("Wings in the face: gives nobody a free attack until the end of their next turn") + ((", " + tr("and strikes %d%% less surely") % GameData.BEATEN_LESS) if u.beaten else ""))
+	if u.between:
+		parts.append(tr("One of them on each side: blows by hand at them are %d%% surer") % (GameData.BETWEEN_MORE if u.between_more else GameData.BETWEEN_HIT))
+	if u.paced:
+		parts.append(tr("Coursers at their side: the first %d tiles of their next turn cost no AP") % GameData.PACE_TILES)
+	if u.is_animal() and Pets.led_by_own(u.data, u.handler.data):
+		parts.append(tr("Led by its own people: %d%% surer to hit, %d more Resolve") % [GameData.OWN_PEOPLE_HIT, GameData.OWN_PEOPLE_RESOLVE])
 	if u.sicced != null:
 		parts.append(tr("Pointed at %s: %d%% surer of hitting them") % [u.sicced.data.display_name, GameData.SIC_HIT])
 	if u.worried:

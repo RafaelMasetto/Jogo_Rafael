@@ -27,7 +27,7 @@ const UPSET := 1.5
 ## Who fights there: people who fight hand to hand, from the level they are born at; the gear's grade goes up every GRADE_LEVELS levels.
 const FIGHTERS := {"thug": 1, "militia": 1, "raider": 1, "caravan_guard": 1, "man_at_arms": 2, "bandit_brute": 3, "deserter": 4, "sworn_blade": 5}
 const GRADE_LEVELS := 4
-const BEASTS := ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "tame_wolf", "tame_boar"]
+const BEASTS := ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "mine_badger", "white_hound", "hunting_eagle", "coursers", "tame_wolf", "tame_boar"]
 ## The odds (chance): how much of the armor counts as Health, how sure the stronger is, and what the one who strikes first gains by it. Fitted with
 ## tools/pit_sim.tscn, thousands of bouts between AIs.
 const ARMOR_WORTH := 0.9

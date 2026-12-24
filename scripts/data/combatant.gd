@@ -574,8 +574,10 @@ func _apply_trait_stats() -> void:
 
 ## The winged fly if their body armor is light (gambeson, leather or none).
 func can_fly() -> bool:
-	if at_heel or second_at_heel:
-		return false  # step 43a: not with a dog on the leash
+	if has_skill("on_the_wing"):
+		return true  # step 43f: an eagle
+	if at_their_heel().any(func(p): return p.kit_id != "hunting_eagle"):
+		return false  # step 43a: not with a dog on the leash (step 43f: an eagle flies along)
 	return has_trait("flight") and int(GameData.item(gear("chest")).get("fatigue", 0)) <= GameData.FLIGHT_MAX_ARMOR_FATIGUE
 
 
@@ -662,7 +664,7 @@ func current_initiative() -> int:
 
 ## Resolve for morale checks: the stat plus skills that depend on the gear (Unyielding) and accessories.
 func current_resolve() -> int:
-	return resolve + skill_mod("resolve") + gear_bonus("resolve") + blessing() + (0 if trappings.is_empty() else Pets.gear_sum(self, "resolve"))
+	return resolve + skill_mod("resolve") + gear_bonus("resolve") + blessing() + Pets.CALM * heel_gift("white_hound", "calm_beside_it") + (0 if trappings.is_empty() else Pets.gear_sum(self, "resolve"))
 
 
 ## Step 42c: the Resolve a church's blessing gives them now, more against the undead.

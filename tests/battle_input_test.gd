@@ -48,6 +48,7 @@ func _ready() -> void:
 	await _test_animals()  # step 43a
 	await _test_on_their_own()  # step 44d
 	await _test_breeds()  # step 43b
+	await _test_peoples_own()  # step 43f
 	await _test_taming()  # step 43d
 	await _test_ambushed()
 	await _test_camp_at_night()
@@ -473,6 +474,178 @@ func _test_on_their_own() -> void:
 	await get_tree().process_frame
 	Engine.time_scale = 8.0
 	Game.debug_pets = []
+	Game.debug_enemy_faction = kept[0]
+	Game.debug_enemy_tier = kept[1]
+	Game.debug_seed = kept[2]
+	Game.autoplay_rounds = kept[3]
+
+
+## Step 43f in a real battle, through the actions themselves: the badger, the white hound, the eagle and the pair of coursers.
+func _test_peoples_own() -> void:
+	var kept := [Game.debug_enemy_faction, Game.debug_enemy_tier, Game.debug_seed, Game.autoplay_rounds]
+	Game.debug_enemy_faction = "bandits"
+	Game.debug_enemy_tier = 2
+	Game.debug_seed = 46
+	Game.autoplay_rounds = 0
+	Game.debug_no_fog = true
+	Game.debug_pets = ["mine_badger", "white_hound", "hunting_eagle", "coursers"]
+	var b: Battle = BATTLE_SCENE.instantiate()
+	add_child(b)
+	_battle = b
+	_check(await _wait_for_turn(), "peoples: a turn comes")
+	for x in range(6, 19):
+		for y in range(2, 14):
+			for d in [b.grid.blocked, b.grid.obstacles]:
+				d.erase(Vector2i(x, y))
+			b.grid.terrain[Vector2i(x, y)] = "grass"
+	var corner := 0
+	for u in b.units:
+		_place(u, Vector2i(corner % b.grid.width, 0 if corner < b.grid.width else b.grid.height - 1))
+		corner += 2
+	var led: Array = b.units.filter(func(u): return u.leashed != null)
+	var foes: Array = b.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and not u.data.weapon()["ranged"])
+	_check(led.size() == 4 and foes.size() >= 2, "peoples: four led, and enemies to try them on")
+	for e in foes:
+		e.data.max_hp = 500
+		e.data.hp = 500
+		e.data.skills = []
+		e.data.traits = []
+	var foe: BattleUnit = foes[0]
+	var other: BattleUnit = foes[1]
+	var hits := func(u: BattleUnit, target: BattleUnit, ranged := false) -> Dictionary:
+		var out := {}
+		for line in b.mech.animal_hits(u, target, u.cell, ranged):
+			out[line[0]] = line[1]
+		return out
+	# On the leash, one by one; then loosed.
+	var by := {}
+	for h in led:
+		var kind: String = h.data.pet.kit_id
+		h.data.race_id = "human"
+		var resolve: int = h.data.current_resolve()
+		var steps := b.turn_free_steps(h)
+		_place(h, Vector2i(7, 3 + by.size() * 3))
+		foe.from_hiding = true
+		var surprised := b.from_hiding(foe, h)
+		foe.from_hiding = false
+		b.mech.unleash(h, b.mech.loose_cells(h)[0])
+		by[kind] = [h, h.pet_unit]
+		h.pet_unit.data.max_hp = 200
+		h.pet_unit.data.hp = 200
+		_check(h.data.current_resolve() == resolve - (Pets.CALM if kind == "white_hound" else 0), "peoples: %s, and Resolve" % kind)
+		_check(b.turn_free_steps(h) == steps - (Pets.START if kind == "coursers" else 0), "peoples: %s, and a free tile" % kind)
+		_check(surprised == (kind != "mine_badger"), "peoples: %s, and a blow from hiding" % kind)
+	var ready := func(u: BattleUnit) -> void:
+		u.ap = 9
+		u.cooldowns = {}
+		u.fatigue = 0
+	# The badger: under everybody, gone to ground, its skin, the straps.
+	var pet: BattleUnit = by["mine_badger"][1]
+	_place(pet, Vector2i(9, 4))
+	_place(foe, Vector2i(12, 4))
+	_place(other, Vector2i(18, 13))
+	ready.call(pet)
+	await b.use_ability(pet, "come_up_under", foe)
+	_check(BattleGrid.manhattan(pet.cell, foe.cell) == 1 and pet.visible and pet.modulate.a > 0.9, "peoples: up from below, beside him")
+	ready.call(pet)
+	await b.use_ability(pet, "go_to_ground")
+	var bow: BattleUnit = b.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.data.weapon()["ranged"])[0]
+	_check(pet.stance() == "go_to_ground" and b.hit_chance(bow, pet, bow.cell) == 0 and hits.call(foe, pet)["go_to_ground"] == -GameData.EARTH_LESS and b.hud._stance_text(pet).contains("Gone to ground"), "peoples: gone to ground")
+	pet.clear_stances()
+	_check(not pet.earthed, "peoples: ... until its next turn")
+	await _until(func(): await b._resolve_attack(foe, pet), func(): return pet.skin_count > 0)
+	_check(pet.skin_round == b.round_number and pet.skin_count == 1, "peoples: it turns in its skin, once a round")
+	foe.data.set_gear("chest", "chainmail")
+	foe.armor_lost = 0
+	var whole := [foe.body_now(), foe.data.hp]
+	pet.data.skills.append("rip_the_straps")
+	await _until(func():
+		ready.call(pet)
+		whole[1] = foe.data.hp
+		await b.use_ability(pet, "rip_the_straps", foe), func(): return foe.body_now() < whole[0])
+	_check(whole[0] - foe.body_now() >= mini(whole[0], 24) and foe.data.hp == whole[1], "peoples: the straps: armor gone, and no wound")
+	_place(pet, Vector2i(2, 13))
+	# The white hound: no free attack on it; the far cry, somebody led astray, the third cry.
+	pet = by["white_hound"][1]
+	_place(pet, Vector2i(10, 7))
+	_place(foe, Vector2i(11, 7))
+	_check(b.zoc_threats(pet, pet.cell).is_empty() and not b.ability_targets(pet, "far_cry").has(foe), "peoples: it treads on nothing; too near to hear it from far away")
+	_place(foe, Vector2i(15, 7))
+	_check(b.ability_targets(pet, "far_cry").has(foe) and b.mech.voice_nerve(pet, foe, true) == GameData.NERVE_BONUS - GameData.FAR_CRY_TILE, "peoples: five tiles, one harder")
+	_check(b.mech.astray_way(pet, foe).size() == GameData.ASTRAY_TILES and b.ability_targets(pet, "lead_astray").has(foe), "peoples: two tiles to follow it")
+	await _until(func():
+		ready.call(pet)
+		foe.set_morale(GameData.Morale.STEADY)
+		_place(foe, Vector2i(15, 7))
+		await b.use_ability(pet, "lead_astray", foe), func(): return foe.cell != Vector2i(15, 7))
+	_check(BattleGrid.manhattan(foe.cell, pet.cell) == 3, "peoples: led astray, two tiles nearer")
+	pet.data.skills.append("the_third_cry")
+	_check(not b.ability_targets(pet, "the_third_cry").has(foe), "peoples: nobody shaken")
+	foe.set_morale(GameData.Morale.SHAKEN)
+	ready.call(pet)
+	await b.use_ability(pet, "the_third_cry", foe)
+	_check(foe.frozen, "peoples: the third cry")
+	foe.frozen = false
+	foe.set_morale(GameData.Morale.STEADY)
+	_place(pet, Vector2i(4, 13))
+	# The eagle: it flies, stoops from three tiles or more, and its wings.
+	pet = by["hunting_eagle"][1]
+	_place(pet, Vector2i(9, 9))
+	_place(foe, Vector2i(11, 9))
+	_check(pet.data.can_fly() and not b.ability_targets(pet, "stoop").has(foe) and hits.call(foe, pet)["on_the_wing"] == -GameData.WING_LESS, "peoples: on the wing; too low to stoop")
+	_place(foe, Vector2i(14, 9))
+	ready.call(pet)
+	await b.use_ability(pet, "stoop", foe)
+	_check(BattleGrid.manhattan(pet.cell, foe.cell) == 2, "peoples: out of the sky, and up again")
+	_place(pet, Vector2i(13, 9))
+	pet.data.skills.append("beats_about")
+	await _until(func():
+		ready.call(pet)
+		await b.use_ability(pet, "wings_in_the_face", foe), func(): return foe.winged)
+	_check(foe.winged and not b.exerts_zoc(foe) and hits.call(foe, pet)["beats_about"] == -GameData.BEATEN_LESS and b.hud._stance_text(foe).contains("Wings"), "peoples: wings in the face: no free attack from him")
+	pet.data.skills.append("drop_a_stone")
+	ready.call(pet)
+	var had: int = foe.data.hp
+	var owed: int = foe.ap_penalty
+	await b.use_ability(pet, "drop_a_stone", foe)
+	_check(had - foe.data.hp >= GameData.STONE_DAMAGE.x and had - foe.data.hp <= GameData.STONE_DAMAGE.y and foe.ap_penalty == owed + GameData.STONE_AP, "peoples: a stone, no roll")
+	_place(pet, Vector2i(6, 13))
+	# The coursers: two bites, one each, between them, the pace.
+	pet = by["coursers"][1]
+	_place(pet, Vector2i(10, 11))
+	_place(foe, Vector2i(11, 11))
+	_check(b.mech.both_bite(pet) and b.following_odds(pet, foe, "bite").size() == 2, "peoples: two of them")
+	pet.data.hp = 90
+	_check(not b.mech.both_bite(pet), "peoples: one hangs back below half")
+	pet.data.skills.append("littermates")
+	_check(b.mech.both_bite(pet), "peoples: ... not of littermates")
+	_check(b.ability_targets(pet, "one_each").is_empty(), "peoples: one each takes two")
+	_place(other, Vector2i(10, 9))
+	_check(b.mech.other_mark(pet, foe) == other, "peoples: the second, two tiles off")
+	had = foe.data.hp + other.data.hp
+	await _until(func():
+		ready.call(pet)
+		await b.use_ability(pet, "one_each", foe), func(): return foe.data.hp + other.data.hp < had)
+	_check(foe.data.hp + other.data.hp < had, "peoples: one each")
+	ready.call(pet)
+	await b.use_ability(pet, "between_them", foe)
+	var man: BattleUnit = by["coursers"][0]
+	_check(foe.between and hits.call(man, foe)["between_them"] == GameData.BETWEEN_HIT and not hits.call(pet, foe).has("between_them") and not hits.call(man, foe, true).has("between_them"), "peoples: between them, for everybody else's blows")
+	pet.data.skills.append("set_the_pace")
+	_place(man, Vector2i(10, 12))
+	ready.call(pet)
+	var easy := b.turn_free_steps(man)
+	await b.use_ability(pet, "set_the_pace", man)
+	_check(b.turn_free_steps(man) == easy + GameData.PACE_TILES, "peoples: three light steps")
+	# Led by its own people.
+	var nerve := b.mech.nerve_of(pet)
+	_check(not hits.call(pet, foe).has("own_people"), "peoples: a man's coursers")
+	man.data.race_id = "centaur"
+	_check(hits.call(pet, foe)["own_people"] == GameData.OWN_PEOPLE_HIT and b.mech.nerve_of(pet) == nerve + GameData.OWN_PEOPLE_RESOLVE, "peoples: a centaur's do better")
+	b.queue_free()
+	await get_tree().process_frame
+	Game.debug_pets = []
+	Game.debug_no_fog = false
 	Game.debug_enemy_faction = kept[0]
 	Game.debug_enemy_tier = kept[1]
 	Game.debug_seed = kept[2]

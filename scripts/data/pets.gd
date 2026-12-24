@@ -14,6 +14,12 @@ const KINDS := {
 	"steppe_sheepdog": {"price": 300, "eats": 1, "regions": ["east"], "stock": 2},
 	"war_hog": {"price": 380, "eats": 2, "regions": ["south"], "stock": 2},
 	"caracal": {"price": 340, "eats": 1, "regions": ["desert"], "stock": 2},
+	# Step 43f, the peoples' own ("people"): sold only by the kennels of settlements where that people lives; anybody may lead one, and one of its own people best (led_by_own).
+	# "bare": it wears a collar, but no coat.
+	"mine_badger": {"price": 330, "eats": 1, "people": "dwarf", "stock": 2},
+	"white_hound": {"price": 380, "eats": 1, "people": "elf", "stock": 2},
+	"hunting_eagle": {"price": 360, "eats": 1, "people": "winged", "stock": 2, "bare": true},
+	"coursers": {"price": 400, "eats": 2, "people": "centaur", "stock": 2},
 	# Step 43d, never for sale: caught by a noose or raised from a den's young (Taming). "wild": the kit it was; "days" to break it in.
 	"tame_wolf": {"price": 260, "eats": 1, "wild": "wolf", "days": 12},
 	"tame_boar": {"price": 280, "eats": 2, "wild": "boar", "days": 14},
@@ -78,6 +84,10 @@ const GROWS := {
 	"steppe_sheepdog": {"max_hp": 3, "melee_skill": 1, "melee_defense": 2, "resolve": 2},
 	"war_hog": {"max_hp": 3, "melee_skill": 2, "melee_defense": 1, "resolve": 1},
 	"caracal": {"max_hp": 1, "melee_skill": 2, "melee_defense": 3, "initiative": 2},
+	"mine_badger": {"max_hp": 2, "melee_skill": 2, "melee_defense": 2, "resolve": 2},
+	"white_hound": {"max_hp": 2, "melee_skill": 2, "ranged_defense": 1, "resolve": 2},
+	"hunting_eagle": {"max_hp": 1, "melee_skill": 3, "melee_defense": 2, "initiative": 2},
+	"coursers": {"max_hp": 3, "melee_skill": 2, "melee_defense": 1, "initiative": 2},
 	"tame_wolf": {"max_hp": 2, "melee_skill": 2, "melee_defense": 1, "initiative": 2},
 	"tame_boar": {"max_hp": 3, "melee_skill": 2, "melee_defense": 1, "resolve": 1},
 	"tame_spider": {"max_hp": 2, "melee_skill": 2, "melee_defense": 1, "resolve": 1},
@@ -87,6 +97,10 @@ const GROWS := {
 	"tame_spitter": {"max_hp": 1, "ranged_skill": 2, "ranged_defense": 1, "initiative": 1},
 	"tame_ant_soldier": {"max_hp": 2, "melee_skill": 2, "melee_defense": 1, "resolve": 2},
 }
+## Step 43f, on the leash: a white hound's, its handler's Resolve; a pair of coursers', the tiles its handler moves for no AP each turn. (A badger's: no blow from hiding
+## surprises its handler. An eagle's is the road's: Ambush.EAGLE_EYE; and it alone does not keep one of the winged on the ground.)
+const CALM := 10
+const START := 1
 ## Step 43d: a tamed beast the company did not raise is half wild below this level (half_wild).
 const TAME_AT := 6
 const FELL_MOOD := -8
@@ -106,14 +120,29 @@ static func make(kind: String, dice: RandomNumberGenerator, taken: Array = []) -
 	var c := Combatant.create(kind, dice, false)
 	var free := NAMES.filter(func(n): return not taken.has(n))
 	c.display_name = str((free if not free.is_empty() else NAMES)[dice.randi() % (free.size() if not free.is_empty() else NAMES.size())])
+	if kind == "coursers":  # step 43f: two of them, and so two names
+		var others := NAMES.filter(func(n): return n != c.display_name)
+		c.display_name += " & " + str(others[dice.randi() % others.size()])
 	if KINDS[kind].get("raised", false):
 		set_raised(c)  # step 43e: there is no other way to have one
 	return c
 
 
-## The kinds a kennel of this region sells.
-static func sold_in(region_key: String) -> Array:
-	return KINDS.keys().filter(func(k): return not KINDS[k].has("wild") and (not KINDS[k].has("regions") or KINDS[k]["regions"].has(region_key)))
+## The kinds a kennel of this region sells; "people": of a settlement where that people lives (step 43f).
+static func sold_in(region_key: String, people := "") -> Array:
+	return KINDS.keys().filter(func(k): return not KINDS[k].has("wild") and (not KINDS[k].has("regions") or KINDS[k]["regions"].has(region_key)) \
+		and (not KINDS[k].has("people") or KINDS[k]["people"] == people))
+
+
+## Step 43f: whether somebody of its own people leads it ("handler": null for nobody).
+static func led_by_own(c: Combatant, handler: Combatant) -> bool:
+	return handler != null and is_pet(c) and KINDS[c.kit_id].get("people", "") == handler.race_id
+
+
+static func people_text(kit_id: String) -> String:
+	var people := str(KINDS.get(kit_id, {}).get("people", ""))
+	return "" if people == "" else Loc.t("The animal of a people (%s): sold only where they live. Led by one of them, it is %d%% surer to hit and has %d more Resolve.") % [
+		Loc.t(str(GameData.RACES[people]["plural"])).to_lower(), GameData.OWN_PEOPLE_HIT, GameData.OWN_PEOPLE_RESOLVE]
 
 
 # ------------------------------------------------------------------ the tamed ones (step 43d, Taming)
@@ -219,7 +248,7 @@ static func level_tip(c: Combatant) -> String:
 # ------------------------------------------------------------------ collars and coats (step 43b)
 
 static func gear_fits(id: String, c: Combatant) -> bool:
-	return GEAR.has(id) and is_pet(c) and (not GEAR[id].has("only") or GEAR[id]["only"].has(c.kit_id))
+	return GEAR.has(id) and is_pet(c) and not (KINDS[c.kit_id].get("bare", false) and GEAR[id]["slot"] == "coat") and (not GEAR[id].has("only") or GEAR[id]["only"].has(c.kit_id))
 
 
 ## What its collar and coat add to a number ("armor", "defense", "initiative", "resolve", "beasts").
@@ -290,6 +319,14 @@ static func desc(kit_id: String) -> String:
 			return Loc.t("The South's answer to every wall of shields: three hundredweight of bad temper with iron on its tusks. Elephants have run from one.")
 		"caracal":
 			return Loc.t("The Desert's tufted cat, flown at birds from the wrist of princes. It obeys because it has thought it over.")
+		"mine_badger":
+			return Loc.t("The dwarves send it ahead into a new gallery, and go where it goes. It has never been in a hurry, and never once turned back.")
+		"white_hound":
+			return Loc.t("White, with ears red as a wound. The elves say its cry is loud when it is far away, and soft when it stands beside you, and they do not say whose it is.")
+		"hunting_eagle":
+			return Loc.t("The winged take it from the nest and teach it nothing: they fly beside it until it has seen how they hunt. It weighs less than a cat, and wolves are afraid of it.")
+		"coursers":
+			return Loc.t("A sister and a brother of one litter, one fawn and one brindle, bred to run all day beside a centaur. Nobody has ever managed to buy only one.")
 		"tame_wolf":
 			return Loc.t("It walks a little to one side of the company, and the dogs of every village go quiet. It has not forgotten anything.")
 		"tame_boar":
@@ -327,6 +364,14 @@ static func leash_text(kit_id: String, c: Combatant = null) -> String:
 			return Loc.t("On the leash: nothing pushes its handler off their tile.")
 		"caracal":
 			return Loc.t("On the leash: its handler, lying low, is seen only from %d tile nearer.") % QUIET
+		"mine_badger":  # step 43f
+			return Loc.t("On the leash: it hears what comes over the ground, and no blow from hiding takes its handler by surprise.")
+		"white_hound":
+			return Loc.t("On the leash: its handler has %d more Resolve.") % (CALM * (2 if knows.call("calm_beside_it") else 1))
+		"hunting_eagle":
+			return Loc.t("Led by somebody, it watches the road from above: an ambush is %d%% less likely (one eagle counts). On the fist, it keeps none of the winged on the ground.") % (Ambush.EAGLE_EYE_MORE if knows.call("sees_the_hare") else Ambush.EAGLE_EYE)
+		"coursers":
+			return Loc.t("On the leash: the first %d tile(s) its handler moves each turn cost no AP.") % (START * (2 if knows.call("a_good_start") else 1))
 		"tame_wolf":
 			return Loc.t("On the leash: its handler smells out whoever lies low within %d tiles, as wolves do.") % SCENT
 		"tame_boar":
@@ -444,6 +489,31 @@ static func action_text(id: String, c: Combatant = null) -> String:
 			return Loc.t("Leaps up to %d tiles, over whoever is in the way, onto an enemy, with no free attack, and claws at the face: %d%% likelier to land on the head. It needs a free tile beside its prey.") % [reach, int(GameData.ACTIONS[id]["head_hit"])]
 		"go_for_the_hand":
 			return Loc.t("Only at somebody with a bow, a crossbow or something to throw, for %d%% of the damage: a hit, and they cannot shoot or throw until the end of their next turn.") % share
+		# Step 43f, the peoples' own.
+		"come_up_under":
+			return Loc.t("Goes into the ground and comes up beside an enemy within %d tiles, under whoever is in the way, with no free attack, and claws at the legs: no shield counts. It needs a free tile beside its prey.") % reach
+		"go_to_ground":
+			return Loc.t("Digs itself in to the ears until its next turn: no shot or throw hits it, and blows by hand are %d%% less sure.") % GameData.EARTH_LESS
+		"rip_the_straps":
+			return Loc.t("Only at somebody whose armor still holds: no wound, but a hit tears off %d times its claws' damage in armor.") % GameData.STRAPS_TIMES
+		"far_cry":
+			return Loc.t("Only at an enemy %d to %d tiles away: they test their nerve, and the farther they are the louder they hear it, %d%% harder for each tile.") % [GameData.FAR_CRY_FROM, reach, GameData.FAR_CRY_TILE]
+		"lead_astray":
+			return Loc.t("Lets an enemy within %d tiles see it, and turns away: if their nerve fails they follow it %d tiles out of their line, with no free attack on them for it.") % [reach, GameData.ASTRAY_MORE if knows.call("deeper_into_the_trees") else GameData.ASTRAY_TILES]
+		"the_third_cry":
+			return Loc.t("Only at an enemy within %d tiles who is shaken already: they lose their next turn, with no roll.") % reach
+		"stoop":
+			return Loc.t("Falls on an enemy %d to %d tiles away out of the sky, over whoever is in the way, for %d%% of its talons' damage, and rises again a tile out of reach. It needs a free tile beside its prey.") % [3, reach, share]
+		"wings_in_the_face":
+			return Loc.t("Wings beaten in the face, for %d%% of the damage: whoever is hit gives nobody a free attack until the end of their next turn, and friends walk away from them.") % share
+		"drop_a_stone":
+			return Loc.t("A stone from high above on an enemy within %d tiles, with no roll: %d to %d Health, whatever the armor, and %d AP lost on their next turn.") % [reach, GameData.STONE_DAMAGE.x, GameData.STONE_DAMAGE.y, GameData.STONE_AP]
+		"one_each":
+			return Loc.t("Each takes one, and has it all to itself: a bite at an enemy next to them and another at a second enemy within %d tiles, each for %d%% of the damage. Only while both bite.") % [GameData.APART_MORE if knows.call("wider_apart") else GameData.APART_TILES, share]
+		"between_them":
+			return Loc.t("One on each side of an enemy next to them: until the end of his next turn, every blow by hand at him is %d%% surer.") % (GameData.BETWEEN_MORE if knows.call("nowhere_to_look") else GameData.BETWEEN_HIT)
+		"set_the_pace":
+			return Loc.t("Runs at the side of a friend within %d tiles: the first %d tiles that friend moves on their next turn cost no AP.") % [reach, GameData.PACE_TILES]
 		# Step 43d: the handlers' own, and the tamed ones' thirds.
 		"unleash_second":
 			return Loc.t("Looses the animal on the second leash: it runs to a free tile within %d and acts from the next round on, under your orders.") % GameData.UNLEASH_TILES
@@ -495,6 +565,8 @@ static func tip(c: Combatant) -> String:
 		lines.append("%s: %s" % k)
 	for slot in c.trappings:
 		lines.append(gear_text(c.trappings[slot]))
+	if people_text(c.kit_id) != "":
+		lines.append(people_text(c.kit_id))  # step 43f
 	if is_tamed(c):  # step 43d
 		lines.append(wild_text(c))
 		lines.append(Taming.manner_text(c.kit_id))  # step 43e

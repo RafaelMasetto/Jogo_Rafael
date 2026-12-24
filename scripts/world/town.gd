@@ -150,7 +150,7 @@ func refresh_recruits(rng: RandomNumberGenerator, day: int, extra := 0, xp := 0)
 ## Step 43a: the kennel's animals: as many as the settlement's wealth keeps, of the kinds its region has.
 func refresh_kennel(rng: RandomNumberGenerator, day: int) -> void:
 	kennel.clear()
-	var kinds := Pets.sold_in(WorldNames.region_key(region))
+	var kinds := Pets.sold_in(WorldNames.region_key(region), favored_race if kind != "castle" else "")
 	var total: int = kinds.reduce(func(sum, k): return sum + int(Pets.KINDS[k]["stock"]), 0)
 	for i in int(Pets.FOR_SALE[clampi(wealth, 0, Pets.FOR_SALE.size() - 1)]):
 		var at := rng.randi_range(1, total)

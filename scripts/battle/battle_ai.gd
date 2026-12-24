@@ -68,6 +68,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _orc_start(unit)  # step 38g
 	await _goblin_start(unit)  # step 38h
 	await _handler_start(unit)  # step 43a
+	await _animal_start(unit)  # step 43b
 	if unit.resting:
 		return
 	if unit.buried:
@@ -129,6 +130,32 @@ func _handler_start(unit: BattleUnit) -> void:
 		await battle.use_ability(unit, "unleash", null, best)
 	elif unit.pet_unit != null and unit.pet_unit.data.hp <= unit.pet_unit.data.max_hp * HEEL_BELOW and battle.can_use_ability(unit, "call_to_heel"):
 		await battle.use_ability(unit, "call_to_heel", unit.pet_unit)
+
+
+## Step 43b, the breeds before they bite: an elkhound noses about when nobody is known, and bays at the enemy most worth shooting while somebody of its
+## side can shoot; a war hog squeals when more beasts would hear it on the other side than on its own; a sheepdog watches over the friend worst off among
+## those with an enemy beside them.
+func _animal_start(unit: BattleUnit) -> void:
+	if not unit.is_animal() or unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	var foes := battle.known_enemies(unit)
+	if foes.is_empty() and battle.can_use_ability(unit, "nose_down"):
+		await battle.use_ability(unit, "nose_down")
+	if battle.can_use_ability(unit, "bay") and battle.units.any(func(o): return o.team == unit.team and o.is_alive() and bool(o.data.weapon()["ranged"])):
+		var marks := battle.ability_targets(unit, "bay").filter(func(e): return not e.bayed and not e.is_fleeing())
+		if not marks.is_empty():
+			marks.sort_custom(func(a, b): return [BattleGrid.manhattan(a.cell, unit.cell), a.number] < [BattleGrid.manhattan(b.cell, unit.cell), b.number])
+			await battle.use_ability(unit, "bay", marks[0])
+	if battle.can_use_ability(unit, "squeal"):
+		var near := battle.mech.beasts_near(unit)
+		var theirs := near.filter(func(o): return o.team != unit.team and not battle.feels_no_fear(o)).size()
+		if theirs >= 2 and theirs * 2 > near.size():
+			await battle.use_ability(unit, "squeal")
+	if battle.can_use_ability(unit, "watch_over"):
+		var friends := battle.ability_targets(unit, "watch_over").filter(func(o): return _adjacent_enemies(o, o.cell) > 0)
+		if not friends.is_empty():
+			friends.sort_custom(func(a, b): return [float(a.data.hp) / a.data.max_hp, a.number] < [float(b.data.hp) / b.data.max_hp, b.number])
+			await battle.use_ability(unit, "watch_over", friends[0])
 
 
 ## Step 38b, the ants before they fight: the queen calls workers as soon as an enemy is known, marks the one most of the brood can
@@ -418,7 +445,7 @@ func charge_setup(unit: BattleUnit) -> Array:
 	var best := unit.cell
 	var best_worth := 0.0
 	var ways := {}
-	for id in ["charge", "gouging_run", "trample"]:
+	for id in ["charge", "gouging_run", "trample", "run_down"]:
 		if not unit.data.action_ids().has(id) or int(unit.cooldowns.get(id, 0)) > 0 or not battle.can_afford(unit, battle.action_fatigue(unit, id)):
 			continue
 		var steps := battle.move_steps(unit, unit.ap - battle.ability_ap(unit, id), battle.action_fatigue(unit, id))
@@ -442,7 +469,7 @@ func charge_setup(unit: BattleUnit) -> Array:
 
 ## Step 38e: what a charge or a run is worth from where it stands: the longest run at the likeliest prey.
 func _charge_worth(unit: BattleUnit, id: String) -> float:
-	if id != "charge":
+	if id != "charge" and id != "run_down":
 		return 4.0 if run_pick(unit, id) != Battle.NO_CELL else 0.0
 	var most := 0.0
 	for e in battle.known_enemies(unit):
@@ -720,6 +747,10 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
 	if id == "champions_challenge" or id == "loose" or id == "bring_me_its_head":
 		return 0.0  # step 38f: _grave_start's; step 38h: _goblin_start's
+	if id == "bay":
+		return 0.0  # step 43b: _animal_start's
+	if id == "stand_him_off":  # the last thing of a turn, with too little left to bite
+		return 3.0 if target.stood_off == null and not target.is_fleeing() and unit.ap < unit.data.attack_ap() + 3 else 0.0
 	if id == "mark_for_the_brood":
 		return 0.0  # step 38b: _brood_start's
 	if id == "acid_spatter":
@@ -763,6 +794,9 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 	if battle.grievous_min(unit, id) > 0 and target.bleeds_on() and target.bleed_turns <= 0 and avg >= battle.grievous_min(unit, id):
 		score += chance * GameData.BLEED_DAMAGE * GameData.BLEED_TURNS * 0.7  # step 33b-2: a grievous wound bleeds on
 	score += chance * avg
+	if id == "run_down":  # step 43b
+		var path: Array = battle.mech.run_path(unit, target, int(a["range"]))
+		score = (score + chance * path.size() * (2 if target.is_fleeing() else 1) + 2.0) * float(battle.path_risk(unit, path)["p_pass"])
 	if id == "charge" or id == "raiders_rush":  # step 38e: every tile adds to it, if nothing stops it on the way
 		var way: Array = battle.mech.run_path(unit, target, int(a["range"]), battle.mech.rush_end(unit))
 		score = (score + chance * mini(GameData.CHARGE_MAX, way.size()) + 2.0) * float(battle.path_risk(unit, way)["p_pass"])
@@ -807,6 +841,14 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 			"root", "hamstring", "grip":  # step 18b (step 29: the gold ants' grip): worth most against one who must walk to strike, little against an archer
 				if not target.rooted and not target.data.is_object():
 					score += chance * (1.0 if target.data.weapon()["ranged"] else ROOT_VALUE)
+			"hand":  # step 43b: a shot or two that will not come
+				if not target.hand_hurt:
+					score += chance * 7.0
+			"gap":
+				score += chance * (battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE + 5.0)  # (and the hole in their line)
+			"turn":
+				if battle.mech.turn_cell(unit, target) != Battle.NO_CELL:
+					score += chance * (6.0 if battle.mates_beside(target).size() > 0 else 3.0)  # out of their line, toward its own
 			"worry":  # step 43a: worth something against whoever has to walk
 				if not target.worried and not target.rooted:
 					score += chance * (0.5 if target.data.weapon()["ranged"] else 1.5)

@@ -307,10 +307,14 @@ or just open `project.godot` in an installed Godot 4.7.
   rich (from Hard times on); the last two of the four sell Common as well. Prices are the market's. A shop buys only what is of its trade, at the market's half price.
   - **The common market sells Common gear** now, everywhere; one stock in twelve holds a single better piece (seldom a Professional one) at **half again** what a shop asks. It buys everything. Castles' quartermasters sell as they did.
 - **The company's animals** (step 43a, `Pets`, `docs/pets.md`; the owner: war dogs loosed in battle and commanded by the player). A **kennel** sells them, one to four by the settlement's wealth, new ones every 10 days: the
-  **war dog** anywhere (120 gold) and, in the Heartlands, the **bull mastiff** (300), at the prices of the company's standing there. It buys them back for half, and **tends** the company's at once (2 gold a Health).
+  **war dog** anywhere (120 gold) and **one breed a region** (step 43b): the **bull mastiff** in the Heartlands (300), the **elkhound** in the North (260), the **wolfhound** in the West (320), the **steppe sheepdog** in the East (300), the **war hog** in the South (380; it eats for
+  two) and the **caracal** in the Desert (340), at the prices of the company's standing there. It buys them back for half, and **tends** the company's at once (2 gold a Health).
   - **Who leads one**: anybody, **in the usable-item slot**: a quiver or an animal, never both (the quiver goes to the stash). On the Company screen the resting ones stand above the stash with **Lead**; the slot shows the animal, with **Sheet** (its own page: numbers, actions,
     what it gives on the leash) and **Rest** (to the wagon). There is no limit to how many the company has; each eats 1 food a night, before the beasts of burden, and unfed does not heal. They heal by days as people do, and at an inn. They earn no XP yet (43c).
-  - **On the leash**: each **war dog** led (three at most count) makes the night watch 6% likelier to see a band coming; a **mastiff** makes free attacks at its handler 10% less sure. One of the winged cannot fly with one at the heel.
+  - **On the leash**: each **war dog** led (three at most count) makes the night watch 6% likelier to see a band coming; a **mastiff** makes free attacks at its handler 10% less sure; an **elkhound** lets its handler see a tile farther, a **wolfhound** gives them 10 Initiative, a **sheepdog** 5 Defense (against shots too), a **war hog** keeps anything from pushing them, and with a
+    **caracal** they are seen from a tile nearer when they lie low. One of the winged cannot fly with one at the heel.
+  - **Collars and coats** (step 43b, `Pets.GEAR`): a kennel sells them for each animal, which wears them from then on, one collar and one coat: a spiked collar (90: Defense +5, beasts 10% less sure of hitting it) or a brass-bound one (80: Resolve +10); a quilted coat (110: armor +10), boiled
+    leather (230: armor +22, Initiative -6) or, for the mastiff and the war hog, mail (480: armor +38, Initiative -14). Half of what it wore is taken off the price of the next.
   - **To a band, a led animal is half a fighter** (`Game.strength_in_numbers`): warbands grow by it.
 - **Finding a place**: the map's tooltip says a settlement's wealth and what it has **once the company has been there**; before that, only what it was told. In a tavern, **Ask the way** names the nearest settlement with
   what this one lacks, for nothing, and the map remembers it.
@@ -1539,6 +1543,7 @@ and how many blows it holds (step 19e).
 - Version 35 gave the fighting styles theirs (step 18c), the same way: the points back, a new pool.
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
+- Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
 - Version 70 brings the arms shops (step 42b): a settlement's `"shops"` (what each has laid out, and since when) and its market's `"find"`. An older save's shops lay out their first stock on the next visit.
 - Version 69 brings the company's animals (step 43a): a fighter's `"pet"`, the resting `"pets"`, a settlement's `"kennel"` and `"kennel_day"`. Older saves have none; their kennels fill at the first visit.
 - Version 68 gives settlements their wealth and the places drawn for them (step 42a): each has its `"wealth"`, `"facilities"` and `"heard"`. An older save draws them from its land when it loads, the same every time; about half its towns lose their surgeon.
@@ -1847,7 +1852,12 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   under the orders of its handler's player. **Call to heel** (2 AP, the animal next to them) takes it off again, as hurt and as tired as it was, to be loosed later. The slot stays taken until it dies.
   - **War dog**: *Worry the heels*, a bite for 70% that makes the target's next step cost 2 AP more; *Fetch* (4 AP), runs to a fallen enemy within 5 and back with their weapon, for its handler's bag (that weapon is no loot then); *Underfoot*, enemies next to it are 10% less sure
     against anybody else. **Bull mastiff**: *Take the arm*, a bite for 60% that holds (no step) and makes the held one 15% less sure; *To the knees*, only on one it holds: off balance, and the next blow lands on the head; *Dead weight*, only a wound, or
-    being pushed off, opens its jaws. Both: *Faithful*, below.
+    being pushed off, opens its jaws. All of them: *Faithful*, below.
+  - **The breeds** (step 43b), each with two actions and a passive no other fighter has. **Elkhound**: *Bay*, an enemy it sees within 6 is seen by all until the end of their next turn, and shots at them are 10% surer; *Nose down*, finds everybody hidden within 6; *Smells the grave*, no fear of the
+    undead and 2 more damage to them. **Wolfhound**: *Run down*, up to 6 tiles straight at an enemy, 1 more damage a tile, 2 to who flees; *Turn the quarry*, half the damage and the target a tile toward its handler; *Long legs*, two free tiles a turn. **Steppe sheepdog**: *Watch over* a friend within 2:
+    the first enemy to strike them by hand is bitten at once, if it can get to him in 3 tiles; *Stand him off*: until the end of his next turn he cannot step up to the one it guards and is 10% less sure; *Thick ruff*, the first wound of a round halved. **War hog**: *Shoulder a gap*, shoves an enemy (and
+    their neighbour, if need be) aside and takes their ground, 40% of the damage and AP lost; *Squeal*, every other beast within 3 tests its nerve, the company's too; *Lard*, no blow costs it AP. **Caracal**: *Over their heads*, a leap of 3 over whoever is in the way, 25% likelier to the head; *Go for the
+    hand*, an archer or thrower it hits cannot shoot on their next turn; *Lies flat*, loosed beside cover it begins hidden.
   - **It falls: it is dead**, no throw and no injury. Its handler alone tests their nerve, and mourns it after (mood -8). **Its handler falls**: it tests its nerve, hard (one on the leash tears loose beside them first), and if it holds it is 10% surer of whoever did it; after the battle it goes with the wagon.
   - **A retreat** leaves behind one that is loose and not next to its handler (mood -5); a defeat loses them all. Animals alone hold no field: the last of the people down, the battle is lost.
   - Fighters played by the AI loose theirs when an enemy is within 8 tiles, and call one back under 35% Health. It never fetches.
@@ -3030,7 +3040,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--company-race=R`: (standalone battle) the whole company of one people (`centaur`...); with `--new-game`, those `--company-size` adds
 - `--company-size=N`: (standalone battle) the company has N people (1 to 200), the five backgrounds over again; with `--new-game`, a campaign that begins with N (step 44b) (step 23e;
   `tools\balance_runs.ps1 -CompanySize 8`)
-- `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
+- `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`, `elkhound`, `wolfhound`, `steppe_sheepdog`, `war_hog`, `caracal`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
   first member's (step 43a)
 - `--open-menu=muster[:FACTION]`: the window to choose who fights a band of that faction; in battle, `--open-menu=own`, the one that hands fighters to the AI (step 44d)
 - `--band-size=KIND`: (standalone battle) the enemies are as many as a band of that size against this company (`stragglers`, `small`, `even`,

@@ -1031,6 +1031,67 @@ const WEAPONS := {
 		"actions": ["bite", "take_the_arm", "to_his_knees"],
 		"desc": "Jaws made to pin a bull.",
 	},
+	"hound_bite": {
+		"name": "Bite",
+		"family": "natural",
+		"min_dmg": 9, "max_dmg": 13,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "", "actions": ["bite", "bay", "nose_down"],
+		"desc": "Teeth that have held an elk.",
+	},
+	"long_bite": {
+		"name": "Slashing bite",
+		"family": "natural",
+		"min_dmg": 9, "max_dmg": 14,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "", "actions": ["bite", "run_down", "turn_the_quarry"],
+		"desc": "Long jaws made to catch what runs.",
+	},
+	"fold_bite": {
+		"name": "Deep bite",
+		"family": "natural",
+		"min_dmg": 9, "max_dmg": 13,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "", "actions": ["bite", "watch_over", "stand_him_off"],
+		"desc": "It bites once, and means it.",
+	},
+	"hog_tusks": {
+		"name": "Tusks",
+		"family": "natural",
+		"min_dmg": 12, "max_dmg": 17,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "", "actions": ["bite", "shoulder_a_gap", "squeal"],
+		"desc": "Sharpened, and tipped with iron.",
+	},
+	"cat_claws": {
+		"name": "Claws",
+		"family": "natural",
+		"kind": "cut",
+		"min_dmg": 8, "max_dmg": 13,
+		"ap": 4,
+		"min_range": 1, "max_range": 1,
+		"hit_bonus": 5,
+		"ranged": false,
+		"natural": true,
+		"price": 0, "sprite": "", "actions": ["bite", "over_their_heads", "go_for_the_hand"],
+		"desc": "Four hooks on each paw, never blunted by walking.",
+	},
 	"warg_bite": {
 		"name": "Crushing bite",
 		"family": "natural",
@@ -2404,6 +2465,57 @@ const KITS := {
 		"art": ["bull_mastiff"],
 		"look": {},
 	},
+	# Step 43b: one breed a region. Their looks are the first two dogs' recoloured until their own are painted (art_source/gemini/pets_prompts.md).
+	"elkhound": {
+		"title": "Elkhound", "plural": "Elkhounds", "race": "beast",
+		"right_hand": "hound_bite", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [115, 130], "stats": {"max_hp": [32, 38], "melee_skill": [54, 60], "ranged_skill": [0, 0], "melee_defense": [12, 16],
+			"ranged_defense": [12, 16], "initiative": [108, 122], "resolve": [60, 68]},
+		"natural_armor": 20, "loot": 0, "skills": ["smells_the_grave", "faithful"],
+		"art": ["elkhound"],
+		"look": {},
+	},
+	"wolfhound": {
+		"title": "Wolfhound", "plural": "Wolfhounds", "race": "beast",
+		"right_hand": "long_bite", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [115, 130], "stats": {"max_hp": [34, 40], "melee_skill": [56, 62], "ranged_skill": [0, 0], "melee_defense": [14, 18],
+			"ranged_defense": [14, 18], "initiative": [124, 140], "resolve": [52, 60]},
+		"natural_armor": 12, "loot": 0, "skills": ["long_legs", "faithful"],
+		"art": ["wolfhound"],
+		"look": {},
+	},
+	"steppe_sheepdog": {
+		"title": "Steppe sheepdog", "plural": "Steppe sheepdogs", "race": "beast",
+		"right_hand": "fold_bite", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [115, 130], "stats": {"max_hp": [42, 50], "melee_skill": [52, 58], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+			"ranged_defense": [10, 14], "initiative": [88, 100], "resolve": [66, 74]},
+		"natural_armor": 30, "loot": 0, "skills": ["thick_ruff", "faithful"],
+		"art": ["steppe_sheepdog"],
+		"look": {},
+	},
+	"war_hog": {
+		"title": "War hog", "plural": "War hogs", "race": "beast",
+		"right_hand": "hog_tusks", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [105, 120], "stats": {"max_hp": [52, 60], "melee_skill": [52, 58], "ranged_skill": [0, 0], "melee_defense": [2, 6],
+			"ranged_defense": [4, 8], "initiative": [76, 90], "resolve": [58, 66]},
+		"natural_armor": 35, "loot": 0, "skills": ["lard", "faithful"],
+		"art": ["war_hog"],
+		"look": {},
+	},
+	"caracal": {
+		"title": "Caracal", "plural": "Caracals", "race": "beast",
+		"right_hand": "cat_claws", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [100, 115], "stats": {"max_hp": [24, 30], "melee_skill": [58, 64], "ranged_skill": [0, 0], "melee_defense": [20, 24],
+			"ranged_defense": [18, 22], "initiative": [126, 144], "resolve": [50, 58]},
+		"natural_armor": 5, "loot": 0, "skills": ["lies_flat", "faithful"],
+		"art": ["caracal"],
+		"look": {},
+	},
 	"wolf": {
 		"title": "Wolf", "plural": "Wolves", "race": "beast",
 		"right_hand": "bite", "chest": "", "head": "",
@@ -2785,6 +2897,7 @@ const BEAST_LOOK_NAMES := {
 	"wolf_dire": "Dire wolf", "wolf_dire_tawny": "Old dire wolf", "wolf_dire_pale": "Pale dire wolf", "spider_spitting": "Spitting spider",
 	"spiderling": "Spiderling",  # step 38d
 	"war_dog": "War dog", "bull_mastiff": "Bull mastiff",  # step 43a
+	"elkhound": "Elkhound", "wolfhound": "Wolfhound", "steppe_sheepdog": "Steppe sheepdog", "war_hog": "War hog", "caracal": "Caracal",  # step 43b
 	"boar_brown": "Wild boar", "boar_black": "Black boar", "boar_grizzled": "Grizzled boar", "boar_red": "Red boar",  # step 26
 	"boar_great": "Great boar", "boar_great_black": "Black great boar", "boar_razorback": "Razorback", "boar_white": "White boar",
 	"ant_gold": "Gold ant", "ant_red": "Red gold ant", "ant_soldier": "Gold-ant soldier", "ant_queen": "Gold-ant queen",  # step 29
@@ -3848,6 +3961,11 @@ const SKILLS := {
 	# Step 23e: the beasts' (their kits' "skills").
 	"underfoot": {"branch": "beast", "tier": 1, "name": "Underfoot", "desc": "Always between somebody's legs: the enemies next to it are 10% less sure of hitting anybody else."},  # step 43a
 	"dead_weight": {"branch": "beast", "tier": 1, "name": "Dead weight", "desc": "Whoever it holds strikes 15% less surely, and neither a daze nor a stumble makes it let go: only a wound, or being pushed off, does."},
+	"smells_the_grave": {"branch": "beast", "tier": 1, "name": "Smells the grave", "desc": "The undead never shake it, and its bite does 2 more damage to them."},  # step 43b
+	"long_legs": {"branch": "beast", "tier": 1, "name": "Long legs", "desc": "The first two tiles it moves each turn cost no AP.", "mods": {"free_steps": 2}},
+	"thick_ruff": {"branch": "beast", "tier": 1, "name": "Thick ruff", "desc": "The first wound it takes in each round is half as deep."},
+	"lard": {"branch": "beast", "tier": 1, "name": "Lard", "desc": "No blow ever costs it AP: it is neither dazed nor knocked off balance."},
+	"lies_flat": {"branch": "beast", "tier": 1, "name": "Lies flat", "desc": "Loosed beside a tree or a rock, it begins hidden there, until it strikes, moves or is found."},
 	"faithful": {"branch": "beast", "tier": 1, "name": "Faithful", "desc": "When its handler falls and it keeps its nerve, it is 10% surer of hitting whoever did it."},
 	"pack_hunter": {"branch": "beast", "tier": 1, "name": "Pack hunter", "desc": "+10 to hit when another of its pack is already next to the prey.", "mods": {"flank_hit": 10}},
 	"venom": {"branch": "beast", "tier": 1, "name": "Venom", "desc": "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
@@ -4042,6 +4160,16 @@ const ACTIONS := {
 	"worry_the_heels": {"name": "Worry the heels", "short": "Worry", "kind": "attack", "reach": "weapon", "damage": 0.7, "on_hit": "worry", "cooldown": 1, "fatigue_extra": 2, "motion": "harry", "icon": "hamstring"},
 	"fetch": {"name": "Fetch", "short": "Fetch", "kind": "step", "ap": 4, "fatigue": 6, "cooldown": 2, "icon": "circle_the_prey"},
 	"take_the_arm": {"name": "Take the arm", "short": "Arm", "kind": "attack", "reach": "weapon", "damage": 0.6, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "hamstring", "icon": "lock_jaws"},
+	"bay": {"name": "Bay", "short": "Bay", "kind": "attack", "reach": "sight", "range": 6, "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "icon": "call_the_hunt"},  # step 43b
+	"nose_down": {"name": "Nose down", "short": "Nose", "kind": "shout", "ap": 4, "fatigue": 4, "cooldown": 2, "icon": "circle_the_prey"},
+	"run_down": {"name": "Run down", "short": "Run", "kind": "attack", "reach": "charge", "range": 6, "ap": 5, "cooldown": 2, "fatigue_extra": 6, "icon": "charge"},
+	"turn_the_quarry": {"name": "Turn the quarry", "short": "Turn", "kind": "attack", "reach": "weapon", "damage": 0.5, "on_hit": "turn", "cooldown": 1, "fatigue_extra": 2, "icon": "harry"},
+	"watch_over": {"name": "Watch over", "short": "Watch", "kind": "ally", "range": 2, "ap": 3, "fatigue": 0, "icon": "shield_the_brood"},
+	"stand_him_off": {"name": "Stand him off", "short": "Stand off", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 2, "icon": "dread_howl"},
+	"shoulder_a_gap": {"name": "Shoulder a gap", "short": "Gap", "kind": "attack", "reach": "adjacent", "needs": "gap", "ap": 5, "damage": 0.4, "on_hit": "gap", "throws_back": true, "cooldown": 2, "fatigue_extra": 4, "icon": "shoulder_barge"},
+	"squeal": {"name": "Squeal", "short": "Squeal", "kind": "shout", "ap": 4, "fatigue": 6, "cooldown": 3, "icon": "dread_howl"},
+	"over_their_heads": {"name": "Over their heads", "short": "Leap", "kind": "attack", "reach": "leap", "range": 3, "ap": 5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 4, "icon": "pounce"},
+	"go_for_the_hand": {"name": "Go for the hand", "short": "Hand", "kind": "attack", "reach": "weapon", "needs": "shooter", "damage": 0.6, "on_hit": "hand", "cooldown": 1, "fatigue_extra": 2, "icon": "hamstring"},
 	"to_his_knees": {"name": "To the knees", "short": "Knees", "kind": "attack", "reach": "weapon", "needs": "my_hold", "damage": 0.5, "on_hit": "knees", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
@@ -4371,6 +4499,16 @@ const FETCH_TILES := 5
 const ARM_LESS := 15
 const UNDERFOOT_LESS := 10
 const FAITHFUL_HIT := 10
+## Step 43b, the breeds. How much surer shots are at whom an elkhound bays at; how far it noses out the hidden; its bite's damage more to the undead. Damage a
+## tile a wolfhound runs adds (twice that to whoever flees). How far a sheepdog runs to bite whoever strikes the one it watches over; how much less surely he
+## strikes whom it stands off. How far a war hog's squeal reaches.
+const BAY_HIT := 10
+const NOSE_RANGE := 6
+const GRAVE_DAMAGE := 2
+const RUN_DAMAGE := 1
+const WATCH_TILES := 3
+const STAND_OFF_LESS := 10
+const SQUEAL_RANGE := 3
 const HANDLER_FELL := -10
 ## Step 38a, the shared mechanics of the monsters' kits (docs/monster_kits.md, Battle.mech). The leaders' auras, by the passive
 ## that gives each: whom it reaches ("kin", see kin_of; never the leader itself) within "range" tiles, and what it does: "hit",
@@ -4815,6 +4953,8 @@ static func kind_word(kind: String) -> String:
 static func skill_name(id: String) -> String:
 	if id == "from_hiding":
 		return Loc.t("from hiding")  # step 36b, among the parts of the odds
+	if Pets.GEAR.has(id):
+		return Pets.gear_name(id)  # step 43b: the same
 	if not SKILLS.has(id) and ACTIONS.has(id):
 		return action_name(id)  # step 38b: what an action left on someone, among the parts of the odds
 	var name := str(SKILLS.get(id, {}).get("name", ""))

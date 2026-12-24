@@ -3905,9 +3905,11 @@ func _test_kennel() -> void:
 		for p in town.kennel:
 			kinds[p.kit_id] = true
 	_check(kinds.size() == 2, "in the Heartlands, war dogs and mastiffs")
-	town.region = WorldState.Region.NORTH
-	town.refresh_kennel(Game.rng, Game.day())
-	_check(town.kennel.all(func(p): return p.kit_id == "war_dog"), "in the North, only war dogs so far")
+	for key in WorldNames.REGION_KEYS:  # step 43b
+		_check(Pets.sold_in(key).size() == 2 and Pets.sold_in(key)[0] == "war_dog", "%s: war dogs and a breed of its own (%s)" % [key, Pets.sold_in(key)])
+	town.kennel = [Pets.make("war_dog", Game.rng), Pets.make("war_dog", Game.rng, ["Bruno"]), Pets.make("elkhound", Game.rng), Pets.make("war_dog", Game.rng)]
+	for i in 4:
+		town.kennel[i].display_name = ["Ula", "Vik", "Wim", "Xan"][i]
 	Game.town_rep[town.id] = 0
 	Game.town_rep = {}
 	Game.gold = 1000
@@ -3944,6 +3946,12 @@ func _test_kennel() -> void:
 	_check(first.hungry_days > 0, "without food it goes hungry")
 	_feed()
 	first.hp = 5
+	# Step 43b: a collar and a coat, one of each, half of the old one's worth back.
+	Game.gold = 10000
+	_check(Game.dress_pet(town, first, "quilted_coat") and first.trappings == {"coat": "quilted_coat"} and Game.gold == 10000 - 110, "a quilted coat")
+	_check(Game.pet_gear_price(town, first, "leather_coat") == 230 - 55 and Game.dress_pet(town, first, "leather_coat") and first.trappings["coat"] == "leather_coat", "a better one, half of the first taken off")
+	_check(not Game.dress_pet(town, first, "leather_coat") and not Game.dress_pet(town, first, "mail_coat"), "not twice, nor mail on a war dog")
+	_check(Requests.carry_out("dress_pet", {"town": town.id, "id": first.display_name, "gear": "brass_collar"}) and first.trappings.size() == 2, "asked for by a friend")
 	Game.gold = 10000
 	var cost := Game.mend_pets_cost(town)
 	_check(cost == ceili((first.max_hp - 5) * Pets.MEND_PRICE) and Game.mend_pets(town) and first.hp == first.max_hp and Game.gold == 10000 - cost, "the kennel tends it at once (%d gold)" % cost)
@@ -3989,6 +3997,7 @@ func _test_kennel() -> void:
 	var ours := Game.pets.size()
 	(hud._modal_box.find_child("BuyPet_0", true, false) as Button).pressed.emit()
 	_check(Game.pets.size() == ours + 1 and hud.place_open == "kennel", "bought from its page, which stays open")
+	_check(hud._modal_box.find_child("Dress_spiked_collar", true, false) != null, "collars and coats for each of the company's")  # step 43b
 	(hud._modal_box.find_child("SellPet_0", true, false) as Button).pressed.emit()
 	_check(Game.pets.size() == ours, "and sold there")
 	var audit := preload("res://tests/tooltip_audit.gd")

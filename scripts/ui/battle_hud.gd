@@ -699,6 +699,14 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Led by %s") % u.handler.data.display_name)
 	if u.worried:
 		parts.append(tr("A dog at the heels: the next step costs %d AP more") % GameData.WORRY_AP)
+	if u.bayed:  # step 43b
+		parts.append(tr("Bayed at: seen by all, and shots at them are %d%% surer") % GameData.BAY_HIT)
+	if u.hand_hurt:
+		parts.append(tr("Claws in the hand: no shot and no throw until the end of their next turn"))
+	if u.stood_off != null:
+		parts.append(tr("Stood off: cannot step up to %s, and strikes %d%% less surely") % [u.stood_off.data.display_name, GameData.STAND_OFF_LESS])
+	if u.watching != null:
+		parts.append(tr("Watches over %s: the first to strike them is bitten") % u.watching.data.display_name)
 	if u.kneeling:
 		parts.append(tr("On their knees: the next blow lands on the head"))
 	if u.parrying:

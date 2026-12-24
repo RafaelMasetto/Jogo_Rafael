@@ -9,6 +9,11 @@ extends RefCounted
 const KINDS := {
 	"war_dog": {"price": 120, "eats": 1, "stock": 3},
 	"bull_mastiff": {"price": 300, "eats": 1, "regions": ["heartlands"], "stock": 2},
+	"elkhound": {"price": 260, "eats": 1, "regions": ["north"], "stock": 2},  # step 43b: one breed a region
+	"wolfhound": {"price": 320, "eats": 1, "regions": ["west"], "stock": 2},
+	"steppe_sheepdog": {"price": 300, "eats": 1, "regions": ["east"], "stock": 2},
+	"war_hog": {"price": 380, "eats": 2, "regions": ["south"], "stock": 2},
+	"caracal": {"price": 340, "eats": 1, "regions": ["desert"], "stock": 2},
 }
 const NAMES := ["Bruno", "Argus", "Greta", "Odo", "Mira", "Tusk", "Fenn", "Hilda", "Boris", "Nero", "Dagna", "Rollo", "Vesna", "Garm", "Brisa",
 	"Toro", "Skadi", "Ugo", "Petra", "Ruff", "Ansa", "Balder", "Cora", "Drago", "Elka", "Grim", "Isolda", "Knut", "Lupa", "Mastro"]
@@ -23,6 +28,22 @@ const MEND_PRICE := 2.0
 const WATCH := 6
 const WATCH_DOGS := 3
 const GUARD := 10
+## Step 43b: an elkhound's, tiles its handler sees farther; a wolfhound's, their Initiative; a sheepdog's, their Defense; a caracal's, tiles nearer from which
+## they are seen lying low. A war hog's: nothing pushes them.
+const KEEN := 1
+const QUICK := 10
+const SHIELDING := 5
+const QUIET := 1
+## Step 43b: collars and coats, bought at a kennel for one animal and worn by it from then on, one of each "slot". "armor" (on top of its hide), "defense",
+## "initiative", "resolve": added; "beasts": how much less sure beasts are of hitting it; "only": the kinds strong enough to carry it.
+const GEAR := {
+	"spiked_collar": {"slot": "collar", "price": 90, "name": "Spiked collar", "defense": 5, "beasts": 10},
+	"brass_collar": {"slot": "collar", "price": 80, "name": "Brass-bound collar", "resolve": 10},
+	"quilted_coat": {"slot": "coat", "price": 110, "name": "Quilted coat", "armor": 10},
+	"leather_coat": {"slot": "coat", "price": 230, "name": "Boiled leather coat", "armor": 22, "initiative": -6},
+	"mail_coat": {"slot": "coat", "price": 480, "name": "Mail coat", "armor": 38, "initiative": -14, "only": ["bull_mastiff", "war_hog"]},
+}
+const GEAR_SLOTS := ["collar", "coat"]
 const FELL_MOOD := -8
 const LOST_MOOD := -5
 
@@ -48,6 +69,51 @@ static func sold_in(region_key: String) -> Array:
 	return KINDS.keys().filter(func(k): return not KINDS[k].has("regions") or KINDS[k]["regions"].has(region_key))
 
 
+# ------------------------------------------------------------------ collars and coats (step 43b)
+
+static func gear_fits(id: String, c: Combatant) -> bool:
+	return GEAR.has(id) and is_pet(c) and (not GEAR[id].has("only") or GEAR[id]["only"].has(c.kit_id))
+
+
+## What its collar and coat add to a number ("armor", "defense", "initiative", "resolve", "beasts").
+static func gear_sum(c: Combatant, key: String) -> int:
+	var n := 0
+	for slot in c.trappings:
+		n += int(GEAR[c.trappings[slot]].get(key, 0))
+	return n
+
+
+static func gear_worth(c: Combatant) -> int:
+	return c.trappings.values().reduce(func(sum, id): return sum + int(GEAR[id]["price"]), 0)
+
+
+static func gear_name(id: String) -> String:
+	return Loc.t(str(GEAR[id]["name"]))
+
+
+## What a collar or a coat does: "Quilted coat: armor +10."
+static func gear_text(id: String) -> String:
+	var g: Dictionary = GEAR[id]
+	var parts: Array = []
+	for pair in [["armor", Loc.t("armor %+d")], ["defense", Loc.t("Defense %+d")], ["resolve", Loc.t("Resolve %+d")], ["initiative", Loc.t("Initiative %+d")]]:
+		if g.has(pair[0]):
+			parts.append(pair[1] % int(g[pair[0]]))
+	if g.has("beasts"):
+		parts.append(Loc.t("beasts are %d%% less sure of hitting it") % int(g["beasts"]))
+	return "%s: %s." % [gear_name(id), ", ".join(parts)] + (" " + Loc.t("Only for: %s.") % ", ".join(g["only"].map(func(k): return kind_name(k).to_lower())) if g.has("only") else "")
+
+
+## What a save says it wears: only what exists, in its own slot, and fits it.
+static func clean_gear(d, c: Combatant) -> Dictionary:
+	var out := {}
+	if d is Dictionary:
+		for slot in d:
+			var id := str(d[slot])
+			if GEAR_SLOTS.has(str(slot)) and gear_fits(id, c) and str(GEAR[id]["slot"]) == str(slot):
+				out[str(slot)] = id
+	return out
+
+
 static func eats(c: Combatant) -> int:
 	return int(KINDS.get(c.kit_id, {}).get("eats", 1))
 
@@ -62,6 +128,16 @@ static func desc(kit_id: String) -> String:
 			return Loc.t("Whatever its mother met on the road: rough-coated, quick and willing. Cheap, useful, and it asks no questions.")
 		"bull_mastiff":
 			return Loc.t("Bred in the Heartlands to pin a bull by the nose until the butcher came. It takes hold, and does not let go.")
+		"elkhound":
+			return Loc.t("A grey spitz of the North, tail curled tight, that will stand a bull elk off until the hunters come, and tell the whole valley where.")
+		"wolfhound":
+			return Loc.t("Tall, rough and silent, out of the West: kings gave them to kings. Nothing on four legs or two outruns it for long.")
+		"steppe_sheepdog":
+			return Loc.t("White as its flock, so the wolf finds it too late. In the East it is raised among the lambs, and thinks whoever leads it is one.")
+		"war_hog":
+			return Loc.t("The South's answer to every wall of shields: three hundredweight of bad temper with iron on its tusks. Elephants have run from one.")
+		"caracal":
+			return Loc.t("The Desert's tufted cat, flown at birds from the wrist of princes. It obeys because it has thought it over.")
 	return ""
 
 
@@ -72,6 +148,16 @@ static func leash_text(kit_id: String) -> String:
 			return Loc.t("On the leash: the night watch is %d%% likelier to see a band coming (for up to %d such dogs).") % [WATCH, WATCH_DOGS]
 		"bull_mastiff":
 			return Loc.t("On the leash: free attacks at its handler are %d%% less sure.") % GUARD
+		"elkhound":
+			return Loc.t("On the leash: its handler sees %d tile farther.") % KEEN
+		"wolfhound":
+			return Loc.t("On the leash: its handler has %d more Initiative.") % QUICK
+		"steppe_sheepdog":
+			return Loc.t("On the leash: its handler has %d more Defense, against shots too.") % SHIELDING
+		"war_hog":
+			return Loc.t("On the leash: nothing pushes its handler off their tile.")
+		"caracal":
+			return Loc.t("On the leash: its handler, lying low, is seen only from %d tile nearer.") % QUIET
 	return ""
 
 
@@ -109,6 +195,26 @@ static func action_text(id: String) -> String:
 				roundi(float(GameData.ACTIONS[id]["damage"]) * 100.0), GameData.ARM_LESS]
 		"to_his_knees":
 			return Loc.t("Only on somebody it holds: drags them down, off balance, and the next blow that hits them lands on the head.")
+		"bay":
+			return Loc.t("Bays at an enemy it sees within %d tiles: until the end of their next turn the whole company sees them, fog or not, and shots at them are %d%% surer.") % [int(GameData.ACTIONS[id]["range"]), GameData.BAY_HIT]
+		"nose_down":
+			return Loc.t("Finds every enemy hidden within %d tiles, by the nose: they are seen until the end of their next turn, and lie low no longer.") % GameData.NOSE_RANGE
+		"run_down":
+			return Loc.t("Runs up to %d tiles in a straight line at an enemy and bites: each tile it ran adds %d damage, twice that to one who flees. Free attacks, a levelled spear or anything in the way stop it.") % [int(GameData.ACTIONS[id]["range"]), GameData.RUN_DAMAGE]
+		"turn_the_quarry":
+			return Loc.t("Snaps at a flank, for %d%% of the damage: a hit drives the target one tile toward its handler, or straight back when they are not on the field.") % roundi(float(GameData.ACTIONS[id]["damage"]) * 100.0)
+		"watch_over":
+			return Loc.t("Watches over a friend within %d tiles: until its next turn, the first enemy who strikes them by hand is bitten at once, if it can get to him in %d tiles.") % [int(GameData.ACTIONS[id]["range"]), GameData.WATCH_TILES]
+		"stand_him_off":
+			return Loc.t("Growls at an enemy next to it: until the end of his next turn he cannot step up to the one it guards (whom it watches over, or its handler), and strikes %d%% less surely.") % GameData.STAND_OFF_LESS
+		"shoulder_a_gap":
+			return Loc.t("Shoves an enemy aside, for %d%% of the damage, and takes their ground: a hit moves them a tile to one side, their neighbour with them if need be, and costs them AP. It needs room at one end of the line.") % roundi(float(GameData.ACTIONS[id]["damage"]) * 100.0)
+		"squeal":
+			return Loc.t("Every other beast within %d tiles tests its nerve, the company's own too.") % GameData.SQUEAL_RANGE
+		"over_their_heads":
+			return Loc.t("Leaps up to %d tiles, over whoever is in the way, onto an enemy, with no free attack, and claws at the face: %d%% likelier to land on the head. It needs a free tile beside its prey.") % [int(GameData.ACTIONS[id]["range"]), int(GameData.ACTIONS[id]["head_hit"])]
+		"go_for_the_hand":
+			return Loc.t("Only at somebody with a bow, a crossbow or something to throw, for %d%% of the damage: a hit, and they cannot shoot or throw until the end of their next turn.") % roundi(float(GameData.ACTIONS[id]["damage"]) * 100.0)
 	return ""
 
 
@@ -117,6 +223,8 @@ static func tip(c: Combatant) -> String:
 	var lines: Array = ["%s, %s" % [c.display_name, kind_name(c.kit_id)], desc(c.kit_id), numbers(c), leash_text(c.kit_id)]
 	for k in knacks(c):
 		lines.append("%s: %s" % k)
+	for slot in c.trappings:
+		lines.append(gear_text(c.trappings[slot]))
 	lines.append(Loc.t("Eats %d food a night. If it falls, it is dead.") % eats(c))
 	return "\n".join(lines)
 
@@ -144,6 +252,7 @@ static func from_dict(d) -> Combatant:
 	var c := Combatant.from_dict(d)
 	if c != null:
 		c.pet = null
+		c.trappings = clean_gear(d.get("trappings"), c)
 		c.hp = clampi(c.hp, 1, c.max_hp)
 		var looks: Array = GameData.KITS[c.kit_id]["art"]
 		if not looks.has(c.look_id):

@@ -220,6 +220,13 @@ var avenges: BattleUnit = null
 ## Step 43a: a dog at the heels (the next step costs GameData.WORRY_AP more), and brought to the knees by a mastiff (the next blow lands on the head).
 var worried := false
 var kneeling := false
+## Step 43b, the breeds. Bayed at by an elkhound, a paw's claws in the hand (no shot), growled off by a sheepdog (from whom it guards): until the end of
+## its next turn. A sheepdog's: whom it watches over, until its next turn. The last round a thick ruff took the first wound.
+var bayed := false
+var hand_hurt := false
+var stood_off: BattleUnit = null
+var watching: BattleUnit = null
+var ruff_round := -1
 var rallied_by: BattleUnit = null
 var brood_marked_until := 0
 var alarmed_round := -1

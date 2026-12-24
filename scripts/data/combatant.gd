@@ -60,6 +60,8 @@ var bag: Array = []
 ## Step 43a: the animal they lead (Pets), in place of a usable item; null: none. "at_heel": in the battle being fought it is on the leash (not saved).
 var pet: Combatant = null
 var at_heel := false
+## Step 43b, an animal's: its collar and its coat (Pets.GEAR): slot -> id.
+var trappings := {}
 
 var level := 1
 var xp := 0
@@ -600,7 +602,7 @@ func total_armor() -> int:
 		worn += int(GameData.item(id).get("armor", 0))
 	if knows("iron_hide"):  # step 20a-3: the pieces' points 15% more (step 35a: less as the Load leaves heavy)
 		worn = roundi(worn * iron_hide_share())
-	return worn + natural + skill_mod("armor")
+	return worn + natural + skill_mod("armor") + (0 if trappings.is_empty() else Pets.gear_sum(self, "armor"))
 
 
 ## Step 19b: the fatigue of everything worn and held, summed over every slot (weapons and shields too; accessories
@@ -643,12 +645,17 @@ func gear_bonus(stat: String) -> int:
 ## Initiative used in battle: the base plus skills and accessories. (Since step 19b the gear no longer takes any off;
 ## the fatigue built up in a battle will, in 19c.)
 func current_initiative() -> int:
-	return initiative + skill_mod("initiative") + gear_bonus("initiative")
+	return initiative + skill_mod("initiative") + gear_bonus("initiative") + (Pets.QUICK if heel() == "wolfhound" else 0) + (0 if trappings.is_empty() else Pets.gear_sum(self, "initiative"))
 
 
 ## Resolve for morale checks: the stat plus skills that depend on the gear (Unyielding) and accessories.
 func current_resolve() -> int:
-	return resolve + skill_mod("resolve") + gear_bonus("resolve")
+	return resolve + skill_mod("resolve") + gear_bonus("resolve") + (0 if trappings.is_empty() else Pets.gear_sum(self, "resolve"))
+
+
+## Step 43b: the kind of the animal at their heel in this battle ("": none, or loosed): what it gives while there (Pets.leash_text).
+func heel() -> String:
+	return pet.kit_id if at_heel and pet != null else ""
 
 
 ## Step 21b: the stat as the Company screen shows it (Defense with the shield and skills, Initiative and Resolve with skills
@@ -768,7 +775,7 @@ func shield_defense(ranged: bool) -> int:
 ## Total defense against an attack: the stat plus the shield and skills.
 func defense(ranged: bool) -> int:
 	return (ranged_defense if ranged else melee_defense) + shield_defense(ranged) \
-		+ skill_mod("ranged_defense" if ranged else "defense")
+		+ skill_mod("ranged_defense" if ranged else "defense") + (Pets.SHIELDING if heel() == "steppe_sheepdog" else 0) + (0 if trappings.is_empty() else Pets.gear_sum(self, "defense"))
 
 
 func is_two_handed() -> bool:
@@ -912,6 +919,8 @@ func sight_parts() -> Array:
 		parts.append([GameData.background_name(background_id, is_female()), GameData.SIGHT_LOOKOUT])
 	if knows("eagle_eye"):
 		parts.append([GameData.skill_name("eagle_eye"), GameData.SIGHT_EAGLE_EYE])
+	if heel() == "elkhound":
+		parts.append([Pets.kind_name("elkhound"), Pets.KEEN])  # step 43b
 	return parts
 
 
@@ -2171,6 +2180,8 @@ func to_dict() -> Dictionary:
 	d["bag"] = bag.map(func(e): return {"id": str(e["id"]), "lost": int(e.get("lost", 0))})  # step 23h-1 (save version 46)
 	if pet != null:
 		d["pet"] = pet.to_dict()  # step 43a (save version 69)
+	if not trappings.is_empty():
+		d["trappings"] = trappings.duplicate()  # step 43b (save version 71)
 	return d
 
 

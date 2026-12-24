@@ -274,3 +274,134 @@ The strip at the top of the kennel's page, as the inn's, the smith's and the sur
 > mastiff's coat.
 >
 > It must **not** look like: a dog fight or a pit with a crowd, a noble's hunting kennel with sleek hounds, a slaughterhouse, a pet shop, a cruel jailer with a whip; no wolves, no snarling at us, nobody bleeding.
+
+# The breeds (step 43b): the elkhound, the wolfhound, the steppe sheepdog, the war hog and the caracal
+
+One breed a region, sold beside the war dog. Until they are painted **the first two dogs, recoloured by code, stand in for them**: good enough to be told from the enemy, no more. **The five designs come first, and the icons.** Each animal's sheets A and B and its actions'
+sheet are written once its design holds, so that they describe the animal as it came out, with whatever the designs teach. No design attaches a dog (CLAUDE.md: Gemini copies the body of any kindred animal it is given): the brown boar is there for the pixels only, and for the
+war hog, a kinsman of the boar, a wolf is.
+
+**Heights on the board**, in pixels (the grey wolf is 40, the war dog 32, the mastiff 33): elkhound 30, wolfhound 44, steppe sheepdog 38, war hog 36, caracal 27. To cut: `tools/still_from_design.py`, over the stand-ins in `art_source/pixellab/beasts/`.
+
+<!-- paint-style: breed design -->
+
+> One single animal, big, in the middle of a flat pure white background (#FFFFFF) and nothing else: no grid, no other frames, no ground, no shadow, no text. Crisp pixel art exactly like the attached picture (the same big square pixels, the same thick near-black outline unbroken
+> all round, the same few flat shades with hard edges, the light from the upper left); **use the attached picture only for that**, not for the animal: the animal in it must not appear, nor lend this one its shape, its coat or its pose. The animal fills two thirds of the picture's
+> width, seen exactly from the side, facing right, standing on all four feet on one line, the two far legs a shade darker than the near ones. Its outline alone, filled with black, must be enough to know it by.
+
+## 4. The elkhound (`elkhound`)
+
+<!-- paint: art_source/gemini/beasts/elkhound_design.png | attach: art_source/gemini/beasts/boar_brown.png | prefix: Create an image, 16:9. | note: the elkhound's design: one big still -->
+
+> [the breed design above]
+>
+> The animal is **an elkhound of the North, a hunter's grey spitz that will stand a bull elk off for an hour and shout about it the whole time**. It is **square**: exactly as long as it is high, its back at a man's knee, short and straight and level; the neck thick and carried
+> bolt upright; the chest deep and round as a keg, the legs straight and sturdy, the feet small and tight. Its fur is so **dense that it stands off the body like a brush**, longest in a great **ruff round the neck and shoulders that frames the face like a muff** and in breeches
+> behind the thighs, short and smooth on the face and the fronts of the legs. The head is a **broad wedge**, the muzzle short and strong, **closed**, a little lifted, as if it had just stopped barking to hear what came back; the ears are **small, thick, sharply pricked triangles**
+> turned forward; the eye is dark brown, round and full of its own opinion. The colour is **iron grey, every hair tipped with black** so that the saddle and the ruff look dusted with soot, paling to **silver** on the cheeks, the chest, the legs, the belly and the breeches, with a
+> black muzzle and black ears and a dark line from the corner of the eye to the ear. What one sees first, and from the far side of a field: **the tail, thick as an arm, wound twice round on itself into a tight ring lying flat on the middle of its back**, silver on the inside. What
+> belongs to it alone: **a collar plaited of birch bark, with a small bronze bell that has no clapper**, green with age. Snow is caught in the fur of its feet, a few hard white pixels.
+>
+> It must not look like: a wolf (no long legs, no hanging tail, no low head, no yellow eyes); a husky or a malamute (no blue eyes, no white mask); a German shepherd; the company's war dog, a lanky pale bearded mongrel; a fox; a fluffy toy or a smiling pet.
+
+## 5. The wolfhound (`wolfhound`)
+
+<!-- paint: art_source/gemini/beasts/wolfhound_design.png | attach: art_source/gemini/beasts/boar_brown.png | prefix: Create an image, 16:9. | note: the wolfhound's design: one big still -->
+
+> [the breed design above]
+>
+> The animal is **a wolfhound of the West, the kind that kings gave to kings: the tallest dog there is, and the quietest**. Its back is as high as a man's hip, and there is hardly anything of it: seen from the side it is **all arches and stilts**, a deep narrow chest like the keel of a
+> boat, a **loin arched like a drawn bow, a belly tucked up almost to the spine**, very long legs with flat hard muscle at the top and nothing but bone and sinew below, long knuckled feet. The neck is long and strong and reaches **forward rather than up**, so the long narrow head
+> hangs a little below the line of the back, as if it were too well-bred to stare. The coat is **harsh and wiry**, thin over the ribs, which can be counted, and wild at both ends: **shaggy brows that fall over the eyes, a ragged beard, a crest of rough hair along the neck, wisps at the
+> elbows**. The ears are small and soft and **folded back along the neck** like a hare's. The eye is **amber, large and sorrowful**. The colour is a **slate-blue brindle**, dark bars over blue-grey like wet slate with rain running down it, going to charcoal on the face, the ears and the
+> feet, with one **white blaze down the chest**. The tail is very long and thin and **hangs straight down to the hocks, its last hand's breadth curved like the point of a sabre**. What belongs to it alone: **a broad flat collar of silver plates with green enamel knotwork, one plate missing
+> and mended with a twist of iron wire**: it was a present once, to somebody who has no more use for it.
+>
+> It must not look like: a greyhound (it is rough-haired and half as big again); a wolf; the war dog made larger (no curled tail, no patches, no pricked ear); a deer or a horse; a skeleton; a werewolf; a noble portrait of a dog sitting.
+
+## 6. The steppe sheepdog (`steppe_sheepdog`)
+
+<!-- paint: art_source/gemini/beasts/steppe_sheepdog_design.png | attach: art_source/gemini/beasts/boar_brown.png | prefix: Create an image, 16:9. | note: the steppe sheepdog's design: one big still -->
+
+> [the breed design above]
+>
+> The animal is **a flock-guard of the eastern steppe, a dog like a snowdrift that has decided to stand up**. It is as high as a man's waist and nearly as broad as it is long, planted on four legs like tent posts of which one sees only the feet. Its whole coat **hangs in long felted cords,
+> as thick as a finger, from the spine to the ground on both sides like a heavy wet fringe**, swinging a little to the left as if it had just turned round; the cords on the crown fall **right over the face, so that no eye is seen at all**, only a **broad blunt muzzle, a large wet black nose
+> and a strip of dark lip** coming out of them. There is no neck to speak of: the head, wide as a bear's, is set straight on the shoulders and held **low and level, pointed at something in the distance to the right**. The colour is not white but what white becomes: **yellowed ivory along the
+> back, dirty snow on the flanks, clay-grey for the last hand's breadth of every cord**, with shadow between them in cold blue-grey, and a few dry burrs and one green leaf caught in the fringe. The tail is lost in the cords and shows only as a heavier hank at the back. What belongs to it alone:
+> **a collar of leather set with long iron nails, points outward**, against wolves, half buried, its spikes breaking out through the cords round the throat; and hung beneath it, absurdly small, **a lamb's round brass bell**. Nothing about it threatens. Nothing about it moves aside, either.
+>
+> It must not look like: a sheep (it has a dog's muzzle, a dog's feet and a dog's weight); a Komondor combed for a show; a polar bear or a yeti; the bull mastiff (no bare skin, no black mask, no stripes); a mop or a joke; a Saint Bernard.
+
+## 7. The war hog (`war_hog`)
+
+<!-- paint: art_source/gemini/beasts/war_hog_design.png | attach: art_source/gemini/beasts/wolf_grey.png | prefix: Create an image, 16:9. | note: the war hog's design: one big still; the wolf is there for the pixels only -->
+
+> [the breed design above]
+>
+> The animal is **a war hog of the South: not a wild boar but a farm boar that grew too big and too bad-tempered to be bacon**, and was sold to soldiers. It is **a barrel laid on its side on four short thick legs**: longer than a man is tall, its back as high as a man's thigh, almost the same
+> height from shoulder to rump, the **belly swinging a hand above the ground**, small neat hooves that look too small for it. The head is enormous and **snub**, the face dished, the **snout short, broad and folded into deep wrinkles**, the jowls hanging; two **great soft ears like cabbage leaves flop
+> forward over its eyes**, so that it has to lift its head to look at anyone, and it is lifting it now, with one small, pale-lashed, intelligent blue eye showing. The hide is **almost bare**: thick, creased at the neck, the elbows and the hams like an old leather glove, crossed with old white scars,
+> a few stiff pale hairs along the spine and no more. The colour is a **dull rose-grey with big ink-black patches**, one over the shoulder, one over the rump and one round the hidden eye, and a **broad band of black tar smeared along its back** against the sun, dripped down the ribs in three places.
+> The tail is thin, with a kink rather than a curl, and a tuft. What belongs to it alone: **its two lower tusks are sawn short and capped with long iron points, each held by a rivet**, rusty at the base and bright at the tip; **a brand in the shape of a rising sun on its ham**; a brass ring through one ear.
+> Filthy to the knees, and quite sure of itself.
+>
+> It must not look like: a wild boar, a great boar or a razorback, all enemies in this game (no bristles, no crest, no hump, no long straight snout, no brown fur); a warthog; a rhinoceros or a hippopotamus; a cute pink piglet; a pig in plate armour; anything of the wolf in the attached picture.
+
+## 8. The caracal (`caracal`)
+
+<!-- paint: art_source/gemini/beasts/caracal_design.png | attach: art_source/gemini/beasts/boar_brown.png | prefix: Create an image, 16:9. | note: the caracal's design: one big still -->
+
+> [the breed design above]
+>
+> The animal is **a caracal of the Desert, the prince's hunting cat that takes birds out of the air**: the only cat among the company's animals, and nothing in its outline may be a dog's. It stands as high as a man's knee, **long and low and loaded like a spring**: the **hindquarters higher than the
+> shoulders**, big round thighs over long hind feet, a hollow back, a deep slim chest, straight slender forelegs, broad silent paws, one forepaw **just lifted, hanging loose from the wrist**. The neck is short, the head **small, round and flat-browed** with a short neat muzzle, **turned nothing but the ears
+> toward us**: the ears are the whole animal, **tall, narrow, black on the back, standing straight up, each ending in a black tuft as long again as the ear itself**, one tuft bent by the wind. The eye is a **long pale-green almond lined in black**, a black line running from its inner corner down to the nose
+> and two short black marks above it like an actor's paint; white whisker-pads, a pink-brown nose, the mouth shut. The coat is **short, thick and plain as plush, without one spot or stripe: brick-red sand on the back, warm ochre on the flanks, chalk white on the chin, the chest, the belly and the inside
+> of the legs**. The tail is **short, no longer than its foreleg**, held out and a little down, its tip twitched up. What belongs to it alone: **a narrow collar of turquoise beads with a cut thong of red leather, like a hawk's jess, trailing from it** and curling on the air behind the shoulder. It looks as if it
+> had agreed to come, today.
+>
+> It must not look like: a lynx (no spots, no cheek ruff, no grey, no bobbed stump of a tail); a lion cub, a puma, a leopard or a cheetah; a house cat; a fox or any dog; a sphinx or an idol; anything cute, with big round eyes.
+
+## 9. The breeds' icons (`pets_icons/sheet_b`)
+
+Sixteen cells, four by four: each breed's two actions and its passive, and the kennel's collars and coats. Until they are in, the actions borrow others' icons and the passives show the Beast branch's emblem.
+
+| Cell | Name | File |
+|---|---|---|
+| 1-4 | Bay, Nose down, Smells the grave, Run down | `bay`, `nose_down`, `smells_the_grave`, `run_down` |
+| 5-8 | Turn the quarry, Long legs, Watch over, Stand him off | `turn_the_quarry`, `long_legs`, `watch_over`, `stand_him_off` |
+| 9-12 | Thick ruff, Shoulder a gap, Squeal, Lard | `thick_ruff`, `shoulder_a_gap`, `squeal`, `lard` |
+| 13-16 | Over their heads, Go for the hand, Lies flat, Collars and coats | `over_their_heads`, `go_for_the_hand`, `lies_flat`, `pet_gear` |
+
+<!-- paint: art_source/gemini/pets_icons/sheet_b.png | attach: art_source/gemini/pets_icons/sheet_a.png; art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/beasts/elkhound_design.png; art_source/gemini/beasts/wolfhound_design.png; art_source/gemini/beasts/steppe_sheepdog_design.png; art_source/gemini/beasts/war_hog_design.png; art_source/gemini/beasts/caracal_design.png | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. This sheet has 16 icons, an exact 4x4 grid. | grid: 4x4 | note: the breeds' icons; the last five attachments only show what the animals look like -->
+
+> [the pets icon style above]
+>
+> **This sheet has 16 cells, four rows of four, not nine.** The first two attached sheets are the **style**. The last five are pixel-art figures of five animals, attached **only to show what each looks like**: paint them in the style of the first two, larger and in full detail, never as pixels. No two are alike:
+> - the **elkhound**: a square grey spitz, a sooty ruff like a muff, small pricked ears, a thick tail wound twice into a ring on its back, a birch-bark collar with a bronze bell;
+> - the **wolfhound**: enormously tall and thin, slate-blue brindle, wiry brows and beard, ears folded back, a hanging sabre of a tail, a collar of silver and green enamel;
+> - the **sheepdog**: a hill of ivory-white felted cords to the ground, no eyes seen, a big black nose, a collar of iron nails;
+> - the **war hog**: a long bare barrel of a farm boar, rose-grey with ink-black patches, flap ears over the eyes, short tusks capped with iron;
+> - the **caracal**: a plain brick-red cat, white beneath, tall black-backed ears with long black tufts, a collar of turquoise beads.
+>
+> The 16 icons, left to right, top to bottom:
+>
+> 1. **Bay** (everybody knows where the enemy is; accent: signal orange). The elkhound's head and ruff from the side, cut off by the left edge, muzzle thrown up and wide open, its breath a white puff; at the right, small, behind a bush, a helmeted archer whose nasal helmet and bow are lit hard **orange** by a torch
+>    nobody holds near him, looking round in alarm. It must not look like a wolf howling at a moon: no moon.
+> 2. **Nose down** (finds the hidden; accent: moss green). The elkhound seen from the front, its nose pressed to the ground between its forepaws, its rump and the ring of its tail high behind; right before its nose, sticking out from under a heap of **moss-green** ferns, the toe of a boot and four fingers. Nearly funny.
+> 3. **Smells the grave** (no fear of the dead; accent: bone white on violet earth). The elkhound stands stiff-legged, the ruff on end, over a hole in dark **violet** earth out of which a skeleton's arm reaches up; it has the wrist between its teeth and is pulling as at a root.
+> 4. **Run down** (the longer the run, the harder the bite; accent: hot copper). The wolfhound at full stretch from the side, thin as an arrow, all four feet off the ground, its jaws a hand's breadth from the flying **copper** cloak of a man running off at the right edge, seen from behind, whole, helmeted. Three small puffs of dust, evenly
+>    spaced, behind it.
+> 5. **Turn the quarry** (drives its prey toward the handler; accent: heather purple). Seen from above: a helmeted swordsman in a **heather-purple** cloak, twisting aside with one foot in the air; the wolfhound's long head snaps at his hip from the lower left, and from the upper right corner two gloved hands with a spear wait for him.
+> 6. **Long legs** (two tiles free; accent: silver-blue). Only the wolfhound's four impossibly long legs, cut off by the top edge at the belly, striding over a fallen log and a helmet lying on the ground without touching them; the light **silver-blue** on the wet sinews.
+> 7. **Watch over** (whoever strikes its friend is bitten; accent: cornflower blue). A wounded man in a **cornflower-blue** hood sits on the ground, seen from the front, whole, a bandage on his brow; behind and all round him, like a wall of snow, lies the sheepdog, its great blind head laid across his knees, black nose toward us.
+> 8. **Stand him off** (not a step nearer; accent: rust red). From the side: the sheepdog's head, low, comes in from the left edge, lips just lifted from teeth like chisels; at the right a big man in a kettle helmet and a **rust-red** jacket, whole, has stopped with one foot in the air and his axe forgotten at his side, leaning back.
+> 9. **Thick ruff** (the first wound is halved; accent: ivory). Very close: a sword's blade, come in from the upper right edge, stuck fast in a tangle of **ivory** felted cords as in a bale of wool, a few cut ends flying; one iron nail of the collar has notched the edge. No blood.
+> 10. **Shoulder a gap** (a hole in their line; accent: ink black against yellow shields). Seen from the front: three round **yellow** shields side by side with three helmets above them; the middle shield and its man are being heaved aside, falling against his neighbour, and between them comes the war hog's snub face and iron-tipped tusks.
+> 11. **Squeal** (beasts lose their nerve; accent: raw pink). The war hog's head from the front, eyes screwed shut under its flap ears, the mouth a great **raw-pink** square with the iron points either side; in the two upper corners, small, the hindquarters of a wolf and of a horse making off, tails between their legs. No drawn sound.
+> 12. **Lard** (no blow costs it AP; accent: butter cream). From behind and a little to one side: the war hog's vast rump with its sun-shaped brand and kinked tail, standing quite still, and a mace that comes in from the right edge sinking into a **cream** fold of its side as into a pillow. It is eating a turnip.
+> 13. **Over their heads** (leaps over whoever is in the way; accent: turquoise). From the side, high in the cell: the caracal in mid-leap, long and curved, forelegs reaching down at the right, the **turquoise** collar bright; beneath it two helmeted heads look up, seen from behind, whole to the shoulders at the bottom edge.
+> 14. **Go for the hand** (an archer cannot shoot; accent: scarlet fletching). Close: a bare hand and forearm come in from the right edge, letting go of a bowstring; the caracal's paw, come in from the left, has it across the knuckles with four hooked claws; the arrow with its **scarlet** feathers drops, turning, in the air between.
+> 15. **Lies flat** (begins hidden beside cover; accent: pale green eyes). A dark rock on a patch of sand; along its foot, pressed so flat that it is nearly its shadow, the caracal, chin on the ground, only the two tufted ears and the long **pale-green** eyes giving it away.
+> 16. **Collars and coats** (accent: brass). A small wooden stand like a saddler's horse: over it a quilted dog's coat with buckled straps, a mail one folded beside it catching the light, and hung on the peg above a collar of short iron spikes and one bound in **brass**. No animal, nobody.

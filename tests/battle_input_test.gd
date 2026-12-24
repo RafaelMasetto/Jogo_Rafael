@@ -47,6 +47,7 @@ func _ready() -> void:
 	await _test_big_board()  # step 44b
 	await _test_animals()  # step 43a
 	await _test_on_their_own()  # step 44d
+	await _test_breeds()  # step 43b
 	await _test_ambushed()
 	await _test_camp_at_night()
 	await _test_placing()
@@ -394,6 +395,102 @@ func _test_on_their_own() -> void:
 	await get_tree().process_frame
 	Engine.time_scale = 8.0
 	Game.debug_pets = []
+	Game.debug_enemy_faction = kept[0]
+	Game.debug_enemy_tier = kept[1]
+	Game.debug_seed = kept[2]
+	Game.autoplay_rounds = kept[3]
+
+
+## Step 43b in a real battle, through the actions themselves: a sheepdog's watch and the bite that answers a blow, an elkhound's bay, a caracal's claws in an
+## archer's hand, a hog's gap in a line.
+func _test_breeds() -> void:
+	var kept := [Game.debug_enemy_faction, Game.debug_enemy_tier, Game.debug_seed, Game.autoplay_rounds]
+	Game.debug_enemy_faction = "bandits"
+	Game.debug_enemy_tier = 2
+	Game.debug_seed = 45
+	Game.autoplay_rounds = 0
+	Game.debug_no_fog = true
+	Game.debug_pets = ["steppe_sheepdog", "war_hog", "caracal"]
+	var b: Battle = BATTLE_SCENE.instantiate()
+	add_child(b)
+	_battle = b
+	_check(await _wait_for_turn(), "breeds: a turn comes")
+	var led: Array = b.units.filter(func(u): return u.leashed != null)
+	_check(led.size() == 3, "breeds: three led")
+	for x in range(8, 17):  # a clear meadow for them
+		for y in range(3, 13):
+			for d in [b.grid.blocked, b.grid.obstacles]:
+				d.erase(Vector2i(x, y))
+			b.grid.terrain[Vector2i(x, y)] = "grass"
+	var corner := 0
+	for u in b.units:
+		_place(u, Vector2i(corner % b.grid.width, 0 if corner < b.grid.width else b.grid.height - 1))
+		corner += 2
+	var foes: Array = b.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and not u.data.weapon()["ranged"])
+	var by := func(kind: String) -> Array:
+		for h in led:
+			if h.data.pet.kit_id == kind:
+				if h.pet_unit == null:
+					_place(h, Vector2i(10, 6))
+					b.mech.unleash(h, b.mech.loose_cells(h)[0])
+				h.pet_unit.ap = 9
+				h.pet_unit.fatigue = 0
+				h.pet_unit.cooldowns = {}
+				return [h, h.pet_unit]
+		return []
+	# The watch: struck by hand, whoever did it is bitten at once.
+	var pair: Array = by.call("steppe_sheepdog")
+	_place(pair[1], Vector2i(9, 6))
+	_place(foes[0], Vector2i(11, 6))
+	pair[0].data.hp = pair[0].data.max_hp
+	await b.use_ability(pair[1], "watch_over", pair[0])
+	_check(pair[1].watching == pair[0] and b.hud._stance_text(pair[1]).contains("Watches over"), "breeds: on watch, and the panel says so")
+	foes[0].data.max_hp = 500
+	foes[0].data.hp = 500
+	await b._resolve_attack(foes[0], pair[0])
+	_check(pair[1].watching == null and BattleGrid.manhattan(pair[1].cell, foes[0].cell) == 1, "breeds: it is at his side (%s, he is at %s)" % [pair[1].cell, foes[0].cell])
+	await b._resolve_attack(foes[0], pair[0])
+	_check(pair[1].watching == null, "breeds: once")
+	_place(pair[0], Vector2i(2, 5))
+	_place(pair[1], Vector2i(2, 7))
+	# The hog: a line of three, and the middle one moved out of it.
+	pair = by.call("war_hog")
+	_place(pair[0], Vector2i(2, 9))
+	_place(pair[1], Vector2i(12, 8))
+	for i in 3:
+		foes[i].data.max_hp = 500
+		foes[i].data.hp = 500
+		_place(foes[i], Vector2i(13, 7 + i))
+	await _until(func():
+		pair[1].ap = 9
+		pair[1].cooldowns = {}
+		pair[1].fatigue = 0
+		await b.use_ability(pair[1], "shoulder_a_gap", foes[1]), func(): return pair[1].cell == Vector2i(13, 8))
+	_check(pair[1].cell == Vector2i(13, 8) and foes[1].cell != Vector2i(13, 8), "breeds: the hog stands where he stood")
+	_place(pair[1], Vector2i(4, 9))
+	# The caracal: an archer's hand.
+	pair = by.call("caracal")
+	_place(pair[0], Vector2i(4, 11))
+	var bows: Array = b.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.data.weapon()["ranged"])
+	if not bows.is_empty():
+		var bow: BattleUnit = bows[0]
+		bow.data.max_hp = 500
+		bow.data.hp = 500
+		_place(bow, Vector2i(14, 11))
+		_place(pair[1], Vector2i(11, 11))
+		await b.use_ability(pair[1], "over_their_heads", bow)
+		_check(BattleGrid.manhattan(pair[1].cell, bow.cell) == 1, "breeds: over their heads, beside the archer")
+		await _until(func():
+			pair[1].ap = 9
+			pair[1].cooldowns = {}
+			pair[1].fatigue = 0
+			await b.use_ability(pair[1], "go_for_the_hand", bow), func(): return bow.hand_hurt)
+		_check(bow.hand_hurt and b.ammo_reason(bow) != "", "breeds: no shot from that hand")
+	b.queue_free()
+	await get_tree().process_frame
+	Engine.time_scale = 8.0
+	Game.debug_pets = []
+	Game.debug_no_fog = false
 	Game.debug_enemy_faction = kept[0]
 	Game.debug_enemy_tier = kept[1]
 	Game.debug_seed = kept[2]

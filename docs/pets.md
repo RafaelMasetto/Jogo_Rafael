@@ -4,7 +4,7 @@ The owner's ask (2026-12-23): animals a mercenary leads in **a slot of their own
 their own; a few different ones by region (war dogs, war hounds, perhaps war hogs); kennels in some settlements that sell them; and a **taming** system for beasts and perhaps monsters, not easy, and only for a few
 backgrounds.
 
-**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **43a is in the game** (2026-12-23, save version 69): the slot, the leash, the kennel, the war dog and the bull mastiff. The README says how they are now.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **43a and 43b are in the game** (2026-12-23 and 24, save version 71): the slot, the leash, the kennel, the seven kinds, collars and coats. The README says how they are now.
 
 ## In short
 
@@ -162,7 +162,8 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
 ## The parts
 
 - ~~**43a. The leash**: the usable-item slot, the animal's sheet, loosing, commanding and calling back; the kennel; the war dog and the bull mastiff~~ (done 2026-12-23; handing a loosed animal to the AI came with 44d).
-- **43b. The breeds**: the other five; collars and coats.
+- ~~**43b. The breeds**: the other five; collars and coats~~ (done 2026-12-24). As built: *Bay* makes shots 10% surer (5 was hardly felt); *Watch over* reaches 3 tiles (a dog standing behind its friend needs them); *Stand him off* also makes the strikes less sure; *Shoulder a gap* works on one enemy, his
+  neighbour shoved along if both sides are taken; *Go for the hand* only against who can shoot or throw. Collars and coats are sold by kennels only, fitted to one animal. Balance, two of a kind beside five at Strong against a band one larger, six battles each: 5 or 6 won with any of the seven, 3 with none.
 - **43c. Growing**: levels, the shared branches and the kinds' own; balance runs.
 - **43d. Taming**: the two backgrounds, Handling, the noose, the cage, wolves and boars; then their young.
 - **43e. Monsters** on the leash, how settlements take it, events.
@@ -170,7 +171,7 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
 
 ## The order with the settlements (42) and the company's size (44)
 
-~~44a, 44b → 42a → 43a → 44c, 44d → 42b~~ → 43b, 43c → 42c, 42d → 43d, 43e → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
+~~44a, 44b → 42a → 43a → 44c, 44d → 42b → 43b~~ → 43c → 42c, 42d → 43d, 43e → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
 
 ## The owner's answers (2026-12-23)
 

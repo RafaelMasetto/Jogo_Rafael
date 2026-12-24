@@ -20513,3 +20513,411 @@ msgstr "Nada deste ofício na sua bagagem."
 #: scripts/world/facilities.gd
 msgid "A rare find for a common market: %s times what a shop would ask."
 msgstr "Um achado raro para um mercado comum: %s vezes o que uma loja pediria."
+
+#: scripts/data/pets.gd
+msgid "%s wears a new %s (%d gold)."
+msgstr "%s usa um novo %s (%d de ouro)."
+
+#: scripts/data/pets.gd
+msgid "Claws in the hand: no shot until the end of this turn."
+msgstr "Garras na mão: nenhum tiro até o fim deste turno."
+
+#: scripts/data/pets.gd
+msgid "The hand!"
+msgstr "A mão!"
+
+#: scripts/data/pets.gd
+msgid "%s has claws in the hand: no shot and no throw until the end of their next turn."
+msgstr "%s tem garras na mão: nenhum tiro nem arremesso até o fim do próximo turno."
+
+#: scripts/data/pets.gd
+msgid "No room at either end of their line."
+msgstr "Não há espaço em nenhuma ponta da linha deles."
+
+#: scripts/data/pets.gd
+msgid "No archer or thrower in reach."
+msgstr "Nenhum arqueiro ou arremessador ao alcance."
+
+#: scripts/data/pets.gd
+msgid "No friend near enough to watch over."
+msgstr "Nenhum amigo perto o bastante para vigiar."
+
+#: scripts/data/pets.gd
+msgid "No other beast near enough."
+msgstr "Nenhuma outra fera perto o bastante."
+
+#: scripts/data/pets.gd
+msgid "On watch!"
+msgstr "De guarda!"
+
+#: scripts/data/pets.gd
+msgid "%s watches over %s: the first to strike them is bitten."
+msgstr "%s vigia %s: o primeiro a golpear leva uma mordida."
+
+#: scripts/data/pets.gd
+msgid "Bays!"
+msgstr "Late!"
+
+#: scripts/data/pets.gd
+msgid "%s bays at %s: everybody knows where they are."
+msgstr "%s late para %s: todos sabem onde está."
+
+#: scripts/data/pets.gd
+msgid "Nose down!"
+msgstr "Focinho no chão!"
+
+#: scripts/data/pets.gd
+msgid "Found!"
+msgstr "Achado!"
+
+#: scripts/data/pets.gd
+msgid "%s has found %s."
+msgstr "%s encontrou %s."
+
+#: scripts/data/pets.gd
+msgid "%s casts about, and finds nobody hidden near."
+msgstr "%s fareja em volta, e não acha ninguém escondido por perto."
+
+#: scripts/data/pets.gd
+msgid "%s turns %s."
+msgstr "%s desvia %s."
+
+#: scripts/data/pets.gd
+msgid "Not them!"
+msgstr "Nesse não!"
+
+#: scripts/data/pets.gd
+msgid "%s goes for whoever struck %s."
+msgstr "%s parte para cima de quem golpeou %s."
+
+#: scripts/data/pets.gd
+msgid "Stood off!"
+msgstr "Mantido longe!"
+
+#: scripts/data/pets.gd
+msgid "%s stands %s off: not a step nearer to %s."
+msgstr "%s mantém %s longe: nem um passo mais perto de %s."
+
+#: scripts/data/pets.gd
+msgid "%s shoulders a gap in the line."
+msgstr "%s abre uma brecha na linha a ombradas."
+
+#: scripts/data/pets.gd
+msgid "Squeals!"
+msgstr "Guincha!"
+
+#: scripts/data/pets.gd
+msgid "%s squeals, and nothing on four legs or eight wants to be near it."
+msgstr "%s guincha, e nada de quatro patas ou oito quer estar por perto."
+
+#: scripts/data/pets.gd
+msgid "armor %+d"
+msgstr "armadura %+d"
+
+#: scripts/data/pets.gd
+msgid "Defense %+d"
+msgstr "Defesa %+d"
+
+#: scripts/data/pets.gd
+msgid "Resolve %+d"
+msgstr "Determinação %+d"
+
+#: scripts/data/pets.gd
+msgid "Initiative %+d"
+msgstr "Iniciativa %+d"
+
+#: scripts/data/pets.gd
+msgid "beasts are %d%% less sure of hitting it"
+msgstr "feras acertam nele %d%% menos"
+
+#: scripts/data/pets.gd
+msgid "Only for: %s."
+msgstr "Só para: %s."
+
+#: scripts/data/pets.gd
+msgid "A grey spitz of the North, tail curled tight, that will stand a bull elk off until the hunters come, and tell the whole valley where."
+msgstr "Um spitz cinzento do Norte, de rabo bem enrolado, que segura um alce macho até os caçadores chegarem, e conta ao vale inteiro onde."
+
+#: scripts/data/pets.gd
+msgid "Tall, rough and silent, out of the West: kings gave them to kings. Nothing on four legs or two outruns it for long."
+msgstr "Alto, áspero e calado, vindo do Oeste: reis os davam a reis. Nada sobre quatro patas ou duas corre mais que ele por muito tempo."
+
+#: scripts/data/pets.gd
+msgid "White as its flock, so the wolf finds it too late. In the East it is raised among the lambs, and thinks whoever leads it is one."
+msgstr "Branco como o seu rebanho, para que o lobo o descubra tarde demais. No Leste é criado entre os cordeiros, e acha que quem o conduz é um deles."
+
+#: scripts/data/pets.gd
+msgid "The South's answer to every wall of shields: three hundredweight of bad temper with iron on its tusks. Elephants have run from one."
+msgstr "A resposta do Sul a toda parede de escudos: cento e cinquenta quilos de mau humor com ferro nas presas. Elefantes já fugiram de um."
+
+#: scripts/data/pets.gd
+msgid "The Desert's tufted cat, flown at birds from the wrist of princes. It obeys because it has thought it over."
+msgstr "O gato de orelhas de pincel do Deserto, lançado às aves do punho dos príncipes. Obedece porque pensou no assunto."
+
+#: scripts/data/pets.gd
+msgid "On the leash: its handler sees %d tile farther."
+msgstr "Na coleira: o condutor enxerga %d casa mais longe."
+
+#: scripts/data/pets.gd
+msgid "On the leash: its handler has %d more Initiative."
+msgstr "Na coleira: o condutor tem %d a mais de Iniciativa."
+
+#: scripts/data/pets.gd
+msgid "On the leash: its handler has %d more Defense, against shots too."
+msgstr "Na coleira: o condutor tem %d a mais de Defesa, contra tiros também."
+
+#: scripts/data/pets.gd
+msgid "On the leash: nothing pushes its handler off their tile."
+msgstr "Na coleira: nada empurra o condutor da casa onde está."
+
+#: scripts/data/pets.gd
+msgid "On the leash: its handler, lying low, is seen only from %d tile nearer."
+msgstr "Na coleira: o condutor, abaixado, só é visto de %d casa mais perto."
+
+#: scripts/data/pets.gd
+msgid "Bays at an enemy it sees within %d tiles: until the end of their next turn the whole company sees them, fog or not, and shots at them are %d%% surer."
+msgstr "Late para um inimigo que vê a até %d casas: até o fim do próximo turno dele, a companhia inteira o vê, com névoa ou sem, e os tiros nele são %d%% mais certeiros."
+
+#: scripts/data/pets.gd
+msgid "Finds every enemy hidden within %d tiles, by the nose: they are seen until the end of their next turn, and lie low no longer."
+msgstr "Acha pelo faro todo inimigo escondido a até %d casas: são vistos até o fim do próximo turno deles, e não ficam mais abaixados."
+
+#: scripts/data/pets.gd
+msgid "Runs up to %d tiles in a straight line at an enemy and bites: each tile it ran adds %d damage, twice that to one who flees. Free attacks, a levelled spear or anything in the way stop it."
+msgstr "Corre até %d casas em linha reta contra um inimigo e morde: cada casa corrida soma %d de dano, o dobro em quem foge. Ataques livres, uma lança baixada ou qualquer coisa no caminho o detêm."
+
+#: scripts/data/pets.gd
+msgid "Snaps at a flank, for %d%% of the damage: a hit drives the target one tile toward its handler, or straight back when they are not on the field."
+msgstr "Uma mordida no flanco, com %d%% do dano: um acerto empurra o alvo uma casa em direção ao condutor, ou direto para trás se ele não está no campo."
+
+#: scripts/data/pets.gd
+msgid "Watches over a friend within %d tiles: until its next turn, the first enemy who strikes them by hand is bitten at once, if it can get to him in %d tiles."
+msgstr "Vigia um amigo a até %d casas: até o próximo turno dele, o primeiro inimigo que golpear o amigo com a mão leva uma mordida na hora, se ele conseguir chegar em %d casas."
+
+#: scripts/data/pets.gd
+msgid "Growls at an enemy next to it: until the end of his next turn he cannot step up to the one it guards (whom it watches over, or its handler), and strikes %d%% less surely."
+msgstr "Rosna para um inimigo ao lado: até o fim do próximo turno, ele não pode chegar ao lado de quem o cão guarda (quem ele vigia, ou o condutor), e acerta %d%% menos."
+
+#: scripts/data/pets.gd
+msgid "Shoves an enemy aside, for %d%% of the damage, and takes their ground: a hit moves them a tile to one side, their neighbour with them if need be, and costs them AP. It needs room at one end of the line."
+msgstr "Empurra um inimigo para o lado, com %d%% do dano, e toma o lugar dele: um acerto o move uma casa para um lado, com o vizinho junto se preciso, e custa PA a ele. Precisa de espaço numa ponta da linha."
+
+#: scripts/data/pets.gd
+msgid "Every other beast within %d tiles tests its nerve, the company's own too."
+msgstr "Toda outra fera a até %d casas testa a coragem, as da companhia também."
+
+#: scripts/data/pets.gd
+msgid "Leaps up to %d tiles, over whoever is in the way, onto an enemy, with no free attack, and claws at the face: %d%% likelier to land on the head. It needs a free tile beside its prey."
+msgstr "Salta até %d casas, por cima de quem estiver no caminho, sobre um inimigo, sem ataque livre, e arranha o rosto: %d%% mais chance de acertar a cabeça. Precisa de uma casa livre ao lado da presa."
+
+#: scripts/data/pets.gd
+msgid "Only at somebody with a bow, a crossbow or something to throw, for %d%% of the damage: a hit, and they cannot shoot or throw until the end of their next turn."
+msgstr "Só em quem tem arco, besta ou algo para arremessar, com %d%% do dano: com um acerto, não atira nem arremessa até o fim do próximo turno."
+
+#: scripts/data/pets.gd
+msgid "Bayed at: seen by all, and shots at them are %d%% surer"
+msgstr "Um cão late para ele: visto por todos, e os tiros nele são %d%% mais certeiros"
+
+#: scripts/data/pets.gd
+msgid "Claws in the hand: no shot and no throw until the end of their next turn"
+msgstr "Garras na mão: nenhum tiro nem arremesso até o fim do próximo turno"
+
+#: scripts/data/pets.gd
+msgid "Stood off: cannot step up to %s, and strikes %d%% less surely"
+msgstr "Mantido longe: não pode chegar ao lado de %s, e acerta %d%% menos"
+
+#: scripts/data/pets.gd
+msgid "Watches over %s: the first to strike them is bitten"
+msgstr "Vigia %s: o primeiro a golpear leva uma mordida"
+
+#: scripts/data/pets.gd
+msgid "No collar and no coat: a kennel sells them."
+msgstr "Sem coleira de guerra nem manta: um canil as vende."
+
+#: scripts/data/pets.gd
+msgid "%s wears it."
+msgstr "%s já usa."
+
+#: scripts/data/pets.gd
+msgid "%d gold for %s: one collar and one coat at a time."
+msgstr "%d de ouro para %s: uma coleira e uma manta por vez."
+
+#: scripts/data/pets.gd
+msgid "Half the worth of the %s it wears is taken off."
+msgstr "Metade do valor do que ele usa agora (%s) é descontada."
+
+#: scripts/data/pets.gd
+msgid "Teeth that have held an elk."
+msgstr "Dentes que já seguraram um alce."
+
+#: scripts/data/pets.gd
+msgid "Slashing bite"
+msgstr "Mordida cortante"
+
+#: scripts/data/pets.gd
+msgid "Long jaws made to catch what runs."
+msgstr "Mandíbulas longas feitas para pegar o que corre."
+
+#: scripts/data/pets.gd
+msgid "It bites once, and means it."
+msgstr "Morde uma vez, e a sério."
+
+#: scripts/data/pets.gd
+msgid "Sharpened, and tipped with iron."
+msgstr "Afiadas, e com pontas de ferro."
+
+#: scripts/data/pets.gd
+msgid "Claws"
+msgstr "Garras"
+
+#: scripts/data/pets.gd
+msgid "Four hooks on each paw, never blunted by walking."
+msgstr "Quatro ganchos em cada pata, nunca gastos ao andar."
+
+#: scripts/data/pets.gd
+msgid "Elkhound"
+msgstr "Cão de alce"
+
+#: scripts/data/pets.gd
+msgid "Elkhounds"
+msgstr "Cães de alce"
+
+#: scripts/data/pets.gd
+msgid "Wolfhound"
+msgstr "Lebréu-lobeiro"
+
+#: scripts/data/pets.gd
+msgid "Wolfhounds"
+msgstr "Lebréus-lobeiros"
+
+#: scripts/data/pets.gd
+msgid "Steppe sheepdog"
+msgstr "Pastor das estepes"
+
+#: scripts/data/pets.gd
+msgid "Steppe sheepdogs"
+msgstr "Pastores das estepes"
+
+#: scripts/data/pets.gd
+msgid "War hog"
+msgstr "Porco de guerra"
+
+#: scripts/data/pets.gd
+msgid "War hogs"
+msgstr "Porcos de guerra"
+
+#: scripts/data/pets.gd
+msgid "Caracal"
+msgstr "Caracal"
+
+#: scripts/data/pets.gd
+msgid "Caracals"
+msgstr "Caracais"
+
+#: scripts/data/pets.gd
+msgid "Smells the grave"
+msgstr "Fareja a tumba"
+
+#: scripts/data/pets.gd
+msgid "The undead never shake it, and its bite does 2 more damage to them."
+msgstr "Os mortos-vivos nunca o abalam, e a mordida dele causa 2 a mais de dano neles."
+
+#: scripts/data/pets.gd
+msgid "Long legs"
+msgstr "Pernas longas"
+
+#: scripts/data/pets.gd
+msgid "The first two tiles it moves each turn cost no AP."
+msgstr "As duas primeiras casas que ele anda em cada turno não custam PA."
+
+#: scripts/data/pets.gd
+msgid "Thick ruff"
+msgstr "Juba espessa"
+
+#: scripts/data/pets.gd
+msgid "The first wound it takes in each round is half as deep."
+msgstr "O primeiro ferimento que ele leva em cada rodada é reduzido à metade."
+
+#: scripts/data/pets.gd
+msgid "Lard"
+msgstr "Banha"
+
+#: scripts/data/pets.gd
+msgid "No blow ever costs it AP: it is neither dazed nor knocked off balance."
+msgstr "Nenhum golpe lhe custa PA: não fica atordoado nem desequilibrado."
+
+#: scripts/data/pets.gd
+msgid "Lies flat"
+msgstr "Rente ao chão"
+
+#: scripts/data/pets.gd
+msgid "Loosed beside a tree or a rock, it begins hidden there, until it strikes, moves or is found."
+msgstr "Solto ao lado de uma árvore ou de uma rocha, começa escondido ali, até atacar, se mover ou ser achado."
+
+#: scripts/data/pets.gd
+msgid "Bay"
+msgstr "Latir"
+
+#: scripts/data/pets.gd
+msgid "Nose down"
+msgstr "Focinho no chão"
+
+#: scripts/data/pets.gd
+msgid "Nose"
+msgstr "Faro"
+
+#: scripts/data/pets.gd
+msgid "Run down"
+msgstr "Perseguir"
+
+#: scripts/data/pets.gd
+msgid "Run"
+msgstr "Correr"
+
+#: scripts/data/pets.gd
+msgid "Turn the quarry"
+msgstr "Desviar a presa"
+
+#: scripts/data/pets.gd
+msgid "Turn"
+msgstr "Desviar"
+
+#: scripts/data/pets.gd
+msgid "Watch over"
+msgstr "Vigiar"
+
+#: scripts/data/pets.gd
+msgid "Watch"
+msgstr "Vigiar"
+
+#: scripts/data/pets.gd
+msgid "Stand him off"
+msgstr "Manter longe"
+
+#: scripts/data/pets.gd
+msgid "Stand off"
+msgstr "Longe"
+
+#: scripts/data/pets.gd
+msgid "Shoulder a gap"
+msgstr "Abrir uma brecha"
+
+#: scripts/data/pets.gd
+msgid "Squeal"
+msgstr "Guinchar"
+
+#: scripts/data/pets.gd
+msgid "Over their heads"
+msgstr "Por cima deles"
+
+#: scripts/data/pets.gd
+msgid "Leap"
+msgstr "Saltar"
+
+#: scripts/data/pets.gd
+msgid "Go for the hand"
+msgstr "Buscar a mão"
+
+#: scripts/data/pets.gd
+msgid "Hand"
+msgstr "Mão"

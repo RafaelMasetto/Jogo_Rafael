@@ -480,6 +480,7 @@ func _kennel() -> void:
 	for m in Game.company:
 		if m.pet != null:
 			box.add_child(_animal_row(m.pet, tr("Led by %s.") % m.display_name, null))
+			box.add_child(_pet_gear_row(m.pet))
 	for i in Game.pets.size():
 		var p: Combatant = Game.pets[i]
 		var sell := UIStyle.button(tr("Sell  %d") % Game.pet_sell_price(town, p), 150)
@@ -487,6 +488,30 @@ func _kennel() -> void:
 		sell.pressed.connect(_do.bind("sell_pet", {"i": i, "id": p.display_name}))
 		UIStyle.deed(sell, "sell_pet")
 		box.add_child(_animal_row(p, tr("Resting with the wagon."), sell))
+		box.add_child(_pet_gear_row(p))
+
+
+## Step 43b: the collars and coats the kennel has for this animal, a button each; what it wears is ticked.
+func _pet_gear_row(p: Combatant) -> Control:
+	var row := HFlowContainer.new()
+	row.name = "PetGear"
+	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("v_separation", 4)
+	for id in Pets.GEAR:
+		if not Pets.gear_fits(id, p):
+			continue
+		var worn: bool = p.trappings.values().has(id)
+		var cost := Game.pet_gear_price(town, p, id)
+		var b := UIStyle.small_button("✓ %s" % Pets.gear_name(id) if worn else "%s  %d" % [Pets.gear_name(id), cost], 0, 13)
+		b.name = "Dress_" + str(id)
+		b.disabled = worn or Game.gold < cost or town.is_sacked(Game.day())
+		var old := str(p.trappings.get(Pets.GEAR[id]["slot"], ""))
+		b.tooltip_text = Pets.gear_text(id) + ("\n" + tr("%s wears it.") % p.display_name if worn else "\n" + (tr("%d gold for %s: one collar and one coat at a time.") % [cost, p.display_name]) \
+			+ (" " + tr("Half the worth of the %s it wears is taken off.") % Pets.gear_name(old).to_lower() if old != "" else ""))
+		b.pressed.connect(_do.bind("dress_pet", {"id": p.display_name, "gear": id}))
+		UIStyle.deed(b, "dress_pet")
+		row.add_child(b)
+	return row
 
 
 func _do(kind: String, values: Dictionary) -> void:

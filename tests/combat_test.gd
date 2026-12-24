@@ -31,6 +31,7 @@ func _ready() -> void:
 	_test_militia()
 	_test_big_battles()  # step 44b
 	_test_animals()  # step 43a
+	_test_breeds()  # step 43b
 	_test_feedback()
 	_test_attack_and_fall()
 	_test_battle_pieces()
@@ -915,6 +916,10 @@ func _test_orc_kits() -> void:
 	axer.cell = Vector2i(7, 5)
 	_check(b.can_use_ability(axer, "two_at_once") and b.mech.second_mark(axer, merc) == second, "two at once: the second at whoever stands beside the first")
 	axer.data.ranged_skill = 60
+	for u in [merc, second]:  # (their own dice aside: neither falls to one axe)
+		u.data.max_hp = 80
+		u.data.hp = 80
+		u.data.ranged_defense = 5
 	_check(b.ai.best_action(axer) == ["two_at_once", merc] or b.ai.best_action(axer) == ["two_at_once", second], "... and the AI sees what two are worth (%s)" % [b.ai.best_action(axer)])
 	axer.throws = GameData.weapon_throws(axer.data.gear("left_hand")) - 1
 	_check(b.ability_block_reason(axer, "two_at_once") == "Needs two axes to throw.", "... with two axes to throw")
@@ -2738,6 +2743,179 @@ func _test_animals() -> void:
 	_check(not wing.can_fly(), "but not with a dog on the leash")
 	for id in ["unleash", "call_to_heel", "worry_the_heels", "fetch", "take_the_arm", "to_his_knees"]:
 		_check(m.action_desc(big, id).length() > 60, "the tooltip says what %s does" % id)
+
+
+## Step 43b (Pets): the five breeds: what each gives on the leash, its two actions and its passive; collars and coats.
+func _test_breeds() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 431
+	var bare := func(kit := "swordsman") -> Combatant:
+		var c := Combatant.create(kit, dice, false)
+		c.traits = []
+		c.skills = []
+		c.set_gear("usable", "")
+		return c
+	var put := func(on: Battle, who: Combatant, team: int, cell: Vector2i) -> BattleUnit:
+		var u := BattleUnit.new()
+		on.add_child(u)
+		u.setup(who, team, cell, on.grid.cell_to_world(cell))
+		on.number_of(u)
+		on.units.append(u)
+		return u
+	# A field with one handler and their animal, loosed at "at".
+	var field := func(kind: String, at: Vector2i) -> Array:
+		var b := _make_battle()
+		b.ai = BattleAI.new(b)
+		b.round_number = 2
+		var c: Combatant = bare.call()
+		c.pet = Pets.make(kind, dice)
+		var h: BattleUnit = put.call(b, c, GameData.TEAM_PLAYER, Vector2i(6, 6))
+		b.mech.unleash(h, Vector2i(6, 7))
+		h.pet_unit.cell = at
+		h.pet_unit.ap = 9
+		return [b, h, h.pet_unit]
+	# The leash's gifts, gone once it is loosed.
+	var plain: Combatant = bare.call()
+	var was := [plain.sight(), plain.current_initiative(), plain.defense(false), plain.defense(true)]
+	for row in [["elkhound", 0, Pets.KEEN], ["wolfhound", 1, Pets.QUICK], ["steppe_sheepdog", 2, Pets.SHIELDING], ["steppe_sheepdog", 3, Pets.SHIELDING]]:
+		plain.pet = Pets.make(row[0], dice)
+		plain.at_heel = true
+		var now := [plain.sight(), plain.current_initiative(), plain.defense(false), plain.defense(true)]
+		_check(now[row[1]] == was[row[1]] + row[2], "%s on the leash: %s, was %s" % [row[0], now, was])
+		plain.at_heel = false
+		_check(plain.sight() == was[0] and plain.current_initiative() == was[1] and plain.defense(false) == was[2], "loosed: no gift")
+	# The elkhound: bays, noses out, and has no fear of the dead.
+	var f: Array = field.call("elkhound", Vector2i(8, 6))
+	var b: Battle = f[0]
+	var dog: BattleUnit = f[2]
+	b.fog = true
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(12, 6))
+	var archer: BattleUnit = put.call(b, Combatant.create("archer", dice, false), GameData.TEAM_PLAYER, Vector2i(7, 8))
+	b.refresh_fog()
+	var shot := b.hit_chance(archer, foe, archer.cell)
+	_check(b.ability_targets(dog, "bay") == [foe], "an enemy it sees within six")
+	b.mech.bay(dog, foe)
+	_check(foe.bayed and b.revealed.get(foe) == "next" and (b.hit_chance(archer, foe, archer.cell) == mini(95, shot + GameData.BAY_HIT)), "bayed at: seen, and shots 10 surer")
+	foe.cell = Vector2i(13, 9)
+	b.revealed.clear()
+	b.grid.obstacles[Vector2i(14, 9)] = "rock"
+	foe.low = true
+	foe.low_cell = foe.cell
+	b.settle_fog()
+	dog.cell = Vector2i(10, 7)
+	b.mech.nose_down(dog)
+	_check(not foe.low and b.side_sees(GameData.TEAM_PLAYER, foe), "nose down: the hidden one is found")
+	var dead := _add_unit(b, "skeleton", GameData.TEAM_ENEMY, Vector2i(11, 7))
+	dog.data.skills = []
+	var tame := b.damage_range(dog, dead)
+	dog.data.skills = ["smells_the_grave"]
+	_check(b.damage_range(dog, dead).x >= tame.x and b.role_damage(dog, dead) == GameData.GRAVE_DAMAGE and b.role_damage(dog, foe) == 0, "2 more damage to the dead, none to the living")
+	# The wolfhound: a run in a line, the quarry turned, two tiles free.
+	f = field.call("wolfhound", Vector2i(8, 10))
+	b = f[0]
+	dog = f[2]
+	foe = _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(13, 10))
+	_check(b.turn_free_steps(dog) == 2, "long legs: two free tiles")
+	_check(b.ability_targets(dog, "run_down") == [foe] and b.mech.run_path(dog, foe, 6).size() == 4, "in line, four tiles to run")
+	dog.steps_taken = 4
+	var run := b._blow_outcome(dog, foe, 10, "run_down")
+	var bite := b._blow_outcome(dog, foe, 14, "bite")
+	_check(run == bite, "a damage more a tile")
+	foe.set_morale(GameData.Morale.FLEEING)
+	run = b._blow_outcome(dog, foe, 10, "run_down")
+	bite = b._blow_outcome(dog, foe, 18, "bite")
+	_check(run == bite, "twice that to whoever flees")
+	foe.set_morale(GameData.Morale.STEADY)
+	dog.steps_taken = 0
+	dog.cell = Vector2i(12, 10)
+	_check(b.mech.turn_cell(dog, foe) == Vector2i(13, 9), "toward its handler, round the hound (%s)" % b.mech.turn_cell(dog, foe))
+	b.units.erase(f[1])
+	_check(b.mech.turn_cell(dog, foe) == b.push_cell(dog, foe), "with no handler on the field, straight back")
+	# The sheepdog: watches over a friend, stands one off, and its ruff.
+	f = field.call("steppe_sheepdog", Vector2i(8, 8))
+	b = f[0]
+	var h: BattleUnit = f[1]
+	dog = f[2]
+	foe = _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(7, 6))
+	_check(b.ability_targets(dog, "watch_over").is_empty(), "nobody to watch over within two")
+	dog.cell = Vector2i(6, 8)
+	_check(b.ability_targets(dog, "watch_over") == [h], "its handler, two tiles away (the bite itself: battle_input_test)")
+	var sure := b.hit_chance(foe, h, foe.cell)
+	b.mech.stand_off(dog, foe)
+	_check(foe.stood_off == h and b.hit_chance(foe, h, foe.cell) == maxi(5, sure - GameData.STAND_OFF_LESS), "stood off: strikes less surely")
+	foe.cell = Vector2i(10, 6)
+	foe.ap = 9
+	dog.cell = Vector2i(12, 12)
+	var flood := b.move_flood(foe, 6)
+	_check(not flood.has(Vector2i(7, 6)) and not flood.has(Vector2i(6, 5)) and flood.has(Vector2i(8, 6)), "and cannot step up to its handler")
+	dog.data.hp = dog.data.max_hp
+	dog.ruff_round = -1
+	var first := b._blow_outcome(foe, dog, 30).x
+	dog.ruff_round = b.round_number
+	_check(first == ceili(b._blow_outcome(foe, dog, 30).x / 2.0), "a thick ruff: the first wound of a round halved")
+	# The war hog: shoulders a gap in a line, squeals, and never loses AP.
+	f = field.call("war_hog", Vector2i(8, 10))
+	b = f[0]
+	h = f[1]
+	dog = f[2]
+	foe = _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(9, 10))
+	var mate := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(9, 11))
+	var other := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(9, 9))
+	var plan := b.mech.gap_plan(dog, foe)
+	_check(plan["mate"] != null and plan["mate_to"].x == 9, "both sides taken: the neighbour goes along")
+	b.units.erase(other)
+	_check(b.mech.gap_plan(dog, foe) == {"to": Vector2i(9, 9), "mate": null, "mate_to": Battle.NO_CELL}, "one side free: he goes there alone (the shove itself: battle_input_test)")
+	b.units.erase(mate)
+	b._lose_ap(dog, 3)
+	_check(dog.ap_penalty == 0, "lard: no AP lost")
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(11, 10))
+	wolf.data.resolve = -300
+	_check(b.mech.beasts_near(dog) == [wolf], "the beasts that would hear it")
+	for _i in 60:
+		if wolf.morale == GameData.Morale.STEADY:
+			b.mech.squeal(dog)
+	_check(wolf.morale != GameData.Morale.STEADY and foe.morale == GameData.Morale.STEADY, "a squeal: beasts waver, people do not")
+	h.leashed = dog.data
+	_check(b.immovable(h), "a hog on the leash: its handler is not pushed")
+	# The caracal: over their heads, the hand, and flat beside cover.
+	f = field.call("caracal", Vector2i(8, 10))
+	b = f[0]
+	dog = f[2]
+	foe = _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(9, 10))
+	var bow := _add_unit(b, "raider_archer", GameData.TEAM_ENEMY, Vector2i(10, 10))
+	_check(b.ability_targets(dog, "over_their_heads") == [bow] and b.head_chance(dog, bow, "over_their_heads") == GameData.HEAD_HIT_MELEE + 25, "over whoever is in the way, at the face")
+	_check(b.ability_targets(dog, "go_for_the_hand").is_empty(), "no hand of a swordsman's to go for")
+	bow.hand_hurt = true
+	_check(bow.hand_hurt and b.ammo_reason(bow) != "" and not b.can_attack(bow, f[1], bow.cell), "claws in the hand: no shot")
+	var c: Combatant = bare.call()
+	c.pet = Pets.make("caracal", dice)
+	h = put.call(b, c, GameData.TEAM_PLAYER, Vector2i(3, 3))
+	b.fog = true
+	var near: int = b.hide_parts(h).map(func(p): return int(p[1])).reduce(func(sum, n): return sum + n, 0)
+	h.leashed = null
+	_check(b.hide_parts(h).map(func(p): return int(p[1])).reduce(func(sum, n): return sum + n, 0) == near + 1, "on the leash: its handler seen from a tile nearer")
+	h.leashed = c.pet
+	b.grid.obstacles[Vector2i(4, 4)] = "rock"
+	b.grid.blocked[Vector2i(4, 4)] = true
+	b.mech.unleash(h, Vector2i(4, 3))
+	_check(h.pet_unit.low, "loosed beside a rock, it lies flat")
+	# Collars and coats.
+	var pet := Pets.make("bull_mastiff", dice)
+	var armor := pet.total_armor()
+	var guard := pet.defense(false)
+	pet.trappings = {"collar": "spiked_collar", "coat": "mail_coat"}
+	_check(pet.total_armor() == armor + 38 and pet.defense(false) == guard + 5 and Pets.tip(pet).contains("Mail coat: armor +38"), "a mail coat and a spiked collar")
+	_check(not Pets.gear_fits("mail_coat", Pets.make("caracal", dice)) and Pets.gear_fits("mail_coat", Pets.make("war_hog", dice)), "mail for the strong only")
+	var u: BattleUnit = put.call(b, pet, GameData.TEAM_PLAYER, Vector2i(15, 3))
+	var biter := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(16, 3))
+	_check(b.mech.animal_hits(biter, u, biter.cell).has(["spiked_collar", -10]) and not b.mech.animal_hits(foe, u, foe.cell).has(["spiked_collar", -10]), "spikes: a beast bites it less surely, a man strikes as ever")
+	var again := Pets.from_dict(JSON.parse_string(JSON.stringify(pet.to_dict())))
+	_check(again.trappings == pet.trappings, "saved")
+	var d := pet.to_dict()
+	d["trappings"] = {"coat": "spiked_collar", "collar": "crown", "hat": "mail_coat"}
+	_check(Pets.from_dict(d).trappings.is_empty(), "nonsense in a save is left out")
+	for kind in Pets.KINDS:
+		_check(Pets.desc(kind) != "" and Pets.leash_text(kind) != "" and Pets.knacks(Pets.make(kind, dice)).all(func(k): return str(k[1]).length() > 30), "%s: told in words" % kind)
 
 
 ## Step 44b: the board grows with the battle, and everybody finds a place on it, in every kind of opening; the lines start as far apart as on

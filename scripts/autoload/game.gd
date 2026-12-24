@@ -1004,7 +1004,7 @@ func pet_price(town: Town, p: Combatant) -> int:
 
 
 func pet_sell_price(town: Town, p: Combatant) -> int:
-	return maxi(1, roundi(int(Pets.KINDS[p.kit_id]["price"]) * Pets.SELL_SHARE * price_factor(town)))
+	return maxi(1, roundi((int(Pets.KINDS[p.kit_id]["price"]) + Pets.gear_worth(p)) * Pets.SELL_SHARE * price_factor(town)))
 
 
 ## Buys the kennel's animal at "index": it goes with the wagon until somebody leads it.
@@ -1029,6 +1029,24 @@ func sell_pet(town: Town, index: int) -> bool:
 	var p: Combatant = pets.pop_at(index)
 	gold += pet_sell_price(town, p)
 	add_log(tr("Sold %s for %d gold.") % [p.display_name, pet_sell_price(town, p)])
+	return true
+
+
+## Step 43b: what a collar or a coat costs for this animal: half of what it wears in its place is taken off.
+func pet_gear_price(town: Town, p: Combatant, id: String) -> int:
+	var old := str(p.trappings.get(Pets.GEAR[id]["slot"], ""))
+	var back := int(Pets.GEAR[old]["price"]) * Pets.SELL_SHARE * price_factor(town) if old != "" else 0.0
+	return maxi(0, roundi(int(Pets.GEAR[id]["price"]) / price_factor(town) - back))
+
+
+## Buys a collar or a coat for an animal of the company's, led or resting, and puts it on.
+func dress_pet(town: Town, p: Combatant, id: String) -> bool:
+	if not Facilities.has(town, "kennel") or town.is_sacked(day()) or not all_pets().has(p) or not Pets.gear_fits(id, p) or p.trappings.values().has(id) or gold < pet_gear_price(town, p, id):
+		return false
+	var cost := pet_gear_price(town, p, id)
+	gold -= cost
+	p.trappings[Pets.GEAR[id]["slot"]] = id
+	add_log(tr("%s wears a new %s (%d gold).") % [p.display_name, Pets.gear_name(id).to_lower(), cost])
 	return true
 
 

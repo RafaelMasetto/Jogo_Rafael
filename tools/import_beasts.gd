@@ -28,6 +28,9 @@ const LOOKS := {
 	"ant_soldier": "ant_3_soldier/east.png", "ant_queen": "ant_4_queen/east.png",
 	# Step 43a: stills shrunk from the dogs' design pictures (tools/still_from_design.py), until their sheets are painted.
 	"war_dog": "dog_1_war/east.png", "bull_mastiff": "dog_2_mastiff/east.png",
+	# Step 43b: stand-ins, those two recoloured, until the breeds' own designs are painted.
+	"elkhound": "dog_3_elkhound/east.png", "wolfhound": "dog_4_wolfhound/east.png", "steppe_sheepdog": "dog_5_sheepdog/east.png",
+	"war_hog": "hog_1_war/east.png", "caracal": "cat_1_caracal/east.png",
 	"spiderling": "spider_6_spiderling/east.png",  # step 38d: from its two 12-frame sheets
 }
 

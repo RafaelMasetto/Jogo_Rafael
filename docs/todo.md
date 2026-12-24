@@ -18,7 +18,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **44c, money at every size, is done** (2026-12-23, no new save version): past ten members, camp followers ask for pay too, 2% of the wages for each member more.
   **44d, choosing who fights, and fighters and dogs handed to the AI, is done** (2026-12-23, no new save version), **and so all of step 44**.
   **42b, the four arms shops, and the common market down to Common gear, is done** (2026-12-23, save version 70). **To paint** (in the queue): the shops' four pictures, at the end of `settlement_places_prompts.md`; they show the market's until then.
-  **Next: 43b**, the other five breeds, collars and coats; then 43c, the animals' levels. **Worth a look in play**: whether it is fun to know where the good armourer is, whether twice the choice of better gear makes looting matter less. **Worth a look in play**: whether the AI plays your people well enough to be trusted with a small fight, whether choosing is worth the click; whether twenty is hard work but worth it, whether the followers' pay is clear when it begins.
+  **43b, the other five breeds, collars and coats, is done** (2026-12-24, save version 71). **To paint** (in the queue): the five designs and their icons (`pets_prompts.md`, 4 to 9); the first two dogs recoloured stand in for them until then. Their animation sheets are written once the designs hold.
+  **Next: 43c**, the animals' levels and skills. **Worth a look in play**: whether it is fun to know where the good armourer is, whether twice the choice of better gear makes looting matter less. **Worth a look in play**: whether the AI plays your people well enough to be trusted with a small fight, whether choosing is worth the click; whether twenty is hard work but worth it, whether the followers' pay is clear when it begins.
   **Worth a look in play**: whether the sizes are told well enough to choose one's fights, whether Orcs at *Strong* are too hard now for eight or ten (2 of 4 won in the runs), whether a host is fun to run from; a battle of forty or more, how long it takes and whether it stays clear, on the work PC too.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (below; `docs/world_map_overhaul.md`).
 - **The centaurs are in the game** (2026-12-23, see *Done*): men and women, breathing, galloping and flinching in twelve frames. **To paint** (`art_source/gemini/centaur_gear_prompts.md`): their chest pieces, lent by the humans and cut at the waist until then; their death,
@@ -577,6 +578,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 43b, a breed for each region, collars and coats** (2026-12-24, save version 71; `docs/pets.md`, the README's *The company's animals* and *Animals*). The elkhound, the wolfhound, the steppe sheepdog, the war hog and the caracal: each a gift on the leash, two actions and a passive nobody else
+  has, and the AI knows when to use them. Kennels fit an animal with a collar and a coat.
+  - **In the code**: the rules are in `BattleMechanics`, *the breeds*; the leash's gifts go by `Combatant.heel()`; what an animal wears is `Combatant.trappings`, `Pets.GEAR`.
+  - **Found by the tests**: a sheepdog right behind its friend could not get round to whoever struck them in two steps; it has three.
 - **Step 42b, the arms shops** (2026-12-23, save version 70; `docs/facilities.md`, the README's *The arms shops*). The weaponsmith, the armourer, the leatherworker and the bowyer drawn in 42a are open: each sells and buys its own trade, 4 to 7 pieces by the settlement's wealth. The common
   market sells Common gear only, with a better piece now and then, dear. Castles as before.
   - **In the code**: whose trade a piece is, `Facilities.trade_of`; the stock, `Town.shops`; the window is the market's (`MarketView`, `shop`); `buy_item` and `sell_item` take the shop, and a friend's request names it. The gear's tooltips say who sells it.
@@ -4584,7 +4589,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     goldsmith, stables, training ground; **42e** wealth that moves; **42f** the fighting pit.
 43. **Pets** (the owner, 2026-12-23: "wardogs and stuff... their own actions, passives and skill trees", controlled by the player once loosed, "a taming system... not easy, and specific to a few specific
     backgrounds"). **Drafted** in `docs/pets.md`: the usable-item slot, the leash and the loosing, a war dog everywhere and a breed a region, taming in battle and on the road. Parts (a draft): ~~**43a** the slot, loosing, the kennel, the
-    first two dogs~~ (done 2026-12-23); **43b** the other breeds, collars and coats; **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order of 42, 43 and 44
+    first two dogs~~ (done 2026-12-23); ~~**43b** the other breeds, collars and coats~~ (done 2026-12-24); **43c** levels and trees; **43d** taming, wolves and boars; **43e** monsters; **43f** the peoples' own animals. The order of 42, 43 and 44
     is in `docs/pets.md`.
 44. **A company without a limit** (the owner, 2026-12-23: "as big as he wants, with the only constraints being supplies and money... hostile warbands also should NOT have fixed number of units and scale with the company", as in
     Wartales). **Settled** in `docs/company_size.md`. Parts: ~~**44a** warbands that scale, each with a size of its own~~ (done 2026-12-23); ~~**44b** the limit gone, a board sized by the battle, the lists and windows~~ (done 2026-12-23); ~~**44c** pay, loot and wages at every size~~ (done 2026-12-23); ~~**44d** choosing who fights, and fighters

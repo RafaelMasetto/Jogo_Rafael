@@ -10,7 +10,7 @@ extends RefCounted
 ## Of one's own fighters. "who" and "name": the fighter's place in the company, and their name to be sure of it.
 const GEAR := ["equip", "unequip", "wear_to_bag", "stash_to_bag", "bag_to_stash", "bag_swap", "level_up", "learn", "lead_pet", "rest_pet"]
 ## Anybody's, in the settlement the company is in ("town").
-const TRADE := ["buy_item", "sell_item", "buy_supply", "sell_supply", "buy_beast", "sell_beast", "buy_kit", "buy_good", "sell_good", "mend", "buy_pet", "sell_pet", "mend_pets"]
+const TRADE := ["buy_item", "sell_item", "buy_supply", "sell_supply", "buy_beast", "sell_beast", "buy_kit", "buy_good", "sell_good", "mend", "buy_pet", "sell_pet", "mend_pets", "dress_pet"]
 
 
 ## Whether a player may do this; "m": the fighter it is about. "" is anything that is the captain's.
@@ -108,6 +108,9 @@ static func carry_out(kind: String, v: Dictionary) -> bool:
 			return Game.sell_pet(town, _place(Game.pets.map(func(p): return p.display_name), v))
 		"mend_pets":
 			return Game.mend_pets(town)
+		"dress_pet":  # step 43b
+			var whose := Game.all_pets().filter(func(p): return p.display_name == id)
+			return not whose.is_empty() and Pets.GEAR.has(str(v.get("gear", ""))) and Game.dress_pet(town, whose[0], str(v["gear"]))
 	return false
 
 

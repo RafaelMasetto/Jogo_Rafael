@@ -609,6 +609,10 @@ func _build_pet(m: Combatant) -> Control:
 	col.add_child(numbers)
 	if p.hungry_days > 0:
 		col.add_child(UIStyle.wrapped_label(tr("Hungry: it does not heal until it is fed."), 14, UIStyle.BAD))
+	var wears := UIStyle.wrapped_label(" ".join(p.trappings.values().map(func(id): return Pets.gear_text(id))) if not p.trappings.is_empty() else tr("No collar and no coat: a kennel sells them."), 14,
+		UIStyle.TEXT if not p.trappings.is_empty() else UIStyle.MUTED)  # step 43b
+	wears.name = "PetWears"
+	col.add_child(wears)
 	col.add_child(UIStyle.wrapped_label(Pets.leash_text(p.kit_id), 14, UIStyle.TEXT))
 	col.add_child(UIStyle.header(tr("Loosed"), 15))
 	for k in Pets.knacks(p):

@@ -6,6 +6,7 @@
 mode: a new chat for each picture, Helium, thinking on High
 
 settlement_places_prompts.md
+fighting_pit_prompts.md
 peoples_own_icons_prompts.md
 world_map_2_prompts.md
 centaur_gear_2_prompts.md

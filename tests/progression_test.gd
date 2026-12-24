@@ -891,8 +891,7 @@ func _test_icons_and_missing_art() -> void:
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
 	const TO_PAINT: Array[String] = ["smells_the_grave", "long_legs", "thick_ruff", "lard", "lies_flat",
-		"two_on_one", "comes_when_called", "one_temper", "eats_from_the_hand", "will_not_leave_them", "loosed_running", "low_to_the_ground", "used_to_steel", "knows_the_word",
-		"old_campaigner", "nips_to_the_bone", "soft_mouth", "one_ear_open", "in_everybodys_way", "cold_nose", "shakes_the_arm", "jaws_of_the_pit", "wide_as_a_door",
+		"nips_to_the_bone", "shakes_the_arm", "jaws_of_the_pit", "wide_as_a_door",
 		"bull_baiter", "drag_him_out", "voice_of_the_valley", "follows_its_voice", "nose_to_the_wind", "tells_them_where", "hold_at_bay", "the_long_run", "at_their_stride",
 		"nothing_outruns_it", "turns_him_twice", "end_of_the_course", "winter_coat", "the_whole_flock", "closer_than_a_shadow", "teaches_manners", "drive_them_off", "both_shoulders",
 		"ear_splitting", "cured_hide", "no_stopping_it", "rake_the_line", "flown_at_birds", "both_paws", "gone_again", "nine_lives", "out_of_the_air"]  # steps 43a to 43c: art_source/gemini/pets_prompts.md

@@ -4,7 +4,7 @@ The two animals every kennel can sell since step 43a (`docs/pets.md`): **the war
 on the board a company's dog looked like an enemy's wolf: **that is what these pictures cure**. Their lines in the creatures' design sheet (`event_pictures_prompts.md`, *The creatures*) come first and are repeated here in full.
 
 **All ten are painted and in (2026-12-24)**: the designs hold, the sheets move well, the icons read at 48 pixels. Cut with: `cut_beast_sheet.gd -- "war_dog_a.jpeg,war_dog_b.jpeg" war_dog dog_1_war 32 0.965` (0.965, or the white tip of its tail goes with the background) and `... bull_mastiff dog_2_mastiff 33`;
-`cut_beast_actions.gd -- actions/war_dog_a.jpeg war_dog worry_the_heels white=0.965` and `... actions/bull_mastiff_a.jpeg bull_mastiff take_the_arm,to_his_knees`; then `python tools/clean_specks.py war_dog bull_mastiff:iron` (bits of the next picture, and the white twinkling through the chain). The icon *Dead weight* needs `--bg=1c1c1c`.
+`cut_beast_actions.gd -- actions/war_dog_a.jpeg war_dog worry_the_heels white=0.965` and `... actions/bull_mastiff_a.jpeg bull_mastiff take_the_arm,to_his_knees`; then `python tools/clean_specks.py war_dog bull_mastiff:iron` (bits of the next picture, and the white twinkling through the chain). The icon *Dead weight* needs `--bg=1c1c1c`. **With the death painted again** the first command is `cut_beast_sheet.gd -- "war_dog_a.jpeg,war_dog_b.jpeg,war_dog_death.jpeg" war_dog dog_1_war 32 0.965 skip=7,8` (its seventh and eighth frames have the dog on its back, legs in the air, as if at play).
 
 **Ten pictures**, in this order: for each dog a design still, sheet A (the idle and the run), sheet B (the bite and the death) and its own actions; then the nine icons; then the kennel's picture for the town's page.
 

@@ -10,7 +10,7 @@ extends SceneTree
 ## canvas with its feet on the canvas's ground line, where it stood in its cell left to right.
 ##
 ## Usage (from the project folder):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT] [WHITE]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT] [WHITE] [skip=N,N]
 ## HEIGHT: the standing figure's height in pixels on the board (default 60). WHITE (default 0.88): how light the sheet's
 ## white is; a white beast (the snow wolf) takes a stricter one, 0.97, so its fur is not taken for the white. Then run tools/import_beasts.gd and
 ## tools/import_beast_animations.gd.
@@ -18,6 +18,8 @@ extends SceneTree
 ## The 12-frame clips (the owner, 2026-12-20; the gold ant first): SHEET is two sheets joined by a comma, A,B, each 6
 ## columns by 4 rows, two clips of twelve read like a book. A: rows 1-2 the idle, rows 3-4 the walk; B: rows 1-2 the
 ## bite, rows 3-4 the death. The hit is the death's first frames and back (as the 6x5 hit is its flinches).
+## A third sheet, A,B,D (the war dog, 2026-12-24): a death painted again by itself, 6 columns by 2 rows, in the place of B's; the hit stays
+## B's. "skip=7,8" after WHITE leaves out frames of the death (counted from 1), the last one held in their place, so it is twelve still.
 ## tools/import_beast_animations.gd plays a 12-frame clip at half the time a frame, so it lasts as long as six.
 
 const SheetWhite := preload("res://tools/sheet_white.gd")
@@ -46,11 +48,12 @@ func _init() -> void:
 	if args.size() > 4:
 		white_floor = float(args[4])
 	var paths := String(args[0]).split(",")
-	fringe = paths.size() == 2
+	fringe = paths.size() >= 2
+	var death_size := 1.0  # how much larger the third sheet draws the animal
 	var cell := Vector2i.ZERO
 	var frames := {}
 	var first: Image
-	if paths.size() == 2:
+	if paths.size() >= 2:
 		var a := _cut(paths[0], ROWS_12)
 		# Gemini saves a sheet at either of two sizes: sheet B is scaled to sheet A's, so their frames match.
 		var b := _cut(paths[1], ROWS_12, a.get("size", Vector2i.ZERO))
@@ -74,6 +77,18 @@ func _init() -> void:
 			"death": death,
 		}
 		first = ca[0][0]
+		if paths.size() == 3:
+			var d := _cut(paths[2], 2, a.get("size", Vector2i.ZERO))
+			if d.is_empty():
+				quit(1)
+				return
+			var again: Array = d["cells"][0] + d["cells"][1]
+			death_size = float((again[0] as Image).get_used_rect().size.y) / first.get_used_rect().size.y
+			var skip: Array = String(args[5]).trim_prefix("skip=").split(",") if args.size() > 5 else []
+			var kept := range(again.size()).filter(func(i): return not skip.has(str(i + 1))).map(func(i): return again[i])
+			while kept.size() < again.size():
+				kept.append(kept[-1])
+			frames["death"] = kept
 	else:
 		var s := _cut(paths[0], ROWS)
 		if s.is_empty():
@@ -99,7 +114,7 @@ func _init() -> void:
 			DirAccess.remove_absolute(dir.path_join(f))
 		var list: Array = frames[anim]
 		for i in list.size():
-			_place(list[i], scale, cell).save_png(dir.path_join("frame_%03d.png" % i))
+			_place(list[i], scale / (death_size if anim == "death" else 1.0), cell).save_png(dir.path_join("frame_%03d.png" % i))
 		print("%s %s: %d frames" % [look, anim, list.size()])
 	var still_dir := ProjectSettings.globalize_path("res://art_source/pixellab/beasts/" + folder)
 	DirAccess.make_dir_recursive_absolute(still_dir)

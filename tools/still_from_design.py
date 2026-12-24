@@ -6,6 +6,7 @@ Used: war_dog_design.jpeg 32, bull_mastiff_design.jpeg 33 (into art_source/pixel
 import sys
 from PIL import Image, ImageDraw
 import numpy as np
+GAP=150  # a pure white patch shut in by the figure (between two legs) is ground from this many pixels of the halved picture on; a smaller one is a glint
 def cut(src,h):
     im=Image.open(src).convert('RGB'); im=im.resize((im.width//2,im.height//2),Image.BOX)
     a=np.asarray(im).astype(int); white=(a.min(axis=2)>=226)
@@ -14,6 +15,11 @@ def cut(src,h):
     # the holes between legs, under the chin and in the chain: any other big white patch
     q=np.asarray(p)[1:-1,1:-1].copy()
     clear=q==128
+    pure=Image.fromarray(((a.min(axis=2)>=250)&~clear).astype('uint8')*255).copy(); left=np.asarray(pure).copy()
+    for y,x in zip(*np.where(left==255)):
+        if pure.getpixel((int(x),int(y)))!=255: continue
+        before=np.asarray(pure).copy()==128; ImageDraw.floodfill(pure,(int(x),int(y)),128); part=(np.asarray(pure)==128)&~before
+        if part.sum()>=GAP: clear=clear|part
     al=(~clear).astype(float)
     ys,xs=np.where(al>0); 
     # drop JPEG specks far from the figure: keep rows/cols with some mass

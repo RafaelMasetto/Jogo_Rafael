@@ -21465,3 +21465,379 @@ msgstr "Varrer"
 #: scripts/data/pets.gd
 msgid "Swat"
 msgstr "No ar"
+
+#: scripts/world/comforts.gd
+msgid "Not next to them, or neither asleep, reeling, blinded nor tired."
+msgstr "Não está ao lado, ou não está dormindo, atordoado, cego nem cansado."
+
+#: scripts/world/comforts.gd
+msgid "It is gone once used."
+msgstr "Acaba depois de usado."
+
+#: scripts/world/comforts.gd
+msgid "Oiled!"
+msgstr "Lâmina untada!"
+
+#: scripts/world/comforts.gd
+msgid "%s wipes the blade with adder oil: whoever it wounds now is poisoned."
+msgstr "%s passa óleo de víbora na lâmina: quem ela ferir agora fica envenenado."
+
+#: scripts/world/comforts.gd
+msgid "%s throws a smoke pot: a grey cloud rolls out of it."
+msgstr "%s atira um pote de fumaça: uma nuvem cinzenta rola de dentro dele."
+
+#: scripts/world/comforts.gd
+msgid "%s throws a fire pot, and the ground goes up in flames."
+msgstr "%s atira um pote de fogo, e o chão arde em chamas."
+
+#: scripts/world/comforts.gd
+msgid "Awake!"
+msgstr "Desperto!"
+
+#: scripts/world/comforts.gd
+msgid "%s breaks the salts under %s's nose: eyes wide open."
+msgstr "%s quebra os sais sob o nariz de %s: olhos bem abertos."
+
+#: scripts/world/comforts.gd
+msgid "The ground burns: whoever ends their turn on it, of either side, loses %d to %d Health (never the last), whatever their armor. Out after round %d."
+msgstr "O chão arde: quem terminar o turno nele, de qualquer lado, perde de %d a %d de Vida (nunca o último ponto), seja qual for a armadura. Apaga depois da rodada %d."
+
+#: scripts/world/comforts.gd
+msgid "Smoke: nobody sees or shoots into it, out of it or through it, but from the next tile, and whoever stands in it strikes nobody who walks away. Gone after round %d."
+msgstr "Fumaça: ninguém vê nem atira para dentro, para fora ou através dela, a não ser da casa ao lado, e quem está nela não golpeia quem se afasta. Some depois da rodada %d."
+
+#: scripts/world/comforts.gd
+msgid "The fire burns %s: %d Health lost."
+msgstr "O fogo queima %s: %d de Vida a menos."
+
+#: scripts/world/comforts.gd
+msgid "Only on a blade or a point held in the hand."
+msgstr "Só em uma lâmina ou ponta empunhada."
+
+#: scripts/world/comforts.gd
+msgid "Nowhere in sight to throw it."
+msgstr "Não há onde atirar à vista."
+
+#: scripts/world/comforts.gd
+msgid "Nobody here is asleep, reeling, blinded or tired."
+msgstr "Ninguém aqui está dormindo, atordoado, cego ou cansado."
+
+#: scripts/world/comforts.gd
+msgid "For the rest of the battle, whoever their blade or point wounds is poisoned: %d Health lost at the start of each of their next %d turns, never the last one. Nothing to the undead."
+msgstr "Até o fim da batalha, quem for ferido pela lâmina ou ponta fica envenenado: %d de Vida a menos no início de cada um dos próximos %d turnos, nunca o último ponto. Nada faz aos mortos-vivos."
+
+#: scripts/world/comforts.gd
+msgid "Thrown up to %d tiles: smoke over a tile and the four round it, for %d rounds. Nobody sees or shoots into it, out of it or through it, but from the next tile; and whoever stands in it strikes nobody who walks away."
+msgstr "Atirado a até %d casas: fumaça sobre uma casa e as quatro em volta, por %d rodadas. Ninguém vê nem atira para dentro, para fora ou através dela, a não ser da casa ao lado; e quem está nela não golpeia quem se afasta."
+
+#: scripts/world/comforts.gd
+msgid "Thrown up to %d tiles: everybody on a tile and the four round it, friend or enemy, loses %d to %d Health whatever their armor, never the last one, and beasts test their nerve. The ground burns until the end of the next round: %d to %d more for whoever ends a turn there."
+msgstr "Atirado a até %d casas: todos em uma casa e nas quatro em volta, aliados ou inimigos, perdem de %d a %d de Vida seja qual for a armadura, nunca o último ponto, e as feras testam a coragem. O chão arde até o fim da próxima rodada: de %d a %d a mais para quem terminar o turno ali."
+
+#: scripts/world/comforts.gd
+msgid "Under the nose of a friend next to them, or their own: awake at once, no longer reeling, blinded or frozen with dread, and %d fatigue less."
+msgstr "Sob o nariz de um aliado ao lado, ou o próprio: desperta na hora, já não está atordoado, cego nem paralisado de pavor, e perde %d de fadiga."
+
+#: scripts/world/comforts.gd
+msgid "Out of reach: up to %d tiles, in sight."
+msgstr "Fora de alcance: até %d casas, à vista."
+
+#: scripts/world/comforts.gd
+msgid "%s: %d-%d Health"
+msgstr "%s: %d-%d de Vida"
+
+#: scripts/world/comforts.gd
+msgid "%s, of your own side: %d-%d Health"
+msgstr "%s, do seu próprio lado: %d-%d de Vida"
+
+#: scripts/world/comforts.gd
+msgid "Smoke here, for %d rounds."
+msgstr "Fumaça aqui, por %d rodadas."
+
+#: scripts/world/comforts.gd
+msgid "blessing"
+msgstr "bênção"
+
+#: scripts/world/comforts.gd
+msgid "one use in battle: %s, %d AP"
+msgstr "um uso em batalha: %s, %d PA"
+
+#: scripts/world/comforts.gd
+msgid "It is gone once used. Another can be taken out of the bag in battle (%d AP)."
+msgstr "Acaba depois de usado. Outro pode ser tirado da bolsa em batalha (%d PA)."
+
+#: scripts/world/comforts.gd
+msgid "An alchemist has a use for it: twice its worth."
+msgstr "Um alquimista tem uso para isto: o dobro do valor."
+
+#: scripts/world/comforts.gd
+msgid "alms for the poor"
+msgstr "esmola para os pobres"
+
+#: scripts/world/comforts.gd
+msgid "Adder oil on the blade: whoever it wounds is poisoned"
+msgstr "Óleo de víbora na lâmina: quem ela ferir fica envenenado"
+
+#: scripts/world/comforts.gd
+msgid "In the smoke: seen and shot at only from the next tile, and strikes nobody who walks away"
+msgstr "Na fumaça: só é visto e alvejado da casa ao lado, e não golpeia quem se afasta"
+
+#: scripts/world/comforts.gd
+msgid "Names to read: %d"
+msgstr "Nomes a ler: %d"
+
+#: scripts/world/comforts.gd
+msgid "Blessed until day %d"
+msgstr "Bênção até o dia %d"
+
+#: scripts/world/comforts.gd
+msgid "Blessings and alms"
+msgstr "Bênçãos e esmolas"
+
+#: scripts/world/comforts.gd
+msgid "Everybody is clean"
+msgstr "Todos estão limpos"
+
+#: scripts/world/comforts.gd
+msgid "An evening: %d gold"
+msgstr "Um fim de tarde: %d de ouro"
+
+#: scripts/world/comforts.gd
+msgid "Not enough gold."
+msgstr "Ouro insuficiente."
+
+#: scripts/world/comforts.gd
+msgid "Raiders sacked %s: closed until day %d."
+msgstr "Saqueadores pilharam %s: fechado até o dia %d."
+
+#: scripts/world/comforts.gd
+msgid "A blessing"
+msgstr "Uma bênção"
+
+#: scripts/world/comforts.gd
+msgid "+%d Resolve for everybody in their next battle, +%d if it is against the undead."
+msgstr "+%d de Determinação para todos na próxima batalha, +%d se for contra os mortos-vivos."
+
+#: scripts/world/comforts.gd
+msgid "%d gold a head, by your standing here, for whoever has none. It holds for one battle, or %d days without any; whoever guards the camp keeps theirs."
+msgstr "%d de ouro por cabeça, conforme a sua reputação aqui, para quem ainda não a tem. Vale por uma batalha, ou %d dias sem nenhuma; quem guarda o acampamento conserva a sua."
+
+#: scripts/world/comforts.gd
+msgid "Be blessed (%d gold)"
+msgstr "Receber (%d de ouro)"
+
+#: scripts/world/comforts.gd
+msgid "The company is blessed already, until day %d."
+msgstr "A companhia já está abençoada, até o dia %d."
+
+#: scripts/world/comforts.gd
+msgid "A mass for the fallen"
+msgstr "Uma missa pelos caídos"
+
+#: scripts/world/comforts.gd
+msgid "The names are read aloud: %s. Everybody's mood +%d."
+msgstr "Os nomes são lidos em voz alta: %s. Humor de todos +%d."
+
+#: scripts/world/comforts.gd
+msgid "Nobody of the company waits to be mourned."
+msgstr "Ninguém da companhia espera ser velado."
+
+#: scripts/world/comforts.gd
+msgid "%d gold, and %d for each name. The mood rises %d for each, %d at most: what their death took. A name is forgotten after %d days."
+msgstr "%d de ouro, e %d por nome. O humor sobe %d por cada um, no máximo %d: o que a morte deles tirou. Um nome é esquecido depois de %d dias."
+
+#: scripts/world/comforts.gd
+msgid "Say the mass (%d gold)"
+msgstr "Rezar a missa (%d de ouro)"
+
+#: scripts/world/comforts.gd
+msgid "Say the mass"
+msgstr "Rezar a missa"
+
+#: scripts/world/comforts.gd
+msgid "Alms"
+msgstr "Esmolas"
+
+#: scripts/world/comforts.gd
+msgid "Bread and firewood for whoever has none: your standing here +%d."
+msgstr "Pão e lenha para quem não tem: a sua reputação aqui +%d."
+
+#: scripts/world/comforts.gd
+msgid "The poorer the settlement, the longer it is remembered: +%d in a poor one, +%d in a rich one. Once in %d days."
+msgstr "Quanto mais pobre o povoado, mais se lembra: +%d em um pobre, +%d em um rico. Uma vez a cada %d dias."
+
+#: scripts/world/comforts.gd
+msgid "Give (%d gold)"
+msgstr "Dar (%d de ouro)"
+
+#: scripts/world/comforts.gd
+msgid "You have given here lately: again in %d days."
+msgstr "Você deu aqui há pouco: de novo em %d dias."
+
+#: scripts/world/comforts.gd
+msgid "Candles, cold stone, and a priest with ink on his thumbs who asks for everybody's name and writes each one down."
+msgstr "Velas, pedra fria e um padre com tinta nos polegares, que pergunta o nome de cada um e anota todos."
+
+#: scripts/world/comforts.gd
+msgid "A hall of black staves that smells of tar. The keeper throws a handful of juniper on the fire and looks at how the smoke goes."
+msgstr "Um salão de tábuas negras que cheira a alcatrão. O guardião joga um punhado de zimbro no fogo e olha para onde vai a fumaça."
+
+#: scripts/world/comforts.gd
+msgid "Nine leaning stones in the wet grass, and an old woman who knows which of them listens today."
+msgstr "Nove pedras tortas na relva molhada, e uma velha que sabe qual delas escuta hoje."
+
+#: scripts/world/comforts.gd
+msgid "A heap of white pebbles, a pole, and a thousand ribbons snapping in the wind. Whoever keeps it whistles instead of praying."
+msgstr "Um monte de seixos brancos, um mastro e mil fitas estalando ao vento. Quem cuida dele assobia em vez de rezar."
+
+#: scripts/world/comforts.gd
+msgid "White columns, a brass bowl, doves. The priestess washes each hand held out to her, and has seen worse than yours."
+msgstr "Colunas brancas, uma bacia de latão, pombas. A sacerdotisa lava cada mão que lhe estendem, e já viu piores que a sua."
+
+#: scripts/world/comforts.gd
+msgid "A low door, then four hundred little lamps in the dark. One is always lit for whoever is still on the road."
+msgstr "Uma porta baixa, e então quatrocentas lamparinas no escuro. Uma está sempre acesa para quem ainda está na estrada."
+
+#: scripts/world/comforts.gd
+msgid "An evening of hot water"
+msgstr "Um fim de tarde na água quente"
+
+#: scripts/world/comforts.gd
+msgid "Everybody's mood +%d, and nobody is short of sleep any more. It takes %d hours."
+msgstr "Humor de todos +%d, e ninguém mais está com sono atrasado. Leva %d horas."
+
+#: scripts/world/comforts.gd
+msgid "%d gold a head, by your standing here. Wounds and injuries heal for those hours as in a night at the inn. Once in %d days: after that, people begin to miss it."
+msgstr "%d de ouro por cabeça, conforme a sua reputação aqui. Ferimentos e lesões saram nessas horas como em uma noite na estalagem. Uma vez a cada %d dias: depois disso, começam a sentir falta."
+
+#: scripts/world/comforts.gd
+msgid "Bathe (%d gold)"
+msgstr "Banhar-se (%d de ouro)"
+
+#: scripts/world/comforts.gd
+msgid "The company has bathed lately: again in %d days."
+msgstr "A companhia se banhou há pouco: de novo em %d dias."
+
+#: scripts/world/comforts.gd
+msgid "The company was blessed in %s (%d gold): +%d Resolve in its next battle, +%d against the undead, until day %d."
+msgstr "A companhia foi abençoada em %s (%d de ouro): +%d de Determinação na próxima batalha, +%d contra os mortos-vivos, até o dia %d."
+
+#: scripts/world/comforts.gd
+msgid "A mass was said in %s for %s (%d gold)."
+msgstr "Uma missa foi rezada em %s por %s (%d de ouro)."
+
+#: scripts/world/comforts.gd
+msgid "The company gave %d gold to the poor of %s."
+msgstr "A companhia deu %d de ouro aos pobres de %s."
+
+#: scripts/world/comforts.gd
+msgid "The company spent an evening in the bathhouse of %s (%d gold)."
+msgstr "A companhia passou um fim de tarde na casa de banhos de %s (%d de ouro)."
+
+#: scripts/world/comforts.gd
+msgid "The blessing has worn off."
+msgstr "A bênção perdeu o efeito."
+
+#: scripts/world/comforts.gd
+msgid "Church, or whatever the region has in its place: a blessing before a battle, a mass for the company's fallen, and alms, which a settlement remembers."
+msgstr "Igreja, ou o que a região tiver no lugar: uma bênção antes da batalha, uma missa pelos caídos da companhia, e esmolas, das quais o povoado se lembra."
+
+#: scripts/world/comforts.gd
+msgid "Bathhouse: an evening of hot water for the whole company. It lifts everybody's mood, and nobody is short of sleep after it."
+msgstr "Casa de banhos: um fim de tarde na água quente para toda a companhia. Levanta o humor de todos, e ninguém fica com sono atrasado depois."
+
+#: scripts/world/comforts.gd
+msgid "Alchemist: flasks for the usable-item slot, each good for one use in battle: an oil for blades, pots of smoke and fire, waking salts. Pays double for the glands and the wax that beasts leave."
+msgstr "Alquimista: frascos para o espaço de item de uso, cada um serve uma vez em batalha: um óleo para lâminas, potes de fumaça e de fogo, sais de despertar. Paga o dobro pelas glândulas e pela cera que as feras deixam."
+
+#: scripts/world/comforts.gd
+msgid "Adder oil"
+msgstr "Óleo de víbora"
+
+#: scripts/world/comforts.gd
+msgid "Green, thin, in a flat bottle with a rag round its neck. Wipe the blade once, and do not lick anything."
+msgstr "Verde, ralo, em uma garrafa chata com um trapo no gargalo. Passe uma vez na lâmina, e não lamba nada."
+
+#: scripts/world/comforts.gd
+msgid "Smoke pot"
+msgstr "Pote de fumaça"
+
+#: scripts/world/comforts.gd
+msgid "A clay pot of pitch, wool grease and something the alchemist will not name. It breaks with a cough."
+msgstr "Um pote de barro com piche, gordura de lã e algo que o alquimista não diz o que é. Quebra com uma tosse."
+
+#: scripts/world/comforts.gd
+msgid "Fire pot"
+msgstr "Pote de fogo"
+
+#: scripts/world/comforts.gd
+msgid "Naphtha in thin clay, with a wick. Carried by the careful, and by those who used to be careless."
+msgstr "Nafta em barro fino, com um pavio. Carregado pelos cuidadosos, e por quem já foi descuidado."
+
+#: scripts/world/comforts.gd
+msgid "Waking salts"
+msgstr "Sais de despertar"
+
+#: scripts/world/comforts.gd
+msgid "White crystals in a horn with a waxed lid. A horse once stood up again from one breath, and it had not even been asleep."
+msgstr "Cristais brancos em um chifre com tampa de cera. Um cavalo já se levantou com uma cheirada, e nem estava dormindo."
+
+#: scripts/world/comforts.gd
+msgid "Stave hall"
+msgstr "Salão de tábuas"
+
+#: scripts/world/comforts.gd
+msgid "Stone circle"
+msgstr "Círculo de pedras"
+
+#: scripts/world/comforts.gd
+msgid "Sky shrine"
+msgstr "Santuário do céu"
+
+#: scripts/world/comforts.gd
+msgid "Temple"
+msgstr "Templo"
+
+#: scripts/world/comforts.gd
+msgid "House of lamps"
+msgstr "Casa das lamparinas"
+
+#: scripts/world/comforts.gd
+msgid "Oil the blade"
+msgstr "Untar a lâmina"
+
+#: scripts/world/comforts.gd
+msgid "Oil"
+msgstr "Untar"
+
+#: scripts/world/comforts.gd
+msgid "Throw the smoke pot"
+msgstr "Atirar o pote de fumaça"
+
+#: scripts/world/comforts.gd
+msgid "Smoke"
+msgstr "Fumaça"
+
+#: scripts/world/comforts.gd
+msgid "Throw the fire pot"
+msgstr "Atirar o pote de fogo"
+
+#: scripts/world/comforts.gd
+msgid "Fire"
+msgstr "Fogo"
+
+#: scripts/world/comforts.gd
+msgid "Break the salts"
+msgstr "Quebrar os sais"
+
+#: scripts/world/comforts.gd
+msgid "Salts"
+msgstr "Sais"
+
+#: scripts/world/comforts.gd
+msgid "Or an alchemist's flask, good for one use in battle: an oil for blades, a pot of smoke or of fire, waking salts. Another can be drawn from the bag."
+msgstr "Ou o frasco de um alquimista, que serve uma vez em batalha: um óleo para lâminas, um pote de fumaça ou de fogo, sais de despertar. Outro pode ser tirado da bolsa."
+
+#: scripts/ui/market_view.gd
+msgid "Gold: %d   ·   Buys flasks at half price, glands and wax at twice their worth."
+msgstr "Ouro: %d   ·   Compra frascos pela metade do preço, glândulas e cera pelo dobro do valor."

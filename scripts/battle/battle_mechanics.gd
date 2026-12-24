@@ -465,6 +465,8 @@ func end_on_ground(u: BattleUnit, was_held: bool) -> void:
 			_say(Loc.t("%s stops on the web and sticks to it: no moving on their next turn.") % _name(u))
 		"acid":
 			burn(u)
+		"fire":  # step 42c
+			Flasks.burn(battle, u, GameData.FIRE_AFTER)
 
 
 ## Acid on someone: a little Health (never the last), and the body armor down a condition.
@@ -1912,8 +1914,12 @@ func tile_lines(cell: Vector2i, team: int) -> Array:
 			lines.append(Loc.t("Your own side laid this: it does nothing to them."))
 		elif g["kind"] == "web":
 			lines.append(Loc.t("Web on the ground: a step onto it costs a second tile's AP, and whoever ends their turn on it is netted (no moving on their next turn, %d%% easier to hit). Flyers pass over it.") % GameData.NETTED_HIT)
+		elif g["kind"] == "fire":
+			lines.append(Loc.t("The ground burns: whoever ends their turn on it, of either side, loses %d to %d Health (never the last), whatever their armor. Out after round %d.") % [GameData.FIRE_AFTER.x, GameData.FIRE_AFTER.y, int(g["until"])])
 		else:
 			lines.append(Loc.t("Acid on the ground: whoever ends their turn on it loses %d to %d Health (never the last), and their body armor drops a condition. Gone after round %d.") % [GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y, int(g["until"])])
+	if battle.grid.smoke.has(cell):  # step 42c
+		lines.append(Loc.t("Smoke: nobody sees or shoots into it, out of it or through it, but from the next tile, and whoever stands in it strikes nobody who walks away. Gone after round %d.") % int(battle.grid.smoke[cell]))
 	if battle.grid.banners.has(cell):  # step 38g
 		lines.append(Loc.t("A banner of bones: the orcs within %d tiles have +%d Resolve and never run while it stands. Someone next to it can tear it down for %d AP.") % [GameData.BANNER_RANGE, GameData.BANNER_RESOLVE, int(GameData.ACTIONS["tear_it_down"]["ap"])])
 	for b in bones:

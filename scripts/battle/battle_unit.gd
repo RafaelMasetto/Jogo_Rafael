@@ -239,6 +239,8 @@ var quarry_until := 0
 var kept_by: BattleUnit = null
 var swatting := false
 var lives_used := false
+## Step 42c: an alchemist's oil on its blade, for the rest of the battle.
+var oiled := false
 var rallied_by: BattleUnit = null
 var brood_marked_until := 0
 var alarmed_round := -1

@@ -494,6 +494,23 @@ func _test_breeds() -> void:
 		var whole: int = pair[0].data.hp
 		await b._resolve_attack(bow, pair[0])
 		_check(pair[0].data.hp == whole and not pair[1].swatting and b.hit_chance(bow, pair[0], bow.cell) > 0, "learned: out of the air, once")
+	# Step 42c: a pot thrown by a click, and another out of the bag.
+	var thrower: BattleUnit = pair[0]
+	thrower.data.pet = null
+	thrower.data.set_gear("usable", "smoke_pot")
+	thrower.data.bag.clear()
+	thrower.data.bag_put("waking_salts", 0)
+	thrower.ap = 9
+	thrower.fatigue = 0
+	await b.use_ability(thrower, "throw_smoke", null, thrower.cell)
+	_check(b.grid.smoke.has(thrower.cell) and thrower.data.gear("usable") == "" and thrower.ap == 5, "flasks: smoke at their feet, and the pot is gone")
+	_check(b.hud._stance_text(thrower).contains("In the smoke") and b.grid._smoke_layer != null, "flasks: the panel says so, and it is drawn")
+	_check(b.swap_from_bag(thrower, 0) and thrower.data.action_ids().has("break_the_salts"), "flasks: the next one out of the bag")
+	thrower.fatigue = 50
+	await b.use_ability(thrower, "break_the_salts", thrower)
+	_check(thrower.fatigue <= 10 and thrower.data.gear("usable") == "", "flasks: awake")
+	b.round_number += GameData.SMOKE_ROUNDS
+	Flasks.clear_smoke(b)
 	# Step 43c: the sheepdog that bites back twice, and drives them off; the hog's tusks along a line; what a mastiff drags out.
 	pair = by.call("steppe_sheepdog")
 	pair[1].data.skills.append_array(["the_whole_flock", "teaches_manners", "drive_them_off"])

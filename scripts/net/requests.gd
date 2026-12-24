@@ -100,7 +100,7 @@ static func carry_out(kind: String, v: Dictionary) -> bool:
 		"buy_good":
 			return Game.buy_good(town, id)
 		"sell_good":
-			return Goods.is_known(id) and Game.sell_good(town, id)
+			return Goods.is_known(id) and Game.sell_good(town, id, str(v.get("shop", "")))
 		"mend":
 			return Game.mend_at_smith(town)
 		"buy_pet":  # step 43a

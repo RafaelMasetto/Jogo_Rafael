@@ -45,6 +45,8 @@ var market_day := -100
 ## Step 42b: the better piece among the market's, "" for none; and what each arms shop has laid out: its kind (Facilities) -> {"stock": ids, "day"}.
 var find := ""
 var shops := {}
+## Step 42c: the last day the company gave alms here (0: never).
+var alms_day := 0
 ## Sacked by a raid (ContractTypes "defense"): no recruits or market until this day.
 var sacked_until := -1
 ## Step 28a: who hands out its contracts (Givers): {"name", "female", "role", "personality"}; rolled when first needed
@@ -198,7 +200,7 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 	for id in GameData.WEAPONS.keys() + GameData.ARMORS.keys():
 		if GameData.is_natural(id) or GameData.is_loot_only(id) or GameData.is_basic(id):
 			continue  # beasts' fangs, faction gear and everyone's basic clothes never show up in a market
-		if GameData.item_ammo(id) != "":
+		if GameData.item_ammo(id) != "" or GameData.is_flask(id):
 			continue  # step 23h-2: quivers are always on sale, outside the dice (below)
 		if GameData.is_heavy_body(id) and (not HEAVY_ARMOR_KINDS.has(kind) or kind != "castle"):
 			continue  # step 35c; 42b: the armourer's
@@ -295,6 +297,14 @@ func shop_catalog(id: String, stage: int) -> Dictionary:
 
 
 func refresh_shop(id: String, rng: RandomNumberGenerator, day: int, stage: int) -> void:
+	if id == "alchemist":  # step 42c: a few of each flask, more in a richer place, fewer without herbs
+		var flasks: Array = []
+		for flask in GameData.flasks():
+			var most := 1 + (1 if wealth >= Facilities.Wealth.WELL_OFF else 0) + (1 if Trade.level(self, "herbs") >= Trade.Level.ENOUGH else 0)
+			for _i in rng.randi_range(0 if not flasks.is_empty() else 1, most):
+				flasks.append(flask)
+		shops[id] = {"stock": flasks, "day": day}
+		return
 	var catalog := shop_catalog(id, stage)
 	var stock: Array = []
 	var ware := Facilities.trade_ware(id)
@@ -360,6 +370,7 @@ func to_dict() -> Dictionary:
 		"market_day": market_day,
 		"find": find,  # step 42b (save version 70)
 		"shops": shops.duplicate(true),
+		"alms_day": alms_day,  # step 42c (save version 73)
 		"giver": Givers.of(self).duplicate(),
 		"attachments": attachments.map(func(a): return a.merged({"cell": SaveSystem.cell_to_array(a["cell"])}, true)),
 		"stores": stores.duplicate(),
@@ -408,6 +419,7 @@ static func from_dict(d: Dictionary) -> Town:
 	t.market_day = int(d.get("market_day", -100))  # old saves: the market opens on the next visit
 	t.find = str(d.get("find", ""))
 	t.shops = _shops_from(d.get("shops"))
+	t.alms_day = int(d.get("alms_day", 0))
 	t.sacked_until = int(d.get("sacked_until", -1))
 	# Step 28a (save version 48): older saves have no giver; Givers.of rolls the one it would have had.
 	t.giver = Givers.clean(d.get("giver"))

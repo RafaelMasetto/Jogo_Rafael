@@ -245,6 +245,7 @@ func _ready() -> void:
 					_train_build(c, Game.debug_company_armor)  # step 35b
 				c.hp = c.max_hp
 		Game.give_debug_pets(company, rng.seed)  # --pets=KIND,... (step 43a)
+		Game.give_debug_flasks(company)  # --flasks (step 42c)
 		for c in company:  # --skills=ID,...
 			for id in Game.debug_skills:
 				if GameData.SKILLS.has(str(id)) and not c.skills.has(str(id)):
@@ -629,6 +630,7 @@ func _build_scene(terrain_kind: String, fighters := 0) -> void:
 	hud.own_requested.connect(_on_own_requested)  # step 44d
 	hud.own_chosen.connect(_on_own_chosen)
 	hud.is_on_own = on_their_own
+	hud.in_smoke = func(u: BattleUnit) -> bool: return grid.smoke.has(u.cell)  # step 42c
 	hud.queue_hovered.connect(_on_queue_hovered)
 	hud.queue_clicked.connect(look_at_unit)  # step 44b
 	hud.sheet_requested.connect(hud.open_sheet)
@@ -1475,6 +1477,7 @@ func _start_round() -> void:
 		_retreat()
 		return
 	grid.clear_old_ground(round_number)  # step 38a: the acid of the round before is gone
+	Flasks.clear_smoke(self)  # step 42c
 	if not mech.ready_bones().is_empty():
 		state = State.BUSY
 		mech.raise_bones()
@@ -1624,6 +1627,12 @@ func _next_turn() -> void:
 			hud.own_changed(true)
 			hud.update_queue(current, turn_queue)
 			_on_own_requested()
+		elif Game.open_menu == "pots" and not enemies_of(current).is_empty():  # for screenshots (step 42c): smoke beside whoever acts, fire on the nearest enemy
+			Game.open_menu = ""
+			var foe: BattleUnit = enemies_of(current).filter(func(e): return e.is_alive()).reduce(func(a, e): return a if BattleGrid.manhattan(a.cell, current.cell) <= BattleGrid.manhattan(e.cell, current.cell) else e)
+			Flasks.smoke(self, current.cell + Vector2i(0, 1))
+			Flasks.fire(self, current, current.cell + Vector2i(4, 0) if fog else foe.cell)
+			refresh_fog()
 		elif Game.open_menu == "keys":  # for screenshots
 			Game.open_menu = ""
 			hud.open_keys()
@@ -2102,7 +2111,7 @@ func _on_board_click(cell: Vector2i) -> void:
 		if pick_cells(current, picked_action()).has(cell):
 			_use_at(picked_action(), null, cell)
 		else:
-			hud.set_hint(tr("Only a free tile next to them."))
+			hud.set_hint(tr("Only a free tile next to them.") if not Flasks.POTS.has(picked_action()) else Flasks.tooltip(self, current, picked_action(), cell))
 		return
 	if target != null and kind_of(picked_action()) == "ally" and target.team == current.team:
 		_strike(target)
@@ -2689,6 +2698,10 @@ func _update_hover() -> void:
 			tip = _area_tooltip(current, id, cell)
 			if in_range(current, cell, current.cell):
 				area = area_cells(cell)
+		elif Flasks.POTS.has(id) and can_use_ability(current, id):  # step 42c
+			tip = Flasks.tooltip(self, current, id, cell)
+			if pick_cells(current, id).has(cell):
+				area = area_cells(cell)
 		elif kind_of(id) == "step" and can_use_ability(current, id) and hovered == null:
 			tip = _animal_tooltip(id, cell) if id in ["unleash", "fetch"] else tr("Only a free tile next to them.") if not pick_cells(current, id).has(cell) \
 				else tr("%s: here, for the first enemy to step on it.") % GameData.action_name(id) if id == "set_a_snare" \
@@ -2791,6 +2804,8 @@ func _friend_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 			lines.append(tr("Their wound has been bound already this battle.") if target.bound else tr("Not next to them, or with no wound to bind."))
 		elif id == "bitter_draught":  # step 18g-2
 			lines.append(tr("Not next to them, or not tired."))
+		elif id == "break_the_salts":  # step 42c
+			lines.append(tr("Not next to them, or neither asleep, reeling, blinded nor tired."))
 		elif id == "cut_free":  # step 38a
 			lines.append(tr("Not next to them, or not in a cocoon."))
 		elif id == "call_to_heel":  # step 43a
@@ -2804,6 +2819,8 @@ func _friend_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 			lines.append(tr("Stops the bleeding (%d Health a turn)") % target.bleed)
 	elif id == "bitter_draught":  # step 18g-2
 		lines.append(tr("%d fatigue back (%d of %d now)") % [mini(GameData.DRAUGHT_FATIGUE, target.fatigue), target.fatigue, target.max_fatigue])
+	elif id == "break_the_salts":  # step 42c
+		lines.append(Flasks.text(id))
 	elif id == "shake_awake":  # step 36d
 		lines.append(tr("On their feet at once: they act next."))
 	elif id == "cut_free":  # step 38a
@@ -4287,9 +4304,11 @@ func _origin_on_wound(u: BattleUnit, target: BattleUnit) -> void:
 	u.rows[target] = true
 	if target.data.knows("not_the_same_trick"):
 		target.tricks[u] = mini(GameData.TRICK_MAX, int(target.tricks.get(u, 0)) + GameData.TRICK_DEFENSE)
-	if target.is_alive() and (u.data.knows("nightshade") or u.data.knows("venom")) and not target.data.has_trait("undead") and not target.data.is_object():  # step 23e: a spider's Venom too
+	if target.is_alive() and (u.data.knows("nightshade") or u.data.knows("venom") or (u.oiled and Flasks.takes_oil(u) and not bool(u.data.weapon()["ranged"]))) and not target.data.has_trait("undead") and not target.data.is_object():  # step 23e: a spider's Venom too
 		tally(u, "poison")
 		var turns: int = mech.poison_turns(u)  # step 38d: a broodmother's a turn longer
+		if u.oiled:
+			turns = maxi(turns, GameData.OIL_TURNS)  # step 42c
 		if campaign and target.team == GameData.TEAM_PLAYER and not target.ally:  # step 32d: the lichen flask
 			turns = Gifts.poison_turns(turns)
 		target.poison = maxi(target.poison, turns)
@@ -4748,7 +4767,7 @@ func expected_damage(attacker: BattleUnit, target: BattleUnit) -> float:
 
 ## Exerts a zone of control: alive, with a melee weapon and not fleeing.
 func exerts_zoc(u: BattleUnit) -> bool:
-	return u.is_alive() and not u.is_fleeing() and not u.playing_dead and not u.asleep and not u.groggy and not u.data.weapon()["ranged"] and not u.data.is_object() and not u.out_of_it() and not u.heaped and not u.frozen
+	return u.is_alive() and not grid.smoke.has(u.cell) and not u.is_fleeing() and not u.playing_dead and not u.asleep and not u.groggy and not u.data.weapon()["ranged"] and not u.data.is_object() and not u.out_of_it() and not u.heaped and not u.frozen
 
 
 ## Enemies that get a free attack if "unit" leaves "cell".
@@ -6119,6 +6138,8 @@ func action_desc(u: BattleUnit, id: String) -> String:
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
 	var text := ""
 	match id:
+		"oil_the_blade", "throw_smoke", "throw_fire", "break_the_salts":
+			text = Flasks.text(id) + "\n" + tr("It is gone once used.")  # step 42c
 		"unleash", "call_to_heel", "worry_the_heels", "fetch", "take_the_arm", "to_his_knees", "bay", "nose_down", "run_down", "turn_the_quarry", "watch_over", \
 				"stand_him_off", "shoulder_a_gap", "squeal", "over_their_heads", "go_for_the_hand", \
 				"cold_nose", "drag_him_out", "hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air":  # step 43c
@@ -6490,6 +6511,8 @@ func step_cells(u: BattleUnit) -> Array:
 func pick_cells(u: BattleUnit, id: String) -> Array:
 	if id == "trample" or id == "gouging_run":  # step 38e
 		return mech.run_plans(u, id).keys()
+	if Flasks.POTS.has(id):  # step 42c
+		return Flasks.pot_cells(self, u)
 	if id == "unleash":  # step 43a
 		return mech.loose_cells(u)
 	if id == "fetch":
@@ -6635,7 +6658,7 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 		"ally":  # step 18e
 			return units.filter(func(o): return o.team == u.team and o.is_alive() and not o.data.is_object() \
 				and ((o != u and BattleGrid.manhattan(o.cell, u.cell) <= (mech.heel_tiles(u) if id == "call_to_heel" else int(a.get("range", 1)))) or (o == u and a.get("self", false))) \
-				and (o == u.pet_unit if id == "call_to_heel" else mech.wants_nose(o) if id == "cold_nose" else not o.is_fleeing() if id == "watch_over" else mech.can_whip(o) if id == "whip_them_on" else mech.order_prey(o) != null if id == "bellowed_order" else GameData.kin_of(o.data.kit_id) == "undead" and o.gift_ap == 0 if id == "command_of_the_dead" else \
+				and (Flasks.wants_salts(self, o) if id == "break_the_salts" else o == u.pet_unit if id == "call_to_heel" else mech.wants_nose(o) if id == "cold_nose" else not o.is_fleeing() if id == "watch_over" else mech.can_whip(o) if id == "whip_them_on" else mech.order_prey(o) != null if id == "bellowed_order" else GameData.kin_of(o.data.kit_id) == "undead" and o.gift_ap == 0 if id == "command_of_the_dead" else \
 				GameData.kin_of(o.data.kit_id) == "undead" and can_trade(u, o) if id == "sworn_swap" else o.asleep or o.groggy if id == "shake_awake" else o.cocooned if id == "cut_free" else can_trade(u, o) if id == "trade_places" else can_drink(o) if id == "bitter_draught" else can_bind(o)))
 		"attack":
 			if str(a.get("reach", "weapon")) == "adjacent":
@@ -6728,6 +6751,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 	var tiring := action_fatigue(u, id)
 	if not can_afford(u, tiring):
 		return tr("Too tired: %d fatigue needed, %d left.") % [tiring, u.fatigue_left()]
+	if a.get("flask", false) and Flasks.block_reason(self, u, id) != "":
+		return Flasks.block_reason(self, u, id)  # step 42c
 	match str(a["kind"]):
 		"attack", "around", "area":
 			if ability_targets(u, id).is_empty():
@@ -6899,6 +6924,8 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 	if beat:
 		await _attack_beat(u, target)
 	u.ap -= ability_ap(u, id)
+	if a.get("flask", false):
+		Flasks.spend(u)  # step 42c
 	var cost := action_fatigue(u, id)
 	_spend_fatigue(u, cost)  # step 19c
 	var strikes: bool = ["attack", "around", "area"].has(str(a["kind"])) and not a.get("sure", false)
@@ -7192,6 +7219,23 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			hud.log_message(tr("%s watches over %s: the first to strike them is bitten.") % [_name_bb(u), _name_bb(target)])
 		"stand_him_off":
 			mech.stand_off(u, target)
+		"oil_the_blade":  # step 42c
+			u.oiled = true
+			_float_text(u, tr("Oiled!"), Color(0.6, 0.85, 0.4), 26.0)
+			hud.log_message(tr("%s wipes the blade with adder oil: whoever it wounds now is poisoned.") % _name_bb(u))
+		"throw_smoke":
+			u.face_towards(grid.cell_to_world(cell))
+			hud.log_message(tr("%s throws a smoke pot: a grey cloud rolls out of it.") % _name_bb(u))
+			Flasks.smoke(self, cell)
+		"throw_fire":
+			u.face_towards(grid.cell_to_world(cell))
+			hud.log_message(tr("%s throws a fire pot, and the ground goes up in flames.") % _name_bb(u))
+			_shake_board()
+			Flasks.fire(self, u, cell)
+		"break_the_salts":
+			Flasks.salts(self, target)
+			_float_text(target, tr("Awake!"), Color(0.6, 0.9, 0.55), 26.0)
+			hud.log_message(tr("%s breaks the salts under %s's nose: eyes wide open.") % [_name_bb(u), _name_bb(target)])
 		"squeal":
 			mech.squeal(u)
 		"cold_nose":  # step 43c

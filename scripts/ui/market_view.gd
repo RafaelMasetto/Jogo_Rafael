@@ -22,14 +22,14 @@ func _init(for_town: Town, for_shop := "") -> void:
 
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
-	var title := UIStyle.title(tr("%s Market") % town.display_name if shop == "" else "%s, %s" % [Facilities.name_of(shop), town.display_name], 28)
+	var title := UIStyle.title(tr("%s Market") % town.display_name if shop == "" else "%s, %s" % [Facilities.name_of(shop, town), town.display_name], 28)
 	title.name = "MarketTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if shop != "":
 		title.tooltip_text = Facilities.tip(shop)
 		title.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(title)
-	var sub := UIStyle.label((tr("Gold: %d   ·   The market pays half price for gear and supplies.") if shop == "" else tr("Gold: %d   ·   Buys only what is of its trade, at half price.")) % Game.gold, 14, UIStyle.MUTED)
+	var sub := UIStyle.label((tr("Gold: %d   ·   The market pays half price for gear and supplies.") if shop == "" else tr("Gold: %d   ·   Buys flasks at half price, glands and wax at twice their worth.") if shop == "alchemist" else tr("Gold: %d   ·   Buys only what is of its trade, at half price.")) % Game.gold, 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.tooltip_text = Glossary.tip("gold") + "\n" + tr("Prices here: what an item is worth, divided by your standing's factor (%.2f); what you sell, half its worth times the factor.") % Game.price_factor(town)  # step 21f
 	sub.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -101,6 +101,8 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		_add_supply_rows(list, buying)
 		if buying:
 			_add_goods_rows(list, buying)
+	elif shop == "alchemist" and not buying:
+		_add_goods_rows(list, false)  # step 42c: the glands and the wax
 	if indices.is_empty():
 		var empty_text := tr("No gear for sale. The stock changes every few days.") if buying else tr("Nothing of this trade in your stash.") if shop != "" \
 			else tr("No gear in your stash. Items come from battle loot.")
@@ -218,6 +220,11 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 ## Step 32f: the trade goods for sale, or the company's goods and valuables to sell.
 func _add_goods_rows(list: VBoxContainer, buying: bool) -> void:
 	var stock: Dictionary = town.goods if buying else Game.goods
+	if shop == "alchemist":
+		stock = {}
+		for id in Goods.ALCHEMIST_BUYS:
+			if int(Game.goods.get(id, 0)) > 0:
+				stock[id] = Game.goods[id]
 	if stock.is_empty() or town.is_sacked(Game.day()):
 		return
 	var head := UIStyle.label(tr("Trade goods") if buying else tr("Goods and valuables"), 15, UIStyle.GOLD)
@@ -227,12 +234,12 @@ func _add_goods_rows(list: VBoxContainer, buying: bool) -> void:
 	var f := Game.price_factor(town)
 	for id in stock.keys():
 		var n := int(stock[id])
-		var price := Goods.buy_price(town, id, Game.day(), f) if buying else Goods.sell_price(town, id, Game.day(), f)
+		var price := Goods.buy_price(town, id, Game.day(), f) if buying else Goods.sell_price(town, id, Game.day(), f, shop)
 		var text := Goods.good_name(id) + (" (%d)" % n if n > 1 or buying else "") + ", " + (Loc.t("weight %s each") if n > 1 else Loc.t("weight %s")) % Supplies.weight_text(float(Goods.info(id)["weight"]))
 		var b := _supply_row(list, id, text, Goods.tip(id), (tr("Buy  %d") if buying else tr("Sell  %d")) % price)
 		b.name = ("BuyGood_" if buying else "SellGood_") + str(id)
 		b.disabled = buying and Game.gold < price
-		b.tooltip_text = Goods.price_tip(town, id, buying, Game.day(), f)
+		b.tooltip_text = Goods.price_tip(town, id, buying, Game.day(), f, shop)
 		b.pressed.connect(func():
 			if buying:
 				_ask("buy_good", id)

@@ -206,7 +206,7 @@ static func place_name(id: String, of: Town) -> String:
 			return Loc.t("Inn")
 		"market":
 			return Loc.t("Quartermaster") if of.kind == "castle" else Loc.t("Market")
-	return Facilities.name_of(id)
+	return Facilities.name_of(id, of)
 
 
 ## What is worth knowing before going in, in a few words.
@@ -219,12 +219,17 @@ func status(id: String) -> String:
 			return tr("Nobody is wounded") if Game.wounded_count() == 0 else tr("%d wounded: %d gold") % [Game.wounded_count(), Game.rest_cost()]
 		"market":
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("%d items") % town.market.size()
-		"weaponsmith", "armourer", "leatherworker", "bowyer":  # step 42b
+		"weaponsmith", "armourer", "leatherworker", "bowyer", "alchemist":  # steps 42b, 42c
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("%d items") % town.wares_of(id).size()
 		"smith":
 			return tr("Nothing to mend") if Game.smith_cost(town) <= 0 else tr("Gear to mend: %d gold") % Game.smith_cost(town)
 		"kennel":  # step 43a
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("No animal for sale") if town.kennel.is_empty() else tr("%d for sale") % town.kennel.size()
+		"church":  # step 42c
+			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("Names to read: %d") % Game.unmourned.size() if not Game.unmourned.is_empty() \
+				else tr("Blessed until day %d") % Comforts.blessed_until() if Comforts.all_blessed() else tr("Blessings and alms")
+		"bathhouse":
+			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("Everybody is clean") if Comforts.bath_wait() > 0 else tr("An evening: %d gold") % Comforts.bath_price(town)
 		"surgeon":
 			var hurt: int = Game.company.reduce(func(sum, m): return sum + m.injuries.size(), 0)
 			return tr("Nobody is injured") if hurt == 0 else tr("Not for hire") if Game.surgeon_refusal(town) != "" else tr("Injuries: %d") % hurt
@@ -295,7 +300,7 @@ static func icon(id: String) -> Control:
 
 func page(id: String) -> void:
 	# Its own picture, once painted ("place_smith"); the tavern's; or the settlement's.
-	var picture := "tavern" if id == "tavern" else "place_" + id
+	var picture: String = "tavern" if id == "tavern" else "place_" + id if id != "church" else "place_church_" + PlacePictures.REGIONS[clampi(town.region, 0, PlacePictures.REGIONS.size() - 1)]
 	hud._add_picture(picture if PlacePictures.path(picture) != "" else PlacePictures.settlement(town), WorldHUD.TOWN_PICTURE)
 	var title := UIStyle.title(place_name(id, town), 28)
 	title.name = "PlaceTitle"
@@ -319,6 +324,10 @@ func page(id: String) -> void:
 			_surgeon()
 		"kennel":
 			_kennel()
+		"church":  # step 42c
+			_church()
+		"bathhouse":
+			_bathhouse()
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -536,6 +545,99 @@ func _animal_row(p: Combatant, words: String, button: Button) -> Control:
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(button)
 	return row
+
+
+## Step 42c: something offered for gold: its name, what it does (and its tooltip), and the button, off with its reason when it cannot be bought now.
+func _offer(id: String, title: String, words: String, tip: String, button: String, cost: int, why_not: String, done: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 0)
+	text.add_child(UIStyle.wrapped_label(title, 16, UIStyle.GOLD))
+	text.add_child(UIStyle.wrapped_label(words, 14, UIStyle.TEXT))
+	for l in text.get_children():
+		l.tooltip_text = tip
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+	row.add_child(text)
+	var b := UIStyle.button(button, 200)
+	b.name = "Offer_" + id
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.disabled = why_not != "" or Game.gold < cost
+	b.tooltip_text = why_not if why_not != "" else tr("Not enough gold.") if Game.gold < cost else tip
+	b.pressed.connect(done)
+	UIStyle.deed(b)
+	row.add_child(b)
+	box.add_child(row)
+
+
+func _sacked_line() -> bool:
+	if town.is_sacked(Game.day()):
+		box.add_child(UIStyle.wrapped_label(tr("Raiders sacked %s: closed until day %d.") % [town.display_name, town.sacked_until], 14, UIStyle.BAD))
+		return true
+	return false
+
+
+## Step 42c: the church, whatever the region calls it: the blessing, the mass, the alms.
+func _church() -> void:
+	if _sacked_line():
+		return
+	var said := UIStyle.wrapped_label(church_words(town.region), 14, UIStyle.MUTED)
+	said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(said)
+	box.add_child(HSeparator.new())
+	var again := func(did: bool) -> void:
+		if did:
+			hud.show_place(town, "church")
+	var cost := Comforts.blessing_price(town)
+	_offer("blessing", tr("A blessing"), tr("+%d Resolve for everybody in their next battle, +%d if it is against the undead.") % [Comforts.BLESSING, Comforts.BLESSING_UNDEAD],
+		tr("%d gold a head, by your standing here, for whoever has none. It holds for one battle, or %d days without any; whoever guards the camp keeps theirs.") % [Comforts.BLESSING_PRICE, Comforts.BLESSING_DAYS],
+		tr("Be blessed (%d gold)") % cost, cost, tr("The company is blessed already, until day %d.") % Comforts.blessed_until() if Comforts.all_blessed() else "",
+		func(): again.call(Comforts.bless(town)))
+	var names := Comforts.names()
+	cost = Comforts.mass_price(town)
+	_offer("mass", tr("A mass for the fallen"), tr("The names are read aloud: %s. Everybody's mood +%d.") % [", ".join(names), Comforts.mass_mood()] if not names.is_empty() else tr("Nobody of the company waits to be mourned."),
+		tr("%d gold, and %d for each name. The mood rises %d for each, %d at most: what their death took. A name is forgotten after %d days.") % [Comforts.MASS_PRICE, Comforts.NAME_PRICE, Comforts.MASS_MOOD, Comforts.MASS_MOST, Comforts.REMEMBER_DAYS],
+		tr("Say the mass (%d gold)") % cost if not names.is_empty() else tr("Say the mass"), cost, tr("Nobody of the company waits to be mourned.") if names.is_empty() else "",
+		func(): again.call(Comforts.say_mass(town)))
+	var wait := Comforts.alms_wait(town)
+	_offer("alms", tr("Alms"), tr("Bread and firewood for whoever has none: your standing here +%d.") % Comforts.alms_standing(town),
+		tr("The poorer the settlement, the longer it is remembered: +%d in a poor one, +%d in a rich one. Once in %d days.") % [Comforts.ALMS_STANDING[0], Comforts.ALMS_STANDING[3], Comforts.ALMS_DAYS],
+		tr("Give (%d gold)") % Comforts.ALMS, Comforts.ALMS, tr("You have given here lately: again in %d days.") % wait if wait > 0 else "",
+		func(): again.call(Comforts.give_alms(town)))
+
+
+## What one finds on going in, by region (PlacePictures.REGIONS' order).
+static func church_words(region: int) -> String:
+	match clampi(region, 0, 5):
+		0:
+			return Loc.t("Candles, cold stone, and a priest with ink on his thumbs who asks for everybody's name and writes each one down.")
+		1:
+			return Loc.t("A hall of black staves that smells of tar. The keeper throws a handful of juniper on the fire and looks at how the smoke goes.")
+		2:
+			return Loc.t("Nine leaning stones in the wet grass, and an old woman who knows which of them listens today.")
+		3:
+			return Loc.t("A heap of white pebbles, a pole, and a thousand ribbons snapping in the wind. Whoever keeps it whistles instead of praying.")
+		4:
+			return Loc.t("White columns, a brass bowl, doves. The priestess washes each hand held out to her, and has seen worse than yours.")
+	return Loc.t("A low door, then four hundred little lamps in the dark. One is always lit for whoever is still on the road.")
+
+
+## Step 42c: an evening in hot water.
+func _bathhouse() -> void:
+	if _sacked_line():
+		return
+	var cost := Comforts.bath_price(town)
+	var wait := Comforts.bath_wait()
+	_offer("bath", tr("An evening of hot water"), tr("Everybody's mood +%d, and nobody is short of sleep any more. It takes %d hours.") % [Comforts.BATH_MOOD, int(Comforts.BATH_HOURS)],
+		tr("%d gold a head, by your standing here. Wounds and injuries heal for those hours as in a night at the inn. Once in %d days: after that, people begin to miss it.") % [Comforts.BATH_PRICE, Comforts.BATH_DAYS],
+		tr("Bathe (%d gold)") % cost, cost, tr("The company has bathed lately: again in %d days.") % wait if wait > 0 else "",
+		func():
+			if Comforts.bathe(town):
+				if Game.game_over:
+					hud.map._show_game_over()
+				else:
+					hud.show_place(town, "bathhouse"))
 
 
 ## The surgeon: each passing injury of the company with its two treatments, halve the days left (once) or heal it now; a castle's only for a

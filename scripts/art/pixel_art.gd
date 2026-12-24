@@ -1535,6 +1535,9 @@ static func item_texture(id: String) -> Texture2D:
 		_cache[key] = ImageTexture.create_from_image(glove_image(str(GameData.item(id).get("look", ""))))
 		return _cache[key]
 	if GameData.item_slot(id) == "usable":  # step 23h-2: a quiver or a bolt case, drawn until it has art
+		if GameData.is_flask(id):  # step 42c
+			_cache[key] = ImageTexture.create_from_image(flask_image(str(GameData.item(id).get("look", ""))))
+			return _cache[key]
 		_cache[key] = ImageTexture.create_from_image(quiver_image(str(GameData.item(id).get("look", "")), int(GameData.item(id).get("shots", 0)) > 12))
 		return _cache[key]
 	var pal := _character_palette()
@@ -1670,6 +1673,35 @@ static func accessory_image(look: String) -> Image:
 ## "bolt_case" (a square case, bolt heads out of the top); "great": fuller, with a brass band. Dark outline, lit from the
 ## upper left, like the accessories.
 static func quiver_image(look: String, great := false) -> Image:
+	return _quiver_image(look, great)
+
+
+## Step 42c: an alchemist's flask until it has art, 13x13: a flat green bottle with a rag ("oil"), a clay pot with grey smoke at its mouth ("smoke") or a lit
+## wick ("fire"), a horn with a waxed lid ("salts"). Rows of letters: "." nothing, "o" the outline, the rest each picture's own colours.
+const FLASKS := {
+	"oil": [{"a": "e8dcc0", "b": "b8a888", "g": "5f9a3a", "G": "3d6b26", "l": "a8d868"},
+		["....ooooo....", "....oaabo....", "...oaabbbo...", "....oobo.....", "....oGGo.....", "...ooggoo....", "..olgggGGo...", ".olggggggGo..", ".olggggggGo..", ".ogggggggGo..", ".oggggggGGo..", "..oGGGGGGo...", "...oooooo...."]],
+	"smoke": [{"s": "c8c4bc", "S": "8e8a84", "c": "a8683c", "C": "7a4626", "l": "cc8c5a"},
+		["..sSs..sS....", ".sSSssSSSs...", "..sS.sSs.....", "....oooo.....", "....oCCo.....", "...olccCo....", "..olcccccCo..", ".olccccccCCo.", ".olccccccCCo.", ".occcccccCCo.", "..occccCCCo..", "...oCCCCCo...", "....ooooo...."]],
+	"fire": [{"y": "ffe88a", "r": "f08a28", "R": "c8401c", "c": "8a4a2c", "C": "5e2e1a", "l": "b87048"},
+		["......y......", ".....yrR.....", ".....rrR.....", "......R......", "....ooooo....", "...oClcCCo...", "..olcccccCo..", ".olccccccCCo.", ".orrRRrrRRro.", ".olccccccCCo.", "..occccCCCo..", "...oCCCCCo...", "....ooooo...."]],
+	"salts": [{"w": "f4f2ea", "W": "c8d4dc", "h": "c8a870", "H": "8e6e3e", "l": "e8d0a0", "r": "b03a2c"},
+		["..w..W.......", "...Ww........", "..ooooooo....", ".orrrrrrro...", ".olhhhhhHo...", ".olhhhhhHo...", "..olhhhhHo...", "..olhhhhHo...", "...olhhhHo...", "....olhhHo...", ".....olhHoo..", "......oohHo..", "........ooo.."]],
+}
+
+
+static func flask_image(look: String) -> Image:
+	var img := Image.create(13, 13, false, Image.FORMAT_RGBA8)
+	var drawn: Array = FLASKS.get(look, FLASKS["oil"])
+	for y in 13:
+		for x in 13:
+			var mark: String = drawn[1][y][x]
+			if mark != ".":
+				img.set_pixel(x, y, Color("1c1512") if mark == "o" else Color(str(drawn[0][mark])))
+	return img
+
+
+static func _quiver_image(look: String, great: bool) -> Image:
 	var img := Image.create(13, 13, false, Image.FORMAT_RGBA8)
 	var outline := Color("1c1512")
 	var leather := Color("7a4e2c")

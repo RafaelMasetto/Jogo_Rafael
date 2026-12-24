@@ -79,6 +79,7 @@ func _ready() -> void:
 	_test_camp_followers()  # step 44c
 	_test_who_fights()  # step 44d
 	_test_arms_shops()  # step 42b
+	_test_body_and_soul()  # step 42c
 	_test_giver_talks()
 	_test_signing()
 	_test_deal_labels()
@@ -3615,7 +3616,7 @@ func _test_tooltip_audit() -> void:
 func _test_town_pages() -> void:
 	var town := _start(4201)
 	town.kind = "city"
-	town.facilities = ["surgeon", "church"]
+	town.facilities = ["surgeon", "stables"]
 	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
 	add_child(map)
 	var hud: WorldHUD = map.hud
@@ -3652,7 +3653,7 @@ func _test_town_pages() -> void:
 	_check(hud.modal_kind == "place" and hud.place_open == "inn", "looked at again, the same page")
 	# Asking the way: only what this settlement has not.
 	hud.show_place(town, "tavern")
-	_check(hud._modal_box.find_child("AskTheWay", true, false).get_children().map(func(n): return str(n.name)) == ["Ask_weaponsmith", "Ask_armourer", "Ask_leatherworker", "Ask_bowyer", "Ask_kennel"], "a city with both sends nobody elsewhere for them: only for the others")
+	_check(hud._modal_box.find_child("AskTheWay", true, false).get_children().map(func(n): return str(n.name)) == ["Ask_weaponsmith", "Ask_armourer", "Ask_leatherworker", "Ask_bowyer", "Ask_church", "Ask_bathhouse", "Ask_alchemist", "Ask_kennel"], "a city with both sends nobody elsewhere for them: only for the others")
 	town.kind = "town"
 	town.facilities = []
 	town.attachments = []  # (a healers' camp would do a surgeon's work)
@@ -3720,6 +3721,122 @@ func _test_camp_followers() -> void:
 
 ## Step 42b: the arms shops: whose trade each piece is, what each lays out by the settlement's wealth, buying and selling there, the market's rare find,
 ## the save, a sack, and their windows.
+## Step 42c: the church, the bathhouse and the alchemist: what they ask, what they do, once and not twice; and their pages.
+func _test_body_and_soul() -> void:
+	var town := _start(4203)
+	town.kind = "city"
+	town.wealth = Facilities.Wealth.GETTING_BY
+	town.facilities = ["church", "bathhouse", "alchemist"]
+	Game.gold = 5000
+	var m: Combatant = Game.company[0]
+	var heads := Game.company.size()
+	# The blessing: for everybody, for one battle, more against the undead; whoever joins after has none.
+	var before := m.current_resolve()
+	var cost := Comforts.blessing_price(town)
+	_check(cost == roundi(Comforts.BLESSING_PRICE * heads / Game.price_factor(town)), "a blessing for %d: %d gold" % [heads, cost])
+	_check(Comforts.bless(town) and Game.gold == 5000 - cost and m.current_resolve() == before + Comforts.BLESSING, "blessed: more Resolve")
+	_check(m.breakdown_text("resolve").contains("blessing") and Comforts.all_blessed() and not Comforts.bless(town), "the sheet says where it comes from; not twice")
+	Combatant.battle_faction = "undead"
+	_check(m.current_resolve() == before + Comforts.BLESSING_UNDEAD, "more against the undead")
+	Combatant.battle_faction = ""
+	_check(Combatant.from_dict(JSON.parse_string(JSON.stringify(m.to_dict()))).blessed == Game.day() + Comforts.BLESSING_DAYS, "saved")
+	Comforts.daily(Game.day() + Comforts.BLESSING_DAYS)
+	_check(m.blessed > 0, "it holds to its last day")
+	Comforts.daily(Game.day() + Comforts.BLESSING_DAYS + 1)
+	_check(m.blessed == 0 and m.current_resolve() == before, "... and no longer")
+	Comforts.bless(town)
+	Game.staying = [Game.company[1]]
+	Game.pending_battle = {"party_id": -1, "lair_id": -1, "faction": "bandits", "tier": 1, "loot": 0, "enemies": []}
+	var lost: Combatant = Game.company[-1]
+	lost.hp = 0
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(m.blessed == 0 and Game.company[1].blessed > 0, "the battle takes it, but not from whoever guarded the camp")
+	# The mass: for whoever fell.
+	_check(Comforts.names() == [lost.display_name], "%s waits to be mourned" % lost.display_name)
+	Game.company.map(func(c):
+		c.traits = []
+		c.mood = 40)
+	Game.gold = 1000
+	cost = Comforts.mass_price(town)
+	_check(Comforts.say_mass(town) and Game.gold == 1000 - cost and m.mood == 40 + Comforts.MASS_MOOD and Comforts.names().is_empty() and not Comforts.say_mass(town), "a mass, once")
+	for i in 6:
+		Comforts.remember("Somebody %d" % i)
+	_check(Comforts.mass_mood() == Comforts.MASS_MOST, "never more than so much")
+	Comforts.daily(Game.day() + Comforts.REMEMBER_DAYS + 1)
+	_check(Comforts.names().is_empty(), "and names are forgotten")
+	# Alms: more in a poor place, once in some days.
+	var standing := Game.town_reputation(town)
+	Game.gold = 1000
+	_check(Comforts.give_alms(town) and Game.town_reputation(town) == standing + Comforts.ALMS_STANDING[1] and Game.gold == 1000 - Comforts.ALMS, "alms are remembered")
+	_check(not Comforts.give_alms(town) and Comforts.alms_wait(town) == Comforts.ALMS_DAYS and Town.from_dict(town.to_dict()).alms_day == Game.day(), "... once in %d days" % Comforts.ALMS_DAYS)
+	town.alms_day -= Comforts.ALMS_DAYS
+	_check(Comforts.alms_wait(town) == 0 or town.alms_day <= 0, "and again")
+	# The bath.
+	m.tired_until = Game.time_days + 0.5
+	m.mood = 50
+	var then := Game.time_days
+	cost = Comforts.bath_price(town)
+	Game.gold = 1000
+	_check(Comforts.bathe(town) and Game.gold == 1000 - cost and m.tired_until <= Game.time_days and m.mood >= 50 + Comforts.BATH_MOOD - 1, "an evening in hot water")
+	_check(is_equal_approx(Game.time_days, then + Comforts.BATH_HOURS / 24.0) and not Comforts.bathe(town) and Comforts.bath_wait() > 0, "four hours, and not every day")
+	# The alchemist: flasks, from nowhere else, and the glands dear.
+	town.refresh_shop("alchemist", Game.rng, Game.day(), 0)
+	_check(not town.wares_of("alchemist").is_empty() and town.wares_of("alchemist").all(func(id): return GameData.is_flask(id)), "flasks for sale: %s" % [town.wares_of("alchemist")])
+	_check(GameData.flasks().size() == 4 and GameData.gear_for_sale().all(func(id): return not GameData.is_flask(id)), "no arms shop has them")
+	for i in 30:
+		town.refresh_market(Game.rng, Game.day(), 0)
+		_check(town.market.all(func(id): return not GameData.is_flask(id)), "nor any market")
+	var flask: String = town.wares_of("alchemist")[0]
+	cost = Game.buy_price(town, flask, "alchemist")
+	Game.gold = 1000
+	_check(Game.buy_item(town, 0, "alchemist") and Game.gold == 1000 - cost and Game.stash.has(flask), "bought")
+	m.set_gear("right_hand", "sword")
+	m.set_gear("usable", "")
+	_check(Game.equip_from_stash(m, Game.stash.find(flask)) and m.gear("usable") == flask and m.action_ids().has(GameData.item_flask(flask)), "carried, it gives its action")
+	Game.goods = {"venom_gland": 1, "wolf_pelts": 1}
+	Game.gold = 0
+	_check(not Game.sell_good(town, "wolf_pelts", "alchemist") and Requests.carry_out("sell_good", {"town": town.id, "id": "venom_gland", "shop": "alchemist"}) and Game.gold == 68, "a gland for twice its worth (%d); no pelts" % Game.gold)
+	# Their pages, sacked or not; and each region's own church.
+	Game.gold = 5000
+	Comforts.remember("Old Tom")
+	town.alms_day = 0
+	Game.bathed_day = 0
+	for c in Game.company:
+		c.blessed = 0
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	map.modal_open = true
+	hud.show_town(town)
+	for id in ["church", "bathhouse", "alchemist"]:
+		_check(hud._modal_box.find_child("Place_" + id, true, false) != null, "a tile for the %s" % id)
+	hud.show_place(town, "church")
+	for id in ["blessing", "mass", "alms"]:
+		var b := hud._modal_box.find_child("Offer_" + id, true, false) as Button
+		_check(b != null and not b.disabled and b.tooltip_text != "", "%s is offered" % id)
+		b.pressed.emit()
+		b = hud._modal_box.find_child("Offer_" + id, true, false) as Button
+		_check(b.disabled and b.tooltip_text != "", "%s is done, and says why not again: %s" % [id, b.tooltip_text])
+	hud.show_place(town, "bathhouse")
+	(hud._modal_box.find_child("Offer_bath", true, false) as Button).pressed.emit()
+	_check((hud._modal_box.find_child("Offer_bath", true, false) as Button).disabled and Game.bathed_day == Game.day(), "bathed")
+	hud.show_place(town, "alchemist")
+	_check(hud.modal_kind == "market" and _has_text(hud, "Alchemist, %s" % town.display_name), "the alchemist is a shop")
+	town.sacked_until = Game.day() + 5
+	hud.show_place(town, "church")
+	_check(hud._modal_box.find_child("Offer_blessing", true, false) == null and not Comforts.give_alms(town), "sacked: closed")
+	town.sacked_until = 0
+	var called := {}
+	for region in 6:
+		town.region = region
+		called[Facilities.name_of("church", town)] = TownPages.church_words(region)
+	_check(called.size() == 6 and Facilities.name_of("church") == "Church", "each region its own: %s" % [called.keys()])
+	map.queue_free()
+
+
+const ARMS := ["weaponsmith", "armourer", "leatherworker", "bowyer"]
+
+
 func _test_arms_shops() -> void:
 	var town := _start(4202)
 	town.kind = "city"
@@ -3733,7 +3850,7 @@ func _test_arms_shops() -> void:
 		_check(Facilities.trade_of(pair[0]) == pair[1], "%s: %s" % [pair[0], pair[1]])
 	for id in GameData.gear_for_sale():
 		_check(Facilities.trade_of(id) != "" or GameData.item_slot(id) == "accessory" or ["tunic", "hood"].has(id), "%s is of some trade" % id)
-	for id in Facilities.TRADES:
+	for id in ARMS:
 		var sold := {}
 		for wealth in 4:
 			town.wealth = wealth
@@ -3751,7 +3868,7 @@ func _test_arms_shops() -> void:
 	# The stock: four to seven pieces, no two alike, of its trade; few without what they are made of; new after some days.
 	town.wealth = Facilities.Wealth.WELL_OFF
 	Game.visit_town(town)
-	for id in Facilities.TRADES:
+	for id in ARMS:
 		var laid: Array = town.wares_of(id)
 		var own := laid.filter(func(p): return GameData.item_ammo(p) == "")
 		_check(own.size() >= 4 and own.size() <= 7 and laid.all(func(p): return Facilities.trade_of(p) == id and laid.count(p) == 1), "%s lays out %s" % [id, laid])

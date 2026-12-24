@@ -151,6 +151,9 @@ var pending_battle: Dictionary = {}
 var encounter_grace := 0.0
 ## Step 36c: when the company was last ambushed (time_days), for Ambush.GAP_DAYS.
 var last_ambush := -100.0
+## Step 42c (Comforts): the company's fallen no mass has been said for, [{"name", "day"}], and the last day it bathed (0: never).
+var unmourned: Array = []
+var bathed_day := 0
 ## Step 36d: who keeps the night watch: whom the captain picked, or (watch_auto) the freshest each night; the night "watch" was last set for
 ## (NightWatch.night_of).
 var watch: Array = []
@@ -242,6 +245,9 @@ var debug_company_race := ""
 var debug_band_size := ""
 ## --pets=KIND,KIND:LEVEL,KIND:LEVEL:SKILL+SKILL (steps 43a and 43c, Pets.KINDS; with a level, these skills, then others at random): the first of the company who shoot nothing lead these, in the standalone battle and with --new-game.
 var debug_pets: Array = []
+## --flasks (step 42c): the first of the company who shoot nothing and lead no animal each carry one of the alchemist's flasks, and another in the bag; in the
+## standalone battle and with --new-game.
+var debug_flasks := false
 ## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
 ## as a company buys it in the market: 1 the middle game's gear, 2 the late game's masterwork where it has some.
 var debug_company_gear := 0
@@ -420,6 +426,8 @@ func _ready() -> void:
 			debug_company_size = clampi(int(arg.get_slice("=", 1)), 1, MOST_TOLD)
 		elif arg.begins_with("--company-race="):
 			debug_company_race = arg.get_slice("=", 1)
+		elif arg == "--flasks":
+			debug_flasks = true
 		elif arg.begins_with("--pets="):
 			debug_pets = Array(arg.get_slice("=", 1).split(",", false)).filter(func(k): return Pets.is_kind(k.get_slice(":", 0)))
 		elif arg.begins_with("--band-size="):
@@ -551,6 +559,8 @@ func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 	pending_battle = {}
 	encounter_grace = 0.0
 	last_ambush = -100.0
+	unmourned = []
+	bathed_day = 0
 	watch = []
 	watch_auto = true
 	watch_night = -1
@@ -590,6 +600,7 @@ func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 		more.gain_xp(rng.randi_range(0, 2500), rng)
 		join_company(more)
 	give_debug_pets(company, rng.seed)
+	give_debug_flasks(company)
 	if debug_away != "" and company.size() > 1:
 		var last: Combatant = company.pop_back()
 		if debug_away == "keep":
@@ -953,6 +964,16 @@ func all_pets() -> Array:
 
 
 ## --pets: on dice of their own, so the rest comes out as without them.
+func give_debug_flasks(who: Array) -> void:
+	if not debug_flasks:
+		return
+	var kinds := GameData.flasks()
+	var free := who.filter(func(m): return m.has_slot("usable") and m.pet == null and m.ammo_needed() == "")
+	for i in free.size():
+		free[i].set_gear("usable", str(kinds[i % kinds.size()]))
+		free[i].bag_put(str(kinds[(i + 1) % kinds.size()]), 0)
+
+
 func give_debug_pets(who: Array, seed_value: int) -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash([seed_value, "pets"])
@@ -1305,6 +1326,7 @@ func _mood_all(amount: int, kind := "") -> void:
 
 ## Each new day: moods drift back toward the middle, and sink on a long march away from any settlement.
 func _daily_mood(on_day: int) -> void:
+	Comforts.daily(on_day)  # step 42c
 	var marching := on_day - last_town_day > Mood.LONG_MARCH_DAYS
 	for m in company:
 		var merc: Combatant = m
@@ -1853,10 +1875,11 @@ func buy_good(town: Town, id: String) -> bool:
 
 
 ## Sells a load or a valuable. Some things tell where they come from: a banner brought back to noble hands, a robbed grave.
-func sell_good(town: Town, id: String) -> bool:
-	if town.is_sacked(day()) or int(goods.get(id, 0)) <= 0:
+## Step 42c: "shop": the alchemist, for what it has a use for.
+func sell_good(town: Town, id: String, shop := "") -> bool:
+	if town.is_sacked(day()) or int(goods.get(id, 0)) <= 0 or (shop != "" and (shop != "alchemist" or not Facilities.has(town, shop) or not Goods.ALCHEMIST_BUYS.has(id))):
 		return false
-	var price := Goods.sell_price(town, id, day(), price_factor(town))
+	var price := Goods.sell_price(town, id, day(), price_factor(town), shop)
 	lose_goods(id)
 	gold += price
 	Goods.note_sale(town, id, day())
@@ -4163,8 +4186,12 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 		var merc: Combatant = m
 		if merc.hp <= 0:
 			fallen.append(merc.display_name)
+			Comforts.remember(merc.display_name)  # step 42c
 			rest_pet(merc)  # step 43a
 			company.erase(merc)
+	for m in company:
+		if not guards.has(m):
+			m.blessed = 0  # step 42c: it was for this one
 	var party_id: int = pending_battle.get("party_id", -1)
 	var lair_id: int = pending_battle.get("lair_id", -1)
 	var party_name: String = pending_battle.get("party_name", tr("the warband"))
@@ -4353,6 +4380,8 @@ func to_save_dict(with_world := true) -> Dictionary:
 		"kit": kit.duplicate(),
 		"goods": goods.duplicate(),
 		"last_ambush": last_ambush,  # step 36c (version 63)
+		"unmourned": unmourned.duplicate(true),  # step 42c (version 73)
+		"bathed_day": bathed_day,
 		"watch": [] if watch_auto else watch.map(func(m): return company.find(m)),  # step 36d (version 64)
 		"watch_auto": watch_auto,
 		"watch_night": watch_night,
@@ -4513,6 +4542,8 @@ func apply_save_dict(d: Dictionary, with_world := true) -> bool:
 	medicine_owed = 0.0
 	goods = Goods.clean(d.get("goods"))  # step 32f (save version 62)
 	last_ambush = float(d.get("last_ambush", -100.0))
+	unmourned = Comforts.names_from(d.get("unmourned"))  # step 42c
+	bathed_day = int(d.get("bathed_day", 0))
 	watch_auto = bool(d.get("watch_auto", true))  # step 36d (save version 64)
 	watch_night = int(d.get("watch_night", -1))
 	_watch_places = d.get("watch", [])

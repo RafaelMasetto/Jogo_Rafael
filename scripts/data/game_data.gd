@@ -1609,6 +1609,15 @@ const ARMORS := {
 		"desc": "Square-headed bolts in a hard case. A crossbow shoots none without it."},
 	"great_bolt_case": {"slot": "usable", "name": "Great bolt case", "armor": 0, "fatigue": 2, "price": 130, "ammo": "bolt", "shots": 16, "look": "bolt_case",
 		"desc": "A deep case of bolts, enough for a long fight."},
+	# Step 42c, the alchemist's flasks: "flask": the action whoever carries one has, once: it is gone when used. Only alchemists sell them (Town.refresh_shop).
+	"adder_oil": {"slot": "usable", "name": "Adder oil", "armor": 0, "fatigue": 0, "price": 70, "flask": "oil_the_blade", "look": "oil",
+		"desc": "Green, thin, in a flat bottle with a rag round its neck. Wipe the blade once, and do not lick anything."},
+	"smoke_pot": {"slot": "usable", "name": "Smoke pot", "armor": 0, "fatigue": 0, "price": 55, "flask": "throw_smoke", "look": "smoke",
+		"desc": "A clay pot of pitch, wool grease and something the alchemist will not name. It breaks with a cough."},
+	"fire_pot": {"slot": "usable", "name": "Fire pot", "armor": 0, "fatigue": 0, "price": 90, "flask": "throw_fire", "look": "fire",
+		"desc": "Naphtha in thin clay, with a wick. Carried by the careful, and by those who used to be careless."},
+	"waking_salts": {"slot": "usable", "name": "Waking salts", "armor": 0, "fatigue": 0, "price": 45, "flask": "break_the_salts", "look": "salts",
+		"desc": "White crystals in a horn with a waxed lid. A horse once stood up again from one breath, and it had not even been asleep."},
 }
 ## Step 23h-2: the ammunition each kind of shooting weapon needs in the usable-item slot, and the plain quiver each is given.
 const AMMO_FOR_FAMILY := {"bow": "arrow", "crossbow": "bolt"}
@@ -4234,6 +4243,11 @@ const ACTIONS := {
 	"drive_them_off": {"name": "Drive them off", "short": "Drive off", "kind": "around", "ap": 5, "damage": 0.3, "on_hit": "push", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "icon": "shield_the_brood"},
 	"rake_the_line": {"name": "Rake the line", "short": "Rake", "kind": "attack", "reach": "adjacent", "ap": 6, "damage": 0.6, "on_hit": "off_balance", "cooldown": 3, "fatigue_extra": 8, "icon": "shoulder_barge"},
 	"out_of_the_air": {"name": "Out of the air", "short": "Swat", "kind": "stance", "ap": 3, "fatigue": 4, "cooldown": 2, "icon": "sees_it_coming"},
+	# Step 42c: the flasks' ("flask": the one carried is gone once used).
+	"oil_the_blade": {"name": "Oil the blade", "short": "Oil", "kind": "shout", "ap": 3, "fatigue": 0, "flask": true, "icon": "nightshade"},
+	"throw_smoke": {"name": "Throw the smoke pot", "short": "Smoke", "kind": "step", "ap": 4, "fatigue": 3, "flask": true, "icon": "knife_and_smoke"},
+	"throw_fire": {"name": "Throw the fire pot", "short": "Fire", "kind": "step", "ap": 4, "fatigue": 3, "flask": true, "icon": "smoke_and_soot"},
+	"break_the_salts": {"name": "Break the salts", "short": "Salts", "kind": "ally", "self": true, "ap": 2, "fatigue": 0, "flask": true, "icon": "bitter_draught"},
 	"to_his_knees": {"name": "To the knees", "short": "Knees", "kind": "attack", "reach": "weapon", "needs": "my_hold", "damage": 0.5, "on_hit": "knees", "cooldown": 2, "fatigue_extra": 6, "motion": "to_his_knees", "icon": "to_his_knees"},
 	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
@@ -4575,6 +4589,14 @@ const WATCH_TILES := 3
 const STAND_OFF_LESS := 10
 const SQUEAL_RANGE := 3
 const HANDLER_FELL := -10
+## Step 42c, the alchemist's flasks: how far a pot is thrown and how many rounds its smoke hangs; what the fire does to whoever stands where it breaks, and to
+## whoever ends a turn in it; how many turns the oil's poison works; the fatigue the salts take away.
+const POT_RANGE := 4
+const SMOKE_ROUNDS := 2
+const FIRE_DAMAGE := Vector2i(6, 11)
+const FIRE_AFTER := Vector2i(4, 7)
+const OIL_TURNS := 3
+const SALTS_FATIGUE := 40
 ## Step 43c, what the animals learn: each number is its skill's (GameData.SKILLS says it in words).
 const TWO_ON_ONE_HIT := 8
 const CALL_TILES := 3
@@ -4620,7 +4642,7 @@ const BONDS := {
 	"feared_above_all": {"kin": "orcs", "test": -20},
 }
 ## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
-const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}}
+const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}, "fire": {"rounds": 1}}
 const ACID_DAMAGE := Vector2i(2, 4)
 ## Step 38f, the undead: a Heap of bones' share of cuts, thrusts and arrows, and of blunt blows; Dogged and the rest by name.
 const HEAP_LESS := 0.5
@@ -4990,6 +5012,8 @@ static func item_summary(id: String) -> String:
 		return (kind + ", " if kind != "" else "") + bonus_text(id)
 	if a["slot"] == "usable" and a.has("ammo"):  # step 23h-2
 		return Loc.t("%s, %d shots a battle, fatigue %d") % [ammo_word(str(a["ammo"])), int(a["shots"]), int(a.get("fatigue", 0))]
+	if a["slot"] == "usable" and a.has("flask"):  # step 42c
+		return Loc.t("one use in battle: %s, %d AP") % [action_name(str(a["flask"])), int(ACTIONS[a["flask"]]["ap"])]
 	if a["slot"] == "left_hand":
 		return (kind + ", " if kind != "" else "") \
 			+ Loc.t("defense +%d, ranged +%d, fatigue %d") % [a["defense"], a["ranged_defense"], int(a.get("fatigue", 0))] + _actions_text(id)
@@ -5014,6 +5038,19 @@ static func ammo_needed(weapon_id: String) -> String:
 ## Step 23h-2: what a usable item holds ("arrow", "bolt"; "" for none) and how many shots a battle.
 static func item_ammo(id: String) -> String:
 	return str(item(id).get("ammo", ""))
+
+
+## Step 42c: the action a flask gives whoever carries it ("" for what is none), and all of them.
+static func item_flask(id: String) -> String:
+	return str(item(id).get("flask", ""))
+
+
+static func is_flask(id: String) -> bool:
+	return ARMORS.has(id) and ARMORS[id].has("flask")
+
+
+static func flasks() -> Array:
+	return ARMORS.keys().filter(func(id): return is_flask(id))
 
 
 static func item_shots(id: String) -> int:
@@ -5278,6 +5315,9 @@ static func item_details(id: String) -> String:
 	var lines: Array = ["%s: %s" % [item_name(id), item_summary(id)]]
 	if item_desc(id) != "":
 		lines.append(item_desc(id))
+	if is_flask(id):  # step 42c
+		lines.append(Flasks.text(item_flask(id)))
+		lines.append(Loc.t("It is gone once used. Another can be taken out of the bag in battle (%d AP).") % BAG_SWAP_AP)
 	if wear_tip(id) != "":
 		lines.append(wear_tip(id))
 	if grade_tip(id) != "":  # step 33a
@@ -5366,7 +5406,7 @@ static var _for_sale: Array = []
 ## Step 42b: every piece of gear somebody may sell: neither fangs, everyday clothes, what only the field gives, nor quivers.
 static func gear_for_sale() -> Array:
 	if _for_sale.is_empty():
-		_for_sale = (WEAPONS.keys() + ARMORS.keys()).filter(func(id): return not is_natural(id) and not is_loot_only(id) and not is_basic(id) and item_ammo(id) == "")
+		_for_sale = (WEAPONS.keys() + ARMORS.keys()).filter(func(id): return not is_natural(id) and not is_loot_only(id) and not is_basic(id) and item_ammo(id) == "" and not is_flask(id))
 	return _for_sale
 
 

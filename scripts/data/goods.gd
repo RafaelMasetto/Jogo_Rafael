@@ -144,6 +144,9 @@ const CASTLE_WANTS := ["wine", "amber", "spices", "silverwork", "walrus_ivory", 
 ## Valuables: more for one from those who work with it; the standing lost selling grave goods.
 const WANTED_MORE := 1.5
 const OFFENCE := -3
+## Step 42c: what an alchemist buys of what beasts leave, and for how many times its worth.
+const ALCHEMIST_BUYS := ["venom_gland", "nest_wax", "queens_scent"]
+const ALCHEMIST_PAYS := 2.0
 ## The share of a band's gold that comes as valuables instead (a pack of beasts has no purse: more than half); what they are worth
 ## against the gold they take the place of; how many pieces at most; how often a band of robbers has a load of trade goods too.
 const SHARE_PEOPLE := 0.28
@@ -225,8 +228,10 @@ static func buy_price(t: Town, id: String, day: int, standing: float) -> int:
 	return maxi(1, roundi(int(info(id)["worth"]) * factor(t, id, day) / maxf(0.1, standing)))
 
 
-static func sell_price(t: Town, id: String, day: int, standing: float) -> int:
+static func sell_price(t: Town, id: String, day: int, standing: float, shop := "") -> int:
 	var worth := int(info(id).get("worth", 0))
+	if shop == "alchemist":  # step 42c
+		return maxi(1, roundi(worth * ALCHEMIST_PAYS))
 	if is_valuable(id):
 		return maxi(1, roundi(worth * (WANTED_MORE if asked_for(t, id) else 1.0)))
 	var full := worth * factor(t, id, day)
@@ -322,7 +327,9 @@ static func tip(id: String) -> String:
 
 
 ## Where a price comes from, for its button.
-static func price_tip(t: Town, id: String, buying: bool, day: int, standing: float) -> String:
+static func price_tip(t: Town, id: String, buying: bool, day: int, standing: float, shop := "") -> String:
+	if shop == "alchemist":
+		return Loc.t("An alchemist has a use for it: twice its worth.")  # step 42c
 	if is_valuable(id):
 		return Loc.t("Somebody here works with it: half as much again.") if asked_for(t, id) else Loc.t("The same in any market.")
 	var lines: Array = [Loc.t("Worth %d gold a load; here times %.2f; your standing: %.2f.") % [int(info(id)["worth"]), factor(t, id, day), standing]]

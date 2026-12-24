@@ -33,6 +33,7 @@ func _ready() -> void:
 	_test_animals()  # step 43a
 	_test_breeds()  # step 43b
 	_test_learned()  # step 43c
+	_test_flasks()  # step 42c
 	_test_feedback()
 	_test_attack_and_fall()
 	_test_battle_pieces()
@@ -2748,6 +2749,91 @@ func _test_animals() -> void:
 
 
 ## Step 43b (Pets): the five breeds: what each gives on the leash, its two actions and its passive; collars and coats.
+## Step 42c: the alchemist's flasks, without a scene.
+func _test_flasks() -> void:
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	b.round_number = 3
+	var us := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(3, 4))
+	var bow := _add_unit(b, "raider_archer", GameData.TEAM_ENEMY, Vector2i(8, 4))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(4, 4))
+	var wolf := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(6, 1))
+	for u in b.units:
+		b.number_of(u)
+	us.ap = 9
+	# One use: the action comes with it and goes with it.
+	_check(not us.data.action_ids().has("throw_smoke"), "no pot, no throw")
+	us.data.set_gear("usable", "smoke_pot")
+	_check(us.data.action_ids().has("throw_smoke") and b.can_use_ability(us, "throw_smoke") and b.action_desc(us, "throw_smoke").contains("once used"), "a pot in the slot")
+	Flasks.spend(us)
+	_check(us.data.gear("usable") == "" and not us.data.action_ids().has("throw_smoke"), "used up")
+	_check(Flasks.pot_cells(b, us).has(Vector2i(7, 4)) and not Flasks.pot_cells(b, us).has(Vector2i(8, 4)) and Flasks.pot_cells(b, us).has(us.cell), "thrown up to four tiles")
+	# Smoke.
+	_check(b.reaches(bow, us.cell, bow.cell) and not b.zoc_threats(us, us.cell).is_empty(), "in the open: shot at, and struck at on leaving")
+	Flasks.smoke(b, Vector2i(5, 4))
+	_check(b.grid.smoke.size() == 5 and b.grid.smoke.has(foe.cell), "a cloud over five tiles")
+	_check(not b.reaches(bow, us.cell, bow.cell), "no shot through it")
+	_check(b.zoc_threats(us, us.cell).is_empty(), "whoever stands in it strikes nobody who leaves")
+	_check(not b.grid.clear_line(Vector2i(8, 4), Vector2i(6, 4)) and b.grid.clear_line(Vector2i(7, 4), Vector2i(6, 4)), "nobody in it is seen but from the next tile")
+	_check(b.grid.clear_line(Vector2i(8, 1), Vector2i(3, 1)), "beside it, all is clear")
+	b.fog = true
+	b.settle_fog()
+	_check(not b.view_of(bow).has(us.cell), "in the fog too")
+	b.round_number = 4
+	Flasks.clear_smoke(b)
+	_check(b.grid.smoke.size() == 5, "it hangs two rounds")
+	b.round_number = 5
+	Flasks.clear_smoke(b)
+	_check(b.grid.smoke.is_empty() and b.view_of(bow).has(us.cell), "... and is gone, and they see again")
+	b.fog = false
+	# Fire: both sides, never the last Health, whatever the armor; the ground burns on.
+	for u in b.units:
+		u.data.hp = u.data.max_hp
+	Flasks.fire(b, us, foe.cell)
+	_check(foe.data.hp <= foe.data.max_hp - GameData.FIRE_DAMAGE.x and us.data.hp <= us.data.max_hp - GameData.FIRE_DAMAGE.x and bow.data.hp == bow.data.max_hp, "it burns whoever stands there, his own side too")
+	_check(int(b._deeds[us.data]["dealt"]) == foe.data.max_hp - foe.data.hp and int(b._xp[us.data]) > 0, "only the enemy's burns are to his credit")
+	foe.data.hp = 2
+	Flasks.burn(b, foe, GameData.FIRE_DAMAGE)
+	_check(foe.data.hp == 1, "never the last Health")
+	_check(b.mech.ground_for(us, us.cell) == "fire" and b.mech.ground_for(foe, foe.cell) == "fire" and b.mech.tile_lines(foe.cell, GameData.TEAM_PLAYER).size() == 1, "the ground burns for both")
+	var hp := us.data.hp
+	b.mech.end_on_ground(us, false)
+	_check(us.data.hp <= hp - GameData.FIRE_AFTER.x, "a turn ended there costs more")
+	wolf.data.resolve = -300
+	wolf.set_morale(GameData.Morale.STEADY)
+	var ran := false
+	for i in 40:
+		wolf.set_morale(GameData.Morale.STEADY)
+		Flasks.burn(b, wolf, Vector2i(1, 1))
+		ran = ran or wolf.morale != GameData.Morale.STEADY
+	_check(ran, "beasts lose their nerve")
+	b.grid.clear_old_ground(b.round_number + 2)
+	_check(b.grid.ground.is_empty(), "burnt out")
+	# The oil.
+	us.data.set_gear("usable", "adder_oil")
+	_check(b.can_use_ability(us, "oil_the_blade"), "an oil on a sword")
+	us.data.set_gear("right_hand", "mace")
+	_check(b.ability_block_reason(us, "oil_the_blade").contains("blade"), "not on a mace")
+	us.data.set_gear("right_hand", "sword")
+	b._origin_on_wound(us, foe)
+	_check(foe.poison == 0, "a clean blade")
+	us.oiled = true
+	b._origin_on_wound(us, foe)
+	_check(foe.poison == GameData.OIL_TURNS, "an oiled one")
+	# The salts.
+	us.data.set_gear("usable", "waking_salts")
+	us.fatigue = 0
+	_check(not b.can_use_ability(us, "break_the_salts"), "nobody needs them")
+	us.fatigue = 60
+	us.ap_penalty = 4
+	us.blinded = true
+	_check(b.ability_targets(us, "break_the_salts") == [us], "their own nose will do")
+	Flasks.salts(b, us)
+	_check(us.fatigue == 60 - GameData.SALTS_FATIGUE and us.ap_penalty == 0 and not us.blinded, "wide awake")
+	for id in ["oil_the_blade", "throw_smoke", "throw_fire", "break_the_salts"]:
+		_check(Flasks.text(id) != "" and GameData.item_details(GameData.flasks().filter(func(f): return GameData.item_flask(f) == id)[0]).contains(Flasks.text(id)), "%s says what it does" % id)
+
+
 ## Step 43c: what the animals learn, in battle.
 func _test_learned() -> void:
 	var dice := RandomNumberGenerator.new()

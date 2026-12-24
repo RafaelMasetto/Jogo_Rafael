@@ -231,6 +231,8 @@ static func _strip_bbcode(text: String) -> String:
 var is_shown: Callable = func(_u): return true
 ## Step 44d: whether this PC's player has left a fighter to the AI (Battle.on_their_own).
 var is_on_own: Callable = func(_u): return false
+## Step 42c: whether they stand in the smoke of a pot; the battle says.
+var in_smoke: Callable = func(_u): return false
 var _btn_own: Button
 var _some_on_own := false
 ## The hooded portrait of an enemy out of sight.
@@ -705,6 +707,10 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Held at bay by %s: cannot move, and strikes at it %d%% less surely") % [u.kept_by.data.display_name, GameData.HELD_OFF_LESS])
 	if u.swatting:
 		parts.append(tr("Eyes up: the first shot at it, or at a friend beside it, is struck out of the air"))
+	if u.oiled:  # step 42c
+		parts.append(tr("Adder oil on the blade: whoever it wounds is poisoned"))
+	if in_smoke.call(u):
+		parts.append(tr("In the smoke: seen and shot at only from the next tile, and strikes nobody who walks away"))
 	if u.hand_hurt:
 		parts.append(tr("Claws in the hand: no shot and no throw until the end of their next turn"))
 	if u.stood_off != null:

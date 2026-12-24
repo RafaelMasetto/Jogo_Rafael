@@ -337,6 +337,8 @@ static func item_ware(id: String) -> String:
 		return "iron"
 	if not GameData.ARMORS.has(id):
 		return ""
+	if GameData.is_flask(id):
+		return "herbs"  # step 42c
 	if ["tunic", "gambeson", "hood"].has(id):
 		return "cloth"
 	if ["leather_gloves", "leather_leggings", "hobnailed_boots"].has(id):

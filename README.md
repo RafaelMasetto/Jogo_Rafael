@@ -299,9 +299,15 @@ or just open `project.godot` in an installed Godot 4.7.
   | Castle | 1 | 2 | 2 | 3 |
 
   Its **wealth** comes from the ways that meet there, what it makes and a throw of the dice (it does not move yet: 42e). Every kind stands somewhere in every world; the settlement where a campaign
-  begins has a weaponsmith or a leatherworker. **Of the fifteen the four arms shops, the surgeon and the kennel have a window** (about half the towns and some villages have a surgeon); the others are drawn and saved, and not spoken of until their step builds them.
+  begins has a weaponsmith or a leatherworker. **Of the fifteen the four arms shops, the surgeon, the church, the bathhouse, the alchemist and the kennel have a window** (about half the towns and some villages have a surgeon); the others are drawn and saved, and not spoken of until their step builds them.
 - **The settlement window** (step 42a, `TownPages`) opens on a **front page**: the picture, its standing and wealth, what stands around it, a **tile for each place** with what is worth knowing before going in
   ("3 looking for work", "Gear to mend: 40 gold"), the news and the contract board. A tile opens that place's own page; `Esc` goes back, and from the front page leaves.
+- **The church, the bathhouse and the alchemist** (step 42c, `Comforts`, `Flasks`). All closed while the settlement is sacked; the first two are the captain's to pay.
+  - **The church**, which each region has in its own way: a church in the Heartlands, a stave hall in the North, a stone circle in the West, a sky shrine in the East, a temple in the South, a house of lamps in the Desert. **A blessing** (8 gold a head): +8 Resolve for everybody in their next battle, +15 against the undead,
+    kept up to 10 days; whoever guards the camp keeps theirs; the Resolve on the sheet says how much of it is the blessing. **A mass for the fallen** (30 gold, and 10 a name): the names of the company's dead of the last 30 days are read aloud, and everybody's mood rises 4 for each, 12 at most, what their death took. **Alms** (50 gold, once in 10
+    days in each settlement): its standing +6 in a poor place, down to +3 in a rich one.
+  - **The bathhouse** (towns and cities; 5 gold a head, once in 4 days): an evening of 4 hours, everybody's mood +8, and nobody is short of sleep after the night's watch any more.
+  - **The alchemist** (towns and cities) is a shop like the arms shops: a few **flasks**, more where there are herbs and wealth, sold nowhere else. It pays **double** for venom glands, nest wax and a queen's scent gland. A flask goes in the usable-item slot, gives its action, and **is gone once used**; the next one can come out of the bag (3 AP).
 - **The arms shops** (step 42b, `Facilities.TRADES`, `Town.shops`): a **weaponsmith** (melee weapons), an **armourer** (mail, plate, helmets, shields; heavy body armor in cities and castles only), a **leatherworker** (light armor, boots, gloves, leggings) and a **bowyer** (bows,
   crossbows, thrown weapons, always the great quivers). Each lays out **4 to 7 pieces, no two alike**, new ones every 5 days; only 2 where there is none of the ware it works. **By the settlement's wealth**: Quality everywhere, Professional too where well off, Masterwork too where
   rich (from Hard times on); the last two of the four sell Common as well. Prices are the market's. A shop buys only what is of its trade, at the market's half price.
@@ -665,7 +671,10 @@ orders sent between them, so a battle has to come out the same on each from the 
   crossbow carries the plain one (`Combatant.supply_ammo`), and so do the company's archers of an older save. Every market
   sells the plain ones, cities and castles the great ones too, outside the market's dice (`Town.refresh_market`); they
   are not loot. On the Company screen a bow or crossbow with nothing to shoot shows in red. Their icons are drawn in code
-  (`PixelArt.quiver_image`) until they have art; the figures don't show them. The same slot may hold **an animal** instead (step 43a, *The company's animals*).
+  (`PixelArt.quiver_image`) until they have art; the figures don't show them. The same slot may hold **an animal** instead (step 43a, *The company's animals*). Or one of the alchemist's
+  **flasks** (step 42c, `GameData.flasks()`), good for one use: **Adder oil** (3 AP; blades and points in the hand: whoever they wound for the rest of the battle is poisoned for 3 turns), a **Smoke pot** (4 AP, thrown 4 tiles, over five tiles for two rounds: nobody sees or shoots into it, out of it or through it but from the next
+  tile, and whoever stands in it strikes nobody who walks away), a **Fire pot** (4 AP, 4 tiles, five tiles: 6 to 11 Health off everybody there, friend or enemy, whatever their armor and never the last one; beasts test their nerve; the ground burns to the end of the next round, 4 to 7 for whoever ends a turn there), **Waking salts** (2 AP, a
+  friend beside them or their own nose: awake, no longer reeling, blinded or frozen, 40 fatigue less). Fighters played by the AI leave them alone: they are the player's to spend. The AI steps off burning ground, and acid, at the end of its turn when nobody is at its side.
 - **Thrown weapons** (step 23h-3, `"family": "thrown"`): held in the **left hand** (`GameData.item_slot`), beside the
   weapon in the right, by anyone (no skill; no shield then, and not beside a two-handed weapon). The **Throw** action
   looses one from where they stand, by Aim, for the weapon's AP, a few times a battle (`"throws"`); after the last the hand
@@ -1547,6 +1556,7 @@ and how many blows it holds (step 19e).
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
+- Version 73 is for the church, the bathhouse and the alchemist (step 42c): a fighter's `"blessed"` (the last day it holds), the campaign's `"unmourned"` (the fallen no mass has been said for) and `"bathed_day"`, a town's `"alms_day"`. Older saves have none of it.
 - Version 72 lets the animals grow (step 43c), in the fields the people have (level, XP, skills). Older saves' animals begin at level 1.
 - Version 70 brings the arms shops (step 42b): a settlement's `"shops"` (what each has laid out, and since when) and its market's `"find"`. An older save's shops lay out their first stock on the next visit.
 - Version 69 brings the company's animals (step 43a): a fighter's `"pet"`, the resting `"pets"`, a settlement's `"kennel"` and `"kennel_day"`. Older saves have none; their kennels fill at the first visit.
@@ -2211,6 +2221,8 @@ scripts/
                               noble houses and their lands), paths and travel
   world/world_map.gd          map scene: camera, time, clicks, encounters, house lands
   world/enemy_party.gd        enemy warbands of every faction (roaming, chasing)
+  world/comforts.gd           the church and the bathhouse (42c): blessings, masses, alms, an evening in hot water
+  battle/flasks.gd            the alchemist's flasks in battle (42c): the oil, the smoke, the fire, the salts
   world/facilities.gd         what settlements have (42a): the kinds of places, the draw, the wealth, what the company knows of them, asking the way
   world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
                               levels, the merchants' carts, the texts
@@ -2964,7 +2976,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--autoplay`: the AI controls your company in battles
 - `--seed=N`: always repeats the same map and the same combatants
 - `--speed=N`: speeds up the game
-- `--open-place=ID`: with `--open-town`, the page of that place (`tavern`, `inn`, `smith`, `surgeon`, `kennel`, `weaponsmith`, `armourer`, `leatherworker`, `bowyer`; step 42a)
+- `--open-place=ID`: with `--open-town`, the page of that place (`tavern`, `inn`, `smith`, `surgeon`, `kennel`, `weaponsmith`, `armourer`, `leatherworker`, `bowyer`, `church`, `bathhouse`, `alchemist`; step 42a)
 - `--open-town`: opens the first town on startup; `--open-town=KIND` the first settlement of that kind
   (`village`, `town`, `city`, `castle`)
 - `--quit-after=S`: closes after S seconds and prints a summary
@@ -3054,6 +3066,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `tools\balance_runs.ps1 -CompanySize 8`)
 - `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`, `elkhound`, `wolfhound`, `steppe_sheepdog`, `war_hog`, `caracal`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
   first member's (step 43a) and `--open-menu=pet_skills` its skill tree. `KIND:LEVEL` gives one grown to a level, its skills at random, `KIND:LEVEL:SKILL+SKILL` with these first (step 43c)
+- `--flasks`: whoever shoots nothing and leads no animal carries one of the alchemist's flasks, and another in the bag, in the standalone battle and with `--new-game`; in battle, `--open-menu=pots` begins with smoke and fire on the field (step 42c)
 - `--open-menu=muster[:FACTION]`: the window to choose who fights a band of that faction; in battle, `--open-menu=own`, the one that hands fighters to the AI (step 44d)
 - `--band-size=KIND`: (standalone battle) the enemies are as many as a band of that size against this company (`stragglers`, `small`, `even`,
   `large`, `host`; without it, the list as it is; step 44a, `tools\balance_runs.ps1 -BandSize even`)

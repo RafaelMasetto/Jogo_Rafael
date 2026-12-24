@@ -134,7 +134,9 @@ extends RefCounted
 ## v70: the arms shops (step 42b): a town's "shops" and its market's "find"; older saves' shops lay out their first stock on the next visit.
 ## v71: the animals' collars and coats (step 43b): "trappings"; older saves' wear none.
 ## v72: the animals grow (step 43c): their levels, XP and skills are the fields the people have; older saves' animals begin at level 1.
-const SAVE_VERSION := 72
+## v73: body and soul (step 42c): a fighter's "blessed", the names of the fallen no mass has been said for ("unmourned"), "bathed_day", a town's "alms_day"; older saves:
+## nobody is blessed, and nobody is waiting to be mourned.
+const SAVE_VERSION := 73
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

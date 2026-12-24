@@ -80,6 +80,9 @@ func take_turn(unit: BattleUnit) -> void:
 	await _fight(unit)
 	if battle.is_over() or not unit.is_alive() or not battle.units.has(unit) or unit.is_fleeing():
 		return
+	await _off_the_fire(unit)  # step 42c
+	if battle.is_over() or not unit.is_alive() or not battle.units.has(unit):
+		return
 	var stance := "" if unit.low else take_stance(unit)  # (step 36a: a shield raised would give them away)
 	if stance != "":
 		await battle.use_ability(unit, stance)
@@ -88,6 +91,24 @@ func take_turn(unit: BattleUnit) -> void:
 		return
 	if should_rest_at_end(unit):  # step 19d: nothing more to do, nobody next to it: the breath is free
 		await battle.use_ability(unit, GameData.REST_ACTION)
+
+
+## Step 42c: nobody ends a turn in fire or acid who can step off it with nobody at their side: to the nearest tile that does not burn.
+func _off_the_fire(unit: BattleUnit) -> void:
+	if unit.rooted or not ["fire", "acid"].has(battle.mech.ground_for(unit, unit.cell)) or not battle.zoc_threats(unit, unit.cell).is_empty():
+		return
+	var flood := battle.move_flood(unit, battle.move_steps(unit, unit.ap))
+	var best := unit.cell
+	var best_key := []
+	for c in flood:
+		if c == unit.cell or ["fire", "acid"].has(battle.mech.ground_for(unit, c)):
+			continue
+		var key := [int(flood[c]["dist"]), c.x, c.y]
+		if best == unit.cell or key < best_key:
+			best = c
+			best_key = key
+	if best != unit.cell:
+		await battle.perform_move(unit, BattleGrid.path_to(flood, best))
 
 
 ## Step 38a: a friend in a cocoon beside it is cut free first (one more to fight), and an enemy's bones under its feet are

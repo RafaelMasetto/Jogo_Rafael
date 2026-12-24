@@ -392,7 +392,7 @@ func _build_stats(m: Combatant) -> Control:
 		[tr("Aim"), str(m.ranged_skill), "ranged_skill"],
 		[tr("Ranged Def."), _defense_text(m, true), "ranged_defense"],
 		[tr("Initiative"), _bonus_text(m.current_initiative(), m.gear_bonus("initiative")), "initiative"],
-		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve")), "resolve"],
+		[tr("Resolve"), _bonus_text(m.current_resolve(), m.gear_bonus("resolve") + m.blessing()), "resolve"],
 		[tr("Endurance"), tr("%d  (pool %d)") % [m.endurance, m.max_fatigue()] if m.fatigue_penalty() > 0 else str(m.endurance), "endurance", m.breakdown_text("endurance") + "\n" + endurance_tip(m)],
 		[tr("Armor"), BattleHUD.armor_value(m, m.body_left(), m.head_left()), "", BattleHUD.armor_tip_for(m, m.body_left(), m.head_left())],  # step 20a-1; step 20b: body and head
 		[tr("Sight"), str(m.sight()), "", BattleHUD.sight_tip(m)],  # step 34a

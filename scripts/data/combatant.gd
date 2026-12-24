@@ -99,6 +99,8 @@ var hungry_days := 0
 ## Step 36d: the last night they kept watch (NightWatch.night_of), and until when they are short of sleep for it (Game.time_days).
 var last_watch := 0
 var tired_until := 0.0
+## Step 42c: the last day a church's blessing holds for them, or until their next battle (0: none).
+var blessed := 0
 ## The day they joined the company (step 15c: "Harvest home" waits until they have been with it a while). Saves before
 ## version 27: 1, with the company from the start.
 var joined_day := 1
@@ -650,7 +652,12 @@ func current_initiative() -> int:
 
 ## Resolve for morale checks: the stat plus skills that depend on the gear (Unyielding) and accessories.
 func current_resolve() -> int:
-	return resolve + skill_mod("resolve") + gear_bonus("resolve") + (0 if trappings.is_empty() else Pets.gear_sum(self, "resolve"))
+	return resolve + skill_mod("resolve") + gear_bonus("resolve") + blessing() + (0 if trappings.is_empty() else Pets.gear_sum(self, "resolve"))
+
+
+## Step 42c: the Resolve a church's blessing gives them now, more against the undead.
+func blessing() -> int:
+	return 0 if blessed <= 0 else Comforts.BLESSING_UNDEAD if battle_faction == "undead" else Comforts.BLESSING
 
 
 ## Step 43b: the kind of the animal at their heel in this battle ("": none, or loosed): what it gives while there (Pets.leash_text).
@@ -722,6 +729,8 @@ func stat_breakdown(stat: String) -> Array:
 			var n := GameData.item_bonus(str(equipment[slot]), stat)
 			if n != 0:
 				parts.append([GameData.item_name(str(equipment[slot])), n])
+	if stat == "resolve" and blessing() != 0:
+		parts.append([Loc.t("blessing"), blessing()])  # step 42c
 	if key != "":
 		parts.append_array(mod_sources([key]))
 		var counted := 0
@@ -1979,6 +1988,8 @@ func action_ids() -> Array:
 	for id in GameData.SKILL_ACTIONS:
 		if knows(id) and not ids.has(id):
 			ids.append(id)
+	if GameData.item_flask(gear("usable")) != "":
+		ids.append(GameData.item_flask(gear("usable")))  # step 42c
 	if has_bag() and not bag.is_empty():
 		ids.append(GameData.BAG_ACTION)  # step 23h-1
 	if not is_object():
@@ -2168,6 +2179,7 @@ const SAVE_FIELDS := [
 	"level", "xp", "level_ups", "skill_points", "hire_price", "wage", "heal_buffer", "look_id", "sex", "hair_look",
 	"mood", "joined_day", "grudge", "home_region", "days_from_home", "hungry_days",
 	"last_watch", "tired_until",  # step 36d (save version 64)
+	"blessed",  # step 42c (save version 73)
 	"player",  # step 40a (save version 66)
 ]
 

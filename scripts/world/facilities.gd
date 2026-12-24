@@ -28,9 +28,9 @@ const KINDS := {
 	"leatherworker": {"name": "Leatherworker", "in": ["village", "town", "city"], "weight": 1.1, "wares": {"hides": 2.5, "cloth": 1.6}, "open": true},
 	"bowyer": {"name": "Bowyer", "in": ["village", "town", "city", "castle"], "weight": 0.9, "wares": {"timber": 2.2}, "races": {"elf": 1.8, "winged": 1.6}, "open": true},
 	"surgeon": {"name": "Surgeon", "in": ["village", "town"], "weight": 5.0, "wares": {"herbs": 2.0}, "open": true},
-	"church": {"name": "Church", "in": ["village", "town", "city", "castle"], "weight": 1.2, "regions": {"heartlands": 1.6, "south": 1.5}},
-	"bathhouse": {"name": "Bathhouse", "in": ["town", "city"], "weight": 0.8, "regions": {"south": 2.0, "desert": 2.0}},
-	"alchemist": {"name": "Alchemist", "in": ["town", "city"], "weight": 0.8, "wares": {"herbs": 2.2}, "regions": {"desert": 1.8}},
+	"church": {"name": "Church", "in": ["village", "town", "city", "castle"], "weight": 1.2, "regions": {"heartlands": 1.6, "south": 1.5}, "open": true},
+	"bathhouse": {"name": "Bathhouse", "in": ["town", "city"], "weight": 0.8, "regions": {"south": 2.0, "desert": 2.0}, "open": true},
+	"alchemist": {"name": "Alchemist", "in": ["town", "city"], "weight": 0.8, "wares": {"herbs": 2.2}, "regions": {"desert": 1.8}, "open": true},
 	"training_ground": {"name": "Training ground", "in": ["town", "city", "castle"], "weight": 0.8, "castle": 2.5},
 	"kennel": {"name": "Kennel", "in": ["village", "town", "city", "castle"], "weight": 1.1, "wares": {"meat": 2.0}, "regions": {"north": 1.7, "east": 1.7}, "open": true},
 	"stables": {"name": "Stables", "in": ["village", "town", "city", "castle"], "weight": 1.0, "wares": {"meat": 1.8}, "races": {"centaur": 2.0}},
@@ -46,6 +46,7 @@ const TRADES := {
 	"armourer": {"ware": "iron"},
 	"leatherworker": {"ware": "hides", "common": true},
 	"bowyer": {"ware": "timber", "common": true},
+	"alchemist": {"ware": "herbs"},  # step 42c: its flasks (Town.refresh_shop)
 }
 ## The legs, feet and hands that are leather, or leather with a little iron on it: the leatherworker's; the mail and plate ones are the armourer's.
 const LEATHER_PIECES := ["leather_leggings", "splinted_leggings", "hobnailed_boots", "iron_toed_boots", "splinted_boots", "leather_gloves", "riveted_gloves"]
@@ -219,6 +220,8 @@ static func ask_the_way(w: WorldState, from: Town, id: String) -> String:
 
 ## Whose trade a piece of gear is: "weaponsmith", "armourer", "leatherworker", "bowyer", or "" (clothes and accessories: nobody's yet).
 static func trade_of(id: String) -> String:
+	if GameData.is_flask(id):
+		return "alchemist"  # step 42c
 	if GameData.WEAPONS.has(id):
 		return "bowyer" if bool(GameData.WEAPONS[id].get("ranged", false)) or GameData.is_thrown(id) else "weaponsmith"
 	if GameData.item_ammo(id) != "":
@@ -237,7 +240,10 @@ static func trade_ware(id: String) -> String:
 
 # ------------------------------------------------------------------ texts
 
-static func name_of(id: String) -> String:
+## "t": the settlement it stands in, when that matters: each region has its own kind of church (Comforts).
+static func name_of(id: String, t: Town = null) -> String:
+	if id == "church" and t != null:
+		return Comforts.church_name(t)
 	return Loc.t("Smith") if id == "smith" else Loc.t(str(KINDS[id]["name"])) if KINDS.has(id) else id
 
 
@@ -255,6 +261,13 @@ static func tip(id: String) -> String:
 			return Loc.t("Leatherworker: gambesons, leather armor, boots, gloves and leggings, Common and better; the richer the settlement, the better.")
 		"bowyer":
 			return Loc.t("Bowyer: bows, crossbows, javelins and throwing axes, Common and better, and always the great quivers; the richer the settlement, the better.")
+	match id:  # step 42c
+		"church":
+			return Loc.t("Church, or whatever the region has in its place: a blessing before a battle, a mass for the company's fallen, and alms, which a settlement remembers.")
+		"bathhouse":
+			return Loc.t("Bathhouse: an evening of hot water for the whole company. It lifts everybody's mood, and nobody is short of sleep after it.")
+		"alchemist":
+			return Loc.t("Alchemist: flasks for the usable-item slot, each good for one use in battle: an oil for blades, pots of smoke and fire, waking salts. Pays double for the glands and the wax that beasts leave.")
 	if id == "kennel":
 		return Loc.t("Kennel: war dogs, and in some regions a breed found nowhere else. It tends the company's animals too.")  # step 43a
 	return name_of(id)
@@ -270,7 +283,7 @@ static func wealth_tip() -> String:
 
 ## The map's tooltip: what the company knows is there.
 static func map_line(t: Town) -> String:
-	var names := ", ".join(known(t).map(func(id): return name_of(id).to_lower()))
+	var names := ", ".join(known(t).map(func(id): return name_of(id, t).to_lower()))
 	if visited(t):
 		return Loc.t("%s. Besides the usual: %s") % [wealth_name(t), names] if names != "" else Loc.t("%s. Nothing there but the usual.") % wealth_name(t)
 	return Loc.t("Not visited yet. By what you were told, it has: %s") % names if names != "" else Loc.t("Not visited yet: ask in a tavern, or go and see what it has.")
@@ -278,7 +291,7 @@ static func map_line(t: Town) -> String:
 
 ## Every text of the tables, for the translation test.
 static func all_texts() -> Array:
-	return WEALTH_NAMES + KINDS.values().map(func(k): return k["name"])
+	return WEALTH_NAMES + KINDS.values().map(func(k): return k["name"]) + Comforts.all_texts()
 
 
 # ------------------------------------------------------------------ saves

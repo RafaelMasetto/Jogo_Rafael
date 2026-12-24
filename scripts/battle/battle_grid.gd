@@ -422,6 +422,31 @@ func _draw_banners() -> void:
 ## "until" (the last round it is there; 0: the whole battle)}. And the tiles where bones may still stand up.
 var ground := {}
 var bones: Array = []
+## Step 42c: the smoke of a pot (Flasks.smoke): tile -> the last round it hangs there. Drawn over the fighters, on a layer of its own.
+var smoke := {}
+var _smoke_layer: Node2D = null
+
+
+func redraw_smoke() -> void:
+	if not is_inside_tree():
+		return  # (the rules' tests)
+	if _smoke_layer == null:
+		_smoke_layer = Node2D.new()
+		_smoke_layer.z_index = 40
+		_smoke_layer.draw.connect(_draw_smoke)
+		add_child(_smoke_layer)
+	_smoke_layer.queue_redraw()
+
+
+## Three passes over the whole cloud (its shade, its body, its lit top), so that the tiles run into one another.
+func _draw_smoke() -> void:
+	const PUFFS := [Vector2(-17, 12), Vector2(15, 14), Vector2(-1, 2), Vector2(-15, -14), Vector2(16, -12), Vector2(2, -22)]
+	for layer in [[Vector2(3, 8), 24.0, Color(0.13, 0.13, 0.15, 0.2)], [Vector2.ZERO, 23.0, Color(0.52, 0.51, 0.5, 0.36)], [Vector2(-5, -9), 14.0, Color(0.82, 0.8, 0.77, 0.26)]]:
+		for c in smoke:
+			var mid := cell_rect(c).get_center()
+			for i in PUFFS.size():
+				var shift := Vector2(((c.x * 7 + c.y * 13 + i * 5) % 13) - 6, ((c.x * 11 + c.y * 5 + i * 3) % 13) - 6)
+				_smoke_layer.draw_circle(mid + PUFFS[i] + shift + layer[0], float(layer[1]) + ((c.x * 3 + c.y * 7 + i * 11) % 7) - 3, layer[2])
 
 
 func set_ground(c: Vector2i, kind: String, team: int, until: int) -> void:
@@ -457,6 +482,16 @@ func _draw_ground() -> void:
 			for share in [0.4, 0.75]:
 				for i in 8:
 					draw_line(mid.lerp(ends[i], share), mid.lerp(ends[(i + 1) % 8], share), silk, 1.5)
+		elif ground[c]["kind"] == "fire":  # step 42c: scorched ground, and flames
+			draw_set_transform(mid, 0.0, Vector2(1.0, 0.72))
+			draw_circle(Vector2.ZERO, r.size.x * 0.47, Color(0.12, 0.07, 0.04, 0.6))
+			draw_circle(Vector2(0, 2), r.size.x * 0.36, Color(0.85, 0.28, 0.06, 0.45))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			for p in [Vector3(-13, 8, 19), Vector3(0, 13, 25), Vector3(13, 7, 17), Vector3(-5, 0, 15), Vector3(7, -4, 13)]:
+				var foot: Vector2 = mid + Vector2(p.x, p.y)
+				for f in [[1.0, Color(0.9, 0.3, 0.06, 0.9)], [0.62, Color(1.0, 0.68, 0.18, 0.95)], [0.3, Color(1.0, 0.95, 0.7, 0.95)]]:
+					var tall: float = p.z * f[0]
+					draw_colored_polygon(PackedVector2Array([foot + Vector2(-tall * 0.3, 0), foot + Vector2(-tall * 0.2, -tall * 0.45), foot + Vector2(tall * 0.08, -tall), foot + Vector2(tall * 0.27, -tall * 0.4), foot + Vector2(tall * 0.28, 0)]), f[1])
 		else:
 			draw_set_transform(mid, 0.0, Vector2(1.0, 0.72))
 			draw_circle(Vector2.ZERO, r.size.x * 0.46, Color(0.35, 0.62, 0.12, 0.5))
@@ -787,7 +822,12 @@ func line_cells(a: Vector2i, b: Vector2i) -> Array:
 
 ## Is the line clear of trees and rocks? "ignore_trees": only rocks block (Forest-born).
 func clear_line(a: Vector2i, b: Vector2i, ignore_trees := false) -> bool:
+	var smoky := not smoke.is_empty() and manhattan(a, b) > 1  # step 42c
+	if smoky and (smoke.has(a) or smoke.has(b)):
+		return false
 	for c in line_cells(a, b):
+		if smoky and smoke.has(c):
+			return false
 		if blocked.has(c) and not (ignore_trees and obstacles.get(c, "") == "tree"):
 			return false
 	return true

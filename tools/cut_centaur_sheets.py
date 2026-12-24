@@ -2,8 +2,8 @@
 true pixels: each sheet is read on its own grid, every pixel takes the nearest colour of that centaur's clean still, and the frames stay where they stand in
 their cells, so a gallop rises and falls and nobody slides; the whole move is then set so that its first frame's hooves and waist lie where the still's do.
 
-    python tools/cut_centaur_sheets.py            both, all three moves
-Writes art_source/gemini/centaur/frames/<sex>_<idle|gallop|hit>.png (12 frames side by side on one canvas, clear ground) and <sex>_preview.gif, and prints for each
+    python tools/cut_centaur_sheets.py            both, all four moves
+Writes art_source/gemini/centaur/frames/<sex>_<idle|gallop|hit|death>.png (12 frames side by side on one canvas, clear ground) and <sex>_preview.gif, and prints for each
 frame its height and its count of colours' worth of pixels, to see at once a frame that shrank or jumped.
 """
 import glob
@@ -15,7 +15,10 @@ from PIL import Image
 D = "art_source/gemini/centaur/"
 CANVAS = (120, 88)      # wide enough for a gallop with its tail, high enough for a stagger
 FEET, WAIST = 80, 72    # where the still's lowest hoof and its human half's middle stand on it
-TIME = {"idle": 110, "gallop": 50, "hit": 45}
+TIME = {"idle": 110, "gallop": 50, "hit": 45, "death": 80}
+# Frames left out, counted from 1: in the man's death the seventh has him up again, a front leg lifted, after both his knees are on the ground. The last frame, which
+# stays on the field, is held in their place, so a move is always twelve.
+LEAVE_OUT = {("male", "death"): [7]}
 
 
 def edges(a, axis):
@@ -147,9 +150,11 @@ for sex in ("male", "female"):
     sy, sx = np.where(body)
     tall = sy.max() - sy.min() + 1
     gif, times = [], []
-    for move in ("idle", "gallop", "hit"):
+    for move in ("idle", "gallop", "hit", "death"):
         path = glob.glob(D + "%s_%s.jpeg" % (sex, move)) + glob.glob(D + "%s_%s.png" % (sex, move))
         cells, size = read(path[0], palette, head_width(body))
+        kept = [c for i, c in enumerate(cells, 1) if i not in LEAVE_OUT.get((sex, move), [])]
+        cells = kept + [kept[-1]] * (12 - len(kept))
         cells, masks = zip(*[mend(*trim(c, biggest((c != 255).any(-1)))) for c in cells])
         ys, xs = np.where(masks[0])
         first_head = np.where(masks[0][ys.min():ys.min() + 8])[1].mean()

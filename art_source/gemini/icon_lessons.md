@@ -137,3 +137,24 @@ table itself". Gemini painted both as asked: a crossbow aimed stock first, a big
 **The rule:** everybody uses things **the right way round and in the right place**; the humour comes from faces, sizes and what people think of each other, never from a misused tool. People are behind a counter, not on it. For anything with two
 ends (a crossbow, a spear, a boot, an arrow) say **what is at each end, from left to right, and which end is at the body**: Gemini turns a crossbow round by itself. Never attach the wrong try to its repaint: the fault is copied. The words are in
 the shops' shared style.
+
+## 15. A plain word gets the modern thing
+
+**What happened** (the dogs' icons and the leatherworker's shop, 2026-12-24): "a small brass-yellow whistle on a cord" came out as a **football referee's whistle**, "a leash with its loose clip" with a **modern snap hook**, "a new boot" as a
+laced army boot with a thick sole.
+
+**The rule:** for anything still made today (a whistle, a boot, a buckle, a leash, a lamp, scissors, a bottle) say **what it is made of and of what parts**, as a medieval hand would make it, and name the modern one in the *must not* line: "a whistle carved
+from a hollow bone, a straight tube no longer than a finger, never a referee's round one".
+
+## 16. A bite that only sniffs
+
+**What happened** (the same sheet: Take the arm, To the knees): "hangs from the forearm by its jaws" came out as a dog **standing beside the arm with its nose against it**, its mouth half open in front of the sleeve.
+
+**The rule:** say what is **inside the mouth and hidden by it**: "the forearm lies crosswise in the wide-open jaws, as far back as the corner of the mouth; the upper teeth are over it, the lower under it, and a hand's breadth of the sleeve cannot be seen because the
+muzzle is round it". Then what the bite does: the sleeve pulled into folds, the arm dragged down.
+
+## 17. "Breath shows" comes out of the ears
+
+**What happened** (the armourer's shop, 2026-12-24): "breath shows" in the cold was painted as two clouds, left and right of a man's neck.
+
+**The rule:** leave breath out unless it matters; then give it to **one** person, in **one** small thin wisp **straight in front of the lips**, and say that there is none anywhere else.

@@ -182,10 +182,17 @@ chest up, large, and the goods at the height of their hands and face. Until they
 
 ## The armourer
 
-<!-- paint: art_source/gemini/places/place_armourer.png | attach: art_source/gemini/places/tavern.jpeg; art_source/gemini/places/place_smith.jpeg | prefix: Create an image, 16:9. | note: the armourer's shop; shown as a very slim strip -->
-> [the shop picture style above]
+**The first try** (`places/first/place_armourer.jpeg`, 2026-12-24) is right but for one thing: "breath shows" came out as two clouds of steam on both sides of the veteran's neck, as if from his ears. So that very picture is attached and only corrected; its
+strip stays in the game until then. If Gemini changes more than the breath, throw it away and ask again.
+
+<!-- paint: art_source/gemini/places/place_armourer.png | attach: art_source/gemini/places/first/place_armourer.jpeg | prefix: Edit the attached picture and give it back as a large, high-resolution image, 16:9. | note: the armourer's shop, ONE correction: no steam beside the veteran's neck -->
+> **Give back the attached picture exactly as it is**, the same people, faces, hands, armour, bench, window, wall, light, colours, brushwork and framing, everything in the same place and at the same size. **Change one thing only: take away the two pale clouds of steam beside the neck of
+> the bald man in the middle**, the one to the left of his beard and the one to the right of it. Where they were, paint what lies behind them: the dim grey stone wall with its joints, as dark as the wall round it, and the clean outline of his grey beard, his jaw, his ears and the steel collar
+> in front of it. There is no steam, smoke, mist or breath anywhere in the picture.
 >
-> **An armourer's fitting room on a bright, freezing morning, all grey daylight and steel.** A tall window of small greenish panes on the left lets in flat white light; breath shows. In the middle stands the customer, seen from the front from the chest up: a **stout, balding
+> What the picture shows, so that nothing of it is lost:
+>
+> **An armourer's fitting room on a bright, freezing morning, all grey daylight and steel.** A tall window of small greenish panes on the left lets in flat white light. In the middle stands the customer, seen from the front from the chest up: a **stout, balding
 > veteran of fifty with a grey stubble beard and a red, frost-bitten nose**, arms held out stiffly to both sides like a scarecrow, half inside a breastplate that is still open at one side, his chin pushed up by the collar, his eyes rolled down trying to see what is being done to
 > him. At his right side, face close to his ribs, the armourer works: a **small, round, dark-skinned woman of forty with a shaved head, thick eyebrows and a mouth full of rivets held between her lips**, sleeves of a quilted green jacket pushed up, pulling a strap tight with
 > one fist while with the other she taps a buckle flat with a hammer no longer than her hand. On his left side her apprentice, a **solemn boy with ears that stick out**, holds up the backplate against the light and looks at us **through the hole a crossbow bolt has made in it**, one eye exactly

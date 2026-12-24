@@ -249,7 +249,13 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 
 `world_map/fields_a`, 3x3, 9 pieces: `fields_a_1` to `fields_a_9`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/fields_a.png | attach: art_source/gemini/world_map/open_land_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 3x3 -->
+The first try (`world_map/first/fields_a.jpeg`, 2026-12-24) has the right fields but pixels far finer than every other sheet's; cut on the map's grid its sheaves, trees and cabbages turn to mush.
+
+<!-- paint: art_source/gemini/world_map/fields_a.png | attach: art_source/gemini/world_map/refs/fields_a_256.png; art_source/gemini/world_map/open_land_a.png | prefix: Create a large, high-resolution image, square 1:1: the first attached picture drawn again as crisp, true pixel art. | grid: 3x3 | note: the fields AGAIN: the same nine, on big pixels like the other sheets -->
+> **This sheet once more, on the right pixels.** The first attached picture shows the very pieces to paint, each in its cell, already at the right size of pixel but only shrunk by a machine: smeared, its small things lost. **Keep every piece, its
+> place, its outline, its size and its colours, and draw it again by hand on that same coarse grid**: 256 big square pixels across the whole picture, 85 to a cell, not one detail finer than such a pixel. What the smear has lost is drawn anew with a few
+> deliberate pixels, as its line below says. The second attached picture shows how crisp a finished sheet is: take only that from it, none of its pieces.
+>
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -421,7 +427,13 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 
 `world_map/west_marks`, 4x4, 16 pieces: `west_marks_1` to `west_marks_16`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/west_marks.png | attach: art_source/gemini/world_map/open_land_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 4x4 -->
+The first try (`world_map/first/west_marks.jpeg`, 2026-12-24) has the right stones but pixels far finer than every other sheet's. Shrunk to the grid (`world_map/refs/west_marks_256.png`) it already holds nearly as well as a sheet painted on it: if this one comes out no better, that one is used.
+
+<!-- paint: art_source/gemini/world_map/west_marks.png | attach: art_source/gemini/world_map/refs/west_marks_256.png; art_source/gemini/world_map/open_land_a.png | prefix: Create a large, high-resolution image, square 1:1: the first attached picture drawn again as crisp, true pixel art. | grid: 4x4 | note: the West's stones AGAIN, on big pixels. The least urgent: the shrunk first try nearly holds -->
+> **This sheet once more, on the right pixels.** The first attached picture shows the very pieces to paint, each in its cell, already at the right size of pixel but only shrunk by a machine: smeared, its small things lost. **Keep every piece, its
+> place, its outline, its size and its colours, and draw it again by hand on that same coarse grid**: 256 big square pixels across the whole picture, 64 to a cell, not one detail finer than such a pixel. What the smear has lost is drawn anew with a few
+> deliberate pixels, as its line below says. The second attached picture shows how crisp a finished sheet is: take only that from it, none of its pieces.
+>
 > [the true pixels above]
 >
 > [the piece sheet above]

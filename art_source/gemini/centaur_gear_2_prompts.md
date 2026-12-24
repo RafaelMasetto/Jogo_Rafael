@@ -1,5 +1,7 @@
 # The centaurs' own gear, part 2: the other seventeen chest pieces
 
+**Painted, cut and in the game (2026-12-24).**
+
 The first two pieces (the chainmail and the gambeson, `centaur_gear_prompts.md`) are cut and hold in every move (2026-12-24), with nothing to correct in the shared text: **these can be painted as they are**. What to attach, how each is cut and why: there.
 
 <!-- paint-style: centaur piece -->

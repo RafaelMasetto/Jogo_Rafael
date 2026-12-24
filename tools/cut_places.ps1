@@ -22,7 +22,7 @@ $Centers = @{
     place_weaponsmith = 0.42; place_armourer = 0.39; place_leatherworker = 0.42; place_bowyer = 0.43  # step 42b: shown slimmer still
     place_church_heartlands = 0.5; place_church_north = 0.48; place_church_west = 0.5; place_church_east = 0.53; place_church_south = 0.48; place_church_desert = 0.49; place_alchemist = 0.52  # step 42c
     place_goldsmith = 0.435  # step 42d: a shop, shown slimmer still
-    place_fighting_pit = 0.583  # step 42f: the beaten one whole
+    place_fighting_pit = 0.54  # step 42f: every head whole in the window's slimmer band, the hawk-headed man's above all
     place_kennel = 0.49; place_inn = 0.55; place_smith = 0.55; place_surgeon = 0.56  # steps 42a, 43a: every head whole, in the windows' slimmer band too
     # events
     tavern_bully = 0.42; battle_dying_enemy = 0.6; battle_trophy_banner = 0.46; battle_widow_son = 0.38
@@ -33,6 +33,10 @@ $Centers = @{
     camp_rats = 0.57; camp_wet_sack = 0.56; road_empty_cart_alive = 0.53; road_empty_cart_robbers = 0.55; road_farmers_cart = 0.58
     road_smuggler = 0.57; town_hungry_village = 0.62
     road_man_in_ditch_ambush = 0.4; road_man_in_ditch_carter = 0.59; road_nokk_rescue = 0.59
+    # 2026-12-24: the second scenes left, and the beasts' four (heads whole in the event window's 620x190 too)
+    battle_captive_guide_gully = 0.395; battle_legion_tomb_pay = 0.59; battle_legion_tomb_wakes = 0.6; camp_grave_goods_polisher = 0.437
+    town_plague_gates_inside = 0.62; town_sweetheart_wedding = 0.605; town_two_guilds_smashed = 0.608
+    camp_beast_gift = 0.55; road_sheep_gone = 0.62; town_child_beast = 0.585; town_lord_beast = 0.58
 }
 $Names = @{ lair_wolf_den_snow = 'lair_wolf_den' }
 

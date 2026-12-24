@@ -813,19 +813,23 @@ func _test_centaurs(rng: RandomNumberGenerator) -> void:
 		_check(bust is AtlasTexture and bust.get_width() < bust.get_height() and bust.get_height() == PixelArt.unit_texture(c, 0).get_height(), "a centaur's portrait is upright")
 		_check(PixelArt.bust(PixelArt.unit_texture(human, 0)) == PixelArt.unit_texture(human, 0), "a man's is his picture")
 	var missing := Paperdoll.missing_layers()
-	_check(missing.get("scale_coat", {}).has("centaur_male") and not missing.get("scale_coat", {}).has("human_male"), "their chest pieces are lent, and still to paint")
-	# 2026-12-24: the first two painted for them, skirts and all (tools/cut_centaur_gear.py): over the horse's shoulders, where the lent ones stop at the waist.
+	# 2026-12-24: every chest piece they can wear is painted for them, skirts and all (tools/cut_centaur_gear.py): none is lent by the humans any more.
+	var chests: Array = GameData.ARMORS.keys().filter(func(id): return GameData.item_slot(id) == "chest" and GameData.fits_race(id, "centaur") \
+			and ResourceLoader.exists("res://assets/units/paperdoll/centaur_male/top-%s.png" % str(id).replace("_", "-")))
+	_check(chests.size() == 19, "the centaurs have nineteen chest pieces of their own (%d)" % chests.size())
 	for sex in ["male", "female"]:
-		# How much of a layer lies over the horse's chest, between the arms and below the waist's ragged hem.
+		var set_id := "centaur_" + str(sex)
+		_check((Paperdoll._sets()[set_id].get("lent", []) as Array).is_empty(), "nothing the %s centaur wears is lent" % sex)
+		# How much of a layer lies over the horse's chest, between the arms and below the waist's ragged hem: a lent piece stops there (under 10 pixels).
 		var skirt := func(img: Image) -> int:
 			return range(68, 80).reduce(func(sum, x): return sum + range(52, 60).filter(func(y): return img.get_pixel(x, y).a > 0.5).size(), 0)
-		var lent: int = skirt.call(Paperdoll._layer("centaur_" + str(sex), "top-scale-coat", ""))
-		for piece in ["chainmail", "gambeson"]:
-			_check(not missing.get(piece, {}).has("centaur_" + str(sex)), "the %s centaur's %s is painted for them" % [sex, piece])
-			var own := Paperdoll._layer("centaur_" + str(sex), "top-" + str(piece), "")
-			_check(lent < 10 and skirt.call(own) > 40, "its skirt falls over the horse's shoulders (%d pixels, the lent coat %d)" % [skirt.call(own), lent])
+		for piece in chests:
+			var part := "top-" + str(piece).replace("_", "-")
+			_check(not missing.get(piece, {}).has(set_id), "the %s centaur's %s is painted for them" % [sex, piece])
+			var own := Paperdoll._layer(set_id, part, "")
+			_check(skirt.call(own) > (40 if piece in ["chainmail", "gambeson", "scale_coat", "tunic"] else 10), "the %s's %s falls over the horse's shoulders (%d pixels)" % [sex, piece, skirt.call(own)])
 			for move in ["idle", "walk", "hit"]:
-				var strip: Image = (load("res://assets/units/paperdoll/centaur_%s/anim/%s/top-%s.png" % [sex, move, piece]) as Texture2D).get_image()
+				var strip: Image = (load("res://assets/units/paperdoll/%s/anim/%s/%s.png" % [set_id, move, part]) as Texture2D).get_image()
 				var wide := strip.get_width() / 12
 				_check(range(12).all(func(i): return strip.get_region(Rect2i(i * wide, 0, wide, strip.get_height())).get_used_rect().size.y >= own.get_used_rect().size.y - 7),
 					"the %s's %s keeps its skirt through every frame of the %s" % [sex, piece, move])
@@ -901,7 +905,7 @@ func _test_icons_and_missing_art() -> void:
 		_check(Paperdoll.set_layers(set_id, "", "chest", "chainmail") == ([["top-chainmail", ""]] if own else [["top-gambeson", "mail"]]),
 			"the %s wears its own chainmail when it has one, else the gambeson recoloured" % set_id)
 	for id in ["wool_trousers", "leather_boots", "hide_leggings", "fur_boots", "patched_trousers", "foot_wraps", "grave_rags", "rotted_boots", "gambeson"]:
-		_check(missing.get(id, {}).keys().all(func(s): return str(s).begins_with("centaur_")), "%s has its own art wherever it is worn (but lent to the centaurs)" % id)
+		_check(not missing.has(id), "%s has its own art wherever it is worn" % id)
 	var other := Paperdoll.missing_other_art()
 	# Step 33f-2: Gemini's armor sheets A to D gave every accessory, glove and market shield its own picture; only the
 	# goblins' pot lid (a buckler's look, drawn in code) is left.
@@ -1017,12 +1021,7 @@ func _test_icons_and_missing_art() -> void:
 			_check(pic.get_width() == SkillIcons.SIZE, "the action %s's painted icon is %d px" % [id, SkillIcons.SIZE])
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
-	const TO_PAINT: Array[String] = ["loose_skin", "treads_on_nothing", "on_the_wing", "two_of_them", "longer_gallery", "mine_hide", "straight_up", "turns_and_turns", "rip_the_straps", "over_two_valleys", "calm_beside_it",
-		"a_colder_voice", "deeper_into_the_trees", "the_third_cry", "out_of_the_sun", "sees_the_hare", "up_again", "beats_about", "drop_a_stone", "wider_apart", "a_good_start", "littermates",
-		"nowhere_to_look", "set_the_pace"]  # step 43f: peoples_own_icons_prompts.md
-	for s in TO_PAINT:
-		_check(SkillIcons.picture(s) == null and SkillIcons.skill_icon(s) != null, "%s borrows its branch's emblem until it is painted (painted? take it off TO_PAINT)" % s)
-	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null and not TO_PAINT.has(s))
+	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null)
 	_check(no_own.is_empty(), "every skill has its own picture (missing: %s)" % ", ".join(no_own))
 	var bad_size: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) != null and SkillIcons.picture(s).get_width() != SkillIcons.SIZE)
 	_check(bad_size.is_empty(), "every skill's picture is %d px (not: %s)" % [SkillIcons.SIZE, ", ".join(bad_size)])
@@ -1030,8 +1029,9 @@ func _test_icons_and_missing_art() -> void:
 		"Keep at bay shows its own picture, with no tier numeral")
 	for id in ["bay", "nose_down", "run_down", "turn_the_quarry", "watch_over", "stand_him_off", "shoulder_a_gap", "squeal", "over_their_heads", "go_for_the_hand", "drag_him_out",
 			"hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air", "noose", "sic", "mends_the_paw", "two_hunters", "silk_bandage", "undermine",
-			"cull_the_stray", "broadside", "eat_the_blade", "carry_them_out"]:
-		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the pets' sheets B to J)" % id)
+			"cull_the_stray", "broadside", "eat_the_blade", "carry_them_out", "come_up_under", "go_to_ground", "rip_the_straps", "far_cry", "lead_astray", "the_third_cry",
+			"stoop", "wings_in_the_face", "drop_a_stone", "one_each", "between_them", "set_the_pace"]:
+		_check(str(GameData.ACTIONS[id].get("icon", "")) == id and SkillIcons.ability_icon(id) != null, "the action %s shows its own picture (the pets' sheets B to L)" % id)
 	for b in ["handling", "pet_bond", "pet_drill", "pet_tame_boar", "pet_tame_spider", "pet_tame_spitter", "pet_tame_ant", "pet_tame_ant_soldier", "pet_tame_warg", "pet_tame_great_boar"]:
 		_check(SkillIcons.branch_picture(b) == SkillIcons.picture(b) and SkillIcons.picture(b) != null, "the branch %s has its own emblem (the pets' sheets C to J)" % b)
 	for id in ["formic_spray", "haul_away", "burrow", "crushing_hold", "lock_jaws", "shield_the_brood", "rally_scent", "call_the_brood", "mark_for_the_brood", "cut_free",

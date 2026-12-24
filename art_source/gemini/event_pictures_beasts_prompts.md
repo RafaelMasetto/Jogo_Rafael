@@ -1,5 +1,7 @@
 # Event pictures, batch 7: beasts on the leash (step 43e)
 
+**Painted, cut and in the game (2026-12-24).**
+
 The four events about a tamed beast somebody leads (`scripts/data/events.gd`, batch 7). Each is painted in a chat of its own from the paint queue and saved as `art_source/gemini/event_pictures/<event>.png`; Claude cuts them with `tools\cut_places.ps1 -Set events`. A picture not painted yet leaves its event
 without one. The beast may be a wolf, a boar, a warg, a spider or an ant in the game, so **no picture shows the whole of it**: a part, a shadow, a back in the dark, something large and patient that nobody could put a name to. What it is, the player knows.
 

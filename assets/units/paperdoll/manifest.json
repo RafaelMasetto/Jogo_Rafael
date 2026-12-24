@@ -486,18 +486,7 @@
 				"hair-hair-8-topknot-goatee"
 			],
 			"items": {},
-			"lent": [
-				"top-duellists-brigandine",
-				"top-gilded-hauberk",
-				"top-leather-armor",
-				"top-plate-armor",
-				"top-ring-jerkin",
-				"top-riveted-mail",
-				"top-scale-coat",
-				"top-the-iron-saint",
-				"top-the-red-jack",
-				"top-tunic"
-			]
+			"lent": []
 		},
 		"centaur_female": {
 			"canvas": [
@@ -529,18 +518,7 @@
 				"hair-hair-8-long-straight"
 			],
 			"items": {},
-			"lent": [
-				"top-duellists-brigandine",
-				"top-gilded-hauberk",
-				"top-leather-armor",
-				"top-plate-armor",
-				"top-ring-jerkin",
-				"top-riveted-mail",
-				"top-scale-coat",
-				"top-the-iron-saint",
-				"top-the-red-jack",
-				"top-tunic"
-			]
+			"lent": []
 		}
 	},
 	"weapons": {

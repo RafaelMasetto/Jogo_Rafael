@@ -1,5 +1,7 @@
 # Event pictures, batch 7: the second scenes
 
+**Painted, cut and in the game (2026-12-24).**
+
 Most events are one scene, and one picture tells it. These seventeen pictures are for the fourteen events where one is not enough
 (the owner, 2026-12-22: "if you feel an event needs more than one art, just write the prompts, I'll paint it"):
 

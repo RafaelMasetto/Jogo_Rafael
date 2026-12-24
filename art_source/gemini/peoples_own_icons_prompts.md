@@ -1,5 +1,7 @@
 # The peoples' own animals: 32 icons (step 43f)
 
+**Painted, cut and in the game (2026-12-24).**
+
 Eight for each of the four animals sold only where their people lives (`docs/pets.md`, *The peoples' own*): the passive it is born with, its two actions, and the five it learns, the last of them an action nobody else has. **Two sheets of sixteen**, four by four, two animals a sheet, so that each stays the same
 through its eight cells. Paint them **after the designs** (`peoples_own_prompts.md`), which they attach. Until then each borrows the beasts' emblem or another action's picture. `icon_lessons.md` is in the style below.
 

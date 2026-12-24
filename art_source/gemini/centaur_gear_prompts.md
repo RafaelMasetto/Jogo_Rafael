@@ -6,8 +6,8 @@ shoulders. Here are those chest pieces painted for them, and the way they die (u
 **One piece a picture, on two figures only**, the man and the woman, so an art pixel is twelve picture pixels wide. Attached to each: the two green mannequins, and the same piece as the human man and woman wear it, so that it is the same piece.
 **Here are the first two pieces and the two deaths.** Claude cuts them, and what they teach goes into the other seventeen pieces, which wait in `centaur_gear_2_prompts.md`, behind the map's pictures in the queue.
 
-**To cut** (Claude): a tool to write with the first two, after `tools/cut_still_layer.gd` (by colour, off the green), into `assets/units/paperdoll/centaur_<sex>/top-<piece>.png`; then `tools/import_centaurs.gd` must keep a painted piece in place of the lent one
-and fit it to the three moves. The deaths: `tools/cut_centaur_sheets.py` learns a fourth move.
+**The four are painted, and the two pieces are in the game** (2026-12-24): they came right at the first try, on the grid, not a block of the mannequins moved. To cut a piece: `python tools/cut_centaur_gear.py NAME` (look at `centaur/gear/cut/NAME_check.png`), then
+`tools/import_centaurs.gd -- --only=top-NAME` (with `-` for `_`), which takes a painted piece in place of the lent one and fits it to the three moves, then `--import`. The deaths are cut (`tools/cut_centaur_sheets.py`), not in the game yet.
 
 <!-- paint-style: centaur piece -->
 > **The first attached picture redrawn exactly as it is**, pure white background: the same two figures in the same places and the same poses, block for

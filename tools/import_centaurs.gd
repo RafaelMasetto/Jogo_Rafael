@@ -4,7 +4,9 @@ extends SceneTree
 ## the feet on row 80), and **their human half is the human man's or woman's own top half, pixel for pixel**, so what was
 ## painted on the humans from the waist up sits on them as it is: helmets and hoods, hair, and the chest pieces down to
 ## the waist (their skirts would have to fall over a horse's shoulders: stand-ins, "lent" in the manifest, until they are
-## painted for them).
+## painted for them). **A chest piece painted for them** (tools/cut_centaur_gear.py, centaur/gear/cut/<sex>_<piece>.png, on this
+## very canvas; the first two 2026-12-24) takes the lent one's place, skirt and all: above the waist it is fitted as those are, and
+## its skirt goes with the waist, whole, over the horse's shoulders and behind the near arm (_skirt).
 ##
 ## It writes, like tools/import_paperdoll.gd and tools/import_animations.gd together:
 ##   assets/units/paperdoll/centaur_<sex>/bare.png and the lent layers, still
@@ -20,6 +22,7 @@ extends SceneTree
 const AnimFit := preload("res://tools/anim_fit.gd")
 const FRAMES := "res://art_source/gemini/centaur/frames/"
 const OUT := "res://assets/units/paperdoll/"
+const PAINTED := "res://art_source/gemini/centaur/gear/cut/"
 const CANVAS := Vector2i(120, 88)
 const FEET := 80
 ## The middle of what stands on the ground: between the fore and the hind hooves, not under the man.
@@ -66,9 +69,16 @@ const NECK := 28
 const HEAD := Rect2i(33, 14, 13, 13)
 
 
+## With `-- --only=top-chainmail,top-gambeson`: just these layers are fitted and written again, in seconds.
+var _only: PackedStringArray = []
+
+
 func _init() -> void:
 	var path := ProjectSettings.globalize_path(OUT + "manifest.json")
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--only="):
+			_only = arg.trim_prefix("--only=").split(",")
 	for sex in HUMAN:
 		var info := _import(str(sex), manifest["sets"]["human_" + sex])
 		if info.is_empty():
@@ -115,17 +125,25 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 	# The human's layers from the waist up, on the centaur's canvas.
 	var layers := {}
 	var lent: Array = []
+	var skirts := {}  # layer -> the skirt of a piece painted for them, whole
 	for file in DirAccess.get_files_at(from):
 		var layer := file.get_basename()
 		var kind := layer.get_slice("-", 0)
 		if not file.ends_with(".png") or not ["head", "hair", "top"].has(kind) or layer.contains("-orc-"):  # (no orc's armor fits them)
 			continue
 		var piece := _load(from.path_join(file))
-		if kind == "top":
+		var own: Image = _load(ProjectSettings.globalize_path("%s%s_%s.png" % [PAINTED, sex, layer.trim_prefix("top-").replace("-", "_")])) if kind == "top" else null
+		if kind == "top" and own == null:
 			_cut_at_waist(piece, fit_info)
 			lent.append(layer)
 		var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
-		img.blit_rect(piece, Rect2i(Vector2i.ZERO, piece.get_size()), at)
+		if own == null:
+			img.blit_rect(piece, Rect2i(Vector2i.ZERO, piece.get_size()), at)
+		else:
+			img = own
+			skirts[layer] = _skirt_of(own, sex)
+		if not _only.is_empty() and not _only.has(layer):
+			continue
 		img.save_png(dir.path_join(layer + ".png"))
 		layers[layer] = img
 	var hands: Array = Paperdoll._hands("human_" + sex, human).map(func(p): return p + at)
@@ -155,7 +173,17 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 		for layer in layers:
 			var moved: Array = []
 			for i in frames.size():
-				if str(layer).begins_with("top") and not pose.is_empty():
+				if skirts.has(layer):
+					var waist := Vector2i(pose["waist"][i][0], pose["waist"][i][1]) if not pose.is_empty() else _waist_move(fields[i], sex)
+					var near := Vector2(frame_hands[i][0][0], frame_hands[i][0][1])
+					var img := _skirt(skirts[layer], frames[i], sex, heads[i], waist, near, Vector2(pose["elbow"][i][0], pose["elbow"][i][1]) if pose.has("elbow") else Vector2.INF)
+					var above: Image = _above_waist(layers[layer], sex)
+					above = fit.warp(above, fields[i]) if pose.is_empty() else _dress(above, frames[i], sex, heads[i], pose, i, true)
+					img.blend_rect(above, Rect2i(Vector2i.ZERO, CANVAS), Vector2i.ZERO)
+					_close_waist(img, sex, waist)
+					_cover_shirt(img, frames[i], int(fit_info["waist"]) + at.y + waist.y)
+					moved.append(img)
+				elif str(layer).begins_with("top") and not pose.is_empty():
 					moved.append(_dress(layers[layer], frames[i], sex, heads[i], pose, i))
 				elif str(layer).begins_with("top"):
 					moved.append(fit.warp(layers[layer], fields[i]))
@@ -184,9 +212,166 @@ func _cut_at_waist(piece: Image, info: Dictionary) -> void:
 				piece.set_pixel(x, y, Color(0, 0, 0, 0))
 
 
+## The arm and hand of the body at rest, their outline too, below the waist: what a painted skirt lies behind.
+func _on_arm(p: Vector2i, sex: String) -> bool:
+	var info: Dictionary = HUMAN[sex]
+	var at: Vector2i = info["at"]
+	if p.x >= int(info["torso"][0]) + at.x and p.x <= int(info["torso"][1]) + at.x:
+		return false
+	for by in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if _is_skin(_rest, p + by):
+			return true
+	return false
+
+
+## The skirt of a piece painted on the centaur at rest: what hangs from the waist down but for the sleeves, and whole: where the near
+## hand hung before it (a hole, off the green) it takes the stuff beside it, for the frames in which the arm is elsewhere.
+func _skirt_of(piece: Image, sex: String) -> Image:
+	var info: Dictionary = HUMAN[sex]
+	var at: Vector2i = info["at"]
+	var skirt := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+	for y in range(int(info["waist"]) + at.y, CANVAS.y):
+		var first := -1
+		for x in CANVAS.x:
+			if piece.get_pixel(x, y).a > 0.5 and not _on_arm(Vector2i(x, y), sex):
+				skirt.set_pixel(x, y, piece.get_pixel(x, y))
+				first = x if first < 0 else first
+		if first < 0:
+			continue
+		var gap: Array = range(first, int(info["torso"][0]) + at.x + 6).filter(func(x): return skirt.get_pixel(x, y).a < 0.5 and _on_arm(Vector2i(x, y), sex))
+		if gap.is_empty():
+			continue
+		var stuff: Array = []  # the row's own cloth past the hand, without its dark lines
+		for x in range(int(gap[-1]) + 1, int(gap[-1]) + 9):
+			var c := skirt.get_pixel(x, y)
+			if c.a > 0.5 and c.get_luminance() > 0.24:
+				stuff.append(c)
+		for x in gap:
+			if not stuff.is_empty():
+				skirt.set_pixel(x, y, stuff[(int(gap[-1]) - int(x)) % stuff.size()])
+	_edge(skirt, int(info["waist"]) + at.y)
+	return skirt
+
+
+## The skirt's near edge, which the arm hid: from the waist it slants out to the flap's farthest point in one line, dark as the rest of its
+## outline.
+func _edge(skirt: Image, waist: int) -> void:
+	var firsts := {}
+	for y in range(waist, CANVAS.y):
+		for x in CANVAS.x:
+			if skirt.get_pixel(x, y).a > 0.5:
+				firsts[y] = x
+				break
+	if firsts.is_empty():
+		return
+	var out: int = firsts.keys()[0]
+	for y in firsts:
+		if firsts[y] < firsts[out]:
+			out = y
+	var dark := Color.WHITE
+	for y in CANVAS.y:
+		for x in CANVAS.x:
+			var c := skirt.get_pixel(x, y)
+			if c.a > 0.5 and c.get_luminance() < dark.get_luminance():
+				dark = c
+	for y in range(waist, out):
+		if not firsts.has(y):
+			continue
+		var edge := mini(firsts[y], roundi(lerpf(firsts[waist], firsts[out], (y - waist) / float(maxi(1, out - waist)))))
+		var stuff: Array = range(firsts[y], firsts[y] + 8).map(func(x): return skirt.get_pixel(x, y)).filter(func(c): return c.a > 0.5 and c.get_luminance() > 0.24)
+		for x in range(edge, int(firsts[y]) + 1):
+			if x == edge:
+				skirt.set_pixel(x, y, dark)
+			elif not stuff.is_empty():
+				skirt.set_pixel(x, y, stuff[(int(firsts[y]) - x) % stuff.size()])
+
+
+## The piece without its skirt: to the waist, and the sleeves as far as they go.
+func _above_waist(piece: Image, sex: String) -> Image:
+	var info: Dictionary = HUMAN[sex]
+	var at: Vector2i = info["at"]
+	var above := piece.duplicate() as Image
+	for y in range(int(info["waist"]) + at.y, CANVAS.y):
+		for x in CANVAS.x:
+			if not _on_arm(Vector2i(x, y), sex):
+				above.set_pixel(x, y, Color(0, 0, 0, 0))
+	return above
+
+
+## A line of skin left between the piece's body and its skirt, moved a pixel apart, takes the colour over it.
+func _close_waist(img: Image, sex: String, by: Vector2i) -> void:
+	var info: Dictionary = HUMAN[sex]
+	var at: Vector2i = info["at"] + by
+	for x in range(int(info["torso"][0]) + at.x, int(info["torso"][1]) + at.x + 1):
+		for y in range(int(info["waist"]) + at.y - 4, int(info["waist"]) + at.y + 3):
+			if img.get_pixel(x, y).a < 0.5 and img.get_pixel(x, y - 1).a > 0.5 and (img.get_pixel(x, y + 1).a > 0.5 or img.get_pixel(x, y + 2).a > 0.5):
+				img.set_pixel(x, y, img.get_pixel(x, y - 1))
+
+
+## The woman's grey undershirt, where a frame has turned her chest out from under a painted piece: it takes the piece's nearest colour.
+func _cover_shirt(img: Image, frame: Image, waist: int) -> void:
+	var bare: Array = []
+	for y in range(0, waist + 3):
+		for x in range(CENTRE, CANVAS.x):
+			var c := frame.get_pixel(x, y)
+			if img.get_pixel(x, y).a < 0.5 and c.a > 0.5 and c.r > 0.25 and maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b)) < 0.05:
+				bare.append(Vector2i(x, y))
+	var from := img.duplicate() as Image
+	for p in bare:
+		var least := INF
+		var best := Color(0, 0, 0, 0)
+		for y in range(maxi(0, p.y - 5), mini(CANVAS.y, p.y + 6)):
+			for x in range(maxi(0, p.x - 5), mini(CANVAS.x, p.x + 6)):
+				var c := from.get_pixel(x, y)
+				var gap := Vector2(p).distance_squared_to(Vector2(x, y))
+				if c.a > 0.5 and c.get_luminance() > 0.24 and gap < least:
+					least = gap
+					best = c
+		if best.a > 0.5:
+			img.set_pixelv(p, best)
+
+
+## How far the waist has gone on a frame with no pose of its own: the middle of what the field says round it.
+func _waist_move(fld: Array, sex: String) -> Vector2i:
+	var info: Dictionary = HUMAN[sex]
+	var at: Vector2i = info["at"]
+	var xs: Array = []
+	var ys: Array = []
+	for y in range(int(info["waist"]) + at.y - 4, int(info["waist"]) + at.y + 9):
+		for x in range(int(info["torso"][0]) + at.x, int(info["torso"][1]) + at.x + 1):
+			var d: Vector2i = fld[y / AnimFit.BLOCK][x / AnimFit.BLOCK]
+			xs.append(-d.x)
+			ys.append(-d.y)
+	xs.sort()
+	ys.sort()
+	return Vector2i(xs[xs.size() / 2], ys[ys.size() / 2])
+
+
+## A painted skirt on a frame: moved with the waist, whole, no farther out than a pixel from the body, and behind the near arm, whose
+## skin and outline stay as the frame has them.
+func _skirt(skirt: Image, frame: Image, sex: String, head: Vector2i, waist: Vector2i, hand: Vector2, elbow: Vector2) -> Image:
+	var rest: Array = ARMS[sex]["near"]
+	var shoulder: Vector2 = rest[0] + Vector2(head)
+	var arm := [shoulder, elbow if elbow != Vector2.INF else _elbow(frame, shoulder, hand), hand]
+	var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+	for y in CANVAS.y:
+		for x in CANVAS.x:
+			var from := Vector2i(x, y) - waist
+			if not Rect2i(Vector2i.ZERO, CANVAS).has_point(from) or skirt.get_pixelv(from).a < 0.5 or not _near_body(frame, x, y):
+				continue
+			var covered := false
+			for by in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var p: Vector2i = Vector2i(x, y) + by
+				if _is_skin(frame, p) and _down(Vector2(p), arm, 4.2) >= 0.0 and (by == Vector2i.ZERO or frame.get_pixel(x, y).get_luminance() < 0.12):
+					covered = true
+			if not covered:
+				img.set_pixel(x, y, skirt.get_pixelv(from))
+	return img
+
+
 ## A chest piece on a frame whose arms leave the body (POSES). Its body first: each row between the neck and the waist moves as
 ## far as its share of the way between them; then the far sleeve and the near one, each along its arm.
-func _dress(piece: Image, frame: Image, sex: String, head: Vector2i, pose: Dictionary, i: int) -> Image:
+func _dress(piece: Image, frame: Image, sex: String, head: Vector2i, pose: Dictionary, i: int, painted := false) -> Image:
 	var info: Dictionary = HUMAN[sex]
 	var at: Vector2i = info["at"]
 	var neck := NECK + at.y
@@ -196,7 +381,7 @@ func _dress(piece: Image, frame: Image, sex: String, head: Vector2i, pose: Dicti
 	var left := int(info["torso"][0]) + at.x - 1
 	var right := int(info["torso"][1]) + at.x + 1
 	var from := neck - 3
-	var to := waist + HEM
+	var to := waist + (0 if painted else HEM)
 	for y in range(from + head.y - 1, to + int(low.y) + 1):
 		# The row of the rest pose that lands here.
 		var share := clampf((y - (neck + head.y)) / maxf(1.0, (waist + low.y) - (neck + head.y)), -0.3, 1.3)
@@ -218,7 +403,9 @@ func _dress(piece: Image, frame: Image, sex: String, head: Vector2i, pose: Dicti
 		var elbow := _elbow(frame, shoulder, hand)
 		if side == "near" and pose.has("elbow"):
 			elbow = Vector2(pose["elbow"][i][0], pose["elbow"][i][1])
-		_sleeve(img, piece, frame, rest, [shoulder, elbow, hand], side == "near", at, Rect2i(HEAD.position + at + head, HEAD.size))
+		elif side == "far" and pose.has("elbow"):  # (the far one too: it bends as at rest, between where the shoulder and the hand have gone)
+			elbow = rest[1] + (shoulder - rest[0] + hand - rest[2]) / 2.0
+		_sleeve(img, piece, frame, rest, [shoulder, elbow, hand], side == "near", at, Rect2i(HEAD.position + at + head, HEAD.size), painted)
 	return img
 
 
@@ -265,14 +452,15 @@ func _near_body(frame: Image, x: int, y: int) -> bool:
 
 ## Dresses this frame's arm as the arm at rest is dressed: every pixel of bare skin near it takes the colour the piece has as far
 ## down the arm on skin as light as that (_worn); where the piece leaves the arm bare, so does this. The outline is the frame's own.
-func _sleeve(img: Image, piece: Image, frame: Image, rest: Array, now: Array, near: bool, at: Vector2i, face: Rect2i) -> void:
+func _sleeve(img: Image, piece: Image, frame: Image, rest: Array, now: Array, near: bool, at: Vector2i, face: Rect2i, snug := false) -> void:
 	var worn := _worn(piece, rest, near, at)
 	var reach := Rect2(now[0], Vector2.ZERO).expand(now[1]).expand(now[2]).grow(5.0)
 	for y in range(maxi(0, int(reach.position.y)), mini(CANVAS.y, int(reach.end.y) + 1)):
 		for x in range(maxi(0, int(reach.position.x)), mini(CANVAS.x, int(reach.end.x) + 1)):
 			if face.has_point(Vector2i(x, y)) or not _is_skin(frame, Vector2i(x, y)):
 				continue
-			var down := _down(Vector2(x, y), now, 5.2)
+			# (Over a painted piece's body, already drawn, only the arm itself: his bare chest is skin too, and lost its pattern to the sleeve.)
+			var down := _down(Vector2(x, y), now, 2.7 if snug and img.get_pixel(x, y).a > 0.5 else 5.2)
 			if down < 0.0:
 				continue
 			var c: Color = worn[mini(int(down * BINS), BINS - 1)][_shade(frame.get_pixel(x, y))]

@@ -81,7 +81,7 @@ buys the spiked ones, they should hold a push once a turn.
 - **Six on the figures**: the five bardings and the saddlebags, the man and the woman in each, over the green mannequins of `centaur/gear/refs/`, as the chest pieces, in the same materials (oxblood boiled leather, the chainmail's rings, the knight's
   plate with its brass edges). No saddle: they carry nobody. **The hem stops just under the belly**, not at the knees: a piece is painted once, standing, and laid along the gallop, where cloth over a knee would stay hanging in the air.
 - **One sheet of ten icons**: those six and the four shoes (the plain ones too, for the Company screen's row). The shoes are icons only: a horseshoe is not a pixel tall on the figure.
-- Claude cuts first the two chest pieces that are painted: the barding goes through the same tool and the same three moves (and the death), under the chest's layer.
+- **The two chest pieces that were painted are cut and in the game** (2026-12-24): `tools/cut_centaur_gear.py` cuts the barding too. What is left for 45c is laying it along the horse in the three moves (and the death), under the chest's layer: the chest pieces' skirts only go with the waist.
 - Until painted, the barding is an icon and does not show on the figure.
 
 ## Parts

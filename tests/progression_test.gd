@@ -740,7 +740,22 @@ func _test_centaurs(rng: RandomNumberGenerator) -> void:
 		_check(bust is AtlasTexture and bust.get_width() < bust.get_height() and bust.get_height() == PixelArt.unit_texture(c, 0).get_height(), "a centaur's portrait is upright")
 		_check(PixelArt.bust(PixelArt.unit_texture(human, 0)) == PixelArt.unit_texture(human, 0), "a man's is his picture")
 	var missing := Paperdoll.missing_layers()
-	_check(missing.get("chainmail", {}).has("centaur_male") and not missing.get("chainmail", {}).has("human_male"), "their chest pieces are lent, and still to paint")
+	_check(missing.get("scale_coat", {}).has("centaur_male") and not missing.get("scale_coat", {}).has("human_male"), "their chest pieces are lent, and still to paint")
+	# 2026-12-24: the first two painted for them, skirts and all (tools/cut_centaur_gear.py): over the horse's shoulders, where the lent ones stop at the waist.
+	for sex in ["male", "female"]:
+		# How much of a layer lies over the horse's chest, between the arms and below the waist's ragged hem.
+		var skirt := func(img: Image) -> int:
+			return range(68, 80).reduce(func(sum, x): return sum + range(52, 60).filter(func(y): return img.get_pixel(x, y).a > 0.5).size(), 0)
+		var lent: int = skirt.call(Paperdoll._layer("centaur_" + str(sex), "top-scale-coat", ""))
+		for piece in ["chainmail", "gambeson"]:
+			_check(not missing.get(piece, {}).has("centaur_" + str(sex)), "the %s centaur's %s is painted for them" % [sex, piece])
+			var own := Paperdoll._layer("centaur_" + str(sex), "top-" + str(piece), "")
+			_check(lent < 10 and skirt.call(own) > 40, "its skirt falls over the horse's shoulders (%d pixels, the lent coat %d)" % [skirt.call(own), lent])
+			for move in ["idle", "walk", "hit"]:
+				var strip: Image = (load("res://assets/units/paperdoll/centaur_%s/anim/%s/top-%s.png" % [sex, move, piece]) as Texture2D).get_image()
+				var wide := strip.get_width() / 12
+				_check(range(12).all(func(i): return strip.get_region(Rect2i(i * wide, 0, wide, strip.get_height())).get_used_rect().size.y >= own.get_used_rect().size.y - 7),
+					"the %s's %s keeps its skirt through every frame of the %s" % [sex, piece, move])
 	_check(not missing.get("sabatons", {}).has("centaur_male") and not missing.get("kettle_hat", {}).has("centaur_male"),
 		"nobody asks for a centaur's boots, nor for the helmets he has")
 

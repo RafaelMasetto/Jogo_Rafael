@@ -2461,7 +2461,9 @@ tools/coop_check.ps1          whether battles come out the same on two PCs (step
 tools/net_try.ps1             two games on this PC playing one company together (step 40d), and all that can go wrong; -Shots for pictures
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tools/clean_centaur_still.py  reads a centaur's still from Gemini back onto its 72 by 72 grid and lays the human half back (Python)
-tools/import_centaurs.gd      puts the centaurs' bodies, their three moves and the gear lent by the humans into the paper dolls
+tools/import_centaurs.gd      puts the centaurs' bodies, their three moves and their gear (lent by the humans, or painted for them) into the paper dolls;
+                              -- --only=top-chainmail,top-gambeson fits just those layers again
+tools/cut_centaur_gear.py     cuts the gear painted over the centaurs' two mannequins into a layer for the man and one for the woman (Python)
 tools/cut_centaur_sheets.py  cuts the centaurs' sheets (4 by 3, twelve frames of one move) into frames of true pixels, with a moving preview (Python)
 tools/world_map_layout.py    cuts the world map's sheets from Gemini and lays out a range, a wood, a swamp and hills to look at (step 41a, Python)
 tests/save_roundtrip.tscn     automated save and load test
@@ -2737,7 +2739,8 @@ the buckler is drawn in code. A weapon's `"picture"` (with `"picture_tint"`), wh
 `assets/ui/item_icons/<item id>.png`, used as they come (not snapped, so the ring keeps its blue stone), with the old code
 drawing for an accessory without one. **The centaurs** (2026-12-23) were painted in Gemini, their human half being the humans' own, pixel for pixel: they
 wear the humans' helmets, hair and, down to the waist, chest pieces (lent, until painted for them: `Paperdoll.missing_layers`), laid on their own bodies
-by `tools/import_centaurs.gd`. In small portraits they show their human half and the horse's front (`PixelArt.bust`).
+by `tools/import_centaurs.gd`. **Their own chainmail and gambeson** (2026-12-24) are painted over their mannequins and cut by `tools/cut_centaur_gear.py`: the skirt falls over the horse's
+shoulders, moves with the waist and passes behind the near arm. In small portraits they show their human half and the horse's front (`PixelArt.bust`).
 
 **Adding art**: weapons are painted in Gemini since 2026-12-17 (`art_source/gemini/weapons_prompts.md`): cut a sheet with
 `tools/cut_weapon_sheet.gd` (the command is in that file), let Godot import the pictures, and give each weapon

@@ -4,7 +4,7 @@ The owner, 2026-12-22: "We need to actually improve our map A LOT. It's still wa
 improved A LOT, with LOADS of new tiles. We need swamps, we need forest tiles to work well and seamless. Everything." And, the same day: Gemini
 for the map too, in place of PixelLab, if it works as well.
 
-**The first try holds** (2026-12-23: `art_source/gemini/world_map/layout.png`, made by `tools/world_map_layout.py`: the look to build); nothing of it is in the game yet.
+**The first try holds** (2026-12-23: `art_source/gemini/world_map/layout.png`, made by `tools/world_map_layout.py`). **It is in the game since 2026-12-24** (41b, 41c and 41e; `LandPainter`, the README's *World map art*).
 
 ## Why it looks bare today
 
@@ -57,12 +57,12 @@ Suggested, for the owner to change:
 
 - ~~**41a. The first try**~~ Done 2026-12-23: the pieces join, and the owner has painted all eleven pictures. (the owner paints, `art_source/gemini/world_map_1_prompts.md`): five pictures, the mountains' largest and smallest, the firs, and the two grounds under them.
   Claude cuts them and lays out a range and a wood, to look at beside today's. **Nothing more is painted until these join.**
-- **41b. The new drawing** in the game: the grounds under the terrains, the pieces of many sizes, the order from back to front. It can be built with today's pictures while the first
+- ~~**41b. The new drawing**~~ Done 2026-12-24. In the game: the grounds under the terrains, the pieces of many sizes, the order from back to front. It can be built with today's pictures while the first
   ones are painted.
-- **41c. The big set** (the owner, 2026-12-23: perfection in quality and variety): `art_source/gemini/world_map_2_prompts.md`, 49 pictures, a land of its own for each of the six regions: great mountains, peaks and crags, woods,
+- ~~**41c. The big set**~~ Done 2026-12-24, all six regions at once (the owner, 2026-12-23: perfection in quality and variety): `art_source/gemini/world_map_2_prompts.md`, 49 pictures, a land of its own for each of the six regions: great mountains, peaks and crags, woods,
   hills, landmarks, grounds; the Heartlands first. With it the map picks its pieces by **region**, not only by climate.
 - **41d. Swamps**: the terrain, its travel, its battlefield, its pictures.
-- **41e. The snow and the desert** in the game (their pictures are in the big set).
+- ~~**41e. The snow and the desert** in the game~~ Done 2026-12-24, with 41b. Winter's snow lies on the temperate lands' own pieces (a shader), not on pieces of the North.
 - **41f. Water and ways**: shores with reeds, rocks and beaches, rivers with banks, roads with ruts, milestones and verges, bridges by region.
 - **41g. Every settlement its own** (the owner, 2026-12-24: "each settlement might even feel rather unique"): a base picture of its region or people and round it a handful of parts, picked by its place, the seed, the water, its people, its places and its wealth; four looks of each lair, by its land; a picture for each of the 56 attachments. To paint: `art_source/gemini/world_map_3_prompts.md`, 21 sheets, whose head says how they are composed.
 - **41g. Settlements, lairs, attachments and tokens** in the new hand, each with more than one look; with the attachments' pilot (`map_pilot_prompts.md`).

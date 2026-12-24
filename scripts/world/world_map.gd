@@ -20,6 +20,7 @@ var camera: Camera2D
 var day_tint: CanvasModulate
 ## Step 31a: the snow cover the terrain was last drawn with.
 var _drawn_snow := -1.0
+var _land: Texture2D  # step 41b: the land's picture (LandPainter)
 var terrain_layer: Node2D
 var domain_layer: Node2D
 var town_layer: Node2D
@@ -75,7 +76,10 @@ func _ready() -> void:
 
 	terrain_layer = Node2D.new()
 	terrain_layer.draw.connect(_draw_terrain)
+	terrain_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	add_child(terrain_layer)
+	_drawn_snow = world.snow_cover
+	_paint_land()
 
 	domain_layer = Node2D.new()
 	domain_layer.draw.connect(_draw_domains)
@@ -300,7 +304,7 @@ func _process(delta: float) -> void:
 	_update_day_tint()
 	if not is_equal_approx(_drawn_snow, world.snow_cover):  # step 31a: the snow came on (or melted) a day
 		_drawn_snow = world.snow_cover
-		terrain_layer.queue_redraw()
+		_paint_land()
 	hud.update_status()
 	marker_layer.queue_redraw()
 
@@ -1263,147 +1267,32 @@ func settlement_tooltip(town: Town) -> String:
 
 # ------------------------------------------------------------------ drawing
 
-## Ready-made ground (see WorldArt), over the code tiles: one tile on each cell corner, whose four
-## corners are the four cells around that point. Where no art can draw a corner, the code tiles show.
-func _draw_ready_ground() -> void:
-	var t := WorldState.TILE
-	var half := t / 2.0
-	for vy in world.height + 1:
-		for vx in world.width + 1:
-			var grounds: Array = []
-			for cell in [Vector2i(vx - 1, vy - 1), Vector2i(vx, vy - 1), Vector2i(vx - 1, vy), Vector2i(vx, vy)]:
-				var c := Vector2i(clampi(cell.x, 0, world.width - 1), clampi(cell.y, 0, world.height - 1))
-				grounds.append(WorldArt.ground_kind(world.terrain_at(c), world.climate_now(c)))  # step 31a: winter's snow
-			var tile := WorldArt.ground_tile(grounds)
-			if not tile.is_empty():
-				terrain_layer.draw_texture_rect_region(tile["texture"], Rect2(vx * t - half, vy * t - half, t, t), tile["region"])
+## The land in one picture (step 41b: LandPainter draws it off screen; again only when the snow line moves or a lair comes or goes), and over
+## it what the lairs trampled, the bridges and the fords.
+func _paint_land() -> void:
+	if DisplayServer.get_name() == "headless":
+		return  # (the tests: nothing to draw on)
+	LandPainter.paint(world, self, _land_painted)
 
 
-## Ready-made pictures (see WorldArt) over the ground, for the cells of these terrains, top rows
-## first so the lower ones overlap them. River cells stay clear, so rivers and bridges show, and so
-## do the cells of settlements and lairs, so their icons stand in a clearing.
-func _draw_overlays(terrains: Array, clear: Dictionary) -> void:
-	var t := WorldState.TILE
-	for y in world.height:
-		for x in world.width:
-			var c := Vector2i(x, y)
-			if world.river.has(c) or clear.has(c) or not terrains.has(world.terrain_at(c)):
-				continue
-			var h := absi(hash(c))
-			var picture := WorldArt.overlay(world.terrain_at(c), world.climate_now(c), h)
-			if picture != null:
-				var size := picture.get_size()
-				# A few pixels off the grid, so forests and ranges do not stand in neat rows.
-				var nudge := Vector2((h / 16) % 7 - 3, (h / 128) % 5 - 2)
-				terrain_layer.draw_texture(picture, Vector2(x * t + (t - size.x) / 2.0, (y + 1) * t - size.y) + nudge)
+func _land_painted(picture: Texture2D) -> void:
+	_land = picture
+	terrain_layer.queue_redraw()
 
 
 func _draw_terrain() -> void:
-	var t := WorldState.TILE
-	for y in world.height:
-		for x in world.width:
-			var c := Vector2i(x, y)
-			var variant := (x * 7 + y * 13) % 4
-			terrain_layer.draw_texture_rect(PixelArt.world_tile(world.terrain_at(c), variant, world.climate_now(c)), Rect2(x * t, y * t, t, t), false)
-	_draw_ready_ground()
-	# Settlements and lairs stand in clearings (no trees or rocks on their own cell); a lair also on
-	# a patch of dark trampled earth, so it shows among the trees around it.
-	var clear := {}
-	for town in world.towns:
-		clear[town.cell] = true
-		for a in town.attachments:  # step 32a
-			clear[a["cell"]] = true
+	if _land != null:
+		terrain_layer.draw_texture(_land, Vector2.ZERO)
+	# A lair stands on a patch of dark trampled earth (and in a clearing, see LandPainter.in_clearing), so it shows among the trees.
 	for lair in world.lairs:
-		clear[lair.cell] = true
 		terrain_layer.draw_set_transform(world.cell_center(lair.cell) + Vector2(0, 6), 0.0, Vector2(1.0, 0.5))
 		terrain_layer.draw_circle(Vector2.ZERO, 22.0, Color(0.13, 0.1, 0.08, 0.55))
 		terrain_layer.draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.1, 0.08, 0.35))
 	terrain_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# Hills and mountains under the roads (a road crosses a hill)...
-	_draw_overlays([WorldState.Terrain.HILLS, WorldState.Terrain.MOUNTAIN], clear)
-	# Rivers (frozen in the north). Rivers, tracks and roads are drawn as smooth curves (see
-	# _smooth_line), with soft edges.
-	for line in world.river_lines:
-		var frozen := world.frozen(world.world_to_cell(line[0]))  # step 31c: the North's rivers freeze in winter
-		var curve := _smooth_line(line)
-		terrain_layer.draw_polyline(curve, Color("1f2a33") if not frozen else Color("6a7f88"), 12.0, true)
-		terrain_layer.draw_polyline(curve, Color("3a4d59") if not frozen else Color("b9c0c4"), 8.0, true)
-	# Village tracks under the roads; every edge first, then every surface, so crossings merge.
-	# A stretch shared by two roads (or a track along a road) is drawn once.
-	var drawn := {}
-	var roads: Array = []
-	for line in world.road_lines:
-		for stretch in _new_stretches(line, drawn):
-			roads.append(_smooth_line(stretch))
-	var tracks: Array = []
-	for line in world.track_lines:
-		for stretch in _new_stretches(line, drawn):
-			tracks.append(_smooth_line(stretch))
-	for curve in tracks:
-		terrain_layer.draw_polyline(curve, Color("2f261f"), 6.0, true)
-	for curve in tracks:
-		terrain_layer.draw_polyline(curve, Color("5c4a37"), 3.0, true)
-	for curve in roads:
-		terrain_layer.draw_polyline(curve, Color("2f261f"), 10.0, true)
-	for curve in roads:
-		terrain_layer.draw_polyline(curve, Color("765f45"), 6.0, true)
-	# Bridges: a plank deck with rails, laid along the road that crosses the river; fords: stepping
-	# stones across it.
+	# Bridges: a plank deck with rails, laid along the road that crosses the river; fords: stepping stones across it.
 	_draw_bridges()
 	for c in world.fords:
 		_draw_ford(c)
-	# ...and forests over them: a road through the woods vanishes under the trees, where ambushes wait.
-	_draw_overlays([WorldState.Terrain.FOREST], clear)
-
-
-## The stretches of a path whose cells are not in "drawn" yet, each keeping the drawn cell at its
-## ends so it still joins the road it branches from. Then marks all of the path's cells as drawn.
-func _new_stretches(line: PackedVector2Array, drawn: Dictionary) -> Array:
-	var out: Array = []
-	var current := PackedVector2Array()
-	var last_drawn := Vector2.ZERO
-	var has_last := false
-	for p in line:
-		if drawn.has(world.world_to_cell(p)):
-			if not current.is_empty():
-				current.append(p)
-				out.append(current)
-				current = PackedVector2Array()
-			last_drawn = p
-			has_last = true
-		else:
-			if current.is_empty() and has_last:
-				current.append(last_drawn)
-			current.append(p)
-	if current.size() >= 2:
-		out.append(current)
-	for p in line:
-		drawn[world.world_to_cell(p)] = true
-	return out
-
-
-## A path through cell centres (roads, tracks, rivers), drawn as a smooth curve. The path finder
-## moves in straight and diagonal steps, which makes staircases: averaging each point with its
-## neighbours eases them into straight diagonals, then cutting every corner twice rounds the bends
-## (Chaikin's method). The ends stay put, so roads still reach the settlements.
-static func _smooth_line(points: PackedVector2Array) -> PackedVector2Array:
-	var line := points
-	if line.size() < 3:
-		return line
-	for k in 3:
-		var eased := PackedVector2Array([line[0]])
-		for i in range(1, line.size() - 1):
-			eased.append((line[i - 1] + line[i] * 2.0 + line[i + 1]) / 4.0)
-		eased.append(line[line.size() - 1])
-		line = eased
-	for k in 2:
-		var cut := PackedVector2Array([line[0]])
-		for i in line.size() - 1:
-			cut.append(line[i].lerp(line[i + 1], 0.25))
-			cut.append(line[i].lerp(line[i + 1], 0.75))
-		cut.append(line[line.size() - 1])
-		line = cut
-	return line
 
 
 ## The bridges: one per place where a road or track crosses the river, laid from the bank cell
@@ -1694,6 +1583,8 @@ func _build_lairs() -> void:
 	_lair_signature = signature
 	# The ground under a lair is cleared and trampled (see _draw_terrain).
 	terrain_layer.queue_redraw()
+	if is_node_ready():
+		_paint_land()
 	for child in lair_layer.get_children():
 		child.queue_free()
 	for l in world.lairs:

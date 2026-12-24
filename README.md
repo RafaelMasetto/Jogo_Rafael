@@ -2332,7 +2332,8 @@ scripts/
   battle/battle_ai.gd         combat AI (the enemies and the allies; fleeing, the actions weighed per AP, stances)
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
-  art/world_art.gd            ready-made world map art from assets/world (ground tilesets, forests, icons)
+  art/world_art.gd            ready-made world map art from assets/world (the battle's ground tilesets, icons)
+  art/land_painter.gd         the world map's land in one picture: fields from the tiles, what stands where, drawn off screen (step 41b)
   ui/ui_style.gd              shared interface style: the theme, title plaques, headers, parchment and ink, bars
   ui/ui_frame.gd              the painted frames (24b), each sliced in nine: windows, buttons, plaques, parchment,
                               rules, bars, tooltips
@@ -2368,7 +2369,9 @@ assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spi
                               from PixelLab; tools/import_beasts.gd); the animated
                               looks' strips of frames in anim/<look>/; the five breeds (43b) are stills until painted: a design picture is
                               shrunk to one by tools/still_from_design.py; tools/clean_specks.py tidies cut frames
-assets/world/                 world map art from PixelLab: ground tilesets, forest/hill/mountain pictures, icons;
+assets/world/map/             the world map's land (step 41b): pieces.png and .json, grounds.png, all from tools/cut_world_map.py
+shaders/                      the world map's ground, what stands on it, and the light they share (step 41b)
+assets/world/                 art from PixelLab: the battle's ground tilesets, icons;
                               the bridge and ford from Pixel Engine
 assets/ui/facility_icons/     the settlement window's tiles, one PNG per place, 48x48 (Gemini, settlement_places_prompts.md)
 assets/ui/item_icons/         the accessories' and gloves' icons, one PNG per item id, 32x32 (Gemini, armor sheets A and
@@ -2552,6 +2555,9 @@ tools/import_centaurs.gd      puts the centaurs' bodies, their three moves and t
 tools/lay_barding.gd         how a barding lies on the horse in every frame of its moves (step 45c); used by import_centaurs.gd
 tools/cut_centaur_gear.py     cuts the gear painted over the centaurs' two mannequins into a layer for the man and one for the woman (Python)
 tools/cut_centaur_sheets.py  cuts the centaurs' sheets (4 by 3, twelve frames of one move) into frames of true pixels, with a moving preview (Python)
+tools/cut_world_map.py       cuts the world map's painted sheets into assets/world/map/ and says which pieces make up each land (step 41b, Python;
+                              `--look FOLDER` also writes a picture of each land's pieces); then `--import`
+tools/land_shot.tscn          saves the land of a whole map as the game draws it (needs a window): `-- OUT.png --preset=medium --seed=7 --snow=0.6 --crop=X,Y,W,H --zoom=2`
 tools/world_map_layout.py    cuts the world map's sheets from Gemini and lays out a range, a wood, a swamp and hills to look at (step 41a, Python)
 tests/save_roundtrip.tscn     automated save and load test
 tests/progression_test.tscn   automated test of XP, levels (kits' fighters rolled in ranges, grown to their
@@ -2917,22 +2923,26 @@ a 3rd argument changes that) and cleans up the outline.
 
 ### World map art
 
-The world map is moving from code-drawn tiles to PixelLab art, one art pixel per screen pixel (32 px tiles).
-Everything lives in `assets/world/` and is optional: whatever is missing keeps its code drawing.
-The ground, forests, hills and mountains of all three climates have it, and so do the settlements and lairs.
+The world map's land is drawn from Gemini's painted sheets (step 41b, `LandPainter`), one art pixel per screen pixel (32 px tiles); its icons
+and the battlefield's ground are PixelLab's, in `assets/world/`.
 
-- **Ground**: Wang tilesets, `<lower>_<upper>.png` plus PixelLab's `.json` (each tile's four corners and its place
-  on the sheet). The map's terrain is per cell, so the ground is drawn on a grid shifted by half a tile: each ground
-  tile sits on a cell corner, and its corners are the four cells around it. There are five grounds: murky water,
-  frozen lake ice (water in the snow), moorland, snow and dusty sand. `WorldArt.GROUND_SETS` lists the tilesets that
-  join them two at a time (`water_grass`, `moor_snow`, `sand_moor`, `ice_snow`, `water_sand`); they were made in a
-  chain, so a ground looks the same in every set. Where three grounds meet, or two with no set (moorland and ice),
-  a few corners are drawn as a stand-in of the same family (water and ice; the three lands), changing as few as
-  possible; water never stands in for land, so shores stay put.
-- **Forests, hills and mountains**: pictures over the ground, `forest_1.png`, `forest_2.png`... (any number), and
-  `forest_snow_1.png`, `hills_desert_1.png`... for the snow and the desert (which fall back to the temperate ones); each
-  is also used mirrored, and each sits a few pixels off the grid. Hills and mountains go under the roads,
-  forests over them: a road through the woods vanishes under the trees.
+- **The land**: the rules live on tiles, the picture does not. The tiles become smooth fields (how many tiles deep inside the mountains, the woods,
+  the hills or the lakes a point is, a little ragged), and everything is drawn from those:
+  - **The ground** (`shaders/world_ground.gdshader`): each region's own earth (moor, snow, heath, steppe, dry ground, sand), rock under the mountains,
+    needles or leaves under the woods, then roads, tracks, rivers and lakes, each breaking up into the next through a ragged edge.
+  - **What stands on it**: painted pieces of many sizes, drawn from the back to the front, each with a shadow: great mountains and whole stretches of range
+    in the depth of a range, peaks, crags and slopes to its rim; hills; woods tree by tree; tilled strips round towns and villages; trees, boulders
+    and ruins on the open land (only to look at: they are no places). Each region, and the snow and the desert, has its own set.
+  - **What must be read stays readable**: no mountain covers a road, a river or a lake, no tree a river or a ford, and settlements, what
+    stands around them and lairs have clearings. A road through the woods runs between the trees, half under the crowns before it.
+  - **Winter** lies on the same pieces: white on whatever faces the sky, the lakes frozen (rivers only in the North, where they can be crossed).
+  - **It is drawn once**, off screen, into one picture, and kept while the game is open; again only when the snow line moves or a lair comes or goes. The
+    same map always looks the same, and nothing is saved.
+  - **To add or change pieces**: paint the sheet, name it in `tools/cut_world_map.py` (`SHEETS`, `LANDS`), run it, then `--import`. `--look FOLDER`
+    shows each land's pieces side by side.
+- **The battlefield's ground**: Wang tilesets, `<lower>_<upper>.png` plus PixelLab's `.json` (each tile's four corners and its place
+  on the sheet), drawn on a grid shifted by half a tile: each ground tile sits on a cell corner, and its corners are the four cells around it.
+  `WorldArt.GROUND_SETS` lists them.
 - **Icons**: `<kind>.png` for settlements (`village`, `town`, `city`, `castle`) and the seven lairs (`bandit_camp`,
   `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`; the `ant_hill` has none yet and
   is drawn in code, `PixelArt.LAIR_DRAWINGS`). Settlements outside the Heartlands look
@@ -2978,7 +2988,7 @@ The ground, forests, hills and mountains of all three climates have it, and so d
   their weapon, which lies beside the body (beasts drop nothing; the weapon is still theirs after the battle). Drawn
   over the painted pieces and under the bodies, with random numbers of their own (`BattleGrid.add_blood`,
   `add_dropped`, `BattleUnit.drop_weapon`).
-- **Roads, tracks and rivers** are drawn in code as smooth curves: the path finder's staircase steps are eased into
+- **Roads, tracks and rivers** are smooth curves (`LandPainter.smooth_line`): the path finder's staircase steps are eased into
   diagonals and the bends rounded.
 - **Palette**: everything uses one grimdark palette of 32 muted colours. PixelLab's pro tilesets take it directly;
   other pictures (map objects, Gemini, Pixel Engine) are snapped to it, keeping the original in `art_source/`:

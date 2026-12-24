@@ -9,7 +9,8 @@ extends Node
 ## - rivers can only be crossed at bridges and fords, and roads cross them only at bridges;
 ## - the same seed always gives the same world, and a saved world comes back the same;
 ## - an old world (save version 6 or earlier) loads as the old 56x36 temperate map;
-## - a large map is generated quickly.
+## - a large map is generated quickly;
+## - the land drawn over the tiles agrees with them (step 41b).
 ##
 ## Run:
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/world_test.tscn
@@ -60,6 +61,7 @@ func _ready() -> void:
 	_test_seasons_land()  # step 31b
 	_test_seasons_march()  # step 31c
 	_test_seasons_world()  # step 31d
+	_test_land_painter()  # step 41b
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -68,6 +70,90 @@ func _ready() -> void:
 		for f in _failures:
 			print("  - ", f)
 		get_tree().quit(1)
+
+
+## Step 41b (LandPainter): every land has its pieces; they stand where the tiles say, keep the ways, the water and the settlements clear, lie from
+## the back to the front, and are the same each time the map is opened.
+func _test_land_painter() -> void:
+	var sheet_size := LandPainter.sheet().get_size()
+	for land in LandPainter.LANDS.size():
+		for name in ["range", "peak", "low", "slope", "stone", "hill", "fir", "fir_small", "broad", "broad_small", "lone", "mark", "small"]:
+			var places := LandPainter.part(land, name)
+			_check(not places.is_empty(), "%s has pieces for %s" % [LandPainter.LANDS[land], name])
+			_check(places.all(func(r): return r.size.x > 0 and r.size.y > 0 and r.end.x <= sheet_size.x and r.end.y <= sheet_size.y), "%s: %s lies on the sheet" % [LandPainter.LANDS[land], name])
+	for preset in ["small", "frozen_north", "large"]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 2024
+		var w := WorldState.new()
+		w.generate(rng, WorldSettings.from_preset(preset))
+		var before := Time.get_ticks_msec()
+		var land := LandPainter.plan(w)
+		var took := Time.get_ticks_msec() - before
+		_check(took < 6000, "%s: the land is laid out in %d ms" % [preset, took])
+		_check(land.feet.size() > w.width * w.height / 2, "%s: %d pieces" % [preset, land.feet.size()])
+		_check(land.places.size() == land.feet.size() and land.kinds.size() == land.feet.size() and land.lights.size() == land.feet.size(), "%s: each piece whole" % preset)
+		var in_the_way := 0
+		var astray := 0
+		var upon := 0
+		var back_to_front := true
+		var last := -INF
+		var rock := {}  # tiles a mountain's body covers
+		for i in land.feet.size():
+			var at := land.feet[i] / LandPainter.T
+			var kind := land.kinds[i]
+			var tile := Vector2i(clampi(int(at.x), 0, w.width - 1), clampi(int(at.y), 0, w.height - 1))
+			if land._way(land.road, at.x, at.y) > 0.05 or land._way(land.river, at.x, at.y) > 0.05 or land._at(land.lake, at.x, at.y) > 0.05:
+				in_the_way += 1
+			var high := kind in ["giant", "range", "peak", "furred", "low"]
+			if high or kind == "tree":
+				var wanted := WorldState.Terrain.MOUNTAIN if high else WorldState.Terrain.FOREST
+				var near := false
+				for y in range(-1, 2):
+					for x in range(-1, 2):
+						near = near or w.terrain_at(tile + Vector2i(x, y)) == wanted
+				astray += 0 if near else 1
+			if high:
+				var size := land.places[i].size / LandPainter.T
+				for y in range(int(at.y - size.y * 0.9), int(at.y) + 1):
+					for x in range(int(at.x - size.x * 0.45), int(at.x + size.x * 0.45) + 1):
+						rock[Vector2i(x, y)] = true
+			for t in w.towns:
+				if (at - Vector2(t.cell) - Vector2(0.5, 0.5)).length() < 0.6 and not high:
+					upon += 1
+			if kind != "field":
+				back_to_front = back_to_front and land.feet[i].y >= last - 1.0
+				last = land.feet[i].y
+		_check(in_the_way == 0, "%s: %d pieces stand in a road, a river or a lake" % [preset, in_the_way])
+		_check(astray == 0, "%s: %d mountains and trees far from their terrain" % [preset, astray])
+		_check(upon == 0, "%s: %d pieces stand upon a settlement" % [preset, upon])
+		_check(back_to_front, "%s: drawn from the back to the front" % preset)
+		var bare := 0
+		var mountains := 0
+		for y in w.height:
+			for x in w.width:
+				if w.terrain_at(Vector2i(x, y)) == WorldState.Terrain.MOUNTAIN:
+					mountains += 1
+					bare += 0 if rock.has(Vector2i(x, y)) else 1
+		_check(bare * 12 <= mountains, "%s: %d of %d mountain tiles without a mountain" % [preset, bare, mountains])
+		if preset == "small":
+			var again := LandPainter.new()
+			again.world = w
+			again._lay_out()
+			_check(again.feet == land.feet and again.places == land.places and again.mirrored == land.mirrored, "the same land, the same pieces")
+			_check(LandPainter.plan(w) == land, "laid out once, then kept")
+			var key := LandPainter.picture_key(w)
+			w.snow_cover = 0.5
+			_check(LandPainter.picture_key(w) != key and LandPainter.plan(w) == land, "the snow is another picture of the same land")
+			w.snow_cover = 0.0
+			if not w.lairs.is_empty():
+				var trampled := 0
+				var middle: Vector2 = (Vector2(w.lairs[0].cell) + Vector2(0.5, 0.5)) * LandPainter.T
+				for i in land.feet.size():
+					if land.feet[i].distance_to(middle) < 10.0 and not land.in_clearing(i):
+						trampled += 1
+				_check(trampled == 0, "nothing stands on a lair")
+				w.lairs.remove_at(0)
+				_check(LandPainter.picture_key(w) != key, "a lair gone: the land is drawn again")
 
 
 ## Step 42e (Fortunes): wealth that moves: what is weighed, a step up and what it builds, a step down and what shuts, what is said of it and what the company knows.

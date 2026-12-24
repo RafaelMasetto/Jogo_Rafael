@@ -34,12 +34,13 @@ One path of five grades (`ARMOR_PATHS["barding"]`). Each piece is worth **a pers
 
 | Grade | Piece | Armor | Fatigue | Price | |
 |---|---|---|---|---|---|
-| Common | Padded trapper | 27 | 5 | 80 | quilted cloth to the knees |
+| Common | Padded trapper | 27 | 5 | 80 | quilted linen, a blue patch on the flank |
 | Quality | Boiled leather barding | 38 | 9 | 155 | |
 | Professional | Mail trapper | 50 | 13 | 280 | |
 | Masterwork | Plate barding | 74 | 18 | 550 | **Gallop: 1 free tile, not 2** |
-| Named | (its name and story to write) | 90 | 16 | 1500 | plate too, and the same price in tiles |
+| Named | The Fordkeeper | 90 | 16 | 1500 | plate too, and the same price in tiles |
 
+- **The Fordkeeper** (*O Guarda-Vau*), its story: "Made for a mare of the eastern steppe who stood in a ford for a day and a night, alone, while her herd crossed behind her. The river left its line on the steel, and no smith has been able to polish it out."
 - **Plate takes one of the Gallop's two free tiles** (`Battle.gallop_steps`), and nothing else: the tiles free by a skill (Light step) or a leader stay. This is the choice of the slot: a fast centaur or a walking wall.
 - **Saddlebags** (Common, 60 gold, armor 3, fatigue 2; on no path, as the quivers are): the bag holds **5 items instead of 3**. Taken off, or lost for a trapper, with more than 3 in the bag: what is over goes to the stash. Not in a battle,
   where armor cannot be changed.
@@ -75,16 +76,18 @@ buys the spiked ones, they should hold a push once a turn.
 
 ## To paint
 
-- **Six pictures**: the five bardings and the saddlebags, the man and the woman in each, over the green mannequins of `centaur/gear/refs/`, as the chest pieces. The tail, the legs below the knee and the human half stay bare. No saddle: they carry
-  nobody. The saddlebags hang from a girth, one a side.
-- **Icons**: those six and the three shoes that are sold, on one sheet. The shoes are icons only: a horseshoe is not a pixel tall on the figure.
-- First cut and try the two chest pieces that are painted: the barding goes through the same tool and the same three moves (and the death), under the chest's layer.
+**Written and in the queue** (2026-12-24): `art_source/gemini/centaur_barding_prompts.md`, seven pictures.
+
+- **Six on the figures**: the five bardings and the saddlebags, the man and the woman in each, over the green mannequins of `centaur/gear/refs/`, as the chest pieces, in the same materials (oxblood boiled leather, the chainmail's rings, the knight's
+  plate with its brass edges). No saddle: they carry nobody. **The hem stops just under the belly**, not at the knees: a piece is painted once, standing, and laid along the gallop, where cloth over a knee would stay hanging in the air.
+- **One sheet of ten icons**: those six and the four shoes (the plain ones too, for the Company screen's row). The shoes are icons only: a horseshoe is not a pixel tall on the figure.
+- Claude cuts first the two chest pieces that are painted: the barding goes through the same tool and the same three moves (and the death), under the chest's layer.
 - Until painted, the barding is an icon and does not show on the figure.
 
 ## Parts
 
 - **45a, the slots, the barding and the shoes**: the items, the rules, the Company screen, the market, the save, the tooltips, both languages, the tests. Needs no painting.
-- **45b, the prompts**: the six pictures and the icons' sheet, into the paint queue.
+- ~~**45b, the prompts**: the six pictures and the icons' sheet, into the paint queue~~ (done 2026-12-24).
 - **45c, on the figure**: cut, fitted to the moves, drawn under the chest.
 
 ## Notes for 45a

@@ -4236,7 +4236,7 @@ const ACTIONS := {
 	"over_their_heads": {"name": "Over their heads", "short": "Leap", "kind": "attack", "reach": "leap", "range": 3, "ap": 5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 4, "icon": "pounce"},
 	"go_for_the_hand": {"name": "Go for the hand", "short": "Hand", "kind": "attack", "reach": "weapon", "needs": "shooter", "damage": 0.6, "on_hit": "hand", "cooldown": 1, "fatigue_extra": 2, "icon": "hamstring"},
 	# Step 43c: each kind's third, once it has learned it (SKILL_ACTIONS).
-	"cold_nose": {"name": "Cold nose", "short": "Nose", "kind": "ally", "ap": 3, "fatigue": 0, "cooldown": 2, "icon": "call_to_heel"},
+	"cold_nose": {"name": "Cold nose", "short": "Nose", "kind": "ally", "ap": 3, "fatigue": 0, "cooldown": 2, "icon": "cold_nose"},
 	"drag_him_out": {"name": "Drag him out", "short": "Drag", "kind": "attack", "reach": "weapon", "needs": "my_drag", "ap": 4, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 8, "icon": "take_the_arm"},
 	"hold_at_bay": {"name": "Hold at bay", "short": "At bay", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "icon": "dread_howl"},
 	"end_of_the_course": {"name": "End of the course", "short": "Pull down", "kind": "attack", "reach": "weapon", "needs": "my_quarry", "damage": 1.5, "head_hit": 25, "cooldown": 2, "fatigue_extra": 6, "icon": "lunge"},
@@ -4244,10 +4244,10 @@ const ACTIONS := {
 	"rake_the_line": {"name": "Rake the line", "short": "Rake", "kind": "attack", "reach": "adjacent", "ap": 6, "damage": 0.6, "on_hit": "off_balance", "cooldown": 3, "fatigue_extra": 8, "icon": "shoulder_barge"},
 	"out_of_the_air": {"name": "Out of the air", "short": "Swat", "kind": "stance", "ap": 3, "fatigue": 4, "cooldown": 2, "icon": "sees_it_coming"},
 	# Step 42c: the flasks' ("flask": the one carried is gone once used).
-	"oil_the_blade": {"name": "Oil the blade", "short": "Oil", "kind": "shout", "ap": 3, "fatigue": 0, "flask": true, "icon": "nightshade"},
-	"throw_smoke": {"name": "Throw the smoke pot", "short": "Smoke", "kind": "step", "ap": 4, "fatigue": 3, "flask": true, "icon": "knife_and_smoke"},
-	"throw_fire": {"name": "Throw the fire pot", "short": "Fire", "kind": "step", "ap": 4, "fatigue": 3, "flask": true, "icon": "smoke_and_soot"},
-	"break_the_salts": {"name": "Break the salts", "short": "Salts", "kind": "ally", "self": true, "ap": 2, "fatigue": 0, "flask": true, "icon": "bitter_draught"},
+	"oil_the_blade": {"name": "Oil the blade", "short": "Oil", "kind": "shout", "ap": 3, "fatigue": 0, "flask": true, "icon": "oil_the_blade"},
+	"throw_smoke": {"name": "Throw the smoke pot", "short": "Smoke", "kind": "step", "ap": 4, "fatigue": 3, "flask": true, "icon": "throw_smoke"},
+	"throw_fire": {"name": "Throw the fire pot", "short": "Fire", "kind": "step", "ap": 4, "fatigue": 3, "flask": true, "icon": "throw_fire"},
+	"break_the_salts": {"name": "Break the salts", "short": "Salts", "kind": "ally", "self": true, "ap": 2, "fatigue": 0, "flask": true, "icon": "break_the_salts"},
 	"to_his_knees": {"name": "To the knees", "short": "Knees", "kind": "attack", "reach": "weapon", "needs": "my_hold", "damage": 0.5, "on_hit": "knees", "cooldown": 2, "fatigue_extra": 6, "motion": "to_his_knees", "icon": "to_his_knees"},
 	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},

@@ -1790,7 +1790,7 @@ func _test_place_pictures() -> void:
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
 	# Step 29: the gold ants' two are prompted (places_prompts.md), not painted yet; their windows show no picture meanwhile.
-	var unpainted := (["encounter_ants", "lair_ant_hill", "place_bathhouse", "place_alchemist"] + PlacePictures.REGIONS.map(func(r): return "place_church_" + r)).filter(func(p): return PlacePictures.path(p) == "")
+	var unpainted := (["encounter_ants", "lair_ant_hill", "place_bathhouse"]).filter(func(p): return PlacePictures.path(p) == "")
 	_check(painted + unpainted.size() == names.size(), "every place has its painted picture (%d of %d; waiting: %s)" % [painted, names.size(), unpainted])
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0

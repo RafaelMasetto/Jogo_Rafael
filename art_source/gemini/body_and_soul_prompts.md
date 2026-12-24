@@ -6,6 +6,8 @@ bathhouse show the settlement's picture, the alchemist the market's, and the fla
 Cut the pictures with `tools\cut_places.ps1` into `assets/illustrations/places/` (the middle of each strip in `$Centers`, if it is not the picture's own). **The alchemist's is a shop's**: shown twice as slim as the others, so its style is the shops' of
 `settlement_places_prompts.md`, written out below. The icons: `tools/cut_icon_sheet.gd`, `--grid=3x3 --size=48`; the four actions into `assets/ui/skill_icons/`, the four flasks into `assets/ui/item_icons/` (`adder_oil`, `smoke_pot`, `fire_pot`, `waking_salts`: the game shows them from there as soon as they are in); the ninth is for the church's page. Then take the pictures off the waiting list in `tests/world_test.gd`.
 
+**Painted and in (2026-12-24)**: the six churches, the alchemist and the icons, all at the first try. The flasks are cut at 32 pixels with `--trim`, as the other items; the actions need `--bg=1c1c1c --tolerance=0.07`. *Blessed* is cut nowhere yet. The bathhouse is to be painted again.
+
 <!-- paint-style: soul picture style -->
 > A wide 16:9 painted illustration for a grim, low-fantasy mercenary game, in exactly the same painting style, palette and light as the attached picture of a tavern. Painted style: detailed but restrained, clear shapes, visible brushwork, a clear light side and shadow
 > side, deep shadows. Dark, muted, weathered colours: soot, mud, dark timber, wet grey stone, worn iron, dull brass; deep red only for blood. Grim, bleak, weathered, crooked, lived in; nothing lush, bright, cheerful or heroic. A plain, worn medieval world, no magic, no

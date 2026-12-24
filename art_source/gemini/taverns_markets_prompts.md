@@ -27,7 +27,7 @@ painted from close by, their heads near the middle.
 
 <!-- paint-style: centaur line -->
 > **The centaurs**, as in the attached picture of them (it is pixel art, there only to show what this people looks like; paint them as the rest of the picture is painted): a human from the waist up on **the body of a small sturdy horse with four legs**, the head a head and a half above a standing human's; dressed from the waist up in worn coats, blankets and straps on
-> the horse's back, unshod hooves. They need a horse's room. Never a rider on a horse, never two legs or five, never a Greek statue.
+> the horse's back, unshod hooves. They need a horse's room. Never a rider on a horse, never a riding saddle (nobody rides them), never two legs or five, never a Greek statue.
 
 <!-- paint-style: winged line -->
 > **The winged**, as in the attached picture of them (it is pixel art, there only to show what this people looks like; paint them as the rest of the picture is painted): as tall as a human, stocky, with **the head of a hawk**: feathers, a short hooked beak, fierce round eyes; **two great feathered wings folded at the back**, and arms and hands besides; bird's feet

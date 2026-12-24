@@ -340,9 +340,10 @@ func _run(u: BattleUnit, path: Array) -> bool:
 	if path.is_empty():
 		return u.is_alive()
 	u.running = true
+	u.run_broken = false
 	await battle.perform_move(u, path)
 	u.running = false
-	return u.is_alive() and battle.units.has(u) and u.cell == path[-1]
+	return u.is_alive() and battle.units.has(u) and u.cell == path[-1] and not u.run_broken
 
 
 ## Runs straight at "target" and strikes it with "action" at the end. True if the blow landed.

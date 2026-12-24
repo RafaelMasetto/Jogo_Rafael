@@ -625,6 +625,12 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Done
 
+- **One-handed spears reach 1 tile** (the owner, 2026-12-24: "1handed spears should be 1 tile only. Two handed certainly 2 tiles"; no new save version). The thirteen one-handed ones, the goblins' and the undead's too; two-handed spears and polearms keep 2. The reach is now what giving up the shield buys.
+  - **A levelled spear breaks a charge at 1 tile too** (`BattleUnit.run_broken`): the charge ends just where the spear now strikes, and it would have struck back all the same. A hit from it, or from a Hedge of points, and the charger does not strike.
+  - **The bargeman starts with a pitchfork**: his own *Long pole* needs 2 tiles.
+  - **Measured** (72 battles each on the same seeds, the company's one-handed fighters all with the same plain weapon, six of level 2 against Strong bandits and goblins): spears of 2 tiles won 50%, **of 1 tile 32%**, of 1 tile **with a blow of 4 AP, not 5, 62%**, swords 81%.
+    A plain spear is now weaker than a sword in all but its +10 to hit. **The owner's to say**: 4 AP a blow for the one-handed ones.
+  - Tests: all nine pass (save_roundtrip 59, progression 13392, combat 3579, world 6129, factions 8434, translation 21019, contracts 3103, battle_input 581, coop 637).
 - **Art: the elf woman shoots her bow** (2026-12-24, no new save version). Her sheet of bows is whole (clothes, hood, four hairs, three bows) and baked: she takes an arrow, draws, holds and looses in twelve frames, and *Rain of arrows* is a shot of its own at the sky; both wired by step 25e already. The arrow leaves on the eighth frame, as painted (`Paperdoll.STRIKE_FRAMES`).
   - **In the bake**: paper shut in by the figure, between an arm on the hip and her side, is cleared (`_clear_paper` in `tools/import_figure_actions.gd`). Her older clips have a few such white pixels too: gone when they are next baked.
   - Tests: all nine suites pass on this work alone (save 59, progression 13392, combat 3541, world 6129, factions 8434, translation 21019, contracts 3103, battle input 550, coop 637).

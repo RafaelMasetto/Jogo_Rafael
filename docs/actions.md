@@ -44,7 +44,7 @@ With actions, the plain attack becomes the weapon's first action, picked on the 
 |---|---|---|
 | Swords | sword, broadsword, rusted sword | **Slash**; **Parry** (stance: +20 Defense against blows until the next turn) |
 | Greatswords | greatsword | **Slash**; **Overhead cut** (+50% damage, −15% to hit, +1 AP) |
-| Spears | spear, goblin spear, barrow spear | **Thrust** (reach 2); **Spearwall** (stance: a free attack on anyone who steps into reach) |
+| Spears | spear, goblin spear, barrow spear | **Thrust** (reach 1, two-handed 2: the owner, 2026-12-24); **Spearwall** (stance: a free attack on anyone who steps into reach) |
 | War spears | war spear | **Thrust**; **Spearwall**; **Sweep** (knocks an enemy next to them off balance: −AP next turn) |
 | Axes | axe, cleaver, orc axes, bearded axe | **Chop**; **Hook shield** (the target's shield counts for nothing until its next turn) |
 | Two-handed axes | woodcutter's axe (new), war axe | **Downward Strike** (heavy, slow); **Roundhouse** (every enemy around, at −10% to hit: today's Wide swing) |

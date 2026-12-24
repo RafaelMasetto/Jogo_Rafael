@@ -28,7 +28,7 @@ owner had the board made bigger (step 34-0, below).
 - The board is **24 by 16 tiles**; distance is counted in steps along the grid (Manhattan: 3 across and 2 down is 5).
 - Each side deploys nearer the middle, three columns deep: the front lines start **11 tiles apart** (columns 6 and 17).
 - A fighter has 9 action points; a step costs 2, so **4 tiles a turn**.
-- Ranges: most melee reaches 1 (spears and polearms 2), thrown weapons 3-4, bows and crossbows 5-7, a longbow with
+- Ranges: most melee reaches 1 (two-handed spears and polearms 2), thrown weapons 3-4, bows and crossbows 5-7, a longbow with
   Eagle eye 8.
 - Trees and rocks already **block shots** (`BattleGrid.clear_line`), except trees for the Forest-born.
 - Today **every fighter sees the whole field**, and so does the AI.

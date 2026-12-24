@@ -1768,9 +1768,18 @@ func _test_line_of_sight() -> void:
 	_check(not b.can_attack(archer, target, archer.cell), "no line of sight, no attack")
 	var spear := _add_unit(b, "spearman", GameData.TEAM_PLAYER, Vector2i(6, 1))
 	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(6, 3))
-	_check(b.reaches(spear, foe.cell, spear.cell), "a spear reaches 2 tiles over a free tile")
+	spear.data.set_gear("right_hand", "spear")
+	_check(not b.reaches(spear, foe.cell, spear.cell) and b.reaches(spear, Vector2i(6, 2), spear.cell), "a one-handed spear reaches 1 tile")
+	spear.data.set_gear("left_hand", "")
+	spear.data.set_gear("right_hand", "war_spear")
+	_check(b.reaches(spear, foe.cell, spear.cell), "a two-handed spear reaches 2 tiles over a free tile")
 	b.grid.blocked[Vector2i(6, 2)] = true
 	_check(not b.reaches(spear, foe.cell, spear.cell), "a spear does not go through a rock")
+	for id in GameData.WEAPONS:  # the owner, 2026-12-24: one-handed spears 1 tile, two-handed ones 2
+		var w: Dictionary = GameData.WEAPONS[id]
+		if str(w.get("family", "")) == "spear":
+			_check(int(w["max_range"]) == (2 if bool(w.get("two_handed", false)) else 1), "%s: 2 tiles only in two hands" % id)
+			_check(bool(w.get("two_handed", false)) or not str(w.get("desc", "")).contains("2 tiles"), "%s does not say it reaches 2" % id)
 
 
 # ------------------------------------------------------------------ zone of control
@@ -5452,9 +5461,9 @@ func _test_third_actions() -> void:
 	# Hedge of points: the first to step in, with no stance.
 	var spear := _armed(b, GameData.TEAM_PLAYER, Vector2i(1, 6), "spear", ["hedge_of_points"])
 	var walker := _armed(b, GameData.TEAM_ENEMY, Vector2i(4, 6), "sword")
-	_check(b.spearwall_threats(walker, Vector2i(4, 6), Vector2i(3, 6)) == [spear], "hedge of points: whoever steps in is struck")
+	_check(b.spearwall_threats(walker, Vector2i(3, 6), Vector2i(2, 6)) == [spear], "hedge of points: whoever steps in is struck")
 	spear.spearwall_struck.append(foe)
-	_check(b.spearwall_threats(walker, Vector2i(4, 6), Vector2i(3, 6)).is_empty(), "only the first")
+	_check(b.spearwall_threats(walker, Vector2i(3, 6), Vector2i(2, 6)).is_empty(), "only the first")
 
 	# Rain of arrows: a tile and those next to it, friends too; an Eagle eye spares them.
 	var r := _make_battle([Vector2i(4, 3)])
@@ -5640,13 +5649,15 @@ func _test_two_weapons() -> void:
 	_check(b.following_hand(u, foe, "parry") == "" and u.blow_share == 1.0, "nothing follows a stance")
 	foe.cell = Vector2i(6, 3)
 	u.data.set_gear("right_hand", "spear")
-	_check(b.ability_targets(u, "thrust") == [foe] and b.ability_targets(u, "chop").is_empty() and b.following_hand(u, foe, "") == "", "the spear reaches 2 tiles, the axe does not follow")
+	_check(b.ability_targets(u, "thrust").is_empty() and b.ability_targets(u, "chop").is_empty(), "two tiles away: out of a one-handed spear's reach, and the axe's")
+	foe.cell = Vector2i(5, 3)
+	_check(b.ability_targets(u, "thrust") == [foe] and b.following_hand(u, foe, "") == "left_hand", "beside them: the spear thrusts, the axe follows")
 	# A spear in the left hand holds its reach too.
 	u.data.set_gear("right_hand", "sword")
 	u.data.set_gear("left_hand", "spear")
 	u.spearwall = true
-	foe.cell = Vector2i(7, 3)
-	_check(b.spearwall_threats(foe, Vector2i(7, 3), Vector2i(6, 3)) == [u], "a levelled spear in the left hand reaches 2 tiles")
+	foe.cell = Vector2i(6, 3)
+	_check(b.spearwall_threats(foe, Vector2i(6, 3), Vector2i(5, 3)) == [u], "a levelled spear in the left hand strikes whoever steps beside it")
 	u.spearwall = false
 	# Eyes on both sides.
 	foe.cell = Vector2i(5, 3)

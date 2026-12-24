@@ -2099,7 +2099,7 @@ func _test_origin_skills(us: BattleUnit) -> void:
 	await _battle.perform_move(foe, [Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)])
 	_check(foe.cell == Vector2i(5, 2) and us.halted and told.call("cries halt") == 1, "halt: they stop beside")
 	# The pole pushes from two tiles away, once; the trample takes the tile.
-	us.data.set_gear("right_hand", "spear")
+	us.data.set_gear("right_hand", "war_spear")
 	us.data.skills = ["long_pole"]
 	us.poled = false
 	await _until(func():
@@ -2329,8 +2329,30 @@ func _test_shared_mechanics() -> void:
 		us.spearwall = true
 		us.spearwall_struck = []
 		_place(foe, Vector2i(3, 3))
+		await mech.charge_into(foe, us, 4, ""), func(): return foe.run_broken)
+	_check(foe.cell == Vector2i(6, 3) and foe.run_broken, "a levelled one-handed spear stops the charge beside it")
+	us.data.melee_skill = 3000  # its thrust always lands but 5 times in 100: a charge it breaks does no harm
+	var broken := 0
+	for i in 30:
+		us.data.hp = 500
+		us.spearwall = true
+		us.spearwall_struck = []
+		_place(foe, Vector2i(3, 3))
+		var landed: bool = await mech.charge_into(foe, us, 4, "")
+		if foe.run_broken:
+			broken += 1
+			_check(not landed and us.data.hp == 500, "a broken charge does not strike")
+		foe.data.hp = 500
+	_check(broken >= 20, "it breaks nearly every charge (%d of 30)" % broken)
+	us.data.set_gear("right_hand", "war_spear")
+	us.data.melee_skill = 300
+	await _until(func():
+		us.spearwall = true
+		us.spearwall_struck = []
+		_place(foe, Vector2i(3, 3))
 		await mech.charge_into(foe, us, 4, ""), func(): return foe.cell == Vector2i(5, 3))
-	_check(foe.cell == Vector2i(5, 3), "a levelled spear stops the charge")
+	_check(foe.cell == Vector2i(5, 3), "a two-handed one a tile sooner")
+	us.data.set_gear("right_hand", "spear")
 	us.spearwall = false
 	us.data.set_gear("right_hand", "sword")
 
@@ -2351,7 +2373,7 @@ func _test_shared_mechanics() -> void:
 	us.data.melee_skill = 300
 	mech.stand_guard(other)
 	_check(_battle._guard_lines(us, "slash", foe).size() == 1 and _battle.hud._stance_text(other).contains("Stands guard"), "the odds and the sheet say who stands guard")
-	other.data.set_gear("right_hand", "spear")
+	other.data.set_gear("right_hand", "war_spear")
 	hp = foe.data.hp
 	var steps: int = told.call("steps in front of the blow")
 	var back: int = told.call("open guard")
@@ -3129,7 +3151,7 @@ func _test_hit_effects() -> void:
 	foe.data.set_gear("left_hand", "")
 	foe.data.set_gear("right_hand", "spear")
 	foe.spearwall = true
-	us.cell = foe.cell + Vector2i(-3, 0)
+	us.cell = foe.cell + Vector2i(-2, 0)
 	us.position = _battle.grid.cell_to_world(us.cell)
 	us.ap = us.data.max_ap
 	var hp_before := us.data.hp

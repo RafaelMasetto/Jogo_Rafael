@@ -1537,8 +1537,8 @@ msgid "Spear"
 msgstr "Lança"
 
 #. data table: item spear
-msgid "Reaches 2 tiles: attacks from behind an ally in the front line. Can be used with a shield."
-msgstr "Alcança 2 casas: ataca por trás de um aliado na linha de frente. Dá para usar com escudo."
+msgid "A plain ash shaft and an iron point. It finds its mark more surely than most, and can be used with a shield."
+msgstr "Uma haste simples de freixo e uma ponta de ferro. Acerta com mais certeza do que a maioria, e dá para usar com escudo."
 
 #. data table: item war_spear
 msgid "War spear"
@@ -1681,8 +1681,8 @@ msgid "Goblin spear"
 msgstr "Lança goblin"
 
 #. data table: item goblin_spear
-msgid "A crooked pole with a scrap-iron point. Reaches 2 tiles."
-msgstr "Uma vara torta com ponta de sucata. Alcança 2 casas."
+msgid "A crooked pole with a scrap-iron point."
+msgstr "Uma vara torta com ponta de sucata."
 
 #. data table: item goblin_sickle
 msgid "Goblin sickle"
@@ -1713,8 +1713,8 @@ msgid "Barrow spear"
 msgstr "Lança de túmulo"
 
 #. data table: item old_spear
-msgid "A spear from a barrow, its shaft black with age. Reaches 2 tiles."
-msgstr "Uma lança tirada de um túmulo, de haste negra de tão velha. Alcança 2 casas."
+msgid "A spear from a barrow, its shaft black with age."
+msgstr "Uma lança tirada de um túmulo, de haste negra de tão velha."
 
 #. data table: item bearded_axe
 msgid "Bearded axe"
@@ -10511,8 +10511,8 @@ msgstr "Fadiga: o esforço gasto nesta batalha. Passos e ações a aumentam e um
 msgid "Action points: what a fighter can do in one turn. Each step and each action costs some, and every turn starts with them all again."
 msgstr "Pontos de ação: o que um lutador pode fazer num turno. Cada passo e cada ação custa alguns, e todo turno começa com todos de novo."
 
-msgid "Range: how many tiles away the weapon reaches: 1 for most melee weapons, 2 for a spear's reach, more for bows and crossbows."
-msgstr "Alcance: a quantas casas a arma chega: 1 para a maioria das armas corpo a corpo, 2 para o alcance de uma lança, mais para arcos e bestas."
+msgid "Range: how many tiles away the weapon reaches: 1 for most melee weapons, 2 for two-handed spears and polearms, more for bows and crossbows."
+msgstr "Alcance: a quantas casas a arma chega: 1 para a maioria das armas corpo a corpo, 2 para lanças de duas mãos e armas de haste, mais para arcos e bestas."
 
 msgid "Morale: how a fighter holds in this battle: Steady, Shaken or Fleeing. A failed Resolve test lowers it; the shaken hit less often and are hit more often, the fleeing run. On their turn they may rally, by their Resolve."
 msgstr "Moral: como um lutador se aguenta nesta batalha: firme, abalado ou fugindo. Um teste de Determinação falho a baixa; quem está abalado acerta menos e é acertado mais, quem foge corre. No seu turno pode se recompor, pela Determinação."
@@ -11597,20 +11597,20 @@ msgstr "Uma lâmina negra que bebe a luz, feita para a mão do próprio chefe. I
 msgid "Hook spear"
 msgstr "Lança de gancho"
 
-msgid "A pole with a barbed iron hook, for pulling riders down. Reaches 2 tiles."
-msgstr "Uma vara com um gancho farpado de ferro, para derrubar cavaleiros. Alcança 2 casas."
+msgid "A pole with a barbed iron hook, for pulling riders down."
+msgstr "Uma vara com um gancho farpado de ferro, para derrubar cavaleiros."
 
 msgid "Barbed pike"
 msgstr "Pique farpado"
 
-msgid "A long pike with barbs that tear on the way out. Reaches 2 tiles."
-msgstr "Um pique longo com farpas que rasgam na saída. Alcança 2 casas."
+msgid "A short pike with barbs that tear on the way out."
+msgstr "Um pique curto com farpas que rasgam na saída."
 
 msgid "King's sting"
 msgstr "Ferrão do rei"
 
-msgid "The goblin king's own spear, its point a stolen dagger blade. Reaches 2 tiles; ignores 1 point of armor."
-msgstr "A lança do próprio rei goblin, com uma lâmina de adaga roubada por ponta. Alcança 2 casas; ignora 1 ponto de armadura."
+msgid "The goblin king's own spear, its point a stolen dagger blade. Ignores 1 point of armor."
+msgstr "A lança do próprio rei goblin, com uma lâmina de adaga roubada por ponta. Ignora 1 ponto de armadura."
 
 msgid "Recurve bow"
 msgstr "Arco recurvo"
@@ -11669,20 +11669,20 @@ msgstr "A espada de um rei de sob a colina, fria ao toque mesmo no verão."
 msgid "Legion spear"
 msgstr "Lança da legião"
 
-msgid "A legionary's spear, its shaft replaced by something that is not quite wood. Reaches 2 tiles."
-msgstr "A lança de um legionário, com a haste trocada por algo que não é bem madeira. Alcança 2 casas."
+msgid "A legionary's spear, its shaft replaced by something that is not quite wood."
+msgstr "A lança de um legionário, com a haste trocada por algo que não é bem madeira."
 
 msgid "Barrow pike"
 msgstr "Pique do túmulo"
 
-msgid "A long pike of the barrow guard, its blade leaf-shaped and black. Reaches 2 tiles."
-msgstr "Um pique longo da guarda do túmulo, de lâmina negra em forma de folha. Alcança 2 casas."
+msgid "A short pike of the barrow guard, its blade leaf-shaped and black."
+msgstr "Um pique curto da guarda do túmulo, de lâmina negra em forma de folha."
 
 msgid "Deathless spear"
 msgstr "Lança imorredoura"
 
-msgid "A spear that has outlived a hundred bearers. Reaches 2 tiles; ignores 1 point of armor."
-msgstr "Uma lança que sobreviveu a cem portadores. Alcança 2 casas; ignora 1 ponto de armadura."
+msgid "A spear that has outlived a hundred bearers. Ignores 1 point of armor."
+msgstr "Uma lança que sobreviveu a cem portadores. Ignora 1 ponto de armadura."
 
 msgid "Draugr war axe"
 msgstr "Machado de guerra draugr"
@@ -14184,26 +14184,26 @@ msgstr "Um sargento segurou a velha ponte do pedágio com ela do anoitecer ao am
 msgid "Boar spear"
 msgstr "Lança de javali"
 
-msgid "A broad leaf head with a crossbar behind it, so a charging beast cannot run up the shaft. Reaches 2 tiles."
-msgstr "Uma ponta larga de folha com uma travessa atrás, para que a fera em carga não suba pela haste. Alcança 2 quadrados."
+msgid "A broad leaf head with a crossbar behind it, so a charging beast cannot run up the shaft."
+msgstr "Uma ponta larga de folha com uma travessa atrás, para que a fera em carga não suba pela haste."
 
 msgid "Winged spear"
 msgstr "Lança alada"
 
-msgid "A soldier's spear with two lugs below the head that catch a parry and hold a foe off. Reaches 2 tiles."
-msgstr "Uma lança de soldado com duas asas abaixo da ponta que prendem um aparo e mantêm o inimigo longe. Alcança 2 quadrados."
+msgid "A soldier's spear with two lugs below the head that catch a parry and hold a foe off."
+msgstr "Uma lança de soldado com duas asas abaixo da ponta que prendem um aparo e mantêm o inimigo longe."
 
 msgid "Ox-tongue spear"
 msgstr "Lança língua-de-boi"
 
-msgid "A long, broad, tapering head like an ox's tongue, of fine steel on a light shaft. Reaches 2 tiles."
-msgstr "Uma ponta longa, larga e afilada como a língua de um boi, de aço fino numa haste leve. Alcança 2 quadrados."
+msgid "A long, broad, tapering head like an ox's tongue, of fine steel on a light shaft."
+msgstr "Uma ponta longa, larga e afilada como a língua de um boi, de aço fino numa haste leve."
 
 msgid "The Last Boar"
 msgstr "O Último Javali"
 
-msgid "A winged spear blackened by smoke, its crossbar carved with tusks. Reaches 2 tiles."
-msgstr "Uma lança alada enegrecida pela fumaça, a travessa entalhada com presas. Alcança 2 quadrados."
+msgid "A winged spear blackened by smoke, its crossbar carved with tusks."
+msgstr "Uma lança alada enegrecida pela fumaça, a travessa entalhada com presas."
 
 msgid "A swineherd's daughter killed the great boar of the Hollow Wood with it, the beast that had eaten three hunters. She kept the spear and never herded pigs again."
 msgstr "A filha de um porqueiro matou com ela o grande javali do Bosque Oco, a fera que tinha comido três caçadores. Ela ficou com a lança e nunca mais cuidou de porcos."

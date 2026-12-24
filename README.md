@@ -1301,7 +1301,7 @@ a tavern in the North looks unlike one in the Desert, and every race has a calli
 | Tunnel-digger | some | only the North, and dwarves anywhere | Health, Endurance; **walking on hills costs no fatigue** | a war hammer |
 | Stone-keeper | some | only the West, and elves anywhere | Resolve; **opens choices in folklore events** | a club, hood |
 | Cliff lookout | some | only the West, and the winged anywhere | Ranged Defense, Initiative, Aim; **sees ambushes coming** (events) | a bow, hood |
-| Bargeman | some | only the East | Health, Defense | a spear |
+| Bargeman | some | only the East | Health, Defense | a pitchfork (two-handed: his Long pole needs 2 tiles) |
 | Steppe runner | some | only the East, and centaurs anywhere | Initiative, Aim | a bow |
 | Vineyard hand | no | only the South | Endurance | a cleaver |
 | Salt-boiler | no | only the Desert | Health, Endurance; **in snow, -5 Initiative and Resolve** | a club |
@@ -1787,7 +1787,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   |---|---|---|---|---|
   | Parry | swords (not the greatsword) | 3 AP | | +20% defense against blows (not arrows) until their next turn |
   | Headsman's cut | the greatsword | a blow's AP + 1 | 2 | half again the damage, at 15% less to hit |
-  | Levelled spear | spears | 4 AP | | until their next turn, a free attack on each enemy that steps into the spear's reach (once each) |
+  | Levelled spear | spears | 4 AP | | until their next turn, a free attack on each enemy that steps into the spear's reach (once each); a hit stops a charge, at 1 tile too: it does not strike |
   | Sweep | the war spear | 4 AP | 3 | an enemy next to them: no damage, a hit costs them 3 AP on their next turn |
   | Hook shield | axes (not the war axe) | a blow's AP | 2 | a blow that ignores the shield, at 10% less to hit; a hit leaves it hooked aside (it counts for nothing, for anyone) until their next turn |
   | Roundhouse | the war axe and the woodcutter's axe | a blow's AP + 1 | 2 | a blow at every enemy next to them, each at 10% less to hit |
@@ -1904,7 +1904,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 - **Bows** lose 5% per tile from 4 tiles away on.
 - **Damage** (step 20a-1): the weapon's roll, split by the target's armor while it lasts (see *Armor that wears down*);
   at least 1 on Health. A hit on the head (step 20b: 20% in melee, 15% a shot) does a quarter more and meets the helmet alone.
-- **Spears** reach 2 tiles: you can attack from behind an ally.
+- **Two-handed spears and polearms** reach 2 tiles: you can attack from behind an ally. A **one-handed spear** reaches 1 (the owner, 2026-12-24; every spear reached 2 before): the reach is what giving up the shield buys.
 - The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks,
   a **lair** is cramped with both, and a fight at a settlement's walls (a raid, see *World map*) is among
   its **fences, huts and crates**. However crowded, every battlefield leaves the melee a way through: at least
@@ -2038,7 +2038,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 
 #### Line of sight
 
-- **Trees and rocks** block arrows and the spear's 2-tile thrust (grazing the corner of a tile does not count).
+- **Trees and rocks** block arrows and a 2-tile thrust (grazing the corner of a tile does not count).
   For **elves**, only rocks block.
 - Each combatant (on either side) in the middle of the arrow's path takes **10%** off the hit chance.
 
@@ -2120,7 +2120,7 @@ passive each, the lords three actions. The skeletons all **Reassemble** (the ris
 | Barrow warden | **None shall pass** (4 AP, a stance): a free blow at whoever steps up, who goes no farther, hit or miss | **Grave oath**: one of its own falls beside it: 3 more AP next turn, +10 to hit whoever did it | leave its neighbours for last |
 | Draugr | **Grave grip** (3 AP): 15 fatigue, no breath back to the end of the next turn | **Unfeeling**: the first wound of the battle does nothing | a weak blow first |
 | Draugr huscarl | **Sworn swap** (3 AP): changes places with one beside it, its shield up at once | **Lord's shield**: +10 Defense within 3 tiles of its lord or king | draw it away from him |
-| Draugr reaver | **Raider's rush**: up to 3 tiles straight and a chop at +5 | **Long reach**: the rush strikes from 2 tiles away | a levelled spear, something in the way |
+| Draugr reaver | **Raider's rush**: up to 3 tiles straight and a chop at +5 | **Long reach**: the rush strikes from 2 tiles away | a levelled two-handed spear, something in the way |
 | Draugr champion | **Champion's challenge** (3 AP, in sight, 6 tiles, no roll): next turn they can strike nobody else | **Deathless**: once, a killing blow leaves it 1 Health, and enemies within 3 tiles test their nerve | keep a blow for after it |
 | **Draugr lord** | **Raise the fallen** (5 AP, twice): the nearest body of a person within 4 tiles, of either side, stands up a skeleton in its own gear. **Command of the dead** (4 AP): one of his within 4 tiles has 4 more AP next turn. **Grave chill** (5 AP, once): enemies within 3 tiles 10% less to hit and -15 Initiative for three rounds | **Lord of the barrow**: +5 to hit for his within 5 tiles. **Bound to him**: his fall costs every skeleton 2 AP for two turns | stand on your dead; bring him down |
 | **Barrow king** | **Wake the host** (6 AP, once): three skeletons. **Word of the king** (5 AP, once): enemies within 4 tiles roll Resolve or lose their next turn. **Crown's due** (4 AP): 8-12 Health past the armor, and he heals as much | **The dead march at his word**: 2 more AP for all of his in the first round. **Throne-sitter**: 10 armor back each turn he ends where he ended the last | come at him one or two at a time; push him |

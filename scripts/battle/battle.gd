@@ -11,7 +11,7 @@ extends Node2D
 ## - Damage = weapon damage - target's armor (minimum 1).
 ## - Zone of control: leaving a tile next to a melee enemy gives that enemy
 ##   a free attack; if it hits, the move stops there.
-## - Line of sight: trees and rocks block arrows (and spears at 2 tiles);
+## - Line of sight: trees and rocks block arrows (and what reaches 2 tiles);
 ##   each combatant in the arrow's path takes 10% off the hit chance.
 ## - Morale: heavy blows and falling allies trigger Resolve checks. Whoever fails
 ##   becomes shaken and, failing again, flees to their own map edge.
@@ -5313,6 +5313,7 @@ func perform_move(unit: BattleUnit, path: Array) -> void:
 				_float_text(e, tr("Levelled spear!") if e.spearwall else tr("Hedge of points!"), Color(0.85, 0.9, 1.0), 26.0)
 				if await free_attack(e, unit, e.data.hand_of("thrust")):
 					stopped = true
+					unit.run_broken = true
 					break
 		if not stopped:  # step 33b-2: a whirling flail strikes whoever steps next to it
 			for e in whirl_threats(unit, from_cell, unit.cell):

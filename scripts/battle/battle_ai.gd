@@ -1459,7 +1459,7 @@ func path_to_approach(unit: BattleUnit) -> Array:
 	if wagon != null:
 		sources = [wagon.cell]
 	var field := battle.grid.distance_field(sources, unit.data.can_fly())
-	# Archers stop at ~4 tiles; spears stay at 2 (behind the front line).
+	# Archers stop at ~4 tiles; two-handed spears and polearms stay at 2 (behind the front line).
 	var w := unit.data.weapon()
 	var ideal: int = 4 if w["ranged"] else unit.data.max_range()
 	var flood := battle.move_flood(unit, max_steps)

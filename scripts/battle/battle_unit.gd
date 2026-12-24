@@ -205,6 +205,8 @@ var low_why := ""
 var burrowed_at := Vector2i.ZERO
 var cocooned := false
 var running := false
+## A levelled spear struck it on this run (2026-12-24): it does not strike at the end, though it stands beside its prey (a one-handed spear reaches 1 tile).
+var run_broken := false
 var weakened: Array = []
 var summoned := false
 var risen := false

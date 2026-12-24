@@ -176,7 +176,7 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
 
 ## The order with the settlements (42) and the company's size (44)
 
-~~44a, 44b → 42a → 43a → 44c, 44d → 42b → 43b → 43c → 42c → 42d → 43d → 43e~~ → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
+~~44a, 44b → 42a → 43a → 44c, 44d → 42b → 43b → 43c → 42c → 42d → 43d → 43e → 42e~~ → 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
 
 ## The owner's answers (2026-12-23)
 

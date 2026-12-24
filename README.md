@@ -299,8 +299,14 @@ or just open `project.godot` in an installed Godot 4.7.
   | City | 4 | 5 | 6 | 7 |
   | Castle | 1 | 2 | 2 | 3 |
 
-  Its **wealth** comes from the ways that meet there, what it makes and a throw of the dice (it does not move yet: 42e). Every kind stands somewhere in every world; the settlement where a campaign
+  Its **wealth** comes from the ways that meet there, what it makes and a throw of the dice, and then it **moves** (below). Every kind stands somewhere in every world; the settlement where a campaign
   begins has a weaponsmith or a leatherworker. **Of the fifteen all but the fighting pit (42f) have a window** (about half the towns and some villages have a surgeon); the others are drawn and saved, and not spoken of until their step builds them.
+- **Wealth moves** (step 42e, `Fortunes`), a step at a time. What happens to a settlement is worth points, weighed every 20 days (not all on the same day): a **contract done for it** 3, robbers driven from what feeds it 3, a merchant's cart come in 0.3 (for both ends), each day 0.03 a ware in plenty; a cart robbed -2.5, an attachment burnt
+  or held -4, each day -0.15 a ware it has none of, a **sack** -14; what it costs to live there, by its kind (`KEEP`), and 2 for each step it stands away from the wealth its land gave it, back toward it. At **+5** it is a step richer, at **-5** a step poorer; else half of the points are kept.
+  - **Richer**, with room for one place more: the last one that shut opens again in 5 days, or a **new one is built**, open 20 days later. **Poorer**: the newest puts its **shutters** up, never the last of its kind in the land. The front page shows both as grey tiles ("Opens on day 43", "Shuttered"), and beside the wealth whether it is
+    rising or sinking; the tooltip says from what, how much, and the day it is weighed next. The richer, the better the grades its shops sell (42b).
+  - **The talk of it** travels like the news of fires (`Trade.news`): building, opened, shut. The map's tooltip tells what the company **saw** there last, changed by what it has heard since; asking the way in a tavern always names a place that is open.
+  - **Measured** (`tools/fortune_sim.tscn`, 120 days of generated worlds with their carts and warbands): on a medium world a step somewhere every 14 days, about as many down as up on the large ones, a few more up on the smaller; a company that does a contract every 6 days for the three settlements round its start sees 4 steps up there in place of 1.
 - **The settlement window** (step 42a, `TownPages`) opens on a **front page**: the picture, its standing and wealth, what stands around it, a **tile for each place** with what is worth knowing before going in
   ("3 looking for work", "Gear to mend: 40 gold"), the news and the contract board. A tile opens that place's own page; `Esc` goes back, and from the front page leaves.
 - **The church, the bathhouse and the alchemist** (step 42c, `Comforts`, `Flasks`). All closed while the settlement is sacked; the first two are the captain's to pay.
@@ -1587,6 +1593,7 @@ and how many blows it holds (step 19e).
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
+- Version 77 is for wealth that moves (step 42e): a town's `"roots"`, `"fortune"`, `"fortune_day"`, `"works"`, `"shut"`, `"seen_places"` and `"seen_wealth"`. Older saves' settlements begin from the wealth and the places they have, all of them known where the company has been.
 - Version 76 is for the monsters on the leash (step 43e): `"gate_days"` and `"stare_days"`, when each settlement last took notice of them. Older saves have none.
 - Version 75 is for taming (step 43d): the `"cage"`, the `"young"`, `"danced"` (the day each settlement last paid to see a beast dance), a fighter's `"second_pet"` and an animal's `"raised"`. Older saves have none; their hunters and trappers get the *Handling* skills in their pool.
 - Version 74 is for the houses of money, the stables and the training ground (step 42d): a town's `"orders"`, `"orders_day"`, `"hall"` and `"hall_day"`, and the `"xp"` somebody away is being taught. Older saves' trophy houses and halls lay out their first on the next visit.
@@ -2269,6 +2276,7 @@ scripts/
   world/training.gd           the training ground (42d): a stay for a level, skills forgotten
   world/comforts.gd           the church and the bathhouse (42c): blessings, masses, alms, an evening in hot water
   battle/flasks.gd            the alchemist's flasks in battle (42c): the oil, the smoke, the fire, the salts
+  world/fortunes.gd           wealth that moves (42e): what is weighed, what is built and what shuts, the talk of it
   world/facilities.gd         what settlements have (42a): the kinds of places, the draw, the wealth, what the company knows of them, asking the way
   world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
                               levels, the merchants' carts, the texts
@@ -3115,6 +3123,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `tools\balance_runs.ps1 -CompanySize 8`)
 - `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`, `elkhound`, `wolfhound`, `steppe_sheepdog`, `war_hog`, `caracal`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
   first member's (step 43a) and `--open-menu=pet_skills` its skill tree. `KIND:LEVEL` gives one grown to a level, its skills at random, `KIND:LEVEL:SKILL+SKILL` with these first (step 43c)
+- `--fortunes`: with `--new-game`, something is being built and something has shut in every settlement (step 42e, for the window shots)
 - `--cage`: the company has the catch-pole and its cage empty, in the standalone battle (whose hunter knows how to use it) and with `--new-game`; `--cage=full`: a wolf is in it already, and a piglet is being raised (step 43d). `--pets` takes `tame_wolf` and `tame_boar` too, and the monsters (43e): `tame_spider`, `tame_ant`, `tame_warg`, `tame_great_boar`, `tame_spitter`, `tame_ant_soldier`
 - `--flasks`: whoever shoots nothing and leads no animal carries one of the alchemist's flasks, and another in the bag, in the standalone battle and with `--new-game`; in battle, `--open-menu=pots` begins with smoke and fire on the field (step 42c)
 - `--open-menu=muster[:FACTION]`: the window to choose who fights a band of that faction; in battle, `--open-menu=own`, the one that hands fighters to the AI (step 44d)

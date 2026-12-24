@@ -434,6 +434,7 @@ static func season_made(w: WorldState, a: Dictionary, season: int) -> float:
 static func sack(t: Town) -> void:
 	for ware in WARES:
 		t.stores[ware] = 0.0 if ware in ["grain", "meat", "fish"] else minf(float(t.stores.get(ware, 0.0)), RECOVER_DAYS)
+	Fortunes.note(t, "sack")  # step 42e
 
 
 ## Runs a world's trade for a while, so the campaign (or an older save) does not begin with every cart at home.
@@ -547,6 +548,7 @@ static func _empty_store(w: WorldState, band: EnemyParty, leaves: float) -> void
 ## Something to tell: at once to a company that sees it (WorldState.cart_news), and as news that travels (WorldState.news).
 static func _tell(w: WorldState, what: String, band: EnemyParty, day: int) -> void:
 	var place := str(place_of(w, band)["id"])
+	Fortunes.note(w.towns[band.place_town], what)  # step 42e: "burnt" or "held"
 	w.cart_news.append({"what": what, "town": band.place_town, "place": place, "party": band.display_name, "pos": band.pos})
 	w.news = w.news.filter(func(n): return int(n["town"]) != band.place_town or n["place"] != place)
 	w.news.append({"what": what, "town": band.place_town, "place": place, "party": band.display_name, "day": day, "told": false})
@@ -562,13 +564,18 @@ static func news_at(w: WorldState, t: Town, day: int) -> Array:
 		var tiles := Vector2(where.cell).distance_to(Vector2(t.cell))
 		if day - int(n["day"]) < floori(tiles / NEWS_SPEED):
 			continue
-		if where.attachments.any(func(a): return a["id"] == n["place"] and place_state(w, a, day) == n["what"]):
+		if Fortunes.NEWS.has(n["what"]):  # step 42e
+			if Fortunes.holds(where, n):
+				out.append([tiles, n])
+		elif where.attachments.any(func(a): return a["id"] == n["place"] and place_state(w, a, day) == n["what"]):
 			out.append([tiles, n])
 	out.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and int(a[1]["day"]) > int(b[1]["day"])))
 	return out.map(func(x): return x[1])
 
 
 static func news_text(w: WorldState, n: Dictionary) -> String:
+	if Fortunes.NEWS.has(n["what"]):
+		return Fortunes.news_text(w.towns[int(n["town"])], n)  # step 42e
 	var place := Attachments.place_name(str(n["place"]))
 	var ware := ware_name(Attachments.ware_of(str(n["place"]))).to_lower()
 	var town: String = w.towns[int(n["town"])].display_name
@@ -701,6 +708,8 @@ static func _arrive(w: WorldState, c: TradeCart, day: int) -> void:
 		return
 	var dest: Town = w.towns[c.dest]
 	_unload(dest, c.load)
+	Fortunes.note(dest, "cart")  # step 42e: for both
+	Fortunes.note(home, "cart")
 	c.turned = true
 	c.load = _take(dest, _cargo(dest, home))
 	_head_for(w, c, home)
@@ -745,6 +754,7 @@ static func rob(w: WorldState, c: TradeCart, party: EnemyParty) -> void:
 	c.load = {}
 	c.attacker = -1
 	c.turned = true
+	Fortunes.note(w.towns[c.home], "robbed")  # step 42e
 	_head_for(w, c, w.towns[c.home])
 	w.cart_news.append({"what": "robbed", "cart": c.id, "party": party.display_name, "pos": c.pos})
 
@@ -964,7 +974,8 @@ static func clean_carts(w: WorldState, list) -> Array:
 static func clean_news(list, towns: int) -> Array:
 	var out: Array = []
 	for n in list if list is Array else []:
-		if n is Dictionary and ["held", "burnt"].has(str(n.get("what", ""))) and Attachments.is_place(str(n.get("place", ""))) \
+		if n is Dictionary and ((["held", "burnt"].has(str(n.get("what", ""))) and Attachments.is_place(str(n.get("place", "")))) \
+				or (Fortunes.NEWS.has(str(n.get("what", ""))) and Facilities.KINDS.has(str(n.get("place", ""))))) \
 				and int(n.get("town", -1)) >= 0 and int(n["town"]) < towns:
 			out.append({"what": str(n["what"]), "town": int(n["town"]), "place": str(n["place"]), "party": str(n.get("party", "")),
 				"day": int(n.get("day", 0)), "told": bool(n.get("told", false))})

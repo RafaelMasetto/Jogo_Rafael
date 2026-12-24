@@ -43,6 +43,7 @@ func _ready() -> void:
 	_test_young_world()  # step 23g
 	_test_supplies()  # step 30a
 	_test_facilities()  # step 42a
+	_test_fortunes()  # step 42e
 	_test_trade()  # step 32a
 	_test_carts()  # step 32b
 	_test_place_trouble()  # step 32c
@@ -67,6 +68,136 @@ func _ready() -> void:
 		for f in _failures:
 			print("  - ", f)
 		get_tree().quit(1)
+
+
+## Step 42e (Fortunes): wealth that moves: what is weighed, a step up and what it builds, a step down and what shuts, what is said of it and what the company knows.
+func _test_fortunes() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4205
+	var w := WorldState.new()
+	w.generate(rng, WorldSettings.from_preset("medium"))
+	_check(w.towns.all(func(t): return t.roots == t.wealth and t.fortune.is_empty() and t.works.is_empty() and t.shut.is_empty()), "every settlement begins with what its land gave it")
+	_check(w.towns.all(func(t): return t.fortune_day > 1 - Fortunes.LOOK_DAYS - 1 and t.fortune_day <= 1), "and is weighed within twenty days, not all at once")
+	var t: Town = w.towns.filter(func(x): return x.kind == "town")[0]
+	t.wealth = Facilities.Wealth.GETTING_BY
+	t.roots = t.wealth
+	t.facilities = ["weaponsmith", "kennel", "church"]
+	t.fortune_day = 10
+	# Not enough: half of it is kept for the next time.
+	t.fortune = {"contract": 4.0}
+	Fortunes.look(w, t, 30)
+	_check(t.wealth == Facilities.Wealth.GETTING_BY and is_equal_approx(float(t.fortune["contract"]), 2.0) and t.fortune_day == 30, "not enough for a step: half is kept (%s)" % t.fortune)
+	# Two contracts and a little luck: a step richer, a place being built.
+	t.fortune = {}
+	Fortunes.note(t, "contract", 2)
+	Fortunes.note(t, "cart", 2)
+	_check(Fortunes.trend(t) == 1 and Fortunes.wealth_text(t).contains("rising"), "rising: %s" % Fortunes.wealth_text(t))
+	_check(Fortunes.wealth_tip(t, 40).contains("contracts done for it: +6") and Fortunes.wealth_tip(t, 40).contains("day 50"), "its tooltip says from what, and when: %s" % Fortunes.wealth_tip(t, 40))
+	Fortunes.look(w, t, 50)
+	_check(t.wealth == Facilities.Wealth.WELL_OFF and t.works.size() == 1 and t.works[0]["opens"] == 50 + Fortunes.BUILD_DAYS and t.facilities.size() == 3, "a step richer, and a new place on its way (%s)" % [t.works])
+	var made := str(t.works[0]["id"])
+	_check(Facilities.is_open(made) and Facilities.can_stand(made, t) and not t.facilities.has(made), "one that a town may have, and does not yet: %s" % made)
+	_check(w.news.any(func(n): return n["what"] == "building" and n["town"] == t.id and n["place"] == made) and Trade.news_text(w, w.news[-1]).contains(t.display_name), "said on the road: %s" % Trade.news_text(w, w.news[-1]))
+	_check(not Facilities.here(t).has(made), "nobody can go in yet")
+	# What the company knows is what it saw last, and what it hears.
+	t.seen_day = 50
+	Facilities.remember(t)
+	Fortunes._open_doors(w, t, 69)
+	_check(not t.facilities.has(made), "not a day early")
+	Fortunes._open_doors(w, t, 70)
+	_check(t.facilities.has(made) and t.works.is_empty() and w.news.filter(func(n): return n["town"] == t.id and n["place"] == made).size() == 1 and w.news[-1]["what"] == "opened", "open on the day, and only the last news of it is told")
+	_check(not Facilities.known(t).has(made), "the company has not heard")
+	Fortunes.heard(t, w.news[-1])
+	_check(Facilities.known(t).has(made), "now it has")
+	var near: Town = w.towns.filter(func(x): return x != t)[0]
+	_check(Trade.news_at(w, t, 70).has(w.news[-1]) and not Trade.news_at(w, t, 70 + Trade.NEWS_DAYS + 1).has(w.news[-1]), "told for a while, like the rest")
+	# Poorer: the newest shuts, unless it is the last of its kind.
+	for o in w.towns:
+		if o != t:
+			o.facilities = ["church", "kennel"]
+	t.facilities = ["kennel", "church", "alchemist"]
+	t.wealth = Facilities.Wealth.GETTING_BY
+	t.fortune = {}
+	Fortunes.note(t, "sack")
+	_check(Fortunes.trend(t) == -1, "sinking")
+	Fortunes.look(w, t, 90)
+	_check(t.wealth == Facilities.Wealth.POOR and t.shut == ["church"] and t.facilities == ["kennel", "alchemist"], "the newest that stands elsewhere too has shut (%s)" % [t.shut])
+	_check(w.news[-1]["what"] == "shut" and Trade.news_text(w, w.news[-1]).contains("Times are hard"), "and is talked of: %s" % Trade.news_text(w, w.news[-1]))
+	t.seen_places = ["church", "kennel"]
+	Fortunes.heard(t, w.news[-1])
+	_check(t.seen_places == ["kennel"], "heard: nobody goes there for a blessing")
+	_check(Fortunes.status(t, "church") == "Shuttered" and Fortunes.door_tip(t, "church").contains("times mend"), "its tile says so")
+	# It mends: the same place opens again, soon.
+	t.fortune = {"contract": 9.0}
+	Fortunes.look(w, t, 110)
+	_check(t.shut.is_empty() and t.works.size() == 1 and t.works[0]["id"] == "church" and t.works[0]["again"] and t.works[0]["opens"] == 110 + Fortunes.AGAIN_DAYS, "it opens again, in five days")
+	_check(Fortunes.status(t, "church").contains("115") and Fortunes.door_tip(t, "church").contains("again"), "with the day on its tile")
+	# Poorer again before it has: back behind its shutters.
+	t.fortune = {"sack": -14.0}
+	Fortunes.look(w, t, 112)
+	_check(t.works.is_empty() and t.shut == ["church"], "what was not open yet does not open")
+	# Bounds, and the pull of the land.
+	t.wealth = Facilities.Wealth.RICH
+	t.roots = Facilities.Wealth.POOR
+	t.fortune = {"contract": 90.0}
+	Fortunes.look(w, t, 130)
+	_check(t.wealth == Facilities.Wealth.RICH and float(t.fortune["nature"]) < 0.0, "no richer than rich, and its land pulls it back")
+	t.wealth = Facilities.Wealth.POOR
+	t.roots = t.wealth
+	t.fortune = {"sack": -20.0}
+	Fortunes.look(w, t, 150)
+	_check(t.wealth == Facilities.Wealth.POOR, "nor poorer than poor")
+	var sacked: Town = near
+	sacked.wealth = Facilities.Wealth.POOR
+	sacked.sacked_until = 200
+	sacked.fortune = {"contract": 30.0}
+	Fortunes.look(w, sacked, 160)
+	_check(sacked.wealth == Facilities.Wealth.POOR, "nobody builds in a sacked settlement")
+	sacked.sacked_until = -1
+	# What counts, by the world's own hand.
+	near.fortune = {}
+	Trade.sack(near)
+	_check(float(near.fortune["sack"]) == Fortunes.COUNTS["sack"], "a sack")
+	# Saved, and an older save.
+	t.works = [{"id": "stables", "opens": 170, "again": false}]
+	t.shut = ["church"]
+	t.fortune = {"cart": 0.6}
+	t.seen_wealth = 2
+	t.seen_places = ["kennel"]
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(w.to_dict())))
+	var same: Town = back.towns[t.id]
+	_check([same.roots, same.fortune, same.fortune_day, same.works, same.shut, same.seen_places, same.seen_wealth] == [t.roots, t.fortune, t.fortune_day, t.works, t.shut, t.seen_places, t.seen_wealth], "saved")
+	_check(back.news.map(func(n): return [n["what"], n["place"]]) == w.news.map(func(n): return [n["what"], n["place"]]), "and what is said of it")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(t.to_dict()))
+	for key in ["roots", "fortune", "fortune_day", "works", "shut", "seen_places", "seen_wealth"]:
+		d.erase(key)
+	var old := Town.from_dict(d)
+	_check(old.roots == old.wealth and old.fortune.is_empty() and old.works.is_empty() and old.seen_wealth == -1 and Facilities.known(old) == Facilities.here(old), "an older save begins from what stands there, all of it known")
+	d["works"] = [{"id": "nonsense", "opens": 3}, {"id": str(t.facilities[0]), "opens": 3}, "x"]
+	_check(Town.from_dict(d).works.is_empty(), "nothing unknown is built")
+	# A hundred days of the whole world: every rule holds.
+	var months := WorldState.new()
+	rng.seed = 7
+	months.generate(rng, WorldSettings.from_preset("small"))
+	var kinds := {}
+	for x in months.towns:
+		for id in x.facilities:
+			kinds[id] = true
+	var fine := true
+	var moved := 0
+	for day in range(1, 101):
+		var before := months.towns.map(func(x): return x.wealth)
+		Trade.daily(months, day)
+		Trade.move_carts(months, 1.0, day)
+		if day % 5 == 0:
+			Fortunes.note(months.towns[day % months.towns.size()], "contract" if day % 10 == 0 else "burnt", 2)
+		Fortunes.daily(months, day)
+		for x in months.towns:
+			moved += absi(x.wealth - before[x.id])
+			var all: Array = x.facilities + x.works.map(func(y): return y["id"]) + x.shut
+			fine = fine and all.all(func(id): return all.count(id) == 1 and Facilities.can_stand(id, x)) and absi(x.wealth - before[x.id]) <= 1
+	_check(fine and moved > 2, "a hundred days: a step at a time, and never a place twice (%d steps)" % moved)
+	_check(kinds.keys().all(func(id): return months.towns.any(func(x): return x.facilities.has(id))), "and no kind has gone from the land")
 
 
 ## Step 42a (Facilities): each settlement's wealth and the places drawn for it: as many as it has room for, none twice, none where it may not stand;

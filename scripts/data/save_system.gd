@@ -141,7 +141,9 @@ extends RefCounted
 ## v75: taming (step 43d, Taming): the "cage", the "young", the settlements that paid to see a beast dance ("danced"), a fighter's "second_pet" and an animal's
 ## "raised"; older saves have none, and their hunters and trappers learn Handling too.
 ## v76: the monsters on the leash (step 43e): "gate_days" and "stare_days", when each settlement last took notice of them; older saves have none.
-const SAVE_VERSION := 76
+## v77: wealth that moves (step 42e, Fortunes): a town's "roots", "fortune", "fortune_day", "works", "shut", "seen_places" and "seen_wealth"; older saves' settlements
+## begin from the wealth and the places they have.
+const SAVE_VERSION := 77
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

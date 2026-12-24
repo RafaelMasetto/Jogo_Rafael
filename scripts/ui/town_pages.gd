@@ -59,9 +59,9 @@ func front() -> void:
 	where_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	where_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	where_row.add_child(where_label)
-	var wealth := UIStyle.label("·   " + Facilities.wealth_name(town), 15, UIStyle.GOLD if town.wealth >= Facilities.Wealth.WELL_OFF else UIStyle.TEXT)
+	var wealth := UIStyle.label("·   " + Fortunes.wealth_text(town), 15, UIStyle.GOLD if town.wealth >= Facilities.Wealth.WELL_OFF else UIStyle.TEXT)
 	wealth.name = "Wealth"
-	wealth.tooltip_text = Facilities.wealth_tip()
+	wealth.tooltip_text = Fortunes.wealth_tip(town, Game.day())  # step 42e
 	wealth.mouse_filter = Control.MOUSE_FILTER_PASS
 	where_row.add_child(wealth)
 	box.add_child(where_row)
@@ -109,6 +109,11 @@ func front() -> void:
 	tiles.add_theme_constant_override("v_separation", 8)
 	for id in places():
 		tiles.add_child(_tile(id))
+	for x in town.works:  # step 42e: what is being built, and what has shut
+		tiles.add_child(_shut_tile(str(x["id"])))
+	for id in town.shut:
+		if Facilities.is_open(id):
+			tiles.add_child(_shut_tile(id))
 	box.add_child(tiles)
 	for said in Game.road_talk(town):  # step 32c: the news of the road
 		var talk := UIStyle.wrapped_label("“%s”" % said, 14, UIStyle.MUTED)
@@ -263,6 +268,19 @@ func place_tip(id: String) -> String:
 		"market":
 			return tr("Quartermaster: the castle's gear and supplies, bought and sold.") if town.kind == "castle" else tr("Market: supplies, goods and gear, bought and sold.")
 	return Facilities.tip(id)
+
+
+## Step 42e: the grey tile of a place that is not open now: being built, or shuttered.
+func _shut_tile(id: String) -> Button:
+	var b := _tile(id)
+	b.name = "Shut_" + id
+	b.disabled = true
+	b.tooltip_text = Fortunes.door_tip(town, id)
+	(b.find_child("Status", true, false) as Label).text = Fortunes.status(town, id)
+	for c in b.get_children():
+		if c is Control:
+			c.modulate = Color(1, 1, 1, 0.45)
+	return b
 
 
 ## A place's tile: its icon, its name and its few words; a click goes in.

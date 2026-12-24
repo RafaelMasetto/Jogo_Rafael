@@ -600,6 +600,7 @@ func hire(town: Town, index: int) -> void:
 
 func rest_in_town(town: Town) -> void:
 	Game.rest()
+	Facilities.remember(town)  # step 42e: whatever opened or shut in the night
 	hud.show_place(town, "inn")
 	if Game.game_over:
 		_show_game_over()

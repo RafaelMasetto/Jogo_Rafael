@@ -101,6 +101,7 @@ static func draw(w: WorldState) -> void:
 			if id == "":
 				break
 			put.call(t, id)
+	Fortunes.begin(w)  # step 42e
 
 
 ## One of "ids" that may stand in "t" and does not yet, by how well each suits it ("" if none may).
@@ -193,8 +194,16 @@ static func visited(t: Town) -> bool:
 	return t.seen_day >= 0
 
 
-## What the company knows to be in "t": all of it once it has been there, else what it was told in a tavern.
+## Step 42e: the company sees what stands there, and how it fares: what it will know of it from then on.
+static func remember(t: Town) -> void:
+	t.seen_places = here(t)
+	t.seen_wealth = t.wealth
+
+
+## What the company knows to be in "t": what it saw there last (and has heard of since, Fortunes.heard), else what it was told in a tavern.
 static func known(t: Town) -> Array:
+	if visited(t) and t.seen_wealth >= 0:
+		return kinds_open().filter(func(id): return t.seen_places.has(id))
 	return here(t) if visited(t) else here(t).filter(func(id): return t.heard.has(id))
 
 
@@ -214,6 +223,8 @@ static func ask_the_way(w: WorldState, from: Town, id: String) -> String:
 		return Loc.t("Nobody here has ever heard of one.")
 	if not t.heard.has(id):
 		t.heard.append(id)
+	if t.seen_wealth >= 0 and not t.seen_places.has(id):
+		t.seen_places.append(id)  # step 42e: it has opened since
 	return Loc.t("The nearest is in %s, %s.") % [t.display_name, Game.direction_text(w.cell_center(from.cell), w.cell_center(t.cell))]
 
 
@@ -292,20 +303,21 @@ static func wealth_name(t: Town) -> String:
 
 
 static func wealth_tip() -> String:
-	return Loc.t("The settlement's wealth: poor, getting by, well off or rich. It comes from the ways that meet there and what it makes, and a richer one has more places to go to.")
+	return Loc.t("The settlement's wealth: poor, getting by, well off or rich. It comes from the ways that meet there, what it makes and how it has fared, and a richer one has more places to go to.")
 
 
 ## The map's tooltip: what the company knows is there.
 static func map_line(t: Town) -> String:
 	var names := ", ".join(known(t).map(func(id): return name_of(id, t).to_lower()))
 	if visited(t):
-		return Loc.t("%s. Besides the usual: %s") % [wealth_name(t), names] if names != "" else Loc.t("%s. Nothing there but the usual.") % wealth_name(t)
+		var fares := Loc.t(WEALTH_NAMES[t.seen_wealth]) if t.seen_wealth >= 0 else wealth_name(t)  # step 42e: as it was then
+		return Loc.t("%s. Besides the usual: %s") % [fares, names] if names != "" else Loc.t("%s. Nothing there but the usual.") % fares
 	return Loc.t("Not visited yet. By what you were told, it has: %s") % names if names != "" else Loc.t("Not visited yet: ask in a tavern, or go and see what it has.")
 
 
 ## Every text of the tables, for the translation test.
 static func all_texts() -> Array:
-	return WEALTH_NAMES + KINDS.values().map(func(k): return k["name"]) + Comforts.all_texts()
+	return WEALTH_NAMES + KINDS.values().map(func(k): return k["name"]) + Comforts.all_texts() + Fortunes.all_texts()
 
 
 # ------------------------------------------------------------------ saves

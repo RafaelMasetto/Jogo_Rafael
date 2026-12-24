@@ -19796,10 +19796,6 @@ msgid "Surgeon: shortens or heals injuries for gold. In every city, in castles f
 msgstr "Cirurgião: encurta ou cura lesões por ouro. Em toda cidade, nos castelos para uma companhia de quem a casa goste, e em algumas vilas e aldeias."
 
 #: scripts/world/facilities.gd
-msgid "The settlement's wealth: poor, getting by, well off or rich. It comes from the ways that meet there and what it makes, and a richer one has more places to go to."
-msgstr "A riqueza do povoado: pobre, remediado, próspero ou rico. Vem dos caminhos que se cruzam ali e do que ele produz, e um mais rico tem mais lugares aonde ir."
-
-#: scripts/world/facilities.gd
 msgid "%s. Besides the usual: %s"
 msgstr "%s. Além do de sempre: %s"
 
@@ -23460,3 +23456,103 @@ msgstr "Lâmina"
 #. data table: action carry_them_out
 msgid "Carry"
 msgstr "Levar"
+
+#: scripts/world/facilities.gd
+msgid "The settlement's wealth: poor, getting by, well off or rich. It comes from the ways that meet there, what it makes and how it has fared, and a richer one has more places to go to."
+msgstr "A riqueza do povoado: pobre, remediado, próspero ou rico. Vem dos caminhos que se cruzam ali, do que ele produz e de como tem passado, e um mais rico tem mais lugares aonde ir."
+
+#: scripts/world/fortunes.gd
+msgid "Money has come to %s, and they are building. New there before long: %s."
+msgstr "Chegou dinheiro a %s, e estão construindo. Novidade em breve: %s."
+
+#: scripts/world/fortunes.gd
+msgid "There is a new door open in %s: %s."
+msgstr "Há uma porta nova aberta em %s: %s."
+
+#: scripts/world/fortunes.gd
+msgid "Times are hard in %s, and shutters are up: no more %s."
+msgstr "Os tempos estão difíceis em %s, e há portas fechadas. Não existe mais lá: %s."
+
+#: scripts/world/fortunes.gd
+msgid "Opens on day %d"
+msgstr "Abre no dia %d"
+
+#: scripts/world/fortunes.gd
+msgid "Shuttered"
+msgstr "Fechado"
+
+#: scripts/world/fortunes.gd
+msgid "It had shut. Times are better here, and it opens again on day %d."
+msgstr "Tinha fechado. Os tempos melhoraram aqui, e reabre no dia %d."
+
+#: scripts/world/fortunes.gd
+msgid "Being built, because the settlement has grown richer. It opens on day %d."
+msgstr "Em construção, porque o povoado enriqueceu. Abre no dia %d."
+
+#: scripts/world/fortunes.gd
+msgid "It has put its shutters up: the settlement has grown poorer. It opens again if times mend."
+msgstr "Fechou as portas: o povoado empobreceu. Reabre se os tempos melhorarem."
+
+#: scripts/world/fortunes.gd
+msgid "%s, and rising"
+msgstr "%s, e melhorando"
+
+#: scripts/world/fortunes.gd
+msgid "%s, and sinking"
+msgstr "%s, e piorando"
+
+#: scripts/world/fortunes.gd
+msgid "Every %d days its luck is weighed: at +%d it grows a step richer, and builds or opens again a place where there is room for one; at -%d a step poorer, and the newest shuts. Next on day %d."
+msgstr "A cada %d dias a sorte dele é pesada: com +%d, sobe um degrau de riqueza e constrói ou reabre um lugar, se houver espaço para mais um; com -%d, desce um degrau, e o mais novo fecha. A próxima é no dia %d."
+
+#: scripts/world/fortunes.gd
+msgid "Now: %+d."
+msgstr "Agora: %+d."
+
+#: scripts/world/fortunes.gd
+msgid "A contract done for it counts %d, a cart come in safely a little; carts robbed, fires and robbers around it count against it, and a sack most of all."
+msgstr "Um contrato feito para ele conta %d, uma carroça que chega em segurança, um pouco; carroças roubadas, incêndios e ladrões em volta contam contra, e um saque mais que tudo."
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "contracts done for it"
+msgstr "contratos feitos para ele"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "merchants' carts come in"
+msgstr "carroças de mercadores que chegam"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "carts robbed"
+msgstr "carroças roubadas"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "fires around it"
+msgstr "incêndios em volta"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "robbers in what feeds it"
+msgstr "ladrões no que o abastece"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "robbers driven off"
+msgstr "ladrões expulsos"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "the sack"
+msgstr "o saque"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "wares in plenty"
+msgstr "mercadorias em fartura"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "wares it has none of"
+msgstr "mercadorias que faltam"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "what its land is worth"
+msgstr "o que a terra dele vale"
+
+#. data table: wares and attachments (Trade, Attachments)
+msgid "what it costs to live there"
+msgstr "o que custa viver ali"

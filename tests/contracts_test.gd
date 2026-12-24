@@ -74,6 +74,7 @@ func _ready() -> void:
 	_test_later_tips()  # step 39c
 	_test_look()
 	_test_givers()
+	_test_fortunes()  # step 42e
 	_test_town_pages()  # step 42a
 	_test_kennel()  # step 43a
 	_test_taming()  # step 43d
@@ -3611,6 +3612,48 @@ func _test_tooltip_audit() -> void:
 	_check(seen.is_empty(), "every label of the world's windows that names a term has a tooltip (%d without)" % seen.size())
 	Game.company[0].injuries.clear()
 	Game.stash.clear()
+	map.queue_free()
+
+
+## Step 42e: wealth that moves, as the company sees it: its contracts count, the front page shows what is being built and what has shut, the map knows what was seen or heard.
+func _test_fortunes() -> void:
+	var town := _start(4205)
+	town.kind = "city"
+	town.wealth = Facilities.Wealth.GETTING_BY
+	town.roots = town.wealth
+	town.facilities = ["surgeon", "kennel", "church"]
+	town.fortune = {}
+	Game._reputation_for_contract({"tier": 1}, town)
+	_check(float(town.fortune.get("contract", 0.0)) == Fortunes.COUNTS["contract"], "a contract done counts for the place")
+	town.fortune = {"contract": 6.0, "cart": 1.2, "burnt": -2.0}
+	town.works = [{"id": "stables", "opens": Game.day() + 9, "again": false}]
+	town.shut = ["bathhouse", "fighting_pit"]
+	Facilities.remember(town)
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	hud.show_town(town)
+	var built := hud._modal_box.find_child("Shut_stables", true, false) as Button
+	var shut := hud._modal_box.find_child("Shut_bathhouse", true, false) as Button
+	_check(built != null and built.disabled and (built.find_child("Status", true, false) as Label).text.contains(str(Game.day() + 9)), "what is being built, with its day")
+	_check(shut != null and shut.disabled and shut.tooltip_text.contains("shutters"), "what has shut, and why: %s" % shut.tooltip_text)
+	_check(hud._modal_box.find_child("Shut_fighting_pit", true, false) == null, "nothing of what is not in the game yet")
+	var wealth := hud._modal_box.find_child("Wealth", true, false) as Label
+	_check(wealth.text.contains("rising") and wealth.tooltip_text.contains("+6") and wealth.tooltip_text.contains("-2"), "its wealth, where it goes and why")
+	_check(preload("res://tests/tooltip_audit.gd").untipped(hud, "town").is_empty(), "every number explained")
+	# Elsewhere: the map remembers what was seen, until news comes.
+	town.facilities.erase("kennel")
+	town.shut.append("kennel")
+	town.wealth = Facilities.Wealth.POOR
+	_check(Facilities.map_line(town).to_lower().contains("kennel") and Facilities.map_line(town).contains("Getting by"), "the map tells what the company saw: %s" % Facilities.map_line(town))
+	var other: Town = Game.world.towns.filter(func(t): return t != town)[0]
+	other.cell = town.cell + Vector2i(3, 0)
+	Game.world.news = []
+	Fortunes._tell(Game.world, "shut", town, "kennel", Game.day())
+	Game._hear_news(other)
+	_check(not Facilities.map_line(town).to_lower().contains("kennel"), "heard in the next settlement: %s" % Facilities.map_line(town))
+	_check(Game.road_talk(other).any(func(s): return s.contains("no more kennel")), "it is the talk of the road there")
+	_check(Facilities.nearest(Game.world, other, "kennel") != town, "and nobody sends the company to a shut kennel")
 	map.queue_free()
 
 

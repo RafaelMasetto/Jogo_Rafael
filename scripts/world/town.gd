@@ -69,6 +69,16 @@ var seen_day := -1
 var wealth := -1
 var facilities: Array = []
 var heard: Array = []
+## Step 42e (Fortunes): the wealth its land gave it; what has happened to it since it was last weighed, {why: points}, and that day; what is being built,
+## [{"id", "opens": the day, "again"}]; and what has shut, the last one last. And what the company saw there last: its places and its wealth (-1: before this step, or
+## never: what is there now counts).
+var roots := -1
+var fortune := {}
+var fortune_day := 0
+var works: Array = []
+var shut: Array = []
+var seen_places: Array = []
+var seen_wealth := -1
 ## Step 43a: the animals its kennel sells (Pets), and the day they came.
 var kennel: Array = []
 var kennel_day := -100
@@ -388,6 +398,13 @@ func to_dict() -> Dictionary:
 		"wealth": wealth,  # step 42a (save version 68)
 		"facilities": facilities.duplicate(),
 		"heard": heard.duplicate(),
+		"roots": roots,  # step 42e (save version 77)
+		"fortune": fortune.duplicate(),
+		"fortune_day": fortune_day,
+		"works": works.duplicate(true),
+		"shut": shut.duplicate(),
+		"seen_places": seen_places.duplicate(),
+		"seen_wealth": seen_wealth,
 		"kennel": Pets.to_list(kennel),  # step 43a (save version 69)
 		"kennel_day": kennel_day,
 		"blade_sold": blade_sold,
@@ -447,6 +464,13 @@ static func from_dict(d: Dictionary) -> Town:
 	t.wealth = clampi(int(d.get("wealth", -1)), -1, Facilities.Wealth.RICH)  # step 42a (version 68): older saves', drawn by WorldState.from_dict
 	t.facilities = Facilities.clean(d.get("facilities"))
 	t.heard = Facilities.clean(d.get("heard"))
+	t.roots = clampi(int(d.get("roots", t.wealth)), -1, Facilities.Wealth.RICH)  # step 42e (version 77): older saves begin from the wealth they have
+	t.fortune = Fortunes.clean_fortune(d.get("fortune"))
+	t.fortune_day = int(d.get("fortune_day", -1))
+	t.works = Fortunes.clean_works(d.get("works"), t.facilities)
+	t.shut = Facilities.clean(d.get("shut")).filter(func(id): return not t.facilities.has(id))
+	t.seen_places = Facilities.clean(d.get("seen_places"))
+	t.seen_wealth = clampi(int(d.get("seen_wealth", -1)), -1, Facilities.Wealth.RICH)
 	t.kennel = Pets.from_list(d.get("kennel"))
 	t.kennel_day = int(d.get("kennel_day", -100))
 	t.blade_sold = int(d.get("blade_sold", -1))

@@ -252,6 +252,8 @@ var debug_flasks := false
 ## and a piglet is being raised.
 var debug_cage := false
 var debug_cage_full := false
+## --fortunes (step 42e, with --new-game): in every settlement something is being built and something has shut, for the window shots.
+var debug_fortunes := false
 ## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
 ## as a company buys it in the market: 1 the middle game's gear, 2 the late game's masterwork where it has some.
 var debug_company_gear := 0
@@ -432,6 +434,8 @@ func _ready() -> void:
 			debug_company_race = arg.get_slice("=", 1)
 		elif arg == "--flasks":
 			debug_flasks = true
+		elif arg == "--fortunes":
+			debug_fortunes = true
 		elif arg == "--cage" or arg == "--cage=full":
 			debug_cage = true
 			debug_cage_full = arg == "--cage=full"
@@ -610,6 +614,12 @@ func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 	give_debug_flasks(company)
 	if debug_cage and not kit.has(Taming.POLE):
 		kit.append(Taming.POLE)  # step 43d
+	if debug_fortunes:  # step 42e
+		for t in world.towns:
+			t.fortune = {"contract": 6.0, "cart": 1.5, "burnt": -4.0}
+			if t.facilities.size() >= 2:
+				t.shut = [t.facilities.pop_back()]
+				t.works = [{"id": t.facilities.pop_back(), "opens": day() + 12, "again": false}]
 	if debug_cage_full:
 		Taming.put_in(Combatant.create("wolf", rng, true))
 		Taming.take_young("tame_boar")
@@ -789,6 +799,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 			add_log("[color=#a8c8e0]%s[/color]" % arrival)
 		if world != null:
 			Trade.daily(world, d)  # step 32a
+			Fortunes.daily(world, d)  # step 42e
 		_eat(d)  # step 30b
 		if game_over:
 			break
@@ -1417,6 +1428,7 @@ func visit_town(town: Town) -> void:
 	_dance(town)  # step 43d
 	_refresh_contract_offers(town)
 	town.remember_wares(day())  # step 32a
+	Facilities.remember(town)  # step 42e
 	_hear_news(town)  # step 32c
 	autosave()
 
@@ -3014,6 +3026,8 @@ func _tell_level(name: String, before: int, after: int) -> void:
 ## little worse. Dangerous work counts more.
 func _reputation_for_contract(c: Dictionary, town: Town) -> void:
 	var bonus := 2 * maxi(0, int(c.get("tier", 1)) - 1)
+	if town != null:
+		Fortunes.note(town, "contract")  # step 42e
 	change_reputation(town, Reputation.CONTRACT_DONE + bonus, Reputation.CONTRACT_DONE_HOUSE, "contract_done", int(c.get("town_id", -1)))
 	var house := world.house_by_id(town.house_id) if town != null else null
 	if house != null:
@@ -3643,6 +3657,7 @@ func _hear_news(town: Town) -> void:
 	for n in Trade.news_at(world, town, day()).slice(0, 3):
 		if not n["told"]:
 			n["told"] = true
+			Fortunes.heard(world.towns[int(n["town"])], n)  # step 42e
 			add_log(tr("They say in %s: %s") % [town.display_name, Trade.news_text(world, n)])
 
 
@@ -4150,6 +4165,7 @@ func _place_after_battle(battle: Dictionary) -> void:
 		add_log("[color=#e0b060]%s[/color]" % tr("%s, by %s, is free: its people go back to work.") % [place, town.display_name])
 	if open_contract_against(int(battle.get("party_id", -1))).is_empty():
 		change_reputation(town, Trade.SAVED_STANDING, 0, "place_saved")
+		Fortunes.note(town, "saved")  # step 42e
 
 
 ## Step 32b: the merchants' carts go on, and those of a caravan contract that came to nothing are lost.

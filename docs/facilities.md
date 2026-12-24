@@ -4,7 +4,7 @@ The owner's ask (2026-12-23): a settlement's facilities are drawn at random. Eve
 (armor, weapons, a kennel, a church, training grounds, an alchemist...) differs from place to place. Bigger settlements have more, and wealth gives more room. A house that deals in
 one thing pays or sells better than the common market: monster parts, for one.
 
-**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **42a is in the game** (2026-12-23, save version 68): the draw, the front page, asking the way. Of the drawn places the surgeon, the kennel (43a), the four arms shops (**42b**, 2026-12-23, save version 70), the church, the bathhouse and the alchemist (**42c**, 2026-12-24, save version 73), the trophy house, the merchants' hall, the goldsmith, the stables and the training ground (**42d**, 2026-12-24, save version 74) have a window; the others are drawn, saved and not spoken of.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **42a is in the game** (2026-12-23, save version 68): the draw, the front page, asking the way. Of the drawn places the surgeon, the kennel (43a), the four arms shops (**42b**, 2026-12-23, save version 70), the church, the bathhouse and the alchemist (**42c**, 2026-12-24, save version 73), the trophy house, the merchants' hall, the goldsmith, the stables and the training ground (**42d**, 2026-12-24, save version 74) have a window; since **42e** (2026-12-24, save version 77) wealth moves, and places open and shut with it; the others are drawn, saved and not spoken of.
 
 *In this file a "house" is a facility: a building with a trade of its own, and a window of its own. In the code and on the screen it is a **place** (`Facilities`): the game's houses are the noble families.*
 
@@ -138,7 +138,9 @@ One sheet of 15 icons (5 by 3), and a picture for each house's window, 16:9 (fif
   company's. Fire and smoke spare nobody. **To weigh in play**: whether anyone buys the oil at 70 gold for a small fight, whether smoke saves a company that must retreat.
 - ~~**42d. Money, stables, training**: the trophy house and its orders, the merchants' hall, the goldsmith~~ (done 2026-12-24). As built: an order is twice a thing's worth, all of it or nothing, and binds nobody; the hall always has what is made hereabouts, or the plain market was the better place to buy (its first draw, from anywhere, earned 60
   gold a trip against the market's 78; now 107 on average against 95); the goldsmith sells Common jewels too, there being three a grade; a stay at the training ground is one level at a time. The trophy house does not make things of the parts yet. **To weigh in play**: whether a level for 86 gold and three days is too good a bargain early on.
-- **42e. Wealth that moves**: houses opening and closing, the talk of it.
+- ~~**42e. Wealth that moves**: houses opening and closing, the talk of it~~ (done 2026-12-24). As built (`Fortunes`; the numbers in the README): points weighed every 20 days, 5 for a step; what it costs to live in each kind of settlement is set so that, left alone, about as many sink as rise, and its land pulls it back to what it was; the last of a
+  kind in the land never shuts; a place that had shut opens again in 5 days, a new one in 20. A step somewhere every 14 days on a medium world; a company's contracts make the settlements it works for rise about three times as often. The map tells what the company saw or has heard, no longer what is there. **To weigh in play**: whether anybody notices
+  that their contracts built the kennel, whether a favourite armourer's shutters are a story or a nuisance.
 - **42f. The fighting pit.**
 
 The kennel came with the pets (43a, done 2026-12-23).

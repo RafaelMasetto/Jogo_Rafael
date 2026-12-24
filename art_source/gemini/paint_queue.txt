@@ -11,6 +11,7 @@ body_and_soul_prompts.md
 pets_prompts.md
 pets_icons_2_prompts.md
 pets_icons_3_prompts.md
+breeds_sheets_prompts.md
 world_map_2_prompts.md
 centaur_gear_2_prompts.md
 gemini_figures_pilot_prompts.md

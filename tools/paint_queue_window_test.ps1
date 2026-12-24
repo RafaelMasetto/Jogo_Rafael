@@ -43,8 +43,12 @@ function Send-CtrlV { $script:log += 'V' }
 function Get-Front { return $script:front }
 function Get-FrontProgram { return $script:frontProgram }
 function Get-Sound([bool]$good) {}
-$script:openChat = ''
-function Read-OpenChat { return $script:openChat }
+foreach ($n in 'a', 'b', 'c', 'd', 'e') { $script:watch.Names["0:$n"] = "icons/sheet_$n" }
+function Click([string]$chat, [bool]$download = $true, [double]$ago = 1) {
+    # A click seen by the watcher (it is not started here) so many seconds ago.
+    $c = New-Object ChatClick; $c.Time = (Get-Date).ToUniversalTime().AddSeconds(-$ago).Ticks; $c.Chat = $chat; $c.InPage = $true; $c.Download = $download
+    $script:watch.Clicks.Enqueue($c)
+}
 $numPause.Value = 200
 
 # The large ones first.
@@ -68,11 +72,11 @@ Move-Shown 1; Check ((Get-Names @($script:current)) -eq 'e') 'Next skips what is
 Move-Shown -1; Check ((Get-Names @($script:current)) -eq 'd') 'Back too'
 
 # The downloads wait, and are sorted together.
-Drop '2' 'Gemini_1.png'; $script:openChat = 'icons/sheet_c'; Drop '3' 'Gemini_2.png'; $script:openChat = ''; Drop '1' 'Gemini_3.png'
+Drop '2' 'Gemini_1.png'; Click '0:c'; Drop '3' 'Gemini_2.png'; Drop '1' 'Gemini_3.png'
 Check ($script:tray.Count -eq 3 -and $btnSort.Text -eq 'Sort the downloads (3)') "three wait: $($btnSort.Text)"
 $dlg = New-SortWindow
-Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'bca') 'suggested by shape and by the open chat'
-Check ($script:cards[0].Note.Text -like 'Sheet b*Small*' -and $script:cards[1].Note.Text -like '*Known: its chat*' -and $script:cards[2].Note.Text -like '*A guess*') "notes: $($script:cards[0].Note.Text)"
+Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'bca') 'suggested by shape and by the click'
+Check ($script:cards[0].Note.Text -like 'Sheet b*Small*' -and $script:cards[1].Note.Text -like '*Known: Download*' -and $script:cards[2].Note.Text -like '*A guess*') "notes: $($script:cards[0].Note.Text)"
 $script:cards[2].Box.SelectedIndex = 2
 Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'bac') 'choosing another one''s name swaps the two'
 $script:cards[2].Box.SelectedIndex = 0
@@ -126,13 +130,13 @@ Check ((Get-Names @($script:current)) -eq 'c' -and (Get-Names (Get-ToSend)) -eq 
 
 # Downloads that come when the next chat is already open.
 Get-ChildItem -LiteralPath (Join-Path $Root 'art_source/gemini/icons') -Filter 'sheet_*' | Remove-Item
-$script:inGemini.Clear(); $script:tray.Clear(); $script:visits.Clear(); Update-Queue
+$script:inGemini.Clear(); $script:tray.Clear(); $script:clicks.Clear(); Update-Queue
 foreach ($n in 0, 3, 4) { $script:inGemini.Add([pscustomobject]@{ Target = $script:items[$n].Target; Line = $script:items[$n].Line; Filed = $false }) }
-$script:openChat = 'icons/sheet_e'; Watch-Chats; $script:openChat = 'icons/sheet_a'; Watch-Chats; Drop '1' 'Gemini_7.png'
-$script:openChat = 'icons/sheet_d'; Watch-Chats; Drop '3' 'Gemini_8.png'; Drop '1' 'Gemini_9.png'
-Check ((@($script:tray | ForEach-Object { $_.Chat -replace 'icons/sheet_', '' }) -join '') -eq 'ead') "each to its own chat, not the next: $(@($script:tray | ForEach-Object { $_.Chat }) -join ' ')"
+Click '0:e' $true 14; Click '0:a' $true 8; Drop '1' 'Gemini_7.png'; Click '0:d' $true 2; Drop '3' 'Gemini_8.png'; Drop '1' 'Gemini_9.png'
+Check ((@($script:tray | ForEach-Object { $_.Chat -replace '0:', '' }) -join '') -eq 'ead') "each to its own chat, not the next: $(@($script:tray | ForEach-Object { $_.Chat }) -join ' ')"
 $dlg = New-SortWindow
-Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'ead' -and $script:cards[0].Note.Text -like '*Probably*') "and said to be probable: $($script:cards[0].Note.Text)"
+Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'ead' -and $dlg.Text -like '*3 known*0 to look at*') "and all known: $($dlg.Text)"
+Check ($script:sortAsked.Controls.Count -eq 1) 'the attached picture is shown beside it'
 $dlg.Dispose()
 
 # The key itself: Windows' message for it reaches the queue (posted to the queue's own window, no key is pressed).

@@ -2419,7 +2419,8 @@ tools/paint_queue.ps1         the owner's painting window: the next Gemini pictu
                               and shows the next one (F8 or F7 if F9 is taken; Enter is the owner's; a pause between the two
                               pastes can be set). With one picture in Gemini its download is filed by itself; with several they
                               wait, and *Sort the downloads* shows them side by side, each with the picture it probably is (by
-                              the chats open in the last seconds before it came, else by shape, background and order), to correct and file all at once. A redo is
+                              the chat in which Download was clicked, in Chrome, Brave or Edge: green; else by its shape,
+                              background, number of pieces and likeness to the attached pictures: those come first, to look at), to correct and file all at once. A redo is
                               numbered _2, or for a figure sheet replaces the old one, kept in art_source/gemini/_replaced/.
                               Shape, size and flat background are checked against the prompt; a grid, and a flicker against
                               the first attachment. What is in Gemini and what waits is remembered on this PC
@@ -2428,6 +2429,9 @@ tools/paint_queue.ps1         the owner's painting window: the next Gemini pictu
                               Gemini gives large ones for a while, then only small ones.
                               -List prints the queue, -Show NAME a prompt as it is copied, -SelfTest checks the reading, the
                               checks and the filing (PAINT QUEUE TEST: PASSED)
+tools/paint_queue_watch.cs    the paint queue's eyes, compiled when its window opens: the clicks in Gemini's pages, each chat's
+                              address and picture, and what a picture looks like. What was clicked, suggested and corrected is in
+                              art_source/gemini/_paint_queue_log.txt (not in git)
 tools/paint_queue_window_test.ps1  checks the window itself (the paste key, the sorting, undo, the memory) on made-up files, with
                               no real key, clipboard or picture touched; -Pictures FOLDER draws the two windows (PAINT QUEUE
                               WINDOW TEST: PASSED)

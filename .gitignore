@@ -31,6 +31,7 @@ addons/nobodywho/
 art_source/gemini/_replaced/
 # ...and remembers here what is in Gemini, on this PC only
 art_source/gemini/_paint_queue_state.json*
+art_source/gemini/_paint_queue_log.txt*
 
 # Made and removed by tools/build_release.ps1 (step 40d)
 rules_version.txt

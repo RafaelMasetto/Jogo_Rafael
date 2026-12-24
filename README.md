@@ -2479,7 +2479,7 @@ tools/make_tall_sheet.gd        lays a big weapon's painted bare sheet (actions_
                               blade, as actions_bare.png: the room Gemini would not leave
 tools/sheet_to_png.gd           turns an actions sheet saved by hand from Gemini (its big JPEG, a WebP) into the 1344x756 PNG
                               the import reads, the background pure white again
-tools/figure_clips_sheet.gd     a picture of people's attack clips as the battle draws them, one row per RACE:SEX:WEAPON[:LEFT]
+tools/figure_clips_sheet.gd     a picture of people's attack clips as the battle draws them, one row per RACE:SEX:WEAPON[:LEFT[:CLIP]] (CLIP: an action, or guard)
                               (RACE:SEX:* for every weapon)
 tools/clip_layers_sheet.gd      a set's baked clip drawn from the layers named, to look at a set before all its parts are painted
 tools/sheet_rows.gd             one row cut from several actions sheets and stacked, to compare a set's weapons frame by frame
@@ -2765,7 +2765,10 @@ frame), and one with a **death** clip plays it and lies on its last frame instea
 `play_death()`); a shooter with one plays it before its missile flies (`play_shot()`: the spitting spider); the others lunge,
 shoot and topple as before. **A beast's own actions** (step 37) play clips of their own, twelve frames, when its look has them (the
 action's `motion` in `GameData.ACTIONS`): so far Hamstring for every wolf but the grey, the warg's Drag down, the black spider's Web and the spitting spider's
-Blinding spit; a look whose clip is not painted yet plays its bite. **People** (step 25): a paper-doll set may have Gemini's action clips (`attack_slash`,
+Blinding spit; a look whose clip is not painted yet plays its bite. **People's special moves** (step 25e, 2026-12-24) do too: `Paperdoll.SPECIAL_MOVES` names each action's clip by the
+weapon's kind (Ring the helm, the Headsman's cut, the Roundhouse, Hook shield, Break their nerve, Find the gap, Last kindness...), and `STRIKE_FRAMES` the frame it lands on, as painted; `SPECIAL_GUARDS`
+gives a stance its weapon's own guard (the sword's roof). An action plays its clip when all of the figure is painted for it, **the elf woman so far**, and the plain blow until then; a sheet baked later plays
+with nothing to change. The Roundhouse is one swing, striking each of them as it goes round. **People** (step 25): a paper-doll set may have Gemini's action clips (`attack_slash`,
 `attack_thrust`, `attack_heavy`, `attack_shoot`, `death`, painted as "the same sheet with only X added" and baked by
 `tools/import_figure_actions.gd` from `art_source/gemini/figures/<set>/`); a person plays their weapon's blow
 (`Paperdoll.attack_clip()`) and their death when every part of them is painted for it, so far the human man in any of his armour, legwear, boots and

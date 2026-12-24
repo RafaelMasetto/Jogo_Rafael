@@ -1544,6 +1544,30 @@ func _test_art() -> void:
 			var frames := Paperdoll._action_frames(elf_woman, "elf_female", Paperdoll._sets()["elf_female"], clip, 12)
 			_check(ResourceLoader.exists("res://assets/units/paperdoll/elf_female/anim/%s/%s.png" % [clip, own]) and frames.size() == 12
 				and (frames[6] as Image).get_data() != plain[clip], "an elf woman's %s swings its own picture in %s" % [id, clip])
+	# Step 25e (2026-12-24): each special move plays its own painted clip, landing on its own frame; the plain blow without one.
+	var move_sheets := []
+	for kind in Paperdoll.SPECIAL_MOVES:
+		_check(baked_clips.has(kind), "%s is a weapon's plain clip" % kind)
+		for id in Paperdoll.SPECIAL_MOVES[kind]:
+			_check(GameData.ACTIONS.has(id), "%s is an action" % id)
+			move_sheets.append(Paperdoll.SPECIAL_MOVES[kind][id])
+	move_sheets.append_array(Paperdoll.SPECIAL_GUARDS.values())
+	_check(move_sheets.all(func(clip): return baked_clips.has(clip)), "every special move has a sheet to be painted on")
+	var own_moves := {"war_maul": {"daze": 8, "break_their_nerve": 7}, "greatsword": {"overhead_cut": 9}, "war_axe": {"roundhouse": 5},
+		"axe": {"hook_shield": 10}, "club": {"daze": 8}, "flail": {"daze": 8}, "dagger": {"find_the_gap": 8, "last_kindness": 9}}
+	for weapon in own_moves:
+		elf_woman.set_gear("right_hand", weapon)
+		var moves_of := PixelArt.unit_animations(elf_woman, GameData.TEAM_PLAYER)
+		for id in own_moves[weapon]:
+			var move: Dictionary = moves_of.get(id, {})
+			_check(int(move.get("frames", 0)) == 12 and int(move.get("strike", 0)) == own_moves[weapon][id] and move.get("texture") != moves_of["attack"]["texture"],
+				"an elf woman's %s: %s has its own twelve frames and lands on frame %d" % [weapon, id, own_moves[weapon][id]])
+	elf_woman.set_gear("right_hand", "sword")
+	var fencer := PixelArt.unit_animations(elf_woman, GameData.TEAM_PLAYER)
+	_check(int(fencer.get("guard", {}).get("frames", 0)) == 12 and int(fencer.get("guard", {}).get("hold", 0)) == 4,
+		"her parry is painted: a guard whose last four frames are held")
+	_check(not fencer.has("false_blow"), "a move not painted yet has no clip (the plain blow plays)")
+	_check(not PixelArt.unit_animations(_armed("greatsword"), GameData.TEAM_PLAYER).has("overhead_cut"), "nor has a man, until his are painted")
 	# 2026-12-21: the cutters of sheets painted on white (tools/sheet_white.gd): the white round a figure goes, its colours
 	# stay, and the pale fringe a shrink leaves at its edge is cleared while a pale coloured pixel is kept.
 	var white_tool := preload("res://tools/sheet_white.gd")

@@ -3,8 +3,9 @@ extends SceneTree
 ## before keeping a set: one row per kit, its attack frames side by side, enlarged, on a light grey ground.
 ##
 ## Usage (from the project folder):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/figure_clips_sheet.gd -- OUT.png RACE:SEX:WEAPON[:LEFT] ...
-## e.g. dwarf:male:greatsword dwarf:male:spear:buckler human:female:war_axe; RACE:SEX:* for every weapon art once
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/figure_clips_sheet.gd -- OUT.png RACE:SEX:WEAPON[:LEFT[:CLIP]] ...
+## e.g. dwarf:male:greatsword dwarf:male:spear:buckler human:female:war_axe; RACE:SEX:* for every weapon art once;
+## CLIP is "attack" unless given: an action's own (elf:female:war_axe::roundhouse) or "guard"
 
 const SCALE := 3
 const GAP := 4
@@ -43,14 +44,15 @@ func _init() -> void:
 		c.set_gear("right_hand", p[2])
 		c.set_gear("left_hand", p[3] if p.size() > 3 else "")
 		var anims := Paperdoll.animations(c)
-		if not anims.has("attack"):
-			push_error("%s: no attack clip" % spec)
+		var clip := p[4] if p.size() > 4 else "attack"
+		if not anims.has(clip):
+			push_error("%s: no %s clip" % [spec, clip])
 			continue
-		var tex: Texture2D = anims["attack"]["texture"]
+		var tex: Texture2D = anims[clip]["texture"]
 		var img := tex.get_image()
 		img.convert(Image.FORMAT_RGBA8)
 		img.resize(img.get_width() * SCALE, img.get_height() * SCALE, Image.INTERPOLATE_NEAREST)
-		print("%s: %d frames" % [spec, int(anims["attack"]["frames"])])
+		print("%s: %d frames" % [spec, int(anims[clip]["frames"])])
 		rows.append(img)
 		width = maxi(width, img.get_width())
 		height += img.get_height() + GAP

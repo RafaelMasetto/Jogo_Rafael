@@ -4117,6 +4117,27 @@ func _test_sheet_b_poses(b: Battle) -> void:
 	_check(u.anim != "shield_punch", "without the clip, the shove plays the weapon's blow (or the lunge)")
 	u.play_hurt(false, true)
 	_check(u.anim == "hit" or not u._anims.has("hit"), "... and the shoved recoils as before")
+	# Step 25e: an action plays its own clip when the figure has it, the plain blow otherwise; it lands on its own frame.
+	_check(u.move_of("roundhouse") == "attack" and u.move_of("") == "attack", "no clip of its own: the plain blow")
+	var clip: Dictionary = (u._anims["idle"] as Dictionary).duplicate()
+	clip["frames"] = 12
+	clip["time"] = 0.05
+	_check(is_equal_approx(BattleUnit.strike_time(clip), 0.3), "a blow lands halfway through its clip")
+	clip["strike"] = 5
+	_check(is_equal_approx(BattleUnit.strike_time(clip), 0.2), "... or on the frame it is painted to")
+	u._anims = u._anims.duplicate()
+	u._anims["roundhouse"] = clip
+	_check(u.move_of("roundhouse") == "roundhouse", "an action with a clip plays it")
+	u.begin_sweep("roundhouse")
+	u.lunge(foe.position, u.move_of("roundhouse"))
+	u._process(0.15)
+	var swept := u._anim_clock
+	u.lunge(foe.position, u.move_of("roundhouse"))
+	_check(u.anim == "roundhouse" and u._anim_clock == swept and swept > 0.0, "the Roundhouse is one swing: the next enemy does not begin it again")
+	u.end_sweep()
+	u.lunge(foe.position, u.move_of("roundhouse"))
+	_check(u._anim_clock == 0.0, "... and the next Roundhouse begins anew")
+	u._anims = bare_anims
 	for id in GameData.ACTIONS:
 		var a: Dictionary = GameData.ACTIONS[id]
 		if a.has("motion") and str(GameData.ACTIONS.get(a["motion"], {}).get("motion", "")) == a["motion"]:

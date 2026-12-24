@@ -5577,10 +5577,10 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 
 	if w["ranged"] and not a.get("no_damage", false):  # (a bowman throws a net or dirt with the hand)
 		attacker.face_towards(target.position)
-		await attacker.play_shot(str(a.get("motion", "attack")))  # step 23d: a figure with its own clip (the spitting spider) rears up first
+		await attacker.play_shot(str(a.get("motion", attacker.move_of(action))))  # step 23d: a figure with its own clip (the spitting spider) rears up first
 		await _shoot_arrow(attacker, target)
 	else:
-		await attacker.lunge(target.position, str(a.get("motion", "attack")))
+		await attacker.lunge(target.position, str(a.get("motion", attacker.move_of(action))))  # step 25e: a special move's own clip
 		attacker.recover()
 
 	var who := _name_bb(attacker)
@@ -5665,7 +5665,10 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			_role_on_hit(attacker, target, w["ranged"], free)
 			await _carry_through(attacker, hand)
 		else:
-			await target.play_hurt(heavy, bool(a.get("throws_back", false)))
+			if attacker.sweeping:  # step 25e: the swing goes on round while the struck recoil
+				target.play_hurt(heavy, bool(a.get("throws_back", false)))
+			else:
+				await target.play_hurt(heavy, bool(a.get("throws_back", false)))
 			await mech.royal_flight(target)  # step 38h
 			_mastery_on_hit(attacker, target, hand)
 			var effect := str(a.get("on_hit", ""))
@@ -5682,7 +5685,10 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		_float_text(target, tr("Miss!"), Color(0.85, 0.85, 0.85))
 		_wear_shield(target)  # step 20a-2
 		hud.log_message(tr("%s misses %s (%d%%, rolled %d).") % [who, whom, chance, roll])
-		await target.play_miss()
+		if attacker.sweeping:
+			target.play_miss()
+		else:
+			await target.play_miss()
 		if not w["ranged"]:
 			_read(target)  # step 18c
 			_run_ragged(target, attacker)  # step 18f
@@ -7613,6 +7619,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			_float_text(u, tr(str(a["name"])) + "!", Color(1.0, 0.82, 0.45), 26.0)
 			hud.log_message(tr("%s uses %s.") % [_name_bb(u), "[color=#f0d070]%s[/color]" % GameData.action_name(id)])
 			if a["kind"] == "around":
+				u.begin_sweep(id)  # step 25e
 				for e in ability_targets(u, id):
 					if units.has(e) and e.is_alive() and u.is_alive() and BattleGrid.manhattan(e.cell, u.cell) == 1:
 						if id == "whirl_of_steel":  # step 18d: one weapon, then the other
@@ -7621,6 +7628,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 								await _blow_with(u, e, "left_hand", false, id)
 						else:
 							await _resolve_attack(u, e, false, 0, id)
+				u.end_sweep()
 			elif a["kind"] == "area":
 				for e in area_targets(u, cell):
 					if units.has(e) and e.is_alive() and u.is_alive():

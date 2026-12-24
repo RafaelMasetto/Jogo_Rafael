@@ -271,11 +271,12 @@ static func animations(c: Combatant) -> Dictionary:
 	# Step 25: the attack of their weapon's family and the death, when every part of them is drawn for it; step 27: sheet
 	# B's guard (one hand or two), brace, shield punch and thrown back, the same way.
 	var holds := {}
-	for pair in action_clips(c):
+	var strikes := {}
+	for pair in action_clips(c) + special_moves(c):
 		# The blow tries its clips in turn (a spear's sheet C thrust, then sheet A's): the first drawn for all of them.
 		var clip := ""
 		var frames: Array = []
-		for candidate in (attack_clips(c) if pair[0] == "attack" else (DEATH_CLIPS if pair[0] == "death" else [pair[1]])):
+		for candidate in (attack_clips(c) if pair[0] == "attack" else (DEATH_CLIPS if pair[0] == "death" else (guard_clips(c) if pair[0] == "guard" else [pair[1]]))):
 			if not bool(anims.get(candidate, {}).get("gemini", false)):
 				continue
 			frames = _action_frames(c, set_id, info, candidate, int(anims[candidate]["frames"]))
@@ -290,6 +291,8 @@ static func animations(c: Combatant) -> Dictionary:
 		times[pair[0]] = float(anims[clip]["time"])
 		if int(anims[clip].get("hold", 0)) > 0:
 			holds[pair[0]] = int(anims[clip]["hold"])
+		if STRIKE_FRAMES.has(clip):
+			strikes[pair[0]] = int(STRIKE_FRAMES[clip])
 	var crop := _crop(used, info, figure.get_width())
 	var animated := {}
 	for anim in anim_images:
@@ -299,6 +302,8 @@ static func animations(c: Combatant) -> Dictionary:
 		animated[anim] = {"texture": _texture(_side_by_side(cropped)), "frames": cropped.size(), "time": times[anim]}
 		if holds.has(anim):
 			animated[anim]["hold"] = holds[anim]  # step 27: a stance's last frames, looped while it lasts
+		if strikes.has(anim):
+			animated[anim]["strike"] = strikes[anim]  # step 25e: the frame a special move lands on
 	_cache[key] = animated
 	return animated
 
@@ -388,6 +393,44 @@ static func twelve_clip(c: Combatant) -> String:
 		"thrown":
 			return "throw_flick" if art in FLICKED_ART else "throw_over"
 	return "punch"
+
+
+## Step 25e (2026-12-24): the special moves, each action its own painted clip: the weapon's plain clip (twelve_clip) -> action
+## -> clip. An action plays its clip when every part of the figure is painted for it, and the plain blow until then. A clip
+## named here and not painted yet waits for its sheet (figures_12frame_plan.md): once baked, it plays with nothing to change.
+const SPECIAL_MOVES := {
+	"sword_slash": {"false_blow": "sword_feint"},
+	"greatsword_slash": {"overhead_cut": "greatsword_headsman"},
+	"axe_chop": {"hook_shield": "axe_hook", "make_kindling": "axe_kindling"},
+	"greataxe_strike": {"roundhouse": "greataxe_roundhouse", "make_kindling": "greataxe_kindling"},
+	"mace_bash": {"daze": "mace_daze", "break_their_nerve": "mace_nerve"},
+	"flail_bash": {"daze": "flail_daze"},
+	"maul_bash": {"daze": "maul_daze", "break_their_nerve": "maul_nerve"},
+	"dagger_stab": {"find_the_gap": "dagger_gap", "last_kindness": "dagger_kindness"},
+	"spear_thrust": {"stake_down": "spear_stake"},
+	"spear_thrust_two": {"stake_down": "spear_stake_two", "sweep": "spear_sweep"},
+	"bow_shoot": {"rain_of_arrows": "bow_rain"},
+}
+## The guard a weapon's own way of fighting takes in a stance, before sheet B's.
+const SPECIAL_GUARDS := {"sword_slash": "sword_parry", "greatsword_slash": "greatsword_parry",
+	"spear_thrust": "spear_brace", "spear_thrust_two": "spear_brace"}
+## The frame (from 1) a special move lands on, as its painting's prompt says (figures_12_prompts.ps1); halfway for the rest.
+## The roundhouse meets the first of them on its fifth and sweeps on round.
+const STRIKE_FRAMES := {"greatsword_headsman": 9, "axe_hook": 10, "greataxe_roundhouse": 5, "mace_daze": 8, "flail_daze": 8,
+	"maul_daze": 8, "maul_nerve": 7, "dagger_gap": 8, "dagger_kindness": 9}
+
+
+## The special moves of the weapon in their right hand: [action, clip] pairs.
+static func special_moves(c: Combatant) -> Array:
+	var moves: Dictionary = SPECIAL_MOVES.get(twelve_clip(c), {})
+	return moves.keys().map(func(id): return [id, moves[id]])
+
+
+## The clips of a person's guard, the best first: their weapon's own, then sheet B's.
+static func guard_clips(c: Combatant) -> Array:
+	var own := str(SPECIAL_GUARDS.get(twelve_clip(c), ""))
+	var old: Array = action_clips(c).filter(func(p): return p[0] == "guard").map(func(p): return p[1])
+	return old if own == "" else [own] + old
 
 
 ## Step 25: the frames of one of Gemini's action clips for this person (on the canvas with MARGIN, like _figure()'s):

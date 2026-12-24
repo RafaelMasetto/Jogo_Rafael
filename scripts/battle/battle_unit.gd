@@ -996,6 +996,12 @@ var _blow_clip := ""
 ## The blow, in two beats: a wind-up (a step back, leaning away) and the strike (a quick lunge, leaning in).
 ## The hit is decided when it returns; then recover() follows through and settles back into the stance.
 func lunge(target_pos: Vector2, motion := "attack") -> void:
+	if sweeping and _blow_clip != "":
+		# Step 25e: one swing all the way round: it goes on to the next of them, not begun again for each.
+		var on := create_tween()
+		on.tween_interval(SWEEP_BEAT)
+		await on.finished
+		return
 	face_towards(target_pos)
 	# Step 23d: a figure with a blow of its own (the dire wolf's bite) plays it; the blow lands on its middle frame. Step 27:
 	# an action with a motion of its own (the Shield shove's punch) plays that when the figure has it.
@@ -1006,7 +1012,7 @@ func lunge(target_pos: Vector2, motion := "attack") -> void:
 		_blow_clip = motion
 		var a: Dictionary = _anims[motion]
 		var wait := create_tween()
-		wait.tween_interval(float(a["time"]) * int(a["frames"]) / 2.0)
+		wait.tween_interval(strike_time(a))
 		await wait.finished
 		return
 	_strike_dir = (target_pos - position).normalized()
@@ -1031,13 +1037,38 @@ func play_shot(motion := "attack") -> void:
 		return
 	var a: Dictionary = _anims[motion]
 	var wait := create_tween()
-	wait.tween_interval(float(a["time"]) * int(a["frames"]) / 2.0)
+	wait.tween_interval(strike_time(a))
 	await wait.finished
+
+
+## Step 25e: how long a blow's clip runs before it lands: up to its "strike" frame (Paperdoll.STRIKE_FRAMES), halfway without.
+static func strike_time(a: Dictionary) -> float:
+	return float(a["time"]) * (int(a["strike"]) - 1 if a.has("strike") else int(a["frames"]) / 2.0)
+
+
+## Step 25e: the clip an action's blow plays: its own when this figure is painted for it (Paperdoll.SPECIAL_MOVES), else "attack".
+func move_of(action: String) -> String:
+	return action if action != "" and _anims.has(action) else "attack"
+
+
+## Step 25e: an action that strikes all those around it, in one swing of its own (the Roundhouse): begun before the first blow,
+## over after the last. Whoever has no such clip strikes each of them as before.
+const SWEEP_BEAT := 0.1
+var sweeping := false
+
+
+func begin_sweep(action: String) -> void:
+	_blow_clip = ""
+	sweeping = move_of(action) == action
+
+
+func end_sweep() -> void:
+	sweeping = false
 
 
 ## After the blow: a follow-through a little past the lunge, then back into the stance with a small settle.
 func recover() -> void:
-	if _blow_clip != "" and anim == _blow_clip:
+	if _blow_clip != "" and (anim == _blow_clip or sweeping):
 		return  # its own clip carries it back into the stance
 	var t := create_tween().set_parallel(true)
 	t.tween_property(sprite, "position", _rest() + _strike_dir * (LUNGE + 4.0), 0.05)
@@ -1151,7 +1182,11 @@ func play_miss() -> void:
 	var clip := miss_clip()
 	if clip != "":
 		play_anim(clip)
-		_anim_end = REACTION_FRAMES
+		var a: Dictionary = _anims[clip]
+		# Step 25e: a painted guard of twelve frames parries from where the blade goes up, into the held roof.
+		var from := maxi(0, int(a["frames"]) - int(a.get("hold", 0)) - REACTION_FRAMES) if int(a["frames"]) >= 12 else 0
+		_anim_clock = float(a["time"]) * from
+		_anim_end = from + REACTION_FRAMES
 		var wait := create_tween()
 		wait.tween_interval(float(_anims[clip]["time"]) * REACTION_FRAMES)
 		await wait.finished

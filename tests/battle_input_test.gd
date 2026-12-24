@@ -1768,8 +1768,86 @@ func _test_fighting_styles() -> void:
 	await _test_role_skills(us, other)
 	await _test_origin_skills(us)
 	await _test_origin_actions(us)
+	await _test_special_moves(us)
 	_battle.queue_free()
 	await get_tree().process_frame
+
+
+## Step 25e: the elf woman's special moves in a battle: each plays its own painted clip and wounds on the frame it lands on;
+## the Roundhouse strikes both beside her in one swing; a parry holds the sword's painted roof.
+func _test_special_moves(us: BattleUnit) -> void:
+	var foes: Array = _battle.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.is_alive()).slice(0, 2)
+	if foes.size() < 2:
+		foes.append(_battle.mech.summon("raider", GameData.TEAM_ENEMY, Vector2i(9, 9)))
+	for u in _battle.units:
+		if u != us and not foes.has(u):
+			_place(u, Vector2i(18, 1 + _battle.units.find(u) % 8))
+	var speed := Engine.time_scale
+	Engine.time_scale = 1.5
+	us.data.race_id = "elf"
+	us.data.sex = "female"
+	us.data.hair_look = 0
+	for kit in [["left_hand", ""], ["chest", "gambeson"], ["legs", "wool_trousers"], ["feet", "leather_boots"], ["head", ""], ["hands", ""]]:
+		us.data.set_gear(kit[0], kit[1])
+	us.data.traits = []
+	us.data.melee_skill = 400
+	us.held_by = null
+	us.rooted = false
+	var seen := []  # [clip, whether it began anew]
+	var at := {"anim": "", "clock": 0.0, "wound": -1, "other": 0, "hp": 0}
+	var watch := func() -> void:
+		if us.anim != at["anim"] or (us.anim != "idle" and us._anim_clock < at["clock"]):
+			seen.append(us.anim)
+		at["anim"] = us.anim
+		at["clock"] = us._anim_clock
+		if at["wound"] < 0 and foes[0].data.hp < at["hp"]:
+			at["wound"] = us.sprite.frame + 1
+		if at["other"] == 0 and foes[1].data.hp < at["hp"]:
+			at["other"] = us.sprite.frame + 1 if us.anim == "roundhouse" else -1
+	get_tree().process_frame.connect(watch)
+	for t in [["war_axe", "roundhouse", 5], ["greatsword", "overhead_cut", 9], ["war_maul", "daze", 8], ["war_maul", "break_their_nerve", 7],
+			["axe", "hook_shield", 10], ["club", "daze", 8], ["dagger", "find_the_gap", 8], ["dagger", "last_kindness", 9]]:
+		us.data.set_gear("right_hand", t[0])
+		us.data.skills = [t[1]] if ["break_their_nerve", "last_kindness"].has(t[1]) else []
+		us.refresh_look()
+		_place(us, Vector2i(6, 6))
+		_place(foes[0], Vector2i(7, 6))
+		_place(foes[1], Vector2i(5, 6))
+		for tries in 8:  # (a blow may miss)
+			us.ap = us.data.max_ap
+			us.fatigue = 0
+			us.cooldowns = {}
+			for f in foes:
+				f.data.max_hp = 500
+				f.data.hp = 500
+			seen.clear()
+			at["wound"] = -1
+			at["other"] = 0
+			at["hp"] = 500
+			await _battle.use_ability(us, t[1], null if t[1] == "roundhouse" else foes[0])
+			if at["wound"] >= 0 and (at["other"] != 0 or t[1] != "roundhouse"):
+				break
+		if t[1] == "roundhouse":
+			_check(seen.count("roundhouse") == 1 and not seen.has("attack") and mini(at["wound"], at["other"]) in [4, 5, 6] and maxi(at["wound"], at["other"]) in [6, 7, 8, 9],
+				"the Roundhouse is one swing: both are wounded as it goes round, on frames %d and %d (%s)" % [at["wound"], at["other"], str(seen)])
+			continue
+		_check(seen.count(t[1]) == 1 and not seen.has("attack"), "%s with a %s: her own move, once (%s)" % [t[1], t[0], str(seen)])
+		_check(absi(int(at["wound"]) - int(t[2])) <= 1, "... and it wounds as it lands, on frame %d (%d)" % [t[2], at["wound"]])
+	get_tree().process_frame.disconnect(watch)
+	us.data.skills = []
+	us.data.set_gear("right_hand", "sword")
+	us.refresh_look()
+	us.ap = us.data.max_ap
+	us.fatigue = 0
+	us.cooldowns = {}
+	await _battle.use_ability(us, "parry")
+	await get_tree().create_timer(1.0).timeout
+	_check(us.parrying and us.anim == "guard" and us.sprite.frame >= 8, "her parry holds the sword over her head (%s %d)" % [us.anim, us.sprite.frame])
+	us.play_miss()
+	_check(us.anim == "guard" and us.sprite.hframes == 12 and us._anim_end == 8, "a blow parried plays the blade going up")
+	await get_tree().create_timer(0.5).timeout
+	_check(us.anim == "guard" and us.sprite.frame >= 8, "... and back into the held guard")
+	Engine.time_scale = speed
 
 
 ## Step 18e: the skills' actions, some picked and clicked as the player does.

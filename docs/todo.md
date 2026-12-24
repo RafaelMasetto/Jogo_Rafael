@@ -54,7 +54,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Also written and in the queue** (2026-12-22): the five events about supplies, which were never in the queue (`event_pictures_supplies_prompts.md`); Shake awake's icon; the elf woman's sheets
   10 to 12 (the death and the punch, the bows, the crossbow: 31 pictures). **Still with no action clips at all**: the winged, the orcs, the goblins, the skeleton and the draugr (they lunge and topple);
   the orcs and goblins wait for the owner's word on their new bodies. The queue's four *repair* lines (the elf woman's bare sheets) were painted long ago: it always shows a repair.
-  **Not wired yet**: ten of her painted clips no action plays (parry, hook shield, ring the helm...).
+  **Her ten special moves play in the game** (step 25e, 2026-12-24, see *Done*).
 
 - **Step 36, hiding and surprise in battle, is done** (2026-12-22, `docs/hiding_and_surprise.md`, save version 65): lying low, the first blow, the
   bands' ambushes, the camp at night, the company's own ambush, the balance. Lie low's icon is painted and in; *Shake awake* has none, its button shows its name. **Worth a look in play**: whether a turn spent
@@ -620,6 +620,14 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+
+- **Step 25e, the special moves play their own animations** (2026-12-24, no new save version). The ten the owner painted for the elf woman and no action played: the sword's parry, Hook shield, the Headsman's cut, the Roundhouse, Ring the helm (mace, flail, maul), Break their nerve (maul), Find the gap, Last kindness.
+  - **In the code**: `Paperdoll.SPECIAL_MOVES` (weapon's kind -> action -> clip), `SPECIAL_GUARDS` (a stance's own guard) and `STRIKE_FRAMES` (the frame a blow lands on, as its prompt says; halfway for the rest). An action plays its clip when all of the figure is painted for it, the plain blow until then: **a weapon's sheet baked later plays with nothing to change**
+    (those of the plan on weapon sheets are named already: make kindling, stake down, the sweep, the rain of arrows, the feint, the other guards). The sheets with no weapon on them (`shield/`, `freehand/`, `tricks/`, `voice/`, `care/`) and the riposte still need wiring.
+  - The Roundhouse is one swing: both beside her are struck as it goes round, their recoil no longer waited for (`BattleUnit.begin_sweep`).
+  - `tools/figure_clips_sheet.gd` draws any move (`elf:female:war_axe::roundhouse`).
+  - Tests: `battle_input_test` (`_test_special_moves`) orders eight of them in a battle and watches the clip and the frame it wounds on, and the parry's held guard. All nine pass (save 59, progression 13389, combat 3541, world 6129, factions 8432, translation 21019, contracts 3103, battle input 550, coop 637).
+  - **Worth a look in play**: whether the parry's held roof looks right for a whole turn, whether Hook shield's wound, on its tenth frame, comes too late.
 
 - **Art: a tavern and a market for every region, and the animals' emblems** (2026-12-24, no new save version). Six taverns and six markets, each with the peoples who live there, in place of the one tavern and the one market the whole world shared; fourteen branches of the animals' and their handlers' skills show an emblem of their own instead of the same paw.
   - **In the code**: `PlacePictures.regional`: the region's own picture, or the plain one if there is none. The market's picture is 150 high instead of 120, as the shops', for its people to be seen.

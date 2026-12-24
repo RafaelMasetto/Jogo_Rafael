@@ -11233,9 +11233,6 @@ msgstr "Torque de ferro"
 msgid "Gilded ring"
 msgstr "Anel dourado"
 
-msgid "Masterwork: sold only in cities and castles from Hard times on (in towns too in Dark times), and worn by the deadly and legendary warbands."
-msgstr "Obra-prima: vendida só em cidades e castelos a partir dos Tempos difíceis (também em vilas nos Tempos sombrios), e usada pelos bandos mortais e lendários."
-
 # Step 23c: named pieces.
 
 msgid "Mercy of Saint Ilse"
@@ -13671,12 +13668,6 @@ msgstr "Grau: %s, %d de %d (%s). Cada grau acima é um passo claro: %s"
 msgid "Sold in every market."
 msgstr "Vendida em todo mercado."
 
-msgid "Sold in the markets of towns, cities and castles."
-msgstr "Vendida nos mercados de vilas, cidades e castelos."
-
-msgid "Sold in the markets of towns, cities and castles, most often in cities and castles."
-msgstr "Vendida nos mercados de vilas, cidades e castelos, mais vezes em cidades e castelos."
-
 msgid "Next up its path: %s (%s)."
 msgstr "A seguinte no seu caminho: %s (%s)."
 
@@ -15415,13 +15406,6 @@ msgstr "Duas vezes por batalha, um golpe que romperia a armadura que atinge (cab
 
 msgid "Rhythm: a skill of the Light armor branch (tier 2). Every attack that misses them adds a beat, up to 5; each beat is +3 to both Defenses, times how much of the Light band their Load is in. An attack that lands on them ends it. The longer they go untouched, the harder they are to touch."
 msgstr "Ritmo: uma habilidade do ramo de armadura leve (estágio 2). Cada ataque que erra soma uma batida, até 5; cada batida dá +3 nas duas Defesas, vezes o quanto da faixa leve a sua Carga ocupa. Um ataque que acerta acaba com ele. Quanto mais tempo ficam sem ser tocados, mais difíceis de tocar."
-
-#: step 35c (armor priced by what it gives)
-msgid "Heavy body armor: sold only in the markets of cities and castles."
-msgstr "Armadura de corpo pesada: vendida só nos mercados de cidades e castelos."
-
-msgid "Masterwork: sold only in cities and castles, from Hard times on, and worn by the deadly and legendary warbands."
-msgstr "Obra-prima: vendida só em cidades e castelos a partir dos Tempos difíceis, e usada pelos bandos mortais e lendários."
 
 msgid "Armor is worth what it gives: its points (%d), each dearer on a heavier piece, and more if it tires little."
 msgstr "Uma armadura vale o que dá: seus pontos (%d), cada um mais caro numa peça mais pesada, e mais se cansa pouco."
@@ -20477,3 +20461,55 @@ msgstr "Vida %d/%d"
 #: scripts/ui/battle_hud.gd
 msgid "injured"
 msgstr "com ferimento"
+
+#: scripts/world/facilities.gd
+msgid "Weaponsmith: swords, axes, maces, daggers, spears and polearms, of Quality and better; the richer the settlement, the better. Mends nothing."
+msgstr "Armeiro: espadas, machados, maças, adagas, lanças e armas de haste, de Qualidade para cima; quanto mais rico o povoado, melhores. Não conserta nada."
+
+#: scripts/world/facilities.gd
+msgid "Armourer: mail, plate, helmets and shields, of Quality and better; the richer the settlement, the better. Heavy body armor in cities and castles only. Mends nothing."
+msgstr "Couraceiro: malha, placas, elmos e escudos, de Qualidade para cima; quanto mais rico o povoado, melhores. Armadura pesada de corpo só em cidades e castelos. Não conserta nada."
+
+#: scripts/world/facilities.gd
+msgid "Leatherworker: gambesons, leather armor, boots, gloves and leggings, Common and better; the richer the settlement, the better."
+msgstr "Coureiro: gibões, armaduras de couro, botas, luvas e perneiras, Comuns para cima; quanto mais rico o povoado, melhores."
+
+#: scripts/world/facilities.gd
+msgid "Bowyer: bows, crossbows, javelins and throwing axes, Common and better, and always the great quivers; the richer the settlement, the better."
+msgstr "Arqueiro-mestre: arcos, bestas, dardos e machados de arremesso, Comuns para cima, e sempre as aljavas grandes; quanto mais rico o povoado, melhores."
+
+#: scripts/world/facilities.gd
+msgid "Masterwork: sold from Hard times on, by castles' quartermasters and, in rich settlements, by the %s; worn by the deadly and legendary warbands."
+msgstr "Obra-prima: vendida a partir dos Tempos difíceis, pelas Intendências dos castelos e, em povoados ricos, pelo %s; usada pelos bandos mortais e lendários."
+
+#: scripts/world/facilities.gd
+msgid "Masterwork: sold only by castles' quartermasters, from Hard times on, and worn by the deadly and legendary warbands."
+msgstr "Obra-prima: vendida só pelas Intendências dos castelos, a partir dos Tempos difíceis, e usada pelos bandos mortais e lendários."
+
+#: scripts/world/facilities.gd
+msgid "Sold now and then by castles' quartermasters."
+msgstr "Vendido de vez em quando pelas Intendências dos castelos."
+
+#: scripts/world/facilities.gd
+msgid "Heavy body armor: sold only by the armourers of cities and castles, and by quartermasters."
+msgstr "Armadura pesada de corpo: vendida só pelos couraceiros de cidades e castelos, e pelas Intendências."
+
+#: scripts/world/facilities.gd
+msgid "Sold by the %s and by castles' quartermasters; hardly ever in a market."
+msgstr "Vendido pelo %s e pelas Intendências dos castelos; quase nunca num mercado."
+
+#: scripts/world/facilities.gd
+msgid "Sold by the %s where the settlement is well off or rich, and by castles' quartermasters."
+msgstr "Vendido pelo %s onde o povoado é próspero ou rico, e pelas Intendências dos castelos."
+
+#: scripts/world/facilities.gd
+msgid "Gold: %d   ·   Buys only what is of its trade, at half price."
+msgstr "Ouro: %d   ·   Compra só o que é do seu ofício, pela metade do preço."
+
+#: scripts/world/facilities.gd
+msgid "Nothing of this trade in your stash."
+msgstr "Nada deste ofício na sua bagagem."
+
+#: scripts/world/facilities.gd
+msgid "A rare find for a common market: %s times what a shop would ask."
+msgstr "Um achado raro para um mercado comum: %s vezes o que uma loja pediria."

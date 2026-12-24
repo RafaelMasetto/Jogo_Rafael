@@ -5083,10 +5083,10 @@ static func item_details(id: String) -> String:
 		lines.append(fit_tip(id))
 	if is_late(id) and maker != "":
 		lines.append(Loc.t("Their legendary grade: only their deadly and legendary warbands carry it."))
-	elif is_late(id) and is_heavy_body(id):  # step 35c
-		lines.append(Loc.t("Masterwork: sold only in cities and castles, from Hard times on, and worn by the deadly and legendary warbands."))
-	elif is_late(id):  # step 23b
-		lines.append(Loc.t("Masterwork: sold only in cities and castles from Hard times on (in towns too in Dark times), and worn by the deadly and legendary warbands."))
+	elif is_late(id):  # step 23b; step 42b
+		var who := Facilities.trade_of(id)
+		lines.append(Loc.t("Masterwork: sold from Hard times on, by castles' quartermasters and, in rich settlements, by the %s; worn by the deadly and legendary warbands.") % Facilities.name_of(who).to_lower() if who != "" \
+			else Loc.t("Masterwork: sold only by castles' quartermasters, from Hard times on, and worn by the deadly and legendary warbands."))
 	return "\n".join(lines)
 
 
@@ -5132,6 +5132,16 @@ static func item_compare(id: String, worn_id: String) -> String:
 ## Seldom in a market and never in a village's (the accessories).
 static func is_rare(id: String) -> bool:
 	return bool(item(id).get("rare", false))
+
+
+static var _for_sale: Array = []
+
+
+## Step 42b: every piece of gear somebody may sell: neither fangs, everyday clothes, what only the field gives, nor quivers.
+static func gear_for_sale() -> Array:
+	if _for_sale.is_empty():
+		_for_sale = (WEAPONS.keys() + ARMORS.keys()).filter(func(id): return not is_natural(id) and not is_loot_only(id) and not is_basic(id) and item_ammo(id) == "")
+	return _for_sale
 
 
 ## Faction gear: comes only from the battlefield, never from a market.
@@ -5309,17 +5319,17 @@ static func grade_tip(id: String) -> String:
 	var text := Loc.t("Grade: %s, %d of %d (%s). Each grade up is a clear step: %s") \
 		% [grade_name(grade), GRADES.find(grade) + 1, GRADES.size(), ", ".join(names), step]
 	if is_rare(id) and not is_loot_only(id) and not is_late(id):  # step 33e: the accessories
-		text += " " + Loc.t("Sold now and then in towns, cities and castles.")
+		text += " " + (Loc.t("Sold now and then in towns, cities and castles.") if grade == "common" else Loc.t("Sold now and then by castles' quartermasters."))
 	elif is_heavy_body(id) and not is_loot_only(id) and not is_late(id):  # step 35c
-		text += " " + Loc.t("Heavy body armor: sold only in the markets of cities and castles.")
+		text += " " + Loc.t("Heavy body armor: sold only by the armourers of cities and castles, and by quartermasters.")
 	elif not is_loot_only(id) and not is_late(id):
 		match grade:
 			"common":
 				text += " " + Loc.t("Sold in every market.")
 			"quality":
-				text += " " + Loc.t("Sold in the markets of towns, cities and castles.")
+				text += " " + Loc.t("Sold by the %s and by castles' quartermasters; hardly ever in a market.") % Facilities.name_of(Facilities.trade_of(id)).to_lower()
 			"professional":
-				text += " " + Loc.t("Sold in the markets of towns, cities and castles, most often in cities and castles.")
+				text += " " + Loc.t("Sold by the %s where the settlement is well off or rich, and by castles' quartermasters.") % Facilities.name_of(Facilities.trade_of(id)).to_lower()
 	var next := next_on_path(id)
 	if next != "":
 		text += " " + Loc.t("Next up its path: %s (%s).") % [item_name(next), grade_name(item_grade(next))]

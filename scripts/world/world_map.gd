@@ -158,6 +158,8 @@ func _ready() -> void:
 		if Game.open_place != "":  # --open-place=ID (step 42a)
 			if Game.open_place == "kennel" and town.kennel.is_empty():
 				town.refresh_kennel(Game.rng, Game.day())  # step 43a: it was built a moment ago
+			if Facilities.TRADES.has(Game.open_place) and town.wares_of(Game.open_place).is_empty():
+				town.refresh_shop(Game.open_place, Game.rng, Game.day(), 0)  # step 42b
 			hud.show_place(town, Game.open_place)
 		if Game.open_menu == "market":
 			Game.open_menu = ""

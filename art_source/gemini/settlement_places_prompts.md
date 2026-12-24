@@ -8,7 +8,7 @@ wide picture at the top of each place's own page. The owner paints them by hand 
 |---|---|
 | Icon sheet A (3x3) | tavern, inn, market / smith, surgeon, weaponsmith / armourer, leatherworker, bowyer |
 | Icon sheet B (4x3) | church, bathhouse, alchemist, training_ground / kennel, stables, trophy_house, merchants_hall / goldsmith, fighting_pit, quartermaster, contract board (spare) |
-| Pictures, now | the inn, the smith, the surgeon. The other places' come with the step that builds each |
+| Pictures, now | the inn, the smith, the surgeon (**painted and in**, 2026-12-23, with icon sheet A); the four arms shops (42b, at the end of this file). The other places' come with the step that builds each |
 
 If a grid comes out uneven: *"Redo it as an exact grid of equal square cells filling the whole picture, every icon centred in its own cell and not touching the edges."* One icon wrong: ask for that
 cell again by its number.
@@ -151,3 +151,68 @@ cell again by its number.
 > face, as she was taught. On the table beside them, in true size, laid out on a cloth in exact order: a bone saw, three knives, tongs, a coil of gut in a dish, a jug, a bowl with a little red water. On the shelf behind, a row of clay
 > jars with cloth lids, and at its end, dusted and quite forgotten, a stuffed heron. The light is cold and clean and shows everything; the only warm colour in the room is the blood and the man's flushed neck.
 > It must **not** look like: a torture chamber, a butcher's shop, a madman's laboratory, a field tent; no severed limbs, no skeletons, no grinning, no plague mask, no gore beyond the one cut.
+
+# The arms shops (step 42b): four pictures
+
+The windows of the weaponsmith, the armourer, the leatherworker and the bowyer. **They show a slimmer strip than the other places** (six times as wide as it is high, against three and a half), so these four are painted **from close by**: the shopkeeper from the
+chest up, large, and the goods at the height of their hands and face. Until they are in, the shops show the market's picture. Cut as the others, by `tools\cut_places.ps1`, into `assets/illustrations/places/place_<id>.jpg`.
+
+<!-- paint-style: shop picture style -->
+> A wide 16:9 painted illustration for a grim, low-fantasy mercenary game, in exactly the same painting style, palette and light as the first attached picture. Painted style: detailed but restrained, clear shapes, a dark outline round people and things,
+> visible brushwork, a clear light side and shadow side, deep shadows. Dark, muted, weathered colours: soot, mud, dark timber, wet grey stone, worn iron, dull brass; deep red only for blood. Grim, bleak, weathered, crooked, lived in; nothing lush, bright,
+> cheerful or heroic. A plain, worn medieval world, no magic. **We stand close, at the counter**: people are seen from the chest up and are large. **The game shows only a very slim strip across the middle**, about a quarter of the picture's height: every
+> face, every hand and every thing that tells the trade lies side by side **between three eighths and five eighths of the height**; above that there is only dim wall, rafters and hanging shapes, below it only the counter's front and shadow, nothing that would be
+> missed. The scene is told from left to right, like a frieze. Things have their true size against the hands and faces beside them. No text, no letters, no price marks, no signs with writing, no borders, no frames.
+
+## The weaponsmith
+
+<!-- paint: art_source/gemini/places/place_weaponsmith.png | attach: art_source/gemini/places/place_smith.jpeg; art_source/gemini/places/tavern.jpeg | prefix: Create an image, 16:9. | note: the weaponsmith's shop; shown as a very slim strip -->
+> [the shop picture style above]
+>
+> **A narrow stone cellar shop where swords are sold, by the light of one iron lamp.** The first attached picture is the town's mender; this is another house, another person and another kind of place: no forge, no fire, no apron.
+> In the middle, behind a plank laid over two barrels, a **very tall, thin man of seventy, bald, with a long white moustache waxed to points and a black silk patch over his left eye**, in a faded plum-coloured doublet buttoned to the chin that was once
+> a rich man's. He holds a naked arming sword **level before his good eye, the hilt at his cheek and the point toward the left**, sighting down it as one looks along a plank for a warp; his other hand's long fingers barely touch the flat, near the tip. The lamp's light
+> runs the whole length of the blade in one thin line, the brightest thing in the picture, and lies across his cheekbone. On the right, leaning on the plank with both forearms, a **broad young mercenary woman with a freshly split lip and cropped black hair** watches
+> not the sword but him, as one watches a card player, her thumb rubbing the pommel of a cheap, notched sword of her own that lies before her: she hopes to trade it in. On the left, along the wall at the height of their faces, a rack of grips and pommels seen end on: a flanged
+> mace, two axes with their edges cased in leather, a flail with its chain looped on a nail, three spearheads without shafts lying on grey wool. Between the man and the rack, on a folded cloth, a small brass balance on which a dagger is being weighed against a stone.
+> The wall behind is damp blocks, black with lamp smoke; the light is yellow and narrow, everything beyond it brown and blue-black.
+> It must **not** look like: a forge or a blacksmith at work, an armoury with shining rows of weapons, a duel, a wizard's shop; no suits of armour, no shields, nobody smiling, no sparks.
+
+## The armourer
+
+<!-- paint: art_source/gemini/places/place_armourer.png | attach: art_source/gemini/places/tavern.jpeg; art_source/gemini/places/place_smith.jpeg | prefix: Create an image, 16:9. | note: the armourer's shop; shown as a very slim strip -->
+> [the shop picture style above]
+>
+> **An armourer's fitting room on a bright, freezing morning, all grey daylight and steel.** A tall window of small greenish panes on the left lets in flat white light; breath shows. In the middle stands the customer, seen from the front from the chest up: a **stout, balding
+> veteran of fifty with a grey stubble beard and a red, frost-bitten nose**, arms held out stiffly to both sides like a scarecrow, half inside a breastplate that is still open at one side, his chin pushed up by the collar, his eyes rolled down trying to see what is being done to
+> him. At his right side, face close to his ribs, the armourer works: a **small, round, dark-skinned woman of forty with a shaved head, thick eyebrows and a mouth full of rivets held between her lips**, sleeves of a quilted green jacket pushed up, pulling a strap tight with
+> one fist while with the other she taps a buckle flat with a hammer no longer than her hand. On his left side her apprentice, a **solemn boy with ears that stick out**, holds up the backplate against the light and looks at us **through the hole a crossbow bolt has made in it**, one eye exactly
+> in the hole. Along the bench at the same height, left to right: a closed helmet with its visor up and a cat's grey paw reaching out of it, a sleeve of mail poured in a heap like water, a kettle hat upside down full of rivets, a round shield with a new iron rim shining against the
+> old wood. The steel is dull grey with cold blue light on its edges; the only warm colours are the veteran's nose, the woman's jacket and the leather straps.
+> It must **not** look like: a knight being armed for glory, a museum of armour, a forge with a fire, a shop of shining suits in a row; no swords, no plumes, no heraldry, nobody heroic.
+
+## The leatherworker
+
+<!-- paint: art_source/gemini/places/place_leatherworker.png | attach: art_source/gemini/places/tavern.jpeg; art_source/gemini/places/place_kennel.jpeg | prefix: Create an image, 16:9. | note: the leatherworker's shop; shown as a very slim strip -->
+> [the shop picture style above]
+>
+> **A leatherworker's low loft at dusk, under hanging hides, warm, brown and close.** The light comes from the right, from a small round window with the last orange of the day in it, and shines **through** the hides so that they glow like dull amber and every vein in them shows. In
+> the middle, cross-legged on the cutting table itself so that his face is level with ours, sits the leatherworker: a **huge, soft, slope-shouldered man of thirty-five with a boy's round face, a thick brown plait down his chest and spectacles of horn on the end of his nose**,
+> absurdly delicate, one waxed thread between his teeth, drawing two needles at once through the shoulder seam of a boiled-leather jack that lies across his knees like a sleeping animal; his fingertips are stained walnut black. To his left his **mother, ninety and no bigger than a
+> child, her face as creased and brown as the leather itself**, is asleep sitting up with a half-stitched glove on her hand, the needle still in it. To his right, a **lanky mercenary with a carrot-red beard and one bare foot up on the bench** wiggles his toes above a new boot,
+> comparing them doubtfully; the old boot beside it has no sole left. Between them, at the height of their hands: a fan of awls stuck in a cork, a half-moon knife, a pile of paired gloves tied with string, a quilted gambeson folded with its stuffing coming out at one elbow, a pot of
+> yellow wax with a wooden spoon. The air is thick with dust in the orange light.
+> It must **not** look like: a butcher's or a tannery with carcasses and blood, a tailor's elegant shop, a saddler with a horse; no whole animal skins with heads or paws, no iron armour, no swords.
+
+## The bowyer
+
+<!-- paint: art_source/gemini/places/place_bowyer.png | attach: art_source/gemini/places/tavern.jpeg; art_source/gemini/places/place_inn.jpeg | prefix: Create an image, 16:9. | note: the bowyer's shop; shown as a very slim strip -->
+> [the shop picture style above]
+>
+> **A bowyer's open-sided shed at the edge of a wet wood, in soft green rain light.** Behind the people there is no wall, only posts and, beyond them, out of focus, dripping grey-green trunks. In the middle, seen from the side from the chest up and facing left, the bowyer draws a new bow to try it:
+> a **wiry elf woman past her youth, long pointed ears, silver-streaked copper hair tied back with a strip of bark, one cheek marked by an old white burn from a snapped string**, in a moss-brown wool tunic with the sleeves bound to her forearms. The string is back at the corner
+> of her mouth, **there is no arrow on it**, and her eyes are shut: she is listening to the wood. The bow's pale new yew, cream outside and orange within, curves across the middle of the picture like a drawn line. On the right her partner, a **fat, freckled human man with a bald
+> crown and curly yellow side-hair**, leans away from her out of long habit, one eye shut in case it breaks, while his hands go on by themselves binding a grey goose feather to an arrow with red thread. On the left a **boy of a mercenary, sixteen at most, in a helmet too big
+> for him**, holds a crossbow the wrong way round and looks into the end of it with interest. Along the bench at the height of their hands: a row of arrowheads from needle-thin to broad as a leaf laid out by size, a quiver packed so tightly that the feathers make one grey ball, a short javelin
+> with a barbed iron, curls of pale shavings, a glue pot with a brush. Everything is damp, green and silver, but for the orange heart of the yew and the red thread.
+> It must **not** look like: a forest elf in armour or a warrior's portrait, an archery contest, a fairy-tale treehouse; no target, no arrow on the string, no glowing leaves, no swords.

@@ -622,7 +622,7 @@ func _test_accessories() -> void:
 		var town: Town = t
 		for day in 20:
 			town.refresh_market(Game.rng, day)
-			var found: int = town.market.filter(func(id): return GameData.item_slot(id) == "accessory").size()
+			var found: int = town.market.filter(func(id): return GameData.item_slot(id) == "accessory" and id != town.find).size()
 			if town.kind == "village":
 				_check(found == 0, "no accessories in %s's market" % town.display_name)
 			in_towns += found
@@ -921,7 +921,7 @@ func _test_market() -> void:
 	for ware in Trade.WARES:
 		town.stores[ware] = 6.0
 	Game.visit_town(town)
-	var rolled: Array = town.market.filter(func(id): return GameData.item_ammo(id) == "")
+	var rolled: Array = town.market.filter(func(id): return GameData.item_ammo(id) == "" and id != town.find)
 	_check(rolled.size() >= 4 and rolled.size() <= 6, "market with 4 to 6 items by the dice")
 	_check(town.market.has("arrow_quiver") and town.market.has("bolt_case"), "and arrows and bolts always (23h-2)")
 	for id in town.market:

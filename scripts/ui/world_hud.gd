@@ -417,6 +417,8 @@ const PLACE_PICTURE := Vector2(620, 190)
 const PLACE_WIDTH := 660.0
 ## The market's (or a castle quartermaster's) band, across the top of its wide window.
 const MARKET_PICTURE := Vector2(960, 120)
+## Step 42b: an arms shop's, taller: it has fewer things to list.
+const SHOP_PICTURE := Vector2(960, 150)
 
 
 ## Puts a place's painted picture in the window, if it is painted yet.
@@ -464,8 +466,8 @@ var place_open := ""
 func show_place(town: Town, id: String) -> void:
 	if Game.borrowed:
 		town = Game.world.towns[town.id]
-	if id == "market":
-		show_market(town)
+	if id == "market" or Facilities.TRADES.has(id):  # (step 42b: an arms shop is a market of one trade)
+		show_market(town, "" if id == "market" else id)
 		return
 	_open_modal(Vector2(760, 480), "place")
 	_back = show_town.bind(town)
@@ -1538,7 +1540,7 @@ func look_again() -> void:
 		"place":
 			show_place(tip_town, place_open)
 		"market":
-			show_market(tip_town)
+			show_market(tip_town, shop_open)
 		"company":
 			(_modal_box.get_child(0) as CompanyScreen).look_again()
 		"quest":
@@ -1653,15 +1655,20 @@ func show_help(back: Callable) -> void:
 	_modal_box.add_child(view)
 
 
-func show_market(town: Town) -> void:
+## Step 42b: "shop": one of the arms shops (Facilities.TRADES) in place of the market.
+var shop_open := ""
+
+
+func show_market(town: Town, shop := "") -> void:
 	if Game.borrowed:
 		town = Game.world.towns[town.id]
 	_open_modal(MarketView.PANEL_SIZE, "market")
 	_back = show_town.bind(town)
-	_add_picture(PlacePictures.market(town), MARKET_PICTURE)
-	var view := MarketView.new(town)
+	shop_open = shop
+	_add_picture(PlacePictures.market(town, shop), MARKET_PICTURE if shop == "" else SHOP_PICTURE)
+	var view := MarketView.new(town, shop)
 	view.closed.connect(show_town.bind(town))
-	view.company_requested.connect(func(): show_company(show_market.bind(town)))
+	view.company_requested.connect(func(): show_company(show_market.bind(town, shop)))
 	_modal_box.add_child(view)
 
 

@@ -131,7 +131,8 @@ extends RefCounted
 ## v68: what settlements have (step 42a, Facilities): each one's "wealth", "facilities" and "heard"; an older save draws them from the land, the same
 ## every time. Its towns' surgeons are drawn too: some have none now.
 ## v69: the company's animals (step 43a, Pets): a fighter's "pet", the resting "pets", a town's "kennel" and "kennel_day"; older saves have none.
-const SAVE_VERSION := 69
+## v70: the arms shops (step 42b): a town's "shops" and its market's "find"; older saves' shops lay out their first stock on the next visit.
+const SAVE_VERSION := 70
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

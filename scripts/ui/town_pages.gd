@@ -219,6 +219,8 @@ func status(id: String) -> String:
 			return tr("Nobody is wounded") if Game.wounded_count() == 0 else tr("%d wounded: %d gold") % [Game.wounded_count(), Game.rest_cost()]
 		"market":
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("%d items") % town.market.size()
+		"weaponsmith", "armourer", "leatherworker", "bowyer":  # step 42b
+			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("%d items") % town.wares_of(id).size()
 		"smith":
 			return tr("Nothing to mend") if Game.smith_cost(town) <= 0 else tr("Gear to mend: %d gold") % Game.smith_cost(town)
 		"kennel":  # step 43a

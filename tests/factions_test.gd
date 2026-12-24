@@ -611,7 +611,7 @@ func _test_late_gear() -> void:
 		_check(GameData.UPGRADES.get(pair[0], "") == pair[1], "%s follows %s" % [pair[1], pair[0]])
 	_check(int(GameData.item("full_plate")["armor"]) > int(GameData.item("plate_armor")["armor"]), "knight's plate outdoes the plate cuirass")
 	_check(int(GameData.item("tower_shield")["ranged_defense"]) > int(GameData.item("reinforced_shield")["ranged_defense"]), "a tower shield stops more arrows")
-	# Markets: late gear only in cities and castles from Hard times on, in towns too in Dark times, never in villages.
+	# Markets: late gear only by quartermasters, from Hard times on (step 42b: elsewhere in rich settlements' shops).
 	for kind in Town.KINDS:
 		for stage in 3:
 			var town := Town.new()
@@ -700,7 +700,7 @@ func _test_armor_grades() -> void:
 		for k in [1, 2]:
 			_check(int(GameData.item(row[k])["price"]) > int(GameData.item(row[k - 1])["price"]) and per.call(row[k]) > per.call(row[k - 1]),
 				"%s costs more than %s, and more a point" % [row[k], row[k - 1]])
-	_check(GameData.item_details("coat_of_plates").contains("only in the markets of cities and castles") and GameData.item_details("full_plate").contains("only in cities and castles, from")
+	_check(GameData.item_details("coat_of_plates").contains("only by the armourers of cities and castles") and GameData.item_details("full_plate").contains("in rich settlements, by the armourer")
 		and not GameData.item_details("chainmail").contains("Heavy body armor"), "heavy body armor says where it is sold")
 	for kind in Town.KINDS:
 		var place := Town.new()
@@ -709,7 +709,10 @@ func _test_armor_grades() -> void:
 		for day in 60:
 			place.refresh_market(_rng, day, 2)
 			heavy_seen = heavy_seen or place.market.any(func(id): return GameData.is_heavy_body(str(id)))
-		_check(heavy_seen == Town.HEAVY_ARMOR_KINDS.has(kind), "heavy body armor in a %s's market: %s" % [kind, heavy_seen])
+		_check(heavy_seen == (kind == "castle"), "heavy body armor in a %s's market: %s (step 42b: the quartermaster's only)" % [kind, heavy_seen])
+		place.wealth = Facilities.Wealth.RICH
+		var forged := place.shop_catalog("armourer", 2).keys()
+		_check(forged.any(func(id): return GameData.is_heavy_body(id)) == Town.HEAVY_ARMOR_KINDS.has(kind), "and by a %s's armourer" % kind)
 	_check(MarketView.price_tip(Town.new(), "chainmail", true).contains("its points (84)") and not MarketView.price_tip(Town.new(), "sword", true).contains("its points"),
 		"the price's tooltip says an armor's worth goes by its points")
 	# Every piece people make is on a path, but the clothes (the tunic, the hood, the basic pair) and the quivers.
@@ -761,7 +764,8 @@ func _test_armor_grades() -> void:
 		dice.seed = day
 		village.refresh_market(dice, day, 0)
 		for id in village.market:
-			seen[id] = true
+			if id != village.find:  # (step 42b)
+				seen[id] = true
 	for id in seen:
 		var grade := GameData.item_grade(str(id))
 		_check(grade == "" or grade == "common", "a village sells only Common gear (%s is %s)" % [id, grade])
@@ -899,7 +903,7 @@ func _test_weapon_grades() -> void:
 		"the tooltip explains the grade")
 	_check(GameData.item_details("knights_sword").contains("Grade: Masterwork") and not GameData.item_details("knights_sword").contains("Sold in every"),
 		"a Masterwork weapon's tooltip leaves the selling to its late line")
-	# Markets: villages sell Common weapons only, towns up to Professional, and Quality and Professional turn up.
+	# Markets: Common weapons only, but for the rare find (step 42b); castles' quartermasters up to Professional.
 	for kind in Town.KINDS:
 		var town := Town.new()
 		town.kind = kind
@@ -907,10 +911,10 @@ func _test_weapon_grades() -> void:
 		for i in 80:
 			town.refresh_market(_rng, i, 0)
 			for id in town.market:
-				if GameData.WEAPONS.has(id):
+				if GameData.WEAPONS.has(id) and id != town.find:
 					grades[GameData.item_grade(id)] = true
-		if kind == "village":
-			_check(grades.keys() == ["common"], "a village sells Common weapons only (%s)" % [grades.keys()])
+		if kind != "castle":
+			_check(grades.keys() == ["common"], "a %s's market sells Common weapons only (%s)" % [kind, grades.keys()])
 		else:
 			_check(grades.has("common") and grades.has("quality") and grades.has("professional") and not grades.has("named")
 				and not grades.has("masterwork"), "a %s sells Common to Professional weapons early on (%s)" % [kind, grades.keys()])

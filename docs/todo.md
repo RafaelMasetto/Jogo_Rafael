@@ -17,7 +17,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   whether 120 and 300 gold are right.
   **44c, money at every size, is done** (2026-12-23, no new save version): past ten members, camp followers ask for pay too, 2% of the wages for each member more.
   **44d, choosing who fights, and fighters and dogs handed to the AI, is done** (2026-12-23, no new save version), **and so all of step 44**.
-  **Next: 42b**, the four arms houses and the common market down to Common. **Worth a look in play**: whether the AI plays your people well enough to be trusted with a small fight, whether choosing is worth the click; whether twenty is hard work but worth it, whether the followers' pay is clear when it begins.
+  **42b, the four arms shops, and the common market down to Common gear, is done** (2026-12-23, save version 70). **To paint** (in the queue): the shops' four pictures, at the end of `settlement_places_prompts.md`; they show the market's until then.
+  **Next: 43b**, the other five breeds, collars and coats; then 43c, the animals' levels. **Worth a look in play**: whether it is fun to know where the good armourer is, whether twice the choice of better gear makes looting matter less. **Worth a look in play**: whether the AI plays your people well enough to be trusted with a small fight, whether choosing is worth the click; whether twenty is hard work but worth it, whether the followers' pay is clear when it begins.
   **Worth a look in play**: whether the sizes are told well enough to choose one's fights, whether Orcs at *Strong* are too hard now for eight or ten (2 of 4 won in the runs), whether a host is fun to run from; a battle of forty or more, how long it takes and whether it stays clear, on the work PC too.
 - **Before the owner's test campaign: as much art in as can be** (the owner, 2026-12-22), and first of all **step 41, the world map made rich** (below; `docs/world_map_overhaul.md`).
 - **The centaurs are in the game** (2026-12-23, see *Done*): men and women, breathing, galloping and flinching in twelve frames. **To paint** (`art_source/gemini/centaur_gear_prompts.md`): their chest pieces, lent by the humans and cut at the waist until then; their death,
@@ -576,6 +577,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   `art_source/gemini/event_pictures/` and `tools\cut_places.ps1 -Set events` brings them in (no code to change).
 
 ## Done
+- **Step 42b, the arms shops** (2026-12-23, save version 70; `docs/facilities.md`, the README's *The arms shops*). The weaponsmith, the armourer, the leatherworker and the bowyer drawn in 42a are open: each sells and buys its own trade, 4 to 7 pieces by the settlement's wealth. The common
+  market sells Common gear only, with a better piece now and then, dear. Castles as before.
+  - **In the code**: whose trade a piece is, `Facilities.trade_of`; the stock, `Town.shops`; the window is the market's (`MarketView`, `shop`); `buy_item` and `sell_item` take the shop, and a friend's request names it. The gear's tooltips say who sells it.
+  - **Measured** (`tools/shop_sim.tscn`): about twice as many Quality pieces and half again as many Professional ones laid out before a travelling company, at unchanged prices. Better accessories are only quartermasters' and the field's until the goldsmith (42d).
 - **The centaurs, painted and in** (2026-12-23, no new save version; the owner: "as crisp as possible. I want perfection", then "Centaur in"). Their code drawing is gone.
   - Bodies and three moves from Gemini, two stills and six sheets, read on their own pixel grids (`tools/clean_centaur_still.py`, `tools/cut_centaur_sheets.py`). **Their human half is the human man's and woman's own**, so `tools/import_centaurs.gd` lends them the humans'
     helmets, hair and chest pieces. What is on the head goes with the head; where the arms leave the body (a blow taken, the woman's gallop) each sleeve is laid along its own arm.
@@ -4575,7 +4580,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     **41g** settlements, lairs, attachments and tokens.
 42. **What a settlement has: its houses** (the owner, 2026-12-23: "settlements facilities must be randomized... bigger settlements having more facilities and a settlement wealth even
     allowing it to gain more facility slots"). **Drafted** in `docs/facilities.md`: the basics everywhere, fifteen kinds of houses drawn by land, people and wealth, a front page with a tile for each. Parts (a draft):
-    ~~**42a** the draw and the new window~~ (done 2026-12-23); **42b** the four arms houses, the common market down to Common; **42c** church, bathhouse, alchemist and the first flasks; **42d** trophy house, merchants' hall,
+    ~~**42a** the draw and the new window~~ (done 2026-12-23); ~~**42b** the four arms houses, the common market down to Common~~ (done 2026-12-23); **42c** church, bathhouse, alchemist and the first flasks; **42d** trophy house, merchants' hall,
     goldsmith, stables, training ground; **42e** wealth that moves; **42f** the fighting pit.
 43. **Pets** (the owner, 2026-12-23: "wardogs and stuff... their own actions, passives and skill trees", controlled by the player once loosed, "a taming system... not easy, and specific to a few specific
     backgrounds"). **Drafted** in `docs/pets.md`: the usable-item slot, the leash and the loosing, a war dog everywhere and a breed a region, taming in battle and on the road. Parts (a draft): ~~**43a** the slot, loosing, the kennel, the

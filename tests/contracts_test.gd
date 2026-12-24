@@ -78,6 +78,7 @@ func _ready() -> void:
 	_test_kennel()  # step 43a
 	_test_camp_followers()  # step 44c
 	_test_who_fights()  # step 44d
+	_test_arms_shops()  # step 42b
 	_test_giver_talks()
 	_test_signing()
 	_test_deal_labels()
@@ -3651,7 +3652,7 @@ func _test_town_pages() -> void:
 	_check(hud.modal_kind == "place" and hud.place_open == "inn", "looked at again, the same page")
 	# Asking the way: only what this settlement has not.
 	hud.show_place(town, "tavern")
-	_check(hud._modal_box.find_child("AskTheWay", true, false).get_children().map(func(n): return str(n.name)) == ["Ask_kennel"], "a city with both sends nobody elsewhere for them: only for a kennel")
+	_check(hud._modal_box.find_child("AskTheWay", true, false).get_children().map(func(n): return str(n.name)) == ["Ask_weaponsmith", "Ask_armourer", "Ask_leatherworker", "Ask_bowyer", "Ask_kennel"], "a city with both sends nobody elsewhere for them: only for the others")
 	town.kind = "town"
 	town.facilities = []
 	town.attachments = []  # (a healers' camp would do a surgeon's work)
@@ -3714,6 +3715,101 @@ func _test_camp_followers() -> void:
 	map.hud.show_place(town, "tavern")
 	_check(_has_tip(map.hud, "for more camp followers"), "the tavern's price has it on hover")
 	_check(map.hud._wages_label.text.contains(str(Game.total_wages())), "the map's list shows the whole sum")
+	map.queue_free()
+
+
+## Step 42b: the arms shops: whose trade each piece is, what each lays out by the settlement's wealth, buying and selling there, the market's rare find,
+## the save, a sack, and their windows.
+func _test_arms_shops() -> void:
+	var town := _start(4202)
+	town.kind = "city"
+	town.attachments = []
+	for ware in Trade.WARES:
+		town.stores[ware] = 6.0
+	town.facilities = ["weaponsmith", "armourer", "leatherworker", "bowyer"]
+	# Every piece sold is of one trade, but the clothes and the accessories; and each trade has something of each grade.
+	for pair in [["sword", "weaponsmith"], ["halberd", "weaponsmith"], ["hunting_bow", "bowyer"], ["javelin", "bowyer"], ["great_quiver", "bowyer"], ["chainmail", "armourer"],
+			["helmet", "armourer"], ["buckler", "armourer"], ["mail_chausses", "armourer"], ["gambeson", "leatherworker"], ["leather_gloves", "leatherworker"], ["silver_ring", ""], ["tunic", ""], ["hood", ""]]:
+		_check(Facilities.trade_of(pair[0]) == pair[1], "%s: %s" % [pair[0], pair[1]])
+	for id in GameData.gear_for_sale():
+		_check(Facilities.trade_of(id) != "" or GameData.item_slot(id) == "accessory" or ["tunic", "hood"].has(id), "%s is of some trade" % id)
+	for id in Facilities.TRADES:
+		var sold := {}
+		for wealth in 4:
+			town.wealth = wealth
+			var late := false
+			for stage in [0, 2]:
+				var grades := {}
+				for piece in town.shop_catalog(id, stage):
+					grades[GameData.item_grade(piece)] = true
+					late = late or (stage == 0 and GameData.is_late(piece))
+				sold[[wealth, stage]] = grades
+			_check(not late, "%s: nothing of the late game's in the early days" % id)
+		_check(sold[[0, 2]].has("quality") and not sold[[1, 2]].has("professional") and sold[[2, 2]].has("professional") and not sold[[2, 2]].has("masterwork")
+			and sold[[3, 2]].has("masterwork"), "%s: Quality, then Professional where well off, Masterwork where rich" % id)
+		_check(sold[[0, 0]].has("common") == Facilities.TRADES[id].get("common", false), "%s: Common only where its kinds are few" % id)
+	# The stock: four to seven pieces, no two alike, of its trade; few without what they are made of; new after some days.
+	town.wealth = Facilities.Wealth.WELL_OFF
+	Game.visit_town(town)
+	for id in Facilities.TRADES:
+		var laid: Array = town.wares_of(id)
+		var own := laid.filter(func(p): return GameData.item_ammo(p) == "")
+		_check(own.size() >= 4 and own.size() <= 7 and laid.all(func(p): return Facilities.trade_of(p) == id and laid.count(p) == 1), "%s lays out %s" % [id, laid])
+	var before: Array = town.wares_of("weaponsmith").duplicate()
+	town.refresh_shops(Game.rng, Game.day() + 1, 0)
+	_check(town.wares_of("weaponsmith") == before, "the same the next day")
+	town.stores["iron"] = 0.0
+	town.refresh_shops(Game.rng, Game.day() + Town.SHOP_DAYS, 0)
+	_check(town.wares_of("weaponsmith").size() == Town.SHOP_SIZE_SHORT, "no iron: two pieces")
+	town.stores["iron"] = 6.0
+	# Buying and selling: at the usual prices, only of its trade.
+	town.shops["weaponsmith"]["stock"] = ["arming_sword", "war_axe"]
+	Game.gold = 5000
+	Game.stash = ["leather_armor", "sword"]
+	Game.stash_wear = {}
+	var price := Game.buy_price(town, "war_axe", "weaponsmith")
+	_check(Game.buy_item(town, 1, "weaponsmith") and Game.stash.has("war_axe") and Game.gold == 5000 - price and town.wares_of("weaponsmith") == ["arming_sword"], "bought at the shop")
+	_check(not Game.sell_item(town, 0, "weaponsmith") and Game.sell_item(town, 1, "weaponsmith") and town.wares_of("weaponsmith").has("sword"), "a weaponsmith buys swords, not leather")
+	_check(not Game.buy_item(town, 0, "smith") and not Game.buy_item(town, 0, "goldsmith"), "no such shop")
+	town.shops["weaponsmith"]["stock"] = ["arming_sword"]
+	_check(Requests.carry_out("buy_item", {"town": town.id, "id": "arming_sword", "i": 4, "shop": "weaponsmith"}) and Game.stash.has("arming_sword"), "asked for by a friend, found by its name")
+	# The market: Common only, and now and then one better piece, dearer than at a shop.
+	var finds := 0
+	var fine := 0
+	for i in 600:
+		town.refresh_market(Game.rng, 80 + i, 1)
+		var better: Array = town.market.filter(func(p): return ["quality", "professional", "masterwork"].has(GameData.item_grade(p)))
+		if better.is_empty():
+			_check(town.find == "", "no find told of") if town.find != "" else null
+			continue
+		finds += 1
+		fine += 1 if GameData.item_grade(better[0]) == "professional" else 0
+		if better != [town.find] or GameData.is_heavy_body(town.find) or Game.buy_price(town, town.find) != roundi(Game.buy_price(town, town.find, "weaponsmith") * Town.FIND_PRICE) \
+				and absi(Game.buy_price(town, town.find) - roundi(Game.buy_price(town, town.find, "weaponsmith") * Town.FIND_PRICE)) > 1:
+			_check(false, "one find, half again as dear (%s, %s)" % [better, town.find])
+	_check(finds > 25 and finds < 80 and fine > 0 and fine < finds / 2, "a better piece in one stock of twelve, seldom Professional (%d and %d of 600)" % [finds, fine])
+	town.find = "arming_sword"
+	_check(MarketView.price_tip(town, "arming_sword", true).contains("A rare find") and not MarketView.price_tip(town, "arming_sword", true, 0, "weaponsmith").contains("A rare find"), "the price's tooltip says so")
+	# Saved, and closed by a sack.
+	var saved := Town.from_dict(JSON.parse_string(JSON.stringify(town.to_dict())))
+	_check(saved.find == "arming_sword" and saved.wares_of("armourer") == town.wares_of("armourer") and saved.shops["armourer"]["day"] == town.shops["armourer"]["day"], "saved")
+	_check(Town._shops_from({"smith": {"stock": ["sword"]}, "bowyer": {"stock": ["bow", "nonsense"]}, "armourer": 3}) == {"bowyer": {"stock": ["bow"], "day": -100}}, "nonsense in a save is left out")
+	# The windows.
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	town.shops["armourer"]["stock"] = ["closed_helmet", "scale_coat"]
+	Game.stash = ["leather_armor", "helmet"]
+	hud.show_town(town)
+	_check(hud._modal_box.find_child("Place_armourer", true, false).find_child("Status", true, false).text == "2 items", "a tile, and what is laid out")
+	(hud._modal_box.find_child("Place_armourer", true, false) as Button).pressed.emit()
+	_check(hud.modal_kind == "market" and hud.shop_open == "armourer" and _has_text(hud, "Armourer, %s" % town.display_name) and _has_text(hud, "Closed helmet"), "its own window")
+	_check(_has_text(hud, "Iron helmet") and not _has_text(hud, "Leather armor") and not _has_text(hud, "Supplies"), "with the stash's armor, and neither leather nor supplies")
+	_check(preload("res://tests/tooltip_audit.gd").untipped(hud, "shop").is_empty(), "explained")
+	hud.look_again()
+	_check(hud.shop_open == "armourer" and _has_text(hud, "Closed helmet"), "looked at again, the same shop")
+	map._on_escape()
+	_check(hud.modal_kind == "town", "Esc: the front page")
 	map.queue_free()
 
 

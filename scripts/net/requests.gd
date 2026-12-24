@@ -82,9 +82,10 @@ static func carry_out(kind: String, v: Dictionary) -> bool:
 		"rest_pet":
 			return Game.rest_pet(m)
 		"buy_item":
-			return Game.buy_item(town, _place(town.market, v))
+			var shop := str(v.get("shop", ""))  # step 42b
+			return (shop == "" or Facilities.has(town, shop)) and Game.buy_item(town, _place(town.wares_of(shop), v), shop)
 		"sell_item":
-			return Game.sell_item(town, _place(Game.stash, v))
+			return Game.sell_item(town, _place(Game.stash, v), str(v.get("shop", "")))
 		"buy_supply":
 			return Supplies.is_kind(id) and Game.buy_supply(town, id)
 		"sell_supply":

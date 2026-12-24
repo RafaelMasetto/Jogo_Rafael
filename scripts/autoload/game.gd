@@ -1317,6 +1317,8 @@ func visit_town(town: Town) -> void:
 		Goods.restock(town, day())  # step 32f
 	if not town.is_sacked(day()) and day() - town.market_day >= 3:
 		town.refresh_market(rng, day(), WorldState.stage(time_days, glory))
+	if not town.is_sacked(day()):
+		town.refresh_shops(rng, day(), WorldState.stage(time_days, glory))  # step 42b
 	if Facilities.has(town, "kennel") and not town.is_sacked(day()) and day() - town.kennel_day >= Pets.STOCK_DAYS:
 		town.refresh_kennel(rng, day())  # step 43a
 	_refresh_contract_offers(town)
@@ -1703,15 +1705,21 @@ func learn_skill(merc: Combatant, skill_id: String) -> bool:
 	return true
 
 
-func buy_item(town: Town, index: int) -> bool:
-	if index < 0 or index >= town.market.size():
+## "shop": one of the arms shops there (step 42b, Facilities.TRADES), or "" for the market.
+func buy_item(town: Town, index: int, shop := "") -> bool:
+	if shop != "" and not Facilities.has(town, shop):
 		return false
-	var item_id: String = town.market[index]
-	var price := buy_price(town, item_id)
+	var laid := town.wares_of(shop)
+	if index < 0 or index >= laid.size():
+		return false
+	var item_id: String = laid[index]
+	var price := buy_price(town, item_id, shop)
 	if gold < price:
 		return false
 	gold -= price
-	town.market.remove_at(index)
+	laid.remove_at(index)
+	if shop == "" and item_id == town.find:
+		town.find = ""
 	if Gifts.has_key(town, "blade") and item_id == Gifts.season_blade(town, day()):  # step 32d: one a season
 		town.blade_sold = Gifts.season_of(day())
 	stash.append(item_id)
@@ -1721,17 +1729,18 @@ func buy_item(town: Town, index: int) -> bool:
 
 ## Sells an item from the stash (at half price). It goes on sale in the town.
 ## Nobody buys the basic trousers and boots everyone is born in.
-func sell_item(town: Town, stash_index: int) -> bool:
+## Step 42b: a shop buys only what is of its trade.
+func sell_item(town: Town, stash_index: int, shop := "") -> bool:
 	if stash_index < 0 or stash_index >= stash.size():
 		return false
 	var item_id: String = stash[stash_index]
-	if GameData.is_basic(item_id):
+	if GameData.is_basic(item_id) or (shop != "" and (not Facilities.has(town, shop) or not town.shops.has(shop) or Facilities.trade_of(item_id) != shop)):
 		return false
 	var price := sell_price(town, item_id, stash_entry_wear(stash_index))
 	take_stash_wear(stash_index)
 	stash.remove_at(stash_index)
 	gold += price
-	town.market.append(item_id)
+	town.wares_of(shop).append(item_id)
 	add_log(tr("Sold %s for %d gold.") % [GameData.item_name(item_id), price])
 	return true
 
@@ -2756,6 +2765,8 @@ func _sack(c: Dictionary, town: Town, party: EnemyParty) -> void:
 	Trade.sack(town)  # step 32a: its food gone, the rest short
 	town.recruits.clear()
 	town.market.clear()
+	town.find = ""
+	town.shops.clear()  # step 42b
 	town.recruits_day = -100  # both come back on the first visit once it has recovered
 	town.market_day = -100
 	contracts.erase(c)
@@ -2814,10 +2825,11 @@ func hire_cost(town: Town, recruit: Combatant) -> int:
 
 
 ## What an item costs in a settlement's market: its worth times the market's markup on gear (GameData.buy_markup, the
-## owner's price pass of 2026-12-19), divided by the standing's factor.
-func buy_price(town: Town, item_id: String) -> int:
+## owner's price pass of 2026-12-19), divided by the standing's factor. Step 42b: the market's rare find dearer still.
+func buy_price(town: Town, item_id: String, shop := "") -> int:
+	var rare := Town.FIND_PRICE if shop == "" and item_id != "" and item_id == town.find else 1.0
 	return maxi(1, roundi(int(GameData.item(item_id).get("price", 0)) * GameData.buy_markup(item_id) * Trade.gear_factor(town, item_id)
-		* Gifts.gear_factor(town, item_id) / price_factor(town)))  # step 32d: by its ware here, and the gifts
+		* Gifts.gear_factor(town, item_id) * rare / price_factor(town)))  # step 32d: by its ware here, and the gifts
 
 
 ## What a settlement's market pays for an item; a worn one ("lost" armor points, step 20a-1) less, by what it has left.

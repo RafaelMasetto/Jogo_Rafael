@@ -280,9 +280,9 @@ or just open `project.godot` in an installed Godot 4.7.
 
   | Kind | Tavern | Market | Notes |
   |---|---|---|---|
-  | Village | 1–2 recruits | 2–3 cheap items | |
+  | Village | 1–2 recruits | 2–3 items, all Common but for the rare find | |
   | Town | 2–4 recruits | 4–6 items | a smith |
-  | City | 3–5 recruits | 6–9 items, better gear | a smith, a surgeon; walled |
+  | City | 3–5 recruits | 6–9 items | a smith, a surgeon; walled |
   | Castle | none (barracks) | the quartermaster: 4–6 better items | the house's surgeon; seat or vassal castle of a noble house |
 
   At villages, towns and cities you hire recruits at the tavern. Everywhere you can rest at the inn
@@ -299,9 +299,13 @@ or just open `project.godot` in an installed Godot 4.7.
   | Castle | 1 | 2 | 2 | 3 |
 
   Its **wealth** comes from the ways that meet there, what it makes and a throw of the dice (it does not move yet: 42e). Every kind stands somewhere in every world; the settlement where a campaign
-  begins has a weaponsmith or a leatherworker. **Of the fifteen only the surgeon and the kennel have a window yet** (about half the towns and some villages have a surgeon); the others are drawn and saved, and not spoken of until their step builds them.
+  begins has a weaponsmith or a leatherworker. **Of the fifteen the four arms shops, the surgeon and the kennel have a window** (about half the towns and some villages have a surgeon); the others are drawn and saved, and not spoken of until their step builds them.
 - **The settlement window** (step 42a, `TownPages`) opens on a **front page**: the picture, its standing and wealth, what stands around it, a **tile for each place** with what is worth knowing before going in
   ("3 looking for work", "Gear to mend: 40 gold"), the news and the contract board. A tile opens that place's own page; `Esc` goes back, and from the front page leaves.
+- **The arms shops** (step 42b, `Facilities.TRADES`, `Town.shops`): a **weaponsmith** (melee weapons), an **armourer** (mail, plate, helmets, shields; heavy body armor in cities and castles only), a **leatherworker** (light armor, boots, gloves, leggings) and a **bowyer** (bows,
+  crossbows, thrown weapons, always the great quivers). Each lays out **4 to 7 pieces, no two alike**, new ones every 5 days; only 2 where there is none of the ware it works. **By the settlement's wealth**: Quality everywhere, Professional too where well off, Masterwork too where
+  rich (from Hard times on); the last two of the four sell Common as well. Prices are the market's. A shop buys only what is of its trade, at the market's half price.
+  - **The common market sells Common gear** now, everywhere; one stock in twelve holds a single better piece (seldom a Professional one) at **half again** what a shop asks. It buys everything. Castles' quartermasters sell as they did.
 - **The company's animals** (step 43a, `Pets`, `docs/pets.md`; the owner: war dogs loosed in battle and commanded by the player). A **kennel** sells them, one to four by the settlement's wealth, new ones every 10 days: the
   **war dog** anywhere (120 gold) and, in the Heartlands, the **bull mastiff** (300), at the prices of the company's standing there. It buys them back for half, and **tends** the company's at once (2 gold a Health).
   - **Who leads one**: anybody, **in the usable-item slot**: a quiver or an animal, never both (the quiver goes to the stash). On the Company screen the resting ones stand above the stash with **Lead**; the slot shows the animal, with **Sheet** (its own page: numbers, actions,
@@ -676,8 +680,8 @@ orders sent between them, so a battle has to come out the same on each from the 
   pays half the worth for what it buys; quivers, supplies and beasts of burden keep their price. So **looting is the way
   to arm a company** (stronger enemies for stronger gear), or selling loot and doing contracts until a piece can be bought:
   a Common sword costs 240 and resells for 40, a starting company's 350 gold buys one. The Buy button's tooltip says why. Weapons, armor and shields are stocked by their grade (`Town.MARKET_GRADES`,
-  below; armor since step 33e): villages sell Common ones only, towns Common to Professional, cities and castles favour
-  Quality and Professional; accessories now and then in towns, cities and castles. **Heavy body armor is sold only in cities
+  below; armor since step 33e): common markets sell Common ones only (step 42b),
+  castles' quartermasters favour Quality and Professional, and the rest is the arms shops' (*The arms shops*, above); accessories now and then in towns, cities and castles, the better ones by quartermasters. **Heavy body armor is sold only in cities
   and castles** (step 35c, `Town.HEAVY_ARMOR_KINDS`), at any grade; its tooltip says so.
 - **Armor is priced by what it gives** (step 35c, the owner, 2026-12-21): body armor, helmets, gloves, leg armor and boots
   have no price band by grade (weapons, shields and accessories keep theirs, below). Their worth goes by the points they
@@ -850,7 +854,7 @@ plain, steel, fine, gilded), until painted; the figures swing their type's clip 
 
 **The late game's gear** (step 23b, `"late"` on the item): the Masterwork weapons above and the Masterwork armor, shields
 and accessories (step 33e: the late flag goes with the grade, so the boiled leather jack and the heater shield are
-Professional, no longer late). Markets sell it only in **cities and castles from Hard times on**, in **towns too in Dark times**, never in
+Professional, no longer late). It is sold **from Hard times on** only, by castles' quartermasters and by the arms shops of rich settlements (step 42b), never in
 villages (`Town.late_gear_sold`), and more often in Dark times. Enemies wear it only in the **deadly and legendary
 warbands**: the gear upgrades (`GameData.UPGRADES`) go one step further (broadsword → knight's sword, war spear → partisan,
 war axe → Dane axe, longbow → war bow, crossbow → arbalest, hammer → morning star, dagger → rondel dagger, war maul → knight's maul (and the mallet → war maul before it),
@@ -1535,6 +1539,7 @@ and how many blows it holds (step 19e).
 - Version 35 gave the fighting styles theirs (step 18c), the same way: the points back, a new pool.
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
+- Version 70 brings the arms shops (step 42b): a settlement's `"shops"` (what each has laid out, and since when) and its market's `"find"`. An older save's shops lay out their first stock on the next visit.
 - Version 69 brings the company's animals (step 43a): a fighter's `"pet"`, the resting `"pets"`, a settlement's `"kennel"` and `"kennel_day"`. Older saves have none; their kennels fill at the first visit.
 - Version 68 gives settlements their wealth and the places drawn for them (step 42a): each has its `"wealth"`, `"facilities"` and `"heard"`. An older save draws them from its land when it loads, the same every time; about half its towns lose their surgeon.
 - Version 67 lets warbands and garrisons scale with the company (step 44a): each has its `"size"`, `"share"`, `"own"` number and
@@ -2388,6 +2393,7 @@ tools/march_sim.tscn          step 30g: a month's march of a new company through
                               --faction=undead --market-every=7 --quiet`, `--money=early|middle|late|famous` for a company's gold in and out by its size (44c), `--start-day=181` to start in winter (31e:
                               a line for each season in the summary; a few seconds a run, a year about a minute; saves
                               in user://saves_march)
+tools/shop_sim.tscn           step 42b: the gear a company finds for sale as it goes from settlement to settlement, by grade and day; `-- --worlds=8 --days=90 --every=3`
 tools/trade_sim.tscn          step 32: settlements' attachments and trade (the game's own Trade) on generated worlds: how many
                               places make each ware, how scarce each is with the carts and without, the carts on the road, how
                               often a level changes, how many carts the world's warbands attack and rob (32b), how often they
@@ -2936,7 +2942,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--autoplay`: the AI controls your company in battles
 - `--seed=N`: always repeats the same map and the same combatants
 - `--speed=N`: speeds up the game
-- `--open-place=ID`: with `--open-town`, the page of that place (`tavern`, `inn`, `smith`, `surgeon`, `kennel`; step 42a)
+- `--open-place=ID`: with `--open-town`, the page of that place (`tavern`, `inn`, `smith`, `surgeon`, `kennel`, `weaponsmith`, `armourer`, `leatherworker`, `bowyer`; step 42a)
 - `--open-town`: opens the first town on startup; `--open-town=KIND` the first settlement of that kind
   (`village`, `town`, `city`, `castle`)
 - `--quit-after=S`: closes after S seconds and prints a summary

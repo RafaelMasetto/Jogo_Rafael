@@ -4,7 +4,7 @@ The owner's ask (2026-12-23): a settlement's facilities are drawn at random. Eve
 (armor, weapons, a kennel, a church, training grounds, an alchemist...) differs from place to place. Bigger settlements have more, and wealth gives more room. A house that deals in
 one thing pays or sells better than the common market: monster parts, for one.
 
-**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **42a is in the game** (2026-12-23, save version 68): the draw, the front page, asking the way. Of the drawn places only the surgeon and, since 43a, the kennel have a window yet; the others are drawn, saved and not spoken of.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **42a is in the game** (2026-12-23, save version 68): the draw, the front page, asking the way. Of the drawn places the surgeon, the kennel (43a) and the four arms shops (**42b**, 2026-12-23, save version 70) have a window; the others are drawn, saved and not spoken of.
 
 *In this file a "house" is a facility: a building with a trade of its own, and a window of its own. In the code and on the screen it is a **place** (`Facilities`): the game's houses are the noble families.*
 
@@ -124,7 +124,16 @@ One sheet of 15 icons (5 by 3), and a picture for each house's window, 16:9 (fif
 ## The parts
 
 - ~~**42a. The draw**~~ (done 2026-12-23): basics, wealth (standing still), houses drawn, the front page and its tiles; the smith and the surgeon moved into it; the map's tooltip.
-- **42b. The four arms houses**, and the common market down to Common. Balance: what a company can buy by day 20 and day 60, before and after.
+- ~~**42b. The four arms houses**~~ (done 2026-12-23), and the common market down to Common. As built: a poor settlement's shops sell Quality like one getting by; the leatherworker and the bowyer sell Common too, their kinds being few. **What a company finds**, over 8 worlds with a
+  visit every three days (`tools/shop_sim.tscn`), before and after:
+
+  | Pieces offered by | day 20 | day 60 | day 90 |
+  |---|---|---|---|
+  | Quality | 8 → 17 | 18 → 40 | 24 → 55 |
+  | Professional | 6 → 10 | 15 → 20 | 19 → 30 |
+  | Masterwork | 0 → 0 | 3 → 5 | 9 → 8 |
+
+  About twice the choice, in fewer doors, at the same prices: what a company can *buy* is still set by its gold (a Quality weapon is about 600, some 750 gold saved by day 20 with ten people by 44c's numbers). To weigh in play.
 - **42c. Body and soul**, with the first flasks.
 - **42d. Money, stables, training**: the trophy house and its orders, the merchants' hall, the goldsmith.
 - **42e. Wealth that moves**: houses opening and closing, the talk of it.

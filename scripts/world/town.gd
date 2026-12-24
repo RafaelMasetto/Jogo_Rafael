@@ -10,6 +10,17 @@ const KIND_NAMES := {"village": "Village", "town": "Town", "city": "City", "cast
 const RECRUITS := {"village": Vector2i(1, 2), "town": Vector2i(2, 4), "city": Vector2i(3, 5), "castle": Vector2i(0, 0)}
 ## How many items the market has.
 const MARKET_SIZE := {"village": Vector2i(2, 3), "town": Vector2i(4, 6), "city": Vector2i(6, 9), "castle": Vector2i(4, 6)}
+## Step 42b: how many pieces an arms shop lays out (docs/facilities.md), only this many when there is none of what they are made of; new ones after so many days.
+const SHOP_SIZE := Vector2i(4, 7)
+const SHOP_SIZE_SHORT := 2
+const SHOP_DAYS := 5
+## How often each grade is laid out, by the settlement's wealth (Facilities.Wealth). The late game's gear only from Hard times on, as ever.
+const SHOP_GRADES := [{"quality": 1}, {"quality": 1}, {"quality": 3, "professional": 1}, {"quality": 3, "professional": 3, "masterwork": 2}]
+## The common market is Common gear; now and then (one new stock in FIND_CHANCE) a single better piece, far more seldom (one in FIND_FINE of those) a
+## Professional one, at FIND_PRICE times what a shop asks.
+const FIND_CHANCE := 12
+const FIND_FINE := 6
+const FIND_PRICE := 1.5
 ## How many contract offers the board posts (see offer_count).
 const CONTRACT_OFFERS := {"village": Vector2i(1, 2), "town": Vector2i(2, 2), "city": Vector2i(3, 3), "castle": Vector2i(2, 2)}
 
@@ -31,6 +42,9 @@ var contract_offers: Array = []
 ## Items for sale in the market (ids from GameData.WEAPONS / ARMORS).
 var market: Array = []
 var market_day := -100
+## Step 42b: the better piece among the market's, "" for none; and what each arms shop has laid out: its kind (Facilities) -> {"stock": ids, "day"}.
+var find := ""
+var shops := {}
 ## Sacked by a raid (ContractTypes "defense"): no recruits or market until this day.
 var sacked_until := -1
 ## Step 28a: who hands out its contracts (Givers): {"name", "female", "role", "personality"}; rolled when first needed
@@ -162,22 +176,21 @@ func people_text() -> String:
 
 
 ## Step 33a: how often a weapon of each grade is rolled into each kind of market's stock (missing: never). Villages sell
-## Common only, towns up to Professional; cities and castles favour the dearer. Masterwork is the late game's ("late",
-## below); Named is never sold.
+## Common only, and since step 42b towns and cities too: better gear is the arms shops' (SHOP_GRADES), and the castles' quartermasters', who
+## favour the dearer. Masterwork is the late game's ("late", below); Named is never sold.
 const MARKET_GRADES := {
 	"village": {"common": 4},
-	"town": {"common": 4, "quality": 2, "professional": 1},
-	"city": {"common": 3, "quality": 3, "professional": 2},
+	"town": {"common": 4},
+	"city": {"common": 4},
 	"castle": {"common": 2, "quality": 3, "professional": 3},
 }
-## Step 35c: the only markets that sell heavy body armor, at any grade and stage.
+## Step 35c: the only settlements where heavy body armor is sold, at any grade and stage: by their armourers (42b) and quartermasters.
 const HEAVY_ARMOR_KINDS := ["city", "castle"]
 
 
 ## Refreshes the market stock. Expensive items show up less often.
-## Villages sell only cheap gear; cities and castle quartermasters favour the good stuff.
-## Step 23b: the late game's gear ("late") only in cities and castles, from Hard times on ("stage", WorldState.stage),
-## and in towns too in Dark times; it shows up more often in Dark times.
+## Step 42b: Common gear everywhere, and hardly ever something better ("find"); castle quartermasters keep the good stuff.
+## Step 23b: the late game's gear ("late") in castles only, from Hard times on ("stage", WorldState.stage), more often in Dark times.
 func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 	var catalog: Array = []
 	var weights: Array = []
@@ -187,8 +200,8 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 			continue  # beasts' fangs, faction gear and everyone's basic clothes never show up in a market
 		if GameData.item_ammo(id) != "":
 			continue  # step 23h-2: quivers are always on sale, outside the dice (below)
-		if GameData.is_heavy_body(id) and not HEAVY_ARMOR_KINDS.has(kind):
-			continue  # step 35c
+		if GameData.is_heavy_body(id) and (not HEAVY_ARMOR_KINDS.has(kind) or kind != "castle"):
+			continue  # step 35c; 42b: the armourer's
 		var price := int(GameData.item(id)["price"])
 		var w := 4 if price <= 120 else (2 if price <= 300 else 1)
 		if GameData.is_late(id):
@@ -199,8 +212,8 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 			total += weights[-1]
 			continue
 		if GameData.is_rare(id):
-			if kind == "village":
-				continue  # accessories: towns and up only, and seldom
+			if kind == "village" or (kind != "castle" and GameData.item_grade(id) != "common"):
+				continue  # accessories: towns and up only, and seldom (42b: the better ones in castles)
 			catalog.append(id)
 			weights.append(1)
 			total += 1
@@ -242,6 +255,12 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 			if roll <= 0:
 				market.append(catalog[j])
 				break
+	find = ""
+	if kind != "castle" and rng.randi_range(1, FIND_CHANCE) == 1:  # step 42b
+		var grade := "professional" if rng.randi_range(1, FIND_FINE) == 1 else "quality"
+		var better := GameData.gear_for_sale().filter(func(id): return GameData.item_grade(id) == grade and not GameData.is_heavy_body(id))
+		find = str(better[rng.randi() % better.size()])
+		market.append(find)
 	# Step 23h-2: every market sells arrows and bolts; cities and castles the great quivers too.
 	market.append_array(GameData.BASIC_AMMO.values())
 	if kind == "city" or kind == "castle":
@@ -250,11 +269,74 @@ func refresh_market(rng: RandomNumberGenerator, day: int, stage := 0) -> void:
 	market_day = day
 
 
-## Step 23b: whether this market sells the late game's gear in this stage of the campaign.
+## Step 23b: whether this market sells the late game's gear in this stage of the campaign: the quartermasters', since step 42b.
 func late_gear_sold(stage: int) -> bool:
-	if kind == "city" or kind == "castle":
-		return stage >= 1
-	return kind == "town" and stage >= 2
+	return kind == "castle" and stage >= 1
+
+
+# ------------------------------------------------------------------ the arms shops (step 42b, Facilities.TRADES)
+
+## What the shop "id" may lay out here: the pieces of its trade, of the grades this settlement's wealth brings.
+func shop_catalog(id: String, stage: int) -> Dictionary:
+	var out := {}
+	var grades: Dictionary = SHOP_GRADES[clampi(wealth, 0, SHOP_GRADES.size() - 1)]
+	for piece in GameData.gear_for_sale():
+		if Facilities.trade_of(piece) != id or (GameData.is_heavy_body(piece) and not HEAVY_ARMOR_KINDS.has(kind)):
+			continue
+		var grade := GameData.item_grade(piece)
+		if GameData.is_late(piece) and stage < 1:
+			continue
+		var w := int(grades.get(grade, 0))
+		if grade == "common" and Facilities.TRADES[id].get("common", false):
+			w = 1  # a trade with few kinds of pieces
+		if w > 0:
+			out[piece] = w
+	return out
+
+
+func refresh_shop(id: String, rng: RandomNumberGenerator, day: int, stage: int) -> void:
+	var catalog := shop_catalog(id, stage)
+	var stock: Array = []
+	var ware := Facilities.trade_ware(id)
+	var count := rng.randi_range(SHOP_SIZE.x, SHOP_SIZE.y) if ware == "" or Trade.level(self, ware) != Trade.Level.NONE else SHOP_SIZE_SHORT
+	for i in count:
+		var total: int = catalog.values().reduce(func(sum, w): return sum + w, 0)
+		if total <= 0:
+			break
+		var at := rng.randi_range(1, total)
+		for piece in catalog:
+			at -= int(catalog[piece])
+			if at <= 0:
+				stock.append(piece)
+				catalog.erase(piece)  # no two alike
+				break
+	if id == "bowyer":
+		stock.append_array(["great_quiver", "great_bolt_case"])
+	shops[id] = {"stock": stock, "day": day}
+
+
+## Every arms shop here whose stock is old lays out a new one.
+func refresh_shops(rng: RandomNumberGenerator, day: int, stage: int) -> void:
+	for id in Facilities.TRADES:
+		if Facilities.has(self, id) and day - int(shops.get(id, {}).get("day", -100)) >= SHOP_DAYS:
+			refresh_shop(id, rng, day, stage)
+
+
+## What is for sale at a shop, or in the market ("").
+func wares_of(shop: String) -> Array:
+	if shop == "":
+		return market
+	return shops[shop]["stock"] if shops.has(shop) else []
+
+
+static func _shops_from(d) -> Dictionary:
+	var out := {}
+	if d is Dictionary:
+		for id in d:
+			if Facilities.TRADES.has(str(id)) and d[id] is Dictionary and d[id].get("stock") is Array:
+				out[str(id)] = {"stock": d[id]["stock"].map(func(piece): return str(piece)).filter(func(piece): return GameData.item_slot(piece) != ""),
+					"day": int(d[id].get("day", -100))}
+	return out
 
 
 # ------------------------------------------------------------------ save and load
@@ -276,6 +358,8 @@ func to_dict() -> Dictionary:
 		"sacked_until": sacked_until,
 		"market": market.duplicate(),
 		"market_day": market_day,
+		"find": find,  # step 42b (save version 70)
+		"shops": shops.duplicate(true),
 		"giver": Givers.of(self).duplicate(),
 		"attachments": attachments.map(func(a): return a.merged({"cell": SaveSystem.cell_to_array(a["cell"])}, true)),
 		"stores": stores.duplicate(),
@@ -322,6 +406,8 @@ static func from_dict(d: Dictionary) -> Town:
 		if GameData.item_slot(str(item_id)) != "":
 			t.market.append(str(item_id))
 	t.market_day = int(d.get("market_day", -100))  # old saves: the market opens on the next visit
+	t.find = str(d.get("find", ""))
+	t.shops = _shops_from(d.get("shops"))
 	t.sacked_until = int(d.get("sacked_until", -1))
 	# Step 28a (save version 48): older saves have no giver; Givers.of rolls the one it would have had.
 	t.giver = Givers.clean(d.get("giver"))

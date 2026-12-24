@@ -1,6 +1,6 @@
 class_name MarketView
 extends VBoxContainer
-## A town's market: buy items and sell what is in the stash.
+## A town's market: buy items and sell what is in the stash. Step 42b: or one of its arms shops ("shop", Facilities.TRADES), which deals only in its trade.
 ## Lives inside the world map window (see WorldHUD.show_market).
 
 signal closed
@@ -9,10 +9,12 @@ signal company_requested
 const PANEL_SIZE := Vector2(1000, 600)
 
 var town: Town
+var shop := ""
 
 
-func _init(for_town: Town) -> void:
+func _init(for_town: Town, for_shop := "") -> void:
 	town = for_town
+	shop = for_shop
 	add_theme_constant_override("separation", 8)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_rebuild()
@@ -20,10 +22,14 @@ func _init(for_town: Town) -> void:
 
 func _rebuild() -> void:
 	UIStyle.clear_children(self)
-	var title := UIStyle.title(tr("%s Market") % town.display_name, 28)
+	var title := UIStyle.title(tr("%s Market") % town.display_name if shop == "" else "%s, %s" % [Facilities.name_of(shop), town.display_name], 28)
+	title.name = "MarketTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if shop != "":
+		title.tooltip_text = Facilities.tip(shop)
+		title.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(title)
-	var sub := UIStyle.label(tr("Gold: %d   ·   The market pays half price for gear and supplies.") % Game.gold, 14, UIStyle.MUTED)
+	var sub := UIStyle.label((tr("Gold: %d   ·   The market pays half price for gear and supplies.") if shop == "" else tr("Gold: %d   ·   Buys only what is of its trade, at half price.")) % Game.gold, 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.tooltip_text = Glossary.tip("gold") + "\n" + tr("Prices here: what an item is worth, divided by your standing's factor (%.2f); what you sell, half its worth times the factor.") % Game.price_factor(town)  # step 21f
 	sub.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -33,9 +39,13 @@ func _rebuild() -> void:
 	cols.add_theme_constant_override("separation", 16)
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(cols)
-	cols.add_child(_build_list(tr("For sale"), _sorted_indices(town.market), town.market, true))
+	var laid := town.wares_of(shop)
+	cols.add_child(_build_list(tr("For sale"), _sorted_indices(laid), laid, true))
 	cols.add_child(VSeparator.new())
-	cols.add_child(_build_list(tr("Your stash"), _sorted_indices(Game.stash), Game.stash, false))
+	var ours := _sorted_indices(Game.stash)
+	if shop != "":
+		ours = ours.filter(func(i): return Facilities.trade_of(str(Game.stash[i])) == shop)
+	cols.add_child(_build_list(tr("Your stash"), ours, Game.stash, false))
 
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -85,17 +95,19 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 	scroll.add_child(list)
 	col.add_child(scroll)
 	# Step 30a: the supplies first, then the gear.
-	if not buying:  # step 32f: what the company carries only to sell comes first; for sale, the goods after the supplies
-		_add_goods_rows(list, buying)
-	_add_supply_rows(list, buying)
-	if buying:
-		_add_goods_rows(list, buying)
+	if shop == "":
+		if not buying:  # step 32f: what the company carries only to sell comes first; for sale, the goods after the supplies
+			_add_goods_rows(list, buying)
+		_add_supply_rows(list, buying)
+		if buying:
+			_add_goods_rows(list, buying)
 	if indices.is_empty():
-		var empty_text := tr("No gear for sale. The stock changes every few days.") if buying \
+		var empty_text := tr("No gear for sale. The stock changes every few days.") if buying else tr("Nothing of this trade in your stash.") if shop != "" \
 			else tr("No gear in your stash. Items come from battle loot.")
 		list.add_child(UIStyle.label(empty_text, 13, UIStyle.MUTED))
 		return col
-	list.add_child(UIStyle.label(tr("Gear"), 15, UIStyle.GOLD))
+	if shop == "":
+		list.add_child(UIStyle.label(tr("Gear"), 15, UIStyle.GOLD))
 	for i in indices:
 		var id: String = items[i]
 		var row := HBoxContainer.new()
@@ -113,9 +125,9 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 			l.tooltip_text = tip
 			l.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(text)
-		var price := Game.buy_price(town, id) if buying else Game.sell_price(town, id, lost)
+		var price := Game.buy_price(town, id, shop) if buying else Game.sell_price(town, id, lost)
 		var b := UIStyle.button((tr("Buy  %d") if buying else tr("Sell  %d")) % price, 140)
-		b.tooltip_text = price_tip(town, id, buying, lost)  # step 21c
+		b.tooltip_text = price_tip(town, id, buying, lost, shop)  # step 21c
 		b.custom_minimum_size.y = 34
 		if buying:
 			b.disabled = Game.gold < price
@@ -323,7 +335,7 @@ static func company_compare(id: String) -> String:
 
 
 ## Step 21c: where a price comes from: the item's worth and the standing's factor here (and its wear, selling).
-static func price_tip(town: Town, id: String, buying: bool, lost := 0) -> String:
+static func price_tip(town: Town, id: String, buying: bool, lost := 0, shop := "") -> String:
 	var worth := int(GameData.item(id).get("price", 0))
 	var f := Game.price_factor(town)
 	if buying:
@@ -335,6 +347,8 @@ static func price_tip(town: Town, id: String, buying: bool, lost := 0) -> String
 				% [worth, String.num(markup, 1), what, town.display_name, f]
 			if GameData.priced_by_armor(id):  # step 35c
 				text_buy += " " + Loc.t("Armor is worth what it gives: its points (%d), each dearer on a heavier piece, and more if it tires little.") % int(GameData.item(id)["armor"])
+			if shop == "" and id == town.find:  # step 42b
+				text_buy += "\n" + Loc.t("A rare find for a common market: %s times what a shop would ask.") % String.num(Town.FIND_PRICE, 1)
 			return text_buy + gear_line(town, id) + _gift_line(town, id)
 		return Loc.t("Worth %d gold; your standing in %s divides it by %.2f.") % [worth, town.display_name, f] + gear_line(town, id) + _gift_line(town, id)
 	var text := Loc.t("The market pays half its worth (%d of %d), times %.2f for your standing in %s.") % [GameData.sell_price(id), worth, f, town.display_name]
@@ -345,11 +359,11 @@ static func price_tip(town: Town, id: String, buying: bool, lost := 0) -> String
 
 ## Step 40f: asks for a purchase or a sale here (Requests).
 func _ask(kind: String, id: String, index := -1) -> void:
-	Requests.ask(kind, {"town": town.id, "id": id, "i": index})
+	Requests.ask(kind, {"town": town.id, "id": id, "i": index, "shop": shop})
 
 
 func _buy(index: int) -> void:
-	_ask("buy_item", town.market[index], index)
+	_ask("buy_item", town.wares_of(shop)[index], index)
 	_rebuild()
 
 

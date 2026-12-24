@@ -641,9 +641,13 @@ func _test_only_looking() -> void:
 	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
 	add_child(map)
 	var hud: WorldHUD = map.hud
-	town.facilities = ["surgeon"]
+	town.facilities = ["surgeon", "weaponsmith", "kennel"]
+	town.refresh_shops(Game.rng, Game.day(), 0)  # step 42b
+	town.refresh_kennel(Game.rng, Game.day())
+	Game.stash.append("axe")
 	var windows := {"town": func(): hud.show_town(town), "tavern": func(): hud.show_place(town, "tavern"), "inn": func(): hud.show_place(town, "inn"),
 		"smith": func(): hud.show_place(town, "smith"), "surgeon": func(): hud.show_place(town, "surgeon"),  # step 42a
+		"weaponsmith": func(): hud.show_place(town, "weaponsmith"), "kennel": func(): hud.show_place(town, "kennel"),  # steps 42b, 43a
 		"market": func(): hud.show_market(town), "company": func(): map.open_company(),
 		"wounded": func(): hud.show_company(map.close_company, 1), "skills": func(): hud.show_company(map.close_company, 1, true),
 		"journal": func(): map.open_quest(), "relations": func(): map.open_relations(), "watch": func(): map.toggle_watch(), "menu": func(): map.open_pause_menu()}

@@ -36,7 +36,10 @@ static func lair(the_lair: Lair) -> String:
 
 
 ## The market window's picture: a castle's quartermaster, else the market.
-static func market(town: Town) -> String:
+## Step 42b: an arms shop's own, once painted.
+static func market(town: Town, shop := "") -> String:
+	if shop != "" and path("place_" + shop) != "":
+		return "place_" + shop
 	return "quartermaster" if town.kind == "castle" else "market"
 
 

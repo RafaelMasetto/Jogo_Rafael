@@ -23,10 +23,10 @@ const AGAIN := 0.6
 ## "open": whether it has a window yet. The others are drawn with the rest and saved, and nobody is told of them until their step builds them
 ## (42b the arms, 42c body and soul, 42d and 42f money, 43a the kennel): no campaign begun before has to be drawn again.
 const KINDS := {
-	"weaponsmith": {"name": "Weaponsmith", "in": ["town", "city", "castle"], "weight": 1.2, "wares": {"iron": 2.5}, "races": {"dwarf": 1.8}},
-	"armourer": {"name": "Armourer", "in": ["town", "city", "castle"], "weight": 1.0, "wares": {"iron": 2.5}, "races": {"dwarf": 1.6}, "regions": {"heartlands": 1.4}},
-	"leatherworker": {"name": "Leatherworker", "in": ["village", "town", "city"], "weight": 1.1, "wares": {"hides": 2.5, "cloth": 1.6}},
-	"bowyer": {"name": "Bowyer", "in": ["village", "town", "city", "castle"], "weight": 0.9, "wares": {"timber": 2.2}, "races": {"elf": 1.8, "winged": 1.6}},
+	"weaponsmith": {"name": "Weaponsmith", "in": ["town", "city", "castle"], "weight": 1.2, "wares": {"iron": 2.5}, "races": {"dwarf": 1.8}, "open": true},
+	"armourer": {"name": "Armourer", "in": ["town", "city", "castle"], "weight": 1.0, "wares": {"iron": 2.5}, "races": {"dwarf": 1.6}, "regions": {"heartlands": 1.4}, "open": true},
+	"leatherworker": {"name": "Leatherworker", "in": ["village", "town", "city"], "weight": 1.1, "wares": {"hides": 2.5, "cloth": 1.6}, "open": true},
+	"bowyer": {"name": "Bowyer", "in": ["village", "town", "city", "castle"], "weight": 0.9, "wares": {"timber": 2.2}, "races": {"elf": 1.8, "winged": 1.6}, "open": true},
 	"surgeon": {"name": "Surgeon", "in": ["village", "town"], "weight": 5.0, "wares": {"herbs": 2.0}, "open": true},
 	"church": {"name": "Church", "in": ["village", "town", "city", "castle"], "weight": 1.2, "regions": {"heartlands": 1.6, "south": 1.5}},
 	"bathhouse": {"name": "Bathhouse", "in": ["town", "city"], "weight": 0.8, "regions": {"south": 2.0, "desert": 2.0}},
@@ -39,6 +39,16 @@ const KINDS := {
 	"goldsmith": {"name": "Goldsmith", "in": ["town", "city"], "weight": 0.6, "wealth": 0.5},
 	"fighting_pit": {"name": "Fighting pit", "in": ["town", "city"], "weight": 0.6, "regions": {"south": 1.8, "east": 1.8}},
 }
+## Step 42b: the arms shops: what each is made of for the most part (with none of it there, little is laid out), and whether it sells Common pieces too,
+## its kinds being few.
+const TRADES := {
+	"weaponsmith": {"ware": "iron"},
+	"armourer": {"ware": "iron"},
+	"leatherworker": {"ware": "hides", "common": true},
+	"bowyer": {"ware": "timber", "common": true},
+}
+## The legs, feet and hands that are leather, or leather with a little iron on it: the leatherworker's; the mail and plate ones are the armourer's.
+const LEATHER_PIECES := ["leather_leggings", "splinted_leggings", "hobnailed_boots", "iron_toed_boots", "splinted_boots", "leather_gloves", "riveted_gloves"]
 ## The settlement where a campaign begins (the first of the list) has one of these, so that a new company can arm itself.
 const AT_THE_START := ["weaponsmith", "leatherworker"]
 
@@ -205,6 +215,26 @@ static func ask_the_way(w: WorldState, from: Town, id: String) -> String:
 	return Loc.t("The nearest is in %s, %s.") % [t.display_name, Game.direction_text(w.cell_center(from.cell), w.cell_center(t.cell))]
 
 
+# ------------------------------------------------------------------ the arms shops (step 42b)
+
+## Whose trade a piece of gear is: "weaponsmith", "armourer", "leatherworker", "bowyer", or "" (clothes and accessories: nobody's yet).
+static func trade_of(id: String) -> String:
+	if GameData.WEAPONS.has(id):
+		return "bowyer" if bool(GameData.WEAPONS[id].get("ranged", false)) or GameData.is_thrown(id) else "weaponsmith"
+	if GameData.item_ammo(id) != "":
+		return "bowyer"
+	if GameData.armor_path(id) == "light_armor" or LEATHER_PIECES.has(id):
+		return "leatherworker"
+	match GameData.item_slot(id):
+		"accessory", "usable", "":
+			return ""
+	return "armourer" if GameData.item_grade(id) != "" else ""
+
+
+static func trade_ware(id: String) -> String:
+	return str(TRADES[id]["ware"]) if TRADES.has(id) else ""
+
+
 # ------------------------------------------------------------------ texts
 
 static func name_of(id: String) -> String:
@@ -217,6 +247,14 @@ static func tip(id: String) -> String:
 			return Loc.t("Smith: mends every worn piece of the company's gear, and sells nothing. In every town and city.")
 		"surgeon":
 			return Loc.t("Surgeon: shortens or heals injuries for gold. In every city, in castles for a company the house likes, and in some towns and villages.")
+		"weaponsmith":
+			return Loc.t("Weaponsmith: swords, axes, maces, daggers, spears and polearms, of Quality and better; the richer the settlement, the better. Mends nothing.")
+		"armourer":
+			return Loc.t("Armourer: mail, plate, helmets and shields, of Quality and better; the richer the settlement, the better. Heavy body armor in cities and castles only. Mends nothing.")
+		"leatherworker":
+			return Loc.t("Leatherworker: gambesons, leather armor, boots, gloves and leggings, Common and better; the richer the settlement, the better.")
+		"bowyer":
+			return Loc.t("Bowyer: bows, crossbows, javelins and throwing axes, Common and better, and always the great quivers; the richer the settlement, the better.")
 	if id == "kennel":
 		return Loc.t("Kennel: war dogs, and in some regions a breed found nowhere else. It tends the company's animals too.")  # step 43a
 	return name_of(id)

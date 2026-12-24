@@ -47,6 +47,11 @@ var find := ""
 var shops := {}
 ## Step 42c: the last day the company gave alms here (0: never).
 var alms_day := 0
+## Step 42d: the trophy house's orders (Trophies), and since when; what the merchants' hall has for sale (Goods.restock_hall), {id: loads}, and since when.
+var orders: Array = []
+var orders_day := 0
+var hall := {}
+var hall_day := -100
 ## Sacked by a raid (ContractTypes "defense"): no recruits or market until this day.
 var sacked_until := -1
 ## Step 28a: who hands out its contracts (Givers): {"name", "female", "role", "personality"}; rolled when first needed
@@ -371,6 +376,10 @@ func to_dict() -> Dictionary:
 		"find": find,  # step 42b (save version 70)
 		"shops": shops.duplicate(true),
 		"alms_day": alms_day,  # step 42c (save version 73)
+		"orders": orders.duplicate(true),  # step 42d (save version 74)
+		"orders_day": orders_day,
+		"hall": hall.duplicate(),
+		"hall_day": hall_day,
 		"giver": Givers.of(self).duplicate(),
 		"attachments": attachments.map(func(a): return a.merged({"cell": SaveSystem.cell_to_array(a["cell"])}, true)),
 		"stores": stores.duplicate(),
@@ -420,6 +429,10 @@ static func from_dict(d: Dictionary) -> Town:
 	t.find = str(d.get("find", ""))
 	t.shops = _shops_from(d.get("shops"))
 	t.alms_day = int(d.get("alms_day", 0))
+	t.orders = Trophies.clean(d.get("orders"))  # step 42d
+	t.orders_day = int(d.get("orders_day", 0))
+	t.hall = Goods.clean(d.get("hall"))
+	t.hall_day = int(d.get("hall_day", -100))
 	t.sacked_until = int(d.get("sacked_until", -1))
 	# Step 28a (save version 48): older saves have no giver; Givers.of rolls the one it would have had.
 	t.giver = Givers.clean(d.get("giver"))

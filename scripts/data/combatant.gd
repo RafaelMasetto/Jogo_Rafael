@@ -1851,6 +1851,16 @@ func reset_skills(rng: RandomNumberGenerator) -> int:
 	return back
 
 
+## Step 42d, the training ground: every skill they learned is unlearned and its point given back; their pool stays. Returns how many points came back.
+func unlearn_skills() -> int:
+	var back := skills.size()
+	for id in skills.duplicate():
+		_unapply_skill(id)
+	skills.clear()
+	skill_points += back
+	return back
+
+
 ## Skills they could learn right now.
 func learnable_skills() -> Array:
 	return GameData.SKILLS.keys().filter(func(id): return can_learn_skill(id))

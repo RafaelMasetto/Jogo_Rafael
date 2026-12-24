@@ -641,13 +641,22 @@ func _test_only_looking() -> void:
 	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
 	add_child(map)
 	var hud: WorldHUD = map.hud
-	town.facilities = ["surgeon", "weaponsmith", "kennel"]
+	town.facilities = ["surgeon", "weaponsmith", "kennel", "church", "bathhouse", "alchemist", "trophy_house", "merchants_hall", "goldsmith", "stables", "training_ground"]
+	Comforts.remember("Old Tom")  # steps 42c and 42d: something to do in each
+	Trophies.refresh(town, Game.day())
+	Goods.restock_hall(town, Game.day())
+	Game.goods = {str(town.orders[0]["id"]): int(town.orders[0]["n"]) + 1, "silver_spoons": 1, "salt": 1, "venom_gland": 1}
+	Game.company[0].gain_xp(1000, Game.rng)
+	Game.company[0].learn_as_kit(Game.rng)
 	town.refresh_shops(Game.rng, Game.day(), 0)  # step 42b
 	town.refresh_kennel(Game.rng, Game.day())
 	Game.stash.append("axe")
 	var windows := {"town": func(): hud.show_town(town), "tavern": func(): hud.show_place(town, "tavern"), "inn": func(): hud.show_place(town, "inn"),
 		"smith": func(): hud.show_place(town, "smith"), "surgeon": func(): hud.show_place(town, "surgeon"),  # step 42a
 		"weaponsmith": func(): hud.show_place(town, "weaponsmith"), "kennel": func(): hud.show_place(town, "kennel"),  # steps 42b, 43a
+		"church": func(): hud.show_place(town, "church"), "bathhouse": func(): hud.show_place(town, "bathhouse"), "alchemist": func(): hud.show_place(town, "alchemist"),
+		"trophy_house": func(): hud.show_place(town, "trophy_house"), "merchants_hall": func(): hud.show_place(town, "merchants_hall"), "goldsmith": func(): hud.show_place(town, "goldsmith"),
+		"stables": func(): hud.show_place(town, "stables"), "training_ground": func(): hud.show_place(town, "training_ground"),
 		"market": func(): hud.show_market(town), "company": func(): map.open_company(),
 		"wounded": func(): hud.show_company(map.close_company, 1), "skills": func(): hud.show_company(map.close_company, 1, true),
 		"journal": func(): map.open_quest(), "relations": func(): map.open_relations(), "watch": func(): map.toggle_watch(), "menu": func(): map.open_pause_menu()}

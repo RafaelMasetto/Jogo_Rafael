@@ -1145,6 +1145,11 @@ func _come_back(on_day: int) -> void:
 			a["due"] = true
 			continue
 		bring_back(a["member"], int(a["mood"]))
+		var taught := int(a.get("xp", 0))  # step 42d: the training ground
+		if taught > 0 and company.has(a["member"]):
+			var m: Combatant = a["member"]
+			if m.gain_xp(taught, rng) > 0:
+				add_log("[color=#e0b060]%s[/color]" % tr("%s has learned: level %d! Open the Company [I] to choose what to improve.") % [m.display_name, m.level])
 	kept = kept.filter(func(k): return on_day - int(k["day"]) <= KEPT_DAYS)
 
 
@@ -1362,6 +1367,10 @@ func visit_town(town: Town) -> void:
 		town.refresh_market(rng, day(), WorldState.stage(time_days, glory))
 	if not town.is_sacked(day()):
 		town.refresh_shops(rng, day(), WorldState.stage(time_days, glory))  # step 42b
+	if Facilities.has(town, "trophy_house") and not town.is_sacked(day()):
+		Trophies.refresh(town, day())  # step 42d
+	if Facilities.has(town, "merchants_hall") and not town.is_sacked(day()):
+		Goods.restock_hall(town, day())
 	if Facilities.has(town, "kennel") and not town.is_sacked(day()) and day() - town.kennel_day >= Pets.STOCK_DAYS:
 		town.refresh_kennel(rng, day())  # step 43a
 	_refresh_contract_offers(town)
@@ -1861,23 +1870,27 @@ func lose_goods(id: String, n := 1) -> int:
 	return lost
 
 
-func buy_good(town: Town, id: String) -> bool:
+## Step 42d: "shop": the merchants' hall, with a stock of its own.
+func buy_good(town: Town, id: String, shop := "") -> bool:
+	if shop != "" and (shop != "merchants_hall" or not Facilities.has(town, shop)):
+		return false
+	var laid: Dictionary = town.goods if shop == "" else town.hall
 	var price := Goods.buy_price(town, id, day(), price_factor(town)) if Goods.is_known(id) else 0
-	if int(town.goods.get(id, 0)) <= 0 or town.is_sacked(day()) or gold < price:
+	if int(laid.get(id, 0)) <= 0 or town.is_sacked(day()) or gold < price:
 		return false
 	gold -= price
-	town.goods[id] = int(town.goods[id]) - 1
-	if town.goods[id] <= 0:
-		town.goods.erase(id)
+	laid[id] = int(laid[id]) - 1
+	if laid[id] <= 0:
+		laid.erase(id)
 	gain_goods({id: 1})
 	add_log(tr("Bought %s for %d gold.") % [Goods.good_name(id).to_lower(), price])
 	return true
 
 
 ## Sells a load or a valuable. Some things tell where they come from: a banner brought back to noble hands, a robbed grave.
-## Step 42c: "shop": the alchemist, for what it has a use for.
+## Steps 42c, 42d: "shop": one that buys goods or valuables on its own terms (Goods.shop_buys).
 func sell_good(town: Town, id: String, shop := "") -> bool:
-	if town.is_sacked(day()) or int(goods.get(id, 0)) <= 0 or (shop != "" and (shop != "alchemist" or not Facilities.has(town, shop) or not Goods.ALCHEMIST_BUYS.has(id))):
+	if town.is_sacked(day()) or int(goods.get(id, 0)) <= 0 or (shop != "" and not Facilities.has(town, shop)) or not Goods.shop_buys(shop, id):
 		return false
 	var price := Goods.sell_price(town, id, day(), price_factor(town), shop)
 	lose_goods(id)
@@ -2032,10 +2045,12 @@ func load_pace() -> float:
 
 ## Step 30e: what a beast costs in a settlement: its worth, by its ware's level there (step 32a) and the standing; 0 if it is
 ## not sold there.
+## Step 42d: a stables sells every kind, whatever the settlement has of its ware.
 func beast_price(town: Town, id: String) -> int:
-	if not Supplies.BEASTS.has(id) or not (Supplies.BEASTS[id]["sold_in"] as Array).has(town.kind):
+	var stables := Facilities.has(town, "stables") and not town.is_sacked(day())
+	if not Supplies.BEASTS.has(id) or not (stables or (Supplies.BEASTS[id]["sold_in"] as Array).has(town.kind)):
 		return 0
-	if Trade.level(town, Supplies.ware_of(id)) == Trade.Level.NONE:
+	if not stables and Trade.level(town, Supplies.ware_of(id)) == Trade.Level.NONE:
 		return 0
 	return maxi(1, roundi(int(Supplies.BEASTS[id]["price"]) * Trade.price_factor(town, Supplies.ware_of(id)) * Gifts.supply_factor(town, id)
 		/ price_factor(town)))
@@ -2985,6 +3000,8 @@ func travel_pace() -> float:
 	# Step 15e: walking with pilgrims (Events "escort").
 	if Events.find_flag(Events.ESCORT_FLAG) != "":
 		pace = minf(pace, Events.ESCORT_PACE)
+	for id in beasts:
+		pace *= float(Supplies.BEASTS[id].get("pace", 1.0))  # step 42d: oxen
 	if has_kit("marching_boots"):  # step 32d
 		pace *= Gifts.BOOTS_PACE
 	if has_kit("fur_cloaks") and world != null and world.climate_now(world.world_to_cell(world.player_pos)) == WorldState.Climate.SNOW:
@@ -4363,7 +4380,7 @@ func to_save_dict(with_world := true) -> Dictionary:
 		"event_rng_seed": str(event_rng.seed),
 		"event_rng_state": str(event_rng.state),
 		"away": away.map(func(a): return {"member": a["member"].to_dict(), "back": a["back"], "why": a["why"], "mood": a["mood"],
-			"due": bool(a.get("due", false)), "left": int(a.get("left", int(a["back"])))}),
+			"due": bool(a.get("due", false)), "left": int(a.get("left", int(a["back"]))), "xp": int(a.get("xp", 0))}),
 		"kept": kept.map(func(k): return {"member": k["member"].to_dict(), "day": k["day"]}),
 		"town_visits": _keys_to_text(town_visits),
 		"flags": flags.duplicate(),
@@ -4472,7 +4489,7 @@ func apply_save_dict(d: Dictionary, with_world := true) -> bool:
 			if m != null:
 				away.append({"member": m, "back": int(a.get("back", day())), "why": str(a.get("why", "")),
 					"mood": int(a.get("mood", Mood.START)), "due": bool(a.get("due", false)),
-					"left": int(a.get("left", int(a.get("back", day())) - 20))})
+					"left": int(a.get("left", int(a.get("back", day())) - 20)), "xp": int(a.get("xp", 0))})
 				if meta is Dictionary and int(meta.get("version", SaveSystem.SAVE_VERSION)) < 47:
 					m.supply_ammo()  # step 23h-2, as the company's above
 	# Saves before version 28 kept no deserters (step 15d).

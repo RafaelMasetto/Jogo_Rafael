@@ -219,7 +219,7 @@ func status(id: String) -> String:
 			return tr("Nobody is wounded") if Game.wounded_count() == 0 else tr("%d wounded: %d gold") % [Game.wounded_count(), Game.rest_cost()]
 		"market":
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("%d items") % town.market.size()
-		"weaponsmith", "armourer", "leatherworker", "bowyer", "alchemist":  # steps 42b, 42c
+		"weaponsmith", "armourer", "leatherworker", "bowyer", "alchemist", "goldsmith":  # steps 42b, 42c, 42d
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("%d items") % town.wares_of(id).size()
 		"smith":
 			return tr("Nothing to mend") if Game.smith_cost(town) <= 0 else tr("Gear to mend: %d gold") % Game.smith_cost(town)
@@ -228,6 +228,16 @@ func status(id: String) -> String:
 		"church":  # step 42c
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("Names to read: %d") % Game.unmourned.size() if not Game.unmourned.is_empty() \
 				else tr("Blessed until day %d") % Comforts.blessed_until() if Comforts.all_blessed() else tr("Blessings and alms")
+		"trophy_house":  # step 42d
+			var ready := Trophies.open(town, Game.day()).filter(func(o): return Trophies.can_fill(o)).size()
+			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("Orders you can fill: %d") % ready if ready > 0 else tr("Orders: %d") % Trophies.open(town, Game.day()).size()
+		"merchants_hall":
+			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("%d kinds of goods") % town.hall.size()
+		"stables":
+			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("%d for sale") % Supplies.BEASTS.keys().filter(func(b): return not Game.beasts.has(b)).size()
+		"training_ground":
+			var lag := Game.company.filter(func(m): return Training.block_reason(m) == "").size()
+			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("Could train here: %d") % lag if lag > 0 else tr("Nobody lags behind")
 		"bathhouse":
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("Everybody is clean") if Comforts.bath_wait() > 0 else tr("An evening: %d gold") % Comforts.bath_price(town)
 		"surgeon":
@@ -328,6 +338,14 @@ func page(id: String) -> void:
 			_church()
 		"bathhouse":
 			_bathhouse()
+		"trophy_house":  # step 42d
+			_trophy_house()
+		"merchants_hall":
+			_merchants_hall()
+		"stables":
+			_stables()
+		"training_ground":
+			_training_ground()
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -523,9 +541,9 @@ func _pet_gear_row(p: Combatant) -> Control:
 	return row
 
 
-func _do(kind: String, values: Dictionary) -> void:
+func _do(kind: String, values: Dictionary, place := "kennel") -> void:
 	Requests.ask(kind, values.merged({"town": town.id}))
-	hud.show_place(town, "kennel")
+	hud.show_place(town, place)
 
 
 func _animal_row(p: Combatant, words: String, button: Button) -> Control:
@@ -548,9 +566,13 @@ func _animal_row(p: Combatant, words: String, button: Button) -> Control:
 
 
 ## Step 42c: something offered for gold: its name, what it does (and its tooltip), and the button, off with its reason when it cannot be bought now.
-func _offer(id: String, title: String, words: String, tip: String, button: String, cost: int, why_not: String, done: Callable) -> void:
+## Step 42d: "pic": what it looks like; "kind": the request it is (Requests), when a friend may ask for it too.
+func _offer(id: String, title: String, words: String, tip: String, button: String, cost: int, why_not: String, done: Callable, pic: Control = null, kind := "") -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
+	if pic != null:
+		pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(pic)
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_constant_override("separation", 0)
@@ -566,7 +588,7 @@ func _offer(id: String, title: String, words: String, tip: String, button: Strin
 	b.disabled = why_not != "" or Game.gold < cost
 	b.tooltip_text = why_not if why_not != "" else tr("Not enough gold.") if Game.gold < cost else tip
 	b.pressed.connect(done)
-	UIStyle.deed(b)
+	UIStyle.deed(b, kind)
 	row.add_child(b)
 	box.add_child(row)
 
@@ -621,6 +643,145 @@ static func church_words(region: int) -> String:
 		4:
 			return Loc.t("White columns, a brass bowl, doves. The priestess washes each hand held out to her, and has seen worse than yours.")
 	return Loc.t("A low door, then four hundred little lamps in the dark. One is always lit for whoever is still on the road.")
+
+
+## Step 42d: goods in a row: "Salt (2), weight 12 each".
+static func _goods_text(id: String, n: int) -> String:
+	return Goods.good_name(id) + (" (%d)" % n if n > 1 else "")
+
+
+## Step 42d: the trophy house: its orders, then what the company carries of its trade.
+func _trophy_house() -> void:
+	if _sacked_line():
+		return
+	var head := UIStyle.header(tr("Orders"), 17)
+	head.tooltip_text = tr("So many of one thing, all at once, by a day: twice their worth. Nobody holds you to it: an order nobody fills is forgotten. New ones come every %d days, and the map's tooltip of this settlement lists them.") % Trophies.ORDER_DAYS
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(head)
+	var orders := Trophies.open(town, Game.day())
+	if orders.is_empty():
+		box.add_child(UIStyle.label(tr("None now. Come back in some days."), 14, UIStyle.MUTED))
+	for o in orders:
+		var id := str(o["id"])
+		var have := int(Game.goods.get(id, 0))
+		_offer("order_" + id, Trophies.order_text(o), tr("Until day %d. The company carries %d.") % [int(o["by"]), have], Goods.tip(id),
+			tr("Hand over  %d") % Trophies.pay(o), 0, tr("Not enough yet: %d more.") % (int(o["n"]) - have) if have < int(o["n"]) else "",
+			_do.bind("fill_order", {"id": id, "i": town.orders.find(o)}, "trophy_house"), Goods.icon(id), "fill_order")
+	box.add_child(HSeparator.new())
+	_sell_goods("trophy_house", tr("What the company has of their trade"), tr("Nothing: they buy what wolves, boars, spiders and ants leave."))
+
+
+## Steps 42d: what the company carries that this shop buys, each with Sell.
+func _sell_goods(shop: String, title: String, none: String) -> void:
+	box.add_child(UIStyle.header(title, 17))
+	var any := false
+	for id in Game.goods:
+		if not Goods.shop_buys(shop, str(id)):
+			continue
+		any = true
+		var price := Goods.sell_price(town, id, Game.day(), Game.price_factor(town), shop)
+		_offer("sell_" + str(id), _goods_text(id, int(Game.goods[id])), tr("Weight %s each.") % Supplies.weight_text(float(Goods.info(id)["weight"])), Goods.tip(id) + "\n" + Goods.price_tip(town, id, false, Game.day(), Game.price_factor(town), shop),
+			tr("Sell  %d") % price, 0, "", _do.bind("sell_good", {"id": str(id), "shop": shop}, shop), Goods.icon(id), "sell_good")
+	if not any:
+		box.add_child(UIStyle.wrapped_label(none, 14, UIStyle.MUTED))
+
+
+## Step 42d: the merchants' hall: the goods for sale, the company's, and what they fetch where its carts go.
+func _merchants_hall() -> void:
+	if _sacked_line():
+		return
+	var f := Game.price_factor(town)
+	var day := Game.day()
+	box.add_child(UIStyle.header(tr("For sale"), 17))
+	for id in town.hall:
+		var price := Goods.buy_price(town, id, day, f)
+		_offer("buy_" + str(id), _goods_text(id, int(town.hall[id])), tr("Weight %s each.") % Supplies.weight_text(float(Goods.info(id)["weight"])), Goods.tip(id) + "\n" + Goods.price_tip(town, id, true, day, f, "merchants_hall"),
+			tr("Buy  %d") % price, price, "", _do.bind("buy_good", {"id": str(id), "shop": "merchants_hall"}, "merchants_hall"), Goods.icon(id), "buy_good")
+	box.add_child(HSeparator.new())
+	_sell_goods("merchants_hall", tr("The company's goods"), tr("The company carries no trade goods."))
+	box.add_child(HSeparator.new())
+	var head := UIStyle.header(tr("What the carters say"), 17)
+	head.tooltip_text = tr("The settlements this one's carts go to: what they are short of and have plenty of, and which of these goods would sell there for more than they cost here, as prices are today.")
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(head)
+	var known := Goods.hall_knows(Game.world, town)
+	if known.is_empty():
+		box.add_child(UIStyle.label(tr("No cart goes anywhere from here."), 14, UIStyle.MUTED))
+	for t in known:
+		var said := UIStyle.wrapped_label(hall_line(town, t), 14, UIStyle.TEXT)
+		said.name = "Carters_%d" % t.id
+		said.tooltip_text = head.tooltip_text
+		said.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.add_child(said)
+
+
+## "Ashford, to the north (1.5 days by cart). Short of grain, iron. Plenty of hides. Would sell there: wine 72 (60 here), salt 50 (40 here)."
+static func hall_line(from: Town, t: Town) -> String:
+	var parts: Array = [Loc.t("%s, %s (%s day(s) by cart).") % [t.display_name, Game.direction_text(Game.world.cell_center(from.cell), Game.world.cell_center(t.cell)), Loc.decimal(snappedf(Trade.cart_days(Game.world, from, t), 0.1))]]
+	var by_level := func(levels: Array) -> String: return ", ".join(Trade.WARES.filter(func(w): return levels.has(Trade.level(t, w))).map(func(w): return Trade.ware_name(w).to_lower()))
+	var short: String = by_level.call([Trade.Level.NONE, Trade.Level.SHORT])
+	var plenty: String = by_level.call([Trade.Level.PLENTY])
+	if short != "":
+		parts.append(Loc.t("Short of %s.") % short)
+	if plenty != "":
+		parts.append(Loc.t("Plenty of %s.") % plenty)
+	var tips := Goods.hall_tips(from, t, Game.day()).slice(0, 3)
+	parts.append(Loc.t("Would sell there: %s.") % ", ".join(tips.map(func(x): return Loc.t("%s %d (%d here)") % [Goods.good_name(x[0]).to_lower(), x[1], x[2]])) if not tips.is_empty() else Loc.t("Nothing from here is worth the trip."))
+	return " ".join(parts)
+
+
+## Step 42d: the stables: every kind of beast of burden, bought and sold.
+func _stables() -> void:
+	if _sacked_line():
+		return
+	var carries := UIStyle.wrapped_label(tr("The company carries %s of %d.") % [Supplies.weight_text(Game.carried_weight()), Game.carry_limit()], 14, UIStyle.BAD if Game.overloaded() else UIStyle.MUTED)
+	carries.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	carries.tooltip_text = WorldHUD.load_tip()
+	carries.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(carries)
+	for id in Supplies.BEASTS:
+		var b: Dictionary = Supplies.BEASTS[id]
+		var words := tr("Carries %d, eats %d food a night.") % [int(b["carry"]), int(b["eats"])] + (" " + tr("The march is %d%% slower.") % roundi((1.0 - float(b["pace"])) * 100.0) if b.has("pace") else "")
+		if Game.beasts.has(id):
+			var gives := Game.beast_sell_price(town, id)
+			_offer("beast_" + str(id), Supplies.beast_name(id) + "  ·  " + tr("yours"), words, Supplies.beast_tip(id), tr("Sell  %d") % gives, 0, "", _do.bind("sell_beast", {"id": id}, "stables"), Supplies.icon(id), "sell_beast")
+		else:
+			var cost := Game.beast_price(town, id)
+			_offer("beast_" + str(id), Supplies.beast_name(id), words, Supplies.beast_tip(id) + "\n" + tr("One of each kind at most."), tr("Buy  %d") % cost, cost, "", _do.bind("buy_beast", {"id": id}, "stables"), Supplies.icon(id), "buy_beast")
+
+
+## Step 42d: the training ground: who may stay to learn, and who may begin anew.
+func _training_ground() -> void:
+	if _sacked_line():
+		return
+	var head := UIStyle.header(tr("Stay and train"), 17)
+	head.tooltip_text = tr("They stay behind, unpaid, and rejoin the company by themselves wherever it is, a level higher: %d XP taught a day. For those who lag: up to level %d, two below the company's best.") % [Training.XP_A_DAY, maxi(1, Training.cap())]
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(head)
+	var said := UIStyle.wrapped_label(tr("Up to level %d now, two below the company's best.") % Training.cap() if Training.cap() > 1 else tr("Nobody yet: they train up to two levels below the company's best, and it is too low."), 14, UIStyle.MUTED)
+	said.name = "TrainingCap"
+	box.add_child(said)
+	for m in Game.company:
+		if m.level >= Training.cap():
+			continue
+		var who: Combatant = m
+		_offer("train_%d" % Game.company.find(m), "%s  —  %s" % [m.display_name, m.full_title()], tr("Level %d to %d, in %d days.") % [m.level, m.level + 1, Training.days_for(m)], head.tooltip_text,
+			tr("Train (%d gold)") % Training.price(town, m), Training.price(town, m), Training.block_reason(m), func():
+				if Training.send(town, who):
+					hud.show_place(town, "training_ground"), UIStyle.portrait(PixelArt.unit_texture(m, GameData.TEAM_PLAYER), Vector2(32, 40)))
+	box.add_child(HSeparator.new())
+	head = UIStyle.header(tr("Begin anew"), 17)
+	head.tooltip_text = tr("Every skill they learned is forgotten and its point given back, to be spent again on the same skill tree. Their level and their numbers stay. %d gold, and %d for each skill.") % [Training.ANEW_PRICE, Training.ANEW_SKILL_PRICE]
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(head)
+	var knows := Game.company.filter(func(m): return not m.skills.is_empty())
+	if knows.is_empty():
+		box.add_child(UIStyle.label(tr("Nobody has a skill to forget."), 14, UIStyle.MUTED))
+	for m in knows:
+		var who: Combatant = m
+		_offer("anew_%d" % Game.company.find(m), m.display_name, tr("Forgets: %s.") % m.skill_names(), head.tooltip_text, tr("Forget (%d gold)") % Training.anew_price(town, m), Training.anew_price(town, m), "", func():
+			if Training.learn_anew(town, who):
+				hud.show_place(town, "training_ground"), UIStyle.portrait(PixelArt.unit_texture(m, GameData.TEAM_PLAYER), Vector2(32, 40)))
 
 
 ## Step 42c: an evening in hot water.

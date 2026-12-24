@@ -29,7 +29,7 @@ func _rebuild() -> void:
 		title.tooltip_text = Facilities.tip(shop)
 		title.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(title)
-	var sub := UIStyle.label((tr("Gold: %d   ·   The market pays half price for gear and supplies.") if shop == "" else tr("Gold: %d   ·   Buys flasks at half price, glands and wax at twice their worth.") if shop == "alchemist" else tr("Gold: %d   ·   Buys only what is of its trade, at half price.")) % Game.gold, 14, UIStyle.MUTED)
+	var sub := UIStyle.label((tr("Gold: %d   ·   The market pays half price for gear and supplies.") if shop == "" else tr("Gold: %d   ·   Buys flasks at half price, glands and wax at twice their worth.") if shop == "alchemist" else tr("Gold: %d   ·   Buys jewels at half price, and silver, gold and stones for half as much again as a market.") if shop == "goldsmith" else tr("Gold: %d   ·   Buys only what is of its trade, at half price.")) % Game.gold, 14, UIStyle.MUTED)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.tooltip_text = Glossary.tip("gold") + "\n" + tr("Prices here: what an item is worth, divided by your standing's factor (%.2f); what you sell, half its worth times the factor.") % Game.price_factor(town)  # step 21f
 	sub.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -101,9 +101,11 @@ func _build_list(heading: String, indices: Array, items: Array, buying: bool) ->
 		_add_supply_rows(list, buying)
 		if buying:
 			_add_goods_rows(list, buying)
-	elif shop == "alchemist" and not buying:
-		_add_goods_rows(list, false)  # step 42c: the glands and the wax
+	elif Goods.SHOP_BUYS.has(shop) and not buying:
+		_add_goods_rows(list, false)  # step 42c: the glands and the wax; 42d: a goldsmith's silver and gold
 	if indices.is_empty():
+		if shop != "" and not buying and list.get_child_count() > 0:
+			return col  # step 42d: no jewels to sell, but silver there is
 		var empty_text := tr("No gear for sale. The stock changes every few days.") if buying else tr("Nothing of this trade in your stash.") if shop != "" \
 			else tr("No gear in your stash. Items come from battle loot.")
 		list.add_child(UIStyle.label(empty_text, 13, UIStyle.MUTED))
@@ -158,7 +160,7 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 		# Step 30e: the beasts of burden, one of each at most.
 		for id in Supplies.BEASTS:
 			var cost := Game.beast_price(town, id)
-			if cost <= 0 or Game.beasts.has(id):
+			if cost <= 0 or Game.beasts.has(id) or not (Supplies.BEASTS[id]["sold_in"] as Array).has(town.kind):  # (step 42d: the rest is the stables')
 				continue
 			var bb := _supply_row(list, id, Supplies.beast_name(id), Supplies.beast_tip(id), tr("Buy  %d") % cost)
 			bb.name = "BuyBeast_" + id
@@ -220,10 +222,10 @@ func _add_supply_rows(list: VBoxContainer, buying: bool) -> void:
 ## Step 32f: the trade goods for sale, or the company's goods and valuables to sell.
 func _add_goods_rows(list: VBoxContainer, buying: bool) -> void:
 	var stock: Dictionary = town.goods if buying else Game.goods
-	if shop == "alchemist":
+	if shop != "":
 		stock = {}
-		for id in Goods.ALCHEMIST_BUYS:
-			if int(Game.goods.get(id, 0)) > 0:
+		for id in Game.goods:
+			if Goods.shop_buys(shop, str(id)):
 				stock[id] = Game.goods[id]
 	if stock.is_empty() or town.is_sacked(Game.day()):
 		return

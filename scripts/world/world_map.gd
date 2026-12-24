@@ -160,6 +160,14 @@ func _ready() -> void:
 				town.refresh_kennel(Game.rng, Game.day())  # step 43a: it was built a moment ago
 			if Facilities.TRADES.has(Game.open_place) and town.wares_of(Game.open_place).is_empty():
 				town.refresh_shop(Game.open_place, Game.rng, Game.day(), 0)  # step 42b
+			if Game.open_place in ["trophy_house", "merchants_hall", "goldsmith"]:  # step 42d: with something to sell, for the pictures
+				Trophies.refresh(town, Game.day())
+				Goods.restock_hall(town, Game.day())
+				if Game.goods.is_empty() and not town.orders.is_empty():
+					Game.goods = {str(town.orders[0]["id"]): int(town.orders[0]["n"]), "wolf_pelts": 2, "silver_spoons": 1, "salt": 2}
+			if Game.open_place == "training_ground" and Game.company[0].level == 1:
+				Game.company[0].gain_xp(1000, Game.rng)
+				Game.company[0].learn_as_kit(Game.rng)
 			hud.show_place(town, Game.open_place)
 		if Game.open_menu == "market":
 			Game.open_menu = ""
@@ -1203,6 +1211,8 @@ func settlement_tooltip(town: Town) -> String:
 	if town.seen_day >= 0 and Trade.seen_text(town.seen) != "":
 		lines.append(tr("When you were last here, day %d: %s") % [town.seen_day, Trade.seen_text(town.seen)])
 	lines.append(Facilities.map_line(town))  # step 42a
+	if Trophies.map_line(town) != "":
+		lines.append(Trophies.map_line(town))  # step 42d
 	for c in Game.contracts:
 		if ContractTypes.is_escort(c) and Game.escort_dest(c) == town:
 			lines.append(contract_line(c))

@@ -80,6 +80,7 @@ func _ready() -> void:
 	_test_who_fights()  # step 44d
 	_test_arms_shops()  # step 42b
 	_test_body_and_soul()  # step 42c
+	_test_money_and_training()  # step 42d
 	_test_giver_talks()
 	_test_signing()
 	_test_deal_labels()
@@ -3616,7 +3617,7 @@ func _test_tooltip_audit() -> void:
 func _test_town_pages() -> void:
 	var town := _start(4201)
 	town.kind = "city"
-	town.facilities = ["surgeon", "stables"]
+	town.facilities = ["surgeon", "fighting_pit"]
 	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
 	add_child(map)
 	var hud: WorldHUD = map.hud
@@ -3653,7 +3654,7 @@ func _test_town_pages() -> void:
 	_check(hud.modal_kind == "place" and hud.place_open == "inn", "looked at again, the same page")
 	# Asking the way: only what this settlement has not.
 	hud.show_place(town, "tavern")
-	_check(hud._modal_box.find_child("AskTheWay", true, false).get_children().map(func(n): return str(n.name)) == ["Ask_weaponsmith", "Ask_armourer", "Ask_leatherworker", "Ask_bowyer", "Ask_church", "Ask_bathhouse", "Ask_alchemist", "Ask_kennel"], "a city with both sends nobody elsewhere for them: only for the others")
+	_check(hud._modal_box.find_child("AskTheWay", true, false).get_children().map(func(n): return str(n.name)) == ["Ask_weaponsmith", "Ask_armourer", "Ask_leatherworker", "Ask_bowyer", "Ask_church", "Ask_bathhouse", "Ask_alchemist", "Ask_training_ground", "Ask_kennel", "Ask_stables", "Ask_trophy_house", "Ask_merchants_hall", "Ask_goldsmith"], "a city with both sends nobody elsewhere for them: only for the others")
 	town.kind = "town"
 	town.facilities = []
 	town.attachments = []  # (a healers' camp would do a surgeon's work)
@@ -3721,6 +3722,141 @@ func _test_camp_followers() -> void:
 
 ## Step 42b: the arms shops: whose trade each piece is, what each lays out by the settlement's wealth, buying and selling there, the market's rare find,
 ## the save, a sack, and their windows.
+## Step 42d: the trophy house, the merchants' hall, the goldsmith, the stables and the training ground.
+func _test_money_and_training() -> void:
+	var town := _start(4204)
+	town.kind = "city"
+	town.wealth = Facilities.Wealth.WELL_OFF
+	town.facilities = ["trophy_house", "merchants_hall", "goldsmith", "stables", "training_ground"]
+	Game.town_rep[town.id] = 0
+	Game.visit_town(town)
+	# The trophy house: half as much again, and only what beasts leave; orders, all or nothing, until their day.
+	_check(town.orders.size() == 2 and town.orders.all(func(o): return Trophies.parts().has(o["id"]) and int(o["n"]) >= 1 and int(o["by"]) >= Game.day() + Trophies.STANDS.x), "two orders: %s" % [town.orders])
+	_check(town.orders[0]["id"] != town.orders[1]["id"] and Town.from_dict(JSON.parse_string(JSON.stringify(town.to_dict()))).orders == town.orders, "for two things, and saved")
+	var o: Dictionary = town.orders[0].duplicate()
+	var other: Dictionary = town.orders[1].duplicate()
+	Game.goods = {o["id"]: int(o["n"]) - 1} if int(o["n"]) > 1 else {}
+	Game.gold = 0
+	_check(not Trophies.fill(town, 0) and Game.gold == 0, "not enough: nothing")
+	Game.goods = {o["id"]: int(o["n"]) + 1}
+	var asked := {"town": town.id, "id": o["id"], "i": 0}
+	_check(Requests.carry_out("fill_order", asked) and Game.gold == int(Goods.info(o["id"])["worth"]) * int(o["n"]) * 2 and Game.goods == {o["id"]: 1} and town.orders == [other], "an order filled, for twice the worth (%d)" % Game.gold)
+	_check(not Requests.carry_out("fill_order", asked), "... once")
+	Game.gold = 0
+	Game.goods = {"boar_tusks": 1, "silver_spoons": 1, "salt": 1}
+	_check(not Game.sell_good(town, "silver_spoons", "trophy_house") and not Game.sell_good(town, "salt", "trophy_house") and Game.sell_good(town, "boar_tusks", "trophy_house") and Game.gold == 45, "tusks for half as much again")
+	town.remember_wares(Game.day())
+	_check(Trophies.map_line(town).contains(Goods.good_name(other["id"])), "the map's tooltip tells the order: %s" % Trophies.map_line(town))
+	Trophies.refresh(town, Game.day() + 5)
+	_check(town.orders.size() == 1, "no new order for some days")
+	Trophies.refresh(town, Game.day() + 60)
+	_check(town.orders.size() == 2 and town.orders.all(func(x): return int(x["by"]) >= Game.day() + 60), "the old ones lapse, and new ones come")
+	var asked_for := {}
+	for d in range(0, 4000, 10):
+		town.orders = []
+		town.orders_day = 0
+		Trophies.refresh(town, d + 1)
+		for x in town.orders:
+			asked_for[x["id"]] = int(asked_for.get(x["id"], 0)) + 1
+	_check(asked_for.size() == Trophies.parts().size(), "everything beasts leave is asked for some day")
+	# The goldsmith: jewels, and what people and the dead leave.
+	Game.gold = 0
+	_check(Game.sell_good(town, "silver_spoons", "goldsmith") and Game.gold == 48 and not Game.sell_good(town, "salt", "goldsmith"), "silver for half as much again")
+	_check(town.wares_of("goldsmith").size() >= 4 and town.wares_of("goldsmith").all(func(id): return GameData.item_slot(id) == "accessory"), "jewels for sale: %s" % [town.wares_of("goldsmith")])
+	var grades := {}
+	for id in town.shop_catalog("goldsmith", 0):
+		grades[GameData.item_grade(id)] = true
+	_check(grades.has("common") and grades.has("quality") and grades.has("professional") and not grades.has("masterwork"), "of the grades its wealth brings: %s" % [grades.keys()])
+	# The merchants' hall: goods of every region, on better terms, never at a gain on the spot.
+	_check(town.hall.size() == Goods.HALL_KINDS[town.wealth] and town.hall.keys().all(func(id): return Goods.GOODS.has(id)), "%d kinds of goods" % town.hall.size())
+	_check(Town.from_dict(JSON.parse_string(JSON.stringify(town.to_dict()))).hall == town.hall, "saved")
+	var id: String = town.hall.keys()[0]
+	var loads: int = town.hall[id]
+	Game.gold = 10000
+	var price := Goods.buy_price(town, id, Game.day(), 1.0)
+	var had := int(Game.goods.get(id, 0))
+	_check(Requests.carry_out("buy_good", {"town": town.id, "id": id, "shop": "merchants_hall"}) and Game.gold == 10000 - price and int(Game.goods[id]) == had + 1 and int(town.hall.get(id, 0)) == loads - 1, "a load bought at the hall")
+	for good in Goods.GOODS:
+		for standing in [0.8, 1.0, 1.25]:
+			var gives := Goods.sell_price(town, good, Game.day(), standing, "merchants_hall")
+			_check(gives >= Goods.sell_price(town, good, Game.day(), standing) and gives <= Goods.buy_price(town, good, Game.day(), standing), "%s at the hall: more than the market, never a gain on the spot" % good)
+	_check(not Game.sell_good(town, "silver_spoons", "merchants_hall") and not Game.buy_good(town, id, "goldsmith"), "no spoons there, no goods at the goldsmith's")
+	var knows := Goods.hall_knows(Game.world, town)
+	_check(knows.size() <= Goods.HALL_KNOWS and not knows.has(town) and knows.all(func(t): return Trade.cart_days(Game.world, town, t) <= Trade.CART_REACH), "it knows where its carts go (%d)" % knows.size())
+	for t in knows:
+		_check(TownPages.hall_line(town, t).contains(t.display_name) and Goods.hall_tips(town, t, Game.day()).all(func(x): return x[1] > x[2]), TownPages.hall_line(town, t))
+	# The stables: every beast, whatever the season or the store; the oxen slow the march.
+	town.stores["timber"] = 0.0
+	Game.beasts = []
+	Game.gold = 10000
+	var pace := Game.travel_pace()
+	var limit := Game.carry_limit()
+	for b in Supplies.BEASTS:
+		_check(Game.beast_price(town, b) > 0 and Game.buy_beast(town, b) and not Game.buy_beast(town, b), "%s, one" % b)
+	_check(Game.carry_limit() == limit + 40 + 120 + 75 + 240 and Game.travel_pace() < pace and Game.travel_pace() > pace * 0.9, "they carry, and the oxen take their time")
+	town.facilities.erase("stables")
+	_check(Game.beast_price(town, "ox_wagon") == 0 and Game.beast_price(town, "ponies") == 0, "nowhere else")
+	town.facilities.append("stables")
+	Game.beasts = []
+	# The training ground: those who lag, up to two below the best; back by themselves, a level higher.
+	var best: Combatant = Game.company[0]
+	var lag: Combatant = Game.company[1]
+	_check(Training.block_reason(lag) != "" and not Training.send(town, lag), "nobody lags yet")
+	best.gain_xp(700, Game.rng)
+	_check(Training.cap() == best.level - 2 and Training.block_reason(lag) == "" and Training.block_reason(best) != "", "the best is level %d: up to %d" % [best.level, Training.cap()])
+	var level := lag.level
+	Game.gold = 1000
+	var cost := Training.price(town, lag)
+	var days := Training.days_for(lag)
+	_check(Training.send(town, lag) and Game.gold == 1000 - cost and not Game.company.has(lag) and int(Game.away[-1]["back"]) == Game.day() + days, "%s stays %d days for %d gold" % [lag.display_name, days, cost])
+	_check(AwayList.reason_text(str(Game.away[-1]["why"])) == "At a training ground" and int(Game.to_save_dict()["away"][-1]["xp"]) == GameData.XP_FOR_LEVEL[level + 1], "listed among those away, and saved")
+	Game._come_back(Game.day() + days - 1)
+	_check(not Game.company.has(lag), "not before the day")
+	Game._come_back(Game.day() + days)
+	_check(Game.company.has(lag) and lag.level == level + 1, "back, a level higher")
+	# Learning anew.
+	best.learn_as_kit(Game.rng)
+	var knew := best.skills.duplicate()
+	var points := best.skill_points
+	var pool := best.skill_pool.duplicate()
+	Game.gold = 1000
+	cost = Training.anew_price(town, best)
+	_check(not knew.is_empty() and Training.learn_anew(town, best) and best.skills.is_empty() and best.skill_points == points + knew.size() and best.skill_pool == pool and Game.gold == 1000 - cost, "%d skills forgotten, every point back, the same tree" % knew.size())
+	_check(not Training.learn_anew(town, best), "nothing left to forget")
+	# Their pages.
+	best.learn_as_kit(Game.rng)
+	lag.level = 1
+	lag.xp = 0
+	Game.gold = 10000
+	Game.goods = {"boar_tusks": 1, "silver_spoons": 1, "salt": 1}
+	Trophies.refresh(town, Game.day())
+	town.orders = [{"id": "boar_tusks", "n": 1, "by": Game.day() + 9}]
+	town.hall_day = -100
+	Goods.restock_hall(town, Game.day())
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	map.modal_open = true
+	hud.show_town(town)
+	var words := func(place: String) -> String: return hud._modal_box.find_child("Place_" + place, true, false).find_child("Status", true, false).text
+	_check(words.call("trophy_house") == "Orders you can fill: 1" and words.call("stables") == "4 for sale" and words.call("merchants_hall") == "%d kinds of goods" % town.hall.size(), "what is worth knowing before going in")
+	for press in [["trophy_house", "order_boar_tusks"], ["merchants_hall", "buy_" + str(town.hall.keys()[0])], ["merchants_hall", "sell_salt"], ["stables", "beast_mule"], ["stables", "beast_ox_wagon"],
+			["training_ground", "anew_%d" % Game.company.find(best)], ["training_ground", "train_%d" % Game.company.find(lag)]]:
+		hud.show_place(town, press[0])
+		var b := hud._modal_box.find_child("Offer_" + press[1], true, false) as Button
+		_check(b != null and not b.disabled and b.tooltip_text != "", "%s: %s" % press)
+		if b != null:
+			var gold := Game.gold
+			b.pressed.emit()
+			_check(Game.gold != gold and hud.place_open == press[0], "%s: %s is done, and the page stays" % press)
+	_check(Game.beasts == ["mule", "ox_wagon"] and not Game.company.has(lag) and best.skills.is_empty(), "and it was done")
+	hud.show_place(town, "goldsmith")
+	_check(hud.modal_kind == "market" and hud._modal_box.find_child("SellGood_silver_spoons", true, false) != null, "the goldsmith is a shop that buys silver")
+	hud.show_market(town)
+	_check(hud._modal_box.find_child("BuyBeast_ponies", true, false) == null, "the market has no ponies")
+	map.queue_free()
+
+
 ## Step 42c: the church, the bathhouse and the alchemist: what they ask, what they do, once and not twice; and their pages.
 func _test_body_and_soul() -> void:
 	var town := _start(4203)
@@ -3846,10 +3982,10 @@ func _test_arms_shops() -> void:
 	town.facilities = ["weaponsmith", "armourer", "leatherworker", "bowyer"]
 	# Every piece sold is of one trade, but the clothes and the accessories; and each trade has something of each grade.
 	for pair in [["sword", "weaponsmith"], ["halberd", "weaponsmith"], ["hunting_bow", "bowyer"], ["javelin", "bowyer"], ["great_quiver", "bowyer"], ["chainmail", "armourer"],
-			["helmet", "armourer"], ["buckler", "armourer"], ["mail_chausses", "armourer"], ["gambeson", "leatherworker"], ["leather_gloves", "leatherworker"], ["silver_ring", ""], ["tunic", ""], ["hood", ""]]:
+			["helmet", "armourer"], ["buckler", "armourer"], ["mail_chausses", "armourer"], ["gambeson", "leatherworker"], ["leather_gloves", "leatherworker"], ["silver_ring", "goldsmith"], ["tunic", ""], ["hood", ""]]:
 		_check(Facilities.trade_of(pair[0]) == pair[1], "%s: %s" % [pair[0], pair[1]])
 	for id in GameData.gear_for_sale():
-		_check(Facilities.trade_of(id) != "" or GameData.item_slot(id) == "accessory" or ["tunic", "hood"].has(id), "%s is of some trade" % id)
+		_check(Facilities.trade_of(id) != "" or ["tunic", "hood"].has(id), "%s is of some trade" % id)
 	for id in ARMS:
 		var sold := {}
 		for wealth in 4:

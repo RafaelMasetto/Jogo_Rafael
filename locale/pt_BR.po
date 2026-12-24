@@ -21841,3 +21841,247 @@ msgstr "Ou o frasco de um alquimista, que serve uma vez em batalha: um óleo par
 #: scripts/ui/market_view.gd
 msgid "Gold: %d   ·   Buys flasks at half price, glands and wax at twice their worth."
 msgstr "Ouro: %d   ·   Compra frascos pela metade do preço, glândulas e cera pelo dobro do valor."
+
+#: scripts/ui/town_pages.gd
+msgid "At a training ground"
+msgstr "Em um campo de treino"
+
+#: scripts/ui/town_pages.gd
+msgid "%s has learned: level %d! Open the Company [I] to choose what to improve."
+msgstr "%s aprendeu: nível %d! Abra a Companhia [I] para escolher o que melhorar."
+
+#: scripts/ui/town_pages.gd
+msgid "It is their trade: half as much again as its worth, whatever your standing."
+msgstr "É o ofício deles: uma vez e meia o valor, seja qual for a sua reputação."
+
+#: scripts/ui/town_pages.gd
+msgid "The hall pays nine tenths of its own price."
+msgstr "O salão paga nove décimos do próprio preço."
+
+#: scripts/ui/town_pages.gd
+msgid "The whole company goes %d%% slower with it."
+msgstr "A companhia inteira anda %d%% mais devagar com ele."
+
+#: scripts/ui/town_pages.gd
+msgid "Gold: %d   ·   Buys jewels at half price, and silver, gold and stones for half as much again as a market."
+msgstr "Ouro: %d   ·   Compra joias pela metade do preço, e prata, ouro e pedras por uma vez e meia o que paga um mercado."
+
+#: scripts/ui/town_pages.gd
+msgid "Orders you can fill: %d"
+msgstr "Encomendas prontas: %d"
+
+#: scripts/ui/town_pages.gd
+msgid "Orders: %d"
+msgstr "Encomendas: %d"
+
+#: scripts/ui/town_pages.gd
+msgid "%d kinds of goods"
+msgstr "%d tipos de mercadoria"
+
+#: scripts/ui/town_pages.gd
+msgid "Could train here: %d"
+msgstr "Podem treinar: %d"
+
+#: scripts/ui/town_pages.gd
+msgid "Nobody lags behind"
+msgstr "Ninguém está atrasado"
+
+#: scripts/ui/town_pages.gd
+msgid "Orders"
+msgstr "Encomendas"
+
+#: scripts/ui/town_pages.gd
+msgid "So many of one thing, all at once, by a day: twice their worth. Nobody holds you to it: an order nobody fills is forgotten. New ones come every %d days, and the map's tooltip of this settlement lists them."
+msgstr "Tantos de uma mesma coisa, de uma vez, até certo dia: o dobro do valor. Ninguém cobra: uma encomenda que ninguém atende é esquecida. Novas chegam a cada %d dias, e a dica do mapa deste povoado as lista."
+
+#: scripts/ui/town_pages.gd
+msgid "None now. Come back in some days."
+msgstr "Nenhuma agora. Volte daqui a alguns dias."
+
+#: scripts/ui/town_pages.gd
+msgid "Until day %d. The company carries %d."
+msgstr "Até o dia %d. A companhia carrega %d."
+
+#: scripts/ui/town_pages.gd
+msgid "Hand over  %d"
+msgstr "Entregar  %d"
+
+#: scripts/ui/town_pages.gd
+msgid "What the company has of their trade"
+msgstr "O que a companhia tem do ofício deles"
+
+#: scripts/ui/town_pages.gd
+msgid "Nothing: they buy what wolves, boars, spiders and ants leave."
+msgstr "Nada: eles compram o que lobos, javalis, aranhas e formigas deixam."
+
+#: scripts/ui/town_pages.gd
+msgid "Weight %s each."
+msgstr "Peso %s cada."
+
+#: scripts/ui/town_pages.gd
+msgid "The company's goods"
+msgstr "As mercadorias da companhia"
+
+#: scripts/ui/town_pages.gd
+msgid "The company carries no trade goods."
+msgstr "A companhia não carrega mercadorias."
+
+#: scripts/ui/town_pages.gd
+msgid "What the carters say"
+msgstr "O que dizem os carroceiros"
+
+#: scripts/ui/town_pages.gd
+msgid "The settlements this one's carts go to: what they are short of and have plenty of, and which of these goods would sell there for more than they cost here, as prices are today."
+msgstr "Os povoados aonde vão as carroças deste: o que falta e o que sobra neles, e quais destas mercadorias lá se venderiam por mais do que custam aqui, aos preços de hoje."
+
+#: scripts/ui/town_pages.gd
+msgid "No cart goes anywhere from here."
+msgstr "Nenhuma carroça sai daqui."
+
+#: scripts/ui/town_pages.gd
+msgid "%s, %s (%s day(s) by cart)."
+msgstr "%s, %s (%s dia(s) de carroça)."
+
+#: scripts/ui/town_pages.gd
+msgid "Short of %s."
+msgstr "Falta: %s."
+
+#: scripts/ui/town_pages.gd
+msgid "Plenty of %s."
+msgstr "Sobra: %s."
+
+#: scripts/ui/town_pages.gd
+msgid "Would sell there: %s."
+msgstr "Lá se venderia: %s."
+
+#: scripts/ui/town_pages.gd
+msgid "%s %d (%d here)"
+msgstr "%s %d (%d aqui)"
+
+#: scripts/ui/town_pages.gd
+msgid "Nothing from here is worth the trip."
+msgstr "Nada daqui vale a viagem."
+
+#: scripts/ui/town_pages.gd
+msgid "The company carries %s of %d."
+msgstr "A companhia carrega %s de %d."
+
+#: scripts/ui/town_pages.gd
+msgid "Carries %d, eats %d food a night."
+msgstr "Carrega %d, come %d de comida por noite."
+
+#: scripts/ui/town_pages.gd
+msgid "The march is %d%% slower."
+msgstr "A marcha fica %d%% mais lenta."
+
+#: scripts/ui/town_pages.gd
+msgid "One of each kind at most."
+msgstr "No máximo um de cada tipo."
+
+#: scripts/ui/town_pages.gd
+msgid "Stay and train"
+msgstr "Ficar e treinar"
+
+#: scripts/ui/town_pages.gd
+msgid "They stay behind, unpaid, and rejoin the company by themselves wherever it is, a level higher: %d XP taught a day. For those who lag: up to level %d, two below the company's best."
+msgstr "Ficam para trás, sem salário, e voltam sozinhos à companhia onde ela estiver, um nível acima: %d de XP ensinados por dia. Para quem está atrasado: até o nível %d, dois abaixo do melhor da companhia."
+
+#: scripts/ui/town_pages.gd
+msgid "Up to level %d now, two below the company's best."
+msgstr "Até o nível %d agora, dois abaixo do melhor da companhia."
+
+#: scripts/ui/town_pages.gd
+msgid "Nobody yet: they train up to two levels below the company's best, and it is too low."
+msgstr "Ninguém ainda: treinam até dois níveis abaixo do melhor da companhia, e ele ainda é baixo demais."
+
+#: scripts/ui/town_pages.gd
+msgid "Level %d to %d, in %d days."
+msgstr "Do nível %d ao %d, em %d dias."
+
+#: scripts/ui/town_pages.gd
+msgid "Train (%d gold)"
+msgstr "Treinar (%d de ouro)"
+
+#: scripts/ui/town_pages.gd
+msgid "Begin anew"
+msgstr "Começar de novo"
+
+#: scripts/ui/town_pages.gd
+msgid "Every skill they learned is forgotten and its point given back, to be spent again on the same skill tree. Their level and their numbers stay. %d gold, and %d for each skill."
+msgstr "Toda habilidade aprendida é esquecida e o ponto devolvido, para gastar de novo na mesma árvore de habilidades. O nível e os números ficam. %d de ouro, e %d por habilidade."
+
+#: scripts/ui/town_pages.gd
+msgid "Nobody has a skill to forget."
+msgstr "Ninguém tem habilidade a esquecer."
+
+#: scripts/ui/town_pages.gd
+msgid "Forgets: %s."
+msgstr "Esquece: %s."
+
+#: scripts/ui/town_pages.gd
+msgid "Forget (%d gold)"
+msgstr "Esquecer (%d de ouro)"
+
+#: scripts/ui/town_pages.gd
+msgid "Trophy house: buys whatever beasts leave, pelts, tusks, silk and glands, for half as much again as a market, and has orders for some of it at twice its worth."
+msgstr "Casa de troféus: compra o que as feras deixam, peles, presas, seda e glândulas, por uma vez e meia o que paga um mercado, e tem encomendas de parte disso pelo dobro do valor."
+
+#: scripts/ui/town_pages.gd
+msgid "Merchants' hall: more kinds of trade goods than any market, bought and sold on better terms, and the prices of the settlements its carts go to."
+msgstr "Salão dos mercadores: mais tipos de mercadoria que qualquer mercado, comprados e vendidos em melhores condições, e os preços dos povoados aonde vão as suas carroças."
+
+#: scripts/ui/town_pages.gd
+msgid "Goldsmith: rings, amulets and medallions, Common and better; the richer the settlement, the better. Buys what people and the dead leave, silver, gold and stones, for half as much again as a market."
+msgstr "Ourives: anéis, amuletos e medalhões, Comuns e melhores; quanto mais rico o povoado, melhores. Compra o que as pessoas e os mortos deixam, prata, ouro e pedras, por uma vez e meia o que paga um mercado."
+
+#: scripts/ui/town_pages.gd
+msgid "Stables: the mule and the cart at any time, a pair of pack ponies, and the ox wagon, which carries most of all."
+msgstr "Estábulo: a mula e a carroça a qualquer momento, um par de pôneis de carga, e o carro de bois, que é o que mais carrega."
+
+#: scripts/ui/town_pages.gd
+msgid "Training ground: whoever lags behind stays some days and comes back a level higher; or somebody unlearns their skills, to choose anew."
+msgstr "Campo de treino: quem está atrasado fica alguns dias e volta um nível acima; ou alguém desaprende as habilidades, para escolher de novo."
+
+#: scripts/ui/town_pages.gd
+msgid "They train nobody past level %d: two below the company's best."
+msgstr "Não treinam ninguém além do nível %d: dois abaixo do melhor da companhia."
+
+#: scripts/ui/town_pages.gd
+msgid "Somebody has to go on."
+msgstr "Alguém tem de seguir viagem."
+
+#: scripts/ui/town_pages.gd
+msgid "%s stays at the training ground of %s (%d gold)."
+msgstr "%s fica no campo de treino de %s (%d de ouro)."
+
+#: scripts/ui/town_pages.gd
+msgid "%s begins anew at the training ground of %s (%d gold): %d skill points to spend."
+msgstr "%s começa de novo no campo de treino de %s (%d de ouro): %d pontos de habilidade a gastar."
+
+#: scripts/ui/town_pages.gd
+msgid "An order filled in %s: %s, for %d gold."
+msgstr "Encomenda atendida em %s: %s, por %d de ouro."
+
+#: scripts/ui/town_pages.gd
+msgid "%s (until day %d)"
+msgstr "%s (até o dia %d)"
+
+#: scripts/ui/town_pages.gd
+msgid "Orders of its trophy house: %s."
+msgstr "Encomendas da casa de troféus: %s."
+
+#: scripts/ui/town_pages.gd
+msgid "Pair of pack ponies"
+msgstr "Par de pôneis de carga"
+
+#: scripts/ui/town_pages.gd
+msgid "Two shaggy hill ponies who have never been parted, and scream if they are. They go where a cart cannot."
+msgstr "Dois pôneis peludos da serra que nunca se separaram, e gritam se os separam. Vão aonde uma carroça não vai."
+
+#: scripts/ui/town_pages.gd
+msgid "Ox wagon"
+msgstr "Carro de bois"
+
+#: scripts/ui/town_pages.gd
+msgid "Four wheels as high as a man's chest, and two oxen who have heard every curse there is. It arrives. It does not hurry."
+msgstr "Quatro rodas da altura do peito de um homem, e dois bois que já ouviram todos os palavrões que existem. Chega. Não se apressa."

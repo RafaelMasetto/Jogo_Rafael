@@ -31,12 +31,12 @@ const KINDS := {
 	"church": {"name": "Church", "in": ["village", "town", "city", "castle"], "weight": 1.2, "regions": {"heartlands": 1.6, "south": 1.5}, "open": true},
 	"bathhouse": {"name": "Bathhouse", "in": ["town", "city"], "weight": 0.8, "regions": {"south": 2.0, "desert": 2.0}, "open": true},
 	"alchemist": {"name": "Alchemist", "in": ["town", "city"], "weight": 0.8, "wares": {"herbs": 2.2}, "regions": {"desert": 1.8}, "open": true},
-	"training_ground": {"name": "Training ground", "in": ["town", "city", "castle"], "weight": 0.8, "castle": 2.5},
+	"training_ground": {"name": "Training ground", "in": ["town", "city", "castle"], "weight": 0.8, "castle": 2.5, "open": true},
 	"kennel": {"name": "Kennel", "in": ["village", "town", "city", "castle"], "weight": 1.1, "wares": {"meat": 2.0}, "regions": {"north": 1.7, "east": 1.7}, "open": true},
-	"stables": {"name": "Stables", "in": ["village", "town", "city", "castle"], "weight": 1.0, "wares": {"meat": 1.8}, "races": {"centaur": 2.0}},
-	"trophy_house": {"name": "Trophy house", "in": ["town", "city"], "weight": 0.8, "wares": {"hides": 1.6}},
-	"merchants_hall": {"name": "Merchants' hall", "in": ["town", "city"], "weight": 0.8, "ways": 0.35},
-	"goldsmith": {"name": "Goldsmith", "in": ["town", "city"], "weight": 0.6, "wealth": 0.5},
+	"stables": {"name": "Stables", "in": ["village", "town", "city", "castle"], "weight": 1.0, "wares": {"meat": 1.8}, "races": {"centaur": 2.0}, "open": true},
+	"trophy_house": {"name": "Trophy house", "in": ["town", "city"], "weight": 0.8, "wares": {"hides": 1.6}, "open": true},
+	"merchants_hall": {"name": "Merchants' hall", "in": ["town", "city"], "weight": 0.8, "ways": 0.35, "open": true},
+	"goldsmith": {"name": "Goldsmith", "in": ["town", "city"], "weight": 0.6, "wealth": 0.5, "open": true},
 	"fighting_pit": {"name": "Fighting pit", "in": ["town", "city"], "weight": 0.6, "regions": {"south": 1.8, "east": 1.8}},
 }
 ## Step 42b: the arms shops: what each is made of for the most part (with none of it there, little is laid out), and whether it sells Common pieces too,
@@ -47,6 +47,7 @@ const TRADES := {
 	"leatherworker": {"ware": "hides", "common": true},
 	"bowyer": {"ware": "timber", "common": true},
 	"alchemist": {"ware": "herbs"},  # step 42c: its flasks (Town.refresh_shop)
+	"goldsmith": {"ware": "", "common": true},  # step 42d: the accessories
 }
 ## The legs, feet and hands that are leather, or leather with a little iron on it: the leatherworker's; the mail and plate ones are the armourer's.
 const LEATHER_PIECES := ["leather_leggings", "splinted_leggings", "hobnailed_boots", "iron_toed_boots", "splinted_boots", "leather_gloves", "riveted_gloves"]
@@ -218,7 +219,7 @@ static func ask_the_way(w: WorldState, from: Town, id: String) -> String:
 
 # ------------------------------------------------------------------ the arms shops (step 42b)
 
-## Whose trade a piece of gear is: "weaponsmith", "armourer", "leatherworker", "bowyer", or "" (clothes and accessories: nobody's yet).
+## Whose trade a piece of gear is: "weaponsmith", "armourer", "leatherworker", "bowyer", "goldsmith" (the accessories), or "" (clothes: nobody's).
 static func trade_of(id: String) -> String:
 	if GameData.is_flask(id):
 		return "alchemist"  # step 42c
@@ -229,7 +230,9 @@ static func trade_of(id: String) -> String:
 	if GameData.armor_path(id) == "light_armor" or LEATHER_PIECES.has(id):
 		return "leatherworker"
 	match GameData.item_slot(id):
-		"accessory", "usable", "":
+		"accessory":
+			return "goldsmith"  # step 42d
+		"usable", "":
 			return ""
 	return "armourer" if GameData.item_grade(id) != "" else ""
 
@@ -268,6 +271,17 @@ static func tip(id: String) -> String:
 			return Loc.t("Bathhouse: an evening of hot water for the whole company. It lifts everybody's mood, and nobody is short of sleep after it.")
 		"alchemist":
 			return Loc.t("Alchemist: flasks for the usable-item slot, each good for one use in battle: an oil for blades, pots of smoke and fire, waking salts. Pays double for the glands and the wax that beasts leave.")
+	match id:  # step 42d
+		"trophy_house":
+			return Loc.t("Trophy house: buys whatever beasts leave, pelts, tusks, silk and glands, for half as much again as a market, and has orders for some of it at twice its worth.")
+		"merchants_hall":
+			return Loc.t("Merchants' hall: more kinds of trade goods than any market, bought and sold on better terms, and the prices of the settlements its carts go to.")
+		"goldsmith":
+			return Loc.t("Goldsmith: rings, amulets and medallions, Common and better; the richer the settlement, the better. Buys what people and the dead leave, silver, gold and stones, for half as much again as a market.")
+		"stables":
+			return Loc.t("Stables: the mule and the cart at any time, a pair of pack ponies, and the ox wagon, which carries most of all.")
+		"training_ground":
+			return Loc.t("Training ground: whoever lags behind stays some days and comes back a level higher; or somebody unlearns their skills, to choose anew.")
 	if id == "kennel":
 		return Loc.t("Kennel: war dogs, and in some regions a breed found nowhere else. It tends the company's animals too.")  # step 43a
 	return name_of(id)

@@ -144,9 +144,18 @@ const CASTLE_WANTS := ["wine", "amber", "spices", "silverwork", "walrus_ivory", 
 ## Valuables: more for one from those who work with it; the standing lost selling grave goods.
 const WANTED_MORE := 1.5
 const OFFENCE := -3
-## Step 42c: what an alchemist buys of what beasts leave, and for how many times its worth.
-const ALCHEMIST_BUYS := ["venom_gland", "nest_wax", "queens_scent"]
-const ALCHEMIST_PAYS := 2.0
+## Steps 42c and 42d: the shops that buy valuables on terms of their own: what (ids, or what these factions leave), and for how many times its worth.
+const SHOP_BUYS := {
+	"alchemist": {"ids": ["venom_gland", "nest_wax", "queens_scent"], "pays": 2.0},
+	"trophy_house": {"factions": ["wolves", "boars", "spiders", "ants"], "pays": 1.5},
+	"goldsmith": {"factions": ["bandits", "orcs", "goblins", "undead"], "pays": 1.5},
+}
+## Step 42d, the merchants' hall: how many kinds of trade goods it has, from every region, by the settlement's wealth; how many loads of each; what it pays of its
+## own price; how far and how many the settlements whose prices it knows are.
+const HALL_KINDS := [5, 6, 7, 8]
+const HALL_LOADS := Vector2i(2, 5)
+const HALL_SHARE := 0.9
+const HALL_KNOWS := 5
 ## The share of a band's gold that comes as valuables instead (a pack of beasts has no purse: more than half); what they are worth
 ## against the gold they take the place of; how many pieces at most; how often a band of robbers has a load of trade goods too.
 const SHARE_PEOPLE := 0.28
@@ -230,13 +239,61 @@ static func buy_price(t: Town, id: String, day: int, standing: float) -> int:
 
 static func sell_price(t: Town, id: String, day: int, standing: float, shop := "") -> int:
 	var worth := int(info(id).get("worth", 0))
-	if shop == "alchemist":  # step 42c
-		return maxi(1, roundi(worth * ALCHEMIST_PAYS))
+	if SHOP_BUYS.has(shop):  # steps 42c, 42d
+		return maxi(1, roundi(worth * float(SHOP_BUYS[shop]["pays"])))
 	if is_valuable(id):
 		return maxi(1, roundi(worth * (WANTED_MORE if asked_for(t, id) else 1.0)))
 	var full := worth * factor(t, id, day)
-	var pays := minf(full * SELL_SHARE * standing, full / maxf(0.1, standing) * SELL_CAP)
+	var pays := minf(full * (HALL_SHARE if shop == "merchants_hall" else SELL_SHARE) * standing, full / maxf(0.1, standing) * SELL_CAP)
 	return maxi(1, floori(pays * maxf(GLUT_LEAST, 1.0 - GLUT * glut(t, id, day))))
+
+
+## Whether a shop deals in it: the merchants' hall in every trade good, the others in their own valuables (SHOP_BUYS); a market ("") in everything.
+static func shop_buys(shop: String, id: String) -> bool:
+	if shop == "merchants_hall":
+		return GOODS.has(id) or RAW.has(id)
+	if not SHOP_BUYS.has(shop):
+		return shop == ""
+	return (SHOP_BUYS[shop].get("ids", []) as Array).has(id) or (SHOP_BUYS[shop].get("factions", []) as Array).has(str(VALUABLES.get(id, {}).get("faction", "")))
+
+
+## What the merchants' hall has for sale these days: what is made hereabouts, then goods of every region; no dice of the campaign's.
+static func restock_hall(t: Town, day: int) -> void:
+	if day - t.hall_day < STOCK_DAYS:
+		return
+	t.hall_day = day
+	t.hall = {}
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([t.cell.x, t.cell.y, day / STOCK_DAYS, "hall"])
+	var kinds: Array = GOODS.keys()
+	for id in GOODS:  # what is made hereabouts, and cheap, always (else the plain market would be the better place to buy)
+		if here(t, id) == "made" and t.hall.size() < HALL_KINDS[0]:
+			t.hall[id] = dice.randi_range(HALL_LOADS.x, HALL_LOADS.y)
+			kinds.erase(id)
+	while t.hall.size() < int(HALL_KINDS[clampi(t.wealth, 0, HALL_KINDS.size() - 1)]):
+		t.hall[kinds.pop_at(dice.randi() % kinds.size())] = dice.randi_range(HALL_LOADS.x, HALL_LOADS.y)
+
+
+## The settlements whose prices the hall of "t" knows: those its carts can go to, the nearest first.
+static func hall_knows(w: WorldState, t: Town) -> Array:
+	var near: Array = w.towns.filter(func(o): return o != t and Trade.cart_days(w, t, o) <= Trade.CART_REACH)
+	near.sort_custom(func(a, b): return [Trade.cart_days(w, t, a), a.id] < [Trade.cart_days(w, t, b), b.id])
+	return near.slice(0, HALL_KNOWS)
+
+
+## What sells better in "to" than it costs or sells for in the hall of "t": [[id, its price there, its price here], ...], the best first; of what the hall
+## has and the company carries.
+static func hall_tips(t: Town, to: Town, day: int) -> Array:
+	var out: Array = []
+	for id in GOODS:
+		if not t.hall.has(id) and int(Game.goods.get(id, 0)) <= 0:
+			continue
+		var here_now := buy_price(t, id, day, Game.price_factor(t))
+		var there := sell_price(to, id, day, Game.price_factor(to))
+		if there > here_now:
+			out.append([id, there, here_now])
+	out.sort_custom(func(a, b): return [b[1] - b[2], a[0]] < [a[1] - a[2], b[0]])
+	return out
 
 
 ## Whether somebody here works with a valuable (its "wanted" ware is made here).
@@ -328,8 +385,8 @@ static func tip(id: String) -> String:
 
 ## Where a price comes from, for its button.
 static func price_tip(t: Town, id: String, buying: bool, day: int, standing: float, shop := "") -> String:
-	if shop == "alchemist":
-		return Loc.t("An alchemist has a use for it: twice its worth.")  # step 42c
+	if SHOP_BUYS.has(shop):
+		return Loc.t("An alchemist has a use for it: twice its worth.") if shop == "alchemist" else Loc.t("It is their trade: half as much again as its worth, whatever your standing.")  # steps 42c, 42d
 	if is_valuable(id):
 		return Loc.t("Somebody here works with it: half as much again.") if asked_for(t, id) else Loc.t("The same in any market.")
 	var lines: Array = [Loc.t("Worth %d gold a load; here times %.2f; your standing: %.2f.") % [int(info(id)["worth"]), factor(t, id, day), standing]]
@@ -339,7 +396,7 @@ static func price_tip(t: Town, id: String, buying: bool, day: int, standing: flo
 		"wanted":
 			lines.append(Loc.t("Wanted here: it fetches a third more."))
 	if not buying:
-		lines.append(Loc.t("The market pays four fifths of its own price."))
+		lines.append(Loc.t("The market pays four fifths of its own price.") if shop != "merchants_hall" else Loc.t("The hall pays nine tenths of its own price."))
 		if glut(t, id, day) >= 0.5:
 			lines.append(Loc.t("You have sold it here lately: each load more pays less, for some days."))
 	return "\n".join(lines)

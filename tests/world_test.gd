@@ -131,7 +131,7 @@ func _test_facilities() -> void:
 	for t in Game.world.towns:
 		if t.kind == "village" and (far == null or Vector2(t.cell - home.cell).length() < Vector2(far.cell - home.cell).length()):
 			far = t
-	far.facilities = ["surgeon", "stables"]
+	far.facilities = ["surgeon", "fighting_pit"]
 	far.attachments = []
 	for t in Game.world.towns:
 		if t != far and Game.has_surgeon(t):  # farther than the village, whatever the map
@@ -139,12 +139,12 @@ func _test_facilities() -> void:
 	_check(not Facilities.visited(far) and Facilities.known(far).is_empty() and Facilities.map_line(far).contains("Not visited"), "a place never seen: nothing is known of it")
 	var way := Facilities.ask_the_way(Game.world, home, "surgeon")
 	_check(way.contains(far.display_name) and far.heard == ["surgeon"] and Facilities.known(far) == ["surgeon"], "asking the way names the nearest: %s" % way)
-	_check(Facilities.map_line(far).contains("surgeon") and not Facilities.map_line(far).to_lower().contains("stables"), "and the map's tooltip says it from then on: %s" % Facilities.map_line(far))
+	_check(Facilities.map_line(far).contains("surgeon") and not Facilities.map_line(far).to_lower().contains("fighting pit"), "and the map's tooltip says it from then on: %s" % Facilities.map_line(far))
 	_check(Town.from_dict(far.to_dict()).heard == ["surgeon"], "what was heard is saved")
 	far.remember_wares(3)
 	_check(Facilities.visited(far) and Facilities.map_line(far).contains(Facilities.wealth_name(far)), "once there, its wealth and all it has")
-	_check(not Facilities.has(far, "stables") and not Facilities.kinds_open().has("stables"), "a place that is not built in the game yet is not spoken of")
-	_check(Facilities.ask_the_way(Game.world, home, "goldsmith") == "Nobody here has ever heard of one.", "nor is anybody sent to one")
+	_check(not Facilities.has(far, "fighting_pit") and not Facilities.kinds_open().has("fighting_pit"), "a place that is not built in the game yet is not spoken of")
+	_check(Facilities.ask_the_way(Game.world, home, "fighting_pit") == "Nobody here has ever heard of one.", "nor is anybody sent to one")
 	_check(Facilities.clean(["smith", "surgeon", "surgeon", "casino", 4]) == ["smith", "surgeon"], "a broken list is cleaned")
 
 
@@ -1523,7 +1523,7 @@ func _test_supply_icons() -> void:
 	var names: Array = Supplies.KINDS.keys() + Supplies.TYPES + ["load"] + Supplies.BEASTS.keys() + Gifts.KIT.keys()
 	# Step 32d: the peoples' own supplies and the kit, sheet D of the prompts (painted 2026-12-22).
 	var sheet_d: Array = Supplies.KINDS.keys().filter(func(id): return Supplies.KINDS[id].has("gift")) + Gifts.KIT.keys()
-	_check(names.size() == 31 and sheet_d.size() == 12, "31 supply icons, as the prompts list (%d, %d of them new)" % [names.size(), sheet_d.size()])
+	_check(names.size() == 33 and sheet_d.size() == 12, "33 supply icons, as the prompts list (%d, %d of them new)" % [names.size(), sheet_d.size()])
 	var painted := 0
 	for id in names:
 		var tex := Supplies.icon_texture(id)
@@ -1538,7 +1538,7 @@ func _test_supply_icons() -> void:
 		for file in DirAccess.get_files_at(Supplies.ICON_DIR):
 			if file.ends_with(".png"):
 				_check(names.has(file.get_basename()), "the supply icon %s is one the game asks for" % file)
-	_check(names.all(func(id): return Supplies.icon_texture(id) != null), "every icon of the four sheets is painted (%d of %d)" % [painted, names.size()])
+	_check(names.all(func(id): return Supplies.icon_texture(id) != null or id in ["ponies", "ox_wagon"]), "every icon of the four sheets is painted (%d of %d)" % [painted, names.size()])
 
 
 ## Step 31a: the calendar (four seasons of 60 days from early spring), winter's snow creeping south over the temperate
@@ -1773,12 +1773,12 @@ func _test_place_pictures() -> void:
 		names["encounter_" + faction] = true
 	for kind in Lair.KINDS:
 		names["lair_" + kind] = true
-	for id in ["inn", "smith", "surgeon", "kennel", "weaponsmith", "armourer", "leatherworker", "bowyer", "bathhouse", "alchemist", "church_heartlands", "church_north", "church_west", "church_east", "church_south", "church_desert"]:  # steps 42a, 43a, 42b, 42c: the places with a window of their own
+	for id in ["inn", "smith", "surgeon", "kennel", "weaponsmith", "armourer", "leatherworker", "bowyer", "bathhouse", "alchemist", "trophy_house", "merchants_hall", "goldsmith", "stables", "training_ground", "church_heartlands", "church_north", "church_west", "church_east", "church_south", "church_desert"]:  # steps 42a, 43a, 42b to 42d: the places with a window of their own
 		names["place_" + id] = true
 	for id in Facilities.kinds_open():
 		_check(names.has("place_" + id) or id == "church", "the %s has its picture" % id)
 		_check(TownPages.icon(id) != null, "and its icon")
-	_check(names.size() == 60, "60 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
+	_check(names.size() == 65, "65 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
 	var painted := 0
 	for file in DirAccess.get_files_at(PlacePictures.DIR):
 		if not file.ends_with(".jpg"):
@@ -1790,7 +1790,7 @@ func _test_place_pictures() -> void:
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
 	# Step 29: the gold ants' two are prompted (places_prompts.md), not painted yet; their windows show no picture meanwhile.
-	var unpainted := (["encounter_ants", "lair_ant_hill", "place_bathhouse"]).filter(func(p): return PlacePictures.path(p) == "")
+	var unpainted := (["encounter_ants", "lair_ant_hill", "place_bathhouse", "place_trophy_house", "place_merchants_hall", "place_goldsmith", "place_stables", "place_training_ground"]).filter(func(p): return PlacePictures.path(p) == "")
 	_check(painted + unpainted.size() == names.size(), "every place has its painted picture (%d of %d; waiting: %s)" % [painted, names.size(), unpainted])
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0

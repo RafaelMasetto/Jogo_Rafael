@@ -119,6 +119,11 @@ const BEASTS := {
 		"desc": "A grey mule with a scarred rump and a wooden pack saddle. Stubborn, sure-footed, and it bites."},
 	"cart": {"ware": "timber", "name": "Cart and horse", "carry": 120, "price": 220, "eats": 2, "sold_in": ["town", "city"], "lost": 0.5,
 		"desc": "A two-wheeled cart with a canvas cover and an old draught horse: slow to turn, slower to run from a fight."},
+	# Step 42d: only at a stables ("sold_in" none), as the two above are at any time. "pace": what it makes of the march's.
+	"ponies": {"ware": "meat", "name": "Pair of pack ponies", "carry": 75, "price": 170, "eats": 2, "sold_in": [], "lost": 0.35,
+		"desc": "Two shaggy hill ponies who have never been parted, and scream if they are. They go where a cart cannot."},
+	"ox_wagon": {"ware": "timber", "name": "Ox wagon", "carry": 240, "price": 460, "eats": 3, "sold_in": [], "lost": 0.7, "pace": 0.92,
+		"desc": "Four wheels as high as a man's chest, and two oxen who have heard every curse there is. It arrives. It does not hurry."},
 }
 
 
@@ -150,7 +155,8 @@ static func beast_name(id: String) -> String:
 static func beast_tip(id: String) -> String:
 	var b: Dictionary = BEASTS[id]
 	return "\n".join([Loc.t(str(b["desc"])), Loc.t("Carries %d weight; eats %d food a night (it grazes when there is none).") % [int(b["carry"]), int(b["eats"])],
-		Loc.t("It may be left behind when the company retreats from a battle (%d%%).") % roundi(float(b["lost"]) * 100.0)])
+		Loc.t("It may be left behind when the company retreats from a battle (%d%%).") % roundi(float(b["lost"]) * 100.0)]) \
+		+ ("\n" + Loc.t("The whole company goes %d%% slower with it.") % roundi((1.0 - float(b["pace"])) * 100.0) if b.has("pace") else "")
 
 
 ## Step 30f-1: living off the land. Each night in camp a Hunter or a Trapper (HUNTERS, at most HUNT_MOST of them count)

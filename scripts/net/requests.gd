@@ -10,7 +10,7 @@ extends RefCounted
 ## Of one's own fighters. "who" and "name": the fighter's place in the company, and their name to be sure of it.
 const GEAR := ["equip", "unequip", "wear_to_bag", "stash_to_bag", "bag_to_stash", "bag_swap", "level_up", "learn", "lead_pet", "rest_pet"]
 ## Anybody's, in the settlement the company is in ("town").
-const TRADE := ["buy_item", "sell_item", "buy_supply", "sell_supply", "buy_beast", "sell_beast", "buy_kit", "buy_good", "sell_good", "mend", "buy_pet", "sell_pet", "mend_pets", "dress_pet"]
+const TRADE := ["buy_item", "sell_item", "buy_supply", "sell_supply", "buy_beast", "sell_beast", "buy_kit", "buy_good", "sell_good", "fill_order", "mend", "buy_pet", "sell_pet", "mend_pets", "dress_pet"]
 
 
 ## Whether a player may do this; "m": the fighter it is about. "" is anything that is the captain's.
@@ -98,7 +98,9 @@ static func carry_out(kind: String, v: Dictionary) -> bool:
 		"buy_kit":
 			return Game.buy_kit(town, id)
 		"buy_good":
-			return Game.buy_good(town, id)
+			return Game.buy_good(town, id, str(v.get("shop", "")))
+		"fill_order":  # step 42d
+			return Trophies.fill(town, _place(town.orders.map(func(o): return str(o["id"])), v))
 		"sell_good":
 			return Goods.is_known(id) and Game.sell_good(town, id, str(v.get("shop", "")))
 		"mend":

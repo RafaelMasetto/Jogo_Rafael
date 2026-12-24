@@ -9,6 +9,7 @@ const REASONS := {
 	"married": "Gone to be married",
 	"training": "Training with a swordmaster",
 	"hunt": "Riding with the Wild Hunt",
+	"drill": "At a training ground",  # step 42d
 }
 ## Reasons whose return the company cannot guess (the Hunt keeps no calendar).
 const NO_DATE := ["hunt"]

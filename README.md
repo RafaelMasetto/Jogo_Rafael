@@ -299,7 +299,7 @@ or just open `project.godot` in an installed Godot 4.7.
   | Castle | 1 | 2 | 2 | 3 |
 
   Its **wealth** comes from the ways that meet there, what it makes and a throw of the dice (it does not move yet: 42e). Every kind stands somewhere in every world; the settlement where a campaign
-  begins has a weaponsmith or a leatherworker. **Of the fifteen the four arms shops, the surgeon, the church, the bathhouse, the alchemist and the kennel have a window** (about half the towns and some villages have a surgeon); the others are drawn and saved, and not spoken of until their step builds them.
+  begins has a weaponsmith or a leatherworker. **Of the fifteen all but the fighting pit (42f) have a window** (about half the towns and some villages have a surgeon); the others are drawn and saved, and not spoken of until their step builds them.
 - **The settlement window** (step 42a, `TownPages`) opens on a **front page**: the picture, its standing and wealth, what stands around it, a **tile for each place** with what is worth knowing before going in
   ("3 looking for work", "Gear to mend: 40 gold"), the news and the contract board. A tile opens that place's own page; `Esc` goes back, and from the front page leaves.
 - **The church, the bathhouse and the alchemist** (step 42c, `Comforts`, `Flasks`). All closed while the settlement is sacked; the first two are the captain's to pay.
@@ -308,6 +308,15 @@ or just open `project.godot` in an installed Godot 4.7.
     days in each settlement): its standing +6 in a poor place, down to +3 in a rich one.
   - **The bathhouse** (towns and cities; 5 gold a head, once in 4 days): an evening of 4 hours, everybody's mood +8, and nobody is short of sleep after the night's watch any more.
   - **The alchemist** (towns and cities) is a shop like the arms shops: a few **flasks**, more where there are herbs and wealth, sold nowhere else. It pays **double** for venom glands, nest wax and a queen's scent gland. A flask goes in the usable-item slot, gives its action, and **is gone once used**; the next one can come out of the bag (3 AP).
+- **Money, stables and training** (step 42d, `Trophies`, `Training`, `Goods.SHOP_BUYS`). All closed while the settlement is sacked.
+  - **The trophy house** (towns and cities) buys whatever wolves, boars, spiders and ants leave for **half as much again** as a market, whatever the standing, and has one or two **orders**: so many of one thing, all at once, by a day 25 to 40 days off, for **twice** its worth. Nobody holds the company to one; new ones come every 10 days, and the map's tooltip of
+    a settlement the company has been to lists them.
+  - **The merchants' hall** (towns and cities) has 5 to 8 kinds of trade goods by the settlement's wealth, what is made hereabouts first, 2 to 5 loads each, new every 6 days; it pays nine tenths of its own price (a market four fifths). **What the carters say**: the nearest settlements its carts go to (five at most), what each is short of and has plenty of, and which goods would sell
+    there for more than they cost here. A trip from there with room for 100 weight earns about 107 gold on average (95 with the plain market's goods).
+  - **The goldsmith** (towns and cities) is a shop: rings, amulets and medallions by the settlement's wealth, as the arms shops, Common ones too. It buys what bandits, orcs, goblins and the undead leave for half as much again as a market (selling the dead's goods among dwarves and elves offends them there too).
+  - **The stables** (anywhere) sells every beast of burden at any time, whatever the store of its ware: the mule and the cart, and two found nowhere else: a **pair of pack ponies** (carries 75, eats 2) and the **ox wagon** (carries 240, eats 3, and the whole company goes 8% slower). One of each kind at most, as ever.
+  - **The training ground** (towns, cities, castles): a member **stays and trains**, 3 to 12 days, for 12 gold a day and half a gold for each XP, and rejoins the company by themselves a level higher, unpaid meanwhile; only up to two levels below the company's best. Or somebody **begins anew**: every skill forgotten and its point given back,
+    the skill tree the same (40 gold and 20 a skill).
 - **The arms shops** (step 42b, `Facilities.TRADES`, `Town.shops`): a **weaponsmith** (melee weapons), an **armourer** (mail, plate, helmets, shields; heavy body armor in cities and castles only), a **leatherworker** (light armor, boots, gloves, leggings) and a **bowyer** (bows,
   crossbows, thrown weapons, always the great quivers). Each lays out **4 to 7 pieces, no two alike**, new ones every 5 days; only 2 where there is none of the ware it works. **By the settlement's wealth**: Quality everywhere, Professional too where well off, Masterwork too where
   rich (from Hard times on); the last two of the four sell Common as well. Prices are the market's. A shop buys only what is of its trade, at the market's half price.
@@ -1556,6 +1565,7 @@ and how many blows it holds (step 19e).
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
+- Version 74 is for the houses of money, the stables and the training ground (step 42d): a town's `"orders"`, `"orders_day"`, `"hall"` and `"hall_day"`, and the `"xp"` somebody away is being taught. Older saves' trophy houses and halls lay out their first on the next visit.
 - Version 73 is for the church, the bathhouse and the alchemist (step 42c): a fighter's `"blessed"` (the last day it holds), the campaign's `"unmourned"` (the fallen no mass has been said for) and `"bathed_day"`, a town's `"alms_day"`. Older saves have none of it.
 - Version 72 lets the animals grow (step 43c), in the fields the people have (level, XP, skills). Older saves' animals begin at level 1.
 - Version 70 brings the arms shops (step 42b): a settlement's `"shops"` (what each has laid out, and since when) and its market's `"find"`. An older save's shops lay out their first stock on the next visit.
@@ -2221,6 +2231,8 @@ scripts/
                               noble houses and their lands), paths and travel
   world/world_map.gd          map scene: camera, time, clicks, encounters, house lands
   world/enemy_party.gd        enemy warbands of every faction (roaming, chasing)
+  world/trophies.gd           the trophy house's orders (42d)
+  world/training.gd           the training ground (42d): a stay for a level, skills forgotten
   world/comforts.gd           the church and the bathhouse (42c): blessings, masses, alms, an evening in hot water
   battle/flasks.gd            the alchemist's flasks in battle (42c): the oil, the smoke, the fire, the salts
   world/facilities.gd         what settlements have (42a): the kinds of places, the draw, the wealth, what the company knows of them, asking the way
@@ -2976,7 +2988,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--autoplay`: the AI controls your company in battles
 - `--seed=N`: always repeats the same map and the same combatants
 - `--speed=N`: speeds up the game
-- `--open-place=ID`: with `--open-town`, the page of that place (`tavern`, `inn`, `smith`, `surgeon`, `kennel`, `weaponsmith`, `armourer`, `leatherworker`, `bowyer`, `church`, `bathhouse`, `alchemist`; step 42a)
+- `--open-place=ID`: with `--open-town`, the page of that place (`tavern`, `inn`, `smith`, `surgeon`, `kennel`, `weaponsmith`, `armourer`, `leatherworker`, `bowyer`, `church`, `bathhouse`, `alchemist`, `trophy_house`, `merchants_hall`, `goldsmith`, `stables`, `training_ground`; step 42a)
 - `--open-town`: opens the first town on startup; `--open-town=KIND` the first settlement of that kind
   (`village`, `town`, `city`, `castle`)
 - `--quit-after=S`: closes after S seconds and prints a summary

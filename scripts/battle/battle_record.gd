@@ -13,12 +13,12 @@ const LAST_PATH := "user://last_battle.json"
 
 ## The tester options that change a battle (Game's variables), kept as they were.
 const OPTIONS := ["autoplay", "autoplay_rounds", "debug_retreat_round", "debug_plain_ai", "debug_no_fog", "debug_no_hiding",
-	"debug_no_company_hiding", "debug_flasks", "debug_allies", "debug_skills", "debug_company_level", "debug_company_size", "debug_band_size", "debug_pets", "debug_company_gear",
+	"debug_no_company_hiding", "debug_flasks", "debug_allies", "debug_skills", "debug_company_level", "debug_company_size", "debug_band_size", "debug_pets", "debug_cage", "debug_company_gear",
 	"debug_company_armor", "debug_vip", "debug_battle_climate", "debug_battle_terrain", "debug_battle_hour", "debug_ambush",
 	"debug_laid", "debug_camp", "debug_enemy_faction", "debug_enemy_tier", "debug_players"]
 ## What a battle reads of Game.pending_battle, besides its allies and who must survive.
 const BATTLE_KEYS := ["battle_seed", "terrain", "climate", "faction", "ambush", "laid", "camp", "enemies", "tier", "party_name",
-	"allies_from", "allies_kind", "loot", "valuables", "stayed"]
+	"allies_from", "allies_kind", "loot", "valuables", "stayed", "cage"]
 ## A fighter's variables that are only drawn, or only this player's own (what they picked, what they see of a mark).
 const NOT_RULES := ["data", "sprite", "portrait", "anim", "pose", "rest_y", "highlighted", "active", "picked", "low_seen", "low_from",
 	"low_why", "on_moved"]
@@ -157,7 +157,7 @@ static func parts_of(b: Battle) -> Dictionary:
 		"enemy_seen": b.enemy_seen_cells.size(), "roused": b._garrison_roused, "escaped": b._escaped, "retreat": b._retreating,
 		"blocked": g.blocked, "snares": g.snares, "banners": g.banners, "ground": g.ground, "smoke": g.smoke, "fire": g.fire,
 		"bones": b.mech.bones, "fallen": b.mech.fallen, "deep": b.mech.deep_snares}, b)
-	out["deeds"] = _plain({"xp": b._xp, "deeds": b._deeds, "practice": b._practice, "bounty": b._bounty, "vip": b._vip_fallen}, b)
+	out["deeds"] = _plain({"xp": b._xp, "deeds": b._deeds, "practice": b._practice, "bounty": b._bounty, "vip": b._vip_fallen, "caught": b.caught}, b)
 	for u in b.numbered:
 		if is_instance_valid(u):
 			out["fighter %d" % u.number] = _fighter(u, b)

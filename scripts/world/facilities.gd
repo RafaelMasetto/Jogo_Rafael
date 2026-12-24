@@ -283,7 +283,7 @@ static func tip(id: String) -> String:
 		"training_ground":
 			return Loc.t("Training ground: whoever lags behind stays some days and comes back a level higher; or somebody unlearns their skills, to choose anew.")
 	if id == "kennel":
-		return Loc.t("Kennel: war dogs, and in some regions a breed found nowhere else. It tends the company's animals too.")  # step 43a
+		return Loc.t("Kennel: war dogs, and in some regions a breed found nowhere else; and the catch-pole and cage it takes to bring a wild one home. It tends the company's animals too.")  # step 43a
 	return name_of(id)
 
 

@@ -217,6 +217,13 @@ var leashed: Combatant = null
 var pet_unit: BattleUnit = null
 var handler: BattleUnit = null
 var avenges: BattleUnit = null
+## Step 43d (Taming): the same two for the animal on a Second leash. A handler's: whether they have let the enemy look at a tamed beast this battle. An animal's:
+## whom its handler has pointed at, until the end of its next turn; whether it acts for itself this turn.
+var leashed2: Combatant = null
+var pet_unit2: BattleUnit = null
+var looked := false
+var sicced: BattleUnit = null
+var gone_wild := false
 ## Step 43a: a dog at the heels (the next step costs GameData.WORRY_AP more), and brought to the knees by a mastiff (the next blow lands on the head).
 var worried := false
 var kneeling := false
@@ -398,6 +405,9 @@ func setup(combatant: Combatant, team_id: int, start_cell: Vector2i, world_pos: 
 	if is_company() and data.pet != null and data.pet.hp > 0:  # step 43a: it starts at their heel
 		leashed = data.pet
 		data.at_heel = true
+	if is_company() and data.second_pet != null and data.second_pet.hp > 0:  # step 43d
+		leashed2 = data.second_pet
+		data.second_at_heel = true
 	portrait = PixelArt.unit_texture(data, team)
 	sprite = Sprite2D.new()
 	sprite.texture = portrait
@@ -433,6 +443,15 @@ func is_company() -> bool:
 
 
 ## Step 43a: one of the company's animals: it takes the player's orders, but a battle is not held by animals alone.
+## Step 43d: the animals on their leash now (their sheets), and those they have loosed that still stand (their fighters; on the field or not).
+func on_leash() -> Array:
+	return [leashed, leashed2].filter(func(p): return p != null)
+
+
+func pack() -> Array:
+	return [pet_unit, pet_unit2].filter(func(a): return a != null and a.is_alive() and not on_leash().has(a.data))
+
+
 func is_animal() -> bool:
 	return handler != null
 

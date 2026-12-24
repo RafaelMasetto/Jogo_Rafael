@@ -120,6 +120,10 @@ var _practice := {}
 ## Step 18g: the gold of the company's Paid by the head, and the fallen whose gear is left twice as often (Light fingers):
 ## Combatant -> true.
 var _bounty := 0
+## Step 43d (Taming): whether the company has the catch-pole and its cage empty; the beast somebody noosed (its sheet, null: none), and who.
+var cage_open := false
+var caught: Combatant = null
+var caught_by: Combatant = null
 var _picked_over := {}
 
 ## A blow that takes at least this share of the target's full health is heavy: the target flashes and the board
@@ -173,13 +177,16 @@ func _ready() -> void:
 		rng.seed = Game.debug_seed
 	else:
 		rng.seed = randi()  # step 40c: a seed that can be written down
+	if campaign and not Game.pending_battle.has("cage"):  # (a friend's PC, or a record, brings it)
+		Game.pending_battle["cage"] = Taming.cage_ready()  # step 43d
+	cage_open = (campaign and Game.pending_battle["cage"] == true) or (not campaign and Game.debug_cage)
 	if keep_record or not Game.debug_fast or Game.net.role != Net.Role.OFF:
 		record = BattleRecord.new()
 		record.start = BattleRecord.take(rng.seed, campaign)
 
 	if campaign:
 		var ours: Array = Game.going()  # step 44d: without those who guard the camp
-		var there: int = ours.size() + ours.filter(func(m): return m.pet != null).size() + (Game.pending_battle.get("allies", []) as Array).size() \
+		var there: int = ours.size() + ours.reduce(func(n, m): return n + m.animals().size(), 0) + (Game.pending_battle.get("allies", []) as Array).size() \
 			+ (Game.pending_battle["enemies"] as Array).size()
 		_build_scene(Game.pending_battle.get("terrain", "field"), there)
 		if Game.pending_battle.get("ambush", false):
@@ -630,6 +637,7 @@ func _build_scene(terrain_kind: String, fighters := 0) -> void:
 	hud.own_requested.connect(_on_own_requested)  # step 44d
 	hud.own_chosen.connect(_on_own_chosen)
 	hud.is_on_own = on_their_own
+	hud.battle_nerve = func(u: BattleUnit) -> int: return mech.wild_nerve(u)  # step 43d
 	hud.in_smoke = func(u: BattleUnit) -> bool: return grid.smoke.has(u.cell)  # step 42c
 	hud.queue_hovered.connect(_on_queue_hovered)
 	hud.queue_clicked.connect(look_at_unit)  # step 44b
@@ -1041,7 +1049,7 @@ func hide_parts(u: BattleUnit, at := NO_CELL) -> Array:
 		knack = u.data.title()
 	if knack != "":
 		parts.append([knack, -1])
-	if u.leashed != null and u.leashed.kit_id == "caracal":
+	if u.data.heel_gift("caracal") > 0:
 		parts.append([Pets.kind_name("caracal"), -Pets.QUIET])  # step 43b
 	if grid.fire.x >= 0 and BattleGrid.manhattan(cell, grid.fire) <= 1:
 		parts.append([tr("beside a fire"), 1])  # step 36d
@@ -1071,7 +1079,12 @@ func hide_text(u: BattleUnit) -> String:
 func sees_unit(u: BattleUnit, e: BattleUnit, from := NO_CELL) -> bool:
 	if not sees(u, e.cell, from):
 		return false
-	return not e.low or BattleGrid.manhattan(u.cell if from == NO_CELL else from, e.cell) <= hide_distance(e)
+	return not e.low or BattleGrid.manhattan(u.cell if from == NO_CELL else from, e.cell) <= maxi(hide_distance(e), _scent_of(u))
+
+
+## Step 43d: from how far somebody with a tamed wolf at their heel finds whoever lies low (0: no such wolf).
+func _scent_of(u: BattleUnit) -> int:
+	return Pets.SCENT if (u.data.at_heel or u.data.second_at_heel) and u.data.heel_gift("tame_wolf") > 0 else 0
 
 
 ## Step 36a: does anyone of the side "team" see "u" by themselves? For whoever lies low (for the rest, the side's tiles are enough).
@@ -1079,7 +1092,7 @@ func _found_by(team: int, u: BattleUnit) -> bool:
 	if not u.low:
 		return units.any(func(o): return o.team == team and o.is_alive() and not o.data.is_object() and not o.buried and not o.asleep and sees(o, u.cell))
 	var near := hide_distance(u)  # step 44b: sees_unit's answer, the cheap half of it first: with eighty on the field this was half of every turn
-	return units.any(func(o): return o.team == team and BattleGrid.manhattan(o.cell, u.cell) <= near and o.is_alive() and not o.data.is_object() \
+	return units.any(func(o): return o.team == team and BattleGrid.manhattan(o.cell, u.cell) <= maxi(near, _scent_of(o)) and o.is_alive() and not o.data.is_object() \
 		and not o.buried and not o.asleep and sees(o, u.cell))
 
 
@@ -1601,6 +1614,14 @@ func _next_turn() -> void:
 		await get_tree().create_timer(0.4).timeout
 		_end_turn()
 		return
+	if mech.goes_wild(current):  # step 43d
+		state = State.BUSY
+		hud.set_player_controls(false, false)
+		await mech.run_wild(current)
+		if state != State.ENDED:
+			await get_tree().create_timer(0.4).timeout
+		_end_turn()
+		return
 	var ai_plays_company := autoplay or round_number <= Game.autoplay_rounds
 	if current.is_company() and not ai_plays_company and not current.is_fleeing():
 		_ai_turn = false
@@ -1820,6 +1841,8 @@ func _end_turn() -> void:
 			current.stood_off = null
 			current.bayed_more = false
 			current.kept_by = null  # step 43c
+			current.sicced = null  # step 43d
+			current.gone_wild = false
 		if units.has(current) and not turn_queue.has(current) and not grid.ground.is_empty():
 			mech.end_on_ground(current, held)  # step 38a: on a web or in acid
 			mech.gone_again(current)  # step 43c
@@ -2535,6 +2558,7 @@ func _on_restart_requested() -> void:
 			"vip_fallen": _vip_fallen,
 			"bounty": _bounty,  # step 18g
 			"animals": _animals,  # step 43a
+			"caught": caught if _keeps_caught() else null,  # step 43d
 			"kills": _company_deeds("kills"),  # step 22a: Blood-hungry
 			"hurt": _company_deeds("taken").keys(),  # step 22a: Grudge-keeper
 		})
@@ -2703,7 +2727,7 @@ func _update_hover() -> void:
 			if pick_cells(current, id).has(cell):
 				area = area_cells(cell)
 		elif kind_of(id) == "step" and can_use_ability(current, id) and hovered == null:
-			tip = _animal_tooltip(id, cell) if id in ["unleash", "fetch"] else tr("Only a free tile next to them.") if not pick_cells(current, id).has(cell) \
+			tip = _animal_tooltip(id, cell) if id in ["unleash", "unleash_second", "fetch"] else tr("Only a free tile next to them.") if not pick_cells(current, id).has(cell) \
 				else tr("%s: here, for the first enemy to step on it.") % GameData.action_name(id) if id == "set_a_snare" \
 				else tr("%s: here, and nobody gets a free attack.") % GameData.action_name(id)
 		elif kind_of(id) == "ally" and hovered != null and hovered.team == current.team:
@@ -2752,6 +2776,8 @@ func _update_hover() -> void:
 	# Step 21d: with nothing else to say, a unit's marks, or what the tile is.
 	if tip == "" and hovered != null:
 		tip = hud.marks_tip(hovered)
+	if hovered != null and pack_line(hovered) != "":
+		tip += ("\n" if tip != "" else "") + pack_line(hovered)  # step 43d
 	if hovered != null and hovered.low and area.is_empty():
 		area = watch_cells(hovered)  # step 36a: where they are seen from
 	if hovered == null:
@@ -2762,6 +2788,26 @@ func _update_hover() -> void:
 	if not area.is_empty():
 		grid.set_area(area)
 	hud.set_tooltip(tip, anchor)
+
+
+## Step 43d, Reads the pack: whom an enemy beast means to go for next, in words, for a company with such a houndsman on the field ("" otherwise). Worked out
+## once for each order given: the mouse asks every frame.
+var _pack_lines := {}
+var _pack_key := []
+
+
+func pack_line(u: BattleUnit) -> String:
+	if u.team == GameData.TEAM_PLAYER or GameData.kit_race(u.data.kit_id) != "beast" or not u.is_alive() or u.is_fleeing() or state == State.BUSY or state == State.PLACING \
+			or not units.any(func(o): return o.is_company() and o.is_alive() and not o.is_fleeing() and o.data.knows("reads_the_pack")):
+		return ""
+	var key := [round_number, current, current.cell if current != null else NO_CELL, current.ap if current != null else 0, units.size()]
+	if key != _pack_key:
+		_pack_key = key
+		_pack_lines = {}
+	if not _pack_lines.has(u):
+		var prey := ai.prey_of(u)
+		_pack_lines[u] = tr("Reads the pack: it does not know where anybody is.") if prey == null else tr("Reads the pack: it means to go for %s.") % prey.data.display_name
+	return _pack_lines[u]
 
 
 ## Step 21d: what a tile under the mouse is and does: a tree or a rock (in the way, and between a shot and its target),
@@ -2791,8 +2837,8 @@ func tile_tip(cell: Vector2i, team: int) -> String:
 ## Step 43a: loosing an animal, or a dog sent to fetch, over a tile.
 func _animal_tooltip(id: String, cell: Vector2i) -> String:
 	var fits := pick_cells(current, id).has(cell)
-	if id == "unleash":
-		return tr("%s runs here, and acts from the next round on.") % current.leashed.display_name if fits else tr("Only a free tile it can run to within %d.") % GameData.UNLEASH_TILES
+	if id == "unleash" or id == "unleash_second":
+		return tr("%s runs here, and acts from the next round on.") % (current.leashed if id == "unleash" else current.leashed2).display_name if fits else tr("Only a free tile it can run to within %d.") % GameData.UNLEASH_TILES
 	return tr("%s runs here and back with the fallen's weapon.") % current.data.display_name if fits else tr("Only where a fallen enemy lies, within %d tiles.") % GameData.FETCH_TILES
 
 
@@ -2810,6 +2856,8 @@ func _friend_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 			lines.append(tr("Not next to them, or not in a cocoon."))
 		elif id == "call_to_heel":  # step 43a
 			lines.append(tr("Only their own animal, next to them."))
+		elif id == "mends_the_paw":  # step 43d
+			lines.append(tr("Only one of the company's animals, hurt, next to them."))
 		else:
 			lines.append(tr("They cannot trade places with them from here."))
 		return "\n".join(lines)
@@ -2825,6 +2873,8 @@ func _friend_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 		lines.append(tr("On their feet at once: they act next."))
 	elif id == "cut_free":  # step 38a
 		lines.append(tr("Out of the cocoon: they can act again on their next turn."))
+	elif id == "mends_the_paw":  # step 43d
+		lines.append(tr("%d Health back (%d of %d now)") % [mini(GameData.PAW_HEALTH, target.data.max_hp - target.data.hp), target.data.hp, target.data.max_hp])
 	elif id == "call_to_heel":  # step 43a
 		lines.append(tr("Back on the leash (Health %d of %d): off the field, to be loosed again later.") % [target.data.hp, target.data.max_hp])
 	else:
@@ -2865,11 +2915,18 @@ func _area_tooltip(u: BattleUnit, id: String, cell: Vector2i) -> String:
 func _action_tooltip(u: BattleUnit, id: String, target: BattleUnit) -> String:
 	var name := GameData.action_name(id)
 	if not ability_targets(u, id).has(target):
+		if id == "noose":  # step 43d
+			return "%s\n%s" % [target.data.display_name, noose_reason(u, target)]
 		return "%s\n%s" % [target.data.display_name, tr("%s cannot reach them from here.") % name]
 	var lines: Array = ["%s: %s" % [name, target.data.display_name]]
 	var a: Dictionary = GameData.ACTIONS.get(id, {})
 	lines.append_array(_guard_lines(u, id, target))  # step 38a
-	if a.get("sure", false):
+	if id == "noose":  # step 43d
+		lines.append(tr("%d%% to catch it alive: %d%% for its kind, and %d%% for each level between them (%d and %d). A miss, and it strikes at once.") % [Taming.noose_chance(u.data, target.data),
+			int(Taming.NOOSE[Pets.tame_of(target.data.kit_id)]) + int(Taming.TAMERS[u.data.background_id]), Taming.NOOSE_LEVEL, u.data.level, target.data.level])
+	elif a.get("sure", false) and not ["call_them_out", "champions_challenge"].has(id):
+		lines.append(action_desc(u, id).get_slice("\n", 0))  # (step 43d: the others are sure too, and do something else)
+	elif a.get("sure", false):
 		lines.append(tr("No roll: on their next turn they can strike nobody else."))  # step 18e
 	else:
 		lines.append(tr("Hit chance: %d%%") % ability_chance(u, id, target))
@@ -3615,8 +3672,8 @@ func _chance(attacker: BattleUnit, target: BattleUnit, from_cell: Vector2i, at_c
 			chance -= GameData.GREASED_DODGE  # step 38h
 		if target.data.has_trait("skittish"):
 			chance -= GameData.SKITTISH_DODGE  # step 22a
-		if target.leashed != null and target.leashed.kit_id == "bull_mastiff":
-			chance -= Pets.GUARD * target.data.heel_worth("wide_as_a_door")  # step 43a: the mastiff at their heel
+		if target.data.heel_gift("bull_mastiff") > 0:
+			chance -= Pets.GUARD * target.data.heel_gift("bull_mastiff", "wide_as_a_door")  # step 43a: the mastiff at their heel
 		chance += attacker.data.skill_mod("free_hit")  # Keep at bay
 	chance -= GameData.MORALE_HIT_PENALTY[attacker.morale]
 	chance += GameData.MORALE_DEFENSE_PENALTY[target.morale]
@@ -4027,7 +4084,7 @@ func origin_damage(u: BattleUnit, target: BattleUnit) -> int:
 	if u.attacks_done == 0 and u.dived and d.knows("diving_strike"):
 		more += GameData.DIVE_DAMAGE
 	if u.bristled:
-		more += GameData.BRISTLING_DAMAGE  # step 38e
+		more += GameData.WORSE_DAMAGE if d.knows("worse_when_hurt") else GameData.BRISTLING_DAMAGE  # step 38e (step 43d: a tamed one's)
 	if u.fury > 0 and d.knows("blood_fury"):  # step 23e-3
 		more += u.fury * GameData.FURY_DAMAGE
 	if u.frenzied:
@@ -4069,7 +4126,7 @@ func walk_fatigue(u: BattleUnit, steps: int) -> int:
 ## Step 35a: Rooted below full strength (the Load off heavy) holds as a chance, rolled only when a push or a pull
 ## happens ("roll"); a preview counts it only at full strength.
 func immovable(u: BattleUnit, roll := false) -> bool:
-	if u.leashed != null and u.leashed.kit_id == "war_hog":
+	if u.data.heel_gift("war_hog") > 0:
 		return true  # step 43b
 	if u.heels or u.data.knows("deck_legs") or u.data.knows("heavy_with_eggs") or u.data.knows("ironback"):
 		return true
@@ -6122,9 +6179,24 @@ func actions_of(u: BattleUnit) -> Array:
 		ids.append("lie_low")  # step 36a
 	if u.leashed != null:
 		ids.append("unleash")  # step 43a
-	elif u.pet_unit != null and u.pet_unit.is_alive() and units.has(u.pet_unit):
+	if u.leashed2 != null:
+		ids.append("unleash_second")  # step 43d
+	if u.pack().any(func(a): return units.has(a)):
 		ids.append("call_to_heel")
+	if cage_open and u.is_company() and Taming.is_tamer(u.data) and units.any(func(o): return o.team != u.team and Pets.tame_of(o.data.kit_id) != ""):
+		ids.append("noose")
 	return ids
+
+
+## Step 43d: why a noose cannot be thrown over this one from here ("" if it can).
+func noose_reason(u: BattleUnit, e: BattleUnit) -> String:
+	if Pets.tame_of(e.data.kit_id) == "":
+		return tr("Only a wolf or a wild boar can be caught.")
+	if e.data.hp >= e.data.max_hp * Taming.NOOSE_BELOW:
+		return tr("Too strong yet: it has to be under a third of its Health (%d of %d now).") % [e.data.hp, e.data.max_hp]
+	if not mech.seized(e):
+		return tr("Too quick: it has to be held, netted or off balance.")
+	return tr("Not next to them.") if BattleGrid.manhattan(e.cell, u.cell) != 1 else ""
 
 
 ## Step 38a: whether either hand holds a blade (a cutting weapon), which opens a cocoon faster.
@@ -6142,7 +6214,8 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = Flasks.text(id) + "\n" + tr("It is gone once used.")  # step 42c
 		"unleash", "call_to_heel", "worry_the_heels", "fetch", "take_the_arm", "to_his_knees", "bay", "nose_down", "run_down", "turn_the_quarry", "watch_over", \
 				"stand_him_off", "shoulder_a_gap", "squeal", "over_their_heads", "go_for_the_hand", \
-				"cold_nose", "drag_him_out", "hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air":  # step 43c
+				"cold_nose", "drag_him_out", "hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air", \
+				"unleash_second", "noose", "sic", "mends_the_paw", "two_hunters", "under_the_rim":  # step 43c, 43d
 			text = Pets.action_text(id, u.data)  # step 43a
 		"shield_wall":
 			text = tr("+%d%% defense (melee and ranged) until their next turn.") % shield_wall_bonus(u)
@@ -6478,6 +6551,8 @@ func ability_ap(u: BattleUnit, id: String) -> int:
 		return shield_wall_ap(u)
 	if id == "cut_free" and _has_blade(u):
 		return GameData.CUT_FREE_BLADE_AP  # step 38a
+	if (id == "call_to_heel" or id.begins_with("unleash")) and u.data.knows("a_voice_they_know"):  # step 43d
+		return 0 if id == "call_to_heel" else GameData.VOICE_AP
 	if id == "call_to_heel" and mech.heel_tiles(u) > 1:
 		return GameData.CALL_AP  # step 43c
 	var less := int(u.data.act_mod(id, "ap"))  # step 18b: a skill that makes this action cheaper
@@ -6513,7 +6588,7 @@ func pick_cells(u: BattleUnit, id: String) -> Array:
 		return mech.run_plans(u, id).keys()
 	if Flasks.POTS.has(id):  # step 42c
 		return Flasks.pot_cells(self, u)
-	if id == "unleash":  # step 43a
+	if id == "unleash" or id == "unleash_second":  # step 43a
 		return mech.loose_cells(u)
 	if id == "fetch":
 		return mech.fetch_ways(u).keys()
@@ -6632,6 +6707,8 @@ func ability_targets(u: BattleUnit, id: String) -> Array:
 			found = found.filter(func(e): return e.netted and pull_cell(u, e) != NO_CELL)
 		"seized":
 			found = found.filter(func(e): return mech.seized(e) and not e.data.is_object())
+		"noose":  # step 43d
+			found = found.filter(func(e): return mech.noosable(e))
 		"blooded":  # step 38g
 			found = found.filter(func(e): return e.orc_hit_round >= maxi(0, round_number - 1))
 		"shielded":  # step 38f
@@ -6657,8 +6734,8 @@ func _targets_of(u: BattleUnit, id: String) -> Array:
 	match str(a.get("kind", "")):
 		"ally":  # step 18e
 			return units.filter(func(o): return o.team == u.team and o.is_alive() and not o.data.is_object() \
-				and ((o != u and BattleGrid.manhattan(o.cell, u.cell) <= (mech.heel_tiles(u) if id == "call_to_heel" else int(a.get("range", 1)))) or (o == u and a.get("self", false))) \
-				and (Flasks.wants_salts(self, o) if id == "break_the_salts" else o == u.pet_unit if id == "call_to_heel" else mech.wants_nose(o) if id == "cold_nose" else not o.is_fleeing() if id == "watch_over" else mech.can_whip(o) if id == "whip_them_on" else mech.order_prey(o) != null if id == "bellowed_order" else GameData.kin_of(o.data.kit_id) == "undead" and o.gift_ap == 0 if id == "command_of_the_dead" else \
+				and ((o != u and BattleGrid.manhattan(o.cell, u.cell) <= (mech.heel_tiles(u, o) if id == "call_to_heel" else int(a.get("range", 1)))) or (o == u and a.get("self", false))) \
+				and (Flasks.wants_salts(self, o) if id == "break_the_salts" else u.pack().has(o) if id == "call_to_heel" else mech.hurt_animal(o) if id == "mends_the_paw" else mech.wants_nose(o) if id == "cold_nose" else not o.is_fleeing() if id == "watch_over" else mech.can_whip(o) if id == "whip_them_on" else mech.order_prey(o) != null if id == "bellowed_order" else GameData.kin_of(o.data.kit_id) == "undead" and o.gift_ap == 0 if id == "command_of_the_dead" else \
 				GameData.kin_of(o.data.kit_id) == "undead" and can_trade(u, o) if id == "sworn_swap" else o.asleep or o.groggy if id == "shake_awake" else o.cocooned if id == "cut_free" else can_trade(u, o) if id == "trade_places" else can_drink(o) if id == "bitter_draught" else can_bind(o)))
 		"attack":
 			if str(a.get("reach", "weapon")) == "adjacent":
@@ -6737,6 +6814,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		return hide_block_reason(u)
 	if id == "shoot_from_behind" and mech.lads(u).is_empty():
 		return tr("No goblin next to it to hide behind.")  # step 38h
+	if id == "sic" and not u.pack().any(func(o): return units.has(o)):  # step 43d
+		return tr("None of their animals is loosed.")
 	if id == "loose" and u.ap >= ability_ap(u, id) and ability_targets(u, id).all(func(e): return mech.shooters_at(u, e).is_empty()):
 		return tr("No archer who could shoot.")
 	if id == "two_at_once" and throws_left(u) < 2:
@@ -6764,14 +6843,17 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 					return tr("Only at somebody it has just run down or turned, in reach.")
 				if id == "go_for_the_hand":
 					return tr("No archer or thrower in reach.")
+				if id == "noose":  # step 43d
+					var beasts := enemies_of(u).filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) == 1 and Pets.tame_of(e.data.kit_id) != "")
+					return tr("No wolf and no wild boar next to them.") if beasts.is_empty() else noose_reason(u, beasts[0])
 				var near: bool = a["kind"] == "around" or str(a.get("reach", "weapon")) == "adjacent"
 				return tr("No enemy next to them.") if near else tr("No enemy in reach.")
 		"step":  # step 18e
 			if pick_cells(u, id).is_empty():
-				return tr("No free tile near enough for it.") if id == "unleash" else tr("Nothing to bring: a fallen enemy's weapon within %d tiles, and a handler with room for it.") % GameData.FETCH_TILES if id == "fetch" else tr("Nobody to run through that way.") if id == "trample" or id == "gouging_run" else tr("Staked to the ground.") if u.rooted and id == "slip_past" else tr("No free tile next to them.")
+				return tr("No free tile near enough for it.") if id == "unleash" or id == "unleash_second" else tr("Nothing to bring: a fallen enemy's weapon within %d tiles, and a handler with room for it.") % GameData.FETCH_TILES if id == "fetch" else tr("Nobody to run through that way.") if id == "trample" or id == "gouging_run" else tr("Staked to the ground.") if u.rooted and id == "slip_past" else tr("No free tile next to them.")
 		"ally":
 			if ability_targets(u, id).is_empty():
-				return (tr("The animal is not next to them.") if mech.heel_tiles(u) == 1 else tr("The animal is more than %d tiles away.") % mech.heel_tiles(u)) if id == "call_to_heel" else tr("No friend next to it is tired or shaken.") if id == "cold_nose" else tr("No friend near enough to watch over.") if id == "watch_over" else tr("No goblin near enough.") if id == "whip_them_on" else tr("No orc near enough with somebody to strike.") if id == "bellowed_order" else tr("Nobody asleep next to them.") if id == "shake_awake" else tr("No friend in a cocoon next to them.") if id == "cut_free" \
+				return (tr("The animal is not next to them.") if mech.heel_tiles(u) == 1 else tr("The animal is more than %d tiles away.") % mech.heel_tiles(u)) if id == "call_to_heel" else tr("No animal of the company's next to them is hurt.") if id == "mends_the_paw" else tr("No friend next to it is tired or shaken.") if id == "cold_nose" else tr("No friend near enough to watch over.") if id == "watch_over" else tr("No goblin near enough.") if id == "whip_them_on" else tr("No orc near enough with somebody to strike.") if id == "bellowed_order" else tr("Nobody asleep next to them.") if id == "shake_awake" else tr("No friend in a cocoon next to them.") if id == "cut_free" \
 					else tr("Nobody next to them has a wound to bind.") if id == "bind_the_wound" \
 					else tr("Nobody next to them is tired.") if id == "bitter_draught" else tr("Nobody next to them can trade places.")
 		"shout":
@@ -7338,8 +7420,19 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			hud.log_message(tr("%s marks %s for the brood: every ant goes for them.") % [_name_bb(u), _name_bb(target)])
 		"unleash":  # step 43a
 			await mech.unleash(u, cell)
+		"unleash_second":  # step 43d
+			await mech.unleash(u, cell, true)
+		"noose":
+			await mech.noose(u, target)
+		"sic":
+			mech.sic(u, target)
+		"mends_the_paw":
+			mech.mend_paw(u, target)
+		"two_hunters":
+			_float_text(u, tr("Two hunters!"), Color(1.0, 0.82, 0.45), 26.0)
+			await mech.two_hunters(u, target)
 		"call_to_heel":
-			mech.call_to_heel(u)
+			mech.call_to_heel(u, target)
 		"fetch":
 			await mech.fetch(u, cell)
 		"shake_awake":  # step 36d
@@ -7725,25 +7818,29 @@ var _animals: Array = []
 func animals_after() -> Array:
 	var out: Array = []
 	for c in _player_roster:
-		if c.pet == null:
-			continue
-		var fate := ""
-		var owner: BattleUnit = null
-		for u in numbered:
-			if is_instance_valid(u) and u.data == c:
-				owner = u
-		var beast: BattleUnit = owner.pet_unit if owner != null else null
-		var on_leash: bool = owner == null or owner.leashed != null or beast == null
-		if c.pet.hp <= 0:
-			fate = "fell"
-		elif _outcome == GameData.Outcome.DEFEAT:
-			fate = "lost"
-		elif _outcome == GameData.Outcome.RETREAT and not on_leash and not _escaped.has(beast) and (c.hp <= 0 or BattleGrid.manhattan(beast.cell, owner.cell) > 1):
-			fate = "lost"
-		elif c.hp <= 0:
-			fate = "orphan"
-		out.append({"owner": c, "pet": c.pet, "fate": fate})
+		for pet in c.animals():
+			var fate := ""
+			var owner: BattleUnit = null
+			for u in numbered:
+				if is_instance_valid(u) and u.data == c:
+					owner = u
+			var beast: BattleUnit = null if owner == null else owner.pet_unit if pet == c.pet else owner.pet_unit2
+			var on_leash: bool = owner == null or owner.on_leash().has(pet) or beast == null
+			if pet.hp <= 0:
+				fate = "fell"
+			elif _outcome == GameData.Outcome.DEFEAT:
+				fate = "lost"
+			elif _outcome == GameData.Outcome.RETREAT and not on_leash and not _escaped.has(beast) and (c.hp <= 0 or BattleGrid.manhattan(beast.cell, owner.cell) > 1):
+				fate = "lost"
+			elif c.hp <= 0:
+				fate = "orphan"
+			out.append({"owner": c, "pet": pet, "fate": fate})
 	return out
+
+
+## Step 43d: whether the noosed beast comes home: always from a won field, from a lost one only with whoever caught it.
+func _keeps_caught() -> bool:
+	return caught != null and (_outcome == GameData.Outcome.VICTORY or (_outcome == GameData.Outcome.RETREAT and caught_by.hp > 0))
 
 
 func _check_battle_end() -> bool:
@@ -7803,6 +7900,7 @@ func _check_battle_end() -> bool:
 			fates.append(tr("%s was left behind") % a["pet"].display_name)
 	for c in _player_roster:
 		c.at_heel = false
+		c.second_at_heel = false
 
 	var body := ""
 	var title := ""
@@ -7853,7 +7951,7 @@ func _check_battle_end() -> bool:
 			if _outcome != GameData.Outcome.DEFEAT and u.data.hp > 0:  # step 43c: it grows as the people do
 				if _outcome == GameData.Outcome.VICTORY and not u.is_fleeing():
 					_add_xp(u.data, GameData.XP_VICTORY)
-				var its: int = _xp.get(u.data, 0)
+				var its: int = roundi(int(_xp.get(u.data, 0)) * (GameData.HAND_RAISED_XP if u.handler.data.has_skill("raised_by_hand") else 1.0))  # step 43d
 				pet_xp = "+%d" % its
 				if u.data.gain_xp(its, rng) > 0:
 					pet_xp += " ▲"
@@ -7885,6 +7983,8 @@ func _check_battle_end() -> bool:
 			body += "\n" + tr("Items: %s") % ", ".join(names)
 	elif _outcome == GameData.Outcome.RETREAT:
 		body += "\n\n" + tr("No loot this time.")
+	if caught != null:  # step 43d
+		body += "\n" + (tr("Caught alive: %s, for the cage.") if _keeps_caught() else tr("%s broke loose again: nobody was left to hold it.")) % caught.display_name
 	if campaign and _bounty > 0 and _outcome != GameData.Outcome.DEFEAT:
 		body += "\n" + tr("Paid by the head: %d gold") % _bounty  # step 18g
 

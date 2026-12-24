@@ -1194,8 +1194,8 @@ func _muster_row(m: Combatant, boxes: Dictionary, tell: Callable) -> Control:
 	lines.add_theme_constant_override("separation", 0)
 	lines.add_child(UIStyle.trimmed_label(m.display_name + (" · " + Players.name_of(m.player) if Players.shared() else ""), 15, UIStyle.TEXT))
 	var second := tr("%s · level %d · %s") % [m.full_title(), m.level, GameData.item_name(m.gear("right_hand"))]
-	if m.pet != null:
-		second += " · " + tr("with %s (%s)") % [m.pet.display_name, Pets.kind_name(m.pet.kit_id).to_lower()]
+	for p in m.animals():
+		second += " · " + tr("with %s (%s)") % [p.display_name, Pets.kind_name(p.kit_id).to_lower()]
 	lines.add_child(UIStyle.trimmed_label(second, 13, UIStyle.MUTED))
 	row.add_child(lines)
 	var health := UIStyle.label(tr("Health %d/%d") % [m.hp, m.max_hp] + ("\n" + tr("injured") if not m.injuries.is_empty() else ""), 13,

@@ -2525,6 +2525,27 @@ const KITS := {
 		"art": ["caracal"],
 		"look": {},
 	},
+	# Step 43d: the wild ones once broken in (Taming): their wild kind's kit, looks and numbers, at level 1.
+	"tame_wolf": {
+		"title": "Tamed wolf", "plural": "Tamed wolves", "race": "beast", "kin": "wolves",
+		"right_hand": "bite", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [105, 120], "stats": {"max_hp": [27, 33], "melee_skill": [50, 60], "ranged_skill": [0, 0], "melee_defense": [13, 17],
+			"ranged_defense": [13, 17], "initiative": [114, 136], "resolve": [36, 44]},
+		"natural_armor": 24, "loot": 0, "skills": ["pack_hunter", "scent_of_blood"],
+		"art": ["wolf_grey", "wolf_black", "wolf_red", "wolf_scarred", "wolf_mangy", "wolf_brindled"],
+		"look": {},
+	},
+	"tame_boar": {
+		"title": "Tamed boar", "plural": "Tamed boars", "race": "beast", "kin": "boars",
+		"right_hand": "tusks", "chest": "", "head": "",
+		"level": [1, 1],
+		"endurance": [110, 125], "stats": {"max_hp": [30, 36], "melee_skill": [52, 60], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+			"ranged_defense": [10, 14], "initiative": [96, 112], "resolve": [50, 60]},
+		"natural_armor": 30, "loot": 0, "skills": ["headlong_charge", "bristling"],
+		"art": ["boar_brown", "boar_black", "boar_grizzled", "boar_red"],
+		"look": {},
+	},
 	"wolf": {
 		"title": "Wolf", "plural": "Wolves", "race": "beast",
 		"right_hand": "bite", "chest": "", "head": "",
@@ -3643,6 +3664,10 @@ const SKILL_BRANCHES := {
 	"bg_salt_boiler": {"name": "Salt-boiler", "group": "calling", "when": "", "background": "salt_boiler", "hint": "Only someone of this background learns these. Always works."},
 	"bg_mummer": {"name": "Mummer", "group": "calling", "when": "", "background": "mummer", "hint": "Only someone of this background learns these. Always works."},
 	"bg_herbalist": {"name": "Herbalist", "group": "calling", "when": "", "background": "herbalist", "hint": "Only someone of this background learns these. Always works."},
+	"bg_houndsman": {"name": "Houndsman", "group": "calling", "when": "", "background": "houndsman", "icon": "beast", "hint": "Only someone of this background learns these. Always works."},
+	"bg_bear_leader": {"name": "Bear-leader", "group": "calling", "when": "", "background": "bear_leader", "icon": "beast", "hint": "Only someone of this background learns these. Always works."},
+	# Step 43d: beside each one's own two, for those who know animals ("backgrounds": any of these).
+	"handling": {"name": "Handling", "group": "calling", "when": "", "backgrounds": ["hunter", "trapper", "houndsman", "bear_leader"], "icon": "beast", "hint": "Only hunters, trappers, houndsmen and bear-leaders learn these: they make whatever animal they lead worth more. Always works."},
 	# ---- Race skills (step 12e): only someone of that race sees and learns them ("race").
 	"race_human": {"name": "Human", "group": "heritage", "when": "", "race": "human", "hint": "Only someone of this race learns these. Always works."},
 	"race_dwarf": {"name": "Dwarf", "group": "heritage", "when": "", "race": "dwarf", "hint": "Only someone of this race learns these. Always works."},
@@ -3656,7 +3681,7 @@ const SKILL_BRANCHES := {
 	"orc": {"name": "Orc", "group": "heritage", "when": "", "race": "orc", "hint": "Only orcs have these, from birth. Always works."},  # step 23e-3
 	"goblin": {"name": "Goblin", "group": "heritage", "when": "", "race": "goblin", "icon": "goblin_branch", "hint": "Only goblins have these, from birth. Always works."},  # step 38h
 	# Step 43c: what the company's animals learn (Pets): two branches for every kind, and one of each kind's own ("kits"). Nobody else has them.
-	"pet_bond": {"name": "Bond", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal"], "icon": "beast", "hint": "What grows between an animal and whoever leads it. Any animal learns these. Always works."},
+	"pet_bond": {"name": "Bond", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal", "tame_wolf", "tame_boar"], "icon": "beast", "hint": "What grows between an animal and whoever leads it. Any animal learns these. Always works."},
 	"pet_drill": {"name": "Drill", "group": "animals", "when": "", "kits": ["war_dog", "bull_mastiff", "elkhound", "wolfhound", "steppe_sheepdog", "war_hog", "caracal"], "icon": "beast", "hint": "What the training yard teaches. Any animal learns these. Always works."},
 	"pet_war_dog": {"name": "War dog", "group": "animals", "when": "", "kits": ["war_dog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_bull_mastiff": {"name": "Bull mastiff", "group": "animals", "when": "", "kits": ["bull_mastiff"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
@@ -3665,6 +3690,9 @@ const SKILL_BRANCHES := {
 	"pet_steppe_sheepdog": {"name": "Steppe sheepdog", "group": "animals", "when": "", "kits": ["steppe_sheepdog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_war_hog": {"name": "War hog", "group": "animals", "when": "", "kits": ["war_hog"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 	"pet_caracal": {"name": "Caracal", "group": "animals", "when": "", "kits": ["caracal"], "icon": "beast", "hint": "Only this breed learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	# Step 43d: the tamed ones have Bond and their own; nobody has drilled them.
+	"pet_tame_wolf": {"name": "Wolf", "group": "animals", "when": "", "kits": ["tame_wolf"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
+	"pet_tame_boar": {"name": "Boar", "group": "animals", "when": "", "kits": ["tame_boar"], "icon": "beast", "hint": "Only this kind learns these: they better its own gifts and actions, and the last is an action more. Always works."},
 }
 
 ## Skills: "branch", "tier" (1 to 8), name and description. "mods" are bonuses that count while the
@@ -3987,6 +4015,16 @@ const SKILLS := {
 	"lies_flat": {"branch": "beast", "tier": 1, "name": "Lies flat", "desc": "Loosed beside a tree or a rock, it begins hidden there, until it strikes, moves or is found."},
 	"faithful": {"branch": "beast", "tier": 1, "name": "Faithful", "desc": "When its handler falls and it keeps its nerve, it is 10% surer of hitting whoever did it."},
 	# Step 43c, the animals': a branch's five at levels 3 to 7, the kinds' own ending with an action more.
+	# Step 43d: the houndsman's, the bear-leader's, and Handling.
+	"reads_the_pack": {"branch": "bg_houndsman", "tier": 1, "name": "Reads the pack", "desc": "While they are on the field, the mouse over an enemy beast tells whom it means to go for next."},
+	"mends_the_paw": {"branch": "bg_houndsman", "tier": 3, "name": "Mends the paw", "desc": "Opens the Mends the paw action, once a battle: one of the company's animals next to them gets 10 Health back."},
+	"dancing_bear": {"branch": "bg_bear_leader", "tier": 1, "name": "Dancing bear", "desc": "While they lead a tamed beast, every settlement pays to see it dance: 8 to 24 gold by its size, once in 5 days."},
+	"let_them_look": {"branch": "bg_bear_leader", "tier": 3, "name": "Let them look", "desc": "The first time in a battle that they loose a tamed beast, every enemy within 3 tiles of it tests their nerve."},
+	"a_voice_they_know": {"branch": "handling", "tier": 1, "name": "A voice they know", "desc": "Loosing an animal costs them 1 AP, and calling it to heel nothing."},
+	"whip_and_chain": {"branch": "handling", "tier": 2, "name": "Whip and chain", "desc": "While they stand, no half-wild animal they lead ever acts for itself."},
+	"raised_by_hand": {"branch": "handling", "tier": 3, "name": "Raised by hand", "desc": "The animals they lead gain a quarter more XP."},
+	"sic": {"branch": "handling", "tier": 4, "name": "Sic!", "desc": "Opens the Sic! action, once a turn: they point at an enemy they see, and their loosed animals are 15% surer of hitting him until the end of their next turn."},
+	"second_leash": {"branch": "handling", "tier": 6, "name": "Second leash", "desc": "Leads one more animal, in the accessory slot."},
 	"two_on_one": {"branch": "pet_bond", "tier": 2, "name": "Two on one", "desc": "Its handler is 8% surer of hitting an enemy who stands next to it."},
 	"comes_when_called": {"branch": "pet_bond", "tier": 3, "name": "Comes when called", "desc": "Its handler calls it to heel from up to 3 tiles away, for 1 AP."},
 	"one_temper": {"branch": "pet_bond", "tier": 4, "name": "One temper", "desc": "It tests its nerve with its handler's Resolve, if theirs is higher and they are on the field."},
@@ -4032,6 +4070,16 @@ const SKILLS := {
 	"gone_again": {"branch": "pet_caracal", "tier": 4, "name": "Gone again", "desc": "When it ends its turn beside a tree or a rock with no enemy next to it, it is hidden there."},
 	"nine_lives": {"branch": "pet_caracal", "tier": 5, "name": "Nine lives", "desc": "Once a battle, a blow that would kill it leaves it 1 Health."},
 	"out_of_the_air": {"branch": "pet_caracal", "tier": 6, "name": "Out of the air", "desc": "A new action. Until its next turn, it strikes the first arrow, bolt or throw at it, or at a friend next to it, out of the air."},
+	"bite_and_gone": {"branch": "pet_tame_wolf", "tier": 2, "name": "Bite and gone", "desc": "Harry is ready again a turn sooner.", "acts": {"harry": {"cooldown": -1}}},
+	"cuts_the_string": {"branch": "pet_tame_wolf", "tier": 3, "name": "Cuts the string", "desc": "Hamstring is 10% surer to hit and does nearly the full damage of a bite.", "acts": {"hamstring": {"hit": 10, "damage": 0.3}}},
+	"the_blind_side": {"branch": "pet_tame_wolf", "tier": 4, "name": "The blind side", "desc": "After Circle the prey its next bite at them is 20% surer, instead of 10%."},
+	"one_of_the_pack": {"branch": "pet_tame_wolf", "tier": 5, "name": "One of the pack", "desc": "It is 10% surer of hitting an enemy its handler stands next to."},
+	"two_hunters": {"branch": "pet_tame_wolf", "tier": 6, "name": "Two hunters", "desc": "A new action. It bites, and its handler, if the same enemy is in reach of their weapon, strikes too, at once and for nothing."},
+	"a_longer_run": {"branch": "pet_tame_boar", "tier": 2, "name": "A longer run", "desc": "Charge covers 2 tiles more.", "acts": {"charge": {"range": 2}}},
+	"caked_in_mud": {"branch": "pet_tame_boar", "tier": 3, "name": "Caked in mud", "desc": "12 more armor: it wallows before every battle, whatever anybody says.", "mods": {"armor": 12}},
+	"neck_like_an_oak": {"branch": "pet_tame_boar", "tier": 4, "name": "Neck like an oak", "desc": "Toss is 10% surer to hit and ready a turn sooner.", "acts": {"toss": {"hit": 10, "cooldown": -1}}},
+	"worse_when_hurt": {"branch": "pet_tame_boar", "tier": 5, "name": "Worse when hurt", "desc": "Bristling: once wounded, its next blow does 5 more damage, instead of 2."},
+	"under_the_rim": {"branch": "pet_tame_boar", "tier": 6, "name": "Under the rim", "desc": "A new action. Its tusks go in under the shield: neither shield nor Shield Wall counts, and a hit leaves the shield useless until its bearer's next turn."},
 	"pack_hunter": {"branch": "beast", "tier": 1, "name": "Pack hunter", "desc": "+10 to hit when another of its pack is already next to the prey.", "mods": {"flank_hit": 10}},
 	"venom": {"branch": "beast", "tier": 1, "name": "Venom", "desc": "Its bites poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing."},
 	# Step 23e-2: the late beasts against plate (the owner, 2026-12-15).
@@ -4248,6 +4296,13 @@ const ACTIONS := {
 	"throw_smoke": {"name": "Throw the smoke pot", "short": "Smoke", "kind": "step", "ap": 4, "fatigue": 3, "flask": true, "icon": "throw_smoke"},
 	"throw_fire": {"name": "Throw the fire pot", "short": "Fire", "kind": "step", "ap": 4, "fatigue": 3, "flask": true, "icon": "throw_fire"},
 	"break_the_salts": {"name": "Break the salts", "short": "Salts", "kind": "ally", "self": true, "ap": 2, "fatigue": 0, "flask": true, "icon": "break_the_salts"},
+	# Step 43d: the noose (whoever tames, with the kit and an empty cage), the handlers' two, the tamed wolf's and boar's thirds.
+	"noose": {"name": "Noose", "short": "Noose", "kind": "attack", "reach": "adjacent", "needs": "noose", "ap": 5, "no_damage": true, "sure": true, "fatigue": 10, "icon": "noose"},
+	"sic": {"name": "Sic!", "short": "Sic!", "kind": "attack", "reach": "sight", "ap": 2, "no_damage": true, "sure": true, "cooldown": 1, "fatigue": 0, "icon": "sic"},
+	"mends_the_paw": {"name": "Mends the paw", "short": "Paw", "kind": "ally", "ap": 3, "fatigue": 0, "once": true, "icon": "mends_the_paw"},
+	"unleash_second": {"name": "Loose the second", "short": "Second", "kind": "step", "ap": 3, "fatigue": 0, "icon": "unleash"},
+	"two_hunters": {"name": "Two hunters", "short": "Together", "kind": "attack", "reach": "weapon", "ap": 5, "cooldown": 3, "fatigue_extra": 4, "motion": "hamstring", "icon": "two_hunters"},
+	"under_the_rim": {"name": "Under the rim", "short": "Rim", "kind": "attack", "reach": "weapon", "ap": 5, "ignores_shield": true, "on_hit": "hook", "cooldown": 2, "fatigue_extra": 4, "motion": "toss", "icon": "under_the_rim"},
 	"to_his_knees": {"name": "To the knees", "short": "Knees", "kind": "attack", "reach": "weapon", "needs": "my_hold", "damage": 0.5, "on_hit": "knees", "cooldown": 2, "fatigue_extra": 6, "motion": "to_his_knees", "icon": "to_his_knees"},
 	"drag_down": {"name": "Drag down", "short": "Drag", "kind": "attack", "reach": "weapon", "ap_extra": 1, "hit": -10, "on_hit": "off_balance", "cooldown": 2, "fatigue_extra": 6, "motion": "drag_down", "icon": "drag_down"},
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
@@ -4447,7 +4502,8 @@ const SHIELD_ACTIONS := ["shield_wall", "shield_shove"]
 const SKILL_ACTIONS := ["by_the_collar", "false_blow", "whirl_of_steel", "slip_past", "trade_places", "call_them_out",
 	"heels_in_the_mud", "bind_the_wound", "sound_the_horn", "war_cry",
 	"cast_the_net", "dirt_in_the_eyes", "set_a_snare", "bitter_draught", "play_dead", "wind_rider",  # (these six: step 18g-2)
-	"cold_nose", "drag_him_out", "hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air"]  # step 43c, the animals'
+	"cold_nose", "drag_him_out", "hold_at_bay", "end_of_the_course", "drive_them_off", "rake_the_line", "out_of_the_air",  # step 43c, the animals'
+	"sic", "mends_the_paw", "two_hunters", "under_the_rim"]  # step 43d
 ## Step 12f's technique skills, gone with step 17a (their actions came to the gear): whoever had learned one gets
 ## its skill point back when the save loads (Combatant.from_dict).
 const RETIRED_SKILLS := ["aimed_shot", "shield_bash", "wide_swing"]
@@ -4618,6 +4674,18 @@ const HELD_OFF_LESS := 20
 const MANNERS_AP := 2
 const SQUEAL_MORE := 2
 const SQUEAL_NERVE := -15
+## Step 43d, taming. What a half-wild animal's nerve is tested below (a share of its Health) and with (added to its Resolve); the skills' numbers, each said in
+## words by its own.
+const WILD_BELOW := 1.0 / 3.0
+const WILD_NERVE := 20
+const VOICE_AP := 1
+const HAND_RAISED_XP := 1.25
+const SIC_HIT := 15
+const PAW_HEALTH := 10
+const LOOK_RANGE := 3
+const BLIND_SIDE_HIT := 20
+const OF_THE_PACK_HIT := 10
+const WORSE_DAMAGE := 5
 ## Step 38a, the shared mechanics of the monsters' kits (docs/monster_kits.md, Battle.mech). The leaders' auras, by the passive
 ## that gives each: whom it reaches ("kin", see kin_of; never the leader itself) within "range" tiles, and what it does: "hit",
 ## "defense" or "resolve" added, "steadfast" (they take no test of nerve at all), "no_flight" (shaken at the worst). The same
@@ -5078,6 +5146,8 @@ static func skill_name(id: String) -> String:
 		return Loc.t("from hiding")  # step 36b, among the parts of the odds
 	if Pets.GEAR.has(id):
 		return Pets.gear_name(id)  # step 43b: the same
+	if Pets.is_kind(id):
+		return Pets.kind_name(id)  # step 43d: an animal at somebody's heel
 	if not SKILLS.has(id) and ACTIONS.has(id):
 		return action_name(id)  # step 38b: what an action left on someone, among the parts of the odds
 	var name := str(SKILLS.get(id, {}).get("name", ""))
@@ -5122,6 +5192,12 @@ static func used_tiers(branches: Array) -> Array:
 			used.append(tier)
 	used.sort()
 	return used
+
+
+## Step 43d: whether a branch is only for some, by who they are (a background's, a race's, Handling): never drawn among the basic ones.
+static func is_own_branch(branch: String) -> bool:
+	var b: Dictionary = SKILL_BRANCHES.get(branch, {})
+	return b.has("background") or b.has("race") or b.has("backgrounds")
 
 
 static func branch_name(branch: String) -> String:
@@ -5769,7 +5845,7 @@ const BACKGROUNDS := {
 		"right_hand": "bow", "chest": "gambeson", "head": "hood",
 		"branches": ["bows", "light_armor", "skirmisher"],
 		"where": {"village": 5, "town": 3, "city": 2},
-		"perk": "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most).",
+		"perk": "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most). Can noose wolves and boars alive, break them in, and raise their young.",
 	},
 	"woodcutter": {
 		"name": "Woodcutter", "plural": "Woodcutters",
@@ -5954,7 +6030,7 @@ const BACKGROUNDS := {
 		"right_hand": "bow", "weapons": ["bow", "crossbow"], "head": "hood",
 		"branches": ["bows", "crossbows", "footwork"],
 		"where": {"village": 2, "town": 1}, "regions": ["north"],
-		"perk": "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most).",
+		"perk": "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most). Can noose wolves and boars alive, break them in, and raise their young.",
 	},
 	"drover": {
 		"name": "Drover", "plural": "Drovers",
@@ -6083,6 +6159,31 @@ const BACKGROUNDS := {
 		"right_hand": "dagger", "head": "hood",
 		"branches": ["daggers", "light_armor", "survivor"],
 		"where": {"village": 2, "town": 1},
+	},
+	# ---- Step 43d (Taming): those who live by animals. "pet": the one they join with.
+	"houndsman": {
+		"name": "Houndsman", "name_female": "Houndswoman", "plural": "Houndsmen",
+		"desc": "Kept a lord's pack, and preferred it to the lord. Sleeps badly without something breathing at the foot of the bed.",
+		"perk": "Joins with a war dog of their own. Can noose wolves and boars alive, break them in, and raise their young.",
+		"stats": {"max_hp": [34, 44], "melee_skill": [46, 55], "ranged_skill": [32, 42], "melee_defense": [2, 8],
+			"ranged_defense": [3, 9], "initiative": [102, 114], "resolve": [38, 48]},
+		"prowess": {"melee_skill": 2, "initiative": 2, "resolve": 2},
+		"endurance": [93, 108], "pool_branches": 4, "price": 180,
+		"right_hand": "spear", "weapons": ["spear", "club"], "chest": "gambeson", "pet": "war_dog",
+		"branches": ["spears", "light_armor", "leadership"],
+		"where": {"town": 2, "city": 2},
+	},
+	"bear_leader": {
+		"name": "Bear-leader", "plural": "Bear-leaders",
+		"desc": "Walked a muzzled bear from fair to fair until the bear died of old age. Speaks low, stands still, and has most of the fingers.",
+		"perk": "Can noose wolves and boars alive, 10% more surely than others, break them in, and raise their young.",
+		"stats": {"max_hp": [38, 48], "melee_skill": [48, 57], "ranged_skill": [25, 35], "melee_defense": [2, 8],
+			"ranged_defense": [0, 6], "initiative": [96, 108], "resolve": [46, 56]},
+		"prowess": {"resolve": 3, "max_hp": 2, "melee_skill": 1},
+		"endurance": [95, 110], "pool_branches": 4, "price": 150,
+		"right_hand": "club", "chest": "gambeson",
+		"branches": ["maces", "medium_armor", "leadership"],
+		"where": {"town": 1, "city": 1}, "regions": ["east", "south"], "only": true,
 	},
 }
 

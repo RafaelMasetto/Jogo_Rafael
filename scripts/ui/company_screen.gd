@@ -33,6 +33,7 @@ var _picks: Array = []   # stats chosen in the level-up in progress
 var _skill_pick := ""   # skill selected on the tree (learned or not)
 var tree_open := false   # the skill tree instead of the sheet
 var pet_open := false   # step 43a: the page of the animal they lead
+var pet_second := false  # step 43d: of the one on the Second leash
 
 
 func _init(start_index := 0, open_tree := false) -> void:
@@ -78,7 +79,7 @@ func _rebuild() -> void:
 	body.add_child(_build_roster())
 	if tree_open:
 		body.add_child(_build_tree(_tree_of()))
-	elif pet_open and Game.company[selected].pet != null:
+	elif pet_open and _pet_shown(Game.company[selected]) != null:
 		body.add_child(_build_pet(Game.company[selected]))
 	else:
 		pet_open = false
@@ -477,7 +478,10 @@ func _build_gear(m: Combatant) -> Control:
 	box.add_theme_constant_override("separation", 2)
 	for slot in m.gear_slots():
 		if slot == "usable" and m.pet != null:
-			box.add_child(_pet_row(m))  # step 43a
+			box.add_child(_pet_row(m, false))  # step 43a
+			continue
+		if slot == "accessory" and m.second_pet != null:
+			box.add_child(_pet_row(m, true))  # step 43d
 			continue
 		var id := m.gear(slot)
 		var empty := id == ""
@@ -535,39 +539,42 @@ func _build_gear(m: Combatant) -> Control:
 
 
 ## Step 43a: the usable-item slot of whoever leads an animal: its picture, its name and Health, all of it on hover; Sheet opens its page, Rest sends it
-## to the wagon.
-func _pet_row(m: Combatant) -> Control:
+## to the wagon. "second": the one on the Second leash, in the accessory slot (step 43d).
+func _pet_row(m: Combatant, second: bool) -> Control:
+	var p := m.second_pet if second else m.pet
+	var slot := "accessory" if second else "usable"
 	var row := HBoxContainer.new()
-	row.name = "Slot_usable"
+	row.name = "Slot_" + slot
 	row.add_theme_constant_override("separation", 8)
 	row.custom_minimum_size.y = 28
-	row.add_child(_pet_picture(m.pet, 24))
-	var slot_label := UIStyle.label(GameData.slot_name("usable"), 13, UIStyle.MUTED)
+	row.add_child(_pet_picture(p, 24))
+	var slot_label := UIStyle.label(GameData.slot_name(slot), 13, UIStyle.MUTED)
 	slot_label.custom_minimum_size.x = 92
-	slot_label.tooltip_text = Glossary.tip("usable")
+	slot_label.tooltip_text = GameData.skill_desc("second_leash") if second else Glossary.tip("usable")
 	slot_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(slot_label)
-	var text := UIStyle.label("%s  ·  %d/%d, %s" % [m.pet.display_name, m.pet.hp, m.pet.max_hp, Pets.kind_name(m.pet.kit_id).to_lower()], 14,
-		UIStyle.TEXT if m.pet.hp * 2 >= m.pet.max_hp else UIStyle.BAD)
+	var text := UIStyle.label("%s  ·  %d/%d, %s" % [p.display_name, p.hp, p.max_hp, Pets.kind_name(p.kit_id).to_lower()], 14,
+		UIStyle.TEXT if p.hp * 2 >= p.max_hp else UIStyle.BAD)
 	text.name = "PetLine"
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.clip_text = true
 	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	text.tooltip_text = Pets.tip(m.pet)
+	text.tooltip_text = Pets.tip(p)
 	text.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(text)
 	var sheet := UIStyle.small_button(tr("Sheet"), 80)
 	sheet.name = "PetSheet"
-	sheet.tooltip_text = tr("%s's numbers, actions and what it gives on the leash.") % m.pet.display_name
+	sheet.tooltip_text = tr("%s's numbers, actions and what it gives on the leash.") % p.display_name
 	sheet.pressed.connect(func():
 		pet_open = true
+		pet_second = second
 		_rebuild())
 	row.add_child(sheet)
 	var off := UIStyle.small_button(tr("Rest"), 80)
 	off.name = "RestPet"
 	off.tooltip_text = tr("It goes with the wagon, and somebody else may lead it.")
 	off.pressed.connect(func():
-		_ask("rest_pet")
+		_ask("rest_pet", {"second": second})
 		_rebuild())
 	UIStyle.deed(off, "rest_pet", m)
 	row.add_child(off)
@@ -587,7 +594,7 @@ static func _pet_picture(p: Combatant, size: int) -> Control:
 
 ## Step 43a: the page of the animal "m" leads: its picture, who leads it, its numbers, its actions and passives, what it gives on the leash.
 func _build_pet(m: Combatant) -> Control:
-	var p := m.pet
+	var p := _pet_shown(m)
 	var col := VBoxContainer.new()
 	col.name = "PetPage"
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -620,7 +627,8 @@ func _build_pet(m: Combatant) -> Control:
 	grown.add_child(level)
 	var tree := UIStyle.small_button(tr("Open skill tree"), 180)
 	tree.name = "PetTree"
-	tree.tooltip_text = tr("What %s has learned and may learn: Bond and Drill, every animal's, and its breed's own.") % p.display_name
+	tree.tooltip_text = (tr("What %s has learned and may learn: Bond, every animal's, and its kind's own; nobody has drilled it.") if Pets.is_tamed(p) \
+		else tr("What %s has learned and may learn: Bond and Drill, every animal's, and its breed's own.")) % p.display_name
 	tree.pressed.connect(_open_tree)
 	grown.add_child(tree)
 	col.add_child(grown)
@@ -629,11 +637,16 @@ func _build_pet(m: Combatant) -> Control:
 	wears.name = "PetWears"
 	col.add_child(wears)
 	col.add_child(UIStyle.wrapped_label(Pets.leash_text(p.kit_id, p), 14, UIStyle.TEXT))
+	if Pets.is_tamed(p):  # step 43d
+		var wild := UIStyle.wrapped_label(Pets.wild_text(p), 14, UIStyle.BAD if Pets.half_wild(p) else UIStyle.TEXT)
+		wild.name = "PetWild"
+		col.add_child(wild)
 	col.add_child(UIStyle.header(tr("Loosed"), 15))
 	for k in Pets.knacks(p):
 		col.add_child(UIStyle.wrapped_label("%s. %s" % k, 14, UIStyle.TEXT))
 	col.add_child(UIStyle.wrapped_label(tr("Loosing it costs its handler %d AP, calling it back from beside them %d. It takes its own turns, under your orders. If it falls, it is dead.") % [
-		int(GameData.ACTIONS["unleash"]["ap"]), GameData.CALL_AP if p.has_skill("comes_when_called") else int(GameData.ACTIONS["call_to_heel"]["ap"])], 13, UIStyle.MUTED))
+		GameData.VOICE_AP if m.has_skill("a_voice_they_know") else int(GameData.ACTIONS["unleash"]["ap"]),
+		0 if m.has_skill("a_voice_they_know") else GameData.CALL_AP if p.has_skill("comes_when_called") else int(GameData.ACTIONS["call_to_heel"]["ap"])], 13, UIStyle.MUTED))
 	var back := UIStyle.small_button(tr("Back to %s") % m.display_name, 260)
 	back.name = "PetBack"
 	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -644,8 +657,51 @@ func _build_pet(m: Combatant) -> Control:
 	return col
 
 
-## Step 43a: the animals resting with the wagon, above the stash's items, each with Lead.
+## Step 43d: the animal whose page is open (null: they do not lead it any more).
+func _pet_shown(m: Combatant) -> Combatant:
+	return m.second_pet if pet_second else m.pet
+
+
+## Step 43d: what is in the cage and who is being raised, under the resting animals: how far it is, and all of it on hover.
+func _add_wild_rows(list: VBoxContainer) -> void:
+	if not Game.cage.is_empty():
+		var beast: Combatant = Game.cage["beast"]
+		var free := UIStyle.small_button(tr("Let it go"), 110)
+		free.name = "LetGo"
+		free.tooltip_text = tr("Opens the cage: the beast is gone for good, and the cage is empty for another.")
+		free.pressed.connect(func():
+			Taming.let_go()
+			_rebuild())
+		UIStyle.deed(free)
+		list.add_child(_wild_row("Caged", beast, Pets.wild_name(beast.kit_id), Taming.caged_text(), Taming.caged_tip(), free))
+	for i in Game.young.size():
+		var y: Dictionary = Game.young[i]
+		list.add_child(_wild_row("Young_%d" % i, y["beast"], "%s  —  %s" % [y["beast"].display_name, tr("young %s") % Pets.wild_name(y["beast"].kit_id).to_lower()],
+			Taming.young_text(y), Taming.young_tip(), null))
+
+
+static func _wild_row(id: String, beast: Combatant, title: String, words: String, tip: String, button: Button) -> Control:
+	var row := HBoxContainer.new()
+	row.name = id
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(_pet_picture(beast, 32))
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 0)
+	for said in [[title, 14, UIStyle.TEXT], [words, 13, UIStyle.MUTED]]:
+		var l := UIStyle.wrapped_label(said[0], said[1], said[2])
+		l.tooltip_text = tip
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		text.add_child(l)
+	row.add_child(text)
+	if button != null:
+		row.add_child(button)
+	return row
+
+
+## Step 43a: the animals resting with the wagon, above the stash's items, each with Lead. Step 43d: whoever has a Second leash free takes it there.
 func _add_pet_rows(list: VBoxContainer, m: Combatant) -> void:
+	var second := m.pet != null and m.second_pet == null and m.can_lead_second()
 	for i in Game.pets.size():
 		var p: Combatant = Game.pets[i]
 		var row := HBoxContainer.new()
@@ -667,12 +723,12 @@ func _add_pet_rows(list: VBoxContainer, m: Combatant) -> void:
 		var lead := UIStyle.small_button(tr("Lead"), 100)
 		lead.name = "LeadPet_%d" % i
 		lead.disabled = not m.can_lead()
-		var quiver := m.gear("usable")
-		lead.tooltip_text = tr("%s leads it, in the usable-item slot.") % m.display_name + (("\n" + tr("%s goes to the stash.") % GameData.item_name(quiver)) if quiver != "" else "") \
-			+ (("\n" + tr("%s goes to rest.") % m.pet.display_name) if m.pet != null else "") \
+		var quiver := m.gear("accessory" if second else "usable")
+		lead.tooltip_text = (tr("%s leads it on the second leash, in the accessory slot.") if second else tr("%s leads it, in the usable-item slot.")) % m.display_name + (("\n" + tr("%s goes to the stash.") % GameData.item_name(quiver)) if quiver != "" else "") \
+			+ (("\n" + tr("%s goes to rest.") % m.pet.display_name) if m.pet != null and not second else "") \
 			+ (("\n" + tr("Without %s in that slot, their %s shoots nothing.") % [GameData.ammo_word(m.ammo_needed()), GameData.item_name(m.gear("right_hand")).to_lower()]) if m.ammo_needed() != "" else "")
 		lead.pressed.connect(func():
-			_ask("lead_pet", {"i": i, "id": p.display_name})
+			_ask("lead_pet", {"i": i, "id": p.display_name, "second": second})
 			_rebuild())
 		UIStyle.deed(lead, "lead_pet", m)
 		row.add_child(lead)
@@ -1079,6 +1135,7 @@ func _build_stash(m: Combatant) -> Control:
 	scroll.add_child(list)
 	col.add_child(scroll)
 	_add_pet_rows(list, m)  # step 43a
+	_add_wild_rows(list)  # step 43d
 	if Game.stash.is_empty():
 		list.add_child(UIStyle.label(tr("No gear. Items come from battle loot or town markets."), 13, UIStyle.MUTED))
 		_add_supply_rows(list)
@@ -1201,7 +1258,7 @@ static func _supplies_line() -> Control:
 	for id in Game.kit:  # step 32d: the company's kit, an icon each
 		var piece := Supplies.icon(id, 22)
 		piece.name = "Kit_" + str(id)
-		piece.tooltip_text = "%s\n%s" % [Gifts.kit_name(id), Gifts.kit_tip(id)]
+		piece.tooltip_text = "%s\n%s" % [Gifts.kit_name(id), Gifts.kit_tip(id)] + ("\n" + Taming.who_text() if id == Taming.POLE else "")
 		piece.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(piece)
 	return row
@@ -1276,7 +1333,7 @@ func _confirm_level_up() -> void:
 ## Step 43c: whose tree is open: the one selected, or from an animal's page, the animal.
 func _tree_of() -> Combatant:
 	var m: Combatant = Game.company[selected]
-	return m.pet if pet_open and m.pet != null else m
+	return _pet_shown(m) if pet_open and _pet_shown(m) != null else m
 
 
 func _open_tree() -> void:
@@ -1299,7 +1356,7 @@ func _select_skill(id: String) -> void:
 
 ## Learns the selected skill; it stays selected, to read what it now does.
 func _confirm_skill() -> void:
-	_ask("learn", {"id": _skill_pick, "pet": pet_open and Pets.is_pet(_tree_of())})
+	_ask("learn", {"id": _skill_pick, "pet": pet_open and Pets.is_pet(_tree_of()), "second": pet_open and pet_second and Pets.is_pet(_tree_of())})
 	_rebuild()
 
 

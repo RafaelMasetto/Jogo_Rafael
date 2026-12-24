@@ -60,6 +60,11 @@ var bag: Array = []
 ## Step 43a: the animal they lead (Pets), in place of a usable item; null: none. "at_heel": in the battle being fought it is on the leash (not saved).
 var pet: Combatant = null
 var at_heel := false
+## Step 43d: with a Second leash, one more, in place of an accessory; and whether that one is on the leash. "raised": an animal's: brought up by the
+## company from a den's young (Taming), never half wild.
+var second_pet: Combatant = null
+var second_at_heel := false
+var raised := false
 ## Step 43b, an animal's: its collar and its coat (Pets.GEAR): slot -> id.
 var trappings := {}
 
@@ -162,6 +167,11 @@ static func create_recruit(new_background_id: String, rng: RandomNumberGenerator
 		m.add_scar(m.random_scar(old_wounds))
 	m.hire_price = maxi(20, roundi(base_price(new_background_id, m.race_id) * (1.0 + PRICE_FOR_LUCK * luck)
 		* pow(GameData.SCARRED_PRICE, m.scars.size())))
+	if b.has("pet"):  # step 43d: a houndsman comes with a dog, in place of whatever the slot held
+		var kennel := RandomNumberGenerator.new()
+		kennel.seed = hash([rng.state, new_background_id, "pet"])
+		m.set_gear("usable", "")
+		m.pet = Pets.make(str(b["pet"]), kennel)
 	# Greedy and Frugal change what they ask each day, not to join.
 	m.wage = maxi(3, int(round(m.hire_price / 10.0 * (1.0 + m.trait_mod("wage") / 100.0))))
 	return m
@@ -564,7 +574,7 @@ func _apply_trait_stats() -> void:
 
 ## The winged fly if their body armor is light (gambeson, leather or none).
 func can_fly() -> bool:
-	if at_heel:
+	if at_heel or second_at_heel:
 		return false  # step 43a: not with a dog on the leash
 	return has_trait("flight") and int(GameData.item(gear("chest")).get("fatigue", 0)) <= GameData.FLIGHT_MAX_ARMOR_FATIGUE
 
@@ -647,7 +657,7 @@ func gear_bonus(stat: String) -> int:
 ## Initiative used in battle: the base plus skills and accessories. (Since step 19b the gear no longer takes any off;
 ## the fatigue built up in a battle will, in 19c.)
 func current_initiative() -> int:
-	return initiative + skill_mod("initiative") + gear_bonus("initiative") + (Pets.QUICK * heel_worth("at_their_stride") if heel() == "wolfhound" else 0) + (0 if trappings.is_empty() else Pets.gear_sum(self, "initiative"))
+	return initiative + skill_mod("initiative") + gear_bonus("initiative") + Pets.QUICK * heel_gift("wolfhound", "at_their_stride") + (0 if trappings.is_empty() else Pets.gear_sum(self, "initiative"))
 
 
 ## Resolve for morale checks: the stat plus skills that depend on the gear (Unyielding) and accessories.
@@ -660,19 +670,29 @@ func blessing() -> int:
 	return 0 if blessed <= 0 else Comforts.BLESSING_UNDEAD if battle_faction == "undead" else Comforts.BLESSING
 
 
-## Step 43b: the kind of the animal at their heel in this battle ("": none, or loosed): what it gives while there (Pets.leash_text).
-func heel() -> String:
-	return pet.kit_id if at_heel and pet != null else ""
+## Step 43d: every animal they lead.
+func animals() -> Array:
+	return [pet, second_pet].filter(func(p): return p != null)
 
 
-## Step 43c: whether the animal they lead has a skill to choose now.
+## Step 43b: those at their heel in this battle (none once loosed).
+func at_their_heel() -> Array:
+	return ([pet] if at_heel and pet != null else []) + ([second_pet] if second_at_heel and second_pet != null else [])
+
+
+## Step 43b: how many times over the gift of a kind at their heel counts (Pets.leash_text; 0: none there): twice for one that has learned "skill" (step 43c).
+func heel_gift(kind: String, skill := "") -> int:
+	return leash_worth(at_their_heel(), kind, skill)
+
+
+## The same for the camp, where whatever they lead lies beside them.
+static func leash_worth(led: Array, kind: String, skill := "") -> int:
+	return led.reduce(func(n, p): return n + (0 if p.kit_id != kind else 2 if skill != "" and p.has_skill(skill) else 1), 0)
+
+
+## Step 43c: whether an animal they lead has a skill to choose now.
 func pet_pending() -> bool:
-	return pet != null and pet.skill_points > 0 and not pet.learnable_skills().is_empty()
-
-
-## Step 43c: how many times over the leash's gift counts: twice once the animal has learned this.
-func heel_worth(skill: String) -> int:
-	return 2 if pet != null and pet.has_skill(skill) else 1
+	return animals().any(func(p): return p.skill_points > 0 and not p.learnable_skills().is_empty())
 
 
 ## Step 21b: the stat as the Company screen shows it (Defense with the shield and skills, Initiative and Resolve with skills
@@ -794,7 +814,7 @@ func shield_defense(ranged: bool) -> int:
 ## Total defense against an attack: the stat plus the shield and skills.
 func defense(ranged: bool) -> int:
 	return (ranged_defense if ranged else melee_defense) + shield_defense(ranged) \
-		+ skill_mod("ranged_defense" if ranged else "defense") + (Pets.SHIELDING * heel_worth("closer_than_a_shadow") if heel() == "steppe_sheepdog" else 0) + (0 if trappings.is_empty() else Pets.gear_sum(self, "defense"))
+		+ skill_mod("ranged_defense" if ranged else "defense") + Pets.SHIELDING * heel_gift("steppe_sheepdog", "closer_than_a_shadow") + (0 if trappings.is_empty() else Pets.gear_sum(self, "defense"))
 
 
 func is_two_handed() -> bool:
@@ -938,8 +958,8 @@ func sight_parts() -> Array:
 		parts.append([GameData.background_name(background_id, is_female()), GameData.SIGHT_LOOKOUT])
 	if knows("eagle_eye"):
 		parts.append([GameData.skill_name("eagle_eye"), GameData.SIGHT_EAGLE_EYE])
-	if heel() == "elkhound":
-		parts.append([Pets.kind_name("elkhound"), Pets.KEEN * heel_worth("nose_to_the_wind")])  # step 43b
+	if heel_gift("elkhound") > 0:
+		parts.append([Pets.kind_name("elkhound"), Pets.KEEN * heel_gift("elkhound", "nose_to_the_wind")])  # step 43b
 	return parts
 
 
@@ -1199,6 +1219,8 @@ func can_equip(item_id: String, in_slot := "") -> bool:
 		return false
 	if slot == "usable" and pet != null:
 		return false  # step 43a: a quiver or an animal
+	if slot == "accessory" and second_pet != null:
+		return false  # step 43d
 	if not GameData.item_fits(item_id, body_type()) or not GameData.fits_race(item_id, race_id):
 		return false
 	if slot == "left_hand" and is_two_handed():
@@ -1231,6 +1253,8 @@ func equip_block_reason(item_id: String) -> String:
 		return misfit_reason(item_id)
 	if slot == "usable" and pet != null:
 		return Loc.t("%s leads %s: a quiver or an animal, never both.") % [display_name, pet.display_name]  # step 43a
+	if slot == "accessory" and second_pet != null:
+		return Loc.t("%s holds a second leash there: an accessory or %s, never both.") % [display_name, second_pet.display_name]  # step 43d
 	if slot == "left_hand" and is_two_handed():
 		if GameData.is_thrown(item_id):  # step 23h-3
 			return Loc.t("%s wields a two-handed weapon: no hand left to throw with.") % display_name
@@ -1265,6 +1289,11 @@ func unequip(slot: String) -> String:
 ## Step 43a: can they lead an animal? Whoever has a usable-item slot.
 func can_lead() -> bool:
 	return has_slot("usable")
+
+
+## Step 43d: and a second one, in the accessory slot?
+func can_lead_second() -> bool:
+	return can_lead() and has_slot("accessory") and has_skill("second_leash")
 
 
 ## Do they carry a bag? Everyone with a usable-item slot: people and centaurs, not beasts nor objects.
@@ -1685,6 +1714,8 @@ func branch_open(branch: String) -> bool:
 	var b: Dictionary = GameData.SKILL_BRANCHES.get(branch, {})
 	if b.has("kits") or Pets.is_kind(kit_id):  # step 43c: the company's animals learn their own, and nothing else
 		return Array(b.get("kits", [])).has(kit_id)
+	if b.has("backgrounds"):  # step 43d: any of these, in the company or to be hired; a band's hunters know nothing of it
+		return kit_id == "" and Array(b["backgrounds"]).has(background_id)
 	if b.has("background") and str(b["background"]) != background_id:
 		return false
 	if b.has("race") and str(b["race"]) != race_id:
@@ -1802,7 +1833,7 @@ func roll_skill_pool(rng: RandomNumberGenerator) -> void:
 		if not branch_open(branch):
 			continue
 		var b: Dictionary = GameData.SKILL_BRANCHES[branch]
-		if b.has("background") or b.has("race"):
+		if GameData.is_own_branch(branch):
 			for id in GameData.branch_skills(branch):  # their own background's and race's, always
 				if not pool.has(id):
 					pool.append(id)
@@ -1833,8 +1864,7 @@ func roll_skill_pool(rng: RandomNumberGenerator) -> void:
 ## The basic branches their pool holds whole or in part (step 18a), in SKILL_BRANCHES order.
 func pool_branches() -> Array:
 	return GameData.SKILL_BRANCHES.keys().filter(func(branch):
-		var b: Dictionary = GameData.SKILL_BRANCHES[branch]
-		return not b.has("background") and not b.has("race") and skill_pool.any(func(id): return GameData.skill_branch(id) == branch))
+		return not GameData.is_own_branch(branch) and skill_pool.any(func(id): return GameData.skill_branch(id) == branch))
 
 
 ## Step 18a: every skill they learned is unlearned and its point given back (what it did to the sheet undone), and a
@@ -1907,7 +1937,7 @@ func _unapply_skill(id: String) -> void:
 func change_mood(amount: int, kind := "") -> int:
 	var before := mood
 	var change := Mood.scaled(self, amount, kind)
-	if change < 0 and pet != null and pet.has_skill("eats_from_the_hand"):  # step 43c
+	if change < 0 and animals().any(func(p): return p.has_skill("eats_from_the_hand")):  # step 43c
 		change = mini(-1, roundi(change / 2.0))
 	mood = clampi(mood + change, 0, Mood.MAX)
 	return mood - before
@@ -2222,6 +2252,10 @@ func to_dict() -> Dictionary:
 	d["bag"] = bag.map(func(e): return {"id": str(e["id"]), "lost": int(e.get("lost", 0))})  # step 23h-1 (save version 46)
 	if pet != null:
 		d["pet"] = pet.to_dict()  # step 43a (save version 69)
+	if second_pet != null:
+		d["second_pet"] = second_pet.to_dict()  # step 43d (save version 75)
+	if raised:
+		d["raised"] = true
 	if not trappings.is_empty():
 		d["trappings"] = trappings.duplicate()  # step 43b (save version 71)
 	return d
@@ -2291,6 +2325,9 @@ static func from_dict(d: Dictionary) -> Combatant:
 		return null
 	if d.has("pet") and not Pets.is_kind(m.kit_id):
 		m.pet = Pets.from_dict(d["pet"])  # step 43a (version 69)
+	if d.has("second_pet") and not Pets.is_kind(m.kit_id):
+		m.second_pet = Pets.from_dict(d["second_pet"])  # step 43d (version 75)
+	m.raised = d.get("raised") == true and Pets.is_kind(m.kit_id)
 	# Saves without a race (version 4 or older) or with a race that no longer exists: human.
 	if not GameData.RACES.has(m.race_id):
 		m.race_id = "human"
@@ -2411,6 +2448,10 @@ static func from_dict(d: Dictionary) -> Combatant:
 	for id in m.skills:
 		if not m.skill_pool.is_empty() and not m.skill_pool.has(id):
 			m.skill_pool.append(id)
+	if m.kit_id == "" and not m.skill_pool.is_empty() and m.branch_open("handling"):  # step 43d: the hunters and trappers of older saves learn it too
+		var handling := GameData.branch_skills("handling").filter(func(id): return not m.skill_pool.has(id))
+		if not handling.is_empty():
+			m.skill_pool = GameData.SKILLS.keys().filter(func(id): return m.skill_pool.has(id) or handling.has(id))
 	# Saves without Resolve (version 2 or older): use the class value.
 	if not d.has("resolve"):
 		m.resolve = GameData.kit_stat_mid(old_kit, "resolve", 40)

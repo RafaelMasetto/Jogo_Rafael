@@ -14,6 +14,9 @@ const KINDS := {
 	"steppe_sheepdog": {"price": 300, "eats": 1, "regions": ["east"], "stock": 2},
 	"war_hog": {"price": 380, "eats": 2, "regions": ["south"], "stock": 2},
 	"caracal": {"price": 340, "eats": 1, "regions": ["desert"], "stock": 2},
+	# Step 43d, never for sale: caught by a noose or raised from a den's young (Taming). "wild": the kit it was; "days" to break it in.
+	"tame_wolf": {"price": 260, "eats": 1, "wild": "wolf", "days": 12},
+	"tame_boar": {"price": 280, "eats": 2, "wild": "boar", "days": 14},
 }
 const NAMES := ["Bruno", "Argus", "Greta", "Odo", "Mira", "Tusk", "Fenn", "Hilda", "Boris", "Nero", "Dagna", "Rollo", "Vesna", "Garm", "Brisa",
 	"Toro", "Skadi", "Ugo", "Petra", "Ruff", "Ansa", "Balder", "Cora", "Drago", "Elka", "Grim", "Isolda", "Knut", "Lupa", "Mastro"]
@@ -34,6 +37,9 @@ const KEEN := 1
 const QUICK := 10
 const SHIELDING := 5
 const QUIET := 1
+## Step 43d: a tamed wolf's, how far its handler finds the hidden; a tamed boar's, in % less for blows by hand at its handler.
+const SCENT := 3
+const BRISTLES := 5
 ## Step 43b: collars and coats, bought at a kennel for one animal and worn by it from then on, one of each "slot". "armor" (on top of its hide), "defense",
 ## "initiative", "resolve": added; "beasts": how much less sure beasts are of hitting it; "only": the kinds strong enough to carry it.
 const GEAR := {
@@ -41,7 +47,7 @@ const GEAR := {
 	"brass_collar": {"slot": "collar", "price": 80, "name": "Brass-bound collar", "resolve": 10},
 	"quilted_coat": {"slot": "coat", "price": 110, "name": "Quilted coat", "armor": 10},
 	"leather_coat": {"slot": "coat", "price": 230, "name": "Boiled leather coat", "armor": 22, "initiative": -6},
-	"mail_coat": {"slot": "coat", "price": 480, "name": "Mail coat", "armor": 38, "initiative": -14, "only": ["bull_mastiff", "war_hog"]},
+	"mail_coat": {"slot": "coat", "price": 480, "name": "Mail coat", "armor": 38, "initiative": -14, "only": ["bull_mastiff", "war_hog", "tame_boar"]},
 }
 const GEAR_SLOTS := ["collar", "coat"]
 ## Step 43c: an animal grows on the people's XP table, no higher than this. Each level its breed's four gifts rise (stat -> how strongly, as Prowess's
@@ -61,7 +67,11 @@ const GROWS := {
 	"steppe_sheepdog": {"max_hp": 3, "melee_skill": 1, "melee_defense": 2, "resolve": 2},
 	"war_hog": {"max_hp": 3, "melee_skill": 2, "melee_defense": 1, "resolve": 1},
 	"caracal": {"max_hp": 1, "melee_skill": 2, "melee_defense": 3, "initiative": 2},
+	"tame_wolf": {"max_hp": 2, "melee_skill": 2, "melee_defense": 1, "initiative": 2},
+	"tame_boar": {"max_hp": 3, "melee_skill": 2, "melee_defense": 1, "resolve": 1},
 }
+## Step 43d: a tamed beast the company did not raise is half wild below this level (half_wild).
+const TAME_AT := 6
 const FELL_MOOD := -8
 const LOST_MOOD := -5
 
@@ -84,7 +94,47 @@ static func make(kind: String, dice: RandomNumberGenerator, taken: Array = []) -
 
 ## The kinds a kennel of this region sells.
 static func sold_in(region_key: String) -> Array:
-	return KINDS.keys().filter(func(k): return not KINDS[k].has("regions") or KINDS[k]["regions"].has(region_key))
+	return KINDS.keys().filter(func(k): return not KINDS[k].has("wild") and (not KINDS[k].has("regions") or KINDS[k]["regions"].has(region_key)))
+
+
+# ------------------------------------------------------------------ the tamed ones (step 43d, Taming)
+
+## The kind a wild beast's kit becomes once tamed ("": nobody tames it).
+static func tame_of(kit_id: String) -> String:
+	for k in KINDS:
+		if KINDS[k].get("wild", "") == kit_id:
+			return k
+	return ""
+
+
+static func is_tamed(c: Combatant) -> bool:
+	return is_pet(c) and KINDS[c.kit_id].has("wild")
+
+
+## "Wolf": what it was, while it is still in the cage.
+static func wild_name(kit_id: String) -> String:
+	return kind_name(str(KINDS[kit_id]["wild"]))
+
+
+## Badly hurt, it may act for itself for a turn (Mechanics.goes_wild).
+static func half_wild(c: Combatant) -> bool:
+	return is_tamed(c) and not c.raised and c.level < TAME_AT
+
+
+## The tamed beast a wild one becomes: its look, and a new sheet at its level (Taming.CAUGHT_MOST at most), the skill points still to spend.
+static func from_wild(wild: Combatant, dice: RandomNumberGenerator, taken: Array) -> Combatant:
+	var c := make(tame_of(wild.kit_id), dice, taken)
+	c.look_id = wild.look_id
+	c.sex = wild.sex
+	c.gain_xp(GameData.XP_FOR_LEVEL[clampi(wild.level, 1, Taming.CAUGHT_MOST)], dice)
+	return c
+
+
+## Brought up by the company: Faithful, and never half wild.
+static func set_raised(c: Combatant) -> void:
+	c.raised = true
+	if not c.skills.has("faithful"):
+		c.skills.append("faithful")
 
 
 # ------------------------------------------------------------------ growing (step 43c)
@@ -211,6 +261,10 @@ static func desc(kit_id: String) -> String:
 			return Loc.t("The South's answer to every wall of shields: three hundredweight of bad temper with iron on its tusks. Elephants have run from one.")
 		"caracal":
 			return Loc.t("The Desert's tufted cat, flown at birds from the wrist of princes. It obeys because it has thought it over.")
+		"tame_wolf":
+			return Loc.t("It walks a little to one side of the company, and the dogs of every village go quiet. It has not forgotten anything.")
+		"tame_boar":
+			return Loc.t("It follows whoever feeds it, at a trot, through whatever is in between. Nobody has found out what it thinks of them.")
 	return ""
 
 
@@ -232,6 +286,10 @@ static func leash_text(kit_id: String, c: Combatant = null) -> String:
 			return Loc.t("On the leash: nothing pushes its handler off their tile.")
 		"caracal":
 			return Loc.t("On the leash: its handler, lying low, is seen only from %d tile nearer.") % QUIET
+		"tame_wolf":
+			return Loc.t("On the leash: its handler smells out whoever lies low within %d tiles, as wolves do.") % SCENT
+		"tame_boar":
+			return Loc.t("On the leash: enemies who step up beside its handler think again: they strike %d%% less surely at them.") % BRISTLES
 	return ""
 
 
@@ -246,11 +304,31 @@ static func numbers(c: Combatant) -> String:
 static func knacks(c: Combatant) -> Array:
 	var out: Array = []
 	for id in GameData.item_actions(c.gear("right_hand")):
-		if id != "bite":
-			out.append([GameData.action_name(id), action_text(id, c)])
+		if id != "bite" and id != "gore":
+			out.append([GameData.action_name(id), action_text(id, c) if not WILD_TEXTS.has(id) else Loc.t(str(WILD_TEXTS[id]))])
 	for id in c.skills:
 		out.append([GameData.skill_name(id), GameData.skill_desc(id)])
 	return out
+
+
+## Step 43d: the wild kit's own actions, in words for the animal's page (in battle Battle.action_desc tells them with their numbers).
+const WILD_TEXTS := {
+	"hamstring": "A bite at the legs: a hit keeps the target from moving on its next turn.",
+	"harry": "A quick bite, then a tile back out of reach, with no free attack on it for that.",
+	"circle_the_prey": "Goes round to another side of the enemy next to it, with no free attack, and its next bite at them this turn is surer.",
+	"bowl_over": "A shove of its whole weight: a hit knocks the target off balance, and costs them AP on their next turn.",
+	"charge": "Runs in a straight line at an enemy and gores them at the end; every tile it runs adds 1 damage.",
+	"toss": "Gets its tusks under the target and throws them over its back: they land behind it, off balance.",
+}
+
+
+## Whether it can still turn on whoever is near, and until when.
+static func wild_text(c: Combatant) -> String:
+	if c.raised:
+		return Loc.t("Raised by the company from the den's young: never half wild.")
+	if not half_wild(c):
+		return Loc.t("Tamed for good: it has not acted for itself since level %d.") % TAME_AT
+	return Loc.t("Half wild until level %d: under a third of its Health it tests its nerve at the start of each turn, and if it fails it goes for whoever is nearest, friend or foe, until the turn ends. Whip and chain keeps it from that.") % TAME_AT
 
 
 ## What each of the animals' own actions does (Battle.action_desc and the Company screen).
@@ -292,6 +370,19 @@ static func action_text(id: String, c: Combatant = null) -> String:
 			return Loc.t("Leaps up to %d tiles, over whoever is in the way, onto an enemy, with no free attack, and claws at the face: %d%% likelier to land on the head. It needs a free tile beside its prey.") % [reach, int(GameData.ACTIONS[id]["head_hit"])]
 		"go_for_the_hand":
 			return Loc.t("Only at somebody with a bow, a crossbow or something to throw, for %d%% of the damage: a hit, and they cannot shoot or throw until the end of their next turn.") % share
+		# Step 43d: the handlers' own, and the tamed ones' thirds.
+		"unleash_second":
+			return Loc.t("Looses the animal on the second leash: it runs to a free tile within %d and acts from the next round on, under your orders.") % GameData.UNLEASH_TILES
+		"noose":
+			return Loc.t("A noose on a pole, for a wolf or a wild boar next to them that is under a third of its Health and held, netted or off balance: caught, it is out of the fight and goes home in the cage. A miss, and it goes for them at once. The chance, by their level and the beast's, is shown over it. It takes the catch-pole and cage, empty.")
+		"sic":
+			return Loc.t("Points at an enemy they see: their loosed animals are %d%% surer of hitting him, until the end of each one's next turn.") % GameData.SIC_HIT
+		"mends_the_paw":
+			return Loc.t("One of the company's animals next to them gets %d Health back. Once per battle.") % GameData.PAW_HEALTH
+		"two_hunters":
+			return Loc.t("A bite, and its handler, if the same enemy is in reach of their weapon, strikes too, at once and for nothing.")
+		"under_the_rim":
+			return Loc.t("Its tusks go in under the shield: neither shield nor Shield Wall counts, and a hit leaves the shield useless until its bearer's next turn.")
 		# Step 43c: the thirds, learned.
 		"cold_nose":
 			return Loc.t("Pushes its nose into the hand of a friend next to it: shaken or fleeing, they take heart by a step, and they shed %d fatigue.") % GameData.NOSE_FATIGUE
@@ -317,6 +408,8 @@ static func tip(c: Combatant) -> String:
 		lines.append("%s: %s" % k)
 	for slot in c.trappings:
 		lines.append(gear_text(c.trappings[slot]))
+	if is_tamed(c):  # step 43d
+		lines.append(wild_text(c))
 	lines.append(Loc.t("Eats %d food a night. If it falls, it is dead.") % eats(c))
 	return "\n".join(lines)
 

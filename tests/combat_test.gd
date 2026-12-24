@@ -33,6 +33,7 @@ func _ready() -> void:
 	_test_animals()  # step 43a
 	_test_breeds()  # step 43b
 	_test_learned()  # step 43c
+	_test_taming()  # step 43d
 	_test_flasks()  # step 42c
 	_test_feedback()
 	_test_attack_and_fall()
@@ -2585,6 +2586,171 @@ func _test_allies() -> void:
 	_check(d.units.filter(func(u): return u.is_company()).size() == 20, "the company stays the company")
 
 
+## Step 43d (Taming): the noose and its chance, the half-wild turn, the second leash, the handlers' actions, the tamed ones' skills, reading the pack.
+func _test_taming() -> void:
+	var b := _make_battle()
+	b.ai = BattleAI.new(b)
+	b.round_number = 2
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 4304
+	var c := Combatant.create_recruit("trapper", dice)
+	c.traits = []
+	c.skills = []
+	c.level = 3
+	c.set_gear("right_hand", "sword")
+	c.set_gear("usable", "")
+	c.set_gear("accessory", "")
+	c.pet = Pets.make("tame_wolf", dice)
+	c.pet.display_name = "Lupa"
+	c.second_pet = Pets.make("war_dog", dice)
+	c.second_pet.display_name = "Odo"
+	var h := BattleUnit.new()
+	b.add_child(h)
+	h.setup(c, GameData.TEAM_PLAYER, Vector2i(6, 6), Vector2.ZERO)
+	b.number_of(h)
+	b.units.append(h)
+	h.ap = 9
+	# The two leashes.
+	_check(h.leashed == c.pet and h.leashed2 == c.second_pet and c.at_heel and c.second_at_heel, "one on each leash")
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(9, 6))
+	_check(b.actions_of(h).has("unleash") and b.actions_of(h).has("unleash_second") and not b.actions_of(h).has("call_to_heel"), "each loosed by itself")
+	b.mech.unleash(h, Vector2i(8, 6), true)
+	var dog := h.pet_unit2
+	_check(dog != null and dog.data == c.second_pet and dog.handler == h and h.leashed != null and h.leashed2 == null and not c.second_at_heel and c.at_heel, "the second one loosed, the first still at heel")
+	b.mech.unleash(h, Vector2i(7, 7))
+	var wolf := h.pet_unit
+	_check(h.pack() == [wolf, dog] and h.on_leash().is_empty() and b.company_fighting() == 1, "both on the field, and neither holds it alone")
+	dog.cell = Vector2i(6, 7)
+	_check(b.ability_targets(h, "call_to_heel") == [dog], "only the one beside them comes to heel")
+	b.mech.call_to_heel(h, dog)
+	_check(h.leashed2 == dog.data and c.second_at_heel and h.pack() == [wolf], "back on its own leash")
+	_check(b.ability_ap(h, "unleash_second") == 3 and b.ability_ap(h, "call_to_heel") == 2, "at the usual price")
+	c.skills = ["a_voice_they_know"]
+	_check(b.ability_ap(h, "unleash_second") == 1 and b.ability_ap(h, "call_to_heel") == 0, "A voice they know: 1 AP, and nothing")
+	c.skills = []
+	# The noose: a beast, badly hurt, and held; the kit; its chance.
+	var beast := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	beast.data.level = 1
+	_check(not b.actions_of(h).has("noose"), "no noose without the kit")
+	b.cage_open = true
+	_check(b.actions_of(h).has("noose") and not b.actions_of(foe).has("noose") and not b.actions_of(wolf).has("noose"), "with it, for whoever knows how")
+	c.background_id = "farmer"
+	_check(not b.actions_of(h).has("noose"), "and for nobody else")
+	c.background_id = "trapper"
+	_check(b.ability_targets(h, "noose").is_empty() and b.noose_reason(h, beast).contains("third"), "not a wolf in good health: %s" % b.noose_reason(h, beast))
+	beast.data.hp = 5
+	_check(b.ability_targets(h, "noose").is_empty() and b.noose_reason(h, beast).contains("held"), "nor one that is free to jump: %s" % b.noose_reason(h, beast))
+	beast.netted = true
+	_check(b.ability_targets(h, "noose") == [beast] and b.can_use_ability(h, "noose"), "hurt and netted: now")
+	foe.cell = Vector2i(7, 6)
+	foe.data.hp = 1
+	foe.netted = true
+	_check(b.ability_targets(h, "noose") == [beast], "never a man")
+	foe.netted = false
+	foe.data.hp = foe.data.max_hp
+	foe.cell = Vector2i(12, 6)
+	_check(Taming.noose_chance(c, beast.data) == 35, "25% for a wolf, and 5 for each of the two levels between them")
+	beast.data.level = 9
+	_check(Taming.noose_chance(c, beast.data) == Taming.NOOSE_LEAST, "never hopeless")
+	beast.data.level = 1
+	c.background_id = "bear_leader"
+	_check(Taming.noose_chance(c, beast.data) == 45, "a bear-leader: 10 more")
+	c.background_id = "trapper"
+	c.level = 40
+	_check(Taming.noose_chance(c, beast.data) == Taming.NOOSE_MOST, "never sure")
+	c.level = 3
+	var tip := b._action_tooltip(h, "noose", beast)
+	_check(tip.contains("35%"), "the odds are shown before: %s" % tip)
+	_check(["warg", "giant_spider", "great_boar", "raider"].all(func(k): return Pets.tame_of(k) == "") and Pets.tame_of("boar") == "tame_boar", "wolves and boars, nothing stronger")
+	for seed_value in 200:  # a throw that lands
+		b.rng.seed = seed_value
+		if b.rng.randi_range(1, 100) <= 35:
+			b.rng.seed = seed_value
+			break
+	b.mech.noose(h, beast)
+	_check(b.caught == beast.data and b.caught_by == c and not b.cage_open and not b.units.has(beast) and beast.is_alive(), "caught alive, and off the field")
+	_check(int(b._xp.get(c, 0)) == GameData.XP_PER_KILL and not b.actions_of(h).has("noose"), "worth as much as bringing it down, and the cage is full")
+	_check(not b._enemies_left().has("wolf"), "it goes on with no pack")
+	b._outcome = GameData.Outcome.VICTORY
+	_check(b._keeps_caught(), "a won field: it comes home")
+	b._outcome = GameData.Outcome.DEFEAT
+	_check(not b._keeps_caught(), "a lost one: it does not")
+	# Half wild.
+	_check(Pets.half_wild(wolf.data) and not Pets.half_wild(dog.data), "a caught wolf is half wild, a dog never")
+	wolf.data.resolve = -100
+	b.rng.seed = 3
+	_check(not range(30).any(func(_i): return b.mech.goes_wild(wolf)), "in good health it obeys")
+	wolf.data.hp = 5
+	_check(range(30).any(func(_i): return b.mech.goes_wild(wolf)) and b.mech.wild_nerve(wolf) == 5, "badly hurt, its nerve is tested")
+	c.skills = ["whip_and_chain"]
+	_check(not range(30).any(func(_i): return b.mech.goes_wild(wolf)), "Whip and chain keeps it to heel")
+	c.skills = []
+	wolf.data.level = Pets.TAME_AT
+	_check(not range(30).any(func(_i): return b.mech.goes_wild(wolf)), "at level %d it is over" % Pets.TAME_AT)
+	wolf.data.level = 1
+	Pets.set_raised(wolf.data)
+	_check(not Pets.half_wild(wolf.data) and wolf.data.has_skill("faithful"), "one raised by hand never was, and is Faithful")
+	wolf.data.raised = false
+	wolf.cell = Vector2i(7, 7)
+	_check(b.mech.wild_prey(wolf) == h, "it goes for the nearest: its own handler (%s)" % b.mech.wild_prey(wolf).data.display_name)
+	foe.cell = Vector2i(8, 7)
+	_check(b.mech.wild_prey(wolf) == foe, "or an enemy who is nearer still")
+	# Sic!, the paw, the skills.
+	c.skills = ["sic", "mends_the_paw"]
+	h.ap = 9
+	var plain := b.hit_chance(wolf, foe, wolf.cell)
+	b.mech.sic(h, foe)
+	_check(wolf.sicced == foe and dog.sicced == null and b.hit_chance(wolf, foe, wolf.cell) == mini(95, plain + GameData.SIC_HIT), "pointed at him, 15 surer; the one on the leash hears nothing of it")
+	wolf.sicced = null
+	wolf.cell = Vector2i(6, 7)
+	_check(b.ability_targets(h, "mends_the_paw") == [wolf], "a hurt animal beside them")
+	b.mech.mend_paw(h, wolf)
+	_check(wolf.data.hp == 5 + GameData.PAW_HEALTH, "10 Health back")
+	h.cell = Vector2i(7, 7)
+	foe.cell = Vector2i(7, 8)
+	wolf.cell = Vector2i(6, 8)
+	plain = b.hit_chance(wolf, foe, wolf.cell)
+	wolf.data.skills.append("one_of_the_pack")
+	_check(b.hit_chance(wolf, foe, wolf.cell) == mini(95, plain + GameData.OF_THE_PACK_HIT), "One of the pack: 10 surer beside its handler's enemy")
+	_check(b.mech.second_hunter(wolf, foe), "Two hunters: its handler reaches him too")
+	h.cell = Vector2i(2, 2)
+	_check(not b.mech.second_hunter(wolf, foe), "not from across the field")
+	wolf.circled = foe
+	plain = b.hit_chance(wolf, foe, wolf.cell)
+	wolf.data.skills.append("the_blind_side")
+	_check(b.hit_chance(wolf, foe, wolf.cell) == mini(95, plain + 10), "The blind side: 20 instead of 10")
+	var boar := Pets.make("tame_boar", dice)
+	var armor := boar.total_armor()
+	boar.skills = ["caked_in_mud", "a_longer_run", "worse_when_hurt"]
+	_check(boar.total_armor() == armor + 12 and int(boar.act_mod("charge", "range")) == 2, "a boar's mud, and its longer run")
+	# At the heel: a boar's bristles, a wolf's nose.
+	c.pet = boar
+	c.at_heel = true
+	_check(b.mech.animal_hits(foe, h, foe.cell).has(["tame_boar", -Pets.BRISTLES]) and not b.mech.animal_hits(foe, h, foe.cell, true).has(["tame_boar", -Pets.BRISTLES]), "a boar at the heel: 5 less for a blow, nothing for a shot")
+	c.pet = wolf.data
+	_check(b._scent_of(h) == Pets.SCENT, "a wolf at the heel smells out the hidden")
+	c.at_heel = false
+	# Reads the pack: whom a beast would go for, asked without changing anything.
+	var pack := _add_unit(b, "wolf", GameData.TEAM_ENEMY, Vector2i(3, 2))
+	pack.ap = 2
+	b.rng.seed = 11
+	var state := b.rng.state
+	_check(b.pack_line(pack) == "", "nobody reads the pack")
+	c.skills = ["reads_the_pack"]
+	b.state = Battle.State.PLAYER_INPUT
+	b._pack_key = []
+	_check(b.pack_line(pack).contains(c.display_name) and pack.ap == 2 and b.rng.state == state, "a houndsman does: it means to go for them (%s)" % b.pack_line(pack))
+	_check(b.pack_line(foe) == "", "only beasts")
+	# What becomes of both.
+	b._player_roster = [c]
+	c.second_pet.hp = 0
+	b._outcome = GameData.Outcome.VICTORY
+	var after := b.animals_after()
+	_check(after.size() == 2 and after[0]["fate"] == "" and after[1]["fate"] == "fell" and after[1]["pet"] == c.second_pet, "each its own fate")
+	# The record tells another PC whether the cage was empty, and who is in it.
+	_check(BattleRecord.BATTLE_KEYS.has("cage") and BattleRecord.OPTIONS.has("debug_cage") and str(BattleRecord.parts_of(b)["deeds"]).contains("caught"), "written down for the other PCs")
+
+
 ## Step 43a (Pets): an animal on the leash, loosed, called back; what the war dog and the bull mastiff do; whoever falls; and what becomes of them.
 func _test_animals() -> void:
 	var b := _make_battle()
@@ -3136,6 +3302,8 @@ func _test_breeds() -> void:
 			b.mech.squeal(dog)
 	_check(wolf.morale != GameData.Morale.STEADY and foe.morale == GameData.Morale.STEADY, "a squeal: beasts waver, people do not")
 	h.leashed = dog.data
+	h.data.pet = dog.data
+	h.data.at_heel = true
 	_check(b.immovable(h), "a hog on the leash: its handler is not pushed")
 	# The caracal: over their heads, the hand, and flat beside cover.
 	f = field.call("caracal", Vector2i(8, 10))
@@ -3153,6 +3321,7 @@ func _test_breeds() -> void:
 	b.fog = true
 	var near: int = b.hide_parts(h).map(func(p): return int(p[1])).reduce(func(sum, n): return sum + n, 0)
 	h.leashed = null
+	c.at_heel = false
 	_check(b.hide_parts(h).map(func(p): return int(p[1])).reduce(func(sum, n): return sum + n, 0) == near + 1, "on the leash: its handler seen from a tile nearer")
 	h.leashed = c.pet
 	b.grid.obstacles[Vector2i(4, 4)] = "rock"

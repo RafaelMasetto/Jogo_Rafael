@@ -132,25 +132,42 @@ func _help_out(unit: BattleUnit) -> void:
 ## turn, on the tile nearest to them; calls it back when it is badly hurt, beside them, and no longer at anybody's throat.
 const LOOSE_WITHIN := 8
 const HEEL_BELOW := 0.35
+const SIC_WITHIN := 4
 
 
 func _handler_start(unit: BattleUnit) -> void:
 	if unit.is_fleeing():
 		return
-	if unit.leashed != null and unit.leashed.hp > unit.leashed.max_hp * HEEL_BELOW and battle.can_use_ability(unit, "unleash"):
+	for id in ["unleash", "unleash_second"]:  # (step 43d: the second leash's)
+		var sheet: Combatant = unit.leashed if id == "unleash" else unit.leashed2
+		if sheet == null or sheet.hp <= sheet.max_hp * HEEL_BELOW or not battle.can_use_ability(unit, id):
+			continue
 		var foes := battle.known_enemies(unit).filter(func(e): return e.is_alive() and not e.data.is_object())
 		if foes.is_empty() or not foes.any(func(e): return BattleGrid.manhattan(e.cell, unit.cell) <= LOOSE_WITHIN):
-			return
+			break
 		var best := Battle.NO_CELL
 		var best_key := []
-		for c in battle.pick_cells(unit, "unleash"):
+		for c in battle.pick_cells(unit, id):
 			var key := [foes.map(func(e): return BattleGrid.manhattan(e.cell, c)).min(), c.x, c.y]
 			if best == Battle.NO_CELL or key < best_key:
 				best = c
 				best_key = key
-		await battle.use_ability(unit, "unleash", null, best)
-	elif unit.pet_unit != null and unit.pet_unit.data.hp <= unit.pet_unit.data.max_hp * HEEL_BELOW and battle.can_use_ability(unit, "call_to_heel"):
-		await battle.use_ability(unit, "call_to_heel", unit.pet_unit)
+		await battle.use_ability(unit, id, null, best)
+	if battle.can_use_ability(unit, "mends_the_paw"):  # step 43d
+		var hurt := battle.ability_targets(unit, "mends_the_paw").filter(func(o): return o.data.max_hp - o.data.hp >= GameData.PAW_HEALTH)
+		if not hurt.is_empty():
+			await battle.use_ability(unit, "mends_the_paw", hurt[0])
+	if battle.can_use_ability(unit, "call_to_heel"):
+		for a in battle.ability_targets(unit, "call_to_heel").filter(func(o): return o.data.hp <= o.data.max_hp * HEEL_BELOW):
+			if battle.can_use_ability(unit, "call_to_heel"):
+				await battle.use_ability(unit, "call_to_heel", a)
+	if battle.can_use_ability(unit, "sic") and unit.ap - battle.ability_ap(unit, "sic") >= unit.data.attack_ap():  # step 43d: at whoever is nearest to an animal of theirs
+		var marks := battle.ability_targets(unit, "sic").filter(func(e): return not e.is_fleeing())
+		var near := func(e: BattleUnit) -> Array: return [unit.pack().map(func(a): return BattleGrid.manhattan(a.cell, e.cell)).min(), e.data.hp, e.number]
+		if not marks.is_empty():
+			marks.sort_custom(func(a, b): return near.call(a) < near.call(b))
+			if near.call(marks[0])[0] <= SIC_WITHIN:
+				await battle.use_ability(unit, "sic", marks[0])
 
 
 ## Step 43b, the breeds before they bite: an elkhound noses about when nobody is known, and bays at the enemy most worth shooting while somebody of its
@@ -941,6 +958,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 					score += chance * (1.0 - battle.morale_chance(target, GameData.NERVE_BONUS) / 100.0) * NERVE_VALUE
 	if id == "shield_bash":
 		score += chance * 1.0  # and its push
+	if id == "two_hunters" and battle.mech.second_hunter(unit, target):  # step 43d: the handler's blow with it
+		score += battle.hit_chance(unit.handler, target, unit.handler.cell, Battle.NO_CELL, true) / 100.0 * battle.expected_damage(unit.handler, target)
 	if target.data.weapon()["ranged"]:
 		score += 1.5
 	if target.is_fleeing():
@@ -1303,17 +1322,44 @@ func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> 
 
 ## Path to the best tile from which it can still attack this turn.
 func path_to_attack_position(unit: BattleUnit) -> Array:
+	return attack_plan(unit)[0]
+
+
+## Step 43d, Reads the pack: whom "unit" would go for if its turn came now: whoever it would strike or walk to strike, else the nearest it knows of (null:
+## nobody). Nothing is changed by asking.
+func prey_of(unit: BattleUnit) -> BattleUnit:
+	var had := [unit.ap, unit.free_steps]
+	unit.ap = unit.data.max_ap
+	unit.free_steps = battle.turn_free_steps(unit)
+	var prey := best_target(unit, unit.cell, unit.ap)
+	if prey == null:
+		prey = attack_plan(unit)[1]
+	unit.ap = had[0]
+	unit.free_steps = had[1]
+	if prey == null:
+		var best_key := []
+		for e in battle.known_enemies(unit).filter(func(o): return o.is_alive() and not o.data.is_object()):
+			var key := [BattleGrid.manhattan(e.cell, unit.cell), e.number]
+			if prey == null or key < best_key:
+				prey = e
+				best_key = key
+	return prey
+
+
+## The same as path_to_attack_position, with whom it is for: [path, enemy] ([[], null]: no such tile).
+func attack_plan(unit: BattleUnit) -> Array:
 	var w := unit.data.weapon()
 	if _holds_back(unit):
-		return []  # step 38b
+		return [[], null]  # step 38b
 	if unit.ap < unit.data.attack_ap() or not battle.can_afford(unit, battle.blow_fatigue(unit)):
-		return []
+		return [[], null]
 	# Step 19c: walks only as far as leaves the breath for the blow.
 	var max_steps := battle.move_steps(unit, unit.ap - unit.data.attack_ap(), battle.blow_fatigue(unit))
 	if max_steps <= 0:
-		return []
+		return [[], null]
 	var flood := battle.move_flood(unit, max_steps)
 	var best_cell := unit.cell
+	var best_enemy: BattleUnit = null
 	var best_score := -INF
 	for c in flood:
 		var cell: Vector2i = c
@@ -1336,9 +1382,10 @@ func path_to_attack_position(unit: BattleUnit) -> Array:
 			if score > best_score:
 				best_score = score
 				best_cell = cell
+				best_enemy = enemy
 	if best_cell == unit.cell:
-		return []
-	return BattleGrid.path_to(flood, best_cell)
+		return [[], null]
+	return [BattleGrid.path_to(flood, best_cell), best_enemy]
 
 
 ## Path to close in on the enemies.

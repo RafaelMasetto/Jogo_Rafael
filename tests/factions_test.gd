@@ -1035,7 +1035,7 @@ func _test_beast_actions() -> void:
 			if w != one.gear("right_hand"):
 				_check(not packs[kit_id].any(func(id): return GameData.WEAPONS[w].get("actions", []).has(id)), "%s has none of the %s's" % [w, kit_id])
 		_check(GameData.KITS[kit_id]["skills"].size() in [2, 3] and GameData.KITS[kit_id]["skills"].all(func(s): return ["venom", "dies_hard"].has(s) or GameData.KITS.keys().all(func(k): \
-			return k == kit_id or not GameData.KITS[k].get("skills", []).has(s))), "%s: two or three passives, its own (but the spiders' Venom, the big boars' Dies hard)" % kit_id)
+			return k == kit_id or Pets.is_kind(k) or not GameData.KITS[k].get("skills", []).has(s))), "%s: two or three passives, its own (but the spiders' Venom, the big boars' Dies hard)" % kit_id)
 	_check(Combatant.create("wolf", _rng, true).skill_mod("flank_hit") == 10, "a wolf hunts as a pack: +10 to hit beside a packmate")
 	# The spiderling: tiny, quick, of the spiders' kin, in no brood that comes by itself.
 	var tiny := Combatant.create("spiderling", _rng, true)

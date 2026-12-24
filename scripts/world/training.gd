@@ -69,5 +69,6 @@ static func learn_anew(t: Town, m: Combatant) -> bool:
 	var back := m.unlearn_skills()
 	if m.has_two_weapons() and not m.can_hold_second():  # a second weapon needs its skill
 		Game.unequip_to_stash(m, "left_hand")
+	Game.rest_pet(m, true)  # step 43d: and a second leash its own
 	Game.add_log(Loc.t("%s begins anew at the training ground of %s (%d gold): %d skill points to spend.") % [m.display_name, t.display_name, cost, back])
 	return true

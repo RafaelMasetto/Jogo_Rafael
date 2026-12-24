@@ -248,6 +248,10 @@ var debug_pets: Array = []
 ## --flasks (step 42c): the first of the company who shoot nothing and lead no animal each carry one of the alchemist's flasks, and another in the bag; in the
 ## standalone battle and with --new-game.
 var debug_flasks := false
+## --cage (step 43d): the company has the catch-pole and its cage empty, in the standalone battle and with --new-game; --cage=full: a wolf is in it already,
+## and a piglet is being raised.
+var debug_cage := false
+var debug_cage_full := false
 ## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
 ## as a company buys it in the market: 1 the middle game's gear, 2 the late game's masterwork where it has some.
 var debug_company_gear := 0
@@ -428,6 +432,9 @@ func _ready() -> void:
 			debug_company_race = arg.get_slice("=", 1)
 		elif arg == "--flasks":
 			debug_flasks = true
+		elif arg == "--cage" or arg == "--cage=full":
+			debug_cage = true
+			debug_cage_full = arg == "--cage=full"
 		elif arg.begins_with("--pets="):
 			debug_pets = Array(arg.get_slice("=", 1).split(",", false)).filter(func(k): return Pets.is_kind(k.get_slice(":", 0)))
 		elif arg.begins_with("--band-size="):
@@ -601,6 +608,11 @@ func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 		join_company(more)
 	give_debug_pets(company, rng.seed)
 	give_debug_flasks(company)
+	if debug_cage and not kit.has(Taming.POLE):
+		kit.append(Taming.POLE)  # step 43d
+	if debug_cage_full:
+		Taming.put_in(Combatant.create("wolf", rng, true))
+		Taming.take_young("tame_boar")
 	if debug_away != "" and company.size() > 1:
 		var last: Combatant = company.pop_back()
 		if debug_away == "keep":
@@ -767,6 +779,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 				injury_days += merc.injuries.size() * rest
 			for recovered in merc.tick_injuries(rest * (2.0 if camping else 1.0) * tending):
 				add_log(tr("%s has recovered: %s.") % [merc.display_name, recovered])
+	Taming.pass_time(dd, camping)  # step 43d
 	use_medicine(float(healed) / medicine_health() + injury_days / medicine_injury_days(), not medicine and not at_inn)
 	if day() > old_day:
 		update_season()  # step 31a: the snow creeps on (or melts) a day at a time
@@ -779,6 +792,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 		_eat(d)  # step 30b
 		if game_over:
 			break
+		Taming.daily(d)  # step 43d
 		_daily_mood(d)
 		if camping and not at_inn:
 			_mummers_night()
@@ -956,11 +970,15 @@ func region_here() -> int:
 
 ## Those nobody leads: with the wagon.
 var pets: Array = []
+## Step 43d (Taming): the wild beast in the cage ({}: empty), the young being raised, and the day each settlement last paid to see a beast dance (id -> day).
+var cage := {}
+var young: Array = []
+var danced := {}
 
 
 ## Every animal of the company's, led or resting (those of members away are away with them).
 func all_pets() -> Array:
-	return company.filter(func(m): return m.pet != null).map(func(m): return m.pet) + pets
+	return company.reduce(func(all, m): return all + m.animals(), []) + pets
 
 
 ## --pets: on dice of their own, so the rest comes out as without them.
@@ -1000,27 +1018,46 @@ func going() -> Array:
 ## How large a company a band meets (BandSize): its people, and half as many again for the animals they lead; without those who stay behind.
 func strength_in_numbers() -> int:
 	var them := company.filter(func(m): return not staying.has(m)) if not staying.is_empty() else company
-	return them.size() + roundi(them.filter(func(m): return m.pet != null).size() / 2.0)
+	return them.size() + roundi(them.reduce(func(n, m): return n + m.animals().size(), 0) / 2.0)
 
 
 ## "m" takes the resting animal at "index": a quiver comes off to the stash, and an animal they led goes to rest.
-func lead_pet(m: Combatant, index: int) -> bool:
-	if index < 0 or index >= pets.size() or not m.can_lead():
+## "second": on the Second leash, in the accessory slot (step 43d).
+func lead_pet(m: Combatant, index: int, second := false) -> bool:
+	if index < 0 or index >= pets.size() or not (m.can_lead_second() if second else m.can_lead()):
 		return false
-	unequip_to_stash(m, "usable")
+	unequip_to_stash(m, "accessory" if second else "usable")
 	var p: Combatant = pets.pop_at(index)
-	rest_pet(m)
-	m.pet = p
+	rest_pet(m, second)
+	if second:
+		m.second_pet = p
+	else:
+		m.pet = p
 	return true
 
 
 ## The animal "m" leads goes to rest with the wagon.
-func rest_pet(m: Combatant) -> bool:
-	if m.pet == null:
+func rest_pet(m: Combatant, second := false) -> bool:
+	var p := m.second_pet if second else m.pet
+	if p == null:
 		return false
-	pets.append(m.pet)
-	m.pet = null
+	pets.append(p)
+	forget_pet(m, p)
 	return true
+
+
+## "m" leads this one no more.
+func forget_pet(m: Combatant, p: Combatant) -> void:
+	if m.pet == p:
+		m.pet = null
+	elif m.second_pet == p:
+		m.second_pet = null
+
+
+## Both of them, when "m" goes.
+func rest_pets(m: Combatant) -> void:
+	rest_pet(m)
+	rest_pet(m, true)
 
 
 func pet_price(town: Town, p: Combatant) -> int:
@@ -1099,15 +1136,15 @@ func _animals_after_battle(animals: Array) -> void:
 		var p: Combatant = a["pet"]
 		match str(a["fate"]):
 			"fell":
-				owner.pet = null
+				forget_pet(owner, p)
 				add_log("[color=#ff8a70]%s[/color]" % tr("%s fell in the battle. %s buried it.") % [p.display_name, owner.display_name])
 				_mood(owner, Pets.FELL_MOOD, "pet")
 			"lost":
-				owner.pet = null
+				forget_pet(owner, p)
 				add_log("[color=#ff8a70]%s[/color]" % tr("%s was left behind on the field.") % p.display_name)
 				_mood(owner, Pets.LOST_MOOD, "pet")
 			"orphan":
-				owner.pet = null
+				forget_pet(owner, p)
 				pets.append(p)
 				add_log(tr("%s has nobody to lead it now, and goes with the wagon.") % p.display_name)
 
@@ -1125,7 +1162,7 @@ func send_away(m: Combatant, days: int, why: String, mood_back: int) -> void:
 ## A member leaves for good (a desertion event), with what they wear; the stash keeps the rest. "keep": they parted
 ## on good terms and may turn up again (step 15d, see kept).
 func lose_member(m: Combatant, keep := false) -> void:
-	rest_pet(m)  # step 43a: the animal is the company's
+	rest_pets(m)  # step 43a: the animal is the company's
 	company.erase(m)
 	if keep:
 		kept.append({"member": m, "day": day()})
@@ -1185,7 +1222,7 @@ func stay_gone(m: Combatant) -> Array:
 		items.append(str(e["id"]))
 		stash_add(str(e["id"]), int(e.get("lost", 0)))
 	m.bag.clear()
-	rest_pet(m)  # step 43a
+	rest_pets(m)  # step 43a
 	add_log("[color=#ff8a70]%s[/color]" % tr("%s left the company for good.") % m.display_name)
 	return items
 
@@ -1373,10 +1410,30 @@ func visit_town(town: Town) -> void:
 		Goods.restock_hall(town, day())
 	if Facilities.has(town, "kennel") and not town.is_sacked(day()) and day() - town.kennel_day >= Pets.STOCK_DAYS:
 		town.refresh_kennel(rng, day())  # step 43a
+	_dance(town)  # step 43d
 	_refresh_contract_offers(town)
 	town.remember_wares(day())  # step 32a
 	_hear_news(town)  # step 32c
 	autosave()
+
+
+## Step 43d, Dancing bear: a settlement pays to see a tamed beast dance, once in DANCE_DAYS, by its size.
+const DANCE_DAYS := 5
+const DANCE_COIN := {"village": 8, "castle": 12, "town": 16, "city": 24}
+
+
+func _dance(town: Town) -> void:
+	if town.is_sacked(day()) or day() - int(danced.get(town.id, -DANCE_DAYS)) < DANCE_DAYS:
+		return
+	for m in company:
+		var beasts_led: Array = m.animals().filter(func(p): return Pets.is_tamed(p))
+		if beasts_led.is_empty() or not m.has_skill("dancing_bear"):
+			continue
+		var coin := int(DANCE_COIN.get(town.kind, 8))
+		gold += coin
+		danced[town.id] = day()
+		add_log(tr("%s makes %s dance in the square of %s, and the hat comes back with %d gold in it.") % [m.display_name, beasts_led[0].display_name, town.display_name, coin])
+		return
 
 
 func hire(town: Town, index: int) -> void:
@@ -1817,6 +1874,9 @@ func start_supplies() -> void:
 	goods = {}
 	beasts = []
 	pets = []  # step 43a
+	cage = {}  # step 43d
+	young = []
+	danced = {}
 	supplies = []
 	for id in Supplies.START:
 		supplies.append(Supplies.entry(id, day()))
@@ -1923,7 +1983,8 @@ func kit_price(town: Town, id: String) -> int:
 
 
 func buy_kit(town: Town, id: String) -> bool:
-	if kit_for_sale(town) != id or id == "" or gold < kit_price(town, id):
+	var kennels := id == Taming.POLE and Facilities.has(town, "kennel") and not town.is_sacked(day()) and not kit.has(id)  # step 43d
+	if (kit_for_sale(town) != id and not kennels) or id == "" or gold < kit_price(town, id):
 		return false
 	var cost := kit_price(town, id)
 	gold -= cost
@@ -2018,7 +2079,7 @@ func beast_mouths() -> int:
 		n += Pets.eats(p)  # step 43a
 	for id in beasts:
 		n += int(Supplies.BEASTS[id]["eats"])
-	return n
+	return n + Taming.mouths()  # step 43d
 
 
 ## Step 30e: the weight the company can carry: Supplies.CARRY_PER_MEMBER a member, and what the beasts carry.
@@ -2139,6 +2200,7 @@ func _eat(on_day: int) -> void:
 	for p in animals:
 		portions -= Pets.eats(p)
 		p.hungry_days = 0 if portions >= 0 else p.hungry_days + 1  # (hungry, it does not heal)
+	Taming.feed(portions)  # step 43d: then the cage and the young
 	supplies = supplies.filter(func(e): return int(e["units"]) > 0)
 	food_log.append(eaten.keys())
 	while food_log.size() > Supplies.VARIETY_DAYS:
@@ -4199,12 +4261,14 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 	var guards := staying  # step 44d
 	staying = []
 	_animals_after_battle(report.get("animals", []))  # step 43a: before the dead are gone
+	if report.get("caught") is Combatant:
+		Taming.put_in(report["caught"])  # step 43d
 	for m in company.duplicate():
 		var merc: Combatant = m
 		if merc.hp <= 0:
 			fallen.append(merc.display_name)
 			Comforts.remember(merc.display_name)  # step 42c
-			rest_pet(merc)  # step 43a
+			rest_pets(merc)  # step 43a
 			company.erase(merc)
 	for m in company:
 		if not guards.has(m):
@@ -4240,6 +4304,8 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 				world.remove_lair(lair_id)
 				_lair_destroyed(lair)
 				add_log("[color=#e0b060]%s[/color]" % tr("The %s is destroyed!") % lair.kind_name().to_lower())
+				if not company.is_empty():
+					Taming.litter(lair)  # step 43d
 				var hoard := lair_hoard(lair, rng)  # step 23c
 				if hoard != "":
 					items.append(hoard)
@@ -4394,6 +4460,9 @@ func to_save_dict(with_world := true) -> Dictionary:
 		"food_warning": food_warning,
 		"beasts": beasts.duplicate(),
 		"pets": Pets.to_list(pets),  # step 43a (version 69)
+		"cage": Taming.cage_to_dict(),  # step 43d (version 75)
+		"young": Taming.young_to_list(),
+		"danced": _keys_to_text(danced),
 		"kit": kit.duplicate(),
 		"goods": goods.duplicate(),
 		"last_ambush": last_ambush,  # step 36c (version 63)
@@ -4569,6 +4638,13 @@ func apply_save_dict(d: Dictionary, with_world := true) -> bool:
 		if Gifts.KIT.has(str(id)) and not kit.has(str(id)):
 			kit.append(str(id))
 	pets = Pets.from_list(d.get("pets"))  # step 43a (version 69); older saves have none
+	cage = Taming.cage_from(d.get("cage"))  # step 43d (version 75)
+	young = Taming.young_from(d.get("young"))
+	danced = {}
+	if d.get("danced") is Dictionary:
+		for k in d["danced"]:
+			if str(k).is_valid_int():
+				danced[int(str(k))] = int(d["danced"][k])
 	beasts = []
 	for id in d.get("beasts", []):  # step 30e (save version 53)
 		if Supplies.BEASTS.has(str(id)) and not beasts.has(str(id)):

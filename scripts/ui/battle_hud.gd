@@ -233,6 +233,8 @@ var is_shown: Callable = func(_u): return true
 var is_on_own: Callable = func(_u): return false
 ## Step 42c: whether they stand in the smoke of a pot; the battle says.
 var in_smoke: Callable = func(_u): return false
+## Step 43d: a half-wild animal's chance to hold itself back, in %.
+var battle_nerve: Callable = func(_u): return 0
 var _btn_own: Button
 var _some_on_own := false
 ## The hooded portrait of an enemy out of sight.
@@ -695,10 +697,14 @@ func _stance_text(u: BattleUnit) -> String:
 	var parts: Array = []
 	if is_on_own.call(u):  # step 44d
 		parts.append(tr("On their own: the AI gives their orders until you take them back (O)."))
-	if u.leashed != null:  # step 43a
-		parts.append(tr("%s at their heel (%s). %s") % [u.leashed.display_name, Pets.kind_name(u.leashed.kit_id).to_lower(), Pets.leash_text(u.leashed.kit_id, u.leashed)])
-	elif u.is_animal():
+	for p in u.on_leash():  # step 43a
+		parts.append(tr("%s at their heel (%s). %s") % [p.display_name, Pets.kind_name(p.kit_id).to_lower(), Pets.leash_text(p.kit_id, p)])
+	if u.is_animal():
 		parts.append(tr("Led by %s") % u.handler.data.display_name)
+		if Pets.half_wild(u.data):  # step 43d
+			parts.append(tr("Half wild: under %d Health it may go for whoever is nearest (%d%% to hold itself back each turn)") % [ceili(u.data.max_hp * GameData.WILD_BELOW), battle_nerve.call(u)])
+	if u.sicced != null:
+		parts.append(tr("Pointed at %s: %d%% surer of hitting them") % [u.sicced.data.display_name, GameData.SIC_HIT])
 	if u.worried:
 		parts.append(tr("A dog at the heels: the next step costs %d AP more") % GameData.WORRY_AP)
 	if u.bayed:  # step 43b
@@ -838,7 +844,7 @@ func _stance_text(u: BattleUnit) -> String:
 	if u.at_bay:  # step 38e
 		parts.append(tr("At bay: gores whoever steps next to it"))
 	if u.bristled:
-		parts.append(tr("Bristling: its next blow does %d more damage") % GameData.BRISTLING_DAMAGE)
+		parts.append(tr("Bristling: its next blow does %d more damage") % (GameData.WORSE_DAMAGE if u.data.knows("worse_when_hurt") else GameData.BRISTLING_DAMAGE))
 	if u.enraged():
 		parts.append(tr("Blind rage: %d more AP a turn, never wavers, -%d Defense") % [GameData.RAGE_AP, GameData.RAGE_DEFENSE])
 	if u.bone_broken:  # step 38c

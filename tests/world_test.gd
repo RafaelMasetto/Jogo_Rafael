@@ -651,7 +651,7 @@ func _test_gifts() -> void:
 		_check(view.find_child("BuyKit_" + id, true, false) != null, "it is in the market")
 		view.free()
 		_check(Game.buy_kit(village, id) and Game.has_kit(id) and not Game.buy_kit(village, id) and Game.kit_for_sale(village) == "", "%s: bought once" % id)
-	_check(Game.kit.size() == Gifts.KIT.size(), "the whole kit (%d)" % Game.kit.size())
+	_check(Game.kit.size() == Gifts.KIT.size() - 1 and not Game.kit.has(Taming.POLE), "the whole kit but the kennels' catch-pole (%d)" % Game.kit.size())
 	Game.supplies = []
 	Game.gain_supply("bread", 10, 80)
 	_check(int(Game.supplies[0]["spoils"]) - 80 == ceili((int(Supplies.entry("bread", 80)["spoils"]) - 80) * 1.5), "in the wraps food keeps half as long again")
@@ -1523,7 +1523,7 @@ func _test_supply_icons() -> void:
 	var names: Array = Supplies.KINDS.keys() + Supplies.TYPES + ["load"] + Supplies.BEASTS.keys() + Gifts.KIT.keys()
 	# Step 32d: the peoples' own supplies and the kit, sheet D of the prompts (painted 2026-12-22).
 	var sheet_d: Array = Supplies.KINDS.keys().filter(func(id): return Supplies.KINDS[id].has("gift")) + Gifts.KIT.keys()
-	_check(names.size() == 33 and sheet_d.size() == 12, "33 supply icons, as the prompts list (%d, %d of them new)" % [names.size(), sheet_d.size()])
+	_check(names.size() == 34 and sheet_d.size() == 13, "34 supply icons, as the prompts list (%d, %d of them new)" % [names.size(), sheet_d.size()])
 	var painted := 0
 	for id in names:
 		var tex := Supplies.icon_texture(id)
@@ -1538,7 +1538,7 @@ func _test_supply_icons() -> void:
 		for file in DirAccess.get_files_at(Supplies.ICON_DIR):
 			if file.ends_with(".png"):
 				_check(names.has(file.get_basename()), "the supply icon %s is one the game asks for" % file)
-	_check(names.all(func(id): return Supplies.icon_texture(id) != null or id in ["ponies", "ox_wagon"]), "every icon of the four sheets is painted (%d of %d)" % [painted, names.size()])
+	_check(names.all(func(id): return Supplies.icon_texture(id) != null or id in ["ponies", "ox_wagon", Taming.POLE]), "every icon of the four sheets is painted (%d of %d)" % [painted, names.size()])
 
 
 ## Step 31a: the calendar (four seasons of 60 days from early spring), winter's snow creeping south over the temperate

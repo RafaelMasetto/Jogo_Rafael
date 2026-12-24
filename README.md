@@ -334,6 +334,15 @@ or just open `project.godot` in an installed Godot 4.7.
     caracal's Defense), its hide gives 2 armor more, and every third level its bite does 1 damage more. **A skill point at levels 3, 5, 7, 9 and 11**, five for fifteen skills in three branches, opening from level 3 to level 7: **Bond** and **Drill**, any animal's, and its breed's own, the last of which is **an action more**.
     The *Sheet* on the handler's page shows its level and opens its skill tree; ▲ on the handler's name says it has one to choose. A kennel gives 15% of its price more for each level.
   - **To a band, a led animal is half a fighter** (`Game.strength_in_numbers`): warbands grow by it.
+- **Taming** (step 43d, `Taming`, `docs/pets.md`): a **wolf** or a **wild boar** caught alive in battle, broken in on the road, and led like any other animal. Only a **Hunter**, a **Trapper**, a **Houndsman** or a **Bear-leader** knows how.
+  - **The kit**: the **catch-pole and cage** (150 gold, at any kennel, once and for good). One beast at a time. In battle it opens the **Noose** (*Animals*, below).
+  - **Breaking it in**: 12 days for a wolf, 14 for a boar, while one of those four is with the company; a day in camp counts half as much again, a hungry one nothing (it eats double). Every 4 days something happens: it **bites** (an injury), **sulks** (2 days lost), **calls** (a pack of its kin comes up some
+    8 tiles away) or **eats from the hand** (a day won). At the end one throw, 65% for a tamer of its level, 5% more or less a level, from 40 to 90: it **takes the leash**; else two times in three it needs 4 days more, and once the cage is empty in the morning. A beast keeps its level, up to 4, and its skill points to spend.
+  - **Half wild until level 6**: under a third of its Health it tests its nerve (Resolve and 20) at the start of each turn, and if it fails it goes for whoever is nearest, friend or foe, for that turn.
+  - **The young**: a cleared wolf den or boar wallow has one 35% of the time. Raised over 40 days (fewer with nights in camp) by the same people, for 1 food a night, it comes out *Faithful* and never half wild.
+  - **On the leash** a wolf lets its handler find whoever lies low within 3 tiles, and a boar makes blows by hand at them 5% less sure.
+  - The Company screen shows the cage and the young under the resting animals, with the days left, the chance, and **Let it go**; a kennel buys either as it is. No kennel sells a tamed one.
+  - **Two new backgrounds**: the **Houndsman** (towns and cities) joins **with a war dog**, said in the tavern; the **Bear-leader** (the East and the South alone, rare) throws the noose 10% more surely. **Handling** is a branch of five skills that all four have beside their own two; hunters and trappers of older saves get it.
 - **Finding a place**: the map's tooltip says a settlement's wealth and what it has **once the company has been there**; before that, only what it was told. In a tavern, **Ask the way** names the nearest settlement with
   what this one lacks, for nothing, and the map remembers it.
 - **Contracts.** Each settlement's contract board posts offers (villages 1 or 2, towns and castles 2, cities 3):
@@ -537,7 +546,7 @@ orders sent between them, so a battle has to come out the same on each from the 
 - **A battle is written down as it goes** (`BattleRecord`): how it began (the company, the band, the allies, the seed and what else it reads of the
   campaign), the orders, and a fingerprint of all the rules read at the end of each turn. The last battle played by hand stays in
   `last_battle.json`, beside the saves folder; `--replay=FILE` plays one again and says at which turn, and in what, it came apart, if it does.
-- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes fifteen battles into `tests/coop_records/` (every people, every way a battle
+- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes sixteen battles into `tests/coop_records/` (every people, every way a battle
   begins); committed and pulled, `tools\coop_check.ps1` on the other plays them again and compares every turn. About a minute each.
 
 ### Progression
@@ -1147,6 +1156,8 @@ worth having in the line. The six in bold open an **action** (18g-2; the table o
 | Barrow-warden | Grave calm: No War Cry and no blow at the nerve shakes them | Lays them to rest: A quarter more damage against the undead, 1 more against everyone else |
 | Fair champion | Plays to the crowd: When they bring an enemy down, allies within 3 tiles get 5 fatigue back | Iron chin: Whatever takes AP from them takes 1 at most |
 | Trapper | Hard to see: Shots from more than 3 tiles away hit them 10% less often | **Set a snare** (action): on a free tile next to them; the first enemy to step there stops and loses 2 AP |
+| Houndsman (43d) | Reads the pack: The mouse over an enemy beast tells whom it means to go for next | **Mends the paw** (action, once a battle): one of the company's animals next to them gets 10 Health back |
+| Bear-leader (43d) | Dancing bear: Leading a tamed beast, 8 to 24 gold in every settlement by its size, once in 5 days | Let them look: The first time in a battle they loose a tamed beast, enemies within 3 tiles of it test their nerve |
 | Drover | Keeps them moving: Allies who start their turn next to them move the first tile free | Circle the wagons: In the first two rounds of a battle, allies next to them get +10 Ranged Def |
 | Charcoal burner | Slow fire: Catch breath gives them 10 more fatigue back | Smoke and soot: Enemies next to them hit 5% less often, whoever they strike at |
 | Tunnel-digger | Pit prop: Once a battle, a blow that would bring down an ally next to them leaves that ally with 1 Health | Against the wall: +3 damage to an enemy with a rock, a tree, a fence or the edge of the field right behind it |
@@ -1158,6 +1169,9 @@ worth having in the line. The six in bold open an **action** (18g-2; the table o
 | Salt-boiler | Between fire and sun: Fatigue takes nothing off their Initiative | Salt in the wound: An enemy they hit cannot be healed or get any fatigue back until the end of its next turn |
 | Mummer | Stage feint: The first blow at them between their turns hits 15% less often | **Play dead** (action): until their next turn no enemy strikes at them while it could reach someone else |
 | Herbalist | **Bitter draught** (action): an ally next to them gets 20 fatigue back | Nightshade on the blade: Their weapon's hits poison: 2 Health lost at the start of each of the target's next two turns, never the last one. The undead feel nothing |
+
+**Handling** (step 43d; `"backgrounds"` in `GameData.SKILL_BRANCHES`), for Hunters, Trappers, Houndsmen and Bear-leaders alike: *A voice they know* (level 2: loosing costs 1 AP, calling to heel nothing), *Whip and chain* (3: no half-wild animal of theirs acts for itself while they stand), *Raised by hand* (4: their
+animals gain a quarter more XP), ***Sic!*** (5, an action, 2 AP: their loosed animals are 15% surer of hitting whom they point at, until the end of their next turn), *Second leash* (7: one more animal, in the accessory slot).
 
 | Race | Level 2 | Level 4 | Level 6 |
 |---|---|---|---|
@@ -1565,6 +1579,7 @@ and how many blows it holds (step 19e).
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
+- Version 75 is for taming (step 43d): the `"cage"`, the `"young"`, `"danced"` (the day each settlement last paid to see a beast dance), a fighter's `"second_pet"` and an animal's `"raised"`. Older saves have none; their hunters and trappers get the *Handling* skills in their pool.
 - Version 74 is for the houses of money, the stables and the training ground (step 42d): a town's `"orders"`, `"orders_day"`, `"hall"` and `"hall_day"`, and the `"xp"` somebody away is being taught. Older saves' trophy houses and halls lay out their first on the next visit.
 - Version 73 is for the church, the bathhouse and the alchemist (step 42c): a fighter's `"blessed"` (the last day it holds), the campaign's `"unmourned"` (the fallen no mass has been said for) and `"bathed_day"`, a town's `"alms_day"`. Older saves have none of it.
 - Version 72 lets the animals grow (step 43c), in the fields the people have (level, XP, skills). Older saves' animals begin at level 1.
@@ -1874,6 +1889,11 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
   their next turn on. An animal does as its handler. Each such turn is one order (`"auto"`, `BattleOrder`), so a friend's PC and a recorded battle follow it; who is on their own is only this PC's (`Battle.on_own`).
 - **Animals** (step 43a, `Pets`, `BattleMechanics`): a led animal begins at its handler's heel, off the field, where nothing can touch it. **Loose the animal** (3 AP) puts it on a free tile within 3; from the next round it takes turns of its own,
   under the orders of its handler's player. **Call to heel** (2 AP, the animal next to them) takes it off again, as hurt and as tired as it was, to be loosed later. The slot stays taken until it dies.
+  - **The Noose** (step 43d; 5 AP, whoever tames, with the kit and an empty cage): at a wolf or a wild boar next to them that is **under a third of its Health and held, netted or off balance**. 25% for a wolf and 20% for a boar of the tamer's level, 5% more or less for each level between them, 10% more for a
+    bear-leader, never under 5 nor over 75; shown over the beast. Caught, it leaves the field, counts as brought down, and comes home from a won battle, or a retreat its catcher lived through. A miss, and it strikes at once. The AI never tries.
+  - **The tamed ones** have their wild kind's three actions and two passives, *Bond* (not *Drill*) and a branch of their own. **Wolf**: *Bite and gone* (Harry ready sooner), *Cuts the string* (Hamstring 10% surer, nearly a full bite), *The blind side* (20% after Circle the prey, not 10), *One of the pack* (10% surer beside its handler's
+    enemy), and the action *Two hunters*: a bite, and its handler strikes the same enemy too, if they reach. **Boar**: *A longer run* (Charge 2 tiles more), *Caked in mud* (armor +12), *Neck like an oak* (Toss 10% surer and sooner), *Worse when hurt* (Bristling 5, not 2), and the action *Under the rim*: past shield and wall, and the
+    shield is useless until its bearer's next turn.
   - **War dog**: *Worry the heels*, a bite for 70% that makes the target's next step cost 2 AP more; *Fetch* (4 AP), runs to a fallen enemy within 5 and back with their weapon, for its handler's bag (that weapon is no loot then); *Underfoot*, enemies next to it are 10% less sure
     against anybody else. **Bull mastiff**: *Take the arm*, a bite for 60% that holds (no step) and makes the held one 15% less sure; *To the knees*, only on one it holds: off balance, and the next blow lands on the head; *Dead weight*, only a wound, or
     being pushed off, opens its jaws. All of them: *Faithful*, below.
@@ -2232,6 +2252,7 @@ scripts/
   world/world_map.gd          map scene: camera, time, clicks, encounters, house lands
   world/enemy_party.gd        enemy warbands of every faction (roaming, chasing)
   world/trophies.gd           the trophy house's orders (42d)
+  world/taming.gd             taming (43d): the noose's chance, the cage, the young, their texts and saving
   world/training.gd           the training ground (42d): a stay for a level, skills forgotten
   world/comforts.gd           the church and the bathhouse (42c): blessings, masses, alms, an evening in hot water
   battle/flasks.gd            the alchemist's flasks in battle (42c): the oil, the smoke, the fire, the salts
@@ -3081,6 +3102,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `tools\balance_runs.ps1 -CompanySize 8`)
 - `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`, `elkhound`, `wolfhound`, `steppe_sheepdog`, `war_hog`, `caracal`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
   first member's (step 43a) and `--open-menu=pet_skills` its skill tree. `KIND:LEVEL` gives one grown to a level, its skills at random, `KIND:LEVEL:SKILL+SKILL` with these first (step 43c)
+- `--cage`: the company has the catch-pole and its cage empty, in the standalone battle (whose hunter knows how to use it) and with `--new-game`; `--cage=full`: a wolf is in it already, and a piglet is being raised (step 43d). `--pets` takes `tame_wolf` and `tame_boar` too
 - `--flasks`: whoever shoots nothing and leads no animal carries one of the alchemist's flasks, and another in the bag, in the standalone battle and with `--new-game`; in battle, `--open-menu=pots` begins with smoke and fire on the field (step 42c)
 - `--open-menu=muster[:FACTION]`: the window to choose who fights a band of that faction; in battle, `--open-menu=own`, the one that hands fighters to the AI (step 44d)
 - `--band-size=KIND`: (standalone battle) the enemies are as many as a band of that size against this company (`stragglers`, `small`, `even`,
@@ -3178,7 +3200,7 @@ They should end with `SAVE/LOAD TEST: PASSED`, `PROGRESSION TEST: PASSED`, `COMB
 `WORLD TEST: PASSED`, `FACTIONS TEST: PASSED`, `TRANSLATION TEST: PASSED`, `CONTRACTS TEST: PASSED`,
 `BATTLE INPUT TEST: PASSED` and `COOP TEST: PASSED`. The tests
 always run in English, whatever language is chosen in Options. Run the save, progression, combat, contracts and co-op
-tests one after another, never at the same time: they share the test save folder.
+tests one after another, never at the same time: they share the test save folder. `tools\run_tests.ps1 -AtOnce 5` may run them side by side, because it gives each a folder of its own (its own `APPDATA`): all nine in about two minutes.
 With `-- --showcase`, the progression test leaves a sample campaign in slot 3 of `saves_teste`
 (levels and skills to spend, reinforced shield, mail chausses and a medallion, a wounded member, full stash with a ring and an amulet) for screenshots: `... -- --save-dir=user://saves_teste --load=slot_3 --open-menu=company`.
 With `-- --showcase`, the contracts test leaves a contract whose warband lost fighters in a retreat in slot 1 and

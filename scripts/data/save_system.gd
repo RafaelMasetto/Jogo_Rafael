@@ -138,7 +138,9 @@ extends RefCounted
 ## nobody is blessed, and nobody is waiting to be mourned.
 ## v74: money, stables and training (step 42d): a town's "orders", "orders_day", "hall" and "hall_day", and the "xp" somebody away is being taught; older saves' trophy
 ## houses and halls lay out their first on the next visit.
-const SAVE_VERSION := 74
+## v75: taming (step 43d, Taming): the "cage", the "young", the settlements that paid to see a beast dance ("danced"), a fighter's "second_pet" and an animal's
+## "raised"; older saves have none, and their hunters and trappers learn Handling too.
+const SAVE_VERSION := 75
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

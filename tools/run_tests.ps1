@@ -8,13 +8,43 @@
 #   & .\tools\run_tests.ps1                      # all nine, in the order of CLAUDE.md
 #   & .\tools\run_tests.ps1 -Suites factions_test,combat_test
 #   & .\tools\run_tests.ps1 -TimeoutSec 600      # a slower PC
+#   & .\tools\run_tests.ps1 -AtOnce 4            # four side by side, each in a save folder of its own (its own APPDATA), so they cannot clash
 #
 # Exit code: 0 when every suite passed, 1 otherwise.
 param(
     [string[]]$Suites = @("save_roundtrip", "progression_test", "combat_test", "world_test", "factions_test",
         "translation_test", "contracts_test", "battle_input_test", "coop_test"),
-    [int]$TimeoutSec = 420
+    [int]$TimeoutSec = 420,
+    [int]$AtOnce = 1
 )
+
+# Side by side (step 43d): this script once more for each suite, as jobs, each with an APPDATA of its own: Godot keeps "user://" there.
+if ($AtOnce -gt 1 -and $Suites.Count -gt 1) {
+    $me = $PSCommandPath
+    $jobs = @()
+    foreach ($suite in $Suites) {
+        while (@($jobs | Where-Object { $_.State -eq "Running" }).Count -ge $AtOnce) { Start-Sleep -Milliseconds 500 }
+        $own = Join-Path $env:TEMP "laminas_tests\appdata_$suite"
+        New-Item -ItemType Directory -Force $own | Out-Null
+        $jobs += Start-Job -Name $suite -ArgumentList $me, $suite, $TimeoutSec, $own -ScriptBlock {
+            param($script, $one, $limit, $folder)
+            $env:APPDATA = $folder
+            $env:LAMINAS_SIDE_BY_SIDE = "1"
+            & $script -Suites $one -TimeoutSec $limit
+        }
+    }
+    $jobs | Wait-Job | Out-Null
+    $bad = 0
+    foreach ($j in $jobs) {
+        $said = @(Receive-Job $j) | Where-Object { $_ -ne "" -and $_ -ne "Summary:" -and $_ -notmatch "^  \S+ : " }
+        $said | ForEach-Object { Write-Output $_ }
+        if (-not ($said -match "TEST: PASSED")) { $bad++ }
+        Remove-Job $j
+    }
+    Write-Output ""
+    Write-Output $(if ($bad -eq 0) { "All $($Suites.Count) passed." } else { "$bad of $($Suites.Count) did not pass." })
+    exit ([int]($bad -gt 0))
+}
 
 $root = Split-Path -Parent $PSScriptRoot
 $godot = Join-Path $root "tools\godot\Godot_v4.7.2-stable_win64_console.exe"
@@ -25,7 +55,7 @@ New-Item -ItemType Directory -Force $logs | Out-Null
 # Another session's Godot running tests at the same time shares the test save folder: say so (never stop it).
 $others = Get-CimInstance Win32_Process -Filter "Name LIKE 'Godot%'" -ErrorAction SilentlyContinue |
     Where-Object { $_.CommandLine -match "res://tests/" }
-if ($others) {
+if ($others -and -not $env:LAMINAS_SIDE_BY_SIDE) {
     Write-Output "Note: another Godot is running tests now (pid $(($others | ForEach-Object ProcessId) -join ', ')); results may clash."
 }
 

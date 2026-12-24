@@ -22,6 +22,7 @@ const BATTLES := {
 	"allies": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_allies": ["militia", "militia", "militia_archer"], "debug_vip": true},
 	"large": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_company_size": 16, "debug_band_size": "even", "debug_company_level": 5},  # step 44b: a larger board
 	"animals": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_company_level": 4, "debug_pets": ["war_dog", "bull_mastiff", "war_dog"]},  # step 43a
+	"tamed": {"debug_enemy_faction": "wolves", "debug_enemy_tier": 1, "debug_company_level": 4, "debug_pets": ["tame_wolf", "tame_boar", "tame_wolf:7:two_hunters"], "debug_cage": true},  # step 43d
 }
 
 ## Real seconds a battle may take before it counts as stuck.
@@ -41,7 +42,7 @@ static func set_up(name: String, dice: int) -> void:
 
 const CLEAN := {"autoplay": false, "autoplay_rounds": 0, "debug_retreat_round": 0, "debug_plain_ai": false, "debug_no_fog": false,
 	"debug_no_hiding": false, "debug_no_company_hiding": false, "debug_flasks": false, "debug_allies": [], "debug_skills": [], "debug_company_level": 1,
-	"debug_company_size": 0, "debug_band_size": "", "debug_pets": [], "debug_company_gear": 0, "debug_company_armor": "", "debug_vip": false, "debug_battle_climate": "temperate",
+	"debug_company_size": 0, "debug_band_size": "", "debug_pets": [], "debug_cage": false, "debug_company_gear": 0, "debug_company_armor": "", "debug_vip": false, "debug_battle_climate": "temperate",
 	"debug_battle_terrain": "field", "debug_battle_hour": 12, "debug_ambush": false, "debug_laid": false, "debug_camp": "",
 	"debug_enemy_faction": "", "debug_enemy_tier": 2, "debug_players": []}
 

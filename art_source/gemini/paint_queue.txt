@@ -11,6 +11,7 @@ money_and_training_prompts.md
 pets_prompts.md
 pets_icons_2_prompts.md
 pets_icons_3_prompts.md
+taming_icons_prompts.md
 breeds_sheets_prompts.md
 centaur_barding_prompts.md
 world_map_2_prompts.md

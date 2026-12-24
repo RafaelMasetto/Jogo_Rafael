@@ -4,7 +4,7 @@ The owner's ask (2026-12-23): animals a mercenary leads in **a slot of their own
 their own; a few different ones by region (war dogs, war hounds, perhaps war hogs); kennels in some settlements that sell them; and a **taming** system for beasts and perhaps monsters, not easy, and only for a few
 backgrounds.
 
-**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **43a, 43b and 43c are in the game** (2026-12-23 and 24, save version 72): the slot, the leash, the kennel, the seven kinds, collars and coats, levels and skills. The README says how they are now.
+**The main lines are settled with the owner** (2026-12-23, the answers at the end); the numbers are first guesses. **43a, 43b, 43c and 43d are in the game** (2026-12-23 and 24, save version 75): the slot, the leash, the kennel, the seven kinds, collars and coats, levels and skills, and taming wolves and boars. The README says how they are now.
 
 ## In short
 
@@ -167,13 +167,15 @@ Bumps the save version. The animal is saved inside its handler, those at rest in
 - ~~**43c. Growing**: levels, the shared branches and the kinds' own; balance runs~~ (done 2026-12-24). As built: the skills open one a level from 3 to 7 (so the third action at 7, not 11: few animals would live to see it); *Two on one* is 8% (5 was hardly felt with *Bay*); *Used to steel* also makes the coat a
   quarter better; its hide and its bite grow with its level, since it finds no better gear. The kinds' third actions: *Cold nose*, *Drag him out*, *Hold at bay*, *End of the course*, *Drive them off*, *Rake the line*, *Out of the air*. Balance, two of a kind beside five at level 7, *Strong*, bandits and orcs, six battles each: 3 won with
   none; 3 or 4 with a level 7 war dog, mastiff or caracal; 4 or 5 with level 11 ones of the other breeds and the mastiff. The AI uses all seven third actions.
-- **43d. Taming**: the two backgrounds, Handling, the noose, the cage, wolves and boars; then their young.
+- ~~**43d. Taming**: the two backgrounds, Handling, the noose, the cage, wolves and boars; then their young~~ (done 2026-12-24). As built: the noose is for a beast under a third of its Health **and** held, netted or off balance; a boar takes 14 days and 20%; a caught beast keeps its level up to 4; the days in camp count half as
+  much again; the call brings a pack of its kin 8 tiles away; the last throw is 65%. The bear-leader's own, until there are monsters (43e): 10% more on the noose. *Dancing bear* and *Let them look* work with any tamed beast. A young one waits in the wagon without a tamer, and a kennel buys it. The third actions: *Two hunters* and *Under the
+  rim*. Balance, two beside five at level 4, *Strong*, bandits, six battles each: 2 won with none, 5 with war dogs, 5 with tamed wolves, 6 with tamed boars, all at level 4; the wolves went wild in two of the six.
 - **43e. Monsters** on the leash, how settlements take it, events.
 - **43f. The peoples' own animals.**
 
 ## The order with the settlements (42) and the company's size (44)
 
-~~44a, 44b → 42a → 43a → 44c, 44d → 42b → 43b → 43c → 42c → 42d~~ → 43d, 43e → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
+~~44a, 44b → 42a → 43a → 44c, 44d → 42b → 43b → 43c → 42c → 42d → 43d~~ → 43e → 42e, 42f, 43f. First the number of fighters, since every number after it is tuned against it; then the houses drawn, since the kennel is one; then the first dogs.
 
 ## The owner's answers (2026-12-23)
 

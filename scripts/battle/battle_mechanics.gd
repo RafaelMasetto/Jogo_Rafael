@@ -615,18 +615,26 @@ func _runs(from: Vector2i, tiles: int) -> Dictionary:
 
 ## Looses the animal: it stands at "cell", under the orders of whoever plays its handler, and acts from the next round. Loosed again after
 ## a call to heel it is the same fighter, as tired and as hurt as it was.
-func unleash(u: BattleUnit, cell: Vector2i) -> void:
-	var sheet := u.leashed
-	u.leashed = null
-	u.data.at_heel = false
+## "second": the one on the Second leash (step 43d).
+func unleash(u: BattleUnit, cell: Vector2i, second := false) -> void:
+	var sheet := u.leashed2 if second else u.leashed
+	if second:
+		u.leashed2 = null
+		u.data.second_at_heel = false
+	else:
+		u.leashed = null
+		u.data.at_heel = false
 	sheet.player = u.data.player
-	var a := u.pet_unit
+	var a := u.pet_unit2 if second else u.pet_unit
 	if a == null:
 		a = BattleUnit.new()
 		(battle.entities if battle.entities != null else battle).add_child(a)
 		a.setup(sheet, u.team, u.cell, battle.grid.cell_to_world(u.cell))
 		a.handler = u
-		u.pet_unit = a
+		if second:
+			u.pet_unit2 = a
+		else:
+			u.pet_unit = a
 		battle.number_of(a)
 	a.visible = true
 	a.cell = cell
@@ -639,12 +647,19 @@ func unleash(u: BattleUnit, cell: Vector2i) -> void:
 	battle.refresh_fog()
 	_float(u, Loc.t("Go!"), Color(1.0, 0.85, 0.4))
 	_say(Loc.t("%s looses %s.") % [_name(u), _name(a)])
+	if Pets.is_tamed(sheet) and not u.looked and u.is_alive() and u.data.knows("let_them_look"):  # step 43d
+		u.looked = true
+		_say(Loc.t("%s lets them look at it.") % _name(u))
+		for e in battle.enemies_of(u).filter(func(o): return o.is_alive() and not o.out_of_it() and BattleGrid.manhattan(o.cell, cell) <= GameData.LOOK_RANGE):
+			battle.morale_check(e, GameData.NERVE_BONUS)
 	if battle.hud != null:
 		battle.hud.update_queue(battle.current, battle.turn_queue)
 
 
-func call_to_heel(u: BattleUnit) -> void:
-	var a := u.pet_unit
+## "a": which of theirs (null: the one from the usable-item slot).
+func call_to_heel(u: BattleUnit, a: BattleUnit = null) -> void:
+	if a == null:
+		a = u.pet_unit
 	_say(Loc.t("%s calls %s to heel.") % [_name(u), _name(a)])
 	battle.units.erase(a)
 	battle.turn_queue.erase(a)
@@ -656,8 +671,13 @@ func call_to_heel(u: BattleUnit) -> void:
 	a.low = false
 	a.watching = null
 	a.swatting = false
-	u.leashed = a.data
-	u.data.at_heel = true
+	a.sicced = null
+	if a == u.pet_unit2:
+		u.leashed2 = a.data
+		u.data.second_at_heel = true
+	else:
+		u.leashed = a.data
+		u.data.at_heel = true
 	check_holds()
 	battle.refresh_fog()
 	if battle.hud != null:
@@ -673,20 +693,21 @@ func animal_fell(a: BattleUnit) -> void:
 ## A handler fell: the animal on the leash tears loose beside them, and whichever it is tests its nerve, hard; if it holds, it goes for whoever did it
 ## (Faithful).
 func handler_fell(u: BattleUnit, killer: BattleUnit) -> void:
-	if u.data.pet != null and u.data.pet.has_skill("will_not_leave_them") and (u.leashed != null or (u.pet_unit != null and u.pet_unit.is_alive() \
-			and battle.units.has(u.pet_unit) and BattleGrid.manhattan(u.pet_unit.cell, u.cell) <= GameData.LEAVE_TILES)):
+	if u.on_leash().any(func(p): return p.has_skill("will_not_leave_them")) or u.pack().any(func(a): return a.data.has_skill("will_not_leave_them") \
+			and battle.units.has(a) and BattleGrid.manhattan(a.cell, u.cell) <= GameData.LEAVE_TILES):
 		not_left[u.data] = true  # step 43c
-	if u.leashed != null:
-		var free := cells_round(u.cell, 1, 2)
-		if free.is_empty():
-			return  # it lies down beside them
-		unleash(u, free[0])
-		_say(Loc.t("%s tears loose from %s's hand.") % [_name(u.pet_unit), _name(u)])
-	var a := u.pet_unit
-	if a == null or not a.is_alive() or not battle.units.has(a):
-		return
-	a.avenges = killer
-	battle.morale_check(a, GameData.HANDLER_FELL)
+	for second in [false, true]:
+		if (u.leashed2 if second else u.leashed) != null:
+			var free := cells_round(u.cell, 1, 2)
+			if free.is_empty():
+				continue  # it lies down beside them
+			unleash(u, free[0], second)
+			_say(Loc.t("%s tears loose from %s's hand.") % [_name(u.pet_unit2 if second else u.pet_unit), _name(u)])
+		var a := u.pet_unit2 if second else u.pet_unit
+		if a == null or not a.is_alive() or not battle.units.has(a):
+			continue
+		a.avenges = killer
+		battle.morale_check(a, GameData.HANDLER_FELL)
 
 
 ## What the animals add to a blow's chance: [[skill, amount], ...]. A dog underfoot, a mastiff on the arm, a faithful one after its handler's killer.
@@ -696,9 +717,14 @@ func animal_hits(u: BattleUnit, target: BattleUnit, from_cell: Vector2i, ranged 
 		list.append(["bay", GameData.BAY_HIT_MORE if target.bayed_more else GameData.BAY_HIT])
 	if ranged and target.data.knows("low_to_the_ground"):  # step 43c
 		list.append(["low_to_the_ground", -GameData.GROUND_LESS])
-	if u.pet_unit != null and u.pet_unit.data.knows("two_on_one") and battle.units.has(u.pet_unit) and u.pet_unit.is_alive() and not u.pet_unit.is_fleeing() \
-			and BattleGrid.manhattan(u.pet_unit.cell, target.cell) == 1:
+	if u.pack().any(func(a): return a.data.knows("two_on_one") and battle.units.has(a) and not a.is_fleeing() and BattleGrid.manhattan(a.cell, target.cell) == 1):
 		list.append(["two_on_one", GameData.TWO_ON_ONE_HIT])
+	if u.sicced != null and u.sicced == target:  # step 43d
+		list.append(["sic", GameData.SIC_HIT])
+	if u.handler != null and u.data.knows("one_of_the_pack") and u.handler.is_alive() and battle.units.has(u.handler) and BattleGrid.manhattan(u.handler.cell, target.cell) == 1:
+		list.append(["one_of_the_pack", GameData.OF_THE_PACK_HIT])
+	if not ranged and target.data.heel_gift("tame_boar") > 0:
+		list.append(["tame_boar", -Pets.BRISTLES])
 	if target.bayed and u.data.knows("follows_its_voice"):
 		list.append(["follows_its_voice", GameData.VOICE_HIT])
 	if u.kept_by != null and u.kept_by == target:
@@ -956,9 +982,133 @@ func act_range(u: BattleUnit, id: String) -> int:
 	return int(GameData.ACTIONS[id]["range"]) + int(u.data.act_mod(id, "range"))
 
 
-## From how far their animal comes to heel.
-func heel_tiles(u: BattleUnit) -> int:
-	return GameData.CALL_TILES if u.pet_unit != null and u.pet_unit.data.knows("comes_when_called") else 1
+## From how far their animal comes to heel ("a": this one; null: the farthest of them).
+func heel_tiles(u: BattleUnit, a: BattleUnit = null) -> int:
+	return GameData.CALL_TILES if ([a] if a != null else u.pack()).any(func(o): return o.data.knows("comes_when_called")) else 1
+
+
+# ---- taming (step 43d, Taming)
+
+## Whether a noose would hold this one: a beast somebody can tame, under a third of its Health, and held, netted or off balance.
+func noosable(e: BattleUnit) -> bool:
+	return Pets.tame_of(e.data.kit_id) != "" and e.is_alive() and e.data.hp < e.data.max_hp * Taming.NOOSE_BELOW and seized(e)
+
+
+## The noose: caught, it leaves the field for the cage; missed, it goes for whoever tried.
+func noose(u: BattleUnit, target: BattleUnit) -> void:
+	var chance := Taming.noose_chance(u.data, target.data)
+	var roll := battle.rng.randi_range(1, 100)
+	u.face_towards(target.position)
+	if roll > chance:
+		_float(u, Loc.t("Slipped it!"))
+		_say(Loc.t("%s throws the noose at %s (%d%%, rolled %d), and it slips it.") % [_name(u), _name(target), chance, roll])
+		if not target.out_of_it():
+			await battle.free_attack(target, u)
+		return
+	_float(target, Loc.t("Caught!"), Color(0.6, 0.9, 0.55))
+	_say(Loc.t("%s throws the noose over %s (%d%%, rolled %d) and draws it tight: caught alive.") % [_name(u), _name(target), chance, roll])
+	battle.cage_open = false
+	battle.caught = target.data
+	battle.caught_by = u.data
+	battle._add_xp(u.data, GameData.XP_PER_KILL)
+	battle.units.erase(target)
+	battle.turn_queue.erase(target)
+	battle.revealed.erase(target)
+	battle.last_seen.erase(target)
+	target.visible = false
+	check_holds()
+	battle.settle_fog()
+	if battle.hud != null:
+		battle.hud.update_queue(battle.current, battle.turn_queue)
+
+
+## Whether a half-wild animal forgets itself this turn: badly hurt, it tests its nerve (Resolve, and WILD_NERVE), unless its handler stands and has it by the
+## chain.
+func goes_wild(u: BattleUnit) -> bool:
+	if not u.is_animal() or u.has_waited or u.is_fleeing() or u.out_of_it() or not Pets.half_wild(u.data) or u.data.hp >= u.data.max_hp * GameData.WILD_BELOW:
+		return false
+	if u.handler.is_alive() and battle.units.has(u.handler) and u.handler.data.knows("whip_and_chain"):
+		return false
+	return battle.rng.randi_range(1, 100) > wild_nerve(u)
+
+
+## The chance that it does not, in %.
+func wild_nerve(u: BattleUnit) -> int:
+	return clampi(nerve_of(u) + GameData.WILD_NERVE, 5, 95)
+
+
+## Whom it would go for: whoever is nearest, friend or foe.
+func wild_prey(u: BattleUnit) -> BattleUnit:
+	var best: BattleUnit = null
+	var best_key := []
+	for o in battle.units:
+		if o == u or not o.is_alive() or o.data.is_object() or o.buried or o.cocooned:
+			continue
+		var key := [BattleGrid.manhattan(o.cell, u.cell), o.number]
+		if best == null or key < best_key:
+			best = o
+			best_key = key
+	return best
+
+
+## Its turn when it has gone wild: to the nearest, and bites while it has the AP and the breath.
+func run_wild(u: BattleUnit) -> void:
+	u.gone_wild = true
+	_float(u, Loc.t("Wild!"), Color(1.0, 0.55, 0.3))
+	_say("[color=#ff9a50]%s[/color]" % Loc.t("%s has forgotten whose it is: it goes for whoever is nearest.") % _name(u))
+	var prey := wild_prey(u)
+	if prey == null:
+		return
+	if BattleGrid.manhattan(prey.cell, u.cell) > 1 and not u.rooted:
+		var flood := battle.move_flood(u, battle.move_steps(u, u.ap))
+		var best := u.cell
+		var best_key := []
+		for c in flood:
+			var key := [BattleGrid.manhattan(c, prey.cell), int(flood[c]["dist"]), c.x, c.y]
+			if best_key.is_empty() or key < best_key:
+				best = c
+				best_key = key
+		if best != u.cell:
+			await battle.perform_move(u, BattleGrid.path_to(flood, best))
+	while u.is_alive() and battle.units.has(u) and prey.is_alive() and battle.units.has(prey) and BattleGrid.manhattan(prey.cell, u.cell) == 1 \
+			and u.ap >= u.data.attack_ap() and battle.can_afford(u, battle.blow_fatigue(u)):
+		u.ap -= u.data.attack_ap()
+		battle._spend_fatigue(u, battle.blow_fatigue(u))
+		await battle._resolve_attack(u, prey)
+
+
+## Two hunters: the bite, then the handler's own blow, if they can reach the same enemy.
+func two_hunters(u: BattleUnit, target: BattleUnit) -> void:
+	await battle._resolve_attack(u, target, false, 0, "two_hunters")
+	if second_hunter(u, target):
+		await battle.free_attack(u.handler, target)
+
+
+## Whether the handler could strike this one too.
+func second_hunter(u: BattleUnit, target: BattleUnit) -> bool:
+	var h := u.handler
+	return h != null and h.is_alive() and battle.units.has(h) and not h.is_fleeing() and not h.out_of_it() and target.is_alive() and battle.units.has(target) \
+		and not bool(h.data.weapon()["ranged"]) and battle.reaches(h, target.cell, h.cell)
+
+
+## The company's animals beside "u" that a Mends the paw would help.
+func hurt_animal(o: BattleUnit) -> bool:
+	return o.is_animal() and o.data.hp < o.data.max_hp and not o.salted
+
+
+func mend_paw(u: BattleUnit, target: BattleUnit) -> void:
+	var back := mini(GameData.PAW_HEALTH, target.data.max_hp - target.data.hp)
+	target.data.hp += back
+	target.queue_redraw()
+	_float(target, "+%d" % back, Color(0.6, 0.9, 0.55))
+	_say(Loc.t("%s sees to %s's hurt: %d Health back.") % [_name(u), _name(target), back])
+
+
+func sic(u: BattleUnit, target: BattleUnit) -> void:
+	_float(u, Loc.t("Sic!"), Color(1.0, 0.85, 0.4))
+	for a in u.pack():
+		a.sicced = target
+		_say(Loc.t("%s points %s at %s.") % [_name(u), _name(a), _name(target)])
 
 
 ## The Resolve their nerve is tested with: an animal of One temper has its handler's, when that is higher.
@@ -1151,7 +1301,7 @@ func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
 	if u.data.knows("scent_of_blood") and (target.bleed_turns > 0 or target.data.hp * 2 < target.data.max_hp):
 		list.append(["scent_of_blood", GameData.SCENT_OF_BLOOD])  # step 38c
 	if u.circled == target:
-		list.append(["circle_the_prey", GameData.CIRCLE_HIT])
+		list.append(["circle_the_prey", GameData.BLIND_SIDE_HIT if u.data.knows("the_blind_side") else GameData.CIRCLE_HIT])
 	if u.data.knows("ranked_volley") and ranged and target.volley_round == battle.round_number:  # step 38f
 		var before := target.volley.filter(func(o): return o != u).size()
 		if before > 0:

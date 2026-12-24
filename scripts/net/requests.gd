@@ -10,7 +10,7 @@ extends RefCounted
 ## Of one's own fighters. "who" and "name": the fighter's place in the company, and their name to be sure of it.
 const GEAR := ["equip", "unequip", "wear_to_bag", "stash_to_bag", "bag_to_stash", "bag_swap", "level_up", "learn", "lead_pet", "rest_pet"]
 ## Anybody's, in the settlement the company is in ("town").
-const TRADE := ["buy_item", "sell_item", "buy_supply", "sell_supply", "buy_beast", "sell_beast", "buy_kit", "buy_good", "sell_good", "fill_order", "mend", "buy_pet", "sell_pet", "mend_pets", "dress_pet"]
+const TRADE := ["buy_item", "sell_item", "buy_supply", "sell_supply", "buy_beast", "sell_beast", "buy_kit", "buy_good", "sell_good", "fill_order", "mend", "buy_pet", "sell_pet", "mend_pets", "dress_pet", "sell_wild"]
 
 
 ## Whether a player may do this; "m": the fighter it is about. "" is anything that is the captain's.
@@ -76,12 +76,14 @@ static func carry_out(kind: String, v: Dictionary) -> bool:
 		"level_up":
 			return v.get("fields") is Array and Game.level_up(m, v["fields"].map(func(f): return str(f)))
 		"learn":
-			var who: Combatant = m.pet if v.get("pet", false) == true else m  # step 43c: the animal they lead
+			var who: Combatant = m.second_pet if v.get("second", false) == true else m.pet if v.get("pet", false) == true else m  # step 43c: the animal they lead
 			return who != null and Game.learn_skill(who, id)
 		"lead_pet":  # step 43a
-			return Game.lead_pet(m, _place(Game.pets.map(func(p): return p.display_name), v))
+			return Game.lead_pet(m, _place(Game.pets.map(func(p): return p.display_name), v), v.get("second", false) == true)
 		"rest_pet":
-			return Game.rest_pet(m)
+			return Game.rest_pet(m, v.get("second", false) == true)
+		"sell_wild":  # step 43d: the caged one, or one of the young
+			return Taming.sell(town, id)
 		"buy_item":
 			var shop := str(v.get("shop", ""))  # step 42b
 			return (shop == "" or Facilities.has(town, shop)) and Game.buy_item(town, _place(town.wares_of(shop), v), shop)

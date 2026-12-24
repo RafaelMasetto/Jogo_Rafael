@@ -48,6 +48,7 @@ func _ready() -> void:
 	await _test_animals()  # step 43a
 	await _test_on_their_own()  # step 44d
 	await _test_breeds()  # step 43b
+	await _test_taming()  # step 43d
 	await _test_ambushed()
 	await _test_camp_at_night()
 	await _test_placing()
@@ -324,6 +325,83 @@ func _test_animals() -> void:
 	await get_tree().process_frame
 	Engine.time_scale = 8.0
 	Game.debug_pets = []
+	Game.debug_enemy_faction = kept[0]
+	Game.debug_enemy_tier = kept[1]
+	Game.debug_seed = kept[2]
+	Game.autoplay_rounds = kept[3]
+
+
+## Step 43d in a real battle: a noose thrown with its key and a click, and a half-wild wolf's turn.
+func _test_taming() -> void:
+	var kept := [Game.debug_enemy_faction, Game.debug_enemy_tier, Game.debug_seed, Game.autoplay_rounds]
+	Game.debug_enemy_faction = "wolves"
+	Game.debug_enemy_tier = 0
+	Game.debug_seed = 45
+	Game.autoplay_rounds = 0
+	Game.debug_cage = true
+	Game.debug_pets = ["tame_wolf", "tame_wolf", "tame_wolf", "tame_wolf", "tame_wolf"]
+	var b: Battle = BATTLE_SCENE.instantiate()
+	add_child(b)
+	_battle = b
+	for _i in 12:  # the hunter is the one who knows how
+		if not await _wait_for_turn() or Taming.is_tamer(b.current.data):
+			break
+		_press(KEY_SPACE)
+		await get_tree().process_frame
+	var h := b.current
+	_check(h != null and Taming.is_tamer(h.data) and b.actions_of(h).has("noose"), "taming: a hunter with the catch-pole")
+	var prey: BattleUnit = b.units.filter(func(u): return u.team == GameData.TEAM_ENEMY and u.is_alive())[0]
+	var beside: Array = b.mech.loose_cells(h).filter(func(c): return BattleGrid.manhattan(c, h.cell) == 1)
+	prey.cell = beside[0]
+	prey.position = b.grid.cell_to_world(prey.cell)
+	prey.data.hp = 4
+	prey.netted = true
+	b.refresh_fog()
+	h.data.level = 30
+	h.ap = 9
+	var index := -1
+	var list: Array = b.abilities_for(h)
+	for i in list.size():
+		if list[i]["id"] == "noose":
+			index = i
+	_check(index >= 0 and str(list[index]["desc"]).contains("cage"), "taming: an action that says what it takes")
+	var before := b.units.size()
+	for seed_value in 100:
+		b.rng.seed = seed_value
+		if b.rng.randi_range(1, 100) <= Taming.NOOSE_MOST:
+			b.rng.seed = seed_value
+			break
+	b._order({"do": "use", "id": "noose", "target": prey.number})
+	await _idle()
+	_check(b.caught == prey.data and b.units.size() == before - 1 and not prey.visible and h.ap == 4, "taming: caught alive, for 5 AP")
+	# Its handler's own wolf, badly hurt: the turn is its own.
+	if h.leashed == null:
+		var other: Array = b.units.filter(func(u): return u.leashed != null)
+		h = other[0]
+	b.mech.unleash(h, b.mech.loose_cells(h)[0])
+	var wolf := h.pet_unit
+	wolf.data.hp = 3
+	wolf.data.resolve = -200
+	var asked := false
+	for i in 60:
+		if not await _wait_for_turn() or b.state == Battle.State.ENDED:
+			break
+		if wolf.acted_round >= 0 and wolf.acted_round == b.round_number:
+			break
+		asked = asked or b.current == wolf
+		for seed_value in 100:  # whoever comes next, the dice say it forgets itself
+			b.rng.seed = seed_value
+			if b.rng.randi_range(1, 100) > 5:
+				b.rng.seed = seed_value
+				break
+		_press(KEY_SPACE)
+		await get_tree().process_frame
+	_check(not asked or not wolf.is_alive(), "taming: a wolf gone wild asks nobody for orders")
+	b.queue_free()
+	await get_tree().process_frame
+	Engine.time_scale = 8.0
+	Game.debug_pets = []
+	Game.debug_cage = false
 	Game.debug_enemy_faction = kept[0]
 	Game.debug_enemy_tier = kept[1]
 	Game.debug_seed = kept[2]

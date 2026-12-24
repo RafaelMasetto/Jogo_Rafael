@@ -386,6 +386,11 @@ func _tavern() -> void:
 		stats_line.mouse_filter = Control.MOUSE_FILTER_PASS
 		info.add_child(stats_line)
 		info.add_child(UIStyle.trait_row(r, 13))  # hover a trait to read it
+		for p in r.animals():  # step 43d: a houndsman's dog comes with them
+			var dog := UIStyle.wrapped_label(tr("With %s, a %s") % [p.display_name, Pets.kind_name(p.kit_id).to_lower()], 13, UIStyle.GOLD)
+			dog.tooltip_text = Pets.tip(p)
+			dog.mouse_filter = Control.MOUSE_FILTER_PASS
+			info.add_child(dog)
 		if not r.scars.is_empty():  # step 20d: a scarred veteran, for less
 			info.add_child(BattleHUD.scars_label(r))
 		row.add_child(info)
@@ -484,11 +489,17 @@ func _kennel() -> void:
 			buy.pressed.connect(_do.bind("buy_pet", {"i": i, "id": p.display_name}))
 			UIStyle.deed(buy, "buy_pet")
 			box.add_child(_animal_row(p, Pets.leash_text(p.kit_id), buy))
+	if not Game.has_kit(Taming.POLE) and not town.is_sacked(Game.day()):  # step 43d
+		_offer("catch_pole", Gifts.kit_name(Taming.POLE), Loc.t(str(Gifts.KIT[Taming.POLE]["does"])), Gifts.kit_tip(Taming.POLE) + "\n" + Taming.who_text(),
+			tr("Buy  %d") % Game.kit_price(town, Taming.POLE), Game.kit_price(town, Taming.POLE), "", _do.bind("buy_kit", {"id": Taming.POLE}), Supplies.icon(Taming.POLE, 40), "buy_kit")
 	box.add_child(HSeparator.new())
 	box.add_child(UIStyle.header(tr("The company's animals"), 17))
+	_wild_beasts()
 	var ours := Game.all_pets()
-	if ours.is_empty():
+	if ours.is_empty() and Game.cage.is_empty() and Game.young.is_empty():
 		box.add_child(UIStyle.wrapped_label(tr("None. Whoever leads one carries no quiver: it takes the usable-item slot."), 14, UIStyle.MUTED))
+		return
+	if ours.is_empty():
 		return
 	var cost := Game.mend_pets_cost(town)
 	var tend := HBoxContainer.new()
@@ -505,9 +516,9 @@ func _kennel() -> void:
 	tend.add_child(mend)
 	box.add_child(tend)
 	for m in Game.company:
-		if m.pet != null:
-			box.add_child(_animal_row(m.pet, tr("Led by %s.") % m.display_name, null))
-			box.add_child(_pet_gear_row(m.pet))
+		for p in m.animals():
+			box.add_child(_animal_row(p, tr("Led by %s.") % m.display_name, null))
+			box.add_child(_pet_gear_row(p))
 	for i in Game.pets.size():
 		var p: Combatant = Game.pets[i]
 		var sell := UIStyle.button(tr("Sell  %d") % Game.pet_sell_price(town, p), 150)
@@ -516,6 +527,24 @@ func _kennel() -> void:
 		UIStyle.deed(sell, "sell_pet")
 		box.add_child(_animal_row(p, tr("Resting with the wagon."), sell))
 		box.add_child(_pet_gear_row(p))
+
+
+## Step 43d: the caged beast and the young, which the kennel buys as they are.
+func _wild_beasts() -> void:
+	var sells: Array = []
+	if not Game.cage.is_empty():
+		sells.append([Game.cage["beast"], Pets.wild_name(Game.cage["beast"].kit_id), Taming.caged_text(), Taming.caged_tip(), Taming.caged_price(town)])
+	for i in Game.young.size():
+		var y: Dictionary = Game.young[i]
+		sells.append([y["beast"], "%s  —  %s" % [y["beast"].display_name, tr("young %s") % Pets.wild_name(y["beast"].kit_id).to_lower()], Taming.young_text(y), Taming.young_tip(), Taming.young_price(town, i)])
+	for s in sells:
+		var b := UIStyle.button(tr("Sell  %d") % int(s[4]), 150)
+		b.name = "SellWild_%d" % sells.find(s)
+		b.disabled = town.is_sacked(Game.day())
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.pressed.connect(_do.bind("sell_wild", {"id": s[0].display_name}))
+		UIStyle.deed(b, "sell_wild")
+		box.add_child(CompanyScreen._wild_row("Wild_%d" % sells.find(s), s[0], s[1], s[2], s[3], b))
 
 
 ## Step 43b: the collars and coats the kennel has for this animal, a button each; what it wears is ticked.

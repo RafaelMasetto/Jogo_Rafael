@@ -1,6 +1,6 @@
 # Step 40c (docs/coop.md): does a battle come out the same on two PCs? What online battles stand on.
 #
-# On the first PC:   & .\tools\coop_check.ps1 -Record     plays fifteen battles (every people, every way a battle begins, a large one, one with dogs) and
+# On the first PC:   & .\tools\coop_check.ps1 -Record     plays sixteen battles (every people, every way a battle begins, a large one, one with dogs, one with tamed beasts) and
 #                                                        writes them into tests\coop_records\; commit and push them.
 # On the other PC:   git pull, then & .\tools\coop_check.ps1     plays them again and holds every turn against the first PC's.
 #
@@ -12,7 +12,7 @@
 param(
     [switch]$Record,
     [string[]]$Battles = @("ants", "orcs", "goblins", "undead", "spiders", "wolves", "boars", "bandits", "allies", "asleep", "lair",
-        "ambushed", "laid", "large", "animals"),
+        "ambushed", "laid", "large", "animals", "tamed"),
     [int]$Most = 0,
     [int]$TimeoutSec = 300
 )

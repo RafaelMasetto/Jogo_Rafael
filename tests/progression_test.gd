@@ -102,6 +102,8 @@ func _test_skill_tree() -> void:
 				wanted = 14 if tier == 1 else 0
 			if branch == "goblin":  # step 38h: from their kits
 				wanted = 11 if tier == 1 else 0
+			if branch == "handling":  # step 43d: five, for four backgrounds
+				wanted = 1 if [1, 2, 3, 4, 6].has(tier) else 0
 			if info["group"] == "animals":  # step 43c: five each, at levels 3 to 7
 				wanted = 1 if tier >= 2 and tier <= 6 else 0
 			if branch == "orc":  # step 23e-3: Blood fury and Too stubborn to fall, from birth
@@ -909,7 +911,9 @@ func _test_icons_and_missing_art() -> void:
 		"shakes_the_arm", "jaws_of_the_pit", "wide_as_a_door",
 		"bull_baiter", "drag_him_out", "voice_of_the_valley", "follows_its_voice", "nose_to_the_wind", "tells_them_where", "hold_at_bay", "the_long_run", "at_their_stride",
 		"nothing_outruns_it", "turns_him_twice", "end_of_the_course", "winter_coat", "the_whole_flock", "closer_than_a_shadow", "teaches_manners", "drive_them_off", "both_shoulders",
-		"ear_splitting", "cured_hide", "no_stopping_it", "rake_the_line", "flown_at_birds", "both_paws", "gone_again", "nine_lives", "out_of_the_air"]  # steps 43a to 43c: art_source/gemini/pets_prompts.md
+		"ear_splitting", "cured_hide", "no_stopping_it", "rake_the_line", "flown_at_birds", "both_paws", "gone_again", "nine_lives", "out_of_the_air",  # steps 43a to 43c: art_source/gemini/pets_prompts.md
+		"reads_the_pack", "mends_the_paw", "dancing_bear", "let_them_look", "a_voice_they_know", "whip_and_chain", "raised_by_hand", "sic", "second_leash", "bite_and_gone", "cuts_the_string",
+		"the_blind_side", "one_of_the_pack", "two_hunters", "a_longer_run", "caked_in_mud", "neck_like_an_oak", "worse_when_hurt", "under_the_rim"]  # step 43d: taming_icons_prompts.md
 	for s in TO_PAINT:
 		_check(SkillIcons.picture(s) == null and SkillIcons.skill_icon(s) != null, "%s borrows its branch's emblem until it is painted (painted? take it off TO_PAINT)" % s)
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null and not TO_PAINT.has(s))
@@ -2821,8 +2825,9 @@ func _test_animals_grow() -> void:
 		p.gain_xp(99999, dice)
 		_check(p.level == Pets.MAX_LEVEL and p.skill_points == 5 and p.next_level_xp() == -1, "%s: level 11 and five points" % kind)
 		var open := GameData.SKILL_BRANCHES.keys().filter(func(b): return p.branch_open(b))
-		_check(open == ["pet_bond", "pet_drill", "pet_" + kind], "%s learns from three branches (%s)" % [kind, open])
-		_check(p.learnable_skills().size() == 15 and not p.can_learn_skill("dodge"), "%s: fifteen to choose from" % kind)
+		var tamed: bool = Pets.is_tamed(p)  # step 43d: nobody has drilled a wolf
+		_check(open == (["pet_bond", "pet_" + kind] if tamed else ["pet_bond", "pet_drill", "pet_" + kind]), "%s learns from its branches (%s)" % [kind, open])
+		_check(p.learnable_skills().size() == (10 if tamed else 15) and not p.can_learn_skill("dodge"), "%s: fifteen to choose from, ten for a tamed one" % kind)
 		_check(open.all(func(b): return not person.branch_open(b)) and not Pets.make("caracal" if kind != "caracal" else "war_dog", dice).branch_open("pet_" + kind), "nobody else learns a %s's" % kind)
 		var third := str(GameData.branch_skill("pet_" + kind, 6))
 		_check(GameData.SKILL_ACTIONS.has(third) and not p.action_ids().has(third) and p.learn_skill(third) and p.action_ids().has(third), "%s: %s is an action once learned" % [kind, third])

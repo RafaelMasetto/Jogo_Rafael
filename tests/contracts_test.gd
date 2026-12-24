@@ -76,6 +76,7 @@ func _ready() -> void:
 	_test_givers()
 	_test_town_pages()  # step 42a
 	_test_kennel()  # step 43a
+	_test_taming()  # step 43d
 	_test_camp_followers()  # step 44c
 	_test_who_fights()  # step 44d
 	_test_arms_shops()  # step 42b
@@ -4265,6 +4266,177 @@ func _test_kennel() -> void:
 	(hud._modal_box.find_child("PetBack", true, false) as Button).pressed.emit()
 	(hud._modal_box.find_child("RestPet", true, false) as Button).pressed.emit()
 	_check(Game.company[0].pet == null and Game.pets.size() == ours, "and Rest sends it to the wagon")
+	map.queue_free()
+
+
+## Step 43d (Taming) on the map: the kit, the cage and its days, the last throw, the young of a den, the second leash, the bear-leader's coin, the windows, saves.
+func _test_taming() -> void:
+	var town := _start(4304)
+	town.kind = "city"
+	town.region = WorldState.Region.HEARTLANDS
+	town.facilities = ["kennel"]
+	town.refresh_kennel(Game.rng, Game.day())
+	_check(range(20).all(func(_i):
+		town.refresh_kennel(Game.rng, Game.day())
+		return town.kennel.all(func(p): return not Pets.is_tamed(p))), "no kennel sells a wolf")
+	Game.town_rep = {}
+	Game.house_rep = {}
+	for m in Game.company:
+		m.background_id = "farmer"
+		m.skills = []
+	# The kit.
+	_check(not Taming.cage_ready() and Game.kit_for_sale(town) != Taming.POLE, "no cage yet, and no market sells it")
+	Game.gold = 1000
+	_check(Requests.carry_out("buy_kit", {"town": town.id, "id": Taming.POLE}) and Game.has_kit(Taming.POLE) and Game.gold == 1000 - 150, "a kennel does (%d gold left)" % Game.gold)
+	_check(not Game.buy_kit(town, Taming.POLE) and Taming.cage_ready(), "once, and the cage stands empty")
+	# Into the cage.
+	var wild := Combatant.create("wolf", Game.rng, true)
+	wild.level = 5
+	_check(Taming.put_in(wild) and not Taming.cage_ready(), "a wolf in the cage")
+	var beast: Combatant = Game.cage["beast"]
+	_check(beast.kit_id == "tame_wolf" and beast.look_id == wild.look_id and beast.level == Taming.CAUGHT_MOST and beast.skill_points == 1 and Pets.half_wild(beast), "itself, tamed one day: level %d at most" % Taming.CAUGHT_MOST)
+	_check(not Taming.put_in(wild) and not Game.all_pets().has(beast), "one at a time, and nobody leads it yet")
+	_check(Game.beast_mouths() == 2, "it eats double")
+	# Days go by: nothing without a tamer, faster in camp.
+	Game.cage["next"] = 9999
+	Taming.pass_time(1.0, false)
+	_check(float(Game.cage["done"]) == 0.0 and Taming.caged_text().contains("Nobody"), "nobody knows how: %s" % Taming.caged_text())
+	var by: Combatant = Game.company[0]
+	by.background_id = "hunter"
+	by.level = 4
+	Taming.pass_time(1.0, false)
+	Taming.pass_time(1.0, true)
+	_check(is_equal_approx(float(Game.cage["done"]), 2.5), "a day on the road, and half as much again in camp")
+	Taming.feed(1)
+	Taming.pass_time(1.0, true)
+	_check(is_equal_approx(float(Game.cage["done"]), 2.5) and Taming.caged_text().contains("hungry"), "hungry, it learns nothing")
+	Taming.feed(2)
+	_check(Game.cage["fed"], "fed again")
+	# What happens at the cage.
+	Taming._trouble("bites")
+	_check(by.injuries.size() == 1, "it bites whoever breaks it in")
+	Taming._trouble("sulks")
+	_check(is_equal_approx(float(Game.cage["need"]), 14.0), "it sulks: two days more")
+	Taming._trouble("eats")
+	_check(is_equal_approx(float(Game.cage["done"]), 3.5), "it eats from the hand: a day won")
+	var bands := Game.world.parties.size()
+	Taming._trouble("calls")
+	_check(Game.world.parties.size() == bands + 1 and Game.world.parties[-1].faction == "wolves", "it calls, and a pack answers")
+	var far: float = Game.world.parties[-1].pos.distance_to(Game.world.player_pos) / WorldState.TILE
+	_check(far > 3.0 and far < 14.0, "some way off (%.1f tiles)" % far)
+	# The last throw: 65% for a tamer of its level.
+	_check(Taming.leash_chance() == Taming.LEASH, "65%% (%d)" % Taming.leash_chance())
+	by.level = 40
+	_check(Taming.leash_chance() == Taming.LEASH_MOST, "90% at the most")
+	by.level = 4
+	var ends := {"leash": 0, "again": 0, "gone": 0}
+	var was := Game.cage.duplicate()
+	for i in 300:
+		Game.cage = was.duplicate()
+		Game.cage["done"] = Game.cage["need"]
+		Game.pets = []
+		Taming.daily(Game.day())
+		ends["leash" if Game.pets == [beast] else "gone" if Game.cage.is_empty() else "again"] += 1
+	_check(ends["leash"] > 165 and ends["leash"] < 225 and ends["again"] > ends["gone"] and ends["gone"] > 10, "most take the leash, some need more days, a few are gone (%s)" % [ends])
+	# Saved.
+	Game.cage = was.duplicate()
+	Game.pets = []
+	Taming.take_young("tame_boar")
+	Game.danced = {town.id: 3}
+	by.skills = ["second_leash"]
+	Game.pets = [Pets.make("war_dog", Game.rng, ["Odo"]), Pets.make("tame_wolf", Game.rng, ["Odo"])]
+	Game.pets[0].display_name = "Una"
+	Game.pets[1].display_name = "Dua"
+	by.set_gear("accessory", "")
+	_check(Game.lead_pet(by, 0) and not Game.lead_pet(Game.company[1], 0, true) and Game.lead_pet(by, 0, true), "a second leash, for whoever has learned it")
+	_check(by.pet.display_name == "Una" and by.second_pet.display_name == "Dua" and Game.strength_in_numbers() == Game.company.size() + 1, "two led: a fighter more, to a band")
+	var accessory: String = GameData.ARMORS.keys().filter(func(id): return GameData.item_slot(id) == "accessory")[0]
+	_check(not by.can_equip(accessory) and by.equip_block_reason(accessory).contains("Dua"), "and no accessory beside it: %s" % by.equip_block_reason(accessory))
+	var d: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	d["young"].append({"beast": {"kit_id": "wolf"}})
+	_check(Game.apply_save_dict(d) and Game.cage["beast"].display_name == beast.display_name and is_equal_approx(float(Game.cage["done"]), 3.5), "the cage, saved")
+	_check(Game.young.size() == 1 and Game.young[0]["beast"].raised and Game.danced == {town.id: 3}, "the young too, and what is no such beast left out")
+	by = Game.company[0]
+	_check(by.second_pet != null and by.second_pet.display_name == "Dua", "and the second leash")
+	var older: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	for key in ["cage", "young", "danced"]:
+		older.erase(key)
+	older["company"][0]["skill_pool"] = older["company"][0]["skill_pool"].filter(func(id): return GameData.skill_branch(id) != "handling")
+	_check(Game.apply_save_dict(older) and Game.cage.is_empty() and Game.young.is_empty() and Game.company[0].skill_pool.has("sic"), "an older save: an empty cage, and its hunter learns Handling")
+	Game.apply_save_dict(d)
+	town = Game.world.towns[town.id]
+	by = Game.company[0]
+	# The young: raised in forty days, never half wild.
+	Game.young[0]["done"] = Taming.YOUNG_DAYS - 0.5
+	Taming.daily(Game.day())
+	_check(Game.young.size() == 1, "not yet")
+	Taming.pass_time(1.0, false)
+	Taming.daily(Game.day())
+	_check(Game.young.is_empty() and Game.pets.size() == 1 and Pets.is_tamed(Game.pets[0]) and not Pets.half_wild(Game.pets[0]) and Game.pets[0].has_skill("faithful"), "grown, and Faithful")
+	var den := Lair.new()
+	den.kind = "wolf_den"
+	var found := range(400).filter(func(_i): return Taming.litter(den)).size()
+	_check(found > 100 and found < 180 and Game.young.all(func(y): return y["beast"].kit_id == "tame_wolf"), "a den has a whelp a third of the time (%d of 400)" % found)
+	den.kind = "bandit_camp"
+	_check(not range(50).any(func(_i): return Taming.litter(den)), "a camp of men has none")
+	Game.young = Game.young.slice(0, 1)
+	# Sold as they are.
+	var gold := Game.gold
+	var price := Taming.caged_price(town)
+	_check(price > 60 and Requests.carry_out("sell_wild", {"town": town.id, "id": Game.cage["beast"].display_name}) and Game.cage.is_empty() and Game.gold == gold + price, "a kennel buys it in its cage (%d gold)" % price)
+	_check(not Requests.carry_out("sell_wild", {"town": town.id, "id": "nobody"}), "and nothing that is not there")
+	# A battle brings one home.
+	Game.pending_battle = {"party_id": -1, "lair_id": -1, "event": true, "enemies": ["wolf"], "tier": 0, "loot": 0, "faction": "wolves", "party_name": "wolves"}
+	Game.finish_battle(GameData.Outcome.VICTORY, {"caught": wild}, false)
+	_check(not Game.cage.is_empty() and Game.cage["beast"].look_id == wild.look_id, "from the noose to the cage")
+	# The bear-leader's coin.
+	Game.danced = {}
+	gold = Game.gold
+	Game._dance(town)
+	_check(Game.gold == gold, "nobody pays to see it walk")
+	by.skills.append("dancing_bear")
+	Game._dance(town)
+	_check(Game.gold == gold + 24, "a city pays to see it dance")
+	Game._dance(town)
+	_check(Game.gold == gold + 24, "not twice in a week")
+	# A houndsman to hire, with a dog.
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
+	var hound := Combatant.create_recruit("houndsman", dice)
+	_check(hound.pet != null and hound.pet.kit_id == "war_dog" and hound.skill_pool.has("reads_the_pack") and hound.skill_pool.has("sic") and hound.pool_branches().size() == 4, "a houndsman joins with a war dog")
+	_check(GameData.background_weight("bear_leader", "city", "north") == 0 and GameData.background_weight("bear_leader", "city", "east") > 0, "bear-leaders walk the East and the South")
+	var band := Combatant.create("archer", dice, true)
+	_check(band.background_id == "hunter" and not band.branch_open("handling") and not band.skills.any(func(id): return GameData.skill_branch(id) == "handling"), "a band's hunter has no such skills")
+	# The windows.
+	town.recruits = [hound]
+	Game.kit.erase(Taming.POLE)
+	Game.gold = 10000
+	Taming.take_young("tame_boar")
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	hud.show_town(town)
+	hud.show_place(town, "tavern")
+	_check(_has_text(hud, "With %s" % hound.pet.display_name), "the tavern says who comes with a dog")
+	hud.show_place(town, "kennel")
+	_check(hud._modal_box.find_child("SellWild_0", true, false) != null and hud._modal_box.find_child("SellWild_1", true, false) != null, "the kennel would buy the caged one and the young")
+	(hud._modal_box.find_child("Offer_catch_pole", true, false) as Button).pressed.emit()
+	_check(Game.has_kit(Taming.POLE) and hud._modal_box.find_child("Offer_catch_pole", true, false) == null, "and sells the kit, once")
+	var audit := preload("res://tests/tooltip_audit.gd")
+	_check(audit.untipped(hud, "kennel").is_empty(), "every number of the page is explained")
+	hud.show_company(func(): pass)
+	_check(hud._modal_box.find_child("Caged", true, false) != null and hud._modal_box.find_child("Young_0", true, false) != null, "both on the Company screen")
+	_check(hud._modal_box.find_child("Slot_accessory", true, false).find_child("PetLine", true, false) != null, "and the second leash in the accessory slot")
+	(hud._modal_box.find_child("Slot_accessory", true, false).find_child("PetSheet", true, false) as Button).pressed.emit()
+	_check(_has_text(hud, "Dua") and hud._modal_box.find_child("PetWild", true, false) != null, "with a page of its own, which says it is half wild")
+	_check(audit.untipped(hud, "pet").is_empty(), "explained too")
+	(hud._modal_box.find_child("PetBack", true, false) as Button).pressed.emit()
+	(hud._modal_box.find_child("Slot_accessory", true, false).find_child("RestPet", true, false) as Button).pressed.emit()
+	_check(Game.company[0].second_pet == null and Game.company[0].pet != null, "Rest sends that one to the wagon")
+	(hud._modal_box.find_child("LeadPet_0", true, false) as Button).pressed.emit()
+	_check(Game.company[0].second_pet != null and Game.company[0].pet != null, "and Lead puts another on the free leash")
+	(hud._modal_box.find_child("LetGo", true, false) as Button).pressed.emit()
+	_check(Game.cage.is_empty() and hud._modal_box.find_child("Caged", true, false) == null, "the cage opened")
 	map.queue_free()
 
 

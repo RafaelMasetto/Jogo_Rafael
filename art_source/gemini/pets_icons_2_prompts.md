@@ -11,6 +11,8 @@ the arm it should be biting. Those three are painted again here, *Take the arm* 
 
 Cut with `tools/cut_icon_sheet.gd`, `--grid=2x2 --size=48`, as sheet A was.
 
+**Painted** (2026-12-24): cells 1, 2 and 4 hold and are used. Cell 3 is thrown away: the hand is off its arm, the axe's haft growing out of the sleeve (`icon_lessons.md`, 16).
+
 <!-- paint-style: dog icons again style -->
 > A sheet of 4 skill icons for a grim, low-fantasy mercenary game, arranged as an exact grid of 2 columns and 2 rows of equal square cells separated by thin near-black lines. Each cell is one small scene, centred, with a clear margin all round so nothing
 > touches the cell's edge but what comes in from it, on a plain, flat, very dark charcoal background. **Painted** style, as in the first two attached sheets (never pixel art): bold, simple silhouettes that read at a very small size (48 pixels), a dark outline
@@ -46,3 +48,24 @@ Cut with `tools/cut_icon_sheet.gd`, `--grid=2x2 --size=48`, as sheet A was.
 >    crosswise deep in the jaws**, the loose black lips folded over the mail, the two big lower teeth standing up in front of it, the upper ones out of sight inside the sleeve; beyond the muzzle, on the left, the gloved hand opening, the fingers spread, the
 >    axe just falling out of them, its head down. A thread of **blood red** runs from the corner of the mouth down over the iron spikes. The dog's small amber eye looks up along the arm at its owner, without anger. It must **not** look like: a dog with a bone or a stick, a
 >    snarling open mouth with nothing in it, an arm in front of a closed mouth, a severed arm (it goes on, whole, out of the right edge).
+
+## Nips to the bone, again
+
+Cell 11 of sheet C (`pets_icons_3_prompts.md`) has the war dog snapping **beside** a boot. Again, alone, in the way that worked for *Take the arm*: from close by, the leg level and straight through the jaws. Cut with `--grid=1x1 --size=48` into `nips_to_the_bone`.
+
+<!-- paint: art_source/gemini/pets_icons/nips_again.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/pets_icons/refs/bite_right.png; art_source/gemini/beasts/war_dog_design.jpeg | prefix: Create a large, high-resolution image, square 1:1, painted in exactly the same style as the first attached sheet. | note: one single icon. The boot must go through the jaws and come out on the other side -->
+> **One single skill icon** for a grim, low-fantasy mercenary game, filling a square picture: no grid, no other cells, no frame. One scene, centred, with a clear margin all round, so that nothing touches the picture's edge but what comes in from it, on a plain, flat, very dark
+> charcoal background. **Painted** style, as in the first attached sheet (never pixel art): bold, simple silhouettes that read at a very small size (48 pixels), a dark outline round each thing, detailed but restrained shading, a clear light side and shadow side, lit by warm
+> firelight from the upper left. Weathered, true to life; no text, no letters, no magical glow, no drawn lines for speed or pain.
+>
+> The second attached picture is there **for one thing only**: how a limb lies in a dog's jaws, a man's arm going in at one side of the mouth and coming out at the other. **This picture is built the same way**, with another dog, seen a little more from the side, and a leg in place of the
+> arm: no arm, no hand and no mastiff here. The third attached picture is a pixel-art figure of the dog of this picture, only to show what it looks like: paint it large and in full detail, never as pixels.
+>
+> **Nips to the bone** (accent: blood red). Close to the ground. The **war dog's head, its collar and one shoulder** come up from the bottom left corner and fill half the picture: a lean, rough-coated mongrel the colour of pale straw with a fox-red patch over one cheek, a long square muzzle with a
+> wiry beard, bushy brows, one ear standing and one folded over, a black studded leather collar with a knotted scrap of red rag. Its bright brown eye looks up sideways, sly and in earnest, ready to let go and be gone.
+>
+> **The leg of a man who is falling** comes in from the **right edge**, stretched out **level**, one straight unbroken line from right to left: first the grey wool of his trousers at the knee; then the shaft of a plain, soft, brown leather boot reaching to the calf; then **the ankle, lying crosswise deep in the
+> dog's wide-open jaws, as far back as the corner of the mouth**: the upper teeth over the leather, the lower teeth under it, the black lips folded round it, so that a hand's breadth of the boot is hidden in the mouth; and then, **out on the other side of the muzzle, at the left, the rest of the same boot**:
+> the heel, the flat thin sole turned toward us and the toe pointing up. It is one boot, whole, on one leg. The leather is dragged into hard folds toward the teeth and pierced; a thread of **blood red** runs from the corner of the mouth down through the pale beard and drips from the heel.
+>
+> It must **not** look like: an open mouth beside a boot or in front of it, a dog barking at a foot or sniffing it, two boots, a foot without a leg, a leg that stops at the mouth, a bone or a stick in the jaws, a modern boot with laces and a thick sole, a wolf, the mastiff, a dog playing with a shoe.

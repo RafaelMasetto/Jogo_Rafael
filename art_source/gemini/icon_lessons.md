@@ -153,8 +153,25 @@ from a hollow bone, a straight tube no longer than a finger, never a referee's r
 **The rule:** say what is **inside the mouth and hidden by it**: "the forearm lies crosswise in the wide-open jaws, as far back as the corner of the mouth; the upper teeth are over it, the lower under it, and a hand's breadth of the sleeve cannot be seen because the
 muzzle is round it". Then what the bite does: the sleeve pulled into folds, the arm dragged down.
 
+**And then the hand came off** (the repaint, 2026-12-24; the owner: "the hand isn't really connected to the arm"): the dog hanging from an arm that still held an axe came out with the sleeve ending in the axe's **haft** and the glove beside it, on
+nothing. In sheet C a bitten ankle came out again as a mouth **beside** a boot. **What worked** (the same sheet's fourth cell): seen **from close by**, the great head filling half the cell, the limb **level**, in from one edge, through the jaws and out on the
+other side in the same straight line, with its **open, empty** hand at its end. So: one limb, one straight line, told from the edge to the fingertips, the hand holding nothing. A bitten hand that also holds a weapon is two hard things in one cell.
+
 ## 17. "Breath shows" comes out of the ears
 
 **What happened** (the armourer's shop, 2026-12-24): "breath shows" in the cold was painted as two clouds, left and right of a man's neck.
 
 **The rule:** leave breath out unless it matters; then give it to **one** person, in **one** small thin wisp **straight in front of the lips**, and say that there is none anywhere else.
+
+## 18. Many small things on a sheet of pixels come out too fine
+
+**What happened** (the world map, 2026-12-24): the mountains, hills and grounds came on their grid of 256 pixels, but the sheets of **small, made things** (the fields, the West's stones, the East's trees and things) on pixels two or three times finer.
+
+**The rule:** say in the pixel style that **small things are made simpler, never finer** (a spoke is one whole pixel wide). If it happens anyway, do not ask from words again: shrink the sheet to the right grid by machine, attach **that** and ask for it to be
+drawn again by hand (`world_map/refs/`). The fields and the stones came back right at the first try.
+
+## 19. An animal is what its first line says it is for
+
+**What happened** (the war hog, 2026-12-24; the owner: "It resembles too much a giant pig bred for eating"): the prompt opened with "a farm boar that grew too big and too bad-tempered to be bacon", with a swinging belly and ears like cabbage leaves, and hung the war on it afterwards as iron caps and scars. Gemini painted the bacon.
+
+**The rule:** a fighting animal's **body** says that it fights: where the weight is, where the muscles show, how it stands just before it moves, where the eye looks. Gear, brands and scars only sign it. No joke about what else it could have been, and none of the soft words (belly, folds, floppy, creased) for a beast that should be feared.

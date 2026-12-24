@@ -35,6 +35,7 @@ If a sheet comes out soft: *"The same picture as true pixel art: exactly 256 big
 > **True pixel art, perfectly crisp.** The whole picture is **one small pixel picture, exactly 256 pixels wide and 256 pixels high, enlarged without any smoothing**: every one of its pixels is a big flat square of one colour, all the
 > same size, on one single grid. No soft edges, no blur, no glow, no gradients, no anti-aliasing, no shades between two neighbouring colours, no detail finer than one of those pixels, no JPEG smears. Shapes are placed by hand,
 > pixel by pixel, as a master of 16-bit strategy games would: clear planes of light and shade in three to five flat tones, texture made of deliberate small strokes, a dark outline one pixel thick only where a thing meets the background.
+> **Small things are made simpler, never finer**: a twig, a rope, a spoke, a rib, a rag is one whole such pixel wide; a wall is a few dark strokes, not every stone; leaves are clumps of pixels, never single leaves; what would need a smaller pixel is left out.
 
 <!-- paint-style: piece sheet -->
 > A sheet of separate pieces for the world map of a grim, low-fantasy mercenary game. **One view for all**: from above at an angle, as a bird sees the land it flies over; we see the front of each thing and a little of its top. **One light for all**:
@@ -537,7 +538,13 @@ The first try (`world_map/first/west_marks.jpeg`, 2026-12-24) has the right ston
 
 `world_map/east_trees`, 5x5, 25 pieces: `east_trees_1` to `east_trees_25`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/east_trees.png | attach: art_source/gemini/world_map/trees_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, view and light as the attached sheet. These are other plants: copy none of its pieces. | grid: 5x5 -->
+The first try (`world_map/first/east_trees.jpeg`, 2026-12-24) has the right pieces on pixels far finer than the other sheets'. It is asked for again as the fields were, which came back right.
+
+<!-- paint: art_source/gemini/world_map/east_trees.png | attach: art_source/gemini/world_map/refs/east_trees_256.png; art_source/gemini/world_map/west_trees.jpeg | prefix: Create a large, high-resolution image, square 1:1: the first attached picture drawn again as crisp, true pixel art. | grid: 5x5 | note: the East's trees AGAIN, on big pixels, as the fields were -->
+> **This sheet once more, on the right pixels.** The first attached picture shows the very pieces to paint, each in its cell, already at the right size of pixel but only shrunk by a machine: smeared, its small things lost. **Keep every piece, its
+> place, its outline, its size and its colours, and draw it again by hand on that same coarse grid**: 256 big square pixels across the whole picture, 51 to a cell, not one detail finer than such a pixel. What the smear has lost is drawn anew with a few
+> deliberate pixels, as its line below says. The second attached picture shows how crisp a finished sheet is: take only that from it, none of its pieces.
+>
 > [the true pixels above]
 >
 > [the piece sheet above]
@@ -561,7 +568,15 @@ The first try (`world_map/first/west_marks.jpeg`, 2026-12-24) has the right ston
 
 `world_map/east_marks`, 4x4, 16 pieces: `east_marks_1` to `east_marks_16`, left to right, top to bottom.
 
-<!-- paint: art_source/gemini/world_map/east_marks.png | attach: art_source/gemini/world_map/open_land_a.png | prefix: Create a large, high-resolution image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. It is another land: copy none of its pieces. | grid: 4x4 -->
+The first try (`world_map/first/east_marks.jpeg`, 2026-12-24) has the right pieces on pixels far finer than the other sheets'. It is asked for again as the fields were, which came back right.
+
+<!-- paint: art_source/gemini/world_map/east_marks.png | attach: art_source/gemini/world_map/refs/east_marks_256.png; art_source/gemini/world_map/west_marks.jpeg | prefix: Create a large, high-resolution image, square 1:1: the first attached picture drawn again as crisp, true pixel art. | grid: 4x4 | note: the East's things AGAIN, on big pixels, and no pink shadows -->
+> **This sheet once more, on the right pixels.** The first attached picture shows the very pieces to paint, each in its cell, already at the right size of pixel but only shrunk by a machine: smeared, its small things lost. **Keep every piece, its
+> place, its outline, its size and its colours, and draw it again by hand on that same coarse grid**: 256 big square pixels across the whole picture, 64 to a cell, not one detail finer than such a pixel. What the smear has lost is drawn anew with a few
+> deliberate pixels, as its line below says. The second attached picture shows how crisp a finished sheet is: take only that from it, none of its pieces.
+>
+> **No shadow falls on the magenta**: under the watch-tower, the wagon and the bones the background is the same flat #FF00FF as everywhere, with no pink or purple patch.
+>
 > [the true pixels above]
 >
 > [the piece sheet above]

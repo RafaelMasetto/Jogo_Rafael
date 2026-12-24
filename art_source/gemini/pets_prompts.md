@@ -354,18 +354,33 @@ war hog, a kinsman of the boar, a wolf is.
 
 ## 7. The war hog (`war_hog`)
 
-<!-- paint: art_source/gemini/beasts/war_hog_design.png | attach: art_source/gemini/beasts/wolf_grey.png | prefix: Create an image, 16:9. | note: the war hog's design: one big still; the wolf is there for the pixels only -->
+**The first try** (`beasts/first/war_hog_design.jpeg`, 2026-12-24) was painted as asked, a huge pink farm boar with a hanging belly and flap ears; the owner: "It doesn't look war like by nature. It resembles too much a giant pig bred for eating". So it is a breed of its own now, **made for battle
+over three hundred years**, and nothing on it is for the table. It is told from the wild boars, who are enemies, by its colours: black, one white band, a red mane.
+
+<!-- paint: art_source/gemini/beasts/war_hog_design.png | attach: art_source/gemini/beasts/wolf_grey.png | prefix: Create a large, high-resolution image, 16:9. | note: the war hog's design AGAIN, bred for war; one big still; the wolf is there for the pixels only -->
 
 > [the breed design above]
 >
-> The animal is **a war hog of the South: not a wild boar but a farm boar that grew too big and too bad-tempered to be bacon**, and was sold to soldiers. It is **a barrel laid on its side on four short thick legs**: longer than a man is tall, its back as high as a man's thigh, almost the same
-> height from shoulder to rump, the **belly swinging a hand above the ground**, small neat hooves that look too small for it. The head is enormous and **snub**, the face dished, the **snout short, broad and folded into deep wrinkles**, the jowls hanging; two **great soft ears like cabbage leaves flop
-> forward over its eyes**, so that it has to lift its head to look at anyone, and it is lifting it now, with one small, pale-lashed, intelligent blue eye showing. The hide is **almost bare**: thick, creased at the neck, the elbows and the hams like an old leather glove, crossed with old white scars,
-> a few stiff pale hairs along the spine and no more. The colour is a **dull rose-grey with big ink-black patches**, one over the shoulder, one over the rump and one round the hidden eye, and a **broad band of black tar smeared along its back** against the sun, dripped down the ribs in three places.
-> The tail is thin, with a kink rather than a curl, and a tuft. What belongs to it alone: **its two lower tusks are sawn short and capped with long iron points, each held by a rivet**, rusty at the base and bright at the tip; **a brand in the shape of a rising sun on its ham**; a brass ring through one ear.
-> Filthy to the knees, and quite sure of itself.
+> The animal is **a war hog of the South, a breed made for one thing: to break a line of shields**. For three hundred years the legions of the old empire kept the ones that charged and ate the ones that turned aside; this is what was left. Everything on it is **neck, shoulder and will**. Whoever sees
+> it knows at once that it was never meant for the table, and that it would like to be let go.
 >
-> It must not look like: a wild boar, a great boar or a razorback, all enemies in this game (no bristles, no crest, no hump, no long straight snout, no brown fur); a warthog; a rhinoceros or a hippopotamus; a cute pink piglet; a pig in plate armour; anything of the wolf in the attached picture.
+> **Its shape is a battering ram**: enormous in front, hard and spare behind. The **shoulders are the highest point of it, as high as a man's waist**, a great block of muscle under a shield of gristle as thick as a hand; the neck is as deep as the chest and runs into the head without a dent. From the
+> shoulders the back **falls in one straight slope** to narrow, sinewy quarters, and **the belly is tucked up tight like a hunting hound's**, with clear daylight under it: one sees the ribs' curve and the long muscles of the flank, **not one fold of fat anywhere**. The legs are **long for a hog, straight
+> and hard as fence posts**, the tendons standing out, the hooves black, split and sharp.
+>
+> **The head is a long straight wedge**, a third as long as the body, heavy as an anvil, the brow flat and scarred white from other hogs' tusks, ending in a small, hard, square snout; the jaw deep and corded with muscle. **The ears are small, pricked and torn**, laid half back. The eye is small, set high,
+> **amber and fixed**, looking straight ahead at something it has chosen. From the lower jaw stand **two long tusks, curving forward and up past the snout, each sheathed for half its length in a sharp iron point held by a rivet**, rust at the seam and bright at the tip; two short upper ones whet
+> against them.
+>
+> The hide is **short, tight, shining black bristle** like a blacking brush, close as a horse's coat, seamed with old scars, grey where they healed. Round the shoulders and down both forelegs goes **one broad clean band of bone white**, as if it had walked through a painted door: the mark of the breed, the first thing
+> one sees from afar. And from the brow over the neck to the withers stands **a mane cut square by its handlers, stiff as a scrubbing brush, a hand high, and dyed brick red**, like the crest of an old empire's helmet: that belongs to it alone. **A brand in the shape of a rising sun** on the near ham, a thick
+> brass ring through the edge of one ear, a short tasselled tail held straight out behind.
+>
+> **It stands as it stands before a charge**: the weight thrown forward over the braced forelegs, one forehoof just raking the ground, the hind legs set back and bent to drive, the head lowered until the tusks point at an enemy's knees, the lips drawn off the teeth at the corner. Quite silent. It waits
+> for a word.
+>
+> It must **not** look like: a farm pig, a sow or anything one would eat (no pink skin, no rolls or hanging belly, no jowls, no flap ears, no snub or dished face, no curly tail, no sleepy or friendly look); the wild boar, the great boar or the razorback, all enemies in this game (no brown or grey shaggy
+> coat, no mud plates, no wild crest: its mane is cut and dyed, its coat is short, and it wears the white band); a warthog; a rhinoceros or a bull; a pig in plate armour or with a saddle; a demon with glowing eyes; a cartoon; anything of the wolf in the attached picture.
 
 ## 8. The caracal (`caracal`)
 
@@ -401,7 +416,7 @@ Sixteen cells, four by four: each breed's two actions and its passive, and the k
 > - the **elkhound**: a square grey spitz, a sooty ruff like a muff, small pricked ears, a thick tail wound twice into a ring on its back, a birch-bark collar with a bronze bell;
 > - the **wolfhound**: enormously tall and thin, slate-blue brindle, wiry brows and beard, ears folded back, a hanging sabre of a tail, a collar of silver and green enamel;
 > - the **sheepdog**: a hill of ivory-white felted cords to the ground, no eyes seen, a big black nose, a collar of iron nails;
-> - the **war hog**: a long bare barrel of a farm boar, rose-grey with ink-black patches, flap ears over the eyes, short tusks capped with iron;
+> - the **war hog**: a lean, high-shouldered black hog bred for battle, one broad bone-white band over its shoulders and forelegs, a stiff mane cut square and dyed brick red from brow to withers, a long straight scarred head, small pricked torn ears, long tusks tipped with iron, a hard tucked-up belly and narrow quarters; never a pink farm pig;
 > - the **caracal**: a plain brick-red cat, white beneath, tall black-backed ears with long black tufts, a collar of turquoise beads.
 >
 > The 16 icons, left to right, top to bottom:
@@ -417,9 +432,10 @@ Sixteen cells, four by four: each breed's two actions and its passive, and the k
 > 7. **Watch over** (whoever strikes its friend is bitten; accent: cornflower blue). A wounded man in a **cornflower-blue** hood sits on the ground, seen from the front, whole, a bandage on his brow; behind and all round him, like a wall of snow, lies the sheepdog, its great blind head laid across his knees, black nose toward us.
 > 8. **Stand him off** (not a step nearer; accent: rust red). From the side: the sheepdog's head, low, comes in from the left edge, lips just lifted from teeth like chisels; at the right a big man in a kettle helmet and a **rust-red** jacket, whole, has stopped with one foot in the air and his axe forgotten at his side, leaning back.
 > 9. **Thick ruff** (the first wound is halved; accent: ivory). Very close: a sword's blade, come in from the upper right edge, stuck fast in a tangle of **ivory** felted cords as in a bale of wool, a few cut ends flying; one iron nail of the collar has notched the edge. No blood.
-> 10. **Shoulder a gap** (a hole in their line; accent: ink black against yellow shields). Seen from the front: three round **yellow** shields side by side with three helmets above them; the middle shield and its man are being heaved aside, falling against his neighbour, and between them comes the war hog's snub face and iron-tipped tusks.
-> 11. **Squeal** (beasts lose their nerve; accent: raw pink). The war hog's head from the front, eyes screwed shut under its flap ears, the mouth a great **raw-pink** square with the iron points either side; in the two upper corners, small, the hindquarters of a wolf and of a horse making off, tails between their legs. No drawn sound.
-> 12. **Lard** (no blow costs it AP; accent: butter cream). From behind and a little to one side: the war hog's vast rump with its sun-shaped brand and kinked tail, standing quite still, and a mace that comes in from the right edge sinking into a **cream** fold of its side as into a pillow. It is eating a turnip.
+> 10. **Shoulder a gap** (a hole in their line; accent: ink black against yellow shields). Seen from the front: three round **yellow** shields side by side with three helmets above them; the middle shield and its man are being heaved aside, falling against his neighbour, and between them comes the war hog's long black scarred head, low, its brick-red mane bristling, its iron-tipped tusks first.
+> 11. **Squeal** (beasts lose their nerve; accent: raw pink). The war hog's head from the front, small eyes burning, the torn ears laid flat, the red mane on end, the mouth a great **raw-pink** square with the iron points either side; in the two upper corners, small, the hindquarters of a wolf and of a horse making off, tails between their legs. No drawn sound.
+> 12. **Lard** (no blow costs it AP; accent: bone white). From the side, close: the war hog's great shoulder with its broad **bone-white** band, planted like a rock, the forelegs braced; an iron mace that comes in from the right edge has struck it full on the shoulder and springs back, its haft bent, one flange broken
+>    off and spinning away. The hog has not moved a hoof; only its amber eye has turned to see who that was. No fat, no folds: gristle and muscle.
 > 13. **Over their heads** (leaps over whoever is in the way; accent: turquoise). From the side, high in the cell: the caracal in mid-leap, long and curved, forelegs reaching down at the right, the **turquoise** collar bright; beneath it two helmeted heads look up, seen from behind, whole to the shoulders at the bottom edge.
 > 14. **Go for the hand** (an archer cannot shoot; accent: scarlet fletching). Close: a bare hand and forearm come in from the right edge, letting go of a bowstring; the caracal's paw, come in from the left, has it across the knuckles with four hooked claws; the arrow with its **scarlet** feathers drops, turning, in the air between.
 > 15. **Lies flat** (begins hidden beside cover; accent: pale green eyes). A dark rock on a patch of sand; along its foot, pressed so flat that it is nearly its shadow, the caracal, chin on the ground, only the two tufted ears and the long **pale-green** eyes giving it away.

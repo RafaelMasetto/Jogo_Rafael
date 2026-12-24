@@ -252,6 +252,8 @@ var debug_flasks := false
 ## and a piglet is being raised.
 var debug_cage := false
 var debug_cage_full := false
+## --bout=N (step 42f, with --open-place=fighting_pit): the pit's bout N (from 0) begins at once, with whoever may go in first.
+var debug_bout := -1
 ## --fortunes (step 42e, with --new-game): in every settlement something is being built and something has shut, for the window shots.
 var debug_fortunes := false
 ## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
@@ -434,6 +436,8 @@ func _ready() -> void:
 			debug_company_race = arg.get_slice("=", 1)
 		elif arg == "--flasks":
 			debug_flasks = true
+		elif arg.begins_with("--bout="):
+			debug_bout = int(arg.get_slice("=", 1))
 		elif arg == "--fortunes":
 			debug_fortunes = true
 		elif arg == "--cage" or arg == "--cage=full":
@@ -1021,6 +1025,8 @@ func give_debug_pets(who: Array, seed_value: int) -> void:
 ## Step 44d: who guards the camp while the others fight the battle at hand (Combatants; none once it is over), and whom the player left out the
 ## last time they chose, so that the next choice begins there (not saved).
 var staying: Array = []
+## Step 42f: the settlement whose fighting pit the company is still in when the map comes back from a bout (-1: none).
+var back_in_town := -1
 var left_out: Array = []
 
 
@@ -1420,6 +1426,8 @@ func visit_town(town: Town) -> void:
 		town.refresh_shops(rng, day(), WorldState.stage(time_days, glory))  # step 42b
 	if Facilities.has(town, "trophy_house") and not town.is_sacked(day()):
 		Trophies.refresh(town, day())  # step 42d
+	if Facilities.has(town, "fighting_pit") and not town.is_sacked(day()):
+		Pit.refresh(town, rng, day())  # step 42f
 	if Facilities.has(town, "merchants_hall") and not town.is_sacked(day()):
 		Goods.restock_hall(town, day())
 	if Facilities.has(town, "kennel") and not town.is_sacked(day()) and day() - town.kennel_day >= Pets.STOCK_DAYS:
@@ -4293,6 +4301,11 @@ func _they_hold(report: Dictionary, lair_id: int, party_id: int) -> void:
 ## (how many of the allies fell).
 ## "go_to_map" = false only in the automated tests.
 func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> void:
+	if pending_battle.has("bout"):  # step 42f
+		Pit.finish(outcome == GameData.Outcome.VICTORY, report.get("promoted", []))
+		if go_to_map:
+			get_tree().change_scene_to_file.call_deferred(WORLD_SCENE)
+		return
 	var items: Array = report.get("items", [])
 	var promoted: Array = report.get("promoted", [])
 	var injured: Array = report.get("injured", [])
@@ -4754,6 +4767,8 @@ func leave_to_menu() -> void:
 
 func clear_campaign() -> void:
 	world = null
+	back_in_town = -1
+	Pit.last_word = ""
 	staying = []
 	left_out = []
 	borrowed = false

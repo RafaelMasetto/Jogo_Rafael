@@ -32,7 +32,7 @@ param(
     [string]$Out = (Join-Path $env:TEMP "laminas_window_shots"),
     # Screen shapes to take (see above); all by default.
     [string[]]$Shapes = @(),
-    # Windows to take (menu, setup, menu_options, menu_load, map, map_snowfall, map_winter, map_autumn (31a), map_cart and encounter_cart (32b), town_trouble and quest_goods (32c), market_goods (32f), pause, options, save, company, company_misfit (whose armor fits whom), company_away, company_pet, pet, kennel, battle_pets (43a), cage, pet_wild, kennel_wild (43d), town_gate, pet_monster, event_beast (43e), town_fortunes (42e), muster, battle_own (44d), weaponsmith, bowyer (42b), levelup,
+    # Windows to take (menu, setup, menu_options, menu_load, map, map_snowfall, map_winter, map_autumn (31a), map_cart and encounter_cart (32b), town_trouble and quest_goods (32c), market_goods (32f), pause, options, save, company, company_misfit (whose armor fits whom), company_away, company_pet, pet, kennel, battle_pets (43a), cage, pet_wild, kennel_wild (43d), town_gate, pet_monster, event_beast (43e), town_fortunes (42e), town_pit, bout, bout_animals (42f), muster, battle_own (44d), weaponsmith, bowyer (42b), levelup,
     # talents, quest, journal, quest_none, relations, town, town_contracts, market, company_hungry (30b), contract_offer, contract_paid, contract_sign, contract_signed, contract_table, castle, quartermaster,
     # encounter, lair, game_over, event, event_tavern, event_page, event_challenge, event_desertion, event_return, event_old_face, event_hunt, event_peddler, event_result, event_supply (30f-2), battle, battle_mid, battle_close (34-0: close up), battle_night (34d), retreat; tip_standing, tip_glory, tip_stat, tip_battle: the longest tooltips, step 21f; tip_day: the day and the stage, 23a; tip_named: a named piece, 23c; tutorial_map, tutorial_warband, tutorial_signed, tutorial_won, tutorial_town, tutorial_contract: the tips, 39a; tutorial_event, tutorial_goods, tutorial_hurt, help, battle_help: 39c; battle_tip_strike, battle_tip_gear: 39b; setup_players, players, company_players, battle_players: 40a; join: 40d); all by default.
     [string[]]$Windows = @(),
@@ -86,6 +86,9 @@ $allWindows = @(
     @("town_gate", "", 3, @("--new-game", $world, "--pets=tame_spider,tame_wolf", "--open-town=city", "--show-tip=GateLine")),  # step 43e: who waits outside
     @("pet_monster", "", 3, @("--new-game", $world, "--pets=tame_great_boar:7", "--open-menu=pet")),
     @("event_beast", "", 3, @("--new-game", $world, "--pets=tame_wolf", "--event=town_lord_beast")),
+    @("town_pit", "", 3, @("--new-game", $world, "--pets=war_dog", "--open-town=city", "--open-place=fighting_pit")),  # step 42f
+    @("bout", "", 14, @("--new-game", $world, "--open-town=city", "--open-place=fighting_pit", "--bout=1")),
+    @("bout_animals", "", 14, @("--new-game", $world, "--pets=war_dog", "--open-town=city", "--open-place=fighting_pit", "--bout=3")),
     @("town_fortunes", "", 3, @("--new-game", $world, "--fortunes", "--open-town=city", "--show-tip=Wealth")),  # step 42e: being built, and shut
     @("battle_pets", "res://scenes/battle.tscn", 14, @("--seed=5", "--pets=war_dog,bull_mastiff,war_dog", "--autoplay-rounds=2")),
     @("muster", "", 3, @("--new-game", $world, "--company-size=14", "--pets=war_dog,bull_mastiff", "--open-menu=muster:bandits")),  # step 44d: who fights

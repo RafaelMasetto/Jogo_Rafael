@@ -184,7 +184,9 @@ func _ready() -> void:
 		record = BattleRecord.new()
 		record.start = BattleRecord.take(rng.seed, campaign)
 
-	if campaign:
+	if campaign and Game.pending_battle.has("bout"):
+		_open_bout(Game.pending_battle["bout"])  # step 42f
+	elif campaign:
 		var ours: Array = Game.going()  # step 44d: without those who guard the camp
 		var there: int = ours.size() + ours.reduce(func(n, m): return n + m.animals().size(), 0) + (Game.pending_battle.get("allies", []) as Array).size() \
 			+ (Game.pending_battle["enemies"] as Array).size()
@@ -301,6 +303,8 @@ func _ready() -> void:
 		if u.is_company():
 			_player_roster.append(u.data)
 	_player_start = _player_roster.size()
+	if bout != null:
+		bout.let_in()  # step 42f
 	if camp != null:  # step 36d
 		hud.log_message("[color=#e0b060]%s[/color]" % (tr("The company is caught asleep round its fire.") if camp.down().any(func(u): return u.team == GameData.TEAM_PLAYER) \
 			else tr("The garrison is asleep round its fire.") if not camp.down().is_empty() else tr("The watch saw them coming: the fire is kicked out, and the company stands ready in the dark.")))
@@ -310,6 +314,21 @@ func _ready() -> void:
 		_begin_placing()
 		return
 	_begin_fight()
+
+
+## Step 42f: a bout in the fighting pit (null: any other battle).
+var bout: BattlePit = null
+
+
+func _open_bout(what: Dictionary) -> void:
+	bout = BattlePit.new(self, what)
+	_build_scene("pit")
+	bout.bring_in(Game.going()[0])
+	_enemy_roster = [Pit.foe_from(what["foe"])]
+	bout.bring_foe(_enemy_roster[0])
+	bout.draw_crowd(rng.seed)
+	hud.begin_bout()
+	hud.log_message("[color=#e0b060]%s[/color]" % tr("A bout against %s. The edges are blunted: whoever falls, loses their nerve or gives up has lost, and nobody dies of it.") % _enemy_roster[0].display_name)
 
 
 ## The first round, after whatever comes before it.
@@ -570,10 +589,10 @@ func _debug_fighters() -> int:
 
 ## "fighters": how many will stand on the board, for its size (step 44b).
 func _build_scene(terrain_kind: String, fighters := 0) -> void:
-	map_size = BattleGrid.size_for(fighters, Vector2i(MAP_W, MAP_H))
+	map_size = BattleGrid.size_for(fighters, Vector2i(MAP_W, MAP_H)) if bout == null else BattlePit.BOARD
 	_set_trait_place(terrain_kind)
-	fog = not Game.debug_no_fog  # step 34a
-	battle_hour = Game.hour() if campaign else Game.debug_battle_hour  # step 34d
+	fog = not Game.debug_no_fog and bout == null  # step 34a (step 42f: everybody sees everything in a ring, torches at night)
+	battle_hour = 12 if bout != null else Game.hour() if campaign else Game.debug_battle_hour  # step 34d
 	garrison = terrain_kind == "lair"  # step 34c: a lair's garrison holds its ground at first
 	board_clip = Control.new()
 	board_clip.clip_contents = true
@@ -4699,7 +4718,7 @@ func _roll_head(attacker: BattleUnit, target: BattleUnit, action := "") -> bool:
 ## nor an object.
 func injury_chance(target: BattleUnit, dmg: int) -> float:
 	var d := target.data
-	if d.is_object() or d.has_trait("undead") or d.max_hp <= 0:
+	if bout != null or d.is_object() or d.has_trait("undead") or d.max_hp <= 0:  # (step 42f: blunted edges)
 		return 0.0
 	var share := float(dmg) / float(d.max_hp)
 	if d.body_type() == "beast":
@@ -4735,7 +4754,7 @@ static func scar_for(kind: String, head: bool) -> String:
 ## part hit: not a beast, the undead nor an object, nor one already carrying that scar. Returns true if it did.
 func _scar(attacker: BattleUnit, target: BattleUnit, dmg: int, head: bool, action := "") -> bool:
 	var d := target.data
-	if d.is_object() or d.has_trait("undead") or d.body_type() == "beast" or d.max_hp <= 0:
+	if bout != null or d.is_object() or d.has_trait("undead") or d.body_type() == "beast" or d.max_hp <= 0:
 		return false
 	if float(dmg) / float(d.max_hp) < GameData.INJURY_SURE_AT or force_scar == "no":
 		return false
@@ -5616,7 +5635,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 			if target.data.hp <= 0:
 				target.flash()  # otherwise play_hurt(true) flashes it
 		if target.data.hp <= 0:
-			_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
+			_float_text(target, _killed_word(target), Color(1.0, 0.3, 0.25), 26.0)
 			hud.log_message("%s [color=#ff8a70]%s[/color]" % [whom, tr("is down!")])
 			await _kill_unit(target, attacker, attack_kind(attacker, action))
 			if action == "make_an_example":
@@ -6126,6 +6145,10 @@ func _kill_unit(u: BattleUnit, killer: BattleUnit = null, kind := "") -> void:
 	mech.handler_fell(u, killer)  # step 43a
 
 
+func _killed_word(u: BattleUnit) -> String:
+	return Loc.tg("Killed!", u.data.is_female()) if bout == null else tr("Down!")  # step 42f
+
+
 ## A fleeing unit that reached its own edge leaves the battle (alive).
 func escape(u: BattleUnit) -> void:
 	units.erase(u)
@@ -6145,6 +6168,9 @@ func _retreat() -> void:
 	grid.clear_highlights()
 	grid.set_hover(Vector2i(-1, -1), [])
 	hud.set_tooltip("")
+	if bout != null:  # step 42f: the bell, and no blow after it
+		_check_battle_end()
+		return
 	hud.log_message("[color=#e0b060]%s[/color]" % tr("The company beats a retreat!"))
 	var used: Array = []
 	for u in units.duplicate():
@@ -7654,7 +7680,7 @@ func _shield_wound(u: BattleUnit, target: BattleUnit, dmg: int) -> void:
 		_add_deed(u.data, "kills", 1)
 		if u.is_company():
 			_add_xp(u.data, GameData.XP_PER_KILL)
-		_float_text(target, Loc.tg("Killed!", target.data.is_female()), Color(1.0, 0.3, 0.25), 26.0)
+		_float_text(target, _killed_word(target), Color(1.0, 0.3, 0.25), 26.0)
 		hud.log_message("%s [color=#ff8a70]%s[/color]" % [_name_bb(target), tr("is down!")])
 		await _kill_unit(target, u, "blunt")
 		return
@@ -7819,7 +7845,7 @@ func _count_team(team: int) -> int:
 func company_fighting() -> int:
 	var n := 0
 	for u in units:
-		if u.is_company() and not u.is_animal() and u.is_alive() and not u.is_fleeing() and not u.cocooned:  # step 38a: all in cocoons, the fight is lost (step 43a: nor do animals hold a field)
+		if u.is_company() and (bout != null or not u.is_animal()) and u.is_alive() and not u.is_fleeing() and not u.cocooned:  # step 38a: all in cocoons, the fight is lost (step 43a: nor do animals hold a field)
 			n += 1
 	return n
 
@@ -7906,6 +7932,9 @@ func _check_battle_end() -> bool:
 	_keep_wear()  # step 20a-1
 	_give_back_thrown()  # step 23h-3
 	_covered_by_allies = _outcome == GameData.Outcome.RETREAT and survivors == 0
+	if bout != null:
+		_end_bout()  # step 42f
+		return true
 
 	# The fallen may have survived, wounded (the chance depends on who held the field).
 	var fates: Array = []
@@ -8055,6 +8084,60 @@ func _check_battle_end() -> bool:
 	elif Game.quit_on_end:
 		get_tree().create_timer(0.5, true, false, true).timeout.connect(get_tree().quit)
 	return true
+
+
+## Step 42f: the end of a bout: whoever fell gets up with 1 Health; the deeds' XP, and the victory's for a win; the wager is the campaign's (Pit.finish).
+func _end_bout() -> void:
+	var won := _outcome == GameData.Outcome.VICTORY
+	var ours: BattleUnit = null
+	var foe: BattleUnit = null
+	for u in numbered:
+		if is_instance_valid(u) and u.team == GameData.TEAM_ENEMY and foe == null:
+			foe = u
+		elif is_instance_valid(u) and u.is_company() and u.is_animal() == (bout.animal > 0):
+			ours = u
+	var fell := foe if won else ours
+	var how := tr("%s gives up the bout in round %d.") if _retreating else tr("%s is down in round %d, and gets up again with a sore head.") if fell.data.hp <= 0 \
+		else tr("%s has had enough in round %d, and climbs out of the ring.")
+	for u in [ours, foe]:
+		u.data.hp = maxi(1, u.data.hp)
+	for c in _player_roster:
+		c.at_heel = false
+		c.second_at_heel = false
+	if won:
+		_add_xp(ours.data, GameData.XP_VICTORY)
+	ours.data.add_practice(_practice.get(ours.data, {}))
+	var rows: Array = []
+	var after := ""
+	for u in [ours, foe]:
+		var deeds := deeds_of(u.data)
+		var xp_text := "—"
+		if u == ours:
+			var gained := int(_xp.get(u.data, 0))
+			if u.is_animal() and u.handler.data.has_skill("raised_by_hand"):
+				gained = roundi(gained * GameData.HAND_RAISED_XP)
+			xp_text = "+%d" % (gained if u.is_animal() else u.data.xp_with_bonus(gained))
+			if u.data.gain_xp(gained, rng) > 0:
+				xp_text += " ▲"
+				_promoted.append(u.data.display_name)
+				after = Players.level_ups_text([[u.data, tr("%s (level %d)") % [u.data.display_name, u.data.level]]])
+		rows.append([u.data.display_name, deeds["dealt"], 0, deeds["taken"], xp_text, u != fell])  # (nobody is killed)
+	var what: Dictionary = Game.pending_battle["bout"]
+	after = ((tr("The wager: %d gold won, and the %d staked come back.") % [int(what.get("prize", 0)), int(what.get("stake", 0))] if won \
+		else tr("The wager of %d gold is lost.") % int(what.get("stake", 0))) + "\n\n" + after).strip_edges()
+	_note_print()
+	if record != null and replay == null and not autoplay and DisplayServer.get_name() != "headless" and Game.screenshot_path == "":
+		record.write(BattleRecord.LAST_PATH)
+	hud.refresh()
+	hud.show_end(tr("The bout is won!") if won else tr("The bout is lost"), won, how % [fell.data.display_name, round_number],
+		tr("Back to the waiting screen") if link != null and not link.hosting else tr("Back to the pit"), rows, after)
+	print("RESULT: %s | bout | rounds=%d" % ["VICTORY" if won else "DEFEAT", round_number])
+	if autoplay and replay == null and not debug_stay:
+		get_tree().create_timer(1.0).timeout.connect(_on_restart_requested)
+
+
+## Tests and tools/pit_sim.tscn: a bout played by itself stays open at its end.
+var debug_stay := false
 
 
 ## Allies who came through the fight alive (still on the field or fled).

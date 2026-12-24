@@ -409,10 +409,17 @@ func _test_played_again(name: String) -> void:
 	Bot.set_up(name, 20 + place)
 	Engine.time_scale = 40.0 if place % 2 == 0 else 200.0
 	BattleSettings.auto_end_turn = place % 2 == 0
-	var b: Battle = await Bot.play(self, 7 + place, 2)
+	var bout: bool = Bot.BATTLES[name].has("bout")  # step 42f: two fighters only, so more rounds, and fewer orders
+	var b: Battle = await Bot.play(self, 7 + place, 9 if bout else 2)
 	var record: Dictionary = JSON.parse_string(JSON.stringify(b.record.to_dict(), "", false, true))
 	_check(b.state == Battle.State.ENDED and b.stale_fog == 0, "%s: played to its end, the fog never found out of date on a frame (%d)" % [name, b.stale_fog])
-	_check(b.record.orders.size() > 8 and b.record.prints.size() > 8, "%s: %d orders and %d turns written down" % [name, b.record.orders.size(), b.record.prints.size()])
+	_check(b.record.orders.size() > (4 if bout else 8) and b.record.prints.size() > (4 if bout else 8), "%s: %d orders and %d turns written down" % [name, b.record.orders.size(), b.record.prints.size()])
+	if bout:
+		_check(BattleRecord.can_start(record["start"].duplicate(true)), "%s: another PC takes it" % name)
+		for broken in [["foe", null], ["foe", {"display_name": "X"}], ["animal", "pet"], ["animal", 2]]:
+			var start: Dictionary = record["start"].duplicate(true)
+			start["battle"]["bout"][broken[0]] = broken[1]
+			_check(not BattleRecord.can_start(start), "%s: but not with a broken %s" % [name, broken[0]])
 	for o in b.record.orders:
 		_kinds[o["do"]] = true
 	await _again(name, record, 200.0 if place % 2 == 0 else 40.0, b, place % 2 == 1)
@@ -641,10 +648,11 @@ func _test_only_looking() -> void:
 	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
 	add_child(map)
 	var hud: WorldHUD = map.hud
-	town.facilities = ["surgeon", "weaponsmith", "kennel", "church", "bathhouse", "alchemist", "trophy_house", "merchants_hall", "goldsmith", "stables", "training_ground"]
+	town.facilities = ["surgeon", "weaponsmith", "kennel", "church", "bathhouse", "alchemist", "trophy_house", "merchants_hall", "goldsmith", "stables", "training_ground", "fighting_pit"]
 	Comforts.remember("Old Tom")  # steps 42c and 42d: something to do in each
 	Trophies.refresh(town, Game.day())
 	Goods.restock_hall(town, Game.day())
+	Pit.refresh(town, Game.rng, Game.day())  # step 42f
 	Game.goods = {str(town.orders[0]["id"]): int(town.orders[0]["n"]) + 1, "silver_spoons": 1, "salt": 1, "venom_gland": 1}
 	Game.company[0].gain_xp(1000, Game.rng)
 	Game.company[0].learn_as_kit(Game.rng)
@@ -656,7 +664,7 @@ func _test_only_looking() -> void:
 		"weaponsmith": func(): hud.show_place(town, "weaponsmith"), "kennel": func(): hud.show_place(town, "kennel"),  # steps 42b, 43a
 		"church": func(): hud.show_place(town, "church"), "bathhouse": func(): hud.show_place(town, "bathhouse"), "alchemist": func(): hud.show_place(town, "alchemist"),
 		"trophy_house": func(): hud.show_place(town, "trophy_house"), "merchants_hall": func(): hud.show_place(town, "merchants_hall"), "goldsmith": func(): hud.show_place(town, "goldsmith"),
-		"stables": func(): hud.show_place(town, "stables"), "training_ground": func(): hud.show_place(town, "training_ground"),
+		"stables": func(): hud.show_place(town, "stables"), "training_ground": func(): hud.show_place(town, "training_ground"), "fighting_pit": func(): hud.show_place(town, "fighting_pit"),
 		"market": func(): hud.show_market(town), "company": func(): map.open_company(),
 		"wounded": func(): hud.show_company(map.close_company, 1), "skills": func(): hud.show_company(map.close_company, 1, true),
 		"journal": func(): map.open_quest(), "relations": func(): map.open_relations(), "watch": func(): map.toggle_watch(), "menu": func(): map.open_pause_menu()}

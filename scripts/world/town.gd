@@ -47,6 +47,10 @@ var find := ""
 var shops := {}
 ## Step 42c: the last day the company gave alms here (0: never).
 var alms_day := 0
+## Step 42f: the fighting pit's bouts (Pit) [{"foe", "animal", "done"}], the day they were laid out, and who of the company went in on which day {name: day}.
+var bouts: Array = []
+var pit_day := -100
+var pit_fought := {}
 ## Step 42d: the trophy house's orders (Trophies), and since when; what the merchants' hall has for sale (Goods.restock_hall), {id: loads}, and since when.
 var orders: Array = []
 var orders_day := 0
@@ -386,6 +390,9 @@ func to_dict() -> Dictionary:
 		"find": find,  # step 42b (save version 70)
 		"shops": shops.duplicate(true),
 		"alms_day": alms_day,  # step 42c (save version 73)
+		"bouts": Pit.to_list(bouts),  # step 42f (save version 78)
+		"pit_day": pit_day,
+		"pit_fought": pit_fought.duplicate(),
 		"orders": orders.duplicate(true),  # step 42d (save version 74)
 		"orders_day": orders_day,
 		"hall": hall.duplicate(),
@@ -446,6 +453,9 @@ static func from_dict(d: Dictionary) -> Town:
 	t.find = str(d.get("find", ""))
 	t.shops = _shops_from(d.get("shops"))
 	t.alms_day = int(d.get("alms_day", 0))
+	t.bouts = Pit.from_list(d.get("bouts"))  # step 42f
+	t.pit_day = int(d.get("pit_day", -100))
+	t.pit_fought = Pit.clean_fought(d.get("pit_fought"))
 	t.orders = Trophies.clean(d.get("orders"))  # step 42d
 	t.orders_day = int(d.get("orders_day", 0))
 	t.hall = Goods.clean(d.get("hall"))

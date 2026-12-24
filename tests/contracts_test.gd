@@ -84,6 +84,7 @@ func _ready() -> void:
 	_test_arms_shops()  # step 42b
 	_test_body_and_soul()  # step 42c
 	_test_money_and_training()  # step 42d
+	await _test_fighting_pit()  # step 42f
 	_test_giver_talks()
 	_test_signing()
 	_test_deal_labels()
@@ -3637,7 +3638,7 @@ func _test_fortunes() -> void:
 	var shut := hud._modal_box.find_child("Shut_bathhouse", true, false) as Button
 	_check(built != null and built.disabled and (built.find_child("Status", true, false) as Label).text.contains(str(Game.day() + 9)), "what is being built, with its day")
 	_check(shut != null and shut.disabled and shut.tooltip_text.contains("shutters"), "what has shut, and why: %s" % shut.tooltip_text)
-	_check(hud._modal_box.find_child("Shut_fighting_pit", true, false) == null, "nothing of what is not in the game yet")
+	_check(hud._modal_box.find_child("Shut_fighting_pit", true, false) != null, "and the pit that shut too")
 	var wealth := hud._modal_box.find_child("Wealth", true, false) as Label
 	_check(wealth.text.contains("rising") and wealth.tooltip_text.contains("+6") and wealth.tooltip_text.contains("-2"), "its wealth, where it goes and why")
 	_check(preload("res://tests/tooltip_audit.gd").untipped(hud, "town").is_empty(), "every number explained")
@@ -3669,7 +3670,7 @@ func _test_town_pages() -> void:
 	map.modal_open = true
 	hud.show_town(town)
 	var tiles := hud._modal_box.find_child("Places", true, false).get_children().map(func(b): return str(b.name))
-	_check(tiles == ["Place_tavern", "Place_inn", "Place_market", "Place_smith", "Place_surgeon"], "a city's tiles, and none for what is not built yet: %s" % [tiles])
+	_check(tiles == ["Place_tavern", "Place_inn", "Place_market", "Place_smith", "Place_surgeon", "Place_fighting_pit"], "a city's tiles: %s" % [tiles])
 	_check(hud._modal_box.find_child("Wealth", true, false).text.contains(Facilities.wealth_name(town)), "its wealth")
 	var words := func(id: String) -> String: return hud._modal_box.find_child("Place_" + id, true, false).find_child("Status", true, false).text
 	_check(words.call("tavern") == ("%d looking for work" % town.recruits.size()) and words.call("market") == "%d items" % town.market.size()
@@ -3767,6 +3768,122 @@ func _test_camp_followers() -> void:
 
 ## Step 42b: the arms shops: whose trade each piece is, what each lays out by the settlement's wealth, buying and selling there, the market's rare find,
 ## the save, a sack, and their windows.
+## Step 42f: the pit: who waits there, the odds, who may go in, the wager, and two bouts played to their end: a person's and a dog's.
+func _test_fighting_pit() -> void:
+	var town := _start(4206)
+	town.kind = "city"
+	town.wealth = Facilities.Wealth.WELL_OFF
+	town.facilities = ["fighting_pit"]
+	town.bouts = []
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 11
+	var dog := Pets.make("war_dog", dice)
+	var ant := Pets.make("tame_ant", dice)
+	Game.company[0].pet = dog
+	Game.company[1].pet = ant
+	Game.visit_town(town)
+	_check(town.bouts.map(func(b): return b["animal"]) == [false, false, false, true, true], "three bouts for people, two for animals")
+	_check(town.bouts.all(func(b): return b["done"] == "" and b["foe"].hp == b["foe"].max_hp and Pets.is_pet(b["foe"]) == b["animal"] and not Pets.is_monster(b["foe"].kit_id)), "everybody whole, and no monsters")
+	var laid: Array = town.bouts
+	Pit.refresh(town, dice, Game.day() + Pit.DAYS - 1)
+	_check(town.bouts == laid, "the same ones for some days")
+	var back := Town.from_dict(JSON.parse_string(JSON.stringify(town.to_dict())))
+	_check(back.bouts.size() == 5 and range(5).all(func(i): return back.bouts[i]["foe"].display_name == laid[i]["foe"].display_name and back.bouts[i]["foe"].skills == laid[i]["foe"].skills and back.bouts[i]["foe"].equipment == laid[i]["foe"].equipment and back.bouts[i]["animal"] == laid[i]["animal"]), "saved as they are")
+	for level in range(1, 14):
+		for i in 4:
+			var f := Pit.fighter(level, dice)
+			_check(f.level == level or (level == 1 and f.level == 2), "of that level: %d" % f.level)  # (some are born at 2)
+			_check(not f.weapon()["ranged"] and not GameData.is_thrown(f.gear("left_hand")) and not f.is_beast(), "a fighter of level %d: %s" % [level, f.full_title()])
+	# The odds: each other's opposite, worse when hurt, and the house always keeps something.
+	var a := Pit.fighter(4, dice)
+	var b := Pit.fighter(4, dice)
+	var strong := Pit.fighter(11, dice)
+	_check(absf(Pit.chance(a, b) + Pit.chance(b, a) - 1.0) < 0.001 and is_equal_approx(Pit.chance(a, a), 0.5), "one's chance is what the other's leaves")
+	_check(Pit.chance(strong, a) > 0.6 and Pit.prize(strong, a, 100) < Pit.prize(a, strong, 100), "the stronger is believed in, and pays less")
+	var p := Pit.chance(a, b)
+	_check(p * Pit.pays(a, b) < (1.0 - p) or Pit.pays(a, b) == Pit.PAYS.x, "the house keeps its share")
+	a.hp = roundi(a.max_hp * 0.5)
+	_check(Pit.chance(a, b) < p, "a hurt fighter is worth less")
+	# Who may go in.
+	var m: Combatant = Game.company[0]
+	_check(Pit.ours() == Game.company + [dog, ant] and Pit.block_reason(town, laid[0], m) == "" and Pit.block_reason(town, laid[3], dog) == "", "people and their animals")
+	_check(Pit.block_reason(town, laid[3], m) != "" and Pit.block_reason(town, laid[0], dog) != "" and Pit.block_reason(town, laid[3], ant).contains("ring"), "each against their like, and no monsters")
+	m.hp = floori(m.max_hp * 0.4)
+	_check(Pit.block_reason(town, laid[0], m).contains("hurt") and not Pit.start(town, 0, m, 0), "nobody badly hurt")
+	m.hp = m.max_hp
+	Game.gold = Pit.stake(town, 0) - 1
+	_check(not Pit.start(town, 0, m, 0) and Game.pending_battle.is_empty(), "nor without the gold")
+	Game.gold = 1000
+	# The page.
+	var map: WorldMap = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	var hud: WorldHUD = map.hud
+	Pit.picked = m
+	Pit.bet = Pit.Bet.MIDDLE
+	hud.show_place(town, "fighting_pit")
+	var fight := hud._modal_box.find_child("Offer_bout_0", true, false) as Button
+	_check(fight != null and not fight.disabled and (hud._modal_box.find_child("Offer_bout_3", true, false) as Button).disabled, "a person may take a person's bout only")
+	_check(fight.tooltip_text.contains("%d%%" % roundi(Pit.chance(m, laid[0]["foe"]) * 100.0)), "the odds are explained")
+	_check(preload("res://tests/tooltip_audit.gd").untipped(hud, "place").is_empty(), "every number explained: %s" % [preload("res://tests/tooltip_audit.gd").untipped(hud, "place")])
+	(hud._modal_box.find_child("Pick_%d" % Game.company.size(), true, false) as Button).pressed.emit()
+	_check(Pit.picked == dog and not (hud._modal_box.find_child("Offer_bout_3", true, false) as Button).disabled and (hud._modal_box.find_child("Offer_bout_0", true, false) as Button).disabled, "the dog picked: the beasts' bouts")
+	(hud._modal_box.find_child("Stake_2", true, false) as Button).pressed.emit()
+	_check(Pit.bet == Pit.Bet.HIGH, "another wager")
+	map.queue_free()
+	await get_tree().process_frame
+	# The bouts themselves, by the AI on both sides.
+	Game.autoplay = true
+	Game.debug_fast = true
+	Engine.time_scale = 60.0
+	for case in [[0, m, 0], [3, dog, 1]]:
+		var who: Combatant = case[1]
+		var gold := Game.gold
+		var stake := Pit.stake(town, 2)
+		var prize := Pit.prize(who, laid[case[0]]["foe"], stake)
+		var size := Game.company.size()
+		_check(Pit.start(town, case[0], who, 2) and Game.gold == gold - stake and Game.going() == [m], "in they go: %s" % who.display_name)
+		var battle: Battle = load(Game.BATTLE_SCENE).instantiate()
+		battle.debug_stay = true
+		battle.force_injury = "yes"
+		battle.force_scar = "yes"
+		add_child(battle)
+		_check(battle.units.size() == 2 and battle.units.any(func(u): return u.data == who) and battle.units.all(func(u): return battle.grid.is_walkable(u.cell)), "one against one, on the sand")
+		_check(battle.units.all(func(u): return u.on_leash().is_empty()) and not battle.fog, "no animal beside a person, and everybody sees")
+		var began := Time.get_ticks_msec()
+		while battle.state != Battle.State.ENDED and Time.get_ticks_msec() - began < 60000:
+			await get_tree().process_frame
+		var won := battle._outcome == GameData.Outcome.VICTORY
+		_check(battle.state == Battle.State.ENDED and who.hp >= 1 and m.hp >= 1 and who.injuries.is_empty() and who.scars.is_empty() and battle._enemy_roster[0].hp >= 1, "over, and nobody dead, injured or scarred")
+		Game.finish_battle(battle._outcome, {}, false)
+		_check(Game.gold == (gold + prize if won else gold - stake) and laid[case[0]]["done"] == ("won" if won else "lost") and Game.company.size() == size and Game.staying.is_empty(), "the wager settled")
+		_check(Game.pending_battle.is_empty() and Game.back_in_town == town.id and m.pet == dog and Pit.last_word.contains(who.display_name), "back at the pit, the dog on its leash")
+		who.hp = who.max_hp
+		_check(Pit.block_reason(town, laid[case[0]], who) != "" and Pit.block_reason(town, laid[case[0] + 1], who).contains("today"), "that bout is fought, and once a day for each")
+		battle.queue_free()
+		await get_tree().process_frame
+	# Giving up.
+	Game.autoplay = false
+	town.pit_fought = {}
+	Pit.start(town, 1, m, 0)
+	var last: Battle = load(Game.BATTLE_SCENE).instantiate()
+	last.debug_stay = true
+	add_child(last)
+	last._retreat()
+	_check(last.state == Battle.State.ENDED and last._outcome != GameData.Outcome.VICTORY and last.hud._btn_retreat.text == "Give up", "giving up loses the bout")
+	Game.finish_battle(last._outcome, {}, false)
+	_check(laid[1]["done"] == "lost", "... and the wager")
+	last.queue_free()
+	await get_tree().process_frame
+	# The map opens on the pit's page again.
+	map = load(Game.WORLD_SCENE).instantiate()
+	add_child(map)
+	_check(map.hud.place_open == "fighting_pit" and map.modal_open and Game.back_in_town == -1 and map.hud._modal_box.find_child("LastBout", true, false) != null, "back in the pit, with the word of the bout")
+	map.queue_free()
+	await get_tree().process_frame
+	Game.debug_fast = false
+	Engine.time_scale = 1.0
+
+
 ## Step 42d: the trophy house, the merchants' hall, the goldsmith, the stables and the training ground.
 func _test_money_and_training() -> void:
 	var town := _start(4204)

@@ -250,6 +250,9 @@ func status(id: String) -> String:
 		"training_ground":
 			var lag := Game.company.filter(func(m): return Training.block_reason(m) == "").size()
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("Could train here: %d") % lag if lag > 0 else tr("Nobody lags behind")
+		"fighting_pit":  # step 42f
+			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("Bouts to fight: %d") % Pit.bouts_open(town).size() if not Pit.bouts_open(town).is_empty() \
+				else tr("New bouts on day %d") % (town.pit_day + Pit.DAYS)
 		"bathhouse":
 			return tr("Sacked: until day %d") % town.sacked_until if shut else tr("Everybody is clean") if Comforts.bath_wait() > 0 else tr("An evening: %d gold") % Comforts.bath_price(town)
 		"surgeon":
@@ -371,6 +374,8 @@ func page(id: String) -> void:
 			_stables()
 		"training_ground":
 			_training_ground()
+		"fighting_pit":  # step 42f
+			_fighting_pit()
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -836,6 +841,95 @@ func _training_ground() -> void:
 		_offer("anew_%d" % Game.company.find(m), m.display_name, tr("Forgets: %s.") % m.skill_names(), head.tooltip_text, tr("Forget (%d gold)") % Training.anew_price(town, m), Training.anew_price(town, m), "", func():
 			if Training.learn_anew(town, who):
 				hud.show_place(town, "training_ground"), UIStyle.portrait(PixelArt.unit_texture(m, GameData.TEAM_PLAYER), Vector2(32, 40)))
+
+
+## Step 42f: the fighting pit: who goes in, for how much, and against whom.
+func _fighting_pit() -> void:
+	if _sacked_line():
+		return
+	if Pit.last_word != "":
+		var said := UIStyle.wrapped_label(Pit.last_word, 14, UIStyle.GOLD)
+		said.name = "LastBout"
+		box.add_child(said)
+		Pit.last_word = ""
+	var rules := UIStyle.wrapped_label(tr("One against one, with blunted edges: whoever falls, loses their nerve or gives up has lost. Nobody dies of it, nobody is injured."), 14, UIStyle.TEXT)
+	rules.tooltip_text = tr("The Health lost and the wear of the gear are real, and whoever falls gets up with 1 Health. A win gives XP as a battle does, lifts the fighter's mood by %d and adds a little Glory; a loss costs %d of their mood. Each may fight once a day, with at least half of their Health. New opponents every %d days.") % [Pit.MOOD_WON, -Pit.MOOD_LOST, Pit.DAYS]
+	rules.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(rules)
+	if not Pit.ours().has(Pit.picked):
+		Pit.picked = Game.company.reduce(func(best, m): return m if best == null or m.level > best.level else best, null)
+	var who := HFlowContainer.new()
+	who.name = "Fighters"
+	who.alignment = FlowContainer.ALIGNMENT_CENTER
+	who.add_theme_constant_override("h_separation", 4)
+	who.add_theme_constant_override("v_separation", 4)
+	for m in Pit.ours():
+		var c: Combatant = m
+		var b := UIStyle.button("", 50)
+		b.name = "Pick_%d" % Pit.ours().find(c)
+		b.custom_minimum_size = Vector2(50, 50)
+		b.toggle_mode = true
+		b.set_pressed_no_signal(c == Pit.picked)
+		b.tooltip_text = tr("%s, level %d: %d of %d Health.") % [c.display_name, c.level, c.hp, c.max_hp]
+		var pic := UIStyle.portrait(PixelArt.unit_texture(c, GameData.TEAM_PLAYER), Vector2(36, 40))
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.position = Vector2(7, 5)
+		b.add_child(pic)
+		b.pressed.connect(func():
+			Pit.picked = c
+			hud.show_place(town, "fighting_pit"))
+		who.add_child(b)
+	box.add_child(who)
+	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_theme_constant_override("separation", 8)
+	var goes := UIStyle.label(tr("%s goes in. The wager:") % Pit.picked.display_name if Pit.picked != null else "", 15, UIStyle.TEXT)
+	goes.name = "GoesIn"
+	line.add_child(goes)
+	for how in Pit.STAKES[0].size():
+		var n: int = how
+		var b := UIStyle.button(tr("%d gold") % Pit.stake(town, n), 90)
+		b.name = "Stake_%d" % n
+		b.toggle_mode = true
+		b.set_pressed_no_signal(Pit.bet == n)
+		b.tooltip_text = tr("What the company puts down. The richer the settlement, the more its pit takes.")
+		b.pressed.connect(func():
+			Pit.bet = n as Pit.Bet
+			hud.show_place(town, "fighting_pit"))
+		line.add_child(b)
+	box.add_child(line)
+	for animal in [false, true]:
+		var head := UIStyle.header(tr("Beast against beast") if animal else tr("One against one"), 17)
+		head.tooltip_text = tr("One of the animals the company's people lead goes in alone; its handler gives the orders from the rail. No monsters.") if animal \
+			else tr("One of the company goes in alone: no animal, no friend beside them.")
+		head.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.add_child(head)
+		for i in town.bouts.size():
+			if town.bouts[i]["animal"] == animal:
+				_bout_row(i)
+	box.add_child(UIStyle.label(tr("New opponents on day %d.") % (town.pit_day + Pit.DAYS), 13, UIStyle.MUTED))
+
+
+func _bout_row(i: int) -> void:
+	var b: Dictionary = town.bouts[i]
+	var foe: Combatant = b["foe"]
+	var title := "%s  —  %s" % [foe.display_name, tr("%s, level %d") % [Pets.kind_name(foe.kit_id) if b["animal"] else foe.full_title(), foe.level]]
+	var tip := Pets.tip(foe) if b["animal"] else tr("%d Health, %d armor. Hits with a skill of %d, guards with %d. Carries: %s. Knows: %s.") % [foe.max_hp, foe.total_armor(), foe.melee_skill, foe.defense(false),
+		GameData.item_name(foe.gear("right_hand")), foe.skill_names() if not foe.skills.is_empty() else "—"]
+	var gold := Pit.stake(town, Pit.bet)
+	var why := Pit.block_reason(town, b, Pit.picked)
+	var words := ""
+	var button := tr("Fight")
+	if b["done"] != "":
+		words = tr("The company won this bout.") if b["done"] == "won" else tr("The company lost this bout.")
+	elif Pit.picked != null and Pets.is_pet(Pit.picked) == b["animal"]:
+		words = tr("The house calls %s %s: %d gold wins %d.") % [Pit.picked.display_name, Pit.opinion(Pit.picked, foe), gold, Pit.prize(Pit.picked, foe, gold)]
+		tip += "\n\n" + tr("The house's odds come from both fighters' numbers as they are now, Health and gear too; it believes in %s at about %d%%, and keeps a tenth of a fair wager.") % [Pit.picked.display_name, roundi(Pit.chance(Pit.picked, foe) * 100.0)]
+	else:
+		words = tr("Pick an animal to hear the odds.") if b["animal"] else tr("Pick one of the company's people to hear the odds.")
+	_offer("bout_%d" % i, title, words, tip, button, gold, why, func():
+		if Pit.start(town, i, Pit.picked, Pit.bet):
+			hud.get_tree().change_scene_to_file.call_deferred(Game.BATTLE_SCENE), UIStyle.portrait(PixelArt.unit_texture(foe, GameData.TEAM_ENEMY), Vector2(44, 44)))
 
 
 ## Step 42c: an evening in hot water.

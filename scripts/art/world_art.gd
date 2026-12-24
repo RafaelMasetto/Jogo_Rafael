@@ -88,11 +88,11 @@ static func ground_kind(terrain: int, climate: int) -> String:
 	return "moor"
 
 
-## The ground of a battlefield cell. terrain: the battle grid's "grass", "flowers" or "road";
+## The ground of a battlefield cell. terrain: the battle grid's "grass", "flowers", "road" or "sand";
 ## climate: "temperate", "snow" or "desert".
 static func battle_ground_kind(terrain: String, climate: String) -> String:
-	if terrain == "road":
-		return "road"
+	if terrain == "road" or terrain == "sand":  # (sand in any climate: the fighting pit's floor, step 42f)
+		return terrain
 	match climate:
 		"snow":
 			return "snow"

@@ -274,8 +274,7 @@ func _test_facilities() -> void:
 	_check(Town.from_dict(far.to_dict()).heard == ["surgeon"], "what was heard is saved")
 	far.remember_wares(3)
 	_check(Facilities.visited(far) and Facilities.map_line(far).contains(Facilities.wealth_name(far)), "once there, its wealth and all it has")
-	_check(not Facilities.has(far, "fighting_pit") and not Facilities.kinds_open().has("fighting_pit"), "a place that is not built in the game yet is not spoken of")
-	_check(Facilities.ask_the_way(Game.world, home, "fighting_pit") == "Nobody here has ever heard of one.", "nor is anybody sent to one")
+	_check(Facilities.has(far, "fighting_pit") and Facilities.KINDS.keys().all(func(id): return Facilities.is_open(id)), "all fifteen kinds of places are in the game (step 42f)")
 	_check(Facilities.clean(["smith", "surgeon", "surgeon", "casino", 4]) == ["smith", "surgeon"], "a broken list is cleaned")
 
 
@@ -1904,12 +1903,12 @@ func _test_place_pictures() -> void:
 		names["encounter_" + faction] = true
 	for kind in Lair.KINDS:
 		names["lair_" + kind] = true
-	for id in ["inn", "smith", "surgeon", "kennel", "weaponsmith", "armourer", "leatherworker", "bowyer", "bathhouse", "alchemist", "trophy_house", "merchants_hall", "goldsmith", "stables", "training_ground", "church_heartlands", "church_north", "church_west", "church_east", "church_south", "church_desert"]:  # steps 42a, 43a, 42b to 42d: the places with a window of their own
+	for id in ["inn", "smith", "surgeon", "kennel", "weaponsmith", "armourer", "leatherworker", "bowyer", "bathhouse", "alchemist", "trophy_house", "merchants_hall", "goldsmith", "stables", "training_ground", "fighting_pit", "church_heartlands", "church_north", "church_west", "church_east", "church_south", "church_desert"]:  # steps 42a, 43a, 42b to 42d: the places with a window of their own
 		names["place_" + id] = true
 	for id in Facilities.kinds_open():
 		_check(names.has("place_" + id) or id == "church", "the %s has its picture" % id)
 		_check(TownPages.icon(id) != null, "and its icon")
-	_check(names.size() == 65, "65 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
+	_check(names.size() == 66, "66 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
 	var painted := 0
 	for file in DirAccess.get_files_at(PlacePictures.DIR):
 		if not file.ends_with(".jpg"):
@@ -1921,7 +1920,7 @@ func _test_place_pictures() -> void:
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
 	# Step 29: the gold ants' two are prompted (places_prompts.md), not painted yet; their windows show no picture meanwhile.
-	var unpainted := (["encounter_ants", "lair_ant_hill", "place_bathhouse", "place_trophy_house", "place_merchants_hall", "place_goldsmith", "place_stables", "place_training_ground"]).filter(func(p): return PlacePictures.path(p) == "")
+	var unpainted := (["encounter_ants", "lair_ant_hill", "place_bathhouse", "place_trophy_house", "place_merchants_hall", "place_goldsmith", "place_stables", "place_training_ground", "place_fighting_pit"]).filter(func(p): return PlacePictures.path(p) == "")
 	_check(painted + unpainted.size() == names.size(), "every place has its painted picture (%d of %d; waiting: %s)" % [painted, names.size(), unpainted])
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0

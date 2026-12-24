@@ -300,7 +300,7 @@ or just open `project.godot` in an installed Godot 4.7.
   | Castle | 1 | 2 | 2 | 3 |
 
   Its **wealth** comes from the ways that meet there, what it makes and a throw of the dice, and then it **moves** (below). Every kind stands somewhere in every world; the settlement where a campaign
-  begins has a weaponsmith or a leatherworker. **Of the fifteen all but the fighting pit (42f) have a window** (about half the towns and some villages have a surgeon); the others are drawn and saved, and not spoken of until their step builds them.
+  begins has a weaponsmith or a leatherworker. **All fifteen have a window** since 42f (about half the towns and some villages have a surgeon).
 - **Wealth moves** (step 42e, `Fortunes`), a step at a time. What happens to a settlement is worth points, weighed every 20 days (not all on the same day): a **contract done for it** 3, robbers driven from what feeds it 3, a merchant's cart come in 0.3 (for both ends), each day 0.03 a ware in plenty; a cart robbed -2.5, an attachment burnt
   or held -4, each day -0.15 a ware it has none of, a **sack** -14; what it costs to live there, by its kind (`KEEP`), and 2 for each step it stands away from the wealth its land gave it, back toward it. At **+5** it is a step richer, at **-5** a step poorer; else half of the points are kept.
   - **Richer**, with room for one place more: the last one that shut opens again in 5 days, or a **new one is built**, open 20 days later. **Poorer**: the newest puts its **shutters** up, never the last of its kind in the land. The front page shows both as grey tiles ("Opens on day 43", "Shuttered"), and beside the wealth whether it is
@@ -324,6 +324,12 @@ or just open `project.godot` in an installed Godot 4.7.
   - **The stables** (anywhere) sells every beast of burden at any time, whatever the store of its ware: the mule and the cart, and two found nowhere else: a **pair of pack ponies** (carries 75, eats 2) and the **ox wagon** (carries 240, eats 3, and the whole company goes 8% slower). One of each kind at most, as ever.
   - **The training ground** (towns, cities, castles): a member **stays and trains**, 3 to 12 days, for 12 gold a day and half a gold for each XP, and rejoins the company by themselves a level higher, unpaid meanwhile; only up to two levels below the company's best. Or somebody **begins anew**: every skill forgotten and its point given back,
     the skill tree the same (40 gold and 20 a skill).
+- **The fighting pit** (towns and cities, likelier in the South and the East; step 42f, `Pit`, `BattlePit`): **a bout for a wager**. Three of the pit's fighters wait, one a level below the company's best, one as good and one two levels above; and two beasts, for the company's animals. New ones every 6 days.
+  - **One goes in alone**, picked on the pit's page: a person without any animal at their heel, or an animal, whose handler gives the orders from the rail. No monsters. Once a day each, and with at least half of their Health.
+  - **It is a real battle** in a small ring of sand with the town around it, no cover and no fog. **The edges are blunted**: nobody dies, is injured or scarred. Whoever falls, loses their nerve or gives up (*Give up*, in the place of *Retreat*) has lost, and whoever fell gets up with 1 Health; the Health lost and the gear's wear are real.
+  - **The wager** is one of three, by the settlement's wealth: 10 to 30 gold in a poor one, 50 to 200 in a rich one. **The house's odds** (`Pit.chance`) come from both fighters' numbers as they are now, Health, armor and weapon; it pays nine tenths of a fair wager, from a tenth of the stake to four times it. The tooltip tells the chance it gives.
+  - A win gives a battle's XP, +5 mood and 1 Glory (3 when the house paid half as much again as the stake, or more); a loss -3 mood. Afterwards the company is still at the pit.
+  - **Measured** (`tools/pit_sim.tscn`, about 440 bouts between AIs): fighters given 8%, 30%, 69% and 90% won 4%, 36%, 75% and 93% of theirs; a bout lasts some ten rounds. The beasts' odds are a little rougher.
 - **The arms shops** (step 42b, `Facilities.TRADES`, `Town.shops`): a **weaponsmith** (melee weapons), an **armourer** (mail, plate, helmets, shields; heavy body armor in cities and castles only), a **leatherworker** (light armor, boots, gloves, leggings) and a **bowyer** (bows,
   crossbows, thrown weapons, always the great quivers). Each lays out **4 to 7 pieces, no two alike**, new ones every 5 days; only 2 where there is none of the ware it works. **By the settlement's wealth**: Quality everywhere, Professional too where well off, Masterwork too where
   rich (from Hard times on); the last two of the four sell Common as well. Prices are the market's. A shop buys only what is of its trade, at the market's half price.
@@ -560,7 +566,7 @@ orders sent between them, so a battle has to come out the same on each from the 
 - **A battle is written down as it goes** (`BattleRecord`): how it began (the company, the band, the allies, the seed and what else it reads of the
   campaign), the orders, and a fingerprint of all the rules read at the end of each turn. The last battle played by hand stays in
   `last_battle.json`, beside the saves folder; `--replay=FILE` plays one again and says at which turn, and in what, it came apart, if it does.
-- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes sixteen battles into `tests/coop_records/` (every people, every way a battle
+- **On two PCs**: `tools\coop_check.ps1 -Record` on one writes eighteen battles into `tests/coop_records/` (every people, every way a battle
   begins); committed and pulled, `tools\coop_check.ps1` on the other plays them again and compares every turn. About a minute each.
 
 ### Progression
@@ -1593,6 +1599,7 @@ and how many blows it holds (step 19e).
 - Version 34 gave the weapon types their branches of eight tiers (step 18b), bows and crossbows apart: as with version 30,
   everyone in the company gets every skill point back, those of skills that are gone too, and draws a new pool.
 - Version 71 brings the animals' collars and coats (step 43b): `"trappings"`. Older saves' animals wear none.
+- Version 78 is for the fighting pit (step 42f): a town's `"bouts"`, `"pit_day"` and `"pit_fought"`. Older saves' pits lay out their first bouts on the next visit.
 - Version 77 is for wealth that moves (step 42e): a town's `"roots"`, `"fortune"`, `"fortune_day"`, `"works"`, `"shut"`, `"seen_places"` and `"seen_wealth"`. Older saves' settlements begin from the wealth and the places they have, all of them known where the company has been.
 - Version 76 is for the monsters on the leash (step 43e): `"gate_days"` and `"stare_days"`, when each settlement last took notice of them. Older saves have none.
 - Version 75 is for taming (step 43d): the `"cage"`, the `"young"`, `"danced"` (the day each settlement last paid to see a beast dance), a fighter's `"second_pet"` and an animal's `"raised"`. Older saves have none; their hunters and trappers get the *Handling* skills in their pool.
@@ -2276,6 +2283,7 @@ scripts/
   world/training.gd           the training ground (42d): a stay for a level, skills forgotten
   world/comforts.gd           the church and the bathhouse (42c): blessings, masses, alms, an evening in hot water
   battle/flasks.gd            the alchemist's flasks in battle (42c): the oil, the smoke, the fire, the salts
+  world/pit.gd                the fighting pit (42f): who waits there, the odds, the wager, what comes of a bout
   world/fortunes.gd           wealth that moves (42e): what is weighed, what is built and what shuts, the talk of it
   world/facilities.gd         what settlements have (42a): the kinds of places, the draw, the wealth, what the company knows of them, asking the way
   world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
@@ -2293,6 +2301,7 @@ scripts/
   battle/battle_unit.gd       visuals and animations of each combatant (including the morale and wall icons)
   battle/battle_mechanics.gd  the monsters' shared mechanics (step 38a, *The monsters' mechanics*; Battle.mech)
   battle/battle_camp.gd       a battle at a camp by night (36d): the fire, the sleepers, the attackers, waking
+  battle/battle_pit.gd        a bout in the fighting pit (42f): the ring, who stands where, the crowd
   battle/battle_ambush.gd     a battle that begins with an ambush (36c): the column, the hidden enemy, caught off guard
   battle/battle_order.gd      the player's orders as plain data (step 40c): their kinds, and what is no order
   battle/battle_record.gd     a battle written down (40c): its start, the orders, each turn's fingerprint, the file
@@ -2491,6 +2500,7 @@ tools/march_sim.tscn          step 30g: a month's march of a new company through
                               a line for each season in the summary; a few seconds a run, a year about a minute; saves
                               in user://saves_march)
 tools/shop_sim.tscn           step 42b: the gear a company finds for sale as it goes from settlement to settlement, by grade and day; `-- --worlds=8 --days=90 --every=3`
+tools/pit_sim.tscn            step 42f: how good the fighting pit's odds are: whole bouts played by the AI, the house's guess beside who won; `--bouts=40 --from=1 --animals`
 tools/trade_sim.tscn          step 32: settlements' attachments and trade (the game's own Trade) on generated worlds: how many
                               places make each ware, how scarce each is with the carts and without, the carts on the road, how
                               often a level changes, how many carts the world's warbands attack and rob (32b), how often they
@@ -3132,6 +3142,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `tools\balance_runs.ps1 -CompanySize 8`)
 - `--pets=KIND,KIND`: the first of the company who shoot nothing lead these animals (`war_dog`, `bull_mastiff`, `elkhound`, `wolfhound`, `steppe_sheepdog`, `war_hog`, `caracal`), in the standalone battle and with `--new-game`; `--open-menu=pet` then opens the page of the
   first member's (step 43a) and `--open-menu=pet_skills` its skill tree. `KIND:LEVEL` gives one grown to a level, its skills at random, `KIND:LEVEL:SKILL+SKILL` with these first (step 43c)
+- `--bout=N`: with `--open-town=city --open-place=fighting_pit`, the pit's bout N (0 to 2 people's, 3 and 4 animals', which need `--pets`) begins at once (step 42f, for the window shots)
 - `--fortunes`: with `--new-game`, something is being built and something has shut in every settlement (step 42e, for the window shots)
 - `--cage`: the company has the catch-pole and its cage empty, in the standalone battle (whose hunter knows how to use it) and with `--new-game`; `--cage=full`: a wolf is in it already, and a piglet is being raised (step 43d). `--pets` takes `tame_wolf` and `tame_boar` too, and the monsters (43e): `tame_spider`, `tame_ant`, `tame_warg`, `tame_great_boar`, `tame_spitter`, `tame_ant_soldier`
 - `--flasks`: whoever shoots nothing and leads no animal carries one of the alchemist's flasks, and another in the bag, in the standalone battle and with `--new-game`; in battle, `--open-menu=pots` begins with smoke and fire on the field (step 42c)

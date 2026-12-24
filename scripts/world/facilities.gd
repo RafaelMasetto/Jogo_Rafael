@@ -20,8 +20,8 @@ const WEALTH_FROM := [0.0, 0.52, 0.98, 1.32]
 const AGAIN := 0.6
 
 ## "in": the kinds of settlement it may stand in; "weight": how often; "wares", "races", "regions": times as likely where those are.
-## "open": whether it has a window yet. The others are drawn with the rest and saved, and nobody is told of them until their step builds them
-## (42b the arms, 42c body and soul, 42d and 42f money, 43a the kennel): no campaign begun before has to be drawn again.
+## "open": whether it has a window yet: all of them, since 42f. (A kind without it is drawn with the rest and saved, and nobody is told of it: so the
+## campaigns of 42a to 42e never had to be drawn again.)
 const KINDS := {
 	"weaponsmith": {"name": "Weaponsmith", "in": ["town", "city", "castle"], "weight": 1.2, "wares": {"iron": 2.5}, "races": {"dwarf": 1.8}, "open": true},
 	"armourer": {"name": "Armourer", "in": ["town", "city", "castle"], "weight": 1.0, "wares": {"iron": 2.5}, "races": {"dwarf": 1.6}, "regions": {"heartlands": 1.4}, "open": true},
@@ -37,7 +37,7 @@ const KINDS := {
 	"trophy_house": {"name": "Trophy house", "in": ["town", "city"], "weight": 0.8, "wares": {"hides": 1.6}, "open": true},
 	"merchants_hall": {"name": "Merchants' hall", "in": ["town", "city"], "weight": 0.8, "ways": 0.35, "open": true},
 	"goldsmith": {"name": "Goldsmith", "in": ["town", "city"], "weight": 0.6, "wealth": 0.5, "open": true},
-	"fighting_pit": {"name": "Fighting pit", "in": ["town", "city"], "weight": 0.6, "regions": {"south": 1.8, "east": 1.8}},
+	"fighting_pit": {"name": "Fighting pit", "in": ["town", "city"], "weight": 0.6, "regions": {"south": 1.8, "east": 1.8}, "open": true},
 }
 ## Step 42b: the arms shops: what each is made of for the most part (with none of it there, little is laid out), and whether it sells Common pieces too,
 ## its kinds being few.
@@ -293,6 +293,8 @@ static func tip(id: String) -> String:
 			return Loc.t("Stables: the mule and the cart at any time, a pair of pack ponies, and the ox wagon, which carries most of all.")
 		"training_ground":
 			return Loc.t("Training ground: whoever lags behind stays some days and comes back a level higher; or somebody unlearns their skills, to choose anew.")
+	if id == "fighting_pit":  # step 42f
+		return Loc.t("Fighting pit: one of the company against one of the pit's for a wager, or one of its animals against a beast. Nobody dies of it.")
 	if id == "kennel":
 		return Loc.t("Kennel: war dogs, and in some regions a breed found nowhere else; and the catch-pole and cage it takes to bring a wild one home. It tends the company's animals too.")  # step 43a
 	return name_of(id)

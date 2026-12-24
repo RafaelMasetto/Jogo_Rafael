@@ -18,7 +18,7 @@ const OPTIONS := ["autoplay", "autoplay_rounds", "debug_retreat_round", "debug_p
 	"debug_laid", "debug_camp", "debug_enemy_faction", "debug_enemy_tier", "debug_players"]
 ## What a battle reads of Game.pending_battle, besides its allies and who must survive.
 const BATTLE_KEYS := ["battle_seed", "terrain", "climate", "faction", "ambush", "laid", "camp", "enemies", "tier", "party_name",
-	"allies_from", "allies_kind", "loot", "valuables", "stayed", "cage"]
+	"allies_from", "allies_kind", "loot", "valuables", "stayed", "cage", "bout"]
 ## A fighter's variables that are only drawn, or only this player's own (what they picked, what they see of a mark).
 const NOT_RULES := ["data", "sprite", "portrait", "anim", "pose", "rest_y", "highlighted", "active", "picked", "low_seen", "low_from",
 	"low_why", "on_moved"]
@@ -113,6 +113,11 @@ static func can_start(s) -> bool:
 		return false
 	if int(b["vip"]) >= b["allies"].size() or not (s.get("days") is float or s.get("days") is int) \
 			or not s["watch"].all(func(i): return (i is float or i is int) and i >= 0 and i < s["company"].size()):
+		return false
+	var bout = b.get("bout")  # step 42f
+	if b.has("bout") and (not bout is Dictionary or sheet_from_afar(bout.get("foe")) == null or not (bout.get("animal") is float or bout.get("animal") is int)):
+		return false
+	if b.has("bout") and int(bout["animal"]) > 0 and not s["company"][0].has("pet" if int(bout["animal"]) == 1 else "second_pet"):
 		return false
 	var people: Array = s["company"] + b["allies"].filter(func(a): return a.has("sheet")).map(func(a): return a["sheet"])
 	return people.all(func(d): return sheet_from_afar(d) != null)

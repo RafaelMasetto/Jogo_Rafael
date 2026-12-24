@@ -23,6 +23,8 @@ const BATTLES := {
 	"large": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_company_size": 16, "debug_band_size": "even", "debug_company_level": 5},  # step 44b: a larger board
 	"animals": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_company_level": 4, "debug_pets": ["war_dog", "bull_mastiff", "war_dog"]},  # step 43a
 	"tamed": {"debug_enemy_faction": "wolves", "debug_enemy_tier": 1, "debug_company_level": 4, "debug_pets": ["tame_wolf", "tame_spider:7:silk_bandage", "tame_warg:7:cull_the_stray", "tame_ant_soldier:7:carry_them_out"], "debug_cage": true},  # steps 43d and 43e
+	"pit": {"bout": 0},  # step 42f: a bout, of a campaign's
+	"pit_beasts": {"bout": 1},
 }
 
 ## Real seconds a battle may take before it counts as stuck.
@@ -33,11 +35,26 @@ const STUCK := 240.0
 static func set_up(name: String, dice: int) -> void:
 	for option in BattleRecord.OPTIONS:
 		Game.set(option, CLEAN[option])
+	Game.pending_battle = {}
+	Game.debug_seed = dice
+	if BATTLES[name].has("bout"):
+		set_up_bout(dice, int(BATTLES[name]["bout"]))
+		return
 	for option in BATTLES[name]:
 		Game.set(option, BATTLES[name][option])
-	Game.pending_battle = {}
 	Game.debug_players = ["Ana", "Bia"]
-	Game.debug_seed = dice
+
+
+## Step 42f: a bout of the fighting pit; "animal": 0 a person's, 1 the animal on their leash.
+static func set_up_bout(dice: int, animal: int) -> void:
+	Game.new_campaign(null, ["Ana", "Bia"])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = dice
+	Game.company = [Pit.fighter(5, rng)]
+	Game.company[0].pet = Pit.beast(5, rng)
+	var foe := Pit.beast(5, rng) if animal > 0 else Pit.fighter(5, rng)
+	Game.pending_battle = {"battle_seed": 77 + dice, "terrain": "pit", "climate": "temperate", "faction": "", "tier": 0, "enemies": [foe.kit_id], "party_name": foe.display_name, "loot": 0,
+		"party_id": -1, "bout": {"foe": foe.to_dict(), "animal": animal, "town": 0, "index": 0, "stake": 10, "prize": 10}}
 
 
 const CLEAN := {"autoplay": false, "autoplay_rounds": 0, "debug_retreat_round": 0, "debug_plain_ai": false, "debug_no_fog": false,

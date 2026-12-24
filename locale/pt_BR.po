@@ -23556,3 +23556,159 @@ msgstr "o que a terra dele vale"
 #. data table: wares and attachments (Trade, Attachments)
 msgid "what it costs to live there"
 msgstr "o que custa viver ali"
+
+msgid "A bout against %s. The edges are blunted: whoever falls, loses their nerve or gives up has lost, and nobody dies of it."
+msgstr "Uma luta contra %s. As lâminas estão cegas: quem cai, perde a coragem ou desiste perdeu, e ninguém morre disso."
+
+msgid "Down!"
+msgstr "Caiu!"
+
+msgid "%s gives up the bout in round %d."
+msgstr "%s desiste da luta na rodada %d."
+
+msgid "%s is down in round %d, and gets up again with a sore head."
+msgstr "%s cai na rodada %d, e se levanta com a cabeça doendo."
+
+msgid "%s has had enough in round %d, and climbs out of the ring."
+msgstr "%s já teve o bastante na rodada %d, e pula a cerca para fora da arena."
+
+msgid "The wager: %d gold won, and the %d staked come back."
+msgstr "A aposta: %d de ouro ganhos, e os %d apostados voltam."
+
+msgid "The wager of %d gold is lost."
+msgstr "A aposta de %d de ouro está perdida."
+
+msgid "The bout is won!"
+msgstr "A luta está ganha!"
+
+msgid "The bout is lost"
+msgstr "A luta está perdida"
+
+msgid "Back to the pit"
+msgstr "De volta à arena"
+
+msgid "Give up"
+msgstr "Desistir"
+
+msgid "End the bout here and lose the wager (asks for confirmation)."
+msgstr "Termina a luta aqui e perde a aposta (pede confirmação)."
+
+msgid "Give up the bout?"
+msgstr "Desistir da luta?"
+
+msgid "The bout is lost, and the wager with it. Nobody strikes after the bell."
+msgstr "A luta está perdida, e a aposta com ela. Ninguém golpeia depois do sino."
+
+msgid "Bouts to fight: %d"
+msgstr "Lutas em aberto: %d"
+
+msgid "New bouts on day %d"
+msgstr "Novas lutas no dia %d"
+
+msgid "One against one, with blunted edges: whoever falls, loses their nerve or gives up has lost. Nobody dies of it, nobody is injured."
+msgstr "Um contra um, com lâminas cegas: quem cai, perde a coragem ou desiste perdeu. Ninguém morre disso, ninguém sai com lesões."
+
+msgid "The Health lost and the wear of the gear are real, and whoever falls gets up with 1 Health. A win gives XP as a battle does, lifts the fighter's mood by %d and adds a little Glory; a loss costs %d of their mood. Each may fight once a day, with at least half of their Health. New opponents every %d days."
+msgstr "A Vida perdida e o desgaste do equipamento são reais, e quem cai se levanta com 1 de Vida. Uma vitória dá XP como uma batalha, aumenta em %d o humor de quem lutou e dá um pouco de Glória; uma derrota custa %d de humor. Cada um pode lutar uma vez por dia, com pelo menos metade da Vida. Novos adversários a cada %d dias."
+
+msgid "%s, level %d: %d of %d Health."
+msgstr "%s, nível %d: %d de %d de Vida."
+
+msgid "%s goes in. The wager:"
+msgstr "%s vai entrar. A aposta:"
+
+msgid "What the company puts down. The richer the settlement, the more its pit takes."
+msgstr "Quanto a companhia põe na mesa. Quanto mais rico o povoado, mais a arena dele aceita."
+
+msgid "Beast against beast"
+msgstr "Fera contra fera"
+
+msgid "One against one"
+msgstr "Um contra um"
+
+msgid "One of the animals the company's people lead goes in alone; its handler gives the orders from the rail. No monsters."
+msgstr "Um dos animais que a gente da companhia conduz entra sem ninguém; quem o conduz dá as ordens da cerca. Nada de monstros."
+
+msgid "One of the company goes in alone: no animal, no friend beside them."
+msgstr "Alguém da companhia entra sem ajuda: nenhum animal, ninguém ao lado."
+
+msgid "New opponents on day %d."
+msgstr "Novos adversários no dia %d."
+
+msgid "%s, level %d"
+msgstr "%s, nível %d"
+
+msgid "%d Health, %d armor. Hits with a skill of %d, guards with %d. Carries: %s. Knows: %s."
+msgstr "%d de Vida, %d de armadura. Acerta com %d de habilidade, defende-se com %d. Usa: %s. Sabe: %s."
+
+msgid "Fight"
+msgstr "Lutar"
+
+msgid "The company won this bout."
+msgstr "A companhia venceu esta luta."
+
+msgid "The company lost this bout."
+msgstr "A companhia perdeu esta luta."
+
+msgid "The house calls %s %s: %d gold wins %d."
+msgstr "Para a casa, %s: %s. %d de ouro rendem %d."
+
+msgid "The house's odds come from both fighters' numbers as they are now, Health and gear too; it believes in %s at about %d%%, and keeps a tenth of a fair wager."
+msgstr "As chances da casa vêm dos números dos dois como estão agora, com a Vida e o equipamento; ela dá a %s cerca de %d%% de chance, e fica com um décimo de uma aposta justa."
+
+msgid "Pick an animal to hear the odds."
+msgstr "Escolha um animal para ouvir as chances."
+
+msgid "Pick one of the company's people to hear the odds."
+msgstr "Escolha alguém da companhia para ouvir as chances."
+
+msgid "Fighting pit: one of the company against one of the pit's for a wager, or one of its animals against a beast. Nobody dies of it."
+msgstr "Arena de lutas: alguém da companhia contra alguém da arena por uma aposta, ou um dos animais dela contra uma fera. Ninguém morre disso."
+
+msgid "a safe wager"
+msgstr "aposta segura"
+
+msgid "the favourite"
+msgstr "leva vantagem"
+
+msgid "an even match"
+msgstr "luta parelha"
+
+msgid "the underdog"
+msgstr "leva desvantagem"
+
+msgid "given no hope"
+msgstr "sem esperança"
+
+msgid "This bout has been fought."
+msgstr "Esta luta já aconteceu."
+
+msgid "Pick who goes in first."
+msgstr "Escolha primeiro quem vai entrar."
+
+msgid "A beast goes in against a beast only."
+msgstr "Uma fera só entra contra outra fera."
+
+msgid "People go in against people only."
+msgstr "Gente só entra contra gente."
+
+msgid "Nobody would stand round a ring with that in it."
+msgstr "Ninguém ficaria em volta de uma arena com isso dentro."
+
+msgid "Somebody has to lead it in."
+msgstr "Alguém precisa conduzi-lo até lá."
+
+msgid "%s has fought today: again tomorrow."
+msgstr "%s já lutou hoje: de novo, só amanhã."
+
+msgid "%s is too badly hurt: nobody is let in with less than half of their Health."
+msgstr "%s tem ferimentos demais: ninguém entra com menos da metade da Vida."
+
+msgid "%s beat %s in the pit of %s: %d gold won."
+msgstr "%s venceu %s na arena de %s: %d de ouro ganhos."
+
+msgid "%s lost to %s in the pit of %s, and the wager of %d gold with it."
+msgstr "%s perdeu para %s na arena de %s, e com a luta a aposta de %d de ouro."
+
+msgid "%s has reached a new level: open the Company [I] to choose what to improve."
+msgstr "%s chegou a um novo nível: abra a Companhia [I] para escolher o que melhorar."

@@ -1431,6 +1431,18 @@ func _build_bottom_bar() -> void:
 	row.add_child(_btn_retreat)
 
 
+var _confirm_words := {}
+
+
+## Step 42f: in the pit nobody retreats: they give up, and the wager with it.
+func begin_bout() -> void:
+	_btn_retreat.text = tr("Give up")
+	_btn_retreat.tooltip_text = tr("End the bout here and lose the wager (asks for confirmation).")
+	_confirm_words["title"].text = tr("Give up the bout?")
+	_confirm_words["text"].text = tr("The bout is lost, and the wager with it. Nobody strikes after the bell.")
+	_confirm_words["yes"].text = tr("Give up")
+
+
 ## "Retreat from battle?" window (the retreat only happens after confirming).
 func _build_confirm_panel() -> void:
 	_confirm_overlay = ColorRect.new()
@@ -1445,16 +1457,19 @@ func _build_confirm_panel() -> void:
 	col.add_theme_constant_override("separation", 14)
 	panel.add_child(col)
 	var title := UIStyle.title(tr("Retreat from battle?"), 26)
+	_confirm_words["title"] = title
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 	var survive := int(round(float(GameData.SURVIVE_CHANCE[GameData.Outcome.RETREAT]) * 100.0))
 	var text := UIStyle.label(tr("Every enemy next to your men gets a free attack.\nNo loot and no victory XP (damage XP is kept).\nThose who fell have only a %d%% chance of being rescued alive.\nThe warband stays on the map with whoever is left.") % survive, 15)
+	_confirm_words["text"] = text
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(text)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
 	var yes := UIStyle.button(tr("Retreat"), 180)
+	_confirm_words["yes"] = yes
 	yes.pressed.connect(func():
 		_confirm_overlay.visible = false
 		retreat_requested.emit())

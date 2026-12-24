@@ -67,6 +67,9 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 		min_obstacles = 11
 		max_obstacles = 15
 
+	if kind == "pit":
+		_lay_pit(rng)
+		return
 	terrain.clear()
 	for y in h:
 		for x in w:
@@ -110,6 +113,38 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 		_tile_tex[c] = PixelArt.ground_texture(terrain[c], rng.randi_range(0, 3), climate)
 	# The painted pieces get their own random numbers, seeded from the field's, so the battle's rolls stay the same.
 	scatter_pieces(kind, rng.state, faction)
+	queue_redraw()
+
+
+## Step 42f: the fighting pit (BattlePit): a round floor of sand in the middle, PIT_RING tiles to its edge each way, a fence round it, and no way out of it.
+const PIT_RING := Vector2i(5, 4)
+
+
+## How far from the middle of the ring "c" is: up to 1 on its floor, more outside.
+static func pit_depth(c: Vector2i, w: int, h: int) -> float:
+	var d := Vector2(c - Vector2i(w / 2, h / 2)) / (Vector2(PIT_RING) + Vector2(0.5, 0.5))
+	return d.length()
+
+
+func _lay_pit(rng: RandomNumberGenerator) -> void:
+	terrain.clear()
+	blocked.clear()
+	obstacles.clear()
+	_tile_tex.clear()
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			var floor_here := pit_depth(c, width, height) <= 1.0
+			terrain[c] = "sand" if floor_here else "road"
+			_tile_tex[c] = PixelArt.ground_texture(terrain[c], rng.randi_range(0, 3), "desert" if floor_here else climate)
+			if floor_here:
+				continue
+			blocked[c] = true
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					if pit_depth(c + Vector2i(dx, dy), width, height) <= 1.0:
+						obstacles[c] = "fence"
+	pieces.clear()
 	queue_redraw()
 
 

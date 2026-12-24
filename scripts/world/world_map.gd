@@ -147,6 +147,12 @@ func _ready() -> void:
 		if Game.debug_event_choice > 0:  # --event-choice=N
 			hud._event_choose(Game.debug_event_choice - 1)
 			Game.debug_event_choice = 0
+	elif Game.back_in_town >= 0 and Game.back_in_town < world.towns.size():  # step 42f: out of the ring, and still there
+		var there: Town = world.towns[Game.back_in_town]
+		Game.back_in_town = -1
+		paused = true
+		modal_open = true
+		hud.show_place(there, "fighting_pit")
 	elif Game.open_town and not world.towns.is_empty():
 		Game.open_town = false
 		var town: Town = world.towns[0]
@@ -168,7 +174,16 @@ func _ready() -> void:
 			if Game.open_place == "training_ground" and Game.company[0].level == 1:
 				Game.company[0].gain_xp(1000, Game.rng)
 				Game.company[0].learn_as_kit(Game.rng)
+			if Game.open_place == "fighting_pit":  # step 42f
+				if not town.facilities.has("fighting_pit"):
+					town.facilities.append("fighting_pit")
+				Pit.refresh(town, Game.rng, Game.day())
 			hud.show_place(town, Game.open_place)
+			if Game.debug_bout >= 0 and Game.debug_bout < town.bouts.size():  # --bout=N
+				var able := Pit.ours().filter(func(m): return Pit.block_reason(town, town.bouts[Game.debug_bout], m) == "")
+				if not able.is_empty() and Pit.start(town, Game.debug_bout, able[0], Pit.Bet.LOW):
+					get_tree().change_scene_to_file.call_deferred(Game.BATTLE_SCENE)
+				Game.debug_bout = -1
 		if Game.open_menu == "market":
 			Game.open_menu = ""
 			hud.show_market(town)

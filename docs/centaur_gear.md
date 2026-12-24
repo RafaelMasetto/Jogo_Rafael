@@ -1,7 +1,7 @@
 # The centaurs' own slots: barding and hooves (step 45)
 
 The owner (2026-12-24): "they must have somewhat different slots than others". **Settled: both slots, barding and hooves**, in place of the legs and the feet. The rest below was proposed with them (the Gallop's price, the
-saddlebags, the four kinds of shoe) and the owner had nothing against it; every number is a first guess. **45a is in the game** (2026-12-24, save version 80): the slots, the bardings, the shoes, where they are sold, and their icons. The barding does not show on the figure yet (45c).
+saddlebags, the four kinds of shoe) and the owner had nothing against it; every number is a first guess. **45a is in the game** (2026-12-24, save version 80): the slots, the bardings, the shoes, where they are sold, and their icons. **45c too** (2026-12-24): the barding shows on the figure.
 
 ## What is wrong today
 
@@ -91,7 +91,8 @@ buys the spiked ones, they should hold a push once a turn.
   armor there either. **Measured**, eight of level 7 in Professional gear against *Very strong* bandits, twelve battles each: Load 17 before, 30 now, as people; 10 won before and after, with 4.7 standing before and 5.9 now (people: 11 won, 5.7). So they are even with people, and still have their Gallop. **To weigh in play**: whether everybody buys
   the spiked shoes (then they should hold one push a turn), whether plate is ever worth a tile, whether a company without a centaur minds a trapper in the stock one time in five.
 - ~~**45b, the prompts**: the six pictures and the icons' sheet, into the paint queue~~ (done 2026-12-24).
-- **45c, on the figure**: cut, fitted to the moves, drawn under the chest. **All six pictures are painted** (2026-12-24, `art_source/gemini/centaur/barding/`).
+- ~~**45c, on the figure**: cut, fitted to the moves, drawn under the chest~~ (done 2026-12-24). All six pictures came right at the first try, on the grid. As built (`tools/lay_barding.gd`): on each frame the line of the horse's back is held against the one at rest, and the piece goes with it, stretched from the rump to the waist; the near arm passes before it, and
+  the hole it left in the painting is filled with the piece's own stuff. **Not yet**: the death, which the centaurs have painted but the game does not play yet; when `import_centaurs.gd` learns it, the barding has to be laid along it too, and there the horse goes down, so the line of the back may not be enough.
 
 ## Notes for 45a
 

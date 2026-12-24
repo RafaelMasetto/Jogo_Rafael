@@ -8,6 +8,8 @@ extends SceneTree
 ## very canvas; the first two 2026-12-24) takes the lent one's place, skirt and all: above the waist it is fitted as those are, and
 ## its skirt goes with the waist, whole, over the horse's shoulders and behind the near arm (_skirt).
 ##
+## **The bardings** (step 45c; centaur/barding/cut/<sex>_<piece>.png) are painted on the same canvas and laid along the horse by tools/lay_barding.gd.
+##
 ## It writes, like tools/import_paperdoll.gd and tools/import_animations.gd together:
 ##   assets/units/paperdoll/centaur_<sex>/bare.png and the lent layers, still
 ##   assets/units/paperdoll/centaur_<sex>/anim/<idle|walk|hit>/<layer>.png, strips of twelve, and anim/anims.json ("walk"
@@ -20,9 +22,11 @@ extends SceneTree
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
 
 const AnimFit := preload("res://tools/anim_fit.gd")
+const LayBarding := preload("res://tools/lay_barding.gd")
 const FRAMES := "res://art_source/gemini/centaur/frames/"
 const OUT := "res://assets/units/paperdoll/"
 const PAINTED := "res://art_source/gemini/centaur/gear/cut/"
+const BARDINGS := "res://art_source/gemini/centaur/barding/cut/"
 const CANVAS := Vector2i(120, 88)
 const FEET := 80
 ## The middle of what stands on the ground: between the fore and the hind hooves, not under the man.
@@ -146,6 +150,15 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 			continue
 		img.save_png(dir.path_join(layer + ".png"))
 		layers[layer] = img
+	var horse = LayBarding.new(rest)
+	var bardings := {}
+	for id in GameData.ARMORS:
+		var painted: Image = _load(ProjectSettings.globalize_path("%s%s_%s.png" % [BARDINGS, sex, id])) if GameData.item_slot(id) == "barding" else null
+		var layer := "barding-" + str(id).replace("_", "-")
+		if painted == null or (not _only.is_empty() and not _only.has(layer)):
+			continue
+		bardings[layer] = horse.whole(painted)
+		horse.lay(bardings[layer], rest, Vector2i.ZERO, horse.rumps([rest], false)[0]).save_png(dir.path_join(layer + ".png"))
 	var hands: Array = Paperdoll._hands("human_" + sex, human).map(func(p): return p + at)
 	var fit = AnimFit.new(rest)
 	var head := Rect2i(HEAD.position + at, HEAD.size)
@@ -170,6 +183,12 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 				var i := frame_hands.size()
 				frame_hands.append([pose["near"][i], (pose.get("shield", pose["far"]) as Array)[i]])
 		_strip(frames).save_png(out.path_join("bare.png"))
+		var rumps: Array = horse.rumps(frames, move != "hit") if not bardings.is_empty() else []
+		for layer in bardings:
+			var laid: Array = []
+			for i in frames.size():
+				laid.append(horse.lay(bardings[layer], frames[i], Vector2i(pose["waist"][i][0], pose["waist"][i][1]) if not pose.is_empty() else _waist_move(fields[i], sex), rumps[i]))
+			_strip(laid).save_png(out.path_join(layer + ".png"))
 		for layer in layers:
 			var moved: Array = []
 			for i in frames.size():
@@ -193,7 +212,7 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 					moved.append(img)
 			_strip(moved).save_png(out.path_join(layer + ".png"))
 		anims[move] = {"frames": frames.size(), "time": MOVES[move][1], "hands": frame_hands}
-		print("%s %s: %d frames, %d layers, the head moves %s" % [set_id, move, frames.size(), layers.size(), heads])
+		print("%s %s: %d frames, %d layers, the head moves %s" % [set_id, move, frames.size(), layers.size() + bardings.size(), heads])
 	var file := FileAccess.open(dir.path_join("anim/anims.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(anims, "\t", false) + "\n")
 	return {"canvas": [CANVAS.x, CANVAS.y], "center_x": CENTRE, "top": rest.get_used_rect().position.y, "feet": FEET, "bust_x": 66,

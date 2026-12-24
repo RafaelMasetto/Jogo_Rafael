@@ -885,7 +885,7 @@ static func missing_layers() -> Dictionary:
 	names.sort()
 	for id in GameData.ARMORS:
 		var slot := GameData.item_slot(id)
-		if not ["chest", "legs", "feet", "head"].has(slot):
+		if not ["chest", "legs", "feet", "head", "barding"].has(slot):
 			continue
 		for set_id in names:
 			var race_id := _race_of(set_id)
@@ -952,8 +952,8 @@ static func _race_of(set_id: String) -> String:
 	return set_id.get_slice("_", 0)
 
 
-## The slots drawn on the body, bottom to top: trousers, then boots over them, then the chest piece.
-const WORN_ORDER := ["legs", "feet", "chest"]
+## The slots drawn on the body, bottom to top: trousers, then boots over them, a centaur's barding (step 45c), then the chest piece, whose skirt falls over it.
+const WORN_ORDER := ["legs", "feet", "barding", "chest"]
 ## The PixelLab slot each of our slots' layers are named after ("top-chainmail").
 const SLOT_PREFIX := {"chest": "top", "legs": "bottoms", "feet": "shoes", "head": "head"}
 

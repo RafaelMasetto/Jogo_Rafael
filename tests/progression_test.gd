@@ -829,6 +829,45 @@ func _test_centaurs(rng: RandomNumberGenerator) -> void:
 				var wide := strip.get_width() / 12
 				_check(range(12).all(func(i): return strip.get_region(Rect2i(i * wide, 0, wide, strip.get_height())).get_used_rect().size.y >= own.get_used_rect().size.y - 7),
 					"the %s's %s keeps its skirt through every frame of the %s" % [sex, piece, move])
+	# Step 45c: the bardings, painted for them, laid along the horse in every move (tools/lay_barding.gd), under the chest piece, the arm before them.
+	_check(Paperdoll.WORN_ORDER.find("barding") < Paperdoll.WORN_ORDER.find("chest"), "the chest piece's skirt falls over the barding")
+	for sex in ["male", "female"]:
+		var set_id := "centaur_" + str(sex)
+		var c := Combatant.create("spearman", rng, false, "centaur")
+		c.sex = str(sex)
+		c.set_gear("chest", "")
+		c.set_gear("barding", "")
+		var plain := PixelArt.unit_texture(c, 0).get_image().get_data()
+		for id in GameData.ARMORS:
+			if GameData.item_slot(id) != "barding":
+				continue
+			var layer := "barding-" + str(id).replace("_", "-")
+			c.set_gear("barding", id)
+			_check(not missing.has(id) and PixelArt.unit_texture(c, 0).get_image().get_data() != plain, "%s shows on the %s centaur" % [id, sex])
+			var still := (load("res://assets/units/paperdoll/%s/%s.png" % [set_id, layer]) as Texture2D).get_image()
+			var body := (load("res://assets/units/paperdoll/%s/bare.png" % set_id) as Texture2D).get_image()
+			var skin := 0
+			var hidden := 0
+			for y in range(40, 58):
+				for x in range(60, 72):
+					var on := body.get_pixel(x, y)
+					if on.a > 0.5 and on.r > 0.5 and on.r - on.b > 0.17 and on.g < on.r * (0.83 if on.r > 0.9 else 0.75):
+						skin += 1
+						hidden += 1 if still.get_pixel(x, y).a > 0.5 else 0
+			_check(skin > 30 and hidden == 0, "%s: the %s's near arm hangs before it (%d of %d hidden)" % [id, sex, hidden, skin])
+			var least := 1 << 30
+			var most := 0
+			for move in ["idle", "walk", "hit"]:
+				var strip := (load("res://assets/units/paperdoll/%s/anim/%s/%s.png" % [set_id, move, layer]) as Texture2D).get_image()
+				_check(strip.get_width() == 12 * 120 and strip.get_height() == 88, "%s, %s: twelve frames of the %s" % [id, move, sex])
+				for i in 12:
+					var on := 0
+					for y in range(30, 80):
+						for x in range(i * 120, (i + 1) * 120):
+							on += 1 if strip.get_pixel(x, y).a > 0.5 else 0
+					least = mini(least, on)
+					most = maxi(most, on)
+			_check(least * 1.6 > most, "%s lies whole on the %s in every frame (%d to %d pixels)" % [id, sex, least, most])
 	_check(not missing.get("sabatons", {}).has("centaur_male") and not missing.get("kettle_hat", {}).has("centaur_male"),
 		"nobody asks for a centaur's boots, nor for the helmets he has")
 

@@ -19,7 +19,7 @@ that a centaur in boiled leather above and below looks dressed by one armourer.
 
 **What to look at before keeping one**: the human halves bare green down to the waist (no shirt, no breastplate); the tail green and **outside** the piece; the legs green from just under the belly; nobody's near hand covered.
 
-**To cut** (Claude, 45c): `tools/cut_centaur_gear.py` reads `centaur/barding/` too; `tools/import_centaurs.gd` has still to learn to lay it along the horse in the three moves; drawn **under** the chest's layer, whose skirt falls over it.
+**To cut** (Claude, 45c): `tools/cut_centaur_gear.py` reads `centaur/barding/` too; `tools/import_centaurs.gd` lays it along the horse in the three moves (`tools/lay_barding.gd`; done 2026-12-24, all six right at the first try); drawn **under** the chest's layer, whose skirt falls over it.
 
 <!-- paint-style: barding piece -->
 > **The first attached picture redrawn exactly as it is**, pure white background: the same two figures in the same places and the same poses, block for

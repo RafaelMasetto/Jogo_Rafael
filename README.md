@@ -685,7 +685,7 @@ orders sent between them, so a battle has to come out the same on each from the 
   - **Shoes**, kinds and not grades: the plain ones everybody is born in; **light** (90 gold: each tile 1 fatigue less), **spiked** (110: nothing pushes, drags or swings them round), **war shoes** (160: whoever their Trample pushes is off balance too).
   - **Sold where centaurs live** (`Town.lay_barding`): in every market of theirs padded trappers, saddlebags and two kinds of shoes; at their armourers and leatherworkers a piece or two by the settlement's wealth. A harness camp at work puts one or two better bardings in its settlement's market. In other cities and castles, one piece one time in
     five. All of it on top of the stock, never in the place of a piece for everybody. The Fordkeeper lies only in the hoards found by a company that has a centaur.
-  - Their icons are painted (2026-12-24); on the figure the barding does not show yet (45c). **Measured**: eight centaurs in Professional gear carried a Load of 17 where people had 30; now 30. Against *Very strong* bandits (12 battles) they won 10 before and after, with 5.9 of 8 standing at the end instead of 4.7 (people: 11, 5.7).
+  - They show on the figure (step 45c), under the chest piece, whose skirt falls over them, standing, galloping and struck. **Measured**: eight centaurs in Professional gear carried a Load of 17 where people had 30; now 30. Against *Very strong* bandits (12 battles) they won 10 before and after, with 5.9 of 8 standing at the end instead of 4.7 (people: 11, 5.7).
 - **Whose armor fits whom** (the owner, 2026-12-22; `GameData.fits_race`): body armor, helmets, legs and boots are cut for a
   body. The company wears the free peoples' own and **the undead's** (they were people once), but for the rotted grave
   wrappings and grave cap; **orcs' and goblins' armor fits only orcs and goblins** (far too big, far too small) and is loot to
@@ -2545,6 +2545,7 @@ tools/window_shots.ps1        screenshots every window at every screen shape, in
 tools/clean_centaur_still.py  reads a centaur's still from Gemini back onto its 72 by 72 grid and lays the human half back (Python)
 tools/import_centaurs.gd      puts the centaurs' bodies, their three moves and their gear (lent by the humans, or painted for them) into the paper dolls;
                               -- --only=top-chainmail,top-gambeson fits just those layers again
+tools/lay_barding.gd         how a barding lies on the horse in every frame of its moves (step 45c); used by import_centaurs.gd
 tools/cut_centaur_gear.py     cuts the gear painted over the centaurs' two mannequins into a layer for the man and one for the woman (Python)
 tools/cut_centaur_sheets.py  cuts the centaurs' sheets (4 by 3, twelve frames of one move) into frames of true pixels, with a moving preview (Python)
 tools/world_map_layout.py    cuts the world map's sheets from Gemini and lays out a range, a wood, a swamp and hills to look at (step 41a, Python)
@@ -2821,7 +2822,7 @@ the buckler is drawn in code. A weapon's `"picture"` (with `"picture_tint"`), wh
 `assets/ui/item_icons/<item id>.png`, used as they come (not snapped, so the ring keeps its blue stone), with the old code
 drawing for an accessory without one. **The centaurs** (2026-12-23) were painted in Gemini, their human half being the humans' own, pixel for pixel: they
 wear the humans' helmets, hair and, down to the waist, chest pieces (lent, until painted for them: `Paperdoll.missing_layers`), laid on their own bodies
-by `tools/import_centaurs.gd`. **Their own chainmail and gambeson** (2026-12-24) are painted over their mannequins and cut by `tools/cut_centaur_gear.py`: the skirt falls over the horse's
+by `tools/import_centaurs.gd`. **Their bardings** (step 45c) are painted over the same mannequins and laid along the horse by `tools/lay_barding.gd`: stretched from the rump to the waist and bent with the line of the back, frame by frame, so the pattern stays whole. **Their own chainmail and gambeson** (2026-12-24) are painted over their mannequins and cut by `tools/cut_centaur_gear.py`: the skirt falls over the horse's
 shoulders, moves with the waist and passes behind the near arm. In small portraits they show their human half and the horse's front (`PixelArt.bust`).
 
 **Adding art**: weapons are painted in Gemini since 2026-12-17 (`art_source/gemini/weapons_prompts.md`): cut a sheet with

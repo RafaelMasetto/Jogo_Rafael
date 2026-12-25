@@ -3,7 +3,7 @@ true pixels: each sheet is read on its own grid, every pixel takes the nearest c
 their cells, so a gallop rises and falls and nobody slides; the whole move is then set so that its first frame's hooves and waist lie where the still's do.
 
     python tools/cut_centaur_sheets.py            both, all four moves
-Writes art_source/gemini/centaur/frames/<sex>_<idle|gallop|hit|death>.png (12 frames side by side on one canvas, clear ground) and <sex>_preview.gif, and prints for each
+Writes art_source/gemini/centaur/frames/<sex>_<idle|gallop|hit|death, and each blow that is painted>.png (12 frames side by side on one canvas, clear ground) and <sex>_preview.gif, and prints for each
 frame its height and its count of colours' worth of pixels, to see at once a frame that shrank or jumped.
 """
 import glob
@@ -16,6 +16,8 @@ D = "art_source/gemini/centaur/"
 CANVAS = (120, 88)      # wide enough for a gallop with its tail, high enough for a stagger
 FEET, WAIST = 80, 72    # where the still's lowest hoof and its human half's middle stand on it
 TIME = {"idle": 110, "gallop": 50, "hit": 45, "death": 80}
+# Their blows and shots (centaur_blows_prompts.md, 2026-12-25): each is cut as soon as its sheet is there.
+BLOWS = ("thrust", "shoot", "cut", "heavy", "throw", "crossbow", "hooves")
 # Frames left out, counted from 1: in the man's death the seventh has him up again, a front leg lifted, after both his knees are on the ground. The last frame, which
 # stays on the field, is held in their place, so a move is always twelve.
 LEAVE_OUT = {("male", "death"): [7]}
@@ -150,8 +152,10 @@ for sex in ("male", "female"):
     sy, sx = np.where(body)
     tall = sy.max() - sy.min() + 1
     gif, times = [], []
-    for move in ("idle", "gallop", "hit", "death"):
+    for move in ("idle", "gallop", "hit", "death") + BLOWS:
         path = glob.glob(D + "%s_%s.jpeg" % (sex, move)) + glob.glob(D + "%s_%s.png" % (sex, move))
+        if not path and move in BLOWS:
+            continue  # not painted yet
         cells, size = read(path[0], palette, head_width(body))
         kept = [c for i, c in enumerate(cells, 1) if i not in LEAVE_OUT.get((sex, move), [])]
         cells = kept + [kept[-1]] * (12 - len(kept))
@@ -180,5 +184,5 @@ for sex in ("male", "female"):
                 part = Image.fromarray(strip[:, i * CANVAS[0]:(i + 1) * CANVAS[0]])
                 f.paste(part, (0, 0), part)
                 gif.append(f.resize((CANVAS[0] * 4, CANVAS[1] * 4), Image.NEAREST))
-                times.append(TIME[move])
+                times.append(TIME.get(move, 60))
     gif[0].save(D + "frames/%s_preview.gif" % sex, save_all=True, append_images=gif[1:], duration=times, loop=0)

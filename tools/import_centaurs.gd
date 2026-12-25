@@ -97,6 +97,12 @@ const FALLS := {
 			[[84, 59], [88, 62], [97, 64]], [[84, 60], [93, 62], [101, 64]]],
 	},
 }
+## Their blows and shots (2026-12-25, art_source/gemini/centaur_blows_prompts.md), each imported once it is painted, cut and told here: the frame it lands on.
+const BLOW_CLIPS := {"thrust": 7, "shoot": 8, "cut": 7, "heavy": 7, "throw": 7, "crossbow": 6, "hooves": 7}
+const BLOW_TIME := 0.05
+## "male thrust": told as POSES are, off the painted frames ("waist", "near", "far", and "elbow" where the near one is not found by itself), and besides them "aim": how
+## far the weapon has turned in the fist on each frame, in degrees, clockwise; 0 as it is held at rest (level, its point at the enemy; a bow upright). Paperdoll turns it.
+const BLOWS := {}
 ## The arms at rest, on the centaur's canvas: shoulder, elbow, hand.
 const ARMS := {
 	"male": {"near": [Vector2(67, 36), Vector2(64.5, 44), Vector2(66, 52)], "far": [Vector2(79, 36), Vector2(81, 43), Vector2(82.5, 50)]},
@@ -175,6 +181,14 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 				img = low
 			list.append(img)
 		moves[move] = list
+	for clip in BLOW_CLIPS:
+		var strip := _load(ProjectSettings.globalize_path("%s%s_%s.png" % [FRAMES, sex, clip]))
+		if strip == null:
+			continue
+		if not BLOWS.has("%s %s" % [sex, clip]):
+			print("%s %s: painted, but its poses are not told in BLOWS yet: left out" % [set_id, clip])
+			continue
+		moves[clip] = range(strip.get_width() / CANVAS.x).map(func(i): return strip.get_region(Rect2i(i * CANVAS.x, 0, CANVAS.x, CANVAS.y)))
 	var rest: Image = moves["idle"][0]
 	rest.save_png(dir.path_join("bare.png"))
 	_rest = rest
@@ -231,7 +245,7 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 		var fields: Array = []
 		var heads: Array = []
 		var frame_hands: Array = []
-		var pose: Dictionary = POSES.get("%s %s" % [sex, move], {})
+		var pose: Dictionary = POSES.get("%s %s" % [sex, move], BLOWS.get("%s %s" % [sex, move], {}))
 		for f in frames:
 			var fld: Array = fit.field(f)
 			fields.append(fld)
@@ -244,7 +258,7 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 				var i := frame_hands.size()
 				frame_hands.append([pose["near"][i], (pose.get("shield", pose["far"]) as Array)[i]])
 		_strip(frames).save_png(out.path_join("bare.png"))
-		var rumps: Array = horse.rumps(frames, move != "hit") if not bardings.is_empty() else []
+		var rumps: Array = horse.rumps(frames, move == "idle" or move == "walk") if not bardings.is_empty() else []
 		for layer in bardings:
 			var laid: Array = []
 			for i in frames.size():
@@ -272,7 +286,9 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 					img.blend_rect(layers[layer], Rect2i(Vector2i.ZERO, CANVAS), heads[i])
 					moved.append(img)
 			_strip(moved).save_png(out.path_join(layer + ".png"))
-		anims[move] = {"frames": frames.size(), "time": MOVES[move][1], "hands": frame_hands}
+		anims[move] = {"frames": frames.size(), "time": MOVES[move][1] if MOVES.has(move) else BLOW_TIME, "hands": frame_hands}
+		if BLOW_CLIPS.has(move):
+			anims[move].merge({"blow": true, "strike": BLOW_CLIPS[move], "aim": pose["aim"]})
 		print("%s %s: %d frames, %d layers, the head moves %s" % [set_id, move, frames.size(), layers.size() + bardings.size(), heads])
 	var file := FileAccess.open(list_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(anims, "\t", false) + "\n")

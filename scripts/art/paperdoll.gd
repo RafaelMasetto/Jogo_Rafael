@@ -257,22 +257,27 @@ static func animations(c: Combatant) -> Dictionary:
 	for anim in anims:
 		if bool(anims[anim].get("gemini", false)):
 			continue  # step 25: Gemini's action clips are stacked below, each layer drawn for them
-		times[anim] = float(anims[anim]["time"])
+		var blow := bool(anims[anim].get("blow", false))
+		if blow and anim != blow_clip(c):
+			continue  # a centaur's blow with another weapon than theirs (2026-12-25)
+		times["attack" if blow else anim] = float(anims[anim]["time"])
 		var frames: Array = []
 		for i in int(anims[anim]["frames"]):
 			var img := _figure(c, set_id, info, anim, i)
 			var h: Array = anims[anim]["hands"][i]
 			var hands := [Vector2i(int(h[0][0]), int(h[0][1])), Vector2i(int(h[1][0]), int(h[1][1]))]
 			if not bool(anims[anim].get("drops", false)):  # (a centaur's death: the fallen let go of what they held, as in _action_frames())
-				var held_here := _held(c, set_id, info, hands)
+				var held_here := _held(c, set_id, info, hands, float(anims[anim]["aim"][i]) if blow else 0.0)
 				img.blend_rect(held_here, Rect2i(Vector2i.ZERO, held_here.get_size()), Vector2i.ZERO)
 			used = used.merge(img.get_used_rect())
 			frames.append(img)
-		anim_images[anim] = frames
+		anim_images["attack" if blow else anim] = frames
 	# Step 25: the attack of their weapon's family and the death, when every part of them is drawn for it; step 27: sheet
 	# B's guard (one hand or two), brace, shield punch and thrown back, the same way.
 	var holds := {}
 	var strikes := {}
+	if anims.has(blow_clip(c)):
+		strikes["attack"] = int(anims[blow_clip(c)].get("strike", 7))
 	for pair in action_clips(c) + special_moves(c):
 		# The blow tries its clips in turn (a spear's sheet C thrust, then sheet A's): the first drawn for all of them.
 		var clip := ""
@@ -343,6 +348,23 @@ static func attack_clips(c: Combatant) -> Array:
 	var first := attack_clip(c)
 	var old: Array = [first, "attack_thrust"] if first in ["attack_thrust_two", "attack_thrust_over"] else [first]
 	return [twelve_clip(c)] + old
+
+
+## The clip of a centaur's blow, by what they hold (2026-12-25, tools/import_centaurs.gd): one painting of the body for each way of fighting, everything worn laid along it
+## and the weapon turned in the fist. Until a clip is painted they lunge as before.
+static func blow_clip(c: Combatant) -> String:
+	var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
+	var family := str(w.get("family", ""))
+	if family == "" or bool(w.get("natural", false)):
+		return "hooves"
+	match family:
+		"crossbow", "bow":
+			return "crossbow" if family == "crossbow" else "shoot"
+		"thrown":
+			return "throw"
+		"spear", "polearm":
+			return "thrust"
+	return "heavy" if bool(w.get("two_handed", false)) else "cut"
 
 
 ## The 12-frame polearms that do not thrust (art_source/gemini/figures_12frame_plan.md): the glaives cut, the hooks hook.
@@ -598,8 +620,9 @@ static func _breathe(figure: Image, info: Dictionary) -> Image:
 
 
 ## The shield (far hand) and the weapon (near hand), on a canvas the size of _figure()'s. They stay
-## still while the body breathes. "hands": [near, far] on an animation's frame; the set's own by default.
-static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array = []) -> Image:
+## still while the body breathes. "hands": [near, far] on an animation's frame; the set's own by default. "aim": how far the weapon has turned in the fist, in degrees,
+## clockwise (a centaur's blows, blow_clip()).
+static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array = [], aim := 0.0) -> Image:
 	var size := Vector2i(int(info["canvas"][0]), int(info["canvas"][1])) + Vector2i(MARGIN, MARGIN) * 2
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	if hands.is_empty():
@@ -625,17 +648,49 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 		var grip := GRIPS.get(art, GRIP) as int
 		if bow:
 			# Bows are held upright in the far hand, by the middle.
-			img.blend_rect(weapon, Rect2i(Vector2i.ZERO, weapon.get_size()), far - weapon.get_size() / 2)
+			_lay_turned(img, weapon, weapon.get_size() / 2, far, aim)
 		else:
 			# Everything else is held level in the near hand, pointing at the enemy (to the right).
 			weapon = weapon.duplicate()
 			weapon.rotate_90(CLOCKWISE)
-			img.blend_rect(weapon, Rect2i(Vector2i.ZERO, weapon.get_size()), near - Vector2i(grip, weapon.get_height() / 2))
+			_lay_turned(img, weapon, Vector2i(grip, weapon.get_height() / 2), near, aim)
 	# The buckler (17c) is small enough to vanish behind the weapon: held up in the fist, over it and a little below.
 	if shield_look == "buckler":
 		var buckler := shield_picture(shield_item)
 		img.blend_rect(buckler, Rect2i(Vector2i.ZERO, buckler.get_size()), far - buckler.get_size() / 2 + Vector2i(1, 3))
 	return img
+
+
+## Lays "picture" on "img" with its "pivot" at "at", turned about it by "degrees" (clockwise). Turned, nine points of each pixel vote for its colour, so that a blade stays
+## of whole pixels in its own colours.
+static func _lay_turned(img: Image, picture: Image, pivot: Vector2i, at: Vector2i, degrees: float) -> void:
+	if is_zero_approx(degrees):
+		img.blend_rect(picture, Rect2i(Vector2i.ZERO, picture.get_size()), at - pivot)
+		return
+	var size := picture.get_size()
+	var reach := ceili(Vector2(size).length())
+	var back := -deg_to_rad(degrees)
+	for y in range(maxi(0, at.y - reach), mini(img.get_height(), at.y + reach + 1)):
+		for x in range(maxi(0, at.x - reach), mini(img.get_width(), at.x + reach + 1)):
+			var mid := Vector2(x - at.x, y - at.y).rotated(back) + Vector2(pivot)
+			if mid.x < -1.5 or mid.y < -1.5 or mid.x > size.x + 0.5 or mid.y > size.y + 0.5:
+				continue
+			var votes := {}
+			for k in 9:
+				var q := Vector2i((Vector2(x - at.x + (k % 3 - 1) / 3.0, y - at.y + (k / 3 - 1) / 3.0).rotated(back) + Vector2(pivot)).round())
+				var c := picture.get_pixelv(q) if q.x >= 0 and q.y >= 0 and q.x < size.x and q.y < size.y else Color(0, 0, 0, 0)
+				if c.a > 0.5:
+					votes[c] = int(votes.get(c, 0)) + 1
+			var best := Color(0, 0, 0, 0)
+			var most := 0
+			var all := 0
+			for c in votes:
+				all += votes[c]
+				if votes[c] > most:
+					most = votes[c]
+					best = c
+			if all >= 4:  # (four of nine and not five: a shaft two pixels thick keeps its width)
+				img.set_pixel(x, y, best)
 
 
 ## [near hand, far hand] of the set, in canvas pixels: from HANDS, or the lowest point of each arm of

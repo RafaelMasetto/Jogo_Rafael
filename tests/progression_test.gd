@@ -826,6 +826,28 @@ func _test_centaurs(rng: RandomNumberGenerator) -> void:
 		var bust := PixelArt.bust(PixelArt.unit_texture(c, 0))
 		_check(bust is AtlasTexture and bust.get_width() < bust.get_height() and bust.get_height() == PixelArt.unit_texture(c, 0).get_height(), "a centaur's portrait is upright")
 		_check(PixelArt.bust(PixelArt.unit_texture(human, 0)) == PixelArt.unit_texture(human, 0), "a man's is his picture")
+	# 2026-12-25: the clip of their blow, by what they hold; whichever is painted plays, with the weapon turned in the fist (centaur_blows_prompts.md).
+	var armed := Combatant.create("spearman", rng, false, "centaur")
+	for pair in [["spear", "thrust"], ["hunting_bow", "shoot"], ["crossbow", "crossbow"], ["sword", "cut"], ["club", "cut"], ["greatsword", "heavy"], ["", "hooves"]]:
+		armed.set_gear("right_hand", pair[0])
+		_check(Paperdoll.blow_clip(armed) == pair[1], "a centaur with %s: %s (%s)" % [pair[0] if pair[0] != "" else "nothing", pair[1], Paperdoll.blow_clip(armed)])
+	for w in GameData.WEAPONS:
+		armed.set_gear("right_hand", w)
+		_check(["thrust", "shoot", "cut", "heavy", "throw", "crossbow", "hooves"].has(Paperdoll.blow_clip(armed)), "%s has its way of striking" % w)
+	for sex in ["male", "female"]:
+		var clips := Paperdoll.animations_of("centaur_" + str(sex))
+		for clip in clips:
+			if bool(clips[clip].get("blow", false)):
+				_check(clips[clip]["aim"].size() == 12 and clips[clip]["hands"].size() == 12 and int(clips[clip]["strike"]) in range(5, 10), "the %s's %s is told whole" % [sex, clip])
+	var bar := Image.create(20, 3, false, Image.FORMAT_RGBA8)
+	bar.fill(Color.RED)
+	for turn in [[0.0, Vector2i(20, 3)], [90.0, Vector2i(3, 20)], [180.0, Vector2i(20, 3)]]:
+		var sheet := Image.create(60, 60, false, Image.FORMAT_RGBA8)
+		Paperdoll._lay_turned(sheet, bar, Vector2i(2, 1), Vector2i(30, 30), turn[0])
+		_check(sheet.get_used_rect().size == turn[1] and sheet.get_pixel(30, 30) == Color.RED, "a weapon turned by %d degrees keeps its length, and stays in the fist (%s)" % [turn[0], sheet.get_used_rect()])
+	var slant := Image.create(60, 60, false, Image.FORMAT_RGBA8)
+	Paperdoll._lay_turned(slant, bar, Vector2i(2, 1), Vector2i(30, 30), 45.0)
+	_check(slant.get_used_rect().size.x in range(13, 18) and slant.get_pixel(40, 40) == Color.RED and slant.get_pixel(20, 20).a == 0.0, "... and by 45 it points down to the right (%s)" % slant.get_used_rect())
 	var missing := Paperdoll.missing_layers()
 	# 2026-12-24: every chest piece they can wear is painted for them, skirts and all (tools/cut_centaur_gear.py): none is lent by the humans any more.
 	var chests: Array = GameData.ARMORS.keys().filter(func(id): return GameData.item_slot(id) == "chest" and GameData.fits_race(id, "centaur") \

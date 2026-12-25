@@ -12,9 +12,7 @@ extends RefCounted
 ## around that point (the "dual grid"). The tilesets were made in a chain, so a ground looks the
 ## same in every set it is part of.
 ##
-## Overlays: forests, hills and mountains are pictures drawn over the ground, one per cell
-## ("forest_1.png", "forest_snow_1.png", "forest_desert_1.png"...), so the ground tilesets only
-## join the grounds.
+## The world map's land itself is LandPainter's (step 41b).
 ##
 ## Icons: "<kind>.png" for settlements (village, town, city, castle) and lairs.
 
@@ -49,20 +47,6 @@ const GROUND_FAMILY := {
 }
 const WATER_SWAP_COST := 1.0
 const LAND_SWAP_COST := 1.1
-
-## Overlay pictures by terrain. Each climate but the temperate adds its suffix ("forest_snow"),
-## and falls back to the temperate pictures if it has none. The numbered variants, and a
-## mirrored copy of each, are picked per cell.
-const OVERLAYS := {
-	WorldState.Terrain.FOREST: "forest",
-	WorldState.Terrain.HILLS: "hills",
-	WorldState.Terrain.MOUNTAIN: "mountain",
-}
-const CLIMATE_SUFFIX := {
-	WorldState.Climate.TEMPERATE: "",
-	WorldState.Climate.SNOW: "_snow",
-	WorldState.Climate.DESERT: "_desert",
-}
 
 ## Settlement icon suffixes by WorldState.Region (Heartlands, North, West, East, South, Desert):
 ## the Heartlands use the plain icons.
@@ -185,19 +169,6 @@ static func _distinct(items: Array) -> Array:
 		if not out.has(item):
 			out.append(item)
 	return out
-
-
-## The overlay picture for a cell (forest, hills, mountain), or null. variant: any non-negative
-## number; picks one of the drawn variants or its mirrored copy.
-static func overlay(terrain: int, climate: int, variant: int) -> Texture2D:
-	if not OVERLAYS.has(terrain):
-		return null
-	var options := _variants(OVERLAYS[terrain] + CLIMATE_SUFFIX.get(climate, ""))
-	if options.is_empty():
-		options = _variants(OVERLAYS[terrain])
-	if options.is_empty():
-		return null
-	return options[variant % options.size()]
 
 
 ## A settlement or lair icon ("village", "town", "orc_warcamp"...), or null.

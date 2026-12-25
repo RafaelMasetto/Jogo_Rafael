@@ -2555,6 +2555,7 @@ tools/import_centaurs.gd      puts the centaurs' bodies, their three moves and t
 tools/lay_barding.gd         how a barding lies on the horse in every frame of its moves (step 45c); used by import_centaurs.gd
 tools/cut_centaur_gear.py     cuts the gear painted over the centaurs' two mannequins into a layer for the man and one for the woman (Python)
 tools/cut_centaur_sheets.py  cuts the centaurs' sheets (4 by 3, twelve frames of one move) into frames of true pixels, with a moving preview (Python)
+tools/arrange_frames.py      puts a painted bare sheet's frames in another order, or a little to one side of their cells, painting nothing again (Python)
 tools/cut_world_map.py       cuts the world map's painted sheets into assets/world/map/ and says which pieces make up each land (step 41b, Python;
                               `--look FOLDER` also writes a picture of each land's pieces); then `--import`
 tools/land_shot.tscn          saves the land of a whole map as the game draws it (needs a window): `-- OUT.png --preset=medium --seed=7 --snow=0.6 --crop=X,Y,W,H --zoom=2`

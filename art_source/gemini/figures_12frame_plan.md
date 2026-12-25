@@ -96,7 +96,7 @@ plain blow, so every fighter has her 12 frames; **phase 2** the actions.
 | 19 | `bows/` | bow **shoot** | **rain of arrows** (aimed high) | short bow, horn bow, goblin bow | no | 1 |
 | 20 | `crossbows/` | crossbow **shoot** | (free: a reload) | crossbow | no | 1 |
 | 21 | `throws/` | **throw**, overarm (javelins, pilums, axes) | **throw**, a flick (darts, knives) | spear, goblin spear, old spear, hand axe, orc axe; dagger, shiv | yes | 1 |
-| 22 | `shield/` | **shield wall** (held) | **shield shove** and **bash** (one punch) | none | yes | 1 |
+| 22 | `shield/` | **shield wall** (held) | **shield shove** and **bash** (one punch) | none painted: the right fist stays by the hip for the game to put the weapon in | yes | 1 |
 | 23 | `body/` | **death** (also play dead) | **punch** (no weapon) | none | no | 1 |
 | 24 | `freehand/` | **by the collar** | **dirt in the eyes** | none | yes | 2 |
 | 25 | `tricks/` | **cast the net** | **set a snare** | net, snare (new pictures) | no | 2 |

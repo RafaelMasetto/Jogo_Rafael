@@ -405,7 +405,7 @@ foreach ($sh in $SHEETS) {
   $over = if ($sh.MANNEQUIN) { "$dir/actions_mannequin.png" } else { "$dir/actions_bare.png" }
   $start = if ($sh.MANNEQUIN) { $MANNEQUIN } else { $EDIT }
   $end = if ($sh.MANNEQUIN) { $MANNEQUIN_TAIL } else { $TAIL }
-  $fit = if ($sh.MANNEQUIN) { ', worn in all 24 frames, fitted to the dummy in each pose, moving with it (cloth folds and swings a little behind the movement; hair trails a little behind the head''s motion). ' } else { ', worn in all 24 frames, fitted to her body in each pose, moving with it (cloth folds and swings a little after the body; hair trails a little behind the head''s motion). ' }
+  $fit = if ($sh.MANNEQUIN) { ', worn in all 24 frames, fitted to the dummy in each pose, moving with it (cloth folds and swings a little behind the movement; hair trails a little behind the head''s motion, and by the last frame it has come to rest and hangs as in the first). ' } else { ', worn in all 24 frames, fitted to her body in each pose, moving with it (cloth folds and swings a little after the body; hair trails a little behind the head''s motion). ' }
   if ($sh.MANNEQUIN) {
     L; L "**Then Claude makes the mannequin**: once the bare sheet is in, Claude turns it into ``$dir/actions_mannequin.png`` (``tools/make_mannequin.gd``: the same figure, flat bright green with dark green lines). **Every picture below is painted over it**, attached first: the bake sees the green and cuts each thing by its colour."
   }
@@ -427,6 +427,13 @@ foreach ($sh in $SHEETS) {
   }
   if ($sh.WEAPONS.Count) { L; L "**The weapons ($($sh.WEAPONS.Count))**: attach ``$over``, then the weapon's reference." }
   foreach ($w in $sh.WEAPONS) {
+    # REDO for one weapon (2026-12-25): its painting moved to first/, the queue offers the repair in the whole prompt's place, as for a bare sheet.
+    if ($sh.WEAPON_REDO -and $sh.WEAPON_REDO.ContainsKey($w[0])) {
+      $r = $sh.WEAPON_REDO[$w[0]]
+      L; L "**``$dir/weapon-$($w[0]).png``**  attach: ``$dir/$($r[0])``, then ``refs/$($w[1])``"
+      L; L (Quote (Fill $r[1]))
+      continue
+    }
     L; L "**``$dir/weapon-$($w[0]).png``**  attach: ``$over``, then ``refs/$($w[1])``"
     # A weapon of a sheet holding two kinds (sheet 5): [4] its sheet's hold text, [5] its two rows; the other two rows stay
     # as they are (the bake writes no clip for a row with nothing in it).

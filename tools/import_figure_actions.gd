@@ -22,7 +22,8 @@ extends SceneTree
 ## Usage (from the project folder; then let Godot import the strips):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_figure_actions.gd [-- SET ... [sheet=12/axes ...]]
 ## (sheet=FOLDER bakes only that sheet of the sets named, as c or 12/axes: a whole set takes minutes; with layer=NAME, as
-## layer=shield-wooden, only that layer of a sheet baked before, about half a minute, and several may run at once)
+## layer=shield-wooden, only that layer of a sheet baked before, about half a minute, and several may run at once. A new
+## sheet the quick way: layer=bare first, which clears its clips and writes the body and the manifest; then its layers, side by side)
 ## A layer painted over the sheet's mannequin (actions_mannequin.png, tools/make_mannequin.gd; from sheet 4 of the elf woman
 ## on, the owner's choice of 2026-12-18) is cut by its colour, not by its difference: the bake sees it by the green.
 ## (pilot=DIR also cuts the mannequin pilot's pictures, pilot-<layer>.*, painted over actions_mannequin.png, by their colour
@@ -63,6 +64,8 @@ const SHEETS_12 := {
 }
 const FRAMES_12 := 12
 const ABOVE_12 := 32
+## A clip whose weapon stands higher still: the glaive held straight up, 12 pixels over that room (2026-12-25).
+const ABOVE_12_BY_CLIP := {"pole_cut": 48}
 ## And on each side of the canvas: a greatsword held level at full reach, swept to the left or right of her (6a, 2026-12-18).
 const SIDE_12 := 32
 ## A 12-frame clip's frame time: half a 6-frame clip's, so a move lasts the same; heavier moves and stances slower.
@@ -171,7 +174,7 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	_cols = COLS
 	_rows = clips.size() * 2 if twelve else ROWS
 	_per_clip = FRAMES_12 if twelve else COLS
-	_above = ABOVE_12 if twelve and clips.size() == 1 else 0
+	_above = int(ABOVE_12_BY_CLIP.get(clips[0], ABOVE_12)) if twelve and clips.size() == 1 else 0
 	# Every 12-frame clip keeps room on each side: a flail's ball flung out at full reach left the 76-pixel canvas too.
 	_side = SIDE_12 if twelve else 0
 	var src := ProjectSettings.globalize_path(SOURCE).path_join(set_id).path_join(sheet)
@@ -201,7 +204,7 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		var img: Image = bare_cells[k]
 		anchors.append(_legs_mid(img, img.get_used_rect()))
 	for clip in clips:
-		if clip == "" or _only_layer != "":
+		if clip == "" or not _only_layer in ["", "bare"]:
 			continue
 		var d := set_dir.path_join("anim").path_join(clip)
 		if DirAccess.dir_exists_absolute(d):
@@ -212,7 +215,7 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	var body_rects: Array = []
 	for img in bare_cells:
 		body_rects.append((img as Image).get_used_rect())
-	if _only_layer == "":
+	if _only_layer in ["", "bare"]:
 		_write(set_dir, clips, "bare", bare_cells, body_rects, anchors, scale, cell, rest.get_size(), stand)
 	var layers := 0
 	# One sheet per layer name: when a repaint was saved under another extension (weapon-hammer.jpeg beside the old
@@ -260,46 +263,37 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		# A held thing flung out past its cell's right edge, over the white beside the next frame (the flail's ball at full
 		# reach, 2026-12-18), is followed across the edge before each cell keeps its main parts, so the next frame does not
 		# keep a stray piece of it.
-		var side_reach: Array = reaches(layer, cell, _cols, _rows) if held and twelve else []
-		# Long hair streaming behind her past its cell's LEFT edge (the spear's stab, 2026-12-25) is followed the same way.
-		var streams: Array = left_reaches(layer, cell, _cols, _rows) if kind.begins_with("hair-") and twelve else []
-		_keep_main_parts(layer, cell)
-		var mids: Array = anchors
-		if not streams.is_empty():
-			mids = anchors.map(func(mid: float) -> float: return mid + reach_width(cell))
+		# Cut by colour (2026-12-25), each piece across an edge goes whole to the figure it hangs on, to either side: a spear's butt or hair streaming
+		# behind her had been left to the frame before. Cut by difference, the old way, to the right only.
+		var loose := held or kind.begins_with("hair-")
+		var beside: Array = _pieces_across(layer, cell, body_rects) if keyed and loose and twelve else []
+		var side_reach: Array = reaches(layer, cell, _cols, _rows) if beside.is_empty() and held and twelve else []
+		# What is cut by colour has no ghosts of the body's outline: its small pieces are its own (a shaft seen behind a fist).
+		_keep_main_parts(layer, cell, HELD_PART_SHARE if keyed and held else MAIN_PART_SHARE)
+		var left := 0 if beside.is_empty() else reach_width(cell)
+		var right := 0 if beside.is_empty() and side_reach.is_empty() else reach_width(cell)
+		var mids: Array = anchors.map(func(mid: float) -> float: return mid + left)
 		var cells: Array = []
 		var bodies: Array = []
 		# A weapon sheet is played in one row, so a long blade may be painted on past its row's top, over the white of
 		# the row above (the owner, 2026-12-17): its frames are cut taller, with what crosses the edge joined on.
 		# (A one-clip sheet's tall cells leave the blade room in its own cell: nothing to follow.)
 		var reach: Array = _overhangs(layer, cell) if held and _above == 0 else []
+		var up := 0 if reach.is_empty() else _overhang(cell)
 		for k in _cols * _rows:
-			if not streams.is_empty():
-				var left := reach_width(cell)
-				var wide := Image.create(cell.x + left, cell.y, false, Image.FORMAT_RGBA8)
-				wide.blit_rect(streams[k], Rect2i(Vector2i.ZERO, (streams[k] as Image).get_size()), Vector2i.ZERO)
-				wide.blit_rect(layer, _cell_rect(k, cell), Vector2i(left, 0))
-				cells.append(wide)
-				var at: Rect2i = body_rects[k]
-				bodies.append(Rect2i(at.position + Vector2i(left, 0), at.size))
-				continue
-			var up := 0 if reach.is_empty() else _overhang(cell)
-			var right := 0 if side_reach.is_empty() else reach_width(cell)
-			if up == 0 and right == 0:
-				cells.append(layer.get_region(_cell_rect(k, cell)))
-				bodies.append(body_rects[k])
-				continue
-			var big := Image.create(cell.x + right, cell.y + up, false, Image.FORMAT_RGBA8)
+			var big := Image.create(left + cell.x + right, cell.y + up, false, Image.FORMAT_RGBA8)
 			if up > 0:
-				big.blit_rect(reach[k], Rect2i(Vector2i.ZERO, (reach[k] as Image).get_size()), Vector2i.ZERO)
-			big.blit_rect(layer, _cell_rect(k, cell), Vector2i(0, up))
-			if right > 0:
-				big.blit_rect(side_reach[k], Rect2i(Vector2i.ZERO, (side_reach[k] as Image).get_size()), Vector2i(cell.x, up))
+				big.blit_rect(reach[k], Rect2i(Vector2i.ZERO, (reach[k] as Image).get_size()), Vector2i(left, 0))
+			big.blit_rect(layer, _cell_rect(k, cell), Vector2i(left, up))
+			if not beside.is_empty():
+				big.blend_rect(beside[k], Rect2i(Vector2i.ZERO, (beside[k] as Image).get_size()), Vector2i(0, up))
+			elif right > 0:
+				big.blit_rect(side_reach[k], Rect2i(Vector2i.ZERO, (side_reach[k] as Image).get_size()), Vector2i(left + cell.x, up))
 			cells.append(big)
 			var body: Rect2i = body_rects[k]
-			bodies.append(Rect2i(body.position + Vector2i(0, up), body.size))
+			bodies.append(Rect2i(body.position + Vector2i(left, up), body.size))
 		layers += _write(set_dir, clips, name, cells, bodies, mids, scale, cell, rest.get_size(), stand)
-	if _only_layer != "":
+	if not _only_layer in ["", "bare"]:
 		print("%s (sheet %s): %s alone, %d clips" % [set_id, sheet, _only_layer, layers])
 		return true
 	# The clips in the set's manifest, beside PixelLab's.
@@ -424,17 +418,58 @@ static func reaches(layer: Image, cell: Vector2i, cols: int, rows: int) -> Array
 	return out
 
 
-## The same to the left: what crosses each cell's left edge into the cell before it, its right column against the edge. (The sheet turned
-## over, left for right, and reaches() asked.)
-static func left_reaches(layer: Image, cell: Vector2i, cols: int, rows: int) -> Array:
-	layer.flip_x()
-	var turned := reaches(layer, cell, cols, rows)
-	layer.flip_x()
+## Per cell, the pieces of a layer that cross an edge between two cells of a row and belong to that cell's figure, those parts of them that lie outside
+## it (an image reach_width wider than the cell on each side); they are taken out of the layer. A piece belongs to the figure it is nearest to: a butt
+## begins at its own fist, however far it runs into the next cell. As near to both, to the one with more of it.
+func _pieces_across(layer: Image, cell: Vector2i, bodies: Array) -> Array:
+	var rw := reach_width(cell)
 	var out: Array = []
-	for k in cols * rows:
-		var img: Image = turned[(k / cols) * cols + cols - 1 - k % cols]
-		img.flip_x()
-		out.append(img)
+	for k in _cols * _rows:
+		out.append(Image.create(cell.x + rw * 2, cell.y, false, Image.FORMAT_RGBA8))
+	for row in _rows:
+		var y0 := row * cell.y
+		var seen := {}
+		for col in range(1, _cols):
+			for y in range(y0, y0 + cell.y):
+				var from := Vector2i(col * cell.x, y)
+				if seen.has(from) or layer.get_pixelv(from).a < 0.5 or layer.get_pixel(from.x - 1, y).a < 0.5:
+					continue
+				var piece: Array[Vector2i] = [from]
+				seen[from] = true
+				var i := 0
+				while i < piece.size():
+					for dy in [-1, 0, 1]:
+						for dx in [-1, 0, 1]:
+							var q: Vector2i = piece[i] + Vector2i(dx, dy)
+							if q.x < 0 or q.x >= layer.get_width() or q.y < y0 or q.y >= y0 + cell.y or seen.has(q) or layer.get_pixelv(q).a < 0.5:
+								continue
+							seen[q] = true
+							piece.append(q)
+					i += 1
+				var best := -1
+				var best_far := INF
+				var best_share := 0
+				for c in [col - 1, col]:
+					var body: Rect2i = bodies[row * _cols + c]
+					body.position += Vector2i(c * cell.x, y0)
+					var far := INF
+					var share := 0
+					for p in piece:
+						var dx := maxi(0, maxi(body.position.x - p.x, p.x - body.end.x + 1))
+						var dy := maxi(0, maxi(body.position.y - p.y, p.y - body.end.y + 1))
+						far = minf(far, dx + dy)
+						share += 1 if p.x / cell.x == c else 0
+					if far < best_far or (far == best_far and share > best_share):
+						best = c
+						best_far = far
+						best_share = share
+				for p in piece:
+					if p.x / cell.x == best:
+						continue
+					var at := Vector2i(p.x - best * cell.x + rw, p.y - y0)
+					if at.x >= 0 and at.x < cell.x + rw * 2:
+						(out[row * _cols + best] as Image).set_pixelv(at, layer.get_pixelv(p))
+					layer.set_pixelv(p, Color(0, 0, 0, 0))
 	return out
 
 
@@ -670,9 +705,10 @@ const MAX_HOLE_HAIR := 60
 ## (lines down her legs in the hood's layer, specks around the shield's; the owner, 2026-12-17).
 const MAIN_PART_SHARE := 0.15
 const NEAR_PARTS := 2
+const HELD_PART_SHARE := 0.02
 
 
-func _keep_main_parts(layer: Image, cell: Vector2i) -> void:
+func _keep_main_parts(layer: Image, cell: Vector2i, part_share := MAIN_PART_SHARE) -> void:
 	for k in _cols * _rows:
 		var rect := _cell_rect(k, cell)
 		var w := rect.size.x
@@ -713,7 +749,7 @@ func _keep_main_parts(layer: Image, cell: Vector2i) -> void:
 		var keep := PackedByteArray()
 		keep.resize(sizes.size())
 		for i in sizes.size():
-			keep[i] = 1 if sizes[i] >= maxi(MIN_SPECK, roundi(biggest * MAIN_PART_SHARE)) or at_bottom[i] else 0
+			keep[i] = 1 if sizes[i] >= maxi(MIN_SPECK, roundi(biggest * part_share)) or at_bottom[i] else 0
 		# Small pieces within NEAR_PARTS of a big one stay (a strand of hair, a buckle, the tip past a fist).
 		var near := PackedByteArray()
 		near.resize(sizes.size())

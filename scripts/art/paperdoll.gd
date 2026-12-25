@@ -20,7 +20,7 @@ const ITEM_ICON_DIR := "res://assets/ui/item_icons/"
 ## figure is about 45 px tall: 90 px on screen, on the 64 px battle tile.
 const SCALE := 2.0
 ## Room around the set's canvas for weapons that reach past it.
-const MARGIN := 32
+const MARGIN := 48
 
 ## What is worn on the chest, legs and feet: the layers drawn for each item, each [layer, tint] (tint "" = as
 ## drawn; see _tint()), by the race's table ("" = the free peoples). An item a table does not list is drawn
@@ -441,7 +441,7 @@ const SPECIAL_GUARDS := {"sword_slash": "sword_parry", "greatsword_slash": "grea
 ## The roundhouse meets the first of them on its fifth and sweeps on round.
 const STRIKE_FRAMES := {"greatsword_headsman": 9, "axe_hook": 10, "greataxe_roundhouse": 5, "mace_daze": 8, "flail_daze": 8,
 	"maul_daze": 8, "maul_nerve": 7, "dagger_gap": 8, "dagger_kindness": 9,
-	"bow_shoot": 8, "bow_rain": 8, "spear_thrust": 8}
+	"bow_shoot": 8, "bow_rain": 8, "spear_thrust": 8, "spear_thrust_two": 8, "pole_cut": 8}
 
 
 ## The special moves of the weapon in their right hand: [action, clip] pairs.

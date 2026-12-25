@@ -646,10 +646,17 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Done
 
+- **Art: the elf woman's long spears and polearms** (2026-12-25, no new save version). The war spear, the pitchfork, the partisan, the ranseur and The Long Answer thrust with both hands like a piston; the glaive, the halberd, the voulge, the billhook, The Ferry Hook and the goblins' two cut in a high arc and draw. Both wound on their eighth frame.
+  - **Two frames to repair, in the queue**: the voulge's sixth (it swung back over her shoulder) and the partisan's fourth (the shaft stopped short of her front fist). The first paintings are baked meanwhile and lie in each sheet's `first/`; when the repaired ones come, bake them (`layer=weapon-voulge`, `layer=weapon-partisan`)
+    and take `WEAPON_REDO` out of `figures_12_prompts_2.ps1`.
+  - **The shared hair text says it comes to rest by the last frame**: in the polearm's cut the silver hair and the braid still stream in the twelfth, and drop at once when she stands again.
+  - The polearm's hook (`pole_hook/`) lacks five pictures. `layer=bare` in the bake: a new sheet's body first, then its layers side by side.
+  - **In the bake**: a piece that crosses a cell's edge goes to the figure it hangs on, to either side (`_pieces_across`: a spear's butt had stayed in the frame before); a thin shaft behind a fist is kept; the polearm's cut has 48 pixels of room above, not 32 (`ABOVE_12_BY_CLIP`, `Paperdoll.MARGIN`).
+    The lowest blades still lose up to 3 pixels under the ground line for a frame or two.
+  - Tests: all nine pass (save_roundtrip 59, progression 14076, combat 3859, world 7734, factions 10137, translation 21823, contracts 3132, battle_input 581, coop 649).
 - **Art: the elf woman thrusts her spear, her shield turning with her, and parries with the greatsword** (2026-12-25, no new save version). Both sheets whole, baked and in the game.
   - **The shields, painted again with the new reference and words, are right**: they lift and lean as she draws back, narrow as she steps, show their backs in the stab. The buckler came with every figure a quarter larger: brought back to size by `tools/fit_layer.py`, not painted again.
   - **In the bake**: a fist Gemini paints on a shield where the bare figure has none (her arm is behind her) left a hole through the board: now mended with the board round it (`_mend_hidden_fist`). Hair streaming past its cell's left edge is followed, as a weapon is to the right (`left_reaches`). `layer=NAME` bakes one layer alone, and several may run at once.
-  - **Painted too, to be looked at and baked**: the war spear's thrust and the polearm's cut, whole; the polearm's hook lacks five.
   - The stab wounds on its eighth frame, as painted (`Paperdoll.STRIKE_FRAMES`).
   - **Worth a look in play**: the greatsword held level across her eyes for a whole turn.
   - Tests: all nine pass (save_roundtrip 59, progression 14076, combat 3842, world 7734, factions 10144, translation 21823, contracts 3132, battle_input 581, coop 649).

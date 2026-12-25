@@ -2157,6 +2157,34 @@ Four, about a tamed beast somebody leads ({beast}; {name} leads it), written wit
 
 `battle_wounded_beast` has one more choice: [the four who tame] bring the cage up, when it is empty (75%: a wolf in the cage; 25%: a wounded arm).
 
+# Batch 8: the swamps (step 41h)
+
+Six, only within two tiles of a swamp, written with their code as batches 6 and 7. Pictures' prompts: `art_source/gemini/event_pictures_swamp_prompts.md`, the hag's in the scenes' file.
+
+### 69. `road_wisps`: Lights over the water / Luzes sobre a água
+- Marching, not in winter. Cooldown 45.
+- Follow them (40%: a lair marked, 0.3 days; 60%: a day lost, everyone -4, {name} -3) / an arrow through the nearest, the best shot (50%: robbers with lanterns, 35 gold; 50%: it goes through, {name} -4, everyone -2) / [Bargeman, Fisherman, Stone-keeper, Superstitious] say goodbye to them (15 XP, mood +4, everyone +1) / eyes on your feet (0.2 days).
+
+### 70. `road_bog_man`: The man in the peat / O homem na turfa
+- Marching, a village within 8 leagues. Cooldown 70.
+- Take the ring (an arm-ring, reputation -6, everyone -2; or 40%: reputation -3 and the dead stand up) / [Barrow warden, Monk, Stone-keeper, Pious] the words (reputation +7, 20 XP) / lay him back (reputation +4, everyone +2) / sell him (45%: 60 gold; 55%: he rots; reputation -12, everyone -3 or -5).
+
+### 71. `road_boginka`: The cradle in the reeds / O berço nos juncos
+- Marching, a village within 8 leagues, not in winter. Cooldown 70. *Hidden: half a child, half the Boginka.*
+- Fetch it, the strongest (child: reputation +10, everyone +4; hag: hurt, cracked ribs, everyone -3) / call to it (child: reputation +8, half a day; hag: it answers in your voice, everyone -3) / [Fisherman, Bargeman, Herbalist, Blacksmith, Superstitious] an iron nail (child: reputation +10; hag: gone, 25 XP) / march on (child: everyone -7, reputation -4; hag: everyone -3).
+
+### 72. `camp_sinking`: The ground that moves / O chão que se mexe
+- At camp. Cooldown 35.
+- {name} first (a quarter of the food, {name} +6) / the provisions first ({name} -12, others -2; or 35% a wounded leg too) / [Bargeman, Tunnel digger, Fisherman, Woodcutter] a floor of reeds (20 XP, everyone +1) / out of here (a tenth of the food, everyone -4).
+
+### 73. `camp_bolotnik`: The master of the mire / O senhor do lodo
+- At camp, with 4 food, not in winter. Cooldown 70.
+- Supper (75%: 15% of the food for old coins, everyone +2; 25%: 35% of it) / [Drinker, Mummer, Bargeman] drink him for it (60%: amber; 40%: barefoot and blue) / move camp (everyone -2, 0.3 days) / whose parlour it is now (a fight: the drowned).
+
+### 74. `battle_mire_keeps`: What the mire keeps / O que o lodo guarda
+- After beating bandits, orcs or goblins by a swamp. Cooldown 40.
+- Crawl out over the shields (60%: 70 gold; 40%: 30 gold, hurt, -6) / a hook from the bank (50%: 45 gold; 50%: a handle) / [Bargeman, Fisherman, Light-footed, Flight, Hollow-boned] eleven steps (70 gold, 15 XP) / leave it (everyone +2).
+
 # Batches still to write
 
 - None. New ideas go here.

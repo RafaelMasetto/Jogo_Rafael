@@ -159,6 +159,8 @@ or just open `project.godot` in an installed Godot 4.7.
     and Glory, sell some, or a Farmer, Shepherd or Monk teaches acorn bread). Older ones pay in supplies too: the
     stag (15 fresh meat), the scavengers' bread, the widow's village; bad meat needs salt pork, and throwing it out
     loses it; the stranger at the fire takes the last bread.
+  - **The six of the swamps** (batch 8, step 41h), only beside one: lights over the water, a man dug out of the peat, a cradle in the reeds with a child in it or not, a camp that
+    sinks, the master of the mire who asks for his rent, and the beaten band's chest going under. Bargemen, fishermen and the superstitious know their way about there.
   - **The four about beasts on the leash** (batch 7, step 43e): only while somebody leads a tamed wolf, boar or monster; *Taming* says which.
   - **The seven about trade** (batch 6, step 32f-2): three jars of wine cheap before the gates close (from an honest man in a hurry, or
     out of somebody's cellar), a village's grain hidden from its lord, two weavers and one contract, a dragonfly in amber (or in

@@ -46,6 +46,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   **41f, shores and roads, is done too** (2026-12-24, see *Done*). **To paint: two sheets of bridges** (`world_map_4_prompts.md`, in the queue): each land's own, in the four ways a road can run, so none is turned any more. When they are in: cut them, and `WorldMap._draw_bridge` picks by land and way.
   **41g, settlements, lairs and attachments in the new hand, is done** (2026-12-25, see *Done*) as far as they are painted. **To paint**: `cities_b`, `parts_west`, `parts_east`, `parts_desert`, `attach_dwarf_elf`, `attach_winged_centaur` (all in the queue). When one is in: `python tools/cut_world_map.py`, `--import`, and the game has it.
   **Worth a look in play**: whether the towns are still found at a glance on so rich a map, whether a burnt house after a sack is noticed. **Not used any more by the map**: `village*.png`, `town*.png`, `city*.png`, `castle*.png` and the seven lairs' icons in `assets/world/`, with `WorldArt.settlement_icon` and `house_icon`; the owner's word on deleting them.
+  **41h, the swamps' six events, is done** (2026-12-25, see *Done*). **To paint: seven pictures** (`event_pictures_swamp_prompts.md` and `road_boginka_hag` in the scenes' file, in the queue; the hag waits for the cradle).
   **Left of step 41**: those bridges and sheets, and the tokens of the bands (still PixelLab's).
   **To check**: how long the map takes to open on the work PC (here 0.4 to 1.6 seconds the first time, by its size, and nothing after a battle). **Worth a look in play**: whether a forest road reads well enough, whether the old ruins and huts strewn on open land are taken for places one can visit, how the snow comes on day by day.
   The three notes below are how the look was found.
@@ -636,6 +637,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Done
 
+- **Step 41h: six events of the swamps** (2026-12-25, batch 8, no new save version; seventy-four events in all): *Lights over the water*, *The man in the peat*, *The cradle in the reeds* (a child, or the Boginka), *The ground that moves*, *The master of the mire* (the Bolotnik), *What the mire keeps*. From the folklore of `docs/creature_research.md`; texts in `docs/event_texts.md`. The three beings have their lines in the pictures' design sheet.
+  - The tests play every choice of each to its ends, in both languages, and look for words left unfilled.
+  - Tests: all nine pass (save_roundtrip 59, progression 13400, combat 3727, world 6981, factions 8434, translation 21271, contracts 3132, battle_input 581, coop 649).
 - **Step 41g: every settlement its own, and the lairs and attachments in the new hand** (2026-12-25, no new save version). `SettlementArt` (`scripts/art/settlement_art.gd`), the README's *World map art*. 54 bases of the six lands, 16 of the peoples and 8 cities; 75 parts; 32 lairs; 24 attachments and the merchant's cart.
   - All drawn into the land's one picture by `LandPainter`, among the trees and hills by where their feet stand: shadows, light and winter's snow for nothing. Drawn again when a place is built or shut, wealth moves, a settlement is sacked, an attachment burns, a castle changes hands or a lair comes or goes.
   - Woods, hills and mountains keep clear of a settlement by its own size; new worlds' cities have their attachments a tile further out.
@@ -650,7 +654,7 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   - **The look**: 41 painted pieces from three sheets, black water between tussocks, ice and snow on them in the North and in winter.
   - **Mended on the way**: a piece's foot is put on a whole pixel before it is asked whether it may stand; a rounding afterwards could carry it into a lake.
   - **Measured** (the AI on both sides, only four battles on each ground, the same seeds, bandits and spiders at Medium): the swamp won 0 of 4, a forest 1 of 4; the swamp's fights are longer, 16 rounds against 11.5. Too few to say it is harder.
-  - **Not done**: no event and no creature of the swamp's own yet (`docs/creature_research.md` has them; `Events._terrain_near` knows "swamp").
+  - **Not done**: no creature of the swamp's own to fight yet (`docs/creature_research.md`: the Stymphalian birds, a mill-pond master). Its events came with 41h.
   - Tests: all nine pass (save_roundtrip 59, progression 13400, combat 3727, world 6418, factions 8436, translation 21052, contracts 3107, battle_input 581, coop 637). Seven checks counted on what stood beside the start town of a seed; the land has changed, so they set it themselves now.
 - **Art: the elf woman's spears, polearms, throws and special moves, ready to be dressed and armed** (2026-12-24, no new save version). Nine bare sheets checked frame by frame, the tall ones laid out with each frame away from where its weapon points, mannequins made, 56 weapon and shield prompts written with a hold for every frame, 21 weapon references enlarged from the weapons' own pictures. See *Where things stand*.
   - `tools/arrange_frames.py` puts painted frames in another order or to one side, without painting anything again.

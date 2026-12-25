@@ -63,6 +63,7 @@ func _ready() -> void:
 	_test_events()
 	_test_chains()
 	_test_batch4()
+	_test_swamp_events()  # step 41h
 	_test_supply_events()  # step 30f-2
 	_test_trade_events()  # step 32f-2
 	_test_supply_contracts()  # step 30f-3
@@ -257,8 +258,8 @@ func _test_events() -> void:
 		if not _effects_known(e["choices"]):
 			data_ok = false
 	_check(data_ok, "every event has a place, a title, a text, two choices or more and known effects")
-	_check(Events.EVENTS.size() == 68 and places.values().all(func(n): return n >= 3),
-		"sixty-eight events (batches 1 to 7), three or more per place")
+	_check(Events.EVENTS.size() == 74 and places.values().all(func(n): return n >= 3),
+		"seventy-four events (batches 1 to 8), three or more per place")
 
 	# Conditions and cooldowns.
 	var town := _start(1502)
@@ -408,7 +409,7 @@ func _test_events() -> void:
 		and Events.picture({"id": "tavern_bully", "picture": "town_fair"}) == "town_fair",
 		"a scene not painted yet shows the event's first picture; a painted one its own")
 	var scenes := Events.all_pictures().filter(func(p): return not Events.EVENTS.has(p))
-	_check(scenes.size() == 17, "seventeen second scenes (%d)" % scenes.size())
+	_check(scenes.size() == 18, "eighteen second scenes (%d)" % scenes.size())
 	var prompts := FileAccess.get_file_as_string("res://art_source/gemini/event_pictures_scenes_prompts.md")
 	_check(scenes.all(func(p): return prompts.contains("paint: art_source/gemini/event_pictures/%s.png" % p)),
 		"every one has its prompt in the paint queue")
@@ -1044,6 +1045,76 @@ func _test_supply_contracts() -> void:
 
 func _logged(text: String) -> bool:
 	return Game.log_lines.any(func(l): return str(l).contains(text))
+
+
+## Step 41h: the swamps' six: only by a swamp; every choice of each played to every end, on both hidden states, in both languages.
+func _test_swamp_events() -> void:
+	_start(4108)
+	var world: WorldState = Game.world
+	var dry := Vector2i(-1, -1)
+	var bog := Vector2i(-1, -1)
+	for y in range(3, world.height - 3):
+		for x in range(3, world.width - 3):
+			var c := Vector2i(x, y)
+			if not world.is_walkable(c):
+				continue
+			if world.terrain_at(c) == WorldState.Terrain.SWAMP and Events.village_near(99.0) != null:
+				bog = c
+			elif dry.x < 0 and not Events._terrain_near(world, c, ["swamp"]):
+				dry = c
+	_check(bog.x >= 0 and dry.x >= 0, "a swamp and dry land to try them on")
+	Game.gain_supply("bread", 40)
+	const SWAMP := ["road_wisps", "road_bog_man", "road_boginka", "camp_sinking", "camp_bolotnik", "battle_mire_keeps"]
+	# Whoever opens a choice is there, one after another.
+	var openers := {}
+	for id in SWAMP:
+		for ch in Events.EVENTS[id]["choices"]:
+			for b in ch.get("needs", {}).get("background", []):
+				openers[b] = true
+	for b in openers:
+		var m := Combatant.create_recruit(b, Game.rng)
+		m.display_name = "The " + str(b)
+		Game.company.append(m)
+	var everybody: Array = Game.company.duplicate()
+	for id in SWAMP:
+		var ctx := {"faction": "bandits"} if id.begins_with("battle") else {}
+		world.player_pos = world.cell_center(dry)
+		_check(not Events.holds(id, ctx), "%s: not on dry land" % id)
+		world.player_pos = world.cell_center(bog)
+		if id in ["road_bog_man", "road_boginka"] and Events.village_near(8.0) == null:
+			var t: Town = world.towns.filter(func(o): return o.kind == "village")[0]
+			t.cell = bog + Vector2i(2, 0)
+		_check(Events.holds(id, ctx), "%s: by a swamp" % id)
+		var ends := {}
+		var shown := {}
+		for tries in 160:
+			Game.company = everybody.duplicate()
+			for m in Game.company:
+				m.hp = m.max_hp
+				m.injuries.clear()
+			world.player_pos = world.cell_center(bog)
+			Game.event_days.erase(id)
+			Loc.set_language("en" if tries % 2 == 0 else "pt_BR", false)
+			if not Game.start_event(id, ctx):
+				break
+			var ev: Dictionary = Game.event_now
+			var texts := [Events.title(ev), Events.page_text(ev)] + Events.choice_texts(ev)
+			var pick: int = tries / 2 % ev["choices"].size()
+			shown[ev["choices"][pick]["text"]] = true
+			var result := Events.choose(ev, pick, Game.rng)
+			texts.append(result["text"])
+			ends[result["text"] if tries % 2 == 0 else ""] = true
+			for said in texts:
+				if str(said) == "" or str(said).contains("{") or str(said).contains("|"):
+					_check(false, "%s: unfilled words: %s" % [id, said])
+			Game.event_now = {}
+			Game.pending_battle = {}
+			Game.goods = {}
+			Game.gain_supply("bread", 6)
+		_check(shown.size() == Events.EVENTS[id]["choices"].size(), "%s: every choice opens for whoever can (%d of %d)" % [id, shown.size(), Events.EVENTS[id]["choices"].size()])
+		_check(ends.size() >= shown.size(), "%s: and leads somewhere (%d ends)" % [id, ends.size()])
+	Loc.set_language("en", false)
+	Game.end_event()
 
 
 func _test_supply_events() -> void:

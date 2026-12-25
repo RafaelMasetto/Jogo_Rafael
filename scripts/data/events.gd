@@ -1630,13 +1630,168 @@ const EVENTS := {
 			]},
 		],
 	},
+	# ---------------------------------------------------------------- batch 8: the swamps (step 41h)
+	"road_wisps": {
+		"place": "road", "cooldown": 45, "needs": {"terrain": ["swamp"], "season": ["spring", "summer", "autumn"]},
+		"title": "Lights over the water",
+		"text": "Dusk does not come down on a swamp: it comes up out of it. Far off over the black water a small light is walking. Then there are three. They stop when the company stops. {name} has already taken two steps off the firm ground toward them, and does not seem to have noticed.",
+		"choices": [
+			{"text": "Follow them. Lights mean people.", "outcomes": [
+				{"chance": 40, "text": "They lead over ground that should not carry a cat, and it carries the whole company. Where they go out, one after another, there is another light behind the reeds: a dull one, of a fire somebody would rather nobody saw.",
+					"effects": [["reveal_lair"], ["time", 0.3]]},
+				{"chance": 60, "text": "They lead in one great, patient circle, in to the knee and in to the waist, and at grey dawn they go out politely, all three, in sight of the place where they were lit.",
+					"effects": [["time", 1.0], ["mood_all", -4], ["mood", -3]]},
+			]},
+			{"text": "Put an arrow through the nearest one.", "who": "best_aim", "outcomes": [
+				{"chance": 50, "text": "{name}'s arrow goes in, and the light goes out with a yell and a splash. It was a lantern on a pole. The other two run for it, and leave the sack they meant to fill from lost travellers' pockets, already half full.",
+					"effects": [["gold", 35], ["mood", 4], ["mood_all", 1]]},
+				{"chance": 50, "text": "{name}'s arrow goes straight through the light and on into the dark. The light bobs a little, the way somebody does who is trying not to laugh. Nobody hears the arrow land.", "effects": [["mood", -4], ["mood_all", -2]]},
+			]},
+			{"text": "{name2} knows what they are, and what they want.", "needs": {"background": ["bargeman", "fisherman", "stone_keeper"], "trait": ["superstitious"]}, "outcomes": [
+				{"text": "\"Somebody who drowned here and was never said goodbye to,\" says {name2}, drops a crust into the black water, and says goodbye to them, by no name in particular. The lights stand still for a moment. Then they go ahead of the company along the dry way, and wait at every bend.",
+					"effects": [["xp", 15, "name2"], ["mood", 4, "name2"], ["mood_all", 1]]},
+			]},
+			{"text": "Eyes on your feet, a hand on the next belt, and walk.", "outcomes": [
+				{"text": "It is slow, and nobody speaks. Every so often one of the lights comes quite close, as if to look at a face.", "effects": [["time", 0.2]]},
+			]},
+		],
+	},
+	"road_bog_man": {
+		"place": "road", "cooldown": 70, "needs": {"terrain": ["swamp"], "village": 8},
+		"title": "The man in the peat",
+		"text": "The peat-cutters of {settlement} stand in a ring with their caps off. They have dug up a man. He is as brown as a saddle and perfect down to the eyelashes, as if he had lain down last night. But the cord round his neck is plaited from something nobody grows any more, and the ring on his arm is of a silver nobody works like that.\n\"He was here before the village,\" says the oldest of them. \"We don't know who to ask.\"",
+		"choices": [
+			{"text": "Take the ring. He has no more use for it.", "outcomes": [
+				{"chance": 60, "text": "It slides off as if he had been holding out his arm for it. Nobody stops you. Nobody looks at you either, and as you go the whole ring of them turns, a little at a time, to keep facing you.",
+					"effects": [["goods", "arm_ring", 1], ["rep", -6], ["mood_all", -2]]},
+				{"chance": 40, "text": "It slides off as if he had been holding out his arm for it. Then the cut wall of peat behind him gives a long wet breath and falls open. He had not been put here alone, and the others have been waiting for somebody to take the first thing.",
+					"effects": [["goods", "arm_ring", 1], ["rep", -3], ["fight", ["draugr", "skeleton", "skeleton", "skeleton"], "undead"]]},
+			]},
+			{"text": "{name2} knows what was done here, and why.", "needs": {"background": ["barrow_warden", "monk", "stone_keeper"], "trait": ["pious"]}, "outcomes": [
+				{"text": "\"He wasn't murdered. He was given,\" says {name2}, \"in a bad year, so there'd be a better one. He was the best they had.\" {name2} finds the words, or near enough. They lay him back with bread in his hands, and cut their peat from the other end of the bog from then on.",
+					"effects": [["rep", 7], ["xp", 20, "name2"], ["mood", 4, "name2"], ["time", 0.2]]},
+			]},
+			{"text": "Help them lay him back just as he was.", "outcomes": [
+				{"text": "It takes four to lower him, though he weighs no more than a child. The oldest woman ties a new cap under his chin, because of the damp.", "effects": [["rep", 4], ["mood_all", 2], ["time", 0.2]]},
+			]},
+			{"text": "Buy him. Somebody in a city will pay to look at him.", "outcomes": [
+				{"chance": 45, "text": "A barber-surgeon on the road pays well, and in haste, and asks whether there are more. The peat-cutters had asked only one thing, that he be kept out of the sun.",
+					"effects": [["gold", 60], ["rep", -12], ["mood_all", -3]]},
+				{"chance": 55, "text": "He keeps for one day. By the evening there is a brown stain through the sacking, by the morning a cord, a little hair, and a smell nobody will ever get out of the blankets.",
+					"effects": [["rep", -12], ["mood_all", -5]]},
+			]},
+		],
+	},
+	"road_boginka": {
+		"place": "road", "cooldown": 70, "needs": {"terrain": ["swamp"], "village": 8, "season": ["spring", "summer", "autumn"]}, "states": {"child": 50, "hag": 50},
+		"title": "The cradle in the reeds",
+		"text": "There is a child crying in the reeds, thin and tired, as if it had been at it a long time. Twenty paces from the firm ground a willow basket rocks on the black water, though there is no wind. The light is going. Nobody puts a child there. Then again, somebody might have.",
+		"choices": [
+			{"text": "Send the strongest swimmer to fetch it.", "who": "best_health", "outcomes": [
+				{"if": "child", "text": "It is a real one, blue with cold and furious about it. In {settlement} a door opens before anybody has knocked. They had lost their boat, and thought they had lost everything that was in it.",
+					"effects": [["rep", 10], ["mood_all", 4], ["time", 0.3]]},
+				{"if": "hag", "picture": "road_boginka_hag", "text": "The basket is full of wet moss, tucked in with great care. {name} has just time to see it before two long arms come up out of the water and fold round {name} from behind, the way one picks up a child. It takes four to pull {name} out of them.",
+					"effects": [["hurt", 0.4], ["injury", "cracked_ribs"], ["mood_all", -3]]},
+			]},
+			{"text": "Call to it first, by any name, and see what answers.", "outcomes": [
+				{"if": "child", "text": "It goes on crying, and takes no notice whatever of names, and that settles it: nothing that wanted you to come would be so rude. They bring it in on a rope and a shield, and carry it to {settlement}, still complaining.",
+					"effects": [["rep", 8], ["mood_all", 2], ["time", 0.5]]},
+				{"if": "hag", "picture": "road_boginka_hag", "text": "It stops. Then it answers, in the voice that called, and says the name back, and then the names of the others, one after another, correctly. The company leaves at a walk that is very nearly a run.",
+					"effects": [["mood_all", -3], ["time", 0.1]]},
+			]},
+			{"text": "{name2} throws an iron nail into the basket.", "needs": {"background": ["fisherman", "bargeman", "herbalist", "blacksmith"], "trait": ["superstitious"]}, "outcomes": [
+				{"if": "child", "text": "There is a howl of pure indignation. {name2} is in the water to the neck before anyone else has moved, and apologises to it all the way to {settlement}.",
+					"effects": [["rep", 10], ["mood", 3, "name2"], ["mood_all", 3], ["time", 0.3]]},
+				{"if": "hag", "picture": "road_boginka_hag", "text": "The crying stops in the middle of a breath. Something long, brown and wet slides off the far side of the basket without a splash, and for a moment there is a face between the reeds, a mother's face, terribly disappointed. \"They can't abide iron,\" says {name2}, and wants the nail back.",
+					"effects": [["xp", 25, "name2"], ["mood", 5, "name2"]]},
+			]},
+			{"text": "March on. Children do not float.", "outcomes": [
+				{"if": "child", "text": "It cries for a good while behind you, and then it does not. Two days later a man from {settlement} asks everybody on the road whether they have seen a basket.",
+					"effects": [["mood_all", -7], ["rep", -4]]},
+				{"if": "hag", "text": "It cries behind you for a mile, always at the same distance. Then, from much closer, it clicks its tongue.", "effects": [["mood_all", -3]]},
+			]},
+		],
+	},
+	"camp_sinking": {
+		"place": "camp", "cooldown": 35, "needs": {"terrain": ["swamp"]},
+		"title": "The ground that moves",
+		"text": "By midnight the tents are leaning. By the second watch the fire has gone down, hissing, through the ground it was lit on, and the provisions are following it a finger's breadth at a time. {name} gets up to see what the noise is, and goes in to the thigh.",
+		"choices": [
+			{"text": "Everybody on the rope: {name} first.", "outcomes": [
+				{"text": "{name} comes out with a sound like a cork, without the left boot, and lands on three others. Behind them a barrel goes under quite slowly, turning its lid to look at the stars.",
+					"effects": [["lose_supply", "food", 0.25], ["mood", 6], ["mood_all", 1]]},
+			]},
+			{"text": "The provisions first. {name} is only stuck.", "outcomes": [
+				{"chance": 65, "text": "Not a loaf is lost. {name} stands there to the waist through all of it, handing up sacks to the others, and has nothing to say. {name} goes on having nothing to say the whole of the next day.", "effects": [["mood", -12], ["mood_others", -2]]},
+				{"chance": 35, "text": "Not a loaf is lost. When they get round to {name}, the mire has got a good hold, and in the pulling something in the leg gives way before it does.",
+					"effects": [["injury", "wounded_leg"], ["mood", -12], ["mood_others", -3]]},
+			]},
+			{"text": "{name2} knows how to stand on ground like this.", "needs": {"background": ["bargeman", "tunnel_digger", "fisherman", "woodcutter"]}, "distinct": true, "outcomes": [
+				{"text": "\"Lie down, all of you! Flat!\" {name2} goes over the bog on hands and knees, laying tent-poles crosswise and reeds across the poles, and in an hour the camp is standing on a floor. It creaks all night like a ship, and stays up.",
+					"effects": [["xp", 20, "name2"], ["mood", 4, "name2"], ["mood_all", 1]]},
+			]},
+			{"text": "Everyone up, and out of here, now.", "outcomes": [
+				{"text": "They get {name} out by the collar and go, in the dark, with what they can carry. They sleep at last on the first stones they find, in a heap.", "effects": [["lose_supply", "food", 0.1], ["mood_all", -4]]},
+			]},
+		],
+	},
+	"camp_bolotnik": {
+		"place": "camp", "cooldown": 70, "needs": {"terrain": ["swamp"], "season": ["spring", "summer", "autumn"], "supply": {"food": 4}},
+		"title": "The master of the mire",
+		"text": "An old man is sitting on the company's barrel, very fat and wet through, with duckweed in his beard and his feet in a puddle that was not there before. Not one of the watch saw him come. His eyes do not blink at the same time.\n\"You've lit a fire in my parlour,\" he says, quite kindly. \"What do you pay for it?\"",
+		"choices": [
+			{"text": "Set supper before him, and plenty of it.", "outcomes": [
+				{"chance": 75, "text": "He eats everything, bones too, wipes his mouth on his beard and goes into the bog as other people go down a stair. In the morning a row of white stones runs from the camp to the firm ground, and on the last one lies a heap of old coins, green as frogs.",
+					"effects": [["lose_supply", "food", 0.15], ["goods", "old_coins", 1], ["mood_all", 2]]},
+				{"chance": 25, "text": "He eats everything, bones too, and asks what there is for afters. He is still there at dawn, asleep with his mouth open and a small frog in it. Nobody thinks it wise to wake him.",
+					"effects": [["lose_supply", "food", 0.35], ["mood_all", 1]]},
+			]},
+			{"text": "{name2} offers to drink him for it.", "needs": {"trait": ["drinker"], "background": ["mummer", "bargeman"]}, "outcomes": [
+				{"chance": 60, "text": "Towards dawn the old man goes over backwards into his own puddle, laughing, and does not come up. It is a very shallow puddle. {name2} feels about in it and brings out a lump of amber as big as an egg.",
+					"effects": [["goods", "amber", 1], ["mood", 6, "name2"], ["mood_all", 3]]},
+				{"chance": 40, "text": "They find {name2} at sunrise on a tussock a hundred paces out, barefoot, singing, and blue with cold. The old man won the boots fairly, says {name2}, and has promised to look after them.",
+					"effects": [["hurt", 0.25, "name2"], ["mood", -5, "name2"], ["mood_all", 2]]},
+			]},
+			{"text": "Beg his pardon, put out the fire, and move.", "outcomes": [
+				{"text": "\"Well brought up,\" he says to the barrel, as the last of them leaves. It is a cold night, and a long way to the next dry place. Nobody follows.", "effects": [["mood_all", -2], ["time", 0.3]]},
+			]},
+			{"text": "Tell him whose parlour it is now.", "outcomes": [
+				{"text": "He sighs, as over a glass somebody has broken, and is not there any more. The puddle is, and it spreads. He does not trouble himself with such things. He has people for that, everybody who ever went under here.",
+					"effects": [["fight", ["draugr", "skeleton", "skeleton", "skeleton", "skeleton_archer"], "undead"]]},
+			]},
+		],
+	},
+	"battle_mire_keeps": {
+		"place": "battle", "cooldown": 40, "needs": {"terrain": ["swamp"], "factions": ["bandits", "orcs", "goblins"]},
+		"title": "What the mire keeps",
+		"text": "The fight is over, and the bog is already tidying up. The dead go down slowly, without lying down, with their purses on. Their chest is going too, one corner first, ten paces out on ground that trembles like a pudding. A rope is still tied to its handle. The other end of the rope is out there as well.",
+		"choices": [
+			{"text": "{name} crawls out to it over the shields of the dead.", "outcomes": [
+				{"chance": 60, "text": "Flat on the belly, one shield, then the next, then the one behind moved to the front. {name} gets the rope in the teeth and comes back backwards. The chest comes after, sulking.", "effects": [["gold", 70], ["mood", 4], ["mood_all", 1]]},
+				{"chance": 40, "text": "The third shield tips. They haul {name} back by the ankles, black to the hair, coughing up bog, with one fist shut. In the fist is as much as a fist holds.",
+					"effects": [["gold", 30], ["hurt", 0.3], ["mood", -6]]},
+			]},
+			{"text": "Throw a hook, and haul from the bank.", "outcomes": [
+				{"chance": 50, "text": "At the ninth throw it bites. The lid comes off on the way, and half of what was in there stays in there.", "effects": [["gold", 45], ["time", 0.2]]},
+				{"chance": 50, "text": "At the ninth throw it bites. At the tenth heave the whole company sits down at once, holding a handle.",
+					"effects": [["time", 0.2], ["mood_all", -1]]},
+			]},
+			{"text": "{name2} fetches it, without so much as getting wet.", "needs": {"background": ["bargeman", "fisherman"], "trait": ["light_footed", "flight", "hollow_boned"]}, "distinct": true, "outcomes": [
+				{"text": "{name2} looks at the ground for a while, as one looks at a horse, then goes out to the chest in eleven quick steps and comes back in eleven others. \"You just mustn't stop,\" says {name2}, and will not explain it further.",
+					"effects": [["gold", 70], ["xp", 15, "name2"], ["mood", 4, "name2"]]},
+			]},
+			{"text": "Leave it. Nobody drowns for a box.", "outcomes": [
+				{"text": "They stand and watch it go. At the very last the lid rises a little, as if to say something, and then there is only the black water, quite flat. Everybody is there to see it, and that is worth something too.", "effects": [["mood_all", 2]]},
+			]},
+		],
+	},
 }
 
 
 # ------------------------------------------------------------------ choosing an event
 
 ## Do the event's conditions hold where the company is now? "ctx": {"town": the settlement nearby (or entered),
-## "faction" and "chief" (after a battle)}. "needs": "road" (on a road, track or bridge), "terrain" (forest, hills or
+## "faction" and "chief" (after a battle)}. "needs": "road" (on a road, track or bridge), "terrain" (forest, hills, swamp or
 ## snow within two cells), "far" (leagues at least from any settlement), "kinds" (the settlement's kind), "tavern"
 ## (a settlement with a tavern), "levels" ([a, b]: someone of level a or more and someone of level b or less),
 ## "factions" (the beaten faction), "chief" (the beaten warband had a chief), "village" (a village within so many

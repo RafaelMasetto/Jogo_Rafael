@@ -441,7 +441,7 @@ const SPECIAL_GUARDS := {"sword_slash": "sword_parry", "greatsword_slash": "grea
 ## The roundhouse meets the first of them on its fifth and sweeps on round.
 const STRIKE_FRAMES := {"greatsword_headsman": 9, "axe_hook": 10, "greataxe_roundhouse": 5, "mace_daze": 8, "flail_daze": 8,
 	"maul_daze": 8, "maul_nerve": 7, "dagger_gap": 8, "dagger_kindness": 9,
-	"bow_shoot": 8, "bow_rain": 8}
+	"bow_shoot": 8, "bow_rain": 8, "spear_thrust": 8}
 
 
 ## The special moves of the weapon in their right hand: [action, clip] pairs.

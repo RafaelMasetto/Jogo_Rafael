@@ -339,17 +339,34 @@
 		"side": 32.0
 	},
 	"bow_shoot": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.04,
 		"gemini": true,
 		"twelve": true,
-		"side": 32
+		"side": 32.0
 	},
 	"bow_rain": {
-		"frames": 12,
+		"frames": 12.0,
 		"time": 0.045,
 		"gemini": true,
 		"twelve": true,
+		"side": 32.0
+	},
+	"greatsword_parry": {
+		"frames": 12.0,
+		"time": 0.045,
+		"gemini": true,
+		"hold": 4.0,
+		"twelve": true,
+		"above": 32.0,
+		"side": 32.0
+	},
+	"spear_thrust": {
+		"frames": 12,
+		"time": 0.035,
+		"gemini": true,
+		"twelve": true,
+		"above": 32,
 		"side": 32
 	}
 }

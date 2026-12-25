@@ -21,7 +21,8 @@ extends SceneTree
 ##
 ## Usage (from the project folder; then let Godot import the strips):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_figure_actions.gd [-- SET ... [sheet=12/axes ...]]
-## (sheet=FOLDER bakes only that sheet of the sets named, as c or 12/axes: a whole set takes minutes)
+## (sheet=FOLDER bakes only that sheet of the sets named, as c or 12/axes: a whole set takes minutes; with layer=NAME, as
+## layer=shield-wooden, only that layer of a sheet baked before, about half a minute, and several may run at once)
 ## A layer painted over the sheet's mannequin (actions_mannequin.png, tools/make_mannequin.gd; from sheet 4 of the elf woman
 ## on, the owner's choice of 2026-12-18) is cut by its colour, not by its difference: the bake sees it by the green.
 ## (pilot=DIR also cuts the mannequin pilot's pictures, pilot-<layer>.*, painted over actions_mannequin.png, by their colour
@@ -125,6 +126,8 @@ var _rows := ROWS
 var _per_clip := COLS
 var _above := 0  # a one-clip 12-frame sheet: the pixels its clips keep over the set's canvas (ABOVE_12)
 var _side := 0  # and on each side of it (SIDE_12)
+var _only_layer := ""  # layer=shield-wooden: that layer alone, the sheet's others and the manifest left as they are
+var _nobody := PackedByteArray()  # the white round the bare sheet's figures, worked out once a sheet (_mend_hidden_fist)
 var _pilot_out := ""  # pilot=DIR: where the mannequin pilot's strips go
 
 
@@ -136,6 +139,8 @@ func _init() -> void:
 			only_sheets.append(a.trim_prefix("sheet="))
 		elif a.begins_with("pilot="):
 			_pilot_out = a.trim_prefix("pilot=")
+		elif a.begins_with("layer="):
+			_only_layer = a.trim_prefix("layer=")
 		else:
 			wanted.append(a)
 	var root := ProjectSettings.globalize_path(SOURCE)
@@ -196,17 +201,19 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		var img: Image = bare_cells[k]
 		anchors.append(_legs_mid(img, img.get_used_rect()))
 	for clip in clips:
-		if clip == "":
+		if clip == "" or _only_layer != "":
 			continue
 		var d := set_dir.path_join("anim").path_join(clip)
 		if DirAccess.dir_exists_absolute(d):
 			for f in DirAccess.get_files_at(d):
 				DirAccess.remove_absolute(d.path_join(f))
 		DirAccess.make_dir_recursive_absolute(d)
+	_nobody = PackedByteArray()
 	var body_rects: Array = []
 	for img in bare_cells:
 		body_rects.append((img as Image).get_used_rect())
-	_write(set_dir, clips, "bare", bare_cells, body_rects, anchors, scale, cell, rest.get_size(), stand)
+	if _only_layer == "":
+		_write(set_dir, clips, "bare", bare_cells, body_rects, anchors, scale, cell, rest.get_size(), stand)
 	var layers := 0
 	# One sheet per layer name: when a repaint was saved under another extension (weapon-hammer.jpeg beside the old
 	# weapon-hammer.png), the newest file wins and the bake says so, rather than the alphabetical last one quietly.
@@ -214,6 +221,8 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 	for file in DirAccess.get_files_at(src):
 		# Not layers: the bare sheet, the mannequin (tools/make_mannequin.gd) and the mannequin pilot's pictures.
 		if not (file.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]) or file.begins_with("actions_"):
+			continue
+		if _only_layer != "" and file.get_basename() != _only_layer:
 			continue
 		if file.begins_with("pilot-") and _pilot_out == "":
 			continue
@@ -237,6 +246,8 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		var keyed := pilot or _on_mannequin(dressed)
 		if keyed:
 			layer = _by_colour(dressed)
+			if kind.begins_with("shield-"):
+				_mend_hidden_fist(layer, dressed, bare)
 		else:
 			layer = _difference(bare, dressed, TOLERANCE_HELD if held else float(TOLERANCE_WORN_BY_SET.get(set_id, TOLERANCE_WORN)), not held)
 		# Cut by colour, a thing has no holes to fill: what it surrounds is the mannequin's green (a fist in a sleeve).
@@ -250,7 +261,12 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		# reach, 2026-12-18), is followed across the edge before each cell keeps its main parts, so the next frame does not
 		# keep a stray piece of it.
 		var side_reach: Array = reaches(layer, cell, _cols, _rows) if held and twelve else []
+		# Long hair streaming behind her past its cell's LEFT edge (the spear's stab, 2026-12-25) is followed the same way.
+		var streams: Array = left_reaches(layer, cell, _cols, _rows) if kind.begins_with("hair-") and twelve else []
 		_keep_main_parts(layer, cell)
+		var mids: Array = anchors
+		if not streams.is_empty():
+			mids = anchors.map(func(mid: float) -> float: return mid + reach_width(cell))
 		var cells: Array = []
 		var bodies: Array = []
 		# A weapon sheet is played in one row, so a long blade may be painted on past its row's top, over the white of
@@ -258,6 +274,15 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 		# (A one-clip sheet's tall cells leave the blade room in its own cell: nothing to follow.)
 		var reach: Array = _overhangs(layer, cell) if held and _above == 0 else []
 		for k in _cols * _rows:
+			if not streams.is_empty():
+				var left := reach_width(cell)
+				var wide := Image.create(cell.x + left, cell.y, false, Image.FORMAT_RGBA8)
+				wide.blit_rect(streams[k], Rect2i(Vector2i.ZERO, (streams[k] as Image).get_size()), Vector2i.ZERO)
+				wide.blit_rect(layer, _cell_rect(k, cell), Vector2i(left, 0))
+				cells.append(wide)
+				var at: Rect2i = body_rects[k]
+				bodies.append(Rect2i(at.position + Vector2i(left, 0), at.size))
+				continue
 			var up := 0 if reach.is_empty() else _overhang(cell)
 			var right := 0 if side_reach.is_empty() else reach_width(cell)
 			if up == 0 and right == 0:
@@ -273,7 +298,10 @@ func _import_sheet(set_id: String, sheet: String) -> bool:
 			cells.append(big)
 			var body: Rect2i = body_rects[k]
 			bodies.append(Rect2i(body.position + Vector2i(0, up), body.size))
-		layers += _write(set_dir, clips, name, cells, bodies, anchors, scale, cell, rest.get_size(), stand)
+		layers += _write(set_dir, clips, name, cells, bodies, mids, scale, cell, rest.get_size(), stand)
+	if _only_layer != "":
+		print("%s (sheet %s): %s alone, %d clips" % [set_id, sheet, _only_layer, layers])
+		return true
 	# The clips in the set's manifest, beside PixelLab's.
 	var path := set_dir.path_join("anim").path_join("anims.json")
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else {}
@@ -393,6 +421,20 @@ static func reaches(layer: Image, cell: Vector2i, cols: int, rows: int) -> Array
 						todo.append(q)
 	for p in taken:
 		layer.set_pixelv(p, Color(0, 0, 0, 0))
+	return out
+
+
+## The same to the left: what crosses each cell's left edge into the cell before it, its right column against the edge. (The sheet turned
+## over, left for right, and reaches() asked.)
+static func left_reaches(layer: Image, cell: Vector2i, cols: int, rows: int) -> Array:
+	layer.flip_x()
+	var turned := reaches(layer, cell, cols, rows)
+	layer.flip_x()
+	var out: Array = []
+	for k in cols * rows:
+		var img: Image = turned[(k / cols) * cols + cols - 1 - k % cols]
+		img.flip_x()
+		out.append(img)
 	return out
 
 
@@ -552,6 +594,67 @@ func _by_colour(dressed: Image) -> Image:
 			layer.set_pixel(x, y, Color(c.r, c.g, c.b, 1.0))
 	_drop_specks(layer)
 	return layer
+
+
+## How far round that fist the board is mended with it, in the sheet's pixels.
+const RIM := 3
+
+
+## A fist painted on a shield's inside where the bare figure has none (behind her back in the spear's stab, 2026-12-25): cut away with the
+## mannequin's green it would leave a hole through the board, with nobody's hand in it. The hole is closed with the board around it, from its
+## edges in; where the bare figure does stand, the green goes as ever and her own arm shows.
+func _mend_hidden_fist(layer: Image, dressed: Image, bare: Image) -> void:
+	if _nobody.size() != bare.get_width() * bare.get_height():
+		_nobody = _outside(bare)
+	var w := layer.get_width()
+	# The fist's blurred rim is tinted with its green, and would tint the mending: it goes with the fist.
+	var rim := {}
+	for y in range(RIM, layer.get_height() - RIM):
+		for x in range(RIM, w - RIM):
+			var c := dressed.get_pixel(x, y)
+			if not _nobody[y * w + x] or c.g - maxf(c.r, c.b) <= GREEN_MARGIN:
+				continue
+			var hers := false  # beside her own body: its outline a pixel off, no hidden fist
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					hers = hers or not _nobody[(y + dy) * w + x + dx]
+			if hers:
+				continue
+			for dy in range(-RIM, RIM + 1):
+				for dx in range(-RIM, RIM + 1):
+					if _nobody[(y + dy) * w + x + dx]:
+						rim[Vector2i(x + dx, y + dy)] = true
+	for p in rim:
+		layer.set_pixelv(p, Color(0, 0, 0, 0))
+	var holes: Array[Vector2i] = []
+	for y in range(1, layer.get_height() - 1):
+		for x in range(1, w - 1):
+			if _nobody[y * w + x] and layer.get_pixel(x, y).a < 0.5 and not _white(dressed.get_pixel(x, y)):
+				holes.append(Vector2i(x, y))
+	var closing := true
+	while closing:
+		var add := {}
+		var left: Array[Vector2i] = []
+		for p in holes:
+			var near: Array[Color] = []
+			var closed := 0
+			for dy in [-1, 0, 1]:
+				for dx in [-1, 0, 1]:
+					var c := layer.get_pixelv(p + Vector2i(dx, dy))
+					if c.a > 0.5:
+						near.append(c)
+					if c.a > 0.5 or not _nobody[(p.y + dy) * w + p.x + dx]:
+						closed += 1  # board, or her own body
+			if closed >= 4 and near.size() >= 2:  # (3 is a straight edge: the side open to nothing stays; at 5 a round hole's corners stopped it)
+				# The middle one by brightness: the board's wood, not a mean of wood and outline.
+				near.sort_custom(func(a: Color, b: Color) -> bool: return a.get_luminance() < b.get_luminance())
+				add[p] = near[near.size() / 2]
+			else:
+				left.append(p)
+		for p in add:
+			layer.set_pixelv(p, add[p])
+		holes = left
+		closing = not add.is_empty()
 
 
 ## The gaps a worn thing surrounds on every side, filled with the dressed sheet's own colours: where the coat's shadows

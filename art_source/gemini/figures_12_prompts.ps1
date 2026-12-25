@@ -375,6 +375,12 @@ foreach ($sh in $SHEETS) {
   $dir = "$($P.SET)/12/$($sh.FOLDER)"
   L; L "## $($sh.TITLE)"
   L; L $sh.NOTE
+  # REDO (2026-12-25): a bare sheet with a few wrong frames, moved to its first/, so that the paint queue (which offers only what is not there yet) offers
+  # the repair in the whole prompt's place. Take it out once the repaired one is in.
+  if ($sh.REDO) {
+    L; L "**The bare sheet, repaired**: **``$dir/actions_bare.png``**  attach: ``$dir/$($sh.REDO[0])``"
+    L; L (Quote (Fill $sh.REDO[1]))
+  } else {
   L; L "**The bare sheet (first)**: **``$dir/$(if ($sh.ONE) { 'actions_painted.png' } else { 'actions_bare.png' })``**  attach: ``refs/$($P.SET)_bare.png``"
   $script:one = [bool]$sh.ONE
   $sheetGrid = if ($sh.ONE) { $GRID_ONE } else { $GRID }  # (not $grid: PowerShell takes it for $GRID, and every later sheet got this one's)
@@ -387,6 +393,7 @@ foreach ($sh in $SHEETS) {
     $sheetGrid = $sheetGrid.Replace($f[0], $f[1])
   }
   L; L (Quote ((Fill $sheetGrid) + "`n" + (Fill $sh.BARE)))
+  }
   if ($sh.ONE) {
     L; L "Save it as **``$dir/actions_painted.png``** (any extension): Claude lays every frame out with room for the weapon (``tools/make_tall_sheet.gd``) as ``actions_bare.png`` and makes the mannequin from it."
   }

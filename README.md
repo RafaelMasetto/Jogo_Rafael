@@ -2576,6 +2576,7 @@ tools/cut_centaur_gear.py     cuts the gear painted over the centaurs' two manne
 tools/cut_centaur_sheets.py  cuts the centaurs' sheets (4 by 3, twelve frames of one move) into frames of true pixels, with a moving preview (Python)
 tools/shield_views.py        lays four frames of the elf woman's sword sheet side by side, on the green dummy, as the reference each shield's
                              prompts attach (refs/<shield>_held.png): how it looks from the outside, the inside, tucked in, raised (Python)
+tools/fit_layer.py           brings a layer whose dummy Gemini drew larger or smaller back to the mannequin's size and place, painting nothing again (Python)
 tools/arrange_frames.py      puts a painted bare sheet's frames in another order, or a little to one side of their cells, painting nothing again (Python)
 tools/cut_world_map.py       cuts the world map's painted sheets into assets/world/map/ and says which pieces make up each land (step 41b, Python;
                               `--look FOLDER` also writes a picture of each land's pieces); then `--import`

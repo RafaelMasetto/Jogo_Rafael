@@ -13,6 +13,7 @@ world_map_4_prompts.md
 event_pictures_swamp_prompts.md
 bronze_birds_prompts.md
 pond_folk_prompts.md
+pond_and_bird_sheets_prompts.md
 event_pictures_scenes_prompts.md
 centaur_blows_prompts.md
 peoples_own_sheets_prompts.md

@@ -251,26 +251,28 @@ static func house_icon(id: String, field: Color, charge: Color) -> Texture2D:
 		return null
 	var key := "house|%s|%s|%s" % [id, field.to_html(), charge.to_html()]
 	if not _textures.has(key):
-		var paint := {
-			BANNER_MARKERS[0]: field,
-			BANNER_MARKERS[1]: field.darkened(0.35),
-			BANNER_MARKERS[2]: charge,
-			BANNER_MARKERS[3]: charge.darkened(0.35),
-		}
-		var img := base.get_image()
-		img.convert(Image.FORMAT_RGBA8)
-		var changed := false
-		for y in img.get_height():
-			for x in img.get_width():
-				var c := img.get_pixel(x, y)
-				if c.a < 0.5:
-					continue
-				var hex := c.to_html(false)
-				if paint.has(hex):
-					img.set_pixel(x, y, paint[hex])
-					changed = true
-		_textures[key] = ImageTexture.create_from_image(img) if changed else base
+		_textures[key] = in_colours(base.get_image(), field, charge)
 	return _textures[key]
+
+
+## A picture with its banner's marker colours turned into a house's.
+static func in_colours(img: Image, field: Color, charge: Color) -> Texture2D:
+	var paint := {
+		BANNER_MARKERS[0]: field,
+		BANNER_MARKERS[1]: field.darkened(0.35),
+		BANNER_MARKERS[2]: charge,
+		BANNER_MARKERS[3]: charge.darkened(0.35),
+	}
+	img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a < 0.5:
+				continue
+			var hex := c.to_html(false)
+			if paint.has(hex):
+				img.set_pixel(x, y, paint[hex])
+	return ImageTexture.create_from_image(img)
 
 
 static func _variants(base: String) -> Array:

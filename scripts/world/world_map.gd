@@ -20,19 +20,17 @@ var camera: Camera2D
 var day_tint: CanvasModulate
 ## Step 31a: the snow cover the terrain was last drawn with.
 var _drawn_snow := -1.0
+var _drawn_standing := 0
 var _land: Texture2D  # step 41b: the land's picture (LandPainter)
 var terrain_layer: Node2D
 var domain_layer: Node2D
 var town_layer: Node2D
-var lair_layer: Node2D
 ## Step 32c: the attachments, rebuilt when one burns, is taken or works again (what _place_signature was drawn from).
 var place_layer: Node2D
 var _place_signature := ""
 ## Step 32b: the carts' tokens, by TradeCart.id, and their ring.
 var cart_tokens := {}
 const CART_RING := Color(0.85, 0.72, 0.42)
-## Ids of the lairs drawn on lair_layer (redrawn when a lair is destroyed or a new one appears).
-var _lair_signature := ""
 ## Shows the noble houses' lands (key B). Kept between visits to the map.
 static var show_domains := true
 ## Camera zoom steps (mouse wheel): the whole of a large map fits at the smallest.
@@ -79,6 +77,7 @@ func _ready() -> void:
 	terrain_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	add_child(terrain_layer)
 	_drawn_snow = world.snow_cover
+	_drawn_standing = SettlementArt.state_key(world, Game.day())
 	_paint_land()
 
 	domain_layer = Node2D.new()
@@ -93,9 +92,6 @@ func _ready() -> void:
 	add_child(town_layer)
 	_build_towns()
 
-	lair_layer = Node2D.new()
-	add_child(lair_layer)
-	_build_lairs()
 
 	marker_layer = Node2D.new()
 	marker_layer.draw.connect(_draw_markers)
@@ -295,8 +291,11 @@ func _process(delta: float) -> void:
 		if not paused and (moving or camping or lying) and not hud.tip_holds_time() and Game.net.campaign.held() == "":
 			_advance(delta / SECONDS_PER_DAY)
 	_sync_tokens()
-	_build_lairs()
 	_build_places()  # step 32c
+	var standing := SettlementArt.state_key(world, Game.day()) if Engine.get_process_frames() % 30 == 0 else _drawn_standing  # step 41g: a place built or shut, a sack, a fire, another lord, a lair come or gone
+	if standing != _drawn_standing:
+		_drawn_standing = standing
+		_paint_land()
 	if follow_camera:
 		camera.position = camera.position.lerp(world.player_pos + _view_offset(), minf(1.0, delta * 6.0))
 		_clamp_camera()
@@ -1269,7 +1268,7 @@ func settlement_tooltip(town: Town) -> String:
 # ------------------------------------------------------------------ drawing
 
 ## The land in one picture (step 41b: LandPainter draws it off screen; again only when the snow line moves or a lair comes or goes), and over
-## it what the lairs trampled, the bridges and the fords.
+## it the bridges and the fords. With it are drawn the settlements, what stands round them and the lairs (step 41g).
 func _paint_land() -> void:
 	if DisplayServer.get_name() == "headless":
 		return  # (the tests: nothing to draw on)
@@ -1284,12 +1283,6 @@ func _land_painted(picture: Texture2D) -> void:
 func _draw_terrain() -> void:
 	if _land != null:
 		terrain_layer.draw_texture(_land, Vector2.ZERO)
-	# A lair stands on a patch of dark trampled earth (and in a clearing, see LandPainter.in_clearing), so it shows among the trees.
-	for lair in world.lairs:
-		terrain_layer.draw_set_transform(world.cell_center(lair.cell) + Vector2(0, 6), 0.0, Vector2(1.0, 0.5))
-		terrain_layer.draw_circle(Vector2.ZERO, 22.0, Color(0.13, 0.1, 0.08, 0.55))
-		terrain_layer.draw_circle(Vector2.ZERO, 15.0, Color(0.13, 0.1, 0.08, 0.35))
-	terrain_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Bridges: a plank deck with rails, laid along the road that crosses the river; fords: stepping stones across it.
 	_draw_bridges()
 	for c in world.fords:
@@ -1479,29 +1472,13 @@ func _draw_rings(at: Vector2, left: float, color: Color) -> void:
 		marker_layer.draw_arc(at, (12.0 + 36.0 * phase) / z, 0.0, TAU, 48, Color(color, alpha), 3.0 / z, true)
 
 
-## A settlement's map picture: its ready-made icon (WorldArt) in its region's look, any banner on it
-## in the owning house's colours (a settlement no house holds flies a plain grey one), or else the
-## code-drawn one.
+## A settlement's picture, as it stands on the map (step 41g, SettlementArt).
 static func settlement_picture(w: WorldState, town: Town) -> Texture2D:
-	var ready := settlement_icon(w, town)
-	if ready != null:
-		return ready
-	var house := w.house_by_id(town.house_id)
-	if house != null:
-		return PixelArt.settlement_texture(town.kind, house.color, house.charge_color)
-	return PixelArt.settlement_texture(town.kind)
+	return SettlementArt.picture(w, town)
 
 
-## The ready-made icon alone (null where there is no art for it).
-static func settlement_icon(w: WorldState, town: Town) -> Texture2D:
-	var house := w.house_by_id(town.house_id)
-	if house != null:
-		return WorldArt.settlement_icon(town.kind, town.region, house.color, house.charge_color)
-	return WorldArt.settlement_icon(town.kind, town.region, Color("55565a"), Color("aba79c"))
-
-
-## Step 32a: what stands around the settlements; step 32c: charred with smoke over it when burnt, smoke while it burns, a red
-## flag when a band holds it.
+## Step 32c: over what stands around the settlements (drawn with the land, SettlementArt): smoke where it burns or is burnt, a red flag when a band
+## holds it.
 func _build_places() -> void:
 	var signature := ""
 	for t in world.towns:
@@ -1515,18 +1492,9 @@ func _build_places() -> void:
 	for t in world.towns:
 		for a in t.attachments:
 			var at := world.cell_center(a["cell"]) + Vector2(0, -2)
-			var ware := Attachments.ware_of(str(a["id"]))
-			var painted := WorldArt.icon("attachment_" + ware)
-			var spot := Sprite2D.new()
-			spot.texture = painted if painted != null else PixelArt.attachment_texture(ware)
-			spot.scale = Vector2.ONE if painted != null else Vector2(2, 2)
-			spot.position = at
-			place_layer.add_child(spot)
 			var state := Trade.place_state(world, a, Game.day())
 			if state == "":
 				continue
-			if state == "burnt":
-				spot.modulate = Color(0.36, 0.31, 0.3)
 			var sign := Sprite2D.new()
 			sign.texture = PixelArt.trouble_texture("flag" if state == "held" else "smoke")
 			sign.scale = Vector2(2, 2)
@@ -1534,19 +1502,12 @@ func _build_places() -> void:
 			place_layer.add_child(sign)
 
 
+## The settlements' names and their houses' banners, under them (they are drawn with the land).
 func _build_towns() -> void:
 	for t in world.towns:
 		var town: Town = t
 		var center := world.cell_center(town.cell)
 		var house := world.house_by_id(town.house_id)
-		var s := Sprite2D.new()
-		# Ready-made icon (WorldArt) at one pixel per pixel, or the code-drawn one scaled up.
-		var ready := settlement_icon(world, town)
-		s.texture = settlement_picture(world, town)
-		if ready == null:
-			s.scale = Vector2(2, 2) if town.kind == "village" else Vector2(3, 3)
-		s.position = center + Vector2(0, -4)
-		town_layer.add_child(s)
 		var l := Label.new()
 		l.text = town.display_name
 		l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # text smoothed, as in the interface (UIStyle.smooth_text)
@@ -1557,13 +1518,7 @@ func _build_towns() -> void:
 		l.add_theme_constant_override("outline_size", 5)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.size = Vector2(180, 20)
-		var below := 10.0 if town.kind == "village" else 18.0
-		if town.kind == "city":
-			below = 26.0
-		elif town.kind == "castle":
-			below = 30.0
-		if ready != null:
-			below = ready.get_height() / 2.0 - 2.0
+		var below := SettlementArt.place(world, town).size.y / 2.0 - 3.0
 		l.position = center + Vector2(-90, below)
 		town_layer.add_child(l)
 		# The owning house's banner beside the name.
@@ -1574,28 +1529,6 @@ func _build_towns() -> void:
 			var name_w := l.get_theme_font("font").get_string_size(town.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 			b.position = center + Vector2(-name_w / 2.0 - 14.0, below + 10.0)
 			town_layer.add_child(b)
-
-
-## Draws every lair (only when the list changed: one was destroyed or a new one appeared).
-func _build_lairs() -> void:
-	var signature := "lairs:" + ",".join(world.lairs.map(func(l): return str(l.id)))
-	if signature == _lair_signature:
-		return
-	_lair_signature = signature
-	# The ground under a lair is cleared and trampled (see _draw_terrain).
-	terrain_layer.queue_redraw()
-	if is_node_ready():
-		_paint_land()
-	for child in lair_layer.get_children():
-		child.queue_free()
-	for l in world.lairs:
-		var lair: Lair = l
-		var s := Sprite2D.new()
-		var ready := WorldArt.icon(lair.kind)
-		s.texture = ready if ready != null else PixelArt.lair_texture(lair.kind)
-		s.scale = Vector2.ONE if ready != null else Vector2(2, 2)
-		s.position = world.cell_center(lair.cell) + Vector2(0, -4)
-		lair_layer.add_child(s)
 
 
 func refresh_player_token() -> void:
@@ -1660,8 +1593,7 @@ func _sync_carts() -> void:
 		if token == null:
 			token = MapToken.new()
 			token_layer.add_child(token)
-			var ready := WorldArt.token("cart")
-			token.setup(ready if ready != null else PixelArt.cart_texture(), CART_RING, true)
+			token.setup(SettlementArt.cart_picture(), CART_RING, true)
 			token.badge_above = true
 			token.position = c.pos
 			cart_tokens[c.id] = token

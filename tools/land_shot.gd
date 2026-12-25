@@ -51,10 +51,6 @@ func _ready() -> void:
 		print("%s, seed %d: %d pieces laid out in %d ms, painted in %d ms" % [preset, world_seed, plan.feet.size(), t1 - t0, t2 - t1])
 		var image := picture.get_image()
 		image.clear_mipmaps()
-		for t in world.towns:  # where the settlements stand
-			var icon := WorldMap.settlement_picture(world, t).get_image()
-			icon.convert(image.get_format())
-			image.blend_rect(icon, Rect2i(Vector2i.ZERO, icon.get_size()), Vector2i(world.cell_center(t.cell)) - icon.get_size() / 2 - Vector2i(0, 4))
 		if crop.has_area():
 			image = image.get_region(crop)
 		if zoom > 1:

@@ -63,6 +63,7 @@ func _ready() -> void:
 	_test_seasons_world()  # step 31d
 	_test_land_painter()  # step 41b
 	_test_swamps()  # step 41d
+	_test_settlement_art()  # step 41g
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -92,7 +93,7 @@ func _test_land_painter() -> void:
 		var took := Time.get_ticks_msec() - before
 		_check(took < 6000, "%s: the land is laid out in %d ms" % [preset, took])
 		_check(land.feet.size() > w.width * w.height / 2, "%s: %d pieces" % [preset, land.feet.size()])
-		_check(land.places.size() == land.feet.size() and land.kinds.size() == land.feet.size() and land.lights.size() == land.feet.size(), "%s: each piece whole" % preset)
+		_check(land.rects.size() == land.feet.size() and land.kinds.size() == land.feet.size() and land.lights.size() == land.feet.size(), "%s: each piece whole" % preset)
 		var in_the_way: Array = []
 		var astray := 0
 		var upon := 0
@@ -118,7 +119,7 @@ func _test_land_painter() -> void:
 						near = near or w.terrain_at(tile + Vector2i(x, y)) == wanted
 				astray += 0 if near else 1
 			if high:
-				var size := land.places[i].size / LandPainter.T
+				var size := land.rects[i].size / LandPainter.T
 				for y in range(int(at.y - size.y * 0.9), int(at.y) + 1):
 					for x in range(int(at.x - size.x * 0.45), int(at.x + size.x * 0.45) + 1):
 						rock[Vector2i(x, y)] = true
@@ -153,7 +154,7 @@ func _test_land_painter() -> void:
 			var again := LandPainter.new()
 			again.world = w
 			again._lay_out()
-			_check(again.feet == land.feet and again.places == land.places and again.mirrored == land.mirrored, "the same land, the same pieces")
+			_check(again.feet == land.feet and again.rects == land.rects and again.mirrored == land.mirrored, "the same land, the same pieces")
 			_check(LandPainter.plan(w) == land, "laid out once, then kept")
 			var key := LandPainter.picture_key(w)
 			w.snow_cover = 0.5
@@ -168,6 +169,91 @@ func _test_land_painter() -> void:
 				_check(trampled == 0, "nothing stands on a lair")
 				w.lairs.remove_at(0)
 				_check(LandPainter.picture_key(w) != key, "a lair gone: the land is drawn again")
+
+
+## Step 41g (SettlementArt): every settlement, attachment and lair has its picture; neighbours differ; the parts say what is true of the place, stand on dry open
+## ground and off the roads, and change with its fortune; a castle flies its house's colours.
+func _test_settlement_art() -> void:
+	var sheet := LandPainter.sheet().get_size()
+	var pictured := {}
+	for name in SettlementArt.ATTACHMENTS:
+		var places := LandPainter.places(name)
+		_check(places.is_empty() or places.size() >= SettlementArt.ATTACHMENTS[name].size(), "%s: a picture for each" % name)
+		for id in SettlementArt.ATTACHMENTS[name]:
+			_check(Attachments.is_place(id) and not pictured.has(id), "%s is an attachment, painted once" % id)
+			pictured[id] = true
+	for id in Attachments.PLACES:
+		_check(pictured.has(id), "%s is on a sheet" % id)
+		var at := SettlementArt.attachment_place(id)
+		_check(at.size.x > 8.0 and at.end.y <= sheet.y, "%s has a picture, its own or its ware's" % id)
+	for land in LandPainter.LANDS:
+		_check(LandPainter.places("settle_" + land).size() == 9 and SettlementArt.ROLES.has(land), "%s: its settlements" % land)
+		var parts := LandPainter.places("parts_" + land)
+		_check(parts.is_empty() or parts.size() == 25, "%s: its parts" % land)
+	for kind in Lair.KIND_ORDER:
+		_check(SettlementArt.LAIR_ROWS.has(kind), "%s has its row" % kind)
+	var with_church := 0
+	for run in [["medium", 7], ["large", 3], ["frozen_north", 11]]:
+		var w := _generate(WorldSettings.from_preset(run[0]), run[1])
+		var tag := "%s/%d" % run
+		var land := LandPainter.plan(w)
+		var twins := 0
+		for t in w.towns:
+			var look := SettlementArt.look(w, t)
+			_check(SettlementArt.look(w, t) == look and SettlementArt.place(w, t).size.x > 30.0, "%s: %s keeps its look" % [tag, t.display_name])
+			if not w._near_water(t.cell, 2):
+				_check(not (SettlementArt.WET.get(look[0], []) as Array).has(look[1]), "%s: %s, no harbour on dry land" % [tag, t.display_name])
+			for o in w.towns:
+				if o.id > t.id and SettlementArt.look(w, o) == look and Vector2(o.cell - t.cell).length() < 10.0:
+					twins += 1
+			_check(twins <= 1, "%s: neighbours alike (%d)" % [tag, twins])
+		var guests := SettlementArt.guests(land, 1)
+		var standing: int = w.towns.size() + w.lairs.size()
+		for t in w.towns:
+			standing += t.attachments.size()
+		_check(guests.size() > standing, "%s: parts stand round the settlements (%d)" % [tag, guests.size() - standing])
+		var sorted := true
+		var wet := 0
+		for i in guests.size():
+			sorted = sorted and (i == 0 or guests[i][0].y >= guests[i - 1][0].y)
+			var place: Rect2 = guests[i][1]
+			var part := ["heartlands", "north", "south"].any(func(l): return LandPainter.places("parts_" + l).has(place))
+			var foot: Vector2 = guests[i][0] / LandPainter.T
+			if part and (land._at(land.lake, foot.x, foot.y - 0.1) > 0.05 or land._way(land.road, foot.x, foot.y - 0.1) > 0.1):
+				wet += 1
+		_check(sorted and wet == 0, "%s: from the back to the front, none in the water or on a road (%d)" % [tag, wet])
+		var again := SettlementArt.guests(land, 1)
+		_check(again.map(func(g): return [g[0], g[1]]) == guests.map(func(g): return [g[0], g[1]]), "%s: the same each time" % tag)
+		for t in w.towns:
+			var where := SettlementArt.land_of(w, t.cell)
+			if LandPainter.places("parts_" + where).is_empty():
+				continue
+			var roles: Dictionary = SettlementArt.ROLES[where]
+			var had: Array = t.facilities
+			var key := SettlementArt.state_key(w, 1)
+			t.facilities = ["church"]
+			t.sacked_until = -1
+			with_church += 1 if SettlementArt.parts_of(w, t, 1, false).any(func(p): return p[0] == roles["church"]) else 0
+			_check(SettlementArt.parts_of(w, t, 1, false).any(func(p): return p[0] == roles["church"]), "%s: a church beside %s" % [tag, t.display_name])
+			t.sacked_until = 9
+			_check(SettlementArt.parts_of(w, t, 1, false)[0][0] == roles["ruin"] and SettlementArt.state_key(w, 1) != key, "%s: %s sacked, a burnt house first" % [tag, t.display_name])
+			t.sacked_until = -1
+			t.facilities = had
+		for t in w.towns.filter(func(o): return o.kind == "castle"):
+			var img := SettlementArt.picture(w, t).get_image()
+			var house := w.house_by_id(t.house_id)
+			var markers := 0
+			var theirs := 0
+			for y in img.get_height():
+				for x in img.get_width():
+					var c := img.get_pixel(x, y)
+					if c.a > 0.5:
+						markers += 1 if WorldArt.BANNER_MARKERS.has(c.to_html(false)) else 0
+						theirs += 1 if house != null and c.to_html(false) == house.color.to_html(false) else 0
+			_check((markers == 0 or house == null or WorldArt.BANNER_MARKERS.has(house.color.to_html(false))) and (house == null or theirs > 8), "%s: %s flies its house's colours (%d)" % [tag, t.display_name, theirs])
+		for l in w.lairs:
+			_check(SettlementArt.lair_place(w, l).size.x > 30.0 and SettlementArt.lair_picture(w, l.kind, l) != null, "%s: a %s" % [tag, l.kind])
+	_check(with_church > 5, "churches seen to (%d)" % with_church)
 
 
 ## Step 41d: a swamp is the slowest land there is, a road over it a causeway; it is fought in and hidden in as a swamp, hunted in, and worked;

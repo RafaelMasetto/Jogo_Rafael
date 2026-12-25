@@ -2340,6 +2340,7 @@ scripts/
   art/pixel_art.gd            sprites drawn in code (placeholders), the beasts' art from assets/units/beasts
   art/paperdoll.gd            figures stacked from the PixelLab layers (see *Figures*), item icons
   art/world_art.gd            ready-made world map art from assets/world (the battle's ground tilesets, icons)
+  art/settlement_art.gd       which picture each settlement, attachment and lair has, and what stands round a settlement (step 41g)
   art/land_painter.gd         the world map's land in one picture: fields from the tiles, what stands where, drawn off screen (step 41b)
   ui/ui_style.gd              shared interface style: the theme, title plaques, headers, parchment and ink, bars
   ui/ui_frame.gd              the painted frames (24b), each sliced in nine: windows, buttons, plaques, parchment,
@@ -2955,15 +2956,17 @@ and the battlefield's ground are PixelLab's, in `assets/world/`.
 - **The battlefield's ground**: Wang tilesets, `<lower>_<upper>.png` plus PixelLab's `.json` (each tile's four corners and its place
   on the sheet), drawn on a grid shifted by half a tile: each ground tile sits on a cell corner, and its corners are the four cells around it.
   `WorldArt.GROUND_SETS` lists them.
-- **Icons**: `<kind>.png` for settlements (`village`, `town`, `city`, `castle`) and the seven lairs (`bandit_camp`,
-  `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`; the `ant_hill` has none yet and
-  is drawn in code, `PixelArt.LAIR_DRAWINGS`). Settlements outside the Heartlands look
-  up `<kind>_<region>.png` first (`town_north`, `castle_desert`...): Norse, Celtic, Slavic, Greco-Roman and desert
-  looks, by `WorldState.Region`. Castle banners are kept in four
-  marker colours (bright red, deep red, bright yellow, deep yellow; snapped with `--banner`), which
-  `WorldArt.house_icon()` repaints in the owning house's field and charge colours; a settlement no house holds flies
-  grey. Settlements and lairs stand in clearings (no trees or rocks drawn on their cell), and a lair sits on a patch
-  of dark trampled earth, so it shows in a forest.
+- **Settlements, attachments and lairs** (step 41g, `SettlementArt`) are drawn into the land's picture, in its shadows, its light and its snow:
+  - **Each settlement its own**: a base of its land (three villages, three towns, three castles and two cities each) or, one in three, of the people who live there with
+    the humans; the least used so far, so no two neighbours are alike; harbours and islets only by water. Round it a few smaller **parts** that say what is true of it: a smithy
+    where there is a smith, a chapel for a church, a mill or a bridge by the water, a warehouse for a merchants' hall, the rich man's house where there is
+    wealth, tents and burnt posts where there is none or after a sack. The base never changes, the parts follow the place's fortune. (Only to look at.)
+  - **Castles** fly their house's colours: the flag is cut in four marker colours (bright red, deep red, bright yellow, deep yellow), which `WorldArt.in_colours` repaints; grey
+    where no house holds it.
+  - **Attachments** each have their picture, or their ware's ordinary one until theirs is painted; burnt ones stand charred. **Lairs** have four looks each: two for the temperate
+    lands, one in snow, one in the desert; a sunken chapel, a webbed tree or a wallow in a swamp.
+  - **Not painted yet**: the West's, the East's and the Desert's parts, the cities of the West and the East (a town of theirs stands in), the attachments of the peoples. Once
+    a sheet is in: `python tools/cut_world_map.py`, then `--import`; nothing else.
 - **Bridges and fords**: `bridge.png` and `ford.png` (Pixel Engine, 2026-12-13, snapped to the palette; the code drawing
   without them). A bridge is laid once for each place a road or track crosses the river, from the bank cell before
   it to the bank cell after it, turned along the road and never upside down; a long crossing gets several spans in

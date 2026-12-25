@@ -40,6 +40,13 @@ SHEETS = {
     "swamp_a": (256, 4, 4, 48), "swamp_trees": (256, 5, 5, 48), "north_swamp": (256, 4, 4, 48),
 }
 
+# What stands on the land (step 41g): cut whole and in order, a list a sheet in pieces.json's "places". The number after the grid: 1 at its own size, 2 at half
+# of it (what stands round a settlement is smaller than the settlement). A sheet not painted yet is left out, and the game does without it.
+STANDING = {"settle_heartlands": (3, 3, 1), "settle_north": (3, 3, 1), "settle_west": (3, 3, 1), "settle_east": (3, 3, 1), "settle_south": (3, 3, 1), "settle_desert": (3, 3, 1),
+            "settle_peoples": (4, 4, 1), "cities_a": (2, 2, 1), "cities_b": (2, 2, 1), "cities_c": (2, 2, 1),
+            "parts_heartlands": (5, 5, 2), "parts_north": (5, 5, 2), "parts_west": (5, 5, 2), "parts_east": (5, 5, 2), "parts_south": (5, 5, 2), "parts_desert": (5, 5, 2),
+            "lairs_a": (4, 4, 1), "lairs_b": (4, 4, 1), "attachments_a": (3, 3, 2), "attach_regions": (4, 4, 2), "attach_dwarf_elf": (4, 4, 2), "attach_winged_centaur": (4, 4, 2)}
+
 # How much of a part's foot breaks up into the ground.
 MELT = {"giant": 0.34, "range": 0.34, "peak": 0.34, "furred": 0.22, "low": 0.34, "slope": 0.5, "stone": 0.2, "hill": 0.75, "mark": 0.05, "small": 0.05, "field": 0.12, "shore": 0.05, "bank": 0.05, "shallow": 0.0, "shore_mark": 0.0, "verge": 0.05, "fen": 0.08, "fen_tree": 0.0, "fen_mark": 0.05}
 
@@ -115,9 +122,14 @@ GROUNDS = [(P + "ground_moor", 256, 1.0), (M + "ground_snow", 256, 0.95), (M + "
 DROWNED = {"": ["swamp_trees 0 1 4 6 7 8 11 14"], "_snow": ["north_swamp 2 3 6"]}
 
 
+def painted(name):
+    base = name if "/" in name else (P if name == "attachments_a" else M) + name
+    return [f for f in sorted(glob.glob(base + ".*")) if not f.endswith(".import")]
+
+
 def sheet_path(name):
-    base = name if "/" in name else M + name
-    found = [f for f in sorted(glob.glob(base + ".*")) if not f.endswith(".import")]
+    base = name
+    found = painted(name)
     if not found:
         sys.exit("not painted: " + base)
     return found[0]
@@ -167,7 +179,7 @@ def main_part(m):
 
 
 def cells(name):
-    n, cols, rows, colours = SHEETS[name]
+    n, cols, rows, colours = SHEETS[name] if name in SHEETS else (256, STANDING[name][0], STANDING[name][1], 56)
     a = native(sheet_path(name), n)
     mag = (a[:, :, 0] - a[:, :, 1] > 60) & (a[:, :, 2] - a[:, :, 1] > 60)
     mag |= ~mag & (np.minimum(a[:, :, 0], a[:, :, 2]) - a[:, :, 1] > 22)  # what is tinted by it, round a piece
@@ -181,8 +193,44 @@ def cells(name):
         ys, xs = np.where(m)
         c, m = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1], m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         # Each piece keeps colours of its own. (Until 2026-12-24 the whole sheet shared them, and what was green on a brown sheet turned brown.)
-        out.append(np.dstack([few(c, m, colours), m * 255]).astype(np.uint8))
+        o = np.dstack([few(c, m, colours), m * 255]).astype(np.uint8)
+        if name.startswith("settle_") and name != "settle_peoples" and k >= 6:
+            o = with_banner(o, c)
+        out.append(o)
     return out
+
+
+def with_banner(o, raw):
+    """A castle's flag in the marker colours (WorldArt.BANNER_MARKERS), which the game turns into its house's: red the field, yellow the charge.
+    Read off the piece as painted (raw), before its colours were made fewer: the yellow blot is lost among them."""
+    r, g, b = (raw[..., k] for k in range(3))
+    solid = o[..., 3] > 0
+    red = solid & (r > 125) & (g < 0.45 * r) & (b < 0.45 * r)
+    # The flag is the reddest patch there is; everything else as red (a roof, a rock) lies away from it.
+    ys, xs = np.where(red)
+    if not len(ys):
+        return o
+    top = np.argmax((r - np.maximum(g, b))[ys, xs])
+    flag = np.zeros_like(red)
+    flag[ys[top], xs[top]] = True
+    while True:
+        more = flag.copy()
+        more[1:] |= flag[:-1]
+        more[:-1] |= flag[1:]
+        more[:, 1:] |= flag[:, :-1]
+        more[:, :-1] |= flag[:, 1:]
+        gold = more & solid & (r > 150) & (g > 0.68 * r) & (b < 0.6 * r) & (r - b > 70)
+        more = (more & red) | gold | flag
+        if (more == flag).all():
+            break
+        flag = more
+    gold = flag & ~red
+    bright = np.percentile(r[flag & red], 80)
+    o = o.copy()
+    o[flag & red & (r >= 0.82 * bright), :3] = (255, 0, 0)
+    o[flag & red & (r < 0.82 * bright), :3] = (160, 0, 0)
+    o[gold, :3] = (255, 255, 0)
+    return o
 
 
 def halve(o):
@@ -250,7 +298,9 @@ def ground(path, n, light):
 def main():
     os.makedirs(OUT, exist_ok=True)
     made, order = {}, []
-    names = sorted({line.split()[0].split("/")[0].split("*")[0] for parts in LANDS.values() for lines in parts.values() for line in lines})
+    standing = [n for n in STANDING if painted(n)]
+    print("not painted yet:", ", ".join(n for n in STANDING if n not in standing) or "nothing")
+    names = sorted({line.split()[0].split("/")[0].split("*")[0] for parts in LANDS.values() for lines in parts.values() for line in lines} | set(standing))
     with ProcessPoolExecutor(min(6, os.cpu_count() or 1)) as pool:
         sheets = dict(zip(names, pool.map(cells, names)))
     table = {}
@@ -274,6 +324,14 @@ def main():
                         order.append(key)
                     keys.append(key)
             table[land][part] = keys
+    places = {}
+    for name in standing:
+        places[name] = []
+        for k, o in enumerate(sheets[name]):
+            key = (name, k, STANDING[name][2], "standing", "")
+            made[key] = halve(o) if key[2] == 2 else o
+            order.append(key)
+            places[name].append(key)
     # Packed on shelves, the tallest first, two clear pixels round each (the snow's shader looks at the pixels above).
     order.sort(key=lambda k: -made[k].shape[0])
     x = y = 2
@@ -291,7 +349,9 @@ def main():
         img[y:y + h, x:x + w] = o
     Image.fromarray(img).save(OUT + "pieces.png", optimize=True)
     with open(OUT + "pieces.json", "w", newline="\n") as f:
-        json.dump({land: {part: [list(at[k]) for k in keys] for part, keys in parts.items()} for land, parts in table.items()}, f, separators=(",", ":"))
+        out = {land: {part: [list(at[k]) for k in keys] for part, keys in parts.items()} for land, parts in table.items()}
+        out["places"] = {name: [list(at[k]) for k in keys] for name, keys in places.items()}
+        json.dump(out, f, separators=(",", ":"))
     Image.fromarray(np.vstack([ground(*g) for g in GROUNDS])).save(OUT + "grounds.png", optimize=True)
     for look, lines in DROWNED.items():
         n = 0

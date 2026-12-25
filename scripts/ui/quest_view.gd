@@ -271,7 +271,7 @@ func _target_card(c: Dictionary) -> Control:
 	# A lair's picture, or the faction's map token, not the chief's figure: the company only knows
 	# what the rumours say.
 	var lair_kind := str(c.get("lair_kind", ""))
-	var picture: Texture2D = WorldArt.icon(lair_kind) if lair_kind != "" else WorldArt.token(faction)
+	var picture: Texture2D = SettlementArt.lair_picture(Game.world, lair_kind, Game.contract_lair(c)) if lair_kind != "" else WorldArt.token(faction)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	col.add_child(row)

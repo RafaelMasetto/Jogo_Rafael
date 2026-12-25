@@ -44,7 +44,9 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 - **Step 41, the world map: the new drawing is in the game** (41b, 2026-12-24, no new save version, see *Done*), **and with it 41c and 41e**: all six regions have their own mountains, hills, woods, grounds and landmarks at once, since all their sheets were painted.
   **41d, the swamps, is done too** (2026-12-24, save version 81, see *Done*). **Worth a look in play**: whether 2.4 times is slow enough to go round, whether a quarter of the ground in mud makes a fight or only slows it, whether anybody hunts from the reeds.
   **41f, shores and roads, is done too** (2026-12-24, see *Done*). **To paint: two sheets of bridges** (`world_map_4_prompts.md`, in the queue): each land's own, in the four ways a road can run, so none is turned any more. When they are in: cut them, and `WorldMap._draw_bridge` picks by land and way.
-  **Left of step 41**: those bridges, and **41g** settlements, lairs and attachments in the new hand (`world_map_3_prompts.md`, still being painted): **the old icons now look small and hard beside the land, so 41g is worth most**.
+  **41g, settlements, lairs and attachments in the new hand, is done** (2026-12-25, see *Done*) as far as they are painted. **To paint**: `cities_b`, `parts_west`, `parts_east`, `parts_desert`, `attach_dwarf_elf`, `attach_winged_centaur` (all in the queue). When one is in: `python tools/cut_world_map.py`, `--import`, and the game has it.
+  **Worth a look in play**: whether the towns are still found at a glance on so rich a map, whether a burnt house after a sack is noticed. **Not used any more by the map**: `village*.png`, `town*.png`, `city*.png`, `castle*.png` and the seven lairs' icons in `assets/world/`, with `WorldArt.settlement_icon` and `house_icon`; the owner's word on deleting them.
+  **Left of step 41**: those bridges and sheets, and the tokens of the bands (still PixelLab's).
   **To check**: how long the map takes to open on the work PC (here 0.4 to 1.6 seconds the first time, by its size, and nothing after a battle). **Worth a look in play**: whether a forest road reads well enough, whether the old ruins and huts strewn on open land are taken for places one can visit, how the snow comes on day by day.
   The three notes below are how the look was found.
 - **Step 41, the world map: the look is found, and the big set is written** (2026-12-23; the owner on the first layout: "we can do better, much better... also in variety... almost no limit at all, we can go to perfection").
@@ -634,6 +636,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Done
 
+- **Step 41g: every settlement its own, and the lairs and attachments in the new hand** (2026-12-25, no new save version). `SettlementArt` (`scripts/art/settlement_art.gd`), the README's *World map art*. 54 bases of the six lands, 16 of the peoples and 8 cities; 75 parts; 32 lairs; 24 attachments and the merchant's cart.
+  - All drawn into the land's one picture by `LandPainter`, among the trees and hills by where their feet stand: shadows, light and winter's snow for nothing. Drawn again when a place is built or shut, wealth moves, a settlement is sacked, an attachment burns, a castle changes hands or a lair comes or goes.
+  - Woods, hills and mountains keep clear of a settlement by its own size; new worlds' cities have their attachments a tile further out.
+  - Tests: all nine pass (save_roundtrip 59, progression 13400, combat 3727, world 6981, factions 8431, translation 21052, contracts 3107, battle_input 581, coop 637).
 - **Step 41f: shores, beaches, ruts and milestones** (2026-12-24, no new save version). The README's *World map art*, *Along the water* and *Roads and tracks*. `LandPainter._dress_shores` and `_line_roads`, and the ground's shader.
   - **Each piece keeps its own colours now** (`tools/cut_world_map.py`): a whole sheet used to share 48, and what was green among brown things turned brown or pink: lilies, rushes, moss, the southern woods. The whole map is truer for it.
   - **A lesson for the sheets**: the tall pale reed (`shore_a` 1) looks like a skeleton's hand reaching out of the water at half its size, and is left out.

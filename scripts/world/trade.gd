@@ -127,6 +127,7 @@ const RUN_IN_DAYS := 30
 ## How far around a settlement its land is looked at, and how far its attachments stand from it, in tiles.
 const RADIUS := 4
 const SITE_NEAR := 2
+const SITE_NEAR_CITY := 3  # (a city's walls reach further, step 41g)
 
 
 static func ware_name(ware: String) -> String:
@@ -277,7 +278,7 @@ static func assign(w: WorldState) -> void:
 				if pick == "" or int(used.get(id, 0)) < int(used.get(pick, 0)):
 					pick = id
 			used[pick] = int(used.get(pick, 0)) + 1
-			var cell := _site(w, t.cell, ware, taken, boggy and BOG_PLACES.has(pick))
+			var cell := _site(w, t.cell, ware, taken, boggy and BOG_PLACES.has(pick), SITE_NEAR_CITY if t.kind == "city" else SITE_NEAR)
 			taken[cell] = true
 			t.attachments.append({"id": pick, "cell": cell})
 		first_stores(t)
@@ -286,14 +287,14 @@ static func assign(w: WorldState) -> void:
 ## Where an attachment stands: the nearest free tile of the land its ware comes from (a fishery's on the shore), or else
 ## the nearest free tile; the settlement's own cell when there is none.
 ## "bog": it works a swamp, and stands at its edge or in it (step 41d).
-static func _site(w: WorldState, from: Vector2i, ware: String, taken: Dictionary, bog := false) -> Vector2i:
+static func _site(w: WorldState, from: Vector2i, ware: String, taken: Dictionary, bog := false, near := SITE_NEAR) -> Vector2i:
 	var best := from
 	var best_score := INF
 	for dy in range(-RADIUS, RADIUS + 1):
 		for dx in range(-RADIUS, RADIUS + 1):
 			var c := from + Vector2i(dx, dy)
 			var d := Vector2(dx, dy).length()
-			if d < SITE_NEAR or d > RADIUS + 0.5 or not w.is_walkable(c) or taken.has(c) or w.river.has(c) or w.road.has(c) or w.track.has(c):
+			if d < near or d > RADIUS + 0.5 or not w.is_walkable(c) or taken.has(c) or w.river.has(c) or w.road.has(c) or w.track.has(c):
 				continue
 			var land := _land_of(w, c)
 			var fits := land == "grass"

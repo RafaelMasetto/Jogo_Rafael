@@ -25,6 +25,7 @@ const GROUND_CELL := 200        # a ground's side on grounds.png, and the mud's 
 const MUD_ROW := 12
 const LANDS := ["heartlands", "north", "west", "east", "south", "desert"]
 
+static var _places := {}        # a sheet of settlements, lairs or attachments -> Array of Rect2 (step 41g, SettlementArt)
 static var _parts := {}         # land -> part -> Array of Rect2 (places on the sheet)
 static var _sheet: Texture2D
 static var _planned: LandPainter
@@ -57,7 +58,7 @@ var lands := PackedByteArray()      # a tile's index in LANDS
 
 ## The pieces, back to front: where the foot stands (pixels), which piece, how dark its shadow, how light it is, whether mirrored.
 var feet := PackedVector2Array()
-var places: Array[Rect2] = []
+var rects: Array[Rect2] = []
 var shadows := PackedFloat32Array()
 var lights := PackedFloat32Array()
 var mirrored := PackedByteArray()
@@ -67,6 +68,7 @@ var _land_maps := {}
 var _sort := PackedFloat32Array()
 var _thrones := PackedVector2Array()  # where the great mountains stand
 var _clear := PackedVector2Array()    # settlements, in tiles
+var _halves := PackedVector2Array()   # half their pictures' width and height, in tiles (step 41g)
 var _yards := PackedVector2Array()    # what stands around them
 
 
@@ -93,9 +95,9 @@ static func land_key(w: WorldState) -> int:
 	return hash([w.width, w.height, w.terrain, w.climate, w.region, w.river_lines, w.road_lines, w.track_lines, sites])
 
 
-## What the picture depends on: the land, the lairs' clearings and the snow.
+## What the picture depends on: the land, the lairs, what became of the settlements, and the snow.
 static func picture_key(w: WorldState) -> int:
-	return hash([land_key(w), w.lairs.map(func(l): return l.cell), snuggest(w.snow_cover), w.season == Seasons.Season.WINTER])
+	return hash([land_key(w), SettlementArt.state_key(w, Game.day()), snuggest(w.snow_cover), w.season == Seasons.Season.WINTER])
 
 
 ## The snow's cover as far as the picture cares: the line moves by a fiftieth of the land at a time.
@@ -173,13 +175,28 @@ static func sheet() -> Texture2D:
 
 ## The places on the sheet of a land's pieces for a part ("peak", "hill", "fir"...); [] when that land has none.
 static func part(land: int, name: String) -> Array:
-	if _parts.is_empty():
-		var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "pieces.json"))
-		for l in all:
-			_parts[l] = {}
-			for p in all[l]:
-				_parts[l][p] = all[l][p].map(func(r): return Rect2(r[0], r[1], r[2], r[3]))
+	_read_places()
 	return _parts[LANDS[land]].get(name, [])
+
+
+## The places on the sheet of what a painted sheet of settlements, parts, lairs or attachments holds, in its order; [] while it is not painted.
+static func places(name: String) -> Array:
+	_read_places()
+	return _places.get(name, [])
+
+
+static func _read_places() -> void:
+	if not _parts.is_empty():
+		return
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "pieces.json"))
+	for l in all:
+		var lists := {}
+		for p in all[l]:
+			lists[p] = all[l][p].map(func(r): return Rect2(r[0], r[1], r[2], r[3]))
+		if l == "places":
+			_places = lists
+		else:
+			_parts[l] = lists
 
 
 # ------------------------------------------------------------------ the fields
@@ -191,6 +208,7 @@ func _lay_out() -> void:
 	_find_lands()
 	for t in world.towns:
 		_clear.append(Vector2(t.cell) + Vector2(0.5, 0.5))
+		_halves.append(SettlementArt.place(world, t).size / T / 2.0)
 		for a in t.attachments:
 			_yards.append(Vector2(a["cell"]) + Vector2(0.5, 0.5))
 	_find_ways()
@@ -325,10 +343,11 @@ func _find_fields() -> void:
 		ridges[i] = spur
 		rise[i] = up
 		height_map[i] = up * (0.72 + 0.5 * spur) + clampf(hill[i] * 0.16, 0.0, 0.2) * (1.0 - up)
-	for c in _clear:
-		_lower(wood, c, 1.45)
-		_lower(hill, c, 1.45)
-		_lower(fen, c, 1.1)
+	for i in _clear.size():
+		var round_it := _halves[i].x + 0.35
+		_lower(wood, _clear[i], round_it)
+		_lower(hill, _clear[i], round_it)
+		_lower(fen, _clear[i], round_it - 0.2)
 	for c in _yards:
 		_lower(wood, c, 1.0)
 		_lower(hill, c, 1.0)
@@ -434,7 +453,7 @@ func _pick(land: int, name: String) -> Rect2:
 ## `flat`: lies on the ground, so whatever stands in front of its back edge is drawn over it.
 func _put(kind: String, place: Rect2, x: float, y: float, dark: float, light := 1.0, mirror := false, flat := false) -> void:
 	feet.append(Vector2(roundf(x * T), roundf(y * T)))
-	places.append(place)
+	rects.append(place)
 	shadows.append(dark)
 	lights.append(light)
 	mirrored.append(1 if mirror else 0)
@@ -457,6 +476,10 @@ func _may_rise(place: Rect2, x: float, y: float, lean: float) -> bool:
 				continue  # above the map's edge
 			if _at(mount, px, py) < lean or _at(lake, px, py) > -0.1 or _way(river, px, py) > -0.12 or _way(road, px, py) > -0.12:
 				return false
+	# Nor does it stand before a settlement.
+	for i in _clear.size():
+		if absf(x - _clear[i].x) < _halves[i].x + w * 0.42 and y > _clear[i].y - 0.2 and y - h < _clear[i].y + _halves[i].y:
+			return false
 	return true
 
 
@@ -707,8 +730,9 @@ func _dress_shores() -> void:
 
 ## Clear of the settlements and of what stands round them.
 func _off_places(x: float, y: float) -> bool:
-	for c in _clear:
-		if Vector2(x - c.x, (y - c.y - 0.2) * 1.3).length() < 1.25:
+	for i in _clear.size():
+		var half := _halves[i]
+		if absf(x - _clear[i].x) < half.x + 0.2 and y > _clear[i].y - half.y and y < _clear[i].y + half.y + 0.5:
 			return false
 	for c in _yards:
 		if Vector2(x - c.x, (y - c.y - 0.2) * 1.3).length() < 0.9:
@@ -806,13 +830,13 @@ func _put_in_order() -> void:
 		order[i] = (int(_sort[i] * 8.0 + 100000.0) << 24) | i
 	order.sort()
 	var f := feet
-	var p := places
+	var p := rects
 	var s := shadows
 	var l := lights
 	var m := mirrored
 	var k := kinds
 	feet = PackedVector2Array()
-	places = []
+	rects = []
 	shadows = PackedFloat32Array()
 	lights = PackedFloat32Array()
 	mirrored = PackedByteArray()
@@ -820,7 +844,7 @@ func _put_in_order() -> void:
 	for key in order:
 		var i := key & 0xFFFFFF
 		feet.append(f[i])
-		places.append(p[i])
+		rects.append(p[i])
 		shadows.append(s[i])
 		lights.append(l[i])
 		mirrored.append(m[i])
@@ -900,32 +924,46 @@ func in_clearing(i: int) -> bool:
 	for l in world.lairs:
 		var c := (Vector2(l.cell) + Vector2(0.5, 0.5)) * T
 		var d := feet[i] - c
-		if absf(d.x) < 27.0 and d.y > -14.0 and d.y < 14.0 + places[i].size.y * 0.55:
+		if absf(d.x) < 34.0 and d.y > -22.0 and d.y < 22.0 + rects[i].size.y * 0.6:
 			return true
 	return false
 
 
 func _draw_pieces(on: Node2D) -> void:
-	var texture := sheet()
 	# Only what stands near a lair has to be asked.
 	var trampled := {}
 	for l in world.lairs:
 		for y in range(-2, 4):
 			for x in range(-2, 3):
 				trampled[l.cell + Vector2i(x, y)] = true
+	var guests := SettlementArt.guests(self, Game.day())  # step 41g: among the land's own, by where their feet stand
+	var g := 0
 	for i in feet.size():
 		var foot := feet[i]
+		while g < guests.size() and guests[g][0].y <= foot.y:
+			_draw_guest(on, guests[g])
+			g += 1
 		if not trampled.is_empty() and trampled.has(Vector2i(foot / T)) and in_clearing(i):
 			continue
 		if kinds[i] == "shallow" and world.snowed(Vector2i(foot / T)):
 			continue  # under the ice
-		var place := places[i]
-		var size := place.size
-		var left := foot.x - floorf(size.x / 2.0)
-		var turned := Vector2(-size.x if mirrored[i] else size.x, size.y)
-		if shadows[i] > 0.0:  # along the ground to the right of it, half as long as it is high
-			on.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-0.5, 0.3333), Vector2(left + 1.0, foot.y)))
-			on.draw_texture_rect_region(texture, Rect2(Vector2(0, -size.y), turned), place, Color(0, 0, 0, shadows[i]))
-			on.draw_set_transform_matrix(Transform2D.IDENTITY)
-		var l := lights[i]
-		on.draw_texture_rect_region(texture, Rect2(Vector2(left, foot.y - size.y), turned), place, Color(l, l, l))
+		_draw_piece(on, sheet(), rects[i], foot, rects[i].size, shadows[i], lights[i], mirrored[i] == 1)
+	while g < guests.size():
+		_draw_guest(on, guests[g])
+		g += 1
+
+
+func _draw_guest(on: Node2D, guest: Array) -> void:
+	var own: Texture2D = guest[2]
+	var place: Rect2 = guest[1]
+	_draw_piece(on, own if own != null else sheet(), Rect2(Vector2.ZERO, place.size) if own != null else place, guest[0], place.size, guest[3], guest[4])
+
+
+func _draw_piece(on: Node2D, texture: Texture2D, place: Rect2, foot: Vector2, size: Vector2, dark: float, light: float, mirror := false) -> void:
+	var left := foot.x - floorf(size.x / 2.0)
+	var turned := Vector2(-size.x if mirror else size.x, size.y)
+	if dark > 0.0:  # along the ground to the right of it, half as long as it is high
+		on.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-0.5, 0.3333), Vector2(left + 1.0, foot.y)))
+		on.draw_texture_rect_region(texture, Rect2(Vector2(0, -size.y), turned), place, Color(0, 0, 0, dark))
+		on.draw_set_transform_matrix(Transform2D.IDENTITY)
+	on.draw_texture_rect_region(texture, Rect2(Vector2(left, foot.y - size.y), turned), place, Color(light, light, light))

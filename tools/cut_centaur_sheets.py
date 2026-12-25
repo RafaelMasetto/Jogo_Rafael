@@ -130,6 +130,10 @@ def mend(c, m):
     """Skin belongs to the human half: a few pixels of it alone on the coat or the outline take the commonest colour round them. White belongs to an eye: elsewhere it is
     the empty ground seen through a gap."""
     c, m = c.copy(), m.copy()
+    for part in patches(m.copy()):
+        if len(part) < 12:  # a scrap of the row above
+            for y, x in part:
+                m[y, x] = False
     v = c.astype(int)
     skin = m & (v[..., 0] > 130) & (v[..., 0] - v[..., 2] > 45) & (v[..., 1] < v[..., 0] * 0.74) & (v[..., 0] - v[..., 1] > 40)
     top = np.where(m.any(1))[0].min()

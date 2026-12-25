@@ -801,7 +801,12 @@ func _test_centaurs(rng: RandomNumberGenerator) -> void:
 		_check(["idle", "walk", "hit"].all(func(a): return int(anims.get(a, {}).get("frames", 0)) == 12), "a centaur breathes, gallops and flinches in twelve frames")
 		_check(int(anims.get("death", {}).get("frames", 0)) == 12, "... and falls in twelve (2026-12-25)")
 		c.set_gear("right_hand", "spear")
-		_check(PixelArt.unit_animations(c, 0)["death"]["texture"].get_image().get_used_rect().size == anims["death"]["texture"].get_image().get_used_rect().size, "the fallen let go of the spear")
+		# (frame by frame: how wide a frame is goes by the blow of what they hold)
+		var fallen: Array = [anims, PixelArt.unit_animations(c, 0)].map(func(a: Dictionary) -> Array:
+			var strip: Image = a["death"]["texture"].get_image()
+			var wide := strip.get_width() / 12
+			return range(12).map(func(i: int) -> Vector2i: return strip.get_region(Rect2i(i * wide, 0, wide, strip.get_height())).get_used_rect().size))
+		_check(fallen[0] == fallen[1], "the fallen let go of the spear")
 		c.set_gear("right_hand", "")
 		# Every layer they have is laid along the fall, and on its last frame each lies low: what was on the head has come down with it.
 		for file in DirAccess.get_files_at("res://assets/units/paperdoll/%s/anim/idle" % set_id):

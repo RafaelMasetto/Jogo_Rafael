@@ -102,7 +102,64 @@ const BLOW_CLIPS := {"thrust": 7, "shoot": 8, "cut": 7, "heavy": 7, "throw": 7, 
 const BLOW_TIME := 0.05
 ## "male thrust": told as POSES are, off the painted frames ("waist", "near", "far", and "elbow" where the near one is not found by itself), and besides them "aim": how
 ## far the weapon has turned in the fist on each frame, in degrees, clockwise; 0 as it is held at rest (level, its point at the enemy; a bow upright). Paperdoll turns it.
-const BLOWS := {}
+## "head": by frame (from 0), how far the head has gone, where an arm before it misleads _find(); "unseen": the frames it is wholly behind the arms on, hair and helmet with it.
+## "slide": how far a long shaft has run forward through the near fist (the thrust: the far hand carries it out); "gone": the frame a thrown thing leaves the hand on.
+const BLOWS := {
+	"male thrust": {
+		"waist": [[0, 0], [-1, 0], [-1, 2], [-2, 3], [-1, 2], [-1, 2], [-3, 3], [-2, 2], [0, 0], [-1, 0], [0, 0], [-1, 0]],
+		"near": [[65, 52], [67, 50], [65, 50], [61, 50], [61, 48], [66, 48], [65, 48], [65, 48], [65, 50], [66, 50], [65, 53], [64, 53]],
+		"elbow": [[64, 44], [60, 42], [58, 42], [56, 41], [57, 40], [60, 40], [59, 40], [61, 39], [59, 42], [60, 41], [63, 44], [62, 44]],
+		"far": [[82, 50], [85, 47], [84, 47], [85, 50], [88, 50], [92, 50], [95, 50], [97, 49], [86, 45], [85, 46], [82, 51], [81, 50]],
+		"aim": [0, -9, -9, -1, 4, 4, 5, 3, -12, -10, 0, 0],
+		"slide": [0, 0, 0, 0, 2, 2, 6, 8, 3, 0, 0, 0],
+	},
+	"male shoot": {
+		"waist": [[0, 0], [0, 1], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 1], [0, 1], [0, 0]],
+		"near": [[66, 52], [69, 50], [81, 38], [78, 35], [70, 32], [71, 32], [71, 32], [63, 28], [65, 29], [69, 51], [68, 53], [66, 53]],
+		"elbow": [[64, 44], [62, 42], [69, 43], [68, 42], [58, 36], [58, 35], [58, 35], [59, 40], [58, 40], [62, 44], [64, 44], [64, 44]],
+		"far": [[83, 50], [89, 40], [89, 39], [88, 35], [95, 36], [96, 35], [96, 35], [95, 33], [97, 35], [87, 49], [87, 50], [83, 50]],
+		"aim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 5, 0],
+	},
+	"male cut": {
+		"head": {3: [-1, 0], 4: [-1, 1], 5: [3, 3]},
+		"waist": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 1], [-2, 1], [-2, 2], [-2, 3], [-2, 3], [-1, 2], [0, 0], [0, 0]],
+		"near": [[65, 53], [68, 38], [63, 28], [62, 25], [62, 22], [69, 25], [88, 54], [83, 56], [83, 57], [66, 46], [64, 51], [65, 53]],
+		"elbow": [[64, 44], [58, 42], [58, 39], [56, 36], [57, 33], [60, 33], [77, 46], [74, 47], [73, 46], [60, 40], [61, 43], [62, 44]],
+		"far": [[83, 50], [87, 37], [87, 38], [87, 40], [87, 40], [86, 43], [85, 47], [84, 47], [85, 46], [85, 45], [84, 49], [81, 50]],
+		"aim": [0, -50, -100, -115, -125, -80, 25, 45, 40, 10, 0, 0],
+	},
+	"male heavy": {
+		"head": {4: [-2, 2], 5: [1, 4]}, "unseen": [5],
+		"waist": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 1], [-2, 3], [-5, 4], [-3, 5], [-2, 4], [-2, 3], [0, 1], [0, 0]],
+		"near": [[66, 53], [78, 51], [81, 38], [82, 32], [71, 21], [79, 24], [85, 57], [80, 59], [83, 57], [64, 45], [79, 52], [66, 53]],
+		"elbow": [[64, 44], [68, 45], [69, 45], [68, 41], [60, 30], [75, 33], [75, 51], [72, 51], [73, 49], [60, 40], [68, 45], [64, 44]],
+		"far": [[83, 50], [85, 47], [87, 37], [88, 32], [72, 21], [82, 26], [88, 57], [83, 59], [85, 57], [68, 49], [86, 49], [83, 50]],
+		"aim": [0, -30, -55, -80, -140, -70, 25, 35, 30, 10, -15, 0],
+	},
+	"male throw": {
+		"head": {5: [-3, 0]},
+		"waist": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [1, 0], [0, 0], [0, 0], [0, 0]],
+		"near": [[65, 53], [57, 33], [56, 30], [53, 28], [42, 29], [54, 26], [94, 33], [87, 53], [85, 56], [64, 53], [66, 51], [65, 53]],
+		"elbow": [[64, 44], [61, 42], [60, 41], [57, 38], [51, 36], [56, 36], [82, 33], [78, 44], [77, 46], [61, 43], [61, 43], [62, 44]],
+		"far": [[82, 50], [86, 49], [96, 34], [93, 41], [93, 41], [89, 45], [82, 47], [81, 51], [83, 49], [83, 50], [82, 51], [81, 50]],
+		"aim": [0, -10, -10, -15, -10, -20, 0, 0, 0, 0, 0, 0],
+		"gone": 7,
+	},
+	"male crossbow": {
+		"waist": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [1, 1], [0, 0], [0, 0], [0, 1], [0, 1], [0, 1], [0, 0]],
+		"near": [[66, 52], [76, 51], [73, 40], [74, 35], [74, 35], [70, 40], [75, 40], [75, 47], [73, 48], [69, 45], [69, 47], [66, 53]],
+		"elbow": [[64, 44], [66, 44], [59, 40], [60, 35], [60, 35], [59, 38], [62, 39], [64, 42], [63, 43], [62, 35], [60, 41], [64, 44]],
+		"far": [[83, 50], [89, 50], [91, 43], [91, 38], [91, 38], [89, 41], [92, 43], [85, 55], [84, 56], [82, 58], [87, 49], [83, 50]],
+		"aim": [0, -5, 10, 10, 10, -4, 9, 35, 38, 45, 7, 0],
+	},
+	"male hooves": {
+		"waist": [[0, 0], [-1, 1], [-1, 3], [0, -3], [-1, -5], [0, 0], [0, 0], [0, 2], [-1, 2], [2, 1], [0, 0], [0, 0]],
+		"near": [[65, 53], [65, 51], [65, 55], [57, 41], [50, 35], [65, 45], [62, 48], [61, 49], [62, 53], [65, 53], [64, 53], [65, 53]],
+		"elbow": [[64, 44], [62, 43], [62, 46], [62, 35], [56, 38], [59, 40], [61, 41], [62, 42], [61, 43], [64, 44], [63, 44], [62, 44]],
+		"far": [[82, 50], [83, 49], [84, 52], [87, 40], [87, 32], [86, 44], [82, 46], [85, 48], [84, 50], [85, 50], [84, 48], [81, 50]],
+		"aim": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	},
+}
 ## The arms at rest, on the centaur's canvas: shoulder, elbow, hand.
 const ARMS := {
 	"male": {"near": [Vector2(67, 36), Vector2(64.5, 44), Vector2(66, 52)], "far": [Vector2(79, 36), Vector2(81, 43), Vector2(82.5, 50)]},
@@ -249,7 +306,8 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 		for f in frames:
 			var fld: Array = fit.field(f)
 			fields.append(fld)
-			heads.append(_find(rest, head, f))
+			var told: Array = (pose.get("head", {}) as Dictionary).get(heads.size(), [])
+			heads.append(_find(rest, head, f) if told.is_empty() else Vector2i(told[0], told[1]))
 			if pose.is_empty():
 				var near: Vector2i = fit.moved_point(f, fld, hands[0])
 				var far: Vector2i = fit.moved_point(f, fld, hands[1])
@@ -283,12 +341,16 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 					moved.append(fit.warp(layers[layer], fields[i]))
 				else:
 					var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
-					img.blend_rect(layers[layer], Rect2i(Vector2i.ZERO, CANVAS), heads[i])
+					if not i in pose.get("unseen", []):
+						img.blend_rect(layers[layer], Rect2i(Vector2i.ZERO, CANVAS), heads[i])
 					moved.append(img)
 			_strip(moved).save_png(out.path_join(layer + ".png"))
 		anims[move] = {"frames": frames.size(), "time": MOVES[move][1] if MOVES.has(move) else BLOW_TIME, "hands": frame_hands}
 		if BLOW_CLIPS.has(move):
 			anims[move].merge({"blow": true, "strike": BLOW_CLIPS[move], "aim": pose["aim"]})
+			for told in ["slide", "gone"]:
+				if pose.has(told):
+					anims[move][told] = pose[told]
 		print("%s %s: %d frames, %d layers, the head moves %s" % [set_id, move, frames.size(), layers.size() + bardings.size(), heads])
 	var file := FileAccess.open(list_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(anims, "\t", false) + "\n")

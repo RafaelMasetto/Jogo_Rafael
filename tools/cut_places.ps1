@@ -38,6 +38,7 @@ $Centers = @{
     # 2026-12-24: the second scenes left, and the beasts' four (heads whole in the event window's 620x190 too)
     battle_captive_guide_gully = 0.395; battle_legion_tomb_pay = 0.59; battle_legion_tomb_wakes = 0.6; camp_grave_goods_polisher = 0.437
     town_plague_gates_inside = 0.62; town_sweetheart_wedding = 0.605; town_two_guilds_smashed = 0.608
+    road_boginka = 0.58  # the hawk's head and the boots both
     camp_beast_gift = 0.55; road_sheep_gone = 0.62; town_child_beast = 0.585; town_lord_beast = 0.58
 }
 $Names = @{ lair_wolf_den_snow = 'lair_wolf_den' }

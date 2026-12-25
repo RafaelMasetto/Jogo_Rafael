@@ -267,7 +267,8 @@ static func animations(c: Combatant) -> Dictionary:
 			var h: Array = anims[anim]["hands"][i]
 			var hands := [Vector2i(int(h[0][0]), int(h[0][1])), Vector2i(int(h[1][0]), int(h[1][1]))]
 			if not bool(anims[anim].get("drops", false)):  # (a centaur's death: the fallen let go of what they held, as in _action_frames())
-				var held_here := _held(c, set_id, info, hands, float(anims[anim]["aim"][i]) if blow else 0.0)
+				var gone := i + 1 >= int(anims[anim].get("gone", 99))
+				var held_here := _held(c, set_id, info, hands, float(anims[anim]["aim"][i]) if blow else 0.0, int(anims[anim]["slide"][i]) if anims[anim].has("slide") else 0, gone, blow and anim == "throw")
 				img.blend_rect(held_here, Rect2i(Vector2i.ZERO, held_here.get_size()), Vector2i.ZERO)
 			used = used.merge(img.get_used_rect())
 			frames.append(img)
@@ -622,7 +623,9 @@ static func _breathe(figure: Image, info: Dictionary) -> Image:
 ## The shield (far hand) and the weapon (near hand), on a canvas the size of _figure()'s. They stay
 ## still while the body breathes. "hands": [near, far] on an animation's frame; the set's own by default. "aim": how far the weapon has turned in the fist, in degrees,
 ## clockwise (a centaur's blows, blow_clip()).
-static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array = [], aim := 0.0) -> Image:
+## "slide": how far a shaft has run forward through that fist, never so far that its butt leaves it. "gone": thrown, and no longer in the hand.
+## "throwing": what is carried upright in the far hand is in the near one now, level, by its middle.
+static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array = [], aim := 0.0, slide := 0, gone := false, throwing := false) -> Image:
 	var size := Vector2i(int(info["canvas"][0]), int(info["canvas"][1])) + Vector2i(MARGIN, MARGIN) * 2
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	if hands.is_empty():
@@ -643,9 +646,9 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 	var w: Dictionary = GameData.WEAPONS.get(c.gear("right_hand"), {})
 	var art := still_art(w)
 	var weapon := _weapon(art, still_tint(w))
-	if weapon != null:
-		var bow := bool(w.get("ranged", false)) and art != "crossbow" and str(w.get("family", "")) != "crossbow"
-		var grip := GRIPS.get(art, GRIP) as int
+	if weapon != null and not gone:
+		var bow := bool(w.get("ranged", false)) and art != "crossbow" and str(w.get("family", "")) != "crossbow" and not throwing
+		var grip := weapon.get_height() / 2 if throwing else GRIPS.get(art, GRIP) as int
 		if bow:
 			# Bows are held upright in the far hand, by the middle.
 			_lay_turned(img, weapon, weapon.get_size() / 2, far, aim)
@@ -653,7 +656,7 @@ static func _held(c: Combatant, set_id: String, info: Dictionary, hands: Array =
 			# Everything else is held level in the near hand, pointing at the enemy (to the right).
 			weapon = weapon.duplicate()
 			weapon.rotate_90(CLOCKWISE)
-			_lay_turned(img, weapon, Vector2i(grip, weapon.get_height() / 2), near, aim)
+			_lay_turned(img, weapon, Vector2i(grip - clampi(slide, 0, maxi(0, grip - 2)), weapon.get_height() / 2), near, aim)
 	# The buckler (17c) is small enough to vanish behind the weapon: held up in the fist, over it and a little below.
 	if shield_look == "buckler":
 		var buckler := shield_picture(shield_item)

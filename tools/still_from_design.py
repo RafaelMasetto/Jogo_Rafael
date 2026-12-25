@@ -10,7 +10,7 @@ import numpy as np
 GAP=150  # a pure white patch shut in by the figure (between two legs) is ground from this many pixels of the halved picture on; a smaller one is a glint
 def cut(src,h,whole=False):
     im=Image.open(src).convert('RGB'); im=im.resize((im.width//2,im.height//2),Image.BOX)
-    a=np.asarray(im).astype(int); white=(a.min(axis=2)>=226)
+    a=np.asarray(im).astype(int); white=(a.min(axis=2)>=(251 if whole else 226))  # (the rusalka's feet are 240: a white creature's ground is only what is purest)
     m=Image.fromarray((white*255).astype('uint8')).convert('L')
     p=Image.new('L',(m.width+2,m.height+2),255); p.paste(m,(1,1)); ImageDraw.floodfill(p,(0,0),128)
     # the holes between legs, under the chin and in the chain: any other big white patch

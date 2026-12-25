@@ -8,6 +8,7 @@ mode: a new chat for each picture, Helium, thinking on High
 figures_12_elf_female_2.md
 
 world_map_3_prompts.md
+world_map_4_prompts.md
 settlement_places_prompts.md
 world_map_2_prompts.md
 gemini_figures_pilot_prompts.md

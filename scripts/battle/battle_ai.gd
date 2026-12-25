@@ -63,6 +63,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _brood_start(unit)  # step 38b
 	await _pack_start(unit)  # step 38c
 	await _web_start(unit)  # step 38d
+	await _flock_start(unit)  # step 41i
 	await _tusk_start(unit)  # step 38e
 	await _grave_start(unit)  # step 38f
 	await _orc_start(unit)  # step 38g
@@ -95,13 +96,13 @@ func take_turn(unit: BattleUnit) -> void:
 
 ## Step 42c: nobody ends a turn in fire or acid who can step off it with nobody at their side: to the nearest tile that does not burn.
 func _off_the_fire(unit: BattleUnit) -> void:
-	if unit.rooted or not ["fire", "acid"].has(battle.mech.ground_for(unit, unit.cell)) or not battle.zoc_threats(unit, unit.cell).is_empty():
+	if unit.rooted or not ["fire", "acid", "barbs", "filth"].has(battle.mech.ground_for(unit, unit.cell)) or not battle.zoc_threats(unit, unit.cell).is_empty():
 		return
 	var flood := battle.move_flood(unit, battle.move_steps(unit, unit.ap))
 	var best := unit.cell
 	var best_key := []
 	for c in flood:
-		if c == unit.cell or ["fire", "acid"].has(battle.mech.ground_for(unit, c)):
+		if c == unit.cell or ["fire", "acid", "barbs", "filth"].has(battle.mech.ground_for(unit, c)):
 			continue
 		var key := [int(flood[c]["dist"]), c.x, c.y]
 		if best == unit.cell or key < best_key:
@@ -285,6 +286,68 @@ func _web_start(unit: BattleUnit) -> void:
 		var front := silk_pick(unit)
 		if front != Battle.NO_CELL:
 			await battle.use_ability(unit, "silk_the_ground", null, front)
+
+
+## Step 41i, the bronze birds before they fight, and whoever fights them. An old one clatters for two birds or more with somebody to shoot at, or one that cowers; it fouls the
+## ground with an enemy near. A bird with an enemy at its side takes wing, and rains on two or more together. The others make a din for two birds, or for one that has them in reach.
+func _flock_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	if battle.can_use_ability(unit, "make_a_din") and _adjacent_enemies(unit, unit.cell) < 2:
+		var hears := battle.mech.din_hears(unit)
+		if hears.size() >= 2 or (unit.ap >= battle.ability_ap(unit, "make_a_din") + unit.data.attack_ap() and BattleGrid.manhattan(hears[0].cell, unit.cell) <= 2):
+			await battle.use_ability(unit, "make_a_din")
+	if not unit.is_alive() or GameData.kin_of(unit.data.kit_id) != "birds":
+		return
+	if battle.can_use_ability(unit, "clatter"):
+		var flock := battle.mech.flock_of(unit)
+		if flock.any(func(o): return o.startled) or (flock.size() >= 2 and _enemy_within(unit, 7)):
+			await battle.use_ability(unit, "clatter")
+	if battle.can_use_ability(unit, "foul_the_ground") and _enemy_within(unit, GameData.FILTH_REACH):
+		await battle.use_ability(unit, "foul_the_ground")
+	if battle.can_use_ability(unit, "pick_the_wound"):  # before it flies off: the one nearest to falling
+		var hurt := battle.ability_targets(unit, "pick_the_wound")
+		hurt.sort_custom(func(x, y): return [x.data.hp, x.number] < [y.data.hp, y.number])
+		await battle.use_ability(unit, "pick_the_wound", hurt[0])
+		if battle.is_over() or not unit.is_alive() or not battle.units.has(unit):
+			return
+	if battle.can_use_ability(unit, "take_wing") and _adjacent_enemies(unit, unit.cell) > 0:
+		var away := perch_pick(unit, battle.mech.wing_cells(unit))
+		if away != Battle.NO_CELL:
+			await battle.use_ability(unit, "take_wing", null, away)
+	if battle.can_use_ability(unit, "bronze_rain"):
+		var at := rain_pick(unit)
+		if at != Battle.NO_CELL:
+			await battle.use_ability(unit, "bronze_rain", null, at)
+
+
+## Of these tiles the farthest from its enemies, nobody at its side, that still has one within its shot.
+func perch_pick(unit: BattleUnit, cells: Array) -> Vector2i:
+	var best := Battle.NO_CELL
+	var best_far := 0
+	for c in cells:
+		if _adjacent_enemies(unit, c) > 0:
+			continue
+		var near := 99
+		for e in battle.known_enemies(unit):
+			near = mini(near, BattleGrid.manhattan(e.cell, c))
+		if near <= unit.data.max_range() and near > best_far:
+			best_far = near
+			best = c
+	return best
+
+
+## Where a rain of bronze falls on two enemies or more, the most of them.
+func rain_pick(unit: BattleUnit) -> Vector2i:
+	var best := Battle.NO_CELL
+	var most := 1
+	for c in _area_centers(unit, battle.ability_targets(unit, "bronze_rain")):
+		var cells := battle.area_cells(c)
+		var n := battle.known_enemies(unit).filter(func(e): return e.is_alive() and not e.data.is_object() and cells.has(e.cell)).size()
+		if n > most:
+			most = n
+			best = c
+	return best
 
 
 ## Step 38f, the undead before they fight. A lord raises the nearest body, commands whoever is at the enemy's throat, and chills two
@@ -837,8 +900,8 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		return 0.0 if target.rooted or target.is_fleeing() or target.data.weapon()["ranged"] or _adjacent_enemies(target, target.cell) > 0 else 5.0
 	if id == "mark_for_the_brood":
 		return 0.0  # step 38b: _brood_start's
-	if id == "acid_spatter":
-		return 0.0  # step 38d: _web_start's
+	if id == "acid_spatter" or id == "bronze_rain":
+		return 0.0  # step 38d: _web_start's; step 41i: _flock_start's
 	if id == "reel_in":  # step 38d: out of his line, toward its fangs
 		return 3.0 + 1.5 * battle.mates_beside(target).size()
 	if id == "call_them_out":  # step 18e: only to draw a melee enemy off one of its side in a worse state than itself

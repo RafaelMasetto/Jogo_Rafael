@@ -73,6 +73,7 @@ func _ready() -> void:
 	_test_shared_mechanics()  # step 38a
 	_test_lying_low()
 	_test_bog()  # step 41d (last, so the dice of the others fall as they did)
+	_test_birds()  # step 41i
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -4097,6 +4098,70 @@ func _test_attack_and_fall() -> void:
 
 ## Step 37: a beast's own action plays its own clip (painted in Gemini, tools/cut_beast_actions.gd), comes back to the
 ## idle by itself, and the health bar stays; a look whose clip is not painted yet plays its plain bite.
+## Step 41i: the bronze birds: the rain and what stands in the ground after it, the din and what it stops, the old one's clatter, filth and plumage, the flutter.
+func _test_birds() -> void:
+	var b := _make_battle()
+	var man := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var mate := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(5, 6))
+	var bird := _add_unit(b, "bronze_bird", GameData.TEAM_ENEMY, Vector2i(8, 5))
+	var other := _add_unit(b, "bronze_bird", GameData.TEAM_ENEMY, Vector2i(9, 7))
+	var old := _add_unit(b, "old_bronze", GameData.TEAM_ENEMY, Vector2i(11, 5))
+	for u in [bird, other, old]:
+		u.data.skills = GameData.KITS[u.data.kit_id]["skills"].duplicate()
+	b.current = bird
+	bird.ap = 9
+	_check(bird.data.can_fly() and b.can_use_ability(bird, "bronze_rain") and b.can_use_ability(bird, "take_wing"), "a bird flies, rains and takes wing (%s)" % b.ability_block_reason(bird, "bronze_rain"))
+	b.mech.bronze_rain(bird, man.cell)
+	_check(man.data.hp in range(36, 39) and mate.data.hp in range(36, 39), "a rain cuts everybody there for 2 to 4 (%d, %d)" % [man.data.hp, mate.data.hp])
+	_check(b.mech.ground_for(man, man.cell) == "barbs" and b.mech.slow_cells(man).has(man.cell) and not b.mech.slow_cells(bird).has(man.cell), "... and stands in the ground: slow to walk on, not to fly over")
+	var was := man.data.hp
+	b.mech.end_on_ground(man, false)
+	_check(man.data.hp < was and b.mech.tile_lines(man.cell, man.team).size() == 1, "... and cuts whoever stays")
+	man.data.hp = 1
+	b.mech.end_on_ground(man, false)
+	_check(man.data.hp == 1, "... never to death")
+	man.data.hp = 40
+	# A wound is what the beak goes for.
+	b.grid.ground.clear()
+	bird.cell = Vector2i(6, 5)
+	_check(b.ability_targets(bird, "pick_the_wound").is_empty(), "nobody is hurt enough to pick at")
+	man.data.hp = 15
+	_check(b.ability_targets(bird, "pick_the_wound") == [man], "below half their Health: that one")
+	man.data.hp = 40
+	bird.cell = Vector2i(8, 5)
+	# The din: for whoever is near enough, no beast; it startles what hears it.
+	_check(b.actions_of(man).has("make_a_din") and not b.actions_of(old).has("make_a_din") and b.mech.din_hears(man) == [bird], "beside the birds anybody can make a din, and one hears it")
+	var aim := b.hit_chance(bird, man, bird.cell)
+	b.mech.din(man)
+	_check(bird.startled and not other.startled and b.hit_chance(bird, man, bird.cell) == maxi(5, aim - GameData.DIN_LESS), "startled, it shoots 15% worse")
+	_check(not b.can_use_ability(bird, "bronze_rain") and not b.can_use_ability(bird, "take_wing") and b.ability_block_reason(bird, "take_wing") != "", "... with no rain and no wing")
+	_check(not b.actions_of(man).has("make_a_din"), "once is enough while it cowers")
+	b.mech.clatter(old)
+	_check(not bird.startled and bird.clattered and b.hit_chance(bird, man, bird.cell) == mini(95, aim + GameData.CLATTER_HIT), "the old one's clatter gives it heart again")
+	_check(["war_cry", "shield_bash"].all(func(id): return GameData.DIN_MAKERS.has(id)), "a war cry and a shield's blow are dins too")
+	# It flutters back from a wound, once a round, and not while it cowers.
+	bird.cell = Vector2i(6, 5)
+	bird.startled = true
+	_check(b.mech.flutter_cell(bird, man) == Battle.NO_CELL, "cowering, it stays where it is")
+	bird.startled = false
+	_check(b.mech.flutter_cell(bird, man) == Vector2i(7, 5), "wounded by hand it flutters a tile straight away")
+	bird.flutter_round = b.round_number
+	_check(b.mech.flutter_cell(bird, man) == Battle.NO_CELL, "... once a round")
+	# The old one: half of a shot rings off it; it reaches two tiles; its filth poisons, but not its own.
+	var archer := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(5, 8))
+	archer.data.set_gear("right_hand", "hunting_bow")
+	old.armor_lost = 999
+	var shot := b.damage_range(archer, old, "")
+	old.data.skills.erase("feathers_of_bronze")
+	_check(shot.y * 2 <= b.damage_range(archer, old, "").y + 1, "an arrow does it half the harm (%s)" % shot)
+	_check(old.data.max_range() == 2 and not old.data.can_fly(), "a neck like a spear")
+	b.mech.lay_ground(b.mech.foul_cells(old), "filth", old.team)
+	_check(b.grid.ground.has(old.cell + Vector2i(2, 0)) and b.mech.ground_for(old, old.cell) == "" and b.mech.ground_for(man, old.cell + Vector2i(1, 0)) == "filth", "it fouls two tiles round it")
+	man.cell = old.cell + Vector2i(-1, 0)
+	b.mech.end_on_ground(man, false)
+	_check(man.poison == GameData.FILTH_TURNS, "... and whoever ends a turn there is poisoned")
+
+
 func _test_beast_actions(b: Battle, merc: BattleUnit) -> void:
 	for t in [["wolf", "wolf_black", ["hamstring", "harry"]], ["warg", "warg", ["drag_down", "lunge", "call_the_hunt"]], ["dire_wolf", "wolf_dire", ["bone_breaker", "shake_and_fling", "dread_howl"]],
 			["giant_spider", "spider_black", ["web", "pounce", "reel_in"]], ["spitting_spider", "spider_spitting", ["blinding_spit", "acid_spatter"]],

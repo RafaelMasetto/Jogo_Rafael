@@ -19,6 +19,7 @@ extends RefCounted
 ##               tear_down(), earth_shaker() (step 38g)
 ##   The undead  locked_up(), shot_stopped(), follow(), chill(), oath(), raise_the_fallen(), wake_the_host() (step 38f)
 ##   The boars   toss(), barge(), run_plans(), shake_off() (step 38e)
+##   The birds   bronze_rain(), take_wing(), flutter(), din(), clatter(), foul_cells() (step 41i)
 ##   The spiders reel_in(), acid_spatter(), burn(), scuttle_cells(), scuttle(), spawn(), silk_cells(), poison_turns() (step 38d)
 ##   The wolves  back_off(), circle_cells(), circle(), hunt_prey(), call_the_hunt(), break_bone(), fling() (step 38c)
 ##   The ants    grip(), check_holds(), haul_cell(), haul(), scent_hits(), rally(), rally_scent(), call_the_brood() (step 38b)
@@ -444,7 +445,7 @@ func slow_cells(u: BattleUnit) -> Dictionary:
 	if not u.data.can_fly():
 		cells = battle.grid.mud.duplicate()  # step 41d: a bog's mud, whoever they are
 		for c in battle.grid.ground:
-			if ground_for(u, c) == "web":
+			if ["web", "barbs"].has(ground_for(u, c)):
 				cells[c] = true
 	return cells
 
@@ -477,6 +478,11 @@ func end_on_ground(u: BattleUnit, was_held: bool) -> void:
 			burn(u)
 		"fire":  # step 42c
 			Flasks.burn(battle, u, GameData.FIRE_AFTER)
+		"barbs":  # step 41i
+			if not u.data.can_fly():
+				barb(u)
+		"filth":
+			foul(u)
 
 
 ## Acid on someone: a little Health (never the last), and the body armor down a condition.
@@ -1528,6 +1534,10 @@ func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
 			list.append(["swarm", mini(GameData.SWARM_MOST, others * GameData.SWARM_HIT)])
 	if u.data.knows("scent_of_blood") and (target.bleed_turns > 0 or target.data.hp * 2 < target.data.max_hp):
 		list.append(["scent_of_blood", GameData.SCENT_OF_BLOOD])  # step 38c
+	if u.startled:  # step 41i
+		list.append(["startled_by_din", -GameData.DIN_LESS])
+	elif u.clattered:
+		list.append(["clatter", GameData.CLATTER_HIT])
 	if u.circled == target:
 		list.append(["circle_the_prey", GameData.BLIND_SIDE_HIT if u.data.knows("the_blind_side") else GameData.CIRCLE_HIT])
 	if u.data.knows("ranked_volley") and ranged and target.volley_round == battle.round_number:  # step 38f
@@ -1678,6 +1688,118 @@ func fling(u: BattleUnit, target: BattleUnit) -> void:
 			_float(there, Loc.t("Off balance!"))
 	if target.is_alive() and battle._lose_ap(target, lost):
 		_float(target, Loc.t("Off balance!"))
+
+
+# ------------------------------------------------------------------ the bronze birds (step 41i)
+
+## A bronze feather in somebody: a little Health, never the last.
+func barb(u: BattleUnit) -> void:
+	var lost := mini(battle.rng.randi_range(GameData.BARB_DAMAGE.x, GameData.BARB_DAMAGE.y), u.data.hp - 1)
+	if lost <= 0:
+		return
+	u.data.hp -= lost
+	_float(u, "-%d" % lost, Color(0.95, 0.7, 0.35))
+	_say(Loc.t("The bronze feathers cut %s: %d Health lost.") % [_name(u), lost])
+	u.queue_redraw()
+
+
+## The filth round an old one: poisoned, but for the undead.
+func foul(u: BattleUnit) -> void:
+	if u.data.has_trait("undead"):
+		return
+	u.poison = maxi(u.poison, GameData.FILTH_TURNS)
+	_float(u, Loc.t("Poisoned!"), Color(0.6, 0.85, 0.4))
+	_say(Loc.t("%s breathes what the flock has left there, and is poisoned.") % _name(u))
+	u.queue_redraw()
+
+
+## Bronze rain on "cell" and the tiles next to it: a feather in every enemy there, with no roll, and the rest stand in the ground.
+func bronze_rain(u: BattleUnit, cell: Vector2i) -> void:
+	_say(Loc.t("%s shakes both wings, and it rains bronze.") % _name(u))
+	var cells: Array = battle.area_cells(cell)
+	for e in battle.enemies_of(u):
+		if e.is_alive() and not e.out_of_it() and not e.data.is_object() and cells.has(e.cell):
+			barb(e)
+	lay_ground(cells, "barbs", u.team)
+
+
+## Where a bird can fly to on Take wing: any free tile within WING_TILES it can stand on, over whoever is between.
+func wing_cells(u: BattleUnit) -> Array:
+	var out: Array = []
+	if u.rooted:
+		return out
+	for y in range(-GameData.WING_TILES, GameData.WING_TILES + 1):
+		for x in range(-GameData.WING_TILES, GameData.WING_TILES + 1):
+			var c := u.cell + Vector2i(x, y)
+			if c != u.cell and absi(x) + absi(y) <= GameData.WING_TILES and battle.grid.in_bounds(c) and battle.can_land(u, c):
+				out.append(c)
+	return out
+
+
+func take_wing(u: BattleUnit, cell: Vector2i) -> void:
+	_say(Loc.t("%s takes wing.") % _name(u))
+	await leap(u, cell)
+
+
+## Bronze wings: wounded by hand, a bird flutters a tile away from whoever did it, once a round, unless it cowers.
+func flutter_cell(u: BattleUnit, foe: BattleUnit) -> Vector2i:
+	if not u.data.knows("bronze_wings") or u.startled or u.rooted or not u.is_alive() or not battle.units.has(u) or u.is_fleeing() or u.out_of_it() \
+			or u.flutter_round == battle.round_number:
+		return Battle.NO_CELL
+	var to := haul_cell(u, foe)
+	return to if to != Battle.NO_CELL and battle.can_land(u, to) else Battle.NO_CELL
+
+
+func flutter(u: BattleUnit, foe: BattleUnit) -> void:
+	var to := flutter_cell(u, foe)
+	if to == Battle.NO_CELL:
+		return
+	u.flutter_round = battle.round_number
+	_float(u, Loc.t("Flutters off!"), Color(0.95, 0.8, 0.5))
+	await u.move_along([to], battle.grid, true)
+	u.settle(battle.perch_height(to))
+	_arrived(u)
+
+
+## The bronze birds a din made by "u" would startle: its enemies', near enough, not cowering yet.
+func din_hears(u: BattleUnit) -> Array:
+	return battle.units.filter(func(o): return o.team != u.team and o.is_alive() and not o.out_of_it() and not o.startled and o.data.knows("startled_by_din") \
+		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.DIN_RANGE)
+
+
+func din(u: BattleUnit) -> void:
+	for o in din_hears(u):
+		o.startled = true
+		o.clattered = false
+		_float(o, Loc.t("Startled!"), Color(0.75, 0.88, 1.0))
+		_say(Loc.t("%s cowers from the din: no wing, no rain, and a poor aim until the end of its next turn.") % _name(o))
+		o.queue_redraw()
+
+
+## The birds near enough to an old one to hear it clatter.
+func flock_of(u: BattleUnit) -> Array:
+	return battle.units.filter(func(o): return o != u and o.team == u.team and o.is_alive() and not o.out_of_it() and o.data.knows("startled_by_din") \
+		and BattleGrid.manhattan(o.cell, u.cell) <= GameData.CLATTER_RANGE)
+
+
+func clatter(u: BattleUnit) -> void:
+	_say(Loc.t("%s beats its bronze wings together, and the flock takes heart.") % _name(u))
+	for o in flock_of(u):
+		o.startled = false
+		o.clattered = true
+		_float(o, Loc.t("Clatter!"), Color(1.0, 0.85, 0.4))
+		o.queue_redraw()
+
+
+## The tiles an old one fouls: those round it.
+func foul_cells(u: BattleUnit) -> Array:
+	var out: Array = []
+	for y in range(-GameData.FILTH_REACH, GameData.FILTH_REACH + 1):
+		for x in range(-GameData.FILTH_REACH, GameData.FILTH_REACH + 1):
+			var c := u.cell + Vector2i(x, y)
+			if absi(x) + absi(y) <= GameData.FILTH_REACH and battle.grid.in_bounds(c) and battle.grid.is_walkable(c):
+				out.append(c)
+	return out
 
 
 # ------------------------------------------------------------------ the spiders (step 38d)
@@ -2295,6 +2417,10 @@ func tile_lines(cell: Vector2i, team: int) -> Array:
 			lines.append(Loc.t("Web on the ground: a step onto it costs a second tile's AP, and whoever ends their turn on it is netted (no moving on their next turn, %d%% easier to hit). Flyers pass over it.") % GameData.NETTED_HIT)
 		elif g["kind"] == "fire":
 			lines.append(Loc.t("The ground burns: whoever ends their turn on it, of either side, loses %d to %d Health (never the last), whatever their armor. Out after round %d.") % [GameData.FIRE_AFTER.x, GameData.FIRE_AFTER.y, int(g["until"])])
+		elif g["kind"] == "barbs":  # step 41i
+			lines.append(Loc.t("Bronze feathers stand in the ground: a step onto it costs a second tile's AP, and whoever ends their turn on it loses %d to %d Health (never the last). Flyers pass over it. Trodden flat after round %d.") % [GameData.BARB_DAMAGE.x, GameData.BARB_DAMAGE.y, int(g["until"])])
+		elif g["kind"] == "filth":
+			lines.append(Loc.t("Fouled ground: whoever ends their turn on it is poisoned for %d turns. Not the undead. Washed out after round %d.") % [GameData.FILTH_TURNS, int(g["until"])])
 		else:
 			lines.append(Loc.t("Acid on the ground: whoever ends their turn on it loses %d to %d Health (never the last), and their body armor drops a condition. Gone after round %d.") % [GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y, int(g["until"])])
 	if battle.grid.mud.has(cell):  # step 41d

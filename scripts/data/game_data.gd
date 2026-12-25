@@ -1224,6 +1224,21 @@ const WEAPONS := {
 		"price": 0, "sprite": "",
 		"desc": "Venom spat from up to 4 tiles, that eats through armor. Ignores 2 points of armor.",
 	},
+	# Step 41i: the bronze birds' feathers, shed like arrows, and the old one's beak at the end of its long neck.
+	"bronze_feathers": {
+		"name": "Bronze feathers", "family": "natural", "kind": "pierce", "missile": "feather",
+		"min_dmg": 9, "max_dmg": 14, "ap": 4, "min_range": 1, "max_range": 4, "hit_bonus": 0, "ranged": true, "pierce": 1,
+		"natural": true, "price": 0, "sprite": "",
+		"actions": ["loose_a_feather", "bronze_rain", "take_wing", "pick_the_wound"],
+		"desc": "It shakes a wing, and they fly like arrows, up to 4 tiles. Ignores 1 point of armor.",
+	},
+	"bronze_beak": {
+		"name": "Bronze beak", "family": "natural", "kind": "pierce",
+		"min_dmg": 15, "max_dmg": 22, "ap": 4, "min_range": 1, "max_range": 2, "hit_bonus": 5, "ranged": false,
+		"natural": true, "price": 0, "sprite": "",
+		"actions": ["bite", "wing_of_knives", "foul_the_ground", "clatter"],
+		"desc": "A spearhead on a neck as long as a man: it reaches 2 tiles.",
+	},
 	# Step 29: the gold ants' jaws, that cut, and the soldiers' and the queen's, that lock on and hold.
 	"ant_mandibles": {
 		"name": "Mandibles", "family": "natural", "kind": "cut",
@@ -2865,6 +2880,29 @@ const KITS := {
 		"art": ["ant_queen"],
 		"look": {},
 	},
+	# Step 41i: the Stymphalian birds, a flock of the swamps: the first beasts that fly, and shoot as archers do. What drives them off is a din.
+	"bronze_bird": {
+		"title": "Bronze bird", "plural": "Bronze birds", "race": "beast",
+		"desc": "A marsh bird as tall as a man's chest, its beak and the edge of every feather bronze. It eats what it brings down, and it is not particular.",
+		"right_hand": "bronze_feathers", "chest": "", "head": "",
+		"level": [1, 2],
+		"endurance": [140, 155], "stats": {"max_hp": [30, 36], "melee_skill": [40, 48], "ranged_skill": [62, 70], "melee_defense": [14, 18],
+			"ranged_defense": [12, 16], "initiative": [112, 128], "resolve": [46, 56]},
+		"natural_armor": 42, "loot": 10, "skills": ["bronze_wings", "startled_by_din"],
+		"art": ["bronze_bird"],
+		"look": {},
+	},
+	"old_bronze": {
+		"title": "Old bronze", "plural": "Old bronzes", "race": "beast",
+		"desc": "The oldest bird of the flock, so heavy with metal that it has not flown for years. It no longer needs to.",
+		"right_hand": "bronze_beak", "chest": "", "head": "",
+		"level": [4, 6],
+		"endurance": [140, 155], "stats": {"max_hp": [70, 82], "melee_skill": [68, 74], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+			"ranged_defense": [8, 12], "initiative": [82, 96], "resolve": [70, 80]},
+		"natural_armor": 96, "loot": 45, "leader": true, "skills": ["feathers_of_bronze", "first_of_the_flock"],
+		"art": ["old_bronze"],
+		"look": {},
+	},
 }
 
 # ---------------------------------------------------------------- enemy factions
@@ -2970,6 +3008,18 @@ const FACTIONS := {
 			["ant_queen", "ant_soldier", "ant_soldier", "gold_ant", "gold_ant", "gold_ant", "gold_ant", "gold_ant"],
 			["ant_queen", "ant_soldier", "ant_soldier", "ant_soldier", "ant_soldier", "gold_ant", "gold_ant", "gold_ant", "gold_ant", "gold_ant", "gold_ant"],
 			["ant_queen", "ant_queen", "ant_soldier", "ant_soldier", "ant_soldier", "ant_soldier", "ant_soldier", "gold_ant", "gold_ant", "gold_ant", "gold_ant", "gold_ant", "gold_ant"],
+		],
+	},
+	# Step 41i: a flock of bronze birds, out of the swamps; an old one that no longer flies from strength 2 on.
+	"birds": {
+		"name": "Bronze birds", "leader": "old_bronze", "lair": "bronze_roost", "band": "A flock of bronze birds",
+		"tiers": [
+			["bronze_bird", "bronze_bird", ["bronze_bird", 0.5]],
+			["bronze_bird", "bronze_bird", "bronze_bird", ["bronze_bird", 0.5]],
+			["old_bronze", "bronze_bird", "bronze_bird", "bronze_bird"],
+			["old_bronze", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird"],
+			["old_bronze", "old_bronze", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird"],
+			["old_bronze", "old_bronze", "old_bronze", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird"],
 		],
 	},
 }
@@ -3110,6 +3160,7 @@ const BEAST_LOOK_NAMES := {
 	"boar_brown": "Wild boar", "boar_black": "Black boar", "boar_grizzled": "Grizzled boar", "boar_red": "Red boar",  # step 26
 	"boar_great": "Great boar", "boar_great_black": "Black great boar", "boar_razorback": "Razorback", "boar_white": "White boar",
 	"ant_gold": "Gold ant", "ant_red": "Red gold ant", "ant_soldier": "Gold-ant soldier", "ant_queen": "Gold-ant queen",  # step 29
+	"bronze_bird": "Bronze bird", "old_bronze": "Old bronze",  # step 41i
 	"cargo_wagon": "Cargo wagon",
 }
 
@@ -3398,7 +3449,7 @@ const COMMON_TRAITS := 2
 const TRAIT_PLACES := ["temperate", "snow", "desert", "field", "forest", "hills", "bog", "undead", "people", "goblins", "beasts"]
 const PEOPLE_FACTIONS := ["bandits"]
 ## Step 22b: the factions that are beasts (the Rat-catcher's).
-const BEAST_FACTIONS := ["wolves", "spiders", "boars", "ants"]  # step 26: the boars; step 29: the gold ants
+const BEAST_FACTIONS := ["wolves", "spiders", "boars", "ants", "birds"]  # step 26: the boars; step 29: the gold ants
 ## Step 22a: the traits that went, and what each became in a save of before (save version 31); "" when it went for
 ## good (a new common trait is rolled in its place). OLD_TRAIT_STATS: what the old ones had added to the sheet.
 const OLD_TRAITS := {"iron_lungs": "deep_breather", "iron_jaw": "stubborn", "bright": "quick_study",
@@ -4390,6 +4441,11 @@ const SKILLS := {
 	"pack_leader": {"branch": "beast", "tier": 1, "name": "Pack leader", "desc": "The wolves within 5 tiles get +10 Resolve and do not run while it lives. When it falls, every wolf tests its nerve: kill it first."},
 	"bloodlust": {"branch": "beast", "tier": 1, "name": "Bloodlust", "desc": "Each kill on its own turn gives it 4 AP at once: it goes straight on to the next. Leave nobody near it who will fall to one more bite."},
 	"hide_like_iron": {"branch": "beast", "tier": 1, "name": "Hide like iron", "desc": "Its wounds do not bleed: a cleaver opens nothing in it. Heavy blows and blunt weapons do as well as ever."},
+	# Step 41i: the bronze birds'.
+	"bronze_wings": {"branch": "beast", "tier": 1, "name": "Bronze wings", "desc": "It flies over everything and everybody. Whoever wounds it by hand sees it flutter a tile back, once a round, unless a din has it cowering: make one, or put it against a wall."},
+	"startled_by_din": {"branch": "beast", "tier": 1, "name": "Startled by a din", "desc": "Metal beaten on metal, a war cry or a shield's blow within 3 tiles startles it to the end of its next turn: 15% less sure to hit, no Bronze rain, no Take wing. Anybody near enough can make a din."},
+	"feathers_of_bronze": {"branch": "beast", "tier": 1, "name": "Feathers of bronze", "desc": "Arrows, bolts and whatever is thrown ring off it for half their damage. Go up to it, two or three together: it is slow, and it does not fly."},
+	"first_of_the_flock": {"branch": "beast", "tier": 1, "name": "First of the flock", "desc": "The bronze birds within 6 tiles get +10 Resolve while it stands. When it falls every one of them tests its nerve at -20."},
 	# Step 38b: the gold ants' (their numbers beside Battle.mech's, above).
 	"swarm": {"branch": "beast", "tier": 1, "name": "Swarm", "desc": "+5 to hit for each other ant next to its prey, up to +15. Alone it is a poor fighter: break the swarm up, or put your back to a wall."},
 	"alarm_scent": {"branch": "beast", "tier": 1, "name": "Alarm scent", "desc": "A wounded ant gives off an alarm: every ant within 3 tiles gets +10 Initiative in the next round. One that dies at the first blow warns nobody."},
@@ -4575,6 +4631,16 @@ const ACTIONS := {
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
 	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "motion": "blinding_spit", "icon": "blinding_spit"},
 	# Step 26: the boars' (their tusks' "actions").
+	# Step 41i: the bronze birds' ("needs" "wounded": bleeding, or below half their Health; their icons borrowed until painted), and what
+	# anybody can do with them near (Battle.actions_of).
+	"loose_a_feather": {"name": "Loose a feather", "short": "Feather", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
+	"bronze_rain": {"name": "Bronze rain", "short": "Rain", "kind": "area", "reach": "weapon", "ap": 6, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 8, "motion": "bronze_rain", "icon": "rain_of_arrows"},
+	"take_wing": {"name": "Take wing", "short": "Wing", "kind": "step", "ap": 3, "cooldown": 2, "fatigue": 5, "motion": "take_wing", "icon": "scuttle_back"},
+	"pick_the_wound": {"name": "Pick the wound", "short": "Pick", "kind": "attack", "reach": "adjacent", "needs": "wounded", "ap": 4, "hit": 10, "damage": 0.8, "ignores_armor": true, "cooldown": 2, "fatigue_extra": 2, "motion": "pick_the_wound", "icon": "find_the_gap"},
+	"wing_of_knives": {"name": "Wing of knives", "short": "Wing", "kind": "around", "ap": 5, "damage": 0.5, "on_hit": "push", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "motion": "wing_of_knives", "icon": "drive_them_off"},
+	"foul_the_ground": {"name": "Foul the ground", "short": "Foul", "kind": "shout", "ap": 4, "cooldown": 4, "fatigue": 6, "motion": "foul_the_ground", "icon": "acid_spatter"},
+	"clatter": {"name": "Clatter", "short": "Clatter", "kind": "shout", "ap": 4, "cooldown": 3, "fatigue": 6, "motion": "clatter", "icon": "call_the_hunt"},
+	"make_a_din": {"name": "Make a din", "short": "Din", "kind": "shout", "ap": 3, "cooldown": 2, "fatigue": 4, "icon": "bash"},
 	"gore": {"name": "Gore", "short": "Gore", "kind": "attack", "plain": true, "reach": "weapon", "icon": "gore"},
 	# Step 29: the gold ants' soldiers and queen: jaws that close on a leg and hold it (the stake's rule; its icon borrowed).
 	"lock_jaws": {"name": "Lock jaws", "short": "Lock", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.7, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 4, "motion": "lock_jaws", "icon": "lock_jaws"},
@@ -4998,6 +5064,7 @@ const AURAS := {
 	"heart_of_the_hill": {"kin": "ants", "range": 6, "steadfast": true},
 	"pack_leader": {"kin": "wolves", "range": 5, "resolve": 10, "no_flight": true, "learned": "one_pack"},  # (step 43e, "learned": with this skill it reaches the company's animals and its handler)
 	"mother_of_the_brood": {"kin": "spiders", "range": 5, "resolve": 10},
+	"first_of_the_flock": {"kin": "birds", "range": 6, "resolve": 10},  # step 41i
 	"sire_of_the_sounder": {"kin": "boars", "range": 4, "hit": 5, "learned": "sire_of_them_all"},
 	"lord_of_the_barrow": {"kin": "undead", "range": 5, "hit": 5},
 	"fear_of_the_chief": {"kin": "orcs", "range": 5, "no_flight": true},
@@ -5010,11 +5077,24 @@ const BONDS := {
 	"heart_of_the_hill": {"kin": "ants", "test": -30},
 	"pack_leader": {"kin": "wolves", "test": 0},
 	"mother_of_the_brood": {"kin": "spiders", "test": 0},
+	"first_of_the_flock": {"kin": "birds", "test": -20},  # step 41i
 	"bound_to_him": {"kin": "undead", "race": "skeleton", "ap": 2, "turns": 2},
 	"feared_above_all": {"kin": "orcs", "test": -20},
 }
 ## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
-const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}, "fire": {"rounds": 1}}
+const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}, "fire": {"rounds": 1}, "barbs": {"rounds": 2}, "filth": {"rounds": 2}}
+## Step 41i, the bronze birds: what a feather on the ground (or out of the air, in a rain) does, how far one flies on Take wing; how far a din is heard, how much it
+## takes off their aim, and what makes one besides a Make a din; how far a clatter reaches and what it gives; the turns of the filth's poison, its reach; an arrow's share.
+const BARB_DAMAGE := Vector2i(2, 4)
+const WING_TILES := 4
+const DIN_RANGE := 3
+const DIN_LESS := 15
+const DIN_MAKERS := ["make_a_din", "war_cry", "shield_bash", "spiked_ram", "squeal", "bay"]
+const CLATTER_RANGE := 6
+const CLATTER_HIT := 15
+const FILTH_TURNS := 2
+const FILTH_REACH := 2
+const BRONZE_SHARE := 0.5
 const ACID_DAMAGE := Vector2i(2, 4)
 ## Step 38f, the undead: a Heap of bones' share of cuts, thrusts and arrows, and of blunt blows; Dogged and the rest by name.
 const HEAP_LESS := 0.5

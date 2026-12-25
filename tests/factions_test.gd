@@ -1,7 +1,7 @@
 extends Node
 
 ## Looks that stand as a still until their Gemini sheet is painted (none now: the boars' were, until step 26a).
-const STILL_LOOKS := ["mine_badger", "white_hound", "hunting_eagle", "coursers"]
+const STILL_LOOKS := ["mine_badger", "white_hound", "hunting_eagle", "coursers", "bronze_bird", "old_bronze"]
 ## Automated test of the enemy factions and their lairs:
 ## - every faction builds its warbands at every tier, with the right races, gear and looks;
 ## - the undead never waver or flee; goblins dodge free attacks; maces and fangs pierce armor;
@@ -41,6 +41,7 @@ func _ready() -> void:
 	_test_goblin_kinds()  # step 23h-5
 	_test_undead_kinds()  # step 23h-6
 	_test_ants()  # step 29
+	_test_birds()  # step 41i
 	_test_named_pieces()
 	_test_weapon_grades()  # step 33a
 	_test_armor_grades()  # step 33e
@@ -365,7 +366,7 @@ func _test_lair_placement() -> void:
 	var nests := 0
 	for seed_value in range(1, 13):
 		var w := _world("medium", seed_value * 31)
-		_check(w.lairs.size() >= w.lair_target() - 1 and w.lairs.size() <= w.lair_target(),
+		_check(w.lairs.size() >= w.lair_target() - 1 and w.lairs.size() <= w.lair_target() + (1 if w.lairs.any(func(l): return l.kind == Lair.ROOST) else 0),
 			"lairs %d vs %d (seed %d)" % [w.lairs.size(), w.lair_target(), seed_value])
 		var ok := true
 		for l in w.lairs:
@@ -1317,6 +1318,35 @@ func _test_goblin_kinds() -> void:
 			for kit_id in EnemyParty.create(1, tier, _rng, "goblins").army:
 				kinds[kit_id] = true
 	_check(kinds.size() >= 10, "many kinds of goblins in the gangs (%d)" % kinds.size())
+
+
+# ------------------------------------------------------------------ step 41i: the bronze birds
+
+func _test_birds() -> void:
+	_check(GameData.BEAST_FACTIONS.has("birds") and ContractTypes.party_types("birds", true) == ["hunt"], "a flock is hunted")
+	for tier in GameData.MAX_TIER + 1:
+		var army: Array = EnemyParty.create(1, tier, _rng, "birds").army
+		_check(army.size() >= 2 and army.all(func(k): return ["bronze_bird", "old_bronze"].has(k)) and army.has("old_bronze") == (tier >= 2), "a tier %d flock: %s" % [tier, army])
+	var own := {"bronze_bird": ["bronze_rain", "take_wing", "pick_the_wound"], "old_bronze": ["wing_of_knives", "foul_the_ground", "clatter"]}
+	for kit_id in own:
+		var one := Combatant.create(kit_id, _seeded(4), true)
+		_check(one.action_ids().slice(1, 4) == own[kit_id] and GameData.kin_of(kit_id) == "birds", "%s: its blow and three actions of its own (%s)" % [kit_id, one.action_ids()])
+		for w in GameData.WEAPONS:
+			_check(w == one.gear("right_hand") or not own[kit_id].any(func(id): return GameData.WEAPONS[w].get("actions", []).has(id)), "%s has none of the %s's" % [w, kit_id])
+		_check(GameData.KITS[kit_id]["skills"].all(func(s): return GameData.SKILLS.has(s) and GameData.KITS.keys().all(func(k): return k == kit_id or not GameData.KITS[k].get("skills", []).has(s))), "%s: passives of its own" % kit_id)
+	_check(Combatant.create("bronze_bird", _seeded(4), true).can_fly() and not Combatant.create("old_bronze", _seeded(4), true).can_fly(), "the old one flies no more")
+	# The roost: only in a swamp, one to a world, and nothing else in the world moves for it.
+	var roosts := 0
+	for seed_value in range(1, 13):
+		var w := _world("medium", seed_value * 31)
+		var found := w.lairs.filter(func(l): return l.kind == Lair.ROOST)
+		_check(found.size() <= 1 and found.all(func(l): return w.terrain_at(l.cell) == WorldState.Terrain.SWAMP and l == w.lairs[-1]), "seed %d: a roost stands in a swamp, after the others" % seed_value)
+		roosts += found.size()
+		_check(w.add_roost(0.0, 5) == null or found.is_empty(), "never a second one")
+		if not found.is_empty():
+			w.remove_lair(found[0].id)
+			_check(w.add_roost(0.0, 5) != null, "gone, another flock may come")
+	_check(roosts >= 4, "most worlds with swamps have their birds (%d of 12)" % roosts)
 
 
 # ------------------------------------------------------------------ step 29: the gold ants

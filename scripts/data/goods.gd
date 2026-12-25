@@ -120,6 +120,15 @@ const VALUABLES := {
 		"desc": "One breath of it and every ant for a league would die for you. It fades on the skin of the rich."},
 	"heart_nugget": {"faction": "ants", "tier": 5, "name": "Heart-nugget", "worth": 250, "weight": 3.0,
 		"desc": "The lump of raw gold the queen lay curled round, licked smooth as an egg."},
+	# the bronze birds (step 41i)
+	"bronze_quills": {"faction": "birds", "tier": 0, "name": "Bundle of bronze quills", "worth": 13, "weight": 1.0,
+		"desc": "They write very well, if one does not mind the holes in the table."},
+	"bronze_beak_tip": {"faction": "birds", "tier": 1, "name": "Bronze beak", "worth": 35, "weight": 1.5,
+		"desc": "It still snaps shut if one is careless with the hinge."},
+	"singing_plume": {"faction": "birds", "tier": 3, "name": "Singing plume", "worth": 88, "weight": 0.5,
+		"desc": "A tail feather as long as an arm. Flick it, and it hums the same low note until somebody asks you to stop."},
+	"bronze_egg": {"faction": "birds", "tier": 5, "name": "Bronze egg", "worth": 235, "weight": 4.0,
+		"desc": "Warm, whatever the weather. Something inside it is waiting, and has been for a long time."},
 }
 
 ## Prices: what a settlement asks for a load made here, for one nobody here cares about, for one it wants; the drift of each good's
@@ -147,7 +156,7 @@ const OFFENCE := -3
 ## Steps 42c and 42d: the shops that buy valuables on terms of their own: what (ids, or what these factions leave), and for how many times its worth.
 const SHOP_BUYS := {
 	"alchemist": {"ids": ["venom_gland", "nest_wax", "queens_scent"], "pays": 2.0},
-	"trophy_house": {"factions": ["wolves", "boars", "spiders", "ants"], "pays": 1.5},
+	"trophy_house": {"factions": ["wolves", "boars", "spiders", "ants", "birds"], "pays": 1.5},
 	"goldsmith": {"factions": ["bandits", "orcs", "goblins", "undead"], "pays": 1.5},
 }
 ## Step 42d, the merchants' hall: how many kinds of trade goods it has, from every region, by the settlement's wealth; how many loads of each; what it pays of its
@@ -427,7 +436,7 @@ static func icon(id: String, size := 32) -> Control:
 
 
 const FACTION_COLORS := {"bandits": "b8b8c0", "orcs": "c8a040", "goblins": "5fa86a", "undead": "7f9a86", "wolves": "7a7672", "boars": "a08050",
-	"spiders": "d8d4e0", "ants": "e0b030"}
+	"spiders": "d8d4e0", "ants": "e0b030", "birds": "c08038"}
 
 
 static func _draw_icon(c: Control, id: String) -> void:

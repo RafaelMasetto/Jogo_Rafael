@@ -42,6 +42,8 @@ const WITH := {"smith": ["weaponsmith", "armourer"], "church": ["church"], "hall
 const LAIR_ROWS := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow", "wolf_den", "spider_nest", "boar_wallow", "ant_hill"]
 ## Which of a kind's two stands in a swamp: the sunken chapel, the web in the dead tree, the wallow.
 const LAIR_IN_BOG := {"undead_barrow": 1, "spider_nest": 0, "boar_wallow": 0}
+## Step 41i: a kind with no pictures of its own yet stands in another's (the bronze birds roost on the sunken chapel, until lairs_c is painted).
+const LAIR_BORROWS := {"bronze_roost": "undead_barrow"}
 
 ## The attachments' sheets, in the order they are painted. One with no picture of its own yet shows its ware's ordinary one (attachments_a).
 const ATTACHMENTS := {
@@ -142,7 +144,8 @@ static func piece(at: Rect2) -> Image:
 
 
 static func lair_place(w: WorldState, lair: Lair) -> Rect2:
-	var row := maxi(0, LAIR_ROWS.find(lair.kind))
+	var kind: String = LAIR_BORROWS.get(lair.kind, lair.kind)
+	var row := maxi(0, LAIR_ROWS.find(kind))
 	var col := absi(hash([lair.cell, lair.id])) % 2
 	match w.climate_at(lair.cell):
 		WorldState.Climate.SNOW:
@@ -150,13 +153,14 @@ static func lair_place(w: WorldState, lair: Lair) -> Rect2:
 		WorldState.Climate.DESERT:
 			col = 3
 		_:
-			if w.terrain_at(lair.cell) == WorldState.Terrain.SWAMP and LAIR_IN_BOG.has(lair.kind):
-				col = LAIR_IN_BOG[lair.kind]
+			if w.terrain_at(lair.cell) == WorldState.Terrain.SWAMP and LAIR_IN_BOG.has(kind):
+				col = LAIR_IN_BOG[kind]
 	return LandPainter.places("lairs_a" if row < 4 else "lairs_b")[row % 4 * 4 + col]
 
 
 ## A lair as a picture of its own, for the windows: this one, or (with none, it is gone) one of its kind.
 static func lair_picture(w: WorldState, kind: String, lair: Lair = null) -> Texture2D:
+	kind = LAIR_BORROWS.get(kind, kind)
 	var row := maxi(0, LAIR_ROWS.find(kind))
 	var at := lair_place(w, lair) if lair != null else LandPainter.places("lairs_a" if row < 4 else "lairs_b")[row % 4 * 4] as Rect2
 	return ImageTexture.create_from_image(piece(at))

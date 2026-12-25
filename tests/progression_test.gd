@@ -111,7 +111,7 @@ func _test_skill_tree() -> void:
 			if info["group"] == "calling" and tier == 5:
 				wanted = 0
 			if branch == "beast":  # step 23e: all at tier 1, from birth (the kits' "skills"; step 23e-2: Tearing jaws, Elder)
-				wanted = 35 if tier == 1 else 0  # step 43f: the peoples' own four; 43b: the breeds' five; 43a: the dogs' three; step 26: Headlong charge, Ripping tusks, Dies hard; 38b: the ants' six, 38c: the wolves' four, 38d: the spiders' three, 38e: the boars' three (and Thick hide gone)
+				wanted = 39 if tier == 1 else 0  # step 41i: the bronze birds' four; 43f: the peoples' own four; 43b: the breeds' five; 43a: the dogs' three; step 26: Headlong charge, Ripping tusks, Dies hard; 38b: the ants' six, 38c: the wolves' four, 38d: the spiders' three, 38e: the boars' three (and Thick hide gone)
 			_check(found.size() == wanted, "branch %s has %d skill at tier %d (%s)" % [branch, wanted, tier, found])
 		var rule = info["when"]
 		var families: Array = rule if rule is Array else [rule]
@@ -1036,6 +1036,7 @@ func _test_icons_and_missing_art() -> void:
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null)
+	no_own = no_own.filter(func(s): return not ["bronze_wings", "startled_by_din", "feathers_of_bronze", "first_of_the_flock"].has(s))  # step 41i: waiting for bronze_birds_prompts.md
 	_check(no_own.is_empty(), "every skill has its own picture (missing: %s)" % ", ".join(no_own))
 	var bad_size: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) != null and SkillIcons.picture(s).get_width() != SkillIcons.SIZE)
 	_check(bad_size.is_empty(), "every skill's picture is %d px (not: %s)" % [SkillIcons.SIZE, ", ".join(bad_size)])

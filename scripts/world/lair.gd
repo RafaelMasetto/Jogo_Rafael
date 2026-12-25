@@ -35,7 +35,11 @@ const KINDS := {
 		"terrain": {WorldState.Terrain.GRASS: 2.0, WorldState.Terrain.HILLS: 2.0, WorldState.Terrain.FOREST: 0.3, WorldState.Terrain.SWAMP: 0.05},
 		"climate": {WorldState.Climate.DESERT: 4.0, WorldState.Climate.SNOW: 0.05},
 		"regions": {WorldState.Region.SOUTH: 3.0, WorldState.Region.DESERT: 4.0, WorldState.Region.NORTH: 0.1, WorldState.Region.WEST: 0.2}},
+	# Step 41i: the bronze birds' roost. Only in a swamp, one to a world, and not in KIND_ORDER: WorldState.add_roost() places it with dice of its own.
+	"bronze_roost": {"name": "Bronze roost", "faction": "birds", "tier": 2, "max_bands": 2,
+		"terrain": {WorldState.Terrain.SWAMP: 1.0}, "climate": {}, "regions": {WorldState.Region.SOUTH: 2.0}},
 }
+const ROOST := "bronze_roost"
 const KIND_ORDER := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow", "wolf_den", "spider_nest", "boar_wallow", "ant_hill"]
 ## Days between two warbands leaving the same lair.
 const SPAWN_DAYS := Vector2(4.0, 7.0)

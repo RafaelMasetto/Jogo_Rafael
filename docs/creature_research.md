@@ -140,7 +140,7 @@ only the draugr, the wargs and Arachne's brood are in.
 | Arachne's brood *(in the game)* | the giant spiders | beast | in |
 | Satyrs *(planned)* | wild revellers | folk, event | allies and events |
 | Hydra *(planned)* | the many-headed serpent; two heads grow back for each one cut, unless the stump is burned | monster (boss), late | the dragon family: heads as targets |
-| **Stymphalian birds** | a flock of man-eaters with **bronze beaks and bronze feathers they shoot like arrows**, driven off by Heracles with a bronze rattle | beast (flock), Gemini sheet, mid | ★ the first **ranged beasts**: they shoot feathers from the air; a hunt in the marshes |
+| **Stymphalian birds** *(in the game, step 41i)* | a flock of man-eaters with **bronze beaks and bronze feathers they shoot like arrows**, driven off by Heracles with a bronze rattle | beast (flock), Gemini sheet, mid | ★ the first **ranged beasts**: they shoot feathers from the air; a hunt in the marshes |
 | **Myrmekes** | giant ants, as big as foxes or dogs, that dig up gold and guard it (Herodotus) | beast (brood), Gemini sheet, early-mid | ★ a new brood beast for the South and the Desert, **with gold in their nest**: a hunt that pays in loot |
 | **Calydonian boar**, **Erymanthian boar** | the giant boars sent by Artemis, hunted by Meleager, Atalanta and the heroes; the one Heracles caught alive in the snow | beast (boss), mid | the boar family |
 | **Nemean lion** | the lion whose hide no weapon could pierce; Heracles strangled it and wore its skin | beast (boss), mid | ★ immune to cutting and piercing; only maces, hammers and fists hurt it. Its skin: a legendary cloak |

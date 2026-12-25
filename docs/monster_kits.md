@@ -209,6 +209,36 @@ Role: fury. Slashes everything round it and cannot be held.
   defense).
 - Bowl over goes.
 
+## The bronze birds (step 41i)
+
+*The Stymphalian birds: a flock of the swamps, the first beasts that fly and shoot. The young ones are archers one cannot run down; the old one is the ground they come back to. **The answer is noise**, as it was for Heracles: metal on metal.*
+
+### Bronze bird
+Role: the archer in the air. Weak in the hand, never where it was.
+- Plain: **Loose a feather** (4 AP, 1 to 4 tiles).
+- **Bronze rain**: 6 AP, a tile in range. That tile and its neighbours: 2 to 4 Health with no roll, and the feathers stand in the ground two rounds: a step there costs a second tile's AP, a turn ended there as much Health again. Cooldown 3. *Answer: spread out.*
+- **Take wing**: 3 AP. Up to 4 tiles, over everybody, no free attack. Cooldown 2. *Answer: a din first, then go at it.*
+- **Pick the wound**: 4 AP, only at somebody beside it who bleeds or is below half their Health: 80% of the damage, all past the armor. Cooldown 2. *Answer: bind the wounded, or put them behind.*
+- Passives: **Bronze wings** (it flies; wounded by hand it flutters a tile back, once a round), **Startled by a din** (its weakness).
+
+### Old bronze (leader)
+Role: too heavy to fly. It holds ground, and the flock's nerve.
+- Plain: **Bite** (4 AP, 2 tiles: a neck like a spear).
+- **Wing of knives**: 5 AP, everybody next to it: half the damage and thrown a tile back. Cooldown 3.
+- **Foul the ground**: 4 AP, the tiles within 2 of it for two rounds: whoever ends a turn there is poisoned two turns. Cooldown 4. *Answer: strike and step out.*
+- **Clatter**: 4 AP. The birds within 6 shake off a fright and are 15% surer to hit. Cooldown 3. *Answer: it undoes one din, not two; or go for it first.*
+- Passives: **Feathers of bronze** (shots do half: go up to it), **First of the flock** (+10 Resolve within 6; when it falls they test their nerve at -20).
+
+**Make a din** (3 AP, cooldown 2) is open to everybody but beasts with a bird within 3 tiles that does not cower yet. A war cry, a shield bash, a spiked ram, a hog's squeal and an elkhound's bay do the same by the way. Startled: 15% less sure to hit, no Bronze rain, no Take wing, no fluttering, to the end of its next turn.
+
+**Tuned by the runs** (AI on both sides, in a swamp, 4 battles each: few, enough for the direction only; the spiders on the same seeds beside them; won, and how many of the company stood at the end). As first written the flock killed nobody after the first days: out of breath, and silenced eleven times a battle by a din of 4 tiles and 25%.
+
+| Company | Flock, first | Flock, now | Spiders |
+|---|---|---|---|
+| new, 5 (strength 1) | not kept | 3 of 4, 2.5 | 4 of 4, 3.2 |
+| middle, 8 (strength 3) | 4 of 4, 8.0 | 4 of 4, 7.5 | 4 of 4, 6.8 |
+| late, 10 (strength 5) | 4 of 4, 10.0 | 4 of 4, 8.5 | 4 of 4, 7.2 |
+
 ## The armed peoples: undead, orcs and goblins
 
 *Settled with the owner (2026-12-21): they fight with weapons, which already give them two actions each (three with a

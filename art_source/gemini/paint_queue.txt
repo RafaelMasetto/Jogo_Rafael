@@ -10,6 +10,7 @@ figures_12_elf_female_2.md
 world_map_3_prompts.md
 world_map_4_prompts.md
 event_pictures_swamp_prompts.md
+bronze_birds_prompts.md
 event_pictures_scenes_prompts.md
 peoples_own_sheets_prompts.md
 settlement_places_prompts.md

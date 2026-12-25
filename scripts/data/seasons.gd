@@ -62,6 +62,7 @@ const BANDS := {
 	"spiders": [1.0, 1.3, 1.0, 0.5],
 	"boars": [1.0, 1.1, 1.2, 0.9],
 	"ants": [1.0, 1.3, 1.0, 0.4],
+	"birds": [1.3, 1.2, 1.0, 0.3],  # step 41i
 }
 ## The chance a free band (no lair) is a wolf pack, by season (the rest are bandits).
 const FREE_WOLVES := [0.25, 0.2, 0.25, 0.5]

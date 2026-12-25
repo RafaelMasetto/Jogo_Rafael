@@ -242,6 +242,10 @@ var beaten := false
 var between := false
 var between_more := false
 var paced := false
+## Step 41i, a bronze bird: cowering from a din, or taking heart from an old one's clatter, to the end of its next turn; the last round it fluttered back.
+var startled := false
+var clattered := false
+var flutter_round := -1
 ## Step 43a: a dog at the heels (the next step costs GameData.WORRY_AP more), and brought to the knees by a mastiff (the next blow lands on the head).
 var worried := false
 var kneeling := false

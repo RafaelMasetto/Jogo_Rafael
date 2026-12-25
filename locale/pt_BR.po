@@ -24513,3 +24513,208 @@ msgstr "Deixar para lá. Ninguém se afoga por uma caixa."
 
 msgid "They stand and watch it go. At the very last the lid rises a little, as if to say something, and then there is only the black water, quite flat. Everybody is there to see it, and that is worth something too."
 msgstr "Ficam olhando o baú sumir. Bem no fim a tampa se ergue um pouco, como se fosse dizer alguma coisa, e depois só resta a água preta, bem lisa. Estão todos ali para ver, e isso também vale alguma coisa."
+
+# Step 41i: the bronze birds.
+msgid "Bronze feathers"
+msgstr "Penas de bronze"
+
+msgid "It shakes a wing, and they fly like arrows, up to 4 tiles. Ignores 1 point of armor."
+msgstr "Ela sacode a asa e elas voam como flechas, até 4 casas. Ignora 1 ponto de armadura."
+
+msgid "Bronze beak"
+msgstr "Bico de bronze"
+
+msgid "A spearhead on a neck as long as a man: it reaches 2 tiles."
+msgstr "Uma ponta de lança num pescoço do tamanho de um homem: alcança 2 casas."
+
+msgid "Bronze bird"
+msgstr "Ave de bronze"
+
+msgid "Bronze birds"
+msgstr "Aves de bronze"
+
+msgid "A marsh bird as tall as a man's chest, its beak and the edge of every feather bronze. It eats what it brings down, and it is not particular."
+msgstr "Uma ave do pântano que bate no peito de um homem, com o bico e a borda de cada pena de bronze. Come o que derruba, e não é exigente."
+
+msgid "Old bronze"
+msgstr "Velha de bronze"
+
+msgid "Old bronzes"
+msgstr "Velhas de bronze"
+
+msgid "The oldest bird of the flock, so heavy with metal that it has not flown for years. It no longer needs to."
+msgstr "A ave mais velha do bando, tão pesada de metal que não voa há anos. Já não precisa."
+
+msgid "A flock of bronze birds"
+msgstr "Um bando de aves de bronze"
+
+msgid "Bronze wings"
+msgstr "Asas de bronze"
+
+msgid "It flies over everything and everybody. Whoever wounds it by hand sees it flutter a tile back, once a round, unless a din has it cowering: make one, or put it against a wall."
+msgstr "Voa por cima de tudo e de todos. Quem a fere de perto a vê esvoaçar uma casa para trás, uma vez por rodada, a não ser que um estrondo a tenha encolhido de medo: faça um, ou encurrale-a."
+
+msgid "Startled by a din"
+msgstr "Assusta-se com estrondo"
+
+msgid "Metal beaten on metal, a war cry or a shield's blow within 3 tiles startles it to the end of its next turn: 15% less sure to hit, no Bronze rain, no Take wing. Anybody near enough can make a din."
+msgstr "Metal batendo em metal, um grito de guerra ou um golpe de escudo a até 3 casas a assusta até o fim do próximo turno dela: 15% menos chance de acertar, sem Chuva de bronze nem Levantar voo. Qualquer um perto o bastante pode fazer um estrondo."
+
+msgid "Feathers of bronze"
+msgstr "Plumagem de bronze"
+
+msgid "Arrows, bolts and whatever is thrown ring off it for half their damage. Go up to it, two or three together: it is slow, and it does not fly."
+msgstr "Flechas, virotes e o que for arremessado ricocheteiam nela e causam metade do dano. Chegue perto, em dois ou três: ela é lenta e não voa."
+
+msgid "First of the flock"
+msgstr "Primeira do bando"
+
+msgid "The bronze birds within 6 tiles get +10 Resolve while it stands. When it falls every one of them tests its nerve at -20."
+msgstr "As aves de bronze a até 6 casas têm +10 de Determinação enquanto ela está de pé. Quando ela cai, cada uma delas testa os nervos com -20."
+
+msgid "Loose a feather"
+msgstr "Lançar pena"
+
+msgid "Feather"
+msgstr "Pena"
+
+msgid "Bronze rain"
+msgstr "Chuva de bronze"
+
+msgid "Take wing"
+msgstr "Levantar voo"
+
+msgid "Wing"
+msgstr "Asa"
+
+msgid "Pick the wound"
+msgstr "Bicar a ferida"
+
+msgid "Pick"
+msgstr "Bicar"
+
+msgid "Wing of knives"
+msgstr "Asa de facas"
+
+msgid "Foul the ground"
+msgstr "Emporcalhar o chão"
+
+msgid "Foul"
+msgstr "Emporcalhar"
+
+msgid "Clatter"
+msgstr "Matraquear"
+
+msgid "Make a din"
+msgstr "Fazer estrondo"
+
+msgid "Din"
+msgstr "Estrondo"
+
+msgid "The bronze feathers cut %s: %d Health lost."
+msgstr "As penas de bronze cortam %s: %d de Vida perdida."
+
+msgid "Poisoned!"
+msgstr "Envenenado!"
+
+msgid "%s breathes what the flock has left there, and is poisoned."
+msgstr "%s respira o que o bando deixou ali e se envenena."
+
+msgid "%s shakes both wings, and it rains bronze."
+msgstr "%s sacode as duas asas, e chove bronze."
+
+msgid "%s takes wing."
+msgstr "%s levanta voo."
+
+msgid "Flutters off!"
+msgstr "Esvoaça!"
+
+msgid "Startled!"
+msgstr "Assustada!"
+
+msgid "%s cowers from the din: no wing, no rain, and a poor aim until the end of its next turn."
+msgstr "%s se encolhe com o estrondo: sem voo, sem chuva e com má pontaria até o fim do próximo turno."
+
+msgid "%s beats its bronze wings together, and the flock takes heart."
+msgstr "%s bate as asas de bronze uma na outra, e o bando se anima."
+
+msgid "Clatter!"
+msgstr "Matraca!"
+
+msgid "Bronze feathers stand in the ground: a step onto it costs a second tile's AP, and whoever ends their turn on it loses %d to %d Health (never the last). Flyers pass over it. Trodden flat after round %d."
+msgstr "Penas de bronze fincadas no chão: pisar aqui custa os PA de uma segunda casa, e quem termina o turno aqui perde de %d a %d de Vida (nunca o último ponto). Quem voa passa por cima. Ficam pisoteadas depois da rodada %d."
+
+msgid "Fouled ground: whoever ends their turn on it is poisoned for %d turns. Not the undead. Washed out after round %d."
+msgstr "Chão emporcalhado: quem termina o turno aqui fica envenenado por %d turnos. Os mortos-vivos, não. Some depois da rodada %d."
+
+msgid "Cowering from a din."
+msgstr "Encolhida com um estrondo."
+
+msgid "No bronze bird near enough."
+msgstr "Nenhuma ave de bronze perto o bastante."
+
+msgid "Bronze rain!"
+msgstr "Chuva de bronze!"
+
+msgid "Fouls the ground!"
+msgstr "Emporcalha o chão!"
+
+msgid "%s fouls the ground all round it."
+msgstr "%s emporcalha o chão à sua volta."
+
+msgid "Clang! Clang!"
+msgstr "Blém! Blém!"
+
+msgid "%s beats metal on metal with all their strength."
+msgstr "%s bate metal em metal com toda a força."
+
+msgid "A tile within reach and those next to it, with no roll: every enemy there loses %d to %d Health, whatever the armor, and feathers stand in the ground to the end of the round after next: a step onto them costs a second tile's AP, and a turn ended there costs as much Health again. Spread out; startled by a din, it cannot."
+msgstr "Uma casa ao alcance e as vizinhas, sem rolagem: cada inimigo ali perde de %d a %d de Vida, seja qual for a armadura, e as penas ficam fincadas no chão até o fim da segunda rodada seguinte: pisar nelas custa os PA de uma segunda casa, e terminar o turno ali custa o mesmo tanto de Vida outra vez. Espalhe o grupo; assustada por um estrondo, ela não consegue."
+
+msgid "Flies up to %d tiles, over whoever is in the way, with no free attack on it. Startled by a din, it cannot."
+msgstr "Voa até %d casas, por cima de quem estiver no caminho, sem sofrer ataque livre. Assustada por um estrondo, não consegue."
+
+msgid "Its beak goes for a wound: only at someone next to it who bleeds or is below half their Health, %d%% surer to hit, %d%% of the damage, all of it past the armor. Bind your wounded, or get them behind you."
+msgstr "O bico procura a ferida: só em alguém ao lado que sangra ou está abaixo de metade da Vida, com %d%% a mais de chance de acertar e %d%% do dano, todo ele por dentro da armadura. Enfaixe os feridos, ou ponha-os atrás de você."
+
+msgid "Both wings swung round it, edge first: every enemy next to it is struck for %d%% of the damage and thrown a tile back."
+msgstr "As duas asas giram em volta dela, de fio: cada inimigo ao lado leva %d%% do dano e é jogado uma casa para trás."
+
+msgid "Fouls every tile within %d of it: whoever ends a turn there is poisoned for %d turns. Gone after the round after next. Strike and step out of it, or shoot the others meanwhile."
+msgstr "Emporcalha todas as casas a até %d dela: quem termina o turno ali fica envenenado por %d turnos. Some depois da segunda rodada seguinte. Bata e saia de lá, ou atire nas outras enquanto isso."
+
+msgid "Beats its wings together: the bronze birds within %d tiles shake off any fright and are %d%% surer to hit until the end of their next turn."
+msgstr "Bate as asas uma na outra: as aves de bronze a até %d casas perdem o susto e têm %d%% a mais de chance de acertar até o fim do próximo turno."
+
+msgid "Beats metal on metal, or claps and roars. Every bronze bird within %d tiles is startled to the end of its next turn: %d%% less sure to hit, no Bronze rain, no Take wing, and it does not flutter out of reach. A war cry or a shield's blow does the same."
+msgstr "Bate metal em metal, ou palmas e berros. Toda ave de bronze a até %d casas se assusta até o fim do próximo turno: %d%% menos chance de acertar, sem Chuva de bronze nem Levantar voo, e não esvoaça para longe. Um grito de guerra ou um golpe de escudo faz o mesmo."
+
+msgid "Startled by a din: %d%% less sure to hit, no Bronze rain, no Take wing, until the end of its next turn"
+msgstr "Assustada por um estrondo: %d%% menos chance de acertar, sem Chuva de bronze nem Levantar voo, até o fim do próximo turno"
+
+msgid "Heartened by a clatter: %d%% surer to hit, until the end of its next turn"
+msgstr "Animada pelo matraquear: %d%% a mais de chance de acertar, até o fim do próximo turno"
+
+msgid "Bronze roost"
+msgstr "Pouso de bronze"
+
+msgid "Bundle of bronze quills"
+msgstr "Feixe de penas de bronze"
+
+msgid "They write very well, if one does not mind the holes in the table."
+msgstr "Escrevem muito bem, para quem não liga para os furos na mesa."
+
+msgid "It still snaps shut if one is careless with the hinge."
+msgstr "Ainda se fecha de estalo se alguém descuida da articulação."
+
+msgid "Singing plume"
+msgstr "Pluma cantante"
+
+msgid "A tail feather as long as an arm. Flick it, and it hums the same low note until somebody asks you to stop."
+msgstr "Uma pena de cauda do tamanho de um braço. Com um peteleco, ela zumbe a mesma nota grave até alguém pedir que pare."
+
+msgid "Bronze egg"
+msgstr "Ovo de bronze"
+
+msgid "Warm, whatever the weather. Something inside it is waiting, and has been for a long time."
+msgstr "Morno, faça o tempo que fizer. Alguma coisa lá dentro está esperando, e há muito tempo."

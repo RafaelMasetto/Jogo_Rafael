@@ -574,8 +574,8 @@ func _apply_trait_stats() -> void:
 
 ## The winged fly if their body armor is light (gambeson, leather or none).
 func can_fly() -> bool:
-	if has_skill("on_the_wing"):
-		return true  # step 43f: an eagle
+	if has_skill("on_the_wing") or has_skill("bronze_wings"):
+		return true  # step 43f: an eagle; 41i: a bronze bird
 	if at_their_heel().any(func(p): return p.kit_id != "hunting_eagle"):
 		return false  # step 43a: not with a dog on the leash (step 43f: an eagle flies along)
 	return has_trait("flight") and int(GameData.item(gear("chest")).get("fatigue", 0)) <= GameData.FLIGHT_MAX_ARMOR_FATIGUE

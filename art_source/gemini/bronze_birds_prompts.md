@@ -1,0 +1,192 @@
+# The bronze birds of the swamps (step 41i)
+
+The Stymphalian birds of the old stories: a flock of man-eaters that shoot their own bronze feathers, and fear nothing but a din (`docs/monster_kits.md`). In the game since 2026-12-25 with **stand-ins drawn by code** (`tools/draw_bronze_birds.py`), borrowed icons and the sunken chapel for a lair. Seven pictures:
+
+| Picture | What it is | Then |
+|---|---|---|
+| `beasts/bronze_bird_design` | the flock's bird, one big still | `still_from_design.py` over `bird_1_bronze` (39 pixels high, wings and all); then Claude writes its animation sheets |
+| `beasts/old_bronze_design` | the old one that no longer flies | the same, `bird_2_old`, 78 high |
+| `bronze_birds/icons` (4 by 3) | `bronze_rain`, `take_wing`, `pick_the_wound`, `make_a_din` / `wing_of_knives`, `foul_the_ground`, `clatter`, `loose_a_feather` / `bronze_wings`, `startled_by_din`, `feathers_of_bronze`, `first_of_the_flock` | `cut_icon_sheet.gd --grid=4x3 --size=48 --bg=1c1c1c` into `assets/ui/skill_icons/`; each action its own `"icon"` in `GameData.ACTIONS`; the four passives off the waiting list in `tests/progression_test.gd` |
+| `bronze_birds/goods` (2 by 2) | `bronze_quills`, `bronze_beak_tip` / `singing_plume`, `bronze_egg` | `cut_icon_sheet.gd --grid=2x2 --trim --size=48` into `assets/ui/goods_icons/`; the exception in `tests/world_test.gd` goes |
+| `places/encounter_birds`, `places/lair_bronze_roost` | the windows' pictures | `tools/cut_places.ps1`; the unpainted list in `tests/world_test.gd` |
+| `world_map/lairs_c` (2 by 2) | the roost on the map: two in temperate swamp, one in snow, one in the desert | `cut_world_map.py` (`SHEETS`: 2, 2, 1), and `SettlementArt.LAIR_BORROWS` goes |
+
+# The designs
+
+<!-- paint-style: bird design -->
+> One single picture of the creature described below, big, in the middle of a flat pure white background (#FFFFFF) and nothing else: no grid, no other frames, no ground, no shadow, no text. Crisp pixel art exactly like the attached
+> picture (the same big square pixels, the same thick near-black outline unbroken all round, the same few flat shades with hard edges, the light from the upper left); **use the attached picture only for that**, not for the animal: the
+> animal in it must not appear, nor lend this one its shape, its coat or its pose. What is painted fills two thirds of the picture's width, seen exactly from the side, facing right. Its outline alone, filled with black, must be enough to
+> know it by.
+
+## 1. The bronze bird (`bronze_bird`)
+
+<!-- paint: art_source/gemini/beasts/bronze_bird_design.png | attach: art_source/gemini/beasts/boar_brown.png | prefix: Create an image, 16:9. | note: the flock's bird: in the air, long neck, bronze only where it cuts. It must not look like the hunting eagle -->
+> [the bird design above]
+>
+> The creature is **a man-eating marsh bird of the oldest stories, one of a flock that emptied a whole valley**: as tall as a man's chest when it stands, lean as a famine, **half heron and half armoury**. **It is in the air, hanging, at
+> the moment before it shakes a wing**: no ground, no perch, no reeds. The body is narrow and tilted, breast up, no bigger than a goose's; the **neck is long, bare and folded into a tight S against the breast like a drawn bow**, its skin
+> wrinkled, slate grey, with a few hair-thin black bristles; the head is small, flat and mean, with a ragged crest of four stiff quills laid back, and a **round lidless eye, red as a coal, looking straight ahead**.
+>
+> **The beak is a third of the whole bird: long, dead straight, pointed like an awl, and made of bronze**, yellow and bright along its cutting edge where it is used, brown and pitted at the root, a green stain of verdigris at the
+> nostril. The two wings are thrown up and back, wide open, the near one whole and the far one behind it a shade darker: near the body they are covered in small dull feathers, **mud brown and ash grey**; but **every long feather at the
+> edge ends in a blade of beaten bronze as long as a hand, polished, notched, each separate from the next**, so that the wing's rim looks like a row of knives in a rack. **Two of the near wing's blades are missing: there are gaps, and
+> one new one, short and very bright, is growing in.** The tail is short, five bronze blades in a fan. Two very long thin legs trail behind and below, black and scaly, knees like knots, the long toes hanging open, dried mud on them to
+> the knee.
+>
+> What it is all for must be seen: it does not hunt, it shoots. It must not look like: an eagle or any bird of prey with a hooked beak; a stork that brings children, a flamingo, a swan, a crane on a lacquer screen; a phoenix, a golden or
+> a shining bird; a robot or a machine, with rivets, joints or gears; a dragon, a pterodactyl; a skeleton; no fire, no sparks, no feathers flying off yet.
+
+## 2. The old bronze (`old_bronze`)
+
+<!-- paint: art_source/gemini/beasts/old_bronze_design.png | attach: art_source/gemini/beasts/boar_brown.png; art_source/gemini/beasts/bronze_bird_design.jpeg | prefix: Create an image, 16:9. | note: the old one: paint after the bronze bird. Standing, huge, too heavy to fly; not simply the first one larger -->
+> [the bird design above]
+>
+> The second attached picture is a young one of the same kind, there only to show the same metal and the same grey skin: **this one is not that bird drawn larger. Everything the young one is, light, sharp and in the air, this one has
+> stopped being.**
+>
+> The creature is **the oldest bird of the flock, so heavy with metal that it has not left the ground for a hundred years**. It **stands**, higher at the shoulder than a man's head, **round and hunched as a boulder on two pillars**: the
+> two legs are short for it, as thick as a man's thigh, scaled like bark, the near one set forward, the three toes of each splayed deep and wide, claws worn blunt and green. **The whole body is a mound of bronze scales the size of a
+> hand**, layer over layer, grown one over the other and never shed: at the top of the back so old that they have fused into one lumpy brown shell, **streaked with long runs of verdigris green and hung with wet black weed**; lower down
+> still separate, rimmed with dull gold. **The wings are folded and will not open far: each is one great slab, like a church door hung on its side**, its lower edge a row of long notched blades that drag in the mud and have worn a shine
+> on their tips. Broken in between the scales, and grown over by them, stand **the stumps of two old arrows and a rusted spearhead**. The tail is a heavy sheaf of blunt bars that rests on the ground like a third leg.
+>
+> Out of the top of that mound comes the only quick thing about it: **the neck, as long as the body is high, bare, grey and thick as a python, bent back in one tall S with the head hanging over its own breast, ready to be let go**; folds
+> of loose skin under the throat, bronze rings of scales every hand's breadth. The head is long and heavy, a **ruff of upright bronze quills like a ruined crown** behind it, half of them broken; the beak is as long as a man's arm,
+> **broad at the root and ground to a spearhead**, its lower half chipped. One eye is red and awake; **across the near one runs a white scar, and it is open anyway, milk white**.
+>
+> It must not look like: the first bird enlarged; an ostrich, an emu, a turkey, a dodo, a vulture on a branch; a dinosaur, a dragon, a tortoise; a statue on a pedestal; a machine or armour made by a smith; anything about to fly, or
+> graceful, or gold and shining all over.
+
+# The icons
+
+## 3. The birds' actions and nature (`bronze_birds/icons`)
+
+<!-- paint: art_source/gemini/bronze_birds/icons.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/pets_icons/sheet_c.jpeg; art_source/gemini/beasts/bronze_bird_design.jpeg; art_source/gemini/beasts/old_bronze_design.jpeg | prefix: Create an image, landscape 4:3, painted in exactly the same style as the first two attached sheets. | grid: 4x3 | note: twelve icons; paint after both designs -->
+> A sheet of 12 skill icons for a grim, low-fantasy mercenary game, arranged as an exact grid of 4 columns and 3 rows of equal square cells separated by thin near-black lines. Each cell is one small scene, centred, with a clear margin
+> all round so nothing touches the cell's edge but what comes in from it, on a plain, flat, very dark charcoal background. **Painted** style, as in the first two attached sheets (never pixel art): bold, simple silhouettes that read at a
+> very small size (48 pixels), a dark outline around each thing, detailed but restrained shading, a clear light side and shadow side, lit by warm firelight from the upper left. The base colours are weathered: mud brown, ash grey,
+> tarnished bronze; on top of that **each icon has one strong, saturated accent colour of its own**, named in its cell. No text, no letters, no numbers, no frames inside the cells, no magical glow, no drawn lines for sound, speed or
+> pain.
+>
+> **People:** an arm or a leg comes in from the cell's edge, where its body is; a body is either whole, head and all, or cut off by the cell's own edge. A face is dim under a nasal bar or a hood, or we see the person from behind.
+> **Ground:** a small patch of earth or water in the middle of the dark background, never reaching the cell's edges. A bird has two legs and two wings. The first two attached sheets are the **style** alone: copy nothing from them. The
+> other two are pixel-art figures, attached **only to show the two birds**: **the young one**, lean, long-necked, in the air, its wings edged with bronze blades; **the old one**, a hunched mound of bronze scales on two thick legs with a
+> neck like a python. Paint them in the style of the first two, never as pixels.
+>
+> The 12 icons, left to right, top to bottom:
+> 1. **Bronze rain** (accent: storm blue). Seen from the ground looking up: a round shield held overhead by a mailed arm that comes in from the lower edge; seven bronze feathers have gone through it, their bright points standing out of
+> the inside, and more are slanting down past its rim out of a **storm-blue** gap in the dark.
+> 2. **Take wing** (accent: water green). A puddle of **green** marsh water with two rings still spreading on it and three long-toed prints in the mud beside it; above, cut off by the upper edge, only two long black legs trailing upward,
+> a drop falling from one toe. The bird is gone already.
+> 3. **Pick the wound** (accent: blood red). Close, from the side: a man's bandaged forearm comes in from the left edge, the linen soaked **red** in one place; the bronze beak, coming in with the head and the bent neck from the right
+> edge, has its very tip under the loose end of the bandage, as delicate as a surgeon.
+> 4. **Make a din** (accent: hot copper). Two mailed forearms come in from the lower corners: the left holds an iron kettle by its rim, the right strikes it with the pommel of a sword; the kettle is dented and **bright copper** at the
+> fresh dent, and round it small pebbles and drops of water jump off a plank, each a finger high.
+> 5. **Wing of knives** (accent: brass yellow). From above: the old one's round scaled back in the middle and both slab wings swung out to one side like a scythe, a **brass-yellow** gleam along the row of blades; at the end of the sweep
+> three spears, coming in from the edges, lie cut in halves.
+> 6. **Foul the ground** (accent: sour yellow-green). A soldier's boot and shin, coming down from the upper edge, set in a pale splash on black mud; where the splash touches it the leather has gone soft and **yellow-green**, and three
+> dead reeds lie bent flat away from it.
+> 7. **Clatter** (accent: signal orange). The old one from the front, whole, chest out, its two wing slabs just struck together before its breast like a pair of cymbals; on a branch above it three young ones, small, all heads up and all
+> beaks open at the same instant, **orange** light on their throats.
+> 8. **Loose a feather** (accent: pale gold). One single bronze feather, large, slanting across the whole cell: a grey ragged quill at the lower left, a notched blade at the upper right, **pale gold** along its edge and one drop of water
+> on its point; behind it, small and dim, the wing it left, with a gap in the row.
+> 9. **Bronze wings** (accent: sky blue). The young one from below and a little behind, whole, both wings spread to the cell's margins, tail fanned, long legs trailing, a sliver of cold **blue** between the blades of its wings, and in
+> the lower corner, tiny, the top of a spear that is a hand too short.
+> 10. **Startled by a din** (accent: violet). The young one crouched flat on the ground, neck drawn in between its shoulders, both wings clapped over its own head like a child under a blanket, one red eye looking out between two blades;
+> at the left edge the rim of an iron pot comes in, still trembling, **violet** in the shadow.
+> 11. **Feathers of bronze** (accent: verdigris). Close: a slope of overlapping bronze scales runs with **verdigris** green, and fills the cell; two arrows lie across it with their heads flattened like coins, a third has just snapped in
+> the middle.
+> 12. **First of the flock** (accent: royal crimson). The old one's head and long neck alone, from the side, rising out of the lower edge, its broken crown of quills up, the scarred white eye toward us; round the base of its neck, small,
+> five young heads all bowed to it, a last **crimson** evening light along every beak.
+
+## 4. What the flock leaves (`bronze_birds/goods`)
+
+<!-- paint: art_source/gemini/bronze_birds/goods.png | attach: art_source/gemini/goods_icons/sheet_c.jpeg | prefix: Create an image, square 1:1, in exactly the same painted style as the attached sheet. | grid: 2x2 | note: four icons, 2 by 2 -->
+> A sheet of 4 icons for a grim, low-fantasy mercenary game, arranged as an exact 2x2 grid of equal square cells that fills the whole square picture, the cells separated by thin near-black lines. Each cell holds one thing, centred, with
+> a margin all round, lying or standing on a small dark patch of ground in the middle of a plain, very dark charcoal background that is seen all round it. Painted style, as in the attached sheet, of which nothing else is copied: bold,
+> simple silhouettes that read at 32 pixels, a dark outline round each object, detailed but restrained shading, lit by warm firelight from the upper left. Each icon has one strong colour of its own. Everything looks handled and carried:
+> dents, stains, frayed cord. Nothing floats; no people, no hands, no text, no letters, no frames inside the cells, no glow.
+>
+> 1. **Bundle of bronze quills**: a dozen long feathers, grey and ragged at the root, bronze blades at the other end, tied round the middle with a strip of **sky-blue** rag; two have slipped halfway out, one has pricked straight through
+> the rag. A bundle, broad and flat, lying slantwise.
+> 2. **Bronze beak**: the two long halves of a beak, spread open like a pair of shears, joined at the root by a brown hinge of horn; bright **yellow** along both inner edges, verdigris at the nostril; a wine cork has been stuck on its
+> point, and split. Standing on its hinge like an open book.
+> 3. **Singing plume**: one single tail feather as long as an arm, curved like a drawn bow, thin as a leaf, its bronze worn to a **rose-red** sheen, wedged upright in the neck of a cracked clay jug; on the dark water in a saucer beside
+> the jug three fine rings, as if something hummed.
+> 4. **Bronze egg**: a great egg, as big as a man's head, dull brown metal covered all over with fine hammered-looking dimples, **verdigris green** in every one, nested in a torn sheepskin; one hair-thin crack runs down from its top, and
+> along the crack the wool is singed. Low, round and very heavy: the sheepskin sags under it. No light comes out of it.
+
+# The windows' pictures
+
+<!-- paint-style: birds places -->
+> A wide 16:9 painted illustration for a grim, low-fantasy mercenary game, in exactly the same painting style, palette and light as the attached picture. Painted style: detailed but restrained, clear shapes, visible brushwork, a clear
+> light side and shadow side, deep shadows. Dark, muted, weathered colours: soot, mud, dead reed, wet grey stone, worn iron, tarnished bronze; deep red only for blood. Grim, bleak, weathered; nothing lush, bright, cheerful or heroic.
+> **Everything that matters lies in the middle band of the picture**, between a third and two thirds of its height: the game shows only a wide strip there, so the top is only sky and the bottom only water and mud. Everybody's head is
+> whole and inside that band. No text, no letters, no borders, no frames.
+>
+> **The birds, as in the second and third attached pictures, which are pixel art and only show what they are; paint them in the style of the first.** The young ones: lean marsh birds as tall as a man's chest, bare grey necks folded in an
+> S, long straight bronze beaks, small red eyes, long black legs, brown and grey wings edged with a row of bronze blades. The old one: higher than a man, a hunched mound of green-streaked bronze scales on two thick legs, wings like
+> slabs, a neck like a python, a broken crown of quills, one eye white.
+
+## 5. The flock on the road (`encounter_birds`)
+
+<!-- paint: art_source/gemini/places/encounter_birds.png | attach: art_source/gemini/places/encounter_spiders.jpeg; art_source/gemini/beasts/bronze_bird_design.jpeg; art_source/gemini/beasts/old_bronze_design.jpeg | prefix: Create an image, 16:9. | note: the window of a flock met on the road; paint after both designs -->
+> [the birds places above]
+>
+> **A causeway of logs through a flooded fen, on a windless morning of white overcast, the light flat and grey as pewter.** We stand on the logs at the height of a man's chest, looking along them. **In the middle of the band, thirty
+> paces off, the flock has the road**: five young birds stand on it and in the black water beside it, each on one leg or two, and every one of them has just turned its head and looks at us along its beak, **so that one sees five bright
+> points and five red eyes**. A sixth hangs in the air to the right with both wings thrown up, and **the three bronze feathers it has just shaken loose are on their way**, slanting toward us; two more stand quivering in the nearest log,
+> one through a dropped felt hat.
+>
+> Behind the young ones, half in the reeds on the left and at first sight a mound of old scrap and weed, **the old one rises, its neck going up and up out of the mist**, higher than the dead birches. On the road at its feet is what they
+> had for breakfast, told with restraint: an overturned pedlar's handcart, its wheel in the air, **pots, ladles and pan lids spilled all over the logs**, one boot, a torn blue sleeve. In the foreground on the right, close and cut off at
+> the waist by the lower edge, two of the company from behind: a broad dwarf with a braided red beard, who has not drawn his axe but **is picking up one of the pan lids**, thoughtfully, and an elf archer with a grey hood who has an arrow
+> on the string and is looking not at the birds but at the lid.
+>
+> Dead reeds, a skin of green on the water, mist lying in strips, no wind in anything. It must not look like: a heron colony in a nature book; crows on a battlefield; dragons; a golden light; birds of prey diving; a fight already in full
+> swing; gore.
+
+## 6. The roost (`lair_bronze_roost`)
+
+<!-- paint: art_source/gemini/places/lair_bronze_roost.png | attach: art_source/gemini/places/lair_spider_nest.jpeg; art_source/gemini/beasts/bronze_bird_design.jpeg; art_source/gemini/beasts/old_bronze_design.jpeg | prefix: Create an image, 16:9. | note: the window of the birds' lair; paint after both designs -->
+> [the birds places above]
+>
+> **An island of dead alders in the middle of a black lake in the fen, at dusk, seen from the reeds at the water's edge**, the sky behind it a low band of dull copper under heavy violet-grey cloud, and the lake holding the same band
+> upside down. There is not a leaf on the trees: **every branch is bent down like a drawn bow under nests**, wide platforms as large as cartwheels, and they are not built of twigs but of **what the birds bring home: spears, oars, scythe
+> blades, a ladder, a gate, wagon spokes, a church's iron cross**, woven together with weed and rope and caked white with droppings, which run down the trunks like candle wax. The ground of the island is white with them too, and **out of
+> the white stick a hundred bronze feathers and the round tops of helmets**.
+>
+> Some twenty young birds, near and far: asleep on one leg with the beak along the back, sharpening a beak on a scythe, one stretching a wing so that all its blades stand against the copper sky like the pipes of an organ. **On the
+> island's one bare hump, in the middle of the band, sits the old one on her nest, which is a rowing boat**, whole, pushed full of sheepskins; between her feet the curve of **one large dimpled egg**, dull green bronze. Her neck is up,
+> she alone is awake, and her white eye is turned toward the reeds where we stand. In front of us, small and well told, somebody was here before: a flat-bottomed punt drawn up in the reeds with its pole still in the mud, and in it a big
+> copper kettle and a wooden ladle tied to it with string.
+>
+> It must not look like: a pretty heronry at sunset, a tropical lagoon, a dragon's hoard of gold, a haunted castle, a spider's lair, a nest with a mother bird feeding chicks; no bodies, no skeletons posed; the copper is only in one band
+> of the sky and on the edges of things.
+
+# The roost on the map
+
+<!-- paint-style: true pixels -->
+> **True pixel art, perfectly crisp.** The whole picture is **one small pixel picture, exactly 128 pixels wide and 128 pixels high, enlarged without any smoothing**: every one of its pixels is a big flat square of one colour, all the
+> same size, on one single grid. No soft edges, no blur, no glow, no gradients, no anti-aliasing, no detail finer than one of those pixels. Shapes are placed by hand, pixel by pixel: clear planes of light and shade in three to five flat
+> tones, a dark outline one pixel thick only where a thing meets the background. **Small things are made simpler, never finer**: a twig, a rope, a spear is one whole such pixel wide.
+
+## 7. The bronze roost, four of it (`lairs_c`)
+
+<!-- paint: art_source/gemini/world_map/lairs_c.png | attach: art_source/gemini/world_map/lairs_b.png | prefix: Create an image, square 1:1, in exactly the same crisp pixel art, size of pixel, view and light as the attached sheet. Copy none of its pieces. | grid: 2x2 | note: four small lairs, 2 by 2: two in temperate swamp, one in snow, one in the desert -->
+> [the true pixels above]
+>
+> A sheet of separate small places for the world map of a grim, low-fantasy mercenary game. **One view for all**: from above at an angle, as a bird sees the land it flies over. **One light for all**: cold daylight from the upper left;
+> left faces lit, right faces dark. Muted, weathered colours. The background, in every cell and between them, is **one flat, pure magenta (#FF00FF)** and nothing else: no ground plane, no cast shadow, no mist, no grid lines. Nothing on
+> the pieces is pink, purple or magenta. Each piece is **whole**, in the middle of its own cell, touching no edge, on **its own small ragged patch of mud and dark water**, hardly wider than itself. A few big clear shapes. No people, no
+> text.
+>
+> **2 columns by 2 rows, 4 pieces, each in the middle of its own cell of 64 by 64 pixels and about 48 pixels wide.** All four are the lair of a flock of man-eating birds with bronze feathers. **No bird is seen**: what tells of them is
+> the nests, the droppings that run white down everything, and bright bronze feathers stuck in the ground.
+> 1. **Three dead alders on a hump of mud in black water**, bare branches bent under two broad flat nests of spears and poles; white streaks down the trunks, five bronze points in the mud. Black, white and bronze.
+> 2. **The stump of a drowned stone tower, leaning**, its top one single huge nest like a hat too large for it, a broken ladder hanging out; green water round its foot. Wet grey and straw.
+> 3. **In the snow: a boat frozen into the ice, mast up, a nest where the sail should be**, long icicles from it; bronze feathers in a ring in the snow. Pale blue-white and dark timber.
+> 4. **In the desert: a shrunken salt marsh, cracked pale mud with one green pool, and one dead palm bent to the ground** by a nest of bones and tent poles. Pale ochre and green.
+>
+> They must **not** look like: a tree house, a stork's nest on a chimney, a scarecrow, a shipwreck with sails, the attached sheet's lairs.

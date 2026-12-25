@@ -296,7 +296,7 @@ static func field_set(kind: String, faction: String = "") -> String:
 
 ## Step 29: a lair whose leavings are not drawn yet borrows another's (the gold-ant hill the wolf den's bones, the dead
 ## gold-diggers' and their camels') until PixelLab draws its own set.
-const BORROWED_LAIR_SETS := {"ants": "lair_wolves"}
+const BORROWED_LAIR_SETS := {"ants": "lair_wolves", "birds": "lair_wolves"}
 
 
 ## Scatters the pieces over this field, from "seed" alone (same seed, same pieces): road pieces along the road,
@@ -588,6 +588,20 @@ func _draw_ground() -> void:
 				for f in [[1.0, Color(0.9, 0.3, 0.06, 0.9)], [0.62, Color(1.0, 0.68, 0.18, 0.95)], [0.3, Color(1.0, 0.95, 0.7, 0.95)]]:
 					var tall: float = p.z * f[0]
 					draw_colored_polygon(PackedVector2Array([foot + Vector2(-tall * 0.3, 0), foot + Vector2(-tall * 0.2, -tall * 0.45), foot + Vector2(tall * 0.08, -tall), foot + Vector2(tall * 0.27, -tall * 0.4), foot + Vector2(tall * 0.28, 0)]), f[1])
+		elif ground[c]["kind"] == "barbs":  # step 41i: bronze feathers standing in the earth
+			for p in [Vector3(-13, 6, -0.35), Vector3(-3, 12, 0.15), Vector3(9, 8, 0.4), Vector3(-7, -6, 0.25), Vector3(5, -3, -0.2), Vector3(14, -8, 0.1)]:
+				var foot: Vector2 = mid + Vector2(p.x, p.y)
+				var tip: Vector2 = foot + Vector2.UP.rotated(p.z) * 13.0
+				var wide: Vector2 = (tip - foot).orthogonal().normalized() * 2.6
+				draw_line(foot + Vector2(-3, 1), foot + Vector2(4, 1), Color(0.08, 0.05, 0.03, 0.55), 2.0)
+				draw_colored_polygon(PackedVector2Array([foot, foot.lerp(tip, 0.45) + wide, tip, foot.lerp(tip, 0.45) - wide]), Color(0.62, 0.38, 0.13))
+				draw_line(foot, tip, Color(0.98, 0.8, 0.45), 1.3)
+		elif ground[c]["kind"] == "filth":
+			draw_set_transform(mid, 0.0, Vector2(1.0, 0.7))
+			for p in [Vector3(-9, 4, 11), Vector3(8, 9, 9), Vector3(4, -9, 10), Vector3(-6, -14, 6)]:
+				draw_circle(Vector2(p.x, p.y), p.z, Color(0.33, 0.32, 0.12, 0.6))
+				draw_circle(Vector2(p.x - 1.5, p.y - 2.0), p.z * 0.6, Color(0.68, 0.7, 0.42, 0.6))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
 			draw_set_transform(mid, 0.0, Vector2(1.0, 0.72))
 			draw_circle(Vector2.ZERO, r.size.x * 0.46, Color(0.35, 0.62, 0.12, 0.5))

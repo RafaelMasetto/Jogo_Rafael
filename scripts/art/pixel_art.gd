@@ -942,6 +942,17 @@ static func spit_texture() -> Texture2D:
 	return tex
 
 
+## Step 41i: a bronze bird's feather in flight, the spit's shape drawn out in metal.
+static func feather_texture() -> Texture2D:
+	var key := "feather"
+	if _cache.has(key):
+		return _cache[key]
+	var pal := {"x": Color("7a4a1c"), "w": Color("c98a3a"), "m": Color("e8b65c"), "l": Color("ffe6a0")}
+	var tex := _compose([ARROW], pal, Vector2i(10, 5))
+	_cache[key] = tex
+	return tex
+
+
 ## 16x16 ground tile generated with noise. kind: "grass", "flowers" or "road".
 ## climate "snow" or "desert" turns the grass into snow or sand (and the road into a trodden path).
 static func ground_texture(kind: String, variant: int, climate: String = "temperate") -> Texture2D:

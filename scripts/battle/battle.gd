@@ -1875,6 +1875,8 @@ func _end_turn() -> void:
 			current.between = false
 			current.between_more = false
 			current.paced = false
+			current.startled = false  # step 41i
+			current.clattered = false
 			current.sicced = null  # step 43d
 			current.gone_wild = false
 		if units.has(current) and not turn_queue.has(current) and not grid.ground.is_empty():
@@ -4613,6 +4615,8 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 		mult *= GameData.BACK_SHARE  # step 38h
 	if target.heaped:  # step 38f
 		mult *= GameData.HEAP_BLUNT if attack_kind(attacker, action) == "blunt" else GameData.HEAP_LESS
+	if d.weapon()["ranged"] and target.data.knows("feathers_of_bronze"):
+		mult *= GameData.BRONZE_SHARE  # step 41i
 	if not d.weapon()["ranged"] and target.data.knows("helmet_head") and foes_beside(target) <= 1:
 		mult *= GameData.HELMET_HEAD_SHARE  # step 38b
 	if d.knows("the_butchers_block") and d.weapon_family() == "cleaver" and target.bleed_turns > 0:
@@ -5707,6 +5711,7 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 		await mech.watch_bites(target, attacker)  # step 43b
 		if hit and target.data.hp < health_before:
 			await mech.turn_in_skin(target, attacker)  # step 43f
+			await mech.flutter(target, attacker)  # step 41i
 	hud.refresh()
 	return hit
 
@@ -6264,6 +6269,8 @@ func actions_of(u: BattleUnit) -> Array:
 		ids.append("shake_awake")  # step 36d
 	if can_hide_here(u):
 		ids.append("lie_low")  # step 36a
+	if GameData.kit_race(u.data.kit_id) != "beast" and not mech.din_hears(u).is_empty():
+		ids.append("make_a_din")  # step 41i
 	if u.leashed != null:
 		ids.append("unleash")  # step 43a
 	if u.leashed2 != null:
@@ -6462,6 +6469,20 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Drags someone in a web or a net, up to %d tiles away, a tile nearer, with no roll: no damage, and they are still caught.") % mech.act_range(u, id)
 		"acid_spatter":
 			text = tr("Spatters a tile and those next to it with acid, with no roll: every enemy there loses %d to %d Health and a condition of their body armor. The acid stays to the end of the next round, for whoever ends a turn in it.") % [GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y]
+		"bronze_rain":  # step 41i
+			text = tr("A tile within reach and those next to it, with no roll: every enemy there loses %d to %d Health, whatever the armor, and feathers stand in the ground to the end of the round after next: a step onto them costs a second tile's AP, and a turn ended there costs as much Health again. Spread out; startled by a din, it cannot.") % [GameData.BARB_DAMAGE.x, GameData.BARB_DAMAGE.y]
+		"take_wing":
+			text = tr("Flies up to %d tiles, over whoever is in the way, with no free attack on it. Startled by a din, it cannot.") % GameData.WING_TILES
+		"pick_the_wound":
+			text = tr("Its beak goes for a wound: only at someone next to it who bleeds or is below half their Health, %d%% surer to hit, %d%% of the damage, all of it past the armor. Bind your wounded, or get them behind you.") % [action_hit(u, id), roundi(action_damage_share(u, id) * 100.0)]
+		"wing_of_knives":
+			text = tr("Both wings swung round it, edge first: every enemy next to it is struck for %d%% of the damage and thrown a tile back.") % roundi(action_damage_share(u, id) * 100.0)
+		"foul_the_ground":
+			text = tr("Fouls every tile within %d of it: whoever ends a turn there is poisoned for %d turns. Gone after the round after next. Strike and step out of it, or shoot the others meanwhile.") % [GameData.FILTH_REACH, GameData.FILTH_TURNS]
+		"clatter":
+			text = tr("Beats its wings together: the bronze birds within %d tiles shake off any fright and are %d%% surer to hit until the end of their next turn.") % [GameData.CLATTER_RANGE, GameData.CLATTER_HIT]
+		"make_a_din":
+			text = tr("Beats metal on metal, or claps and roars. Every bronze bird within %d tiles is startled to the end of its next turn: %d%% less sure to hit, no Bronze rain, no Take wing, and it does not flutter out of reach. A war cry or a shield's blow does the same.") % [GameData.DIN_RANGE, GameData.DIN_LESS]
 		"scuttle_back":
 			text = tr("Runs up to %d tiles from its enemies, with no free attack on it. Corner it, or shoot back.") % (GameData.SCUTTLE_TILES + (GameData.WALL_TILES if u.data.knows("up_the_wall") else 0))
 		"spawn":
@@ -6686,6 +6707,8 @@ func pick_cells(u: BattleUnit, id: String) -> Array:
 		return mech.fetch_ways(u).keys()
 	if id == "scuttle_back":  # step 38d
 		return mech.scuttle_cells(u).keys()
+	if id == "take_wing":  # step 41i
+		return mech.wing_cells(u)
 	if id == "silk_the_ground":
 		return BattleGrid.DIRS.map(func(dir): return u.cell + dir).filter(func(c): return grid.is_walkable(c))
 	if id == "circle_the_prey":
@@ -6807,6 +6830,8 @@ func ability_targets(u: BattleUnit, id: String) -> Array:
 			found = found.filter(func(e): return not e.data.can_fly() and not e.rooted)
 		"armed":
 			found = found.filter(func(e): return mech.armed(e))
+		"wounded":  # step 41i
+			found = found.filter(func(e): return not e.data.is_object() and (e.bleed_turns > 0 or e.data.hp * 2 < e.data.max_hp))
 		"far":  # step 43f
 			found = found.filter(func(e): return BattleGrid.manhattan(e.cell, u.cell) >= GameData.FAR_CRY_FROM and not feels_no_fear(e))
 		"leadable":
@@ -6924,6 +6949,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		return hide_block_reason(u)
 	if id == "shoot_from_behind" and mech.lads(u).is_empty():
 		return tr("No goblin next to it to hide behind.")  # step 38h
+	if u.startled and ["bronze_rain", "take_wing"].has(id):
+		return tr("Cowering from a din.")  # step 41i
 	if id == "sic" and not u.pack().any(func(o): return units.has(o)):  # step 43d
 		return tr("None of their animals is loosed.")
 	if id == "loose" and u.ap >= ability_ap(u, id) and ability_targets(u, id).all(func(e): return mech.shooters_at(u, e).is_empty()):
@@ -7008,6 +7035,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 				return tr("No enemy near enough to frighten.")
 			if id == "rally_scent" and mech.rally(u).is_empty():
 				return tr("No ant near enough.")
+			if id == "clatter" and mech.flock_of(u).is_empty():
+				return tr("No bronze bird near enough.")  # step 41i
 		"guard":  # step 38b
 			if id == "behind_you_lads" and mech.lads(u).is_empty():
 				return tr("No goblin next to it to hide behind.")  # step 38h
@@ -7153,6 +7182,8 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 		_break_cover(u)  # step 36a: anything else gives them away
 		settle_fog()
 		u.from_hiding = u.from_hiding and strikes  # step 36b: after a shout nobody is surprised
+	if GameData.DIN_MAKERS.has(id):
+		mech.din(u)  # step 41i
 	if a.has("motion") and not strikes and not ["trample", "gouging_run"].has(id):  # (those play it at each blow)
 		u.play_anim(str(a["motion"]))  # step 38c: a howl, a scent (when the figure has the clip)
 	match id:
@@ -7528,6 +7559,20 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			mech.acid_spatter(u, cell)
 		"scuttle_back":
 			await mech.scuttle(u, cell)
+		"bronze_rain":  # step 41i
+			_float_text(u, tr("Bronze rain!"), Color(0.95, 0.75, 0.4), 26.0)
+			mech.bronze_rain(u, cell)
+		"take_wing":
+			await mech.take_wing(u, cell)
+		"foul_the_ground":
+			_float_text(u, tr("Fouls the ground!"), Color(0.7, 0.8, 0.35), 26.0)
+			hud.log_message(tr("%s fouls the ground all round it.") % _name_bb(u))
+			mech.lay_ground(mech.foul_cells(u), "filth", u.team)
+		"clatter":
+			mech.clatter(u)
+		"make_a_din":
+			_float_text(u, tr("Clang! Clang!"), Color(0.75, 0.88, 1.0), 26.0)
+			hud.log_message(tr("%s beats metal on metal with all their strength.") % _name_bb(u))
 		"spawn":
 			_float_text(u, tr("Spawn!"), Color(1.0, 0.85, 0.4), 26.0)
 			mech.spawn(u)
@@ -7795,7 +7840,7 @@ func _shoot_arrow(from: BattleUnit, to: BattleUnit) -> void:
 	var arrow := Sprite2D.new()
 	# Step 23d: a weapon may fly something else (the spitting spider's venom).
 	var missile := str(from.data.weapon().get("missile", ""))
-	arrow.texture = PixelArt.spit_texture() if missile == "spit" else PixelArt.arrow_texture()
+	arrow.texture = PixelArt.spit_texture() if missile == "spit" else PixelArt.feather_texture() if missile == "feather" else PixelArt.arrow_texture()
 	arrow.scale = Vector2(3, 3)
 	var start := from.position + Vector2(0, -44)
 	var finish := to.position + Vector2(0, -40)

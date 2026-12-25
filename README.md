@@ -2456,6 +2456,8 @@ tools/paint_queue.ps1         the owner's painting window: the next Gemini pictu
                               in Godot (tools/make_mannequin.gd, half a minute) once the owner says the sheet is right.
                               -List prints the queue, -Show NAME a prompt as it is copied, -SelfTest checks the reading, the
                               checks and the filing (PAINT QUEUE TEST: PASSED)
+tools/qwen_queue/            gear painted by an open model on the home PC, unattended, with its own window (its README.md);
+                              the pieces' descriptions are in art_source/qwen/pieces.md
 tools/paint_queue_watch.cs    the paint queue's eyes, compiled when its window opens: the clicks in Gemini's pages, each chat's
                               address and picture, and what a picture looks like. What was clicked, suggested and corrected is in
                               art_source/gemini/_paint_queue_log.txt (not in git)

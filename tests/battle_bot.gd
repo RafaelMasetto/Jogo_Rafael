@@ -17,6 +17,7 @@ const BATTLES := {
 	"ants": {"debug_enemy_faction": "ants", "debug_enemy_tier": 3, "debug_company_level": 6, "debug_company_gear": 2, "debug_battle_climate": "desert"},
 	"ambushed": {"debug_enemy_faction": "goblins", "debug_enemy_tier": 1, "debug_ambush": true, "debug_battle_terrain": "forest"},
 	"laid": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 1, "debug_laid": true, "debug_battle_terrain": "forest"},
+	"bridge": {"debug_chudo": 1, "debug_company_size": 12, "debug_company_level": 8, "debug_company_gear": 3},  # step 46a
 	"asleep": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 1, "debug_camp": "asleep", "debug_battle_hour": 23, "debug_battle_terrain": "forest"},
 	"lair": {"debug_enemy_faction": "undead", "debug_enemy_tier": 1, "debug_camp": "lair", "debug_battle_hour": 23, "debug_battle_terrain": "lair"},
 	"allies": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_allies": ["militia", "militia", "militia_archer"], "debug_vip": true},
@@ -63,7 +64,7 @@ const CLEAN := {"autoplay": false, "autoplay_rounds": 0, "debug_retreat_round": 
 	"debug_no_hiding": false, "debug_no_company_hiding": false, "debug_flasks": false, "debug_allies": [], "debug_skills": [], "debug_company_level": 1,
 	"debug_company_size": 0, "debug_band_size": "", "debug_pets": [], "debug_cage": false, "debug_company_gear": 0, "debug_company_armor": "", "debug_vip": false, "debug_battle_climate": "temperate",
 	"debug_battle_terrain": "field", "debug_battle_hour": 12, "debug_ambush": false, "debug_laid": false, "debug_camp": "",
-	"debug_enemy_faction": "", "debug_enemy_tier": 2, "debug_players": []}
+	"debug_enemy_faction": "", "debug_enemy_tier": 2, "debug_players": [], "debug_chudo": 0}
 
 
 ## A battle of a campaign's: the company and the people it escorts as they are, one of them to be kept alive, a legendary band whose

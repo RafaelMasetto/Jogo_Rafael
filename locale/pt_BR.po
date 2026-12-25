@@ -25067,3 +25067,103 @@ msgstr "Sem dano: se acerta, faz o alvo rir até doer: %d PA a menos no próximo
 
 msgid "Brought down by an arrow: no Dive and no Snatch up until the end of its next turn"
 msgstr "Derrubado por uma flecha: sem Mergulhar nem Arrebatar até o fim do próximo turno"
+
+# Step 46a: the Kalinov bridge.
+msgid "Anvil jaws"
+msgstr "Mandíbulas de bigorna"
+
+msgid "Made for nothing but closing. A fifth of the bite goes past the armor."
+msgstr "Feitas só para se fechar. Um quinto da mordida passa pela armadura."
+
+msgid "Hot teeth"
+msgstr "Dentes quentes"
+
+msgid "Black with soot, and warm to stand beside."
+msgstr "Pretos de fuligem, e mornos para quem está ao lado."
+
+msgid "Three long teeth"
+msgstr "Três dentes compridos"
+
+msgid "All it has left. It mostly talks."
+msgstr "Tudo o que lhe resta. Ela mais fala do que morde."
+
+msgid "Biting head"
+msgstr "Cabeça que morde"
+
+msgid "Biting heads"
+msgstr "Cabeças que mordem"
+
+msgid "One of the Chudo-Yudo's heads, the kind that is made for nothing but closing."
+msgstr "Uma das cabeças do Tchudo-Iudo, do tipo que só serve para se fechar."
+
+msgid "Burning head"
+msgstr "Cabeça de fogo"
+
+msgid "Burning heads"
+msgstr "Cabeças de fogo"
+
+msgid "One of the Chudo-Yudo's heads: soot round the nostrils, and light behind the teeth."
+msgstr "Uma das cabeças do Tchudo-Iudo: fuligem em volta das narinas e luz atrás dos dentes."
+
+msgid "Old head"
+msgstr "Cabeça velha"
+
+msgid "Old heads"
+msgstr "Cabeças velhas"
+
+msgid "The one that thinks for the others. It is three hundred years old, and has heard your name."
+msgstr "A que pensa pelas outras. Tem trezentos anos, e já ouviu o seu nome."
+
+msgid "On a neck"
+msgstr "Num pescoço"
+
+msgid "One head of many: it goes over people and over the burning river, but never more than 3 tiles from the body. It cannot be pushed or dragged, and it does not run: where would it go?"
+msgstr "Uma cabeça entre muitas: passa por cima das pessoas e do rio em chamas, mas nunca a mais de 3 casas do corpo. Não pode ser empurrada nem arrastada, e não foge: para onde iria?"
+
+msgid "Horned biting head"
+msgstr "Cabeça chifruda que morde"
+
+msgid "Scarred biting head"
+msgstr "Cabeça marcada que morde"
+
+msgid "Crested burning head"
+msgstr "Cabeça de fogo com crista"
+
+msgid "Cracked burning head"
+msgstr "Cabeça de fogo rachada"
+
+msgid "The old head"
+msgstr "A cabeça velha"
+
+msgid "The Chudo-Yudo"
+msgstr "O Tchudo-Iudo"
+
+msgid "Something with %d heads is coming over the Kalinov bridge. If it reaches this bank, the night is lost."
+msgstr "Alguma coisa com %d cabeças vem vindo pela ponte Kalinov. Se chegar a esta margem, a noite está perdida."
+
+msgid "The burning river. Nobody walks into it; whoever is pushed in loses %d to %d Health, whatever the armor, and their armor drops a condition. The heads hang over it."
+msgstr "O rio em chamas. Ninguém entra nele; quem é empurrado perde de %d a %d de Vida, seja qual for a armadura, e a armadura cai uma condição. As cabeças pairam sobre ele."
+
+msgid "The Chudo-Yudo's body: no blade does it any harm that matters. Its heads reach %d tiles from it. Every other round it heaves itself a tile nearer and shoves back whoever stands before it, and all those behind them. Somebody who cannot be moved, with their heels in the mud or on spiked shoes, holds it for %d fatigue. %d tiles more, and it is over the bridge."
+msgstr "O corpo do Tchudo-Iudo: nenhuma lâmina lhe faz mal que conte. As cabeças alcançam %d casas a partir dele. Rodada sim, rodada não, ele se arrasta uma casa para mais perto e empurra quem está na frente, e todos os que estão atrás. Alguém que não possa ser movido, com os calcanhares na lama ou de ferraduras com cravos, o segura por %d de fadiga. Mais %d casas, e ele atravessou a ponte."
+
+msgid "Holds!"
+msgstr "Segura!"
+
+msgid "The Chudo-Yudo throws its weight against %s, who has planted their feet, and does not get by (%d fatigue)."
+msgstr "O Tchudo-Iudo joga o peso contra %s, que fincou os pés, e não passa (%d de fadiga)."
+
+msgid "The Chudo-Yudo throws its weight against the crowd before it, and there is nowhere left for them to go."
+msgstr "O Tchudo-Iudo joga o peso contra a multidão à sua frente, e eles não têm mais para onde ir."
+
+msgid "The bridge groans: the Chudo-Yudo heaves itself a step nearer."
+msgstr "A ponte geme: o Tchudo-Iudo se arrasta um passo para mais perto."
+
+msgid "%s shoved back."
+msgstr "Empurrados para trás: %s."
+
+msgid "It is over. Its breast is on the bank, and there is nothing behind you but the village."
+msgstr "Acabou. O peito dele está na margem, e atrás de vocês só resta a aldeia."
+
+msgid "%s goes into the burning river to the knees, and is out again faster."
+msgstr "%s entra no rio em chamas até os joelhos, e sai ainda mais depressa."

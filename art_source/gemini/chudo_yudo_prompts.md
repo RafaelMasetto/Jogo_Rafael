@@ -7,7 +7,7 @@ The first big monster (`docs/chudo_yudo.md`): six, nine and twelve heads at the 
 | `beasts/chudo_body_design` | the body: shoulders, breast, forefeet, back; **where the necks come out only stumps of collars** | `still_from_design.py` over `chudo_body`, about 200 pixels wide; its colours into `NeckArt.HIDE` |
 | `beasts/chudo_biter_design` | one biter's head | the same, `chudo_biter`, about 50 wide |
 
-Then `tools/neck_preview.gd -- OUT.png` lays them out as a battle would. If the necks sit between them as if painted, the other heads, the hand, the stump, the bridge and the animation sheets are written; if not, the design changes first. **Both face LEFT**, toward the company's bank, unlike every other creature: the light still comes from the upper left.
+Then `tools/neck_preview.gd -- OUT.png` lays them out as a battle would. If the necks sit between them as if painted, the other heads, the hand, the stump, the bridge and the animation sheets are written; if not, the design changes first. **Both are painted facing LEFT**, toward the company's bank, unlike every other creature, with the light from the upper left all the same. (The heads' stills are then turned to the right, as every figure is kept: the battle turns the enemy's back.)
 
 <!-- paint-style: chudo design -->
 > One single picture of what is described below, big, in the middle of a flat pure white background (#FFFFFF) and nothing else: no grid, no other frames, no ground, no shadow, no text, no fire, no smoke. Crisp pixel art exactly like the

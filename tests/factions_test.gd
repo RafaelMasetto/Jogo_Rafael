@@ -3,7 +3,10 @@ extends Node
 ## Looks that stand as a still until their Gemini sheet is painted (none now: the boars' were, until step 26a).
 const STILL_LOOKS := ["mine_badger", "white_hound", "hunting_eagle", "coursers", "bronze_bird", "old_bronze", "bronze_bird_soot", "bronze_bird_salt", "bronze_bird_steel",
 	"old_bronze_green", "old_bronze_black", "old_bronze_gold", "drowned_man", "drowned_woman", "drowned_soldier", "drowned_carter", "drowned_monk", "pond_master", "pond_master_catfish", "pond_master_pike",
-	"bronze_shrike", "bronze_shrike_masked", "bronze_shrike_rust", "rusalka", "rusalka_bride", "rusalka_black"]
+	"bronze_shrike", "bronze_shrike_masked", "bronze_shrike_rust", "rusalka", "rusalka_bride", "rusalka_black",
+	"chudo_biter", "chudo_biter_horned", "chudo_biter_scarred", "chudo_burner", "chudo_burner_crested", "chudo_burner_cracked", "chudo_old_head"]
+## One of a kind, and so with one look (CLAUDE.md): the Chudo-Yudo has one old head.
+const ONE_OF_A_KIND := ["chudo_old_head"]
 ## The owner, 2026-12-25: three kinds at least in every group (the wolf, the warg, the dire wolf), and every kind of beast or monster has at least three looks, more if possible. These older ones are still owed them (docs/todo.md): take each out once it has three.
 const OWED_LOOKS := ["warg", "spider_broodmother", "spiderling", "spitting_spider", "great_boar", "razorback", "gold_ant", "ant_soldier", "ant_queen"]
 ## Automated test of the enemy factions and their lairs:
@@ -1337,7 +1340,7 @@ func _test_looks() -> void:
 		_check(kinds.size() >= 3, "%s: three kinds at least (%s)" % [faction, kinds.keys()])
 	for kit_id in GameData.KITS:
 		var kit: Dictionary = GameData.KITS[kit_id]
-		if not kit.has("art") or Pets.is_kind(kit_id) or kit["race"] != "beast":
+		if not kit.has("art") or Pets.is_kind(kit_id) or kit["race"] != "beast" or ONE_OF_A_KIND.has(kit_id):
 			continue  # (the wagon, the company's own animals; people and the armed dead are dressed, not drawn whole)
 		var looks: Array = kit["art"]
 		_check((looks.size() >= 3) != OWED_LOOKS.has(kit_id), "%s has %d looks%s" % [kit_id, looks.size(), ": take it off OWED_LOOKS" if looks.size() >= 3 else ", three at least"])

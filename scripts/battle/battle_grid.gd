@@ -77,6 +77,9 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	if kind == "pit":
 		_lay_pit(rng)
 		return
+	if kind == "kalinov":  # step 46a
+		BattleBridge.lay(self, rng)
+		return
 	terrain.clear()
 	for y in h:
 		for x in w:
@@ -174,7 +177,7 @@ func _spread_mud(rng: RandomNumberGenerator, clear: Array) -> void:
 
 ## Is there something on this tile that stands in the way of a shot, a look or a man's back? (A pool is not.)
 func solid(c: Vector2i) -> bool:
-	return blocked.has(c) and obstacles.get(c, "") != "pool"
+	return blocked.has(c) and not ["pool", "flames"].has(obstacles.get(c, ""))
 
 
 ## Step 42f: the fighting pit (BattlePit): a round floor of sand in the middle, PIT_RING tiles to its edge each way, a fence round it, and no way out of it.
@@ -1018,6 +1021,7 @@ func _draw() -> void:
 	for c in _tile_tex:
 		draw_texture_rect(_tile_tex[c], cell_rect(c), false)
 	_draw_ready_ground()
+	_draw_planks()  # step 46a
 	_draw_mud()  # step 41d
 	_draw_pieces()
 	_draw_marks()
@@ -1134,6 +1138,20 @@ func _draw_mud() -> void:
 ## one tile on each cell corner, whose corners are the four cells around it, so the road's edges
 ## blend into the grass, snow or sand. Each 32 px art tile covers a 64 px cell (2 screen pixels per
 ## art pixel). Where no art can draw a corner, the code tiles show.
+## Step 46a: the Kalinov bridge, over the ground's own pictures, with a beam along each side.
+func _draw_planks() -> void:
+	for c in terrain:
+		if terrain[c] != "planks":
+			continue
+		var r := cell_rect(c)
+		draw_texture_rect(_tile_tex[c], r, false)
+		for side in [Vector2i.UP, Vector2i.DOWN]:
+			if terrain.get(c + side, "") == "flames":
+				var beam := Rect2(r.position + Vector2(0, 0 if side == Vector2i.UP else TILE - 10), Vector2(TILE, 10))
+				draw_rect(beam, Color(0.13, 0.09, 0.08))
+				draw_rect(Rect2(beam.position, Vector2(TILE, 3)), Color(0.36, 0.26, 0.19))
+
+
 func _draw_ready_ground() -> void:
 	var half := TILE / 2.0
 	# The corner tiles on the edges stick out half a cell: cut them at the board's edge.

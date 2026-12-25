@@ -12,7 +12,7 @@ All of that is a fight, and most of it is a rule already.
 
 ## In short
 
-- **Three battles on three nights, at one bridge in the East**, once in a campaign, late. **Six heads, then nine, then twelve.**
+- **Three battles on three nights, at one bridge in the East**, late in a campaign. **Six heads, then nine, then twelve.**
 - **It is endgame, and meant to be hard** (the owner): it is never made smaller or weaker for anybody. A small or a weak company does not meet it at all.
 - **The body is part of the field; every head is a fighter.** One goes for the necks, not for a bag of Health.
 - **A head that falls leaves a stump, and comes back**, unless the stump is burned or the finger is gone.
@@ -25,7 +25,7 @@ Every fighter stands on one tile, and more than five hundred places in the battl
 
 - **The body is ground**: four tiles deep and six wide at the far end of the bridge, which is as wide, which nobody enters, like a pool or a rock, drawn as one great picture. It gives no cover to stand behind. It is never struck itself.
 - **Each head is a fighter on a tile of its own**, before or beside the body, with a neck drawn from it to the shoulders. It has its own Health, armor, turn, actions and look, can be held, blinded, dazed and shot, and moves within **three tiles of the body**, over people's heads: that is its neck.
-- **When the body moves, all of it moves**: at the start of a round, if nobody stands in the way, it heaves itself one tile further over the bridge, heads and all. **If it reaches the company's bank the night is lost**, whoever still stands. That is the clock.
+- **When the body moves, all of it moves**: at the start of every other round it heaves itself one tile further over the bridge, heads and all, and shoves whole files of people back before it. Somebody who has planted their feet (heels in the mud, spiked shoes) holds it back, at the cost of 25 fatigue. **If it reaches the company's bank the night is lost**, whoever still stands. That is the clock.
 
 A later giant, a bear or a troll of two tiles by two, would still need fighters that fill several tiles. This does not bring that, and does not stand in its way.
 
@@ -43,7 +43,7 @@ A later giant, a bear or a troll of two tiles by two, would still need fighters 
 
 **Won** when every neck is a burned stump, or when the finger is off and no head is left. **Lost** as any battle, or when it has crossed.
 
-**The river.** Two rows on each side of the bridge burn. Nobody walks into them; whoever is pushed or flung in loses 8 to 14 Health, is on the bank again beside it, and their armor drops a condition. The winged can stand anywhere but there.
+**The river.** It burns on both sides of the bridge, twelve tiles wide. Nobody walks into it; whoever is pushed or flung in loses 8 to 14 Health, is out again where they stood, and their armor drops a condition. The winged can stand anywhere but there.
 
 ## The three nights
 
@@ -55,12 +55,22 @@ A day lies between them, for the surgeon, the smith and the alchemist's fire pot
 
 **Twelve heads must not mean twelve long turns.** Heads of one kind that stand together act together, one after another without a pause between them, and a head with nobody in reach only sways: the enemy's half of a round has to stay under half a minute at the usual speed (46f measures it).
 
-**If a night is lost**, or the company goes: it crosses, the village on this side is burned as after a sack, and it goes home at cockcrow. The company may stand on the bridge again the next night, against as many heads. After three lost nights there is nothing left there to defend, and the tale is told of somebody else.
+**If a night is lost**, or the company goes: it crosses, the village on this side is burned as after a sack, and it goes home at cockcrow. The company may stand on the bridge again the next night, against as many heads. After three lost nights there is nothing left there to defend, and this one is gone.
+
+**It is not the last of them** (settled with the owner, 2026-12-25; the next section).
+
+## The monster returns, its story does not
+
+The owner: "almost everything should be able to be fought again, for the loot, for crafting at some point. Only extremely unique stuff would be a one time fight only." So, for this one and for every boss to come:
+
+- **The first one beaten is the tale**: the rumour, the village, the three nights, the boot, the widows, and the unique things, the fiery finger and the named weapon or coat. **They wait for whichever is beaten first**: a loss costs the village and the time, and locks nobody out of anything.
+- **After that its kin come**: some months later (one every 60 to 90 days, first guess, so that it stays an event and no farm) another turns up at another bridge, with the same six, nine and twelve heads and as hard. It leaves what can be won again: hide, teeth, horn, fire-glands, the best stuff there will be to make things of, once there is crafting.
+- **Fought once and never again** are only those for whom coming back makes no sense: Koschei, once his death is found and broken.
 
 ## How one comes to it
 
 - **Who**: only a company that could stand there: **at least twelve fit to fight, their level eight on average**, in dark times. Until then nobody speaks of it: no rumour, no village, no bridge to stumble on. (First guesses, for 46f.) The village's elder looks them over and says what they are up against before they agree; the window gives the heads of all three nights.
-- **When**: dark times (stage 2: day 70, or Glory). **Where**: the bridge nearest to a village in the East; in a world without an East, the longest bridge there is. Once a campaign.
+- **When**: dark times (stage 2: day 70, or Glory). **Where**: the bridge nearest to a village in the East; in a world without an East, the longest bridge there is.
 - **First a rumour**, two or three weeks before, in taverns of the East: of a bridge nobody will cross by night. Then **an event in the village**: they have no money to speak of, and say so. They have a hut by the bridge.
 - **Afterwards, on the road home, the three widows**: three small events, days apart, that look like good fortune: a well with a silver cup in the heat, an apple tree in fruit out of season, a bed made up in an empty house. [Bargeman, Superstitious, anybody who listened to the old woman in the village] strikes it with a sword first. It bleeds.
 
@@ -70,7 +80,7 @@ A day lies between them, for the surgeon, the smith and the alchemist's fire pot
 
 | Part | What |
 |---|---|
-| **46a** (begun: the necks) | The bridge battlefield: the burning river, the bridge, braziers, the hut; the body as ground; heads bound to it by their necks; the heave forward |
+| ~~**46a**~~ (done 2026-12-25) | The bridge battlefield: the burning river, the bridge, braziers, the hut; the body as ground; heads bound to it by their necks; the heave forward |
 | **46b** | The heads' kits, the stump, brands and burning, the finger; the AI for all of them; tooltips for each |
 | **46c** | The third night: sleepers, the boot; what a lost night does |
 | **46d** | On the map: the rumour, the village, the three nights and the day between them, the rewards (a new save version) |
@@ -84,4 +94,4 @@ a painted head, and bends as the head moves, is the one thing here that has not 
 
 1. **Six, nine and twelve heads**, the grander telling.
 2. **Small or weak companies do not face it**: "it's supposed to be late/endgame content. So it's supposed to be difficult". No scaling down; a threshold instead.
-3. Whether it can be lost for good was not answered: **three lost nights end it**, as above, until the owner says otherwise.
+3. **It can be fought again** (*The monster returns, its story does not*, above); three lost nights send that one home, and another comes.

@@ -254,6 +254,8 @@ var debug_cage := false
 var debug_cage_full := false
 ## --bout=N (step 42f, with --open-place=fighting_pit): the pit's bout N (from 0) begins at once, with whoever may go in first.
 var debug_bout := -1
+## --chudo=NIGHT (1 to 3): the standalone battle is a night on the Kalinov bridge (step 46a).
+var debug_chudo := 0
 ## --fortunes (step 42e, with --new-game): in every settlement something is being built and something has shut, for the window shots.
 var debug_fortunes := false
 ## --company-gear=N (step 23e): every piece of the standalone battle's company is upgraded N steps (GameData.UPGRADES),
@@ -469,6 +471,8 @@ func _ready() -> void:
 			debug_ambush = true
 		elif arg == "--ambush=ours":
 			debug_laid = true
+		elif arg.begins_with("--chudo="):
+			debug_chudo = clampi(int(arg.get_slice("=", 1)), 0, BattleBridge.NIGHTS.size())
 		elif arg.begins_with("--camp="):
 			debug_camp = arg.get_slice("=", 1)
 		elif arg == "--no-hiding=company":

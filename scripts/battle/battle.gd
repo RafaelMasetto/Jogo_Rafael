@@ -208,8 +208,10 @@ func _ready() -> void:
 			_spawn_army(_ally_roster, GameData.TEAM_PLAYER, true)
 		_mark_vip(Game.pending_battle.get("vip"))
 		enemy_tier = int(Game.pending_battle.get("tier", 0))
-		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, enemy_tier)
-		if ambush != null:
+		_enemy_roster = _create_army(Game.pending_battle["enemies"], true, enemy_tier) if bridge == null else bridge.bring_in()
+		if bridge != null:
+			pass  # step 46a: its heads are on the bridge
+		elif ambush != null:
 			_spawn_ambush(ours, _ally_roster)
 		elif night != "":
 			_spawn_camp(night, ours, _ally_roster, Game.watchers())
@@ -221,7 +223,7 @@ func _ready() -> void:
 				str(Game.pending_battle.get("allies_from", "")))])
 		_log_vip()
 	else:
-		_build_scene(Game.debug_battle_terrain, _debug_fighters())  # --battle-terrain=K
+		_build_scene("kalinov" if Game.debug_chudo > 0 else Game.debug_battle_terrain, _debug_fighters())  # --battle-terrain=K; --chudo=NIGHT
 		var backgrounds: Array = PLAYER_ARMY
 		var races: Array = PLAYER_RACES
 		if Game.debug_company_size > 0:  # --company-size=N (step 23e): the five over again
@@ -287,14 +289,19 @@ func _ready() -> void:
 				enemies = BandSize.field(enemies, BandSize.count(enemies.size(), tier, company.size() + _debug_pack(), float(BandSize.KINDS[Game.debug_band_size]["share"][0])))
 			foes = GameData.faction_name(Game.debug_enemy_faction)
 		enemy_tier = tier
-		_enemy_roster = _create_army(enemies, true, tier)
-		if ambush != null:
+		_enemy_roster = _create_army(enemies, true, tier) if bridge == null else bridge.bring_in()  # step 46a
+		if bridge != null:
+			enemy_tier = GameData.MAX_TIER
+			foes = tr("The Chudo-Yudo")
+		elif ambush != null:
 			_spawn_ambush(company, _ally_roster)
 		elif Game.debug_camp != "":
 			_spawn_camp(Game.debug_camp, company, _ally_roster, company.slice(0, NightWatch.quarter(company.size())))
 		else:
 			_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
-		if ambush == null and camp == null:
+		if bridge != null:
+			hud.log_message("[color=#e0b060]%s[/color]" % tr("Something with %d heads is coming over the Kalinov bridge. If it reaches this bank, the night is lost.") % _enemy_roster.size())
+		elif ambush == null and camp == null:
 			hud.log_message("[color=#e0b060]%s[/color]" % tr("Ambush on the road! %s block the company's path.") % foes)
 		if not _ally_roster.is_empty():
 			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text("", "")])
@@ -591,8 +598,11 @@ func _debug_fighters() -> int:
 ## "fighters": how many will stand on the board, for its size (step 44b).
 func _build_scene(terrain_kind: String, fighters := 0) -> void:
 	map_size = BattleGrid.size_for(fighters, Vector2i(MAP_W, MAP_H)) if bout == null else BattlePit.BOARD
+	if terrain_kind == "kalinov":  # step 46a
+		bridge = BattleBridge.new(self, int(Game.pending_battle.get("chudo", Game.debug_chudo)))
+		map_size = BattleBridge.BOARD
 	_set_trait_place(terrain_kind)
-	fog = not Game.debug_no_fog and bout == null  # step 34a (step 42f: everybody sees everything in a ring, torches at night)
+	fog = not Game.debug_no_fog and bout == null and bridge == null  # step 34a (step 42f: everybody sees everything in a ring, torches at night)
 	battle_hour = 12 if bout != null else Game.hour() if campaign else Game.debug_battle_hour  # step 34d
 	garrison = terrain_kind == "lair"  # step 34c: a lair's garrison holds its ground at first
 	board_clip = Control.new()
@@ -625,8 +635,8 @@ func _build_scene(terrain_kind: String, fighters := 0) -> void:
 	overlay.draw.connect(_draw_overlay)
 
 	for c in grid.obstacles:
-		if grid.obstacles[c] == "pool":
-			continue  # (step 41d: it is in the ground)
+		if ["pool", "flames", "body"].has(grid.obstacles[c]):
+			continue  # (step 41d: it is in the ground; 46a: the bridge's, drawn by it)
 		var cell: Vector2i = c
 		var s := Sprite2D.new()
 		# Ready-made trees and rocks (WorldArt, 2 screen pixels per art pixel), else the code ones.
@@ -673,6 +683,8 @@ func _build_scene(terrain_kind: String, fighters := 0) -> void:
 	get_viewport().size_changed.connect(_layout)
 
 	ai = BattleAI.new(self)
+	if bridge != null:
+		bridge.draw_in()
 
 
 ## Deploys an army: melee in the front column,
@@ -740,6 +752,8 @@ func _room_behind(back_col: int, left: bool) -> Vector2i:
 	return NO_CELL
 
 
+## Step 46a: the Kalinov bridge and the Chudo-Yudo on it (null in every other battle).
+var bridge: BattleBridge = null
 ## Step 36c: how the battle began, when the company was ambushed (null otherwise).
 var ambush: BattleAmbush = null
 ## Step 36d: the camp it is fought at by night (null otherwise).
@@ -1520,6 +1534,13 @@ func _start_round() -> void:
 		return
 	grid.clear_old_ground(round_number)  # step 38a: the acid of the round before is gone
 	Flasks.clear_smoke(self)  # step 42c
+	if bridge != null:  # step 46a
+		state = State.BUSY
+		await bridge.heave()
+		if bridge.crossed:
+			_retreating = true
+			_check_battle_end()
+			return
 	if not mech.ready_bones().is_empty():
 		state = State.BUSY
 		mech.raise_bones()
@@ -2857,6 +2878,10 @@ func pack_line(u: BattleUnit) -> String:
 func tile_tip(cell: Vector2i, team: int) -> String:
 	var lines: Array = []
 	var what := str(grid.obstacles.get(cell, ""))
+	if what == "flames":  # step 46a
+		return tr("The burning river. Nobody walks into it; whoever is pushed in loses %d to %d Health, whatever the armor, and their armor drops a condition. The heads hang over it.") % [BattleBridge.SCORCH.x, BattleBridge.SCORCH.y]
+	if what == "body":
+		return tr("The Chudo-Yudo's body: no blade does it any harm that matters. Its heads reach %d tiles from it. Every other round it heaves itself a tile nearer and shoves back whoever stands before it, and all those behind them. Somebody who cannot be moved, with their heels in the mud or on spiked shoes, holds it for %d fatigue. %d tiles more, and it is over the bridge.") % [BattleBridge.NECK, BattleBridge.HOLD_BREATH, bridge.front - BattleBridge.RIVER.x + 1]
 	if what == "pool":  # step 41d
 		lines.append(tr("Deep water: nobody can stand here, but everybody sees, shoots and reaches over it, and flyers cross it."))
 	elif what != "":
@@ -3470,6 +3495,8 @@ func fatigue_line(u: BattleUnit, cost: int) -> String:
 ## Tiles "u" reaches with up to "max_steps" steps (flying, if able), avoiding
 ## the enemy zone of control whenever possible, passing through its own side's people. See BattleGrid.flood().
 func move_flood(u: BattleUnit, max_steps: int) -> Dictionary:
+	if bridge != null and BattleBridge.is_head(u):
+		return bridge.ways(u, 0 if u.rooted else max_steps, zoc_cells(u))  # step 46a: as far as its neck
 	var shut := blocking_cells(u)
 	if u.stood_off != null:
 		shut = mech.shut_off(u, shut)  # step 43b
@@ -3478,7 +3505,10 @@ func move_flood(u: BattleUnit, max_steps: int) -> Dictionary:
 
 ## Can it stop on this tile? (Open ground, or a low obstacle for a flyer, and nobody else.)
 func can_land(u: BattleUnit, cell: Vector2i) -> bool:
-	if not grid.can_stand(cell, u.data.can_fly()):
+	if bridge != null and BattleBridge.is_head(u):
+		if not bridge.within_neck(cell):
+			return false
+	elif not grid.can_stand(cell, u.data.can_fly()):
 		return false
 	for other in units:
 		if other != u and other.cell == cell:
@@ -3488,7 +3518,7 @@ func can_land(u: BattleUnit, cell: Vector2i) -> bool:
 
 ## How high a figure stands on this tile: up on a perch (a flyer on a rock, fence or crates), else on the ground.
 func perch_height(cell: Vector2i) -> float:
-	return BattleUnit.PERCH_HEIGHT if grid.blocked.has(cell) else 0.0
+	return BattleUnit.PERCH_HEIGHT if grid.blocked.has(cell) and grid.obstacles.get(cell, "") != "flames" else 0.0
 
 
 ## A path cut short to end on a tile it can stop on and afford (not on top of an ally it passes through, nor,
@@ -4184,6 +4214,8 @@ func immovable(u: BattleUnit, roll := false) -> bool:
 		return true  # step 43b
 	if GameData.item(u.data.gear("hooves")).get("holds", false):
 		return true  # step 45a: spiked shoes
+	if BattleBridge.is_head(u):
+		return true  # step 46a: it is not going anywhere without the rest
 	if u.heels or u.data.knows("deck_legs") or u.data.knows("heavy_with_eggs") or u.data.knows("ironback"):
 		return true
 	var s := u.data.skill_strength("rooted")  # step 20a-3: Rooted
@@ -5777,6 +5809,9 @@ func _push(u: BattleUnit, target: BattleUnit) -> bool:
 	if immovable(target, true):  # steps 18e, 18g; 35a: Rooted below full strength, a chance
 		_stands_firm(target)
 		_firm = true
+		return false
+	if dest == NO_CELL and bridge != null and grid.obstacles.get(target.cell + (target.cell - u.cell).sign(), "") == "flames":
+		await bridge.scorch(target, u)  # step 46a
 		return false
 	if dest == NO_CELL or target.data.is_object():
 		return false

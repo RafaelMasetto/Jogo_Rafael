@@ -1253,6 +1253,25 @@ const WEAPONS := {
 		"actions": ["clout", "song_over_the_water", "comb_the_water", "tickle"],
 		"desc": "Small, cold, and much stronger than they have any right to be.",
 	},
+	# Step 46a: the Chudo-Yudo's heads' teeth.
+	"chudo_jaws": {
+		"name": "Anvil jaws", "family": "natural", "kind": "blunt",
+		"min_dmg": 22, "max_dmg": 32, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "through": 0.2,
+		"natural": true, "price": 0, "sprite": "", "actions": ["bite"],
+		"desc": "Made for nothing but closing. A fifth of the bite goes past the armor.",
+	},
+	"chudo_fire_teeth": {
+		"name": "Hot teeth", "family": "natural", "kind": "cut",
+		"min_dmg": 16, "max_dmg": 24, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
+		"natural": true, "price": 0, "sprite": "", "actions": ["bite"],
+		"desc": "Black with soot, and warm to stand beside.",
+	},
+	"chudo_old_teeth": {
+		"name": "Three long teeth", "family": "natural", "kind": "pierce",
+		"min_dmg": 18, "max_dmg": 26, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false,
+		"natural": true, "price": 0, "sprite": "", "actions": ["bite"],
+		"desc": "All it has left. It mostly talks.",
+	},
 	# Step 41j: the pond master's hands, and those of the drowned who serve him.
 	"pond_fists": {
 		"name": "Webbed fists", "family": "natural", "kind": "blunt",
@@ -2943,6 +2962,40 @@ const KITS := {
 		"art": ["old_bronze", "old_bronze_green", "old_bronze_black", "old_bronze_gold"],
 		"look": {},
 	},
+	# Step 46a: the Chudo-Yudo's heads (BattleBridge). One of a kind: in no faction, in no warband; it is never made weaker for anybody.
+	"chudo_biter": {
+		"title": "Biting head", "plural": "Biting heads", "race": "beast", "kin": "chudo",
+		"desc": "One of the Chudo-Yudo's heads, the kind that is made for nothing but closing.",
+		"right_hand": "chudo_jaws", "chest": "", "head": "",
+		"level": [8, 9],
+		"endurance": [150, 160], "stats": {"max_hp": [84, 96], "melee_skill": [74, 80], "ranged_skill": [0, 0], "melee_defense": [8, 12],
+			"ranged_defense": [12, 16], "initiative": [96, 112], "resolve": [100, 100]},
+		"natural_armor": 84, "loot": 0, "skills": ["on_a_neck"],
+		"art": ["chudo_biter", "chudo_biter_horned", "chudo_biter_scarred"],
+		"look": {},
+	},
+	"chudo_burner": {
+		"title": "Burning head", "plural": "Burning heads", "race": "beast", "kin": "chudo",
+		"desc": "One of the Chudo-Yudo's heads: soot round the nostrils, and light behind the teeth.",
+		"right_hand": "chudo_fire_teeth", "chest": "", "head": "",
+		"level": [8, 9],
+		"endurance": [150, 160], "stats": {"max_hp": [76, 88], "melee_skill": [70, 76], "ranged_skill": [60, 66], "melee_defense": [10, 14],
+			"ranged_defense": [12, 16], "initiative": [84, 100], "resolve": [100, 100]},
+		"natural_armor": 72, "loot": 0, "skills": ["on_a_neck"],
+		"art": ["chudo_burner", "chudo_burner_crested", "chudo_burner_cracked"],
+		"look": {},
+	},
+	"chudo_old_head": {
+		"title": "Old head", "plural": "Old heads", "race": "beast", "kin": "chudo",
+		"desc": "The one that thinks for the others. It is three hundred years old, and has heard your name.",
+		"right_hand": "chudo_old_teeth", "chest": "", "head": "",
+		"level": [9, 9],
+		"endurance": [150, 160], "stats": {"max_hp": [96, 108], "melee_skill": [66, 72], "ranged_skill": [0, 0], "melee_defense": [12, 16],
+			"ranged_defense": [14, 18], "initiative": [104, 120], "resolve": [100, 100]},
+		"natural_armor": 72, "loot": 0, "skills": ["on_a_neck"],
+		"art": ["chudo_old_head"],
+		"look": {},
+	},
 	# Step 41j: the master of a mill-pond (the vodyanoy) and the drowned he keeps. "traits": besides the race's own: the drowned are dead.
 	"drowned_man": {
 		"title": "Drowned man", "plural": "Drowned", "race": "beast", "kin": "drowned", "traits": ["undead"],
@@ -3249,6 +3302,8 @@ const BEAST_LOOK_NAMES := {
 	"bronze_bird": "Bronze bird", "old_bronze": "Old bronze",  # step 41i
 	"bronze_bird_soot": "Copper-winged bird", "bronze_bird_salt": "Verdigris bird", "bronze_bird_steel": "Iron-quilled bird",
 	"old_bronze_green": "Old verdigris", "old_bronze_black": "Old copper", "old_bronze_gold": "Old brass",
+	"chudo_biter": "Biting head", "chudo_biter_horned": "Horned biting head", "chudo_biter_scarred": "Scarred biting head",  # step 46a
+	"chudo_burner": "Burning head", "chudo_burner_crested": "Crested burning head", "chudo_burner_cracked": "Cracked burning head", "chudo_old_head": "The old head",
 	"bronze_shrike": "Bronze shrike", "bronze_shrike_masked": "Masked shrike", "bronze_shrike_rust": "Rust shrike",
 	"rusalka": "Rusalka", "rusalka_bride": "Rusalka, the bride", "rusalka_black": "Rusalka of the black water",
 	"drowned_man": "Drowned man", "drowned_woman": "Drowned woman", "drowned_soldier": "Drowned soldier", "drowned_carter": "Drowned carter", "drowned_monk": "Drowned monk",  # step 41j
@@ -4533,6 +4588,8 @@ const SKILLS := {
 	"pack_leader": {"branch": "beast", "tier": 1, "name": "Pack leader", "desc": "The wolves within 5 tiles get +10 Resolve and do not run while it lives. When it falls, every wolf tests its nerve: kill it first."},
 	"bloodlust": {"branch": "beast", "tier": 1, "name": "Bloodlust", "desc": "Each kill on its own turn gives it 4 AP at once: it goes straight on to the next. Leave nobody near it who will fall to one more bite."},
 	"hide_like_iron": {"branch": "beast", "tier": 1, "name": "Hide like iron", "desc": "Its wounds do not bleed: a cleaver opens nothing in it. Heavy blows and blunt weapons do as well as ever."},
+	# Step 46a: the Chudo-Yudo's heads'.
+	"on_a_neck": {"branch": "beast", "tier": 1, "name": "On a neck", "desc": "One head of many: it goes over people and over the burning river, but never more than 3 tiles from the body. It cannot be pushed or dragged, and it does not run: where would it go?"},
 	# Step 41j: the pond master's, his rusalki's and his drowned's.
 	"wet_hair": {"branch": "beast", "tier": 1, "name": "Wet hair", "desc": "As long as her hair is wet: with no water beside her, no pool and no flooded ground, blows and shots do her half as much harm again. Drive her onto dry land, or wait for her there."},
 	"nobody_strikes_her_first": {"branch": "beast", "tier": 1, "name": "Nobody strikes her first", "desc": "The first blow or shot of each of her enemies is 20% less sure: the arm does not quite want to. After that it knows better."},

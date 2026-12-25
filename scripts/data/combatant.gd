@@ -577,7 +577,7 @@ func _apply_trait_stats() -> void:
 
 ## The winged fly if their body armor is light (gambeson, leather or none).
 func can_fly() -> bool:
-	if has_skill("on_the_wing") or has_skill("bronze_wings") or has_skill("arrows_bring_it_down"):
+	if has_skill("on_the_wing") or has_skill("bronze_wings") or has_skill("arrows_bring_it_down") or has_skill("on_a_neck"):
 		return true  # step 43f: an eagle; 41i: a bronze bird
 	if at_their_heel().any(func(p): return p.kit_id != "hunting_eagle"):
 		return false  # step 43a: not with a dog on the leash (step 43f: an eagle flies along)
@@ -590,7 +590,7 @@ func is_alive() -> bool:
 
 ## The undead feel no fear: no morale checks at all.
 func is_fearless() -> bool:
-	return has_trait("undead")
+	return has_trait("undead") or has_skill("on_a_neck")  # (step 46a: a head does not run without the rest)
 
 
 ## Beasts: they fight with fangs and wear nothing.

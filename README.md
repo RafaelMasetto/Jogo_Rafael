@@ -2332,6 +2332,7 @@ scripts/
   battle/battle_mechanics.gd  the monsters' shared mechanics (step 38a, *The monsters' mechanics*; Battle.mech)
   battle/battle_camp.gd       a battle at a camp by night (36d): the fire, the sleepers, the attackers, waking
   battle/battle_pit.gd        a bout in the fighting pit (42f): the ring, who stands where, the crowd
+  battle/battle_bridge.gd     the Kalinov bridge and the Chudo-Yudo on it (46a): the burning river, the body as ground, heads bound to it, the heave; art/neck_art.gd draws the necks
   battle/battle_ambush.gd     a battle that begins with an ambush (36c): the column, the hidden enemy, caught off guard
   battle/battle_order.gd      the player's orders as plain data (step 40c): their kinds, and what is no order
   battle/battle_record.gd     a battle written down (40c): its start, the orders, each turn's fingerprint, the file
@@ -3146,6 +3147,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--open-menu=encounter:FACTION:caught` (or `:seen`): the encounter window of an ambush (step 36c)
 - `--open-menu=encounter:FACTION:asleep` (or `:up`): the encounter window of a night attack on the camp; `--open-menu=watch`, the night
   watch's window (step 36d)
+- `--chudo=NIGHT`: (standalone battle) a night on the Kalinov bridge, 1, 2 or 3: six, nine or twelve heads (step 46a; meant for `--company-size=16 --company-level=9 --company-gear=3`)
 - `--camp=asleep`, `up` or `lair`: (standalone battle, with `--battle-hour=23`) the company caught asleep, ready round its fire, or
   falling on a sleeping garrison (step 36d: the `battle_asleep` window shot, the balance runs)
 - `--open-menu=laid:FACTION`: the window of a band walking into the company's ambush; `--open-menu=lying`, the company lying in wait in

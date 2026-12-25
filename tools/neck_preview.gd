@@ -1,7 +1,7 @@
 extends SceneTree
 ## Step 46a: lays the Chudo-Yudo out as a battle would, body, necks and heads, with the heads near and far, high and low, to judge the necks by (NeckArt).
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/neck_preview.gd -- OUT.png [BODY.png HEAD.png]
-## The two pictures: art_source/pixellab/beasts/chudo_body/east.png and chudo_biter/east.png unless others are named. Both face left, toward the bank.
+## The two pictures: art_source/pixellab/beasts/chudo_body/east.png and chudo_biter/east.png unless others are named. The body faces left, toward the bank; the head right, as every figure is kept, and is turned here.
 
 const Neck := preload("res://scripts/art/neck_art.gd")
 const TILE := 32  # (a tile of the board, in the figures' own pixels)
@@ -14,6 +14,7 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var body := _load(args[1] if args.size() > 2 else "res://art_source/pixellab/beasts/chudo_body/east.png")
 	var head := _load(args[2] if args.size() > 2 else "res://art_source/pixellab/beasts/chudo_biter/east.png")
+	head.flip_x()  # (kept facing right, as every figure)
 	var frames: Array = []
 	for f in 3:
 		var img := Image.create(330, 260, false, Image.FORMAT_RGBA8)

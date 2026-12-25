@@ -15,10 +15,10 @@ const LAST_PATH := "user://last_battle.json"
 const OPTIONS := ["autoplay", "autoplay_rounds", "debug_retreat_round", "debug_plain_ai", "debug_no_fog", "debug_no_hiding",
 	"debug_no_company_hiding", "debug_flasks", "debug_allies", "debug_skills", "debug_company_level", "debug_company_size", "debug_band_size", "debug_pets", "debug_cage", "debug_company_gear",
 	"debug_company_armor", "debug_vip", "debug_battle_climate", "debug_battle_terrain", "debug_battle_hour", "debug_ambush",
-	"debug_laid", "debug_camp", "debug_enemy_faction", "debug_enemy_tier", "debug_players"]
+	"debug_laid", "debug_camp", "debug_enemy_faction", "debug_enemy_tier", "debug_players", "debug_chudo"]
 ## What a battle reads of Game.pending_battle, besides its allies and who must survive.
 const BATTLE_KEYS := ["battle_seed", "terrain", "climate", "faction", "ambush", "laid", "camp", "enemies", "tier", "party_name",
-	"allies_from", "allies_kind", "loot", "valuables", "stayed", "cage", "bout"]
+	"allies_from", "allies_kind", "loot", "valuables", "stayed", "cage", "bout", "chudo"]
 ## A fighter's variables that are only drawn, or only this player's own (what they picked, what they see of a mark).
 const NOT_RULES := ["data", "sprite", "portrait", "anim", "pose", "rest_y", "highlighted", "active", "picked", "low_seen", "low_from",
 	"low_why", "on_moved"]

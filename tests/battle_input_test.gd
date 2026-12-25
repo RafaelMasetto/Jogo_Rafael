@@ -52,6 +52,7 @@ func _ready() -> void:
 	await _test_taming()  # step 43d
 	await _test_ambushed()
 	await _test_camp_at_night()
+	await _test_bridge()  # step 46a
 	await _test_placing()
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
 		"the battle over, the speed it began with comes back (%.1f)" % Engine.time_scale)
@@ -879,6 +880,77 @@ func _test_ambushed() -> void:
 	Game.debug_enemy_tier = kept[1]
 	Game.debug_battle_terrain = kept[2]
 	Game.debug_seed = kept[3]
+
+
+## Step 46a: the Kalinov bridge: the ground, the heads as far as their necks, the shove of whole files, whoever holds it all back and what it costs, the river, the far end.
+func _test_bridge() -> void:
+	Game.debug_chudo = 2
+	Game.debug_company_size = 8
+	Game.debug_seed = 4
+	Game.autoplay_rounds = 0
+	_battle = BATTLE_SCENE.instantiate()
+	add_child(_battle)
+	var b := _battle
+	var br := b.bridge
+	var heads := b.units.filter(func(u): return BattleBridge.is_head(u))
+	var ours := b.units.filter(func(u): return u.is_company())
+	_check(heads.size() == 9 and ours.size() == 8 and b._enemy_roster.size() == 9, "bridge: nine heads on the second night, and everybody of ours has a tile")
+	_check(b.grid.width == BattleBridge.BOARD.x and not b.fog, "bridge: a field of its own, lit by the river")
+	var flame := Vector2i(12, 2)
+	_check(not b.grid.is_walkable(flame) and not b.grid.solid(flame) and b.grid.solid(Vector2i(br.front, 8)) and b.grid.is_walkable(Vector2i(12, 8)), "bridge: nobody walks into the river, all see over it; the body is in the way")
+	_check(b.tile_tip(flame, 0).contains("burning river") and b.tile_tip(Vector2i(br.front, 8), 0).contains("Chudo-Yudo"), "bridge: both say what they are")
+	_check(heads.all(func(u): return br.within_neck(u.cell)) and heads.any(func(u): return b.grid.obstacles.get(u.cell, "") == "flames"), "bridge: each head within its neck, some over the river")
+	for u in heads:
+		var ways := b.move_flood(u, 6)
+		_check(ways.keys().all(func(c): return c == u.cell or (br.within_neck(c) and b.unit_at(c) == null and b.can_land(u, c))), "bridge: and it goes no farther")
+		_check(b.immovable(u) and u.data.is_fearless(), "bridge: not pushed, not frightened")
+	_check(heads.any(func(u): return b.move_flood(u, 6).keys().any(func(c): return b.grid.obstacles.get(c, "") == "flames")), "bridge: over the river too")
+	# The shove: two of ours behind one another, before the breast. (On the player's turn: until then the heads are at theirs.)
+	_check(await _wait_for_turn(), "bridge: the player's turn comes")
+	for u in heads:
+		_place(u, Vector2i(br.front + heads.find(u) % 4, BattleBridge.PLANKS.x - 1 - heads.find(u) / 4))
+	for u in ours:
+		_place(u, Vector2i(2, ours.find(u) + 2))
+	_place(ours[0], Vector2i(br.front - 1, 8))
+	_place(ours[1], Vector2i(br.front - 2, 8))
+	_check(br.file(8) == [ours[0], ours[1]] and br.file(7).is_empty(), "bridge: a file of two before it")
+	var was := br.front
+	b.round_number = 2
+	await br.heave()
+	_check(br.front == was, "bridge: only every other round")
+	b.round_number = 3
+	await br.heave()
+	_check(br.front == was - 1 and ours[0].cell == Vector2i(was - 2, 8) and ours[1].cell == Vector2i(was - 3, 8), "bridge: it comes a tile nearer, and the two go back together")
+	_check(b.grid.solid(Vector2i(was - 1, 8)) and b.grid.is_walkable(Vector2i(was + BattleBridge.BODY.x - 1, 8)), "bridge: the body lies where it lies now, and the planks behind it are free")
+	_check(heads.all(func(u): return br.within_neck(u.cell)), "bridge: the heads went with it")
+	ours[1].heels = true
+	ours[1].fatigue = 0
+	await br.heave()
+	_check(br.front == was - 1 and ours[1].fatigue == BattleBridge.HOLD_BREATH, "bridge: one with their heels in the mud holds all of it, for %d breath" % ours[1].fatigue)
+	ours[1].fatigue = ours[1].max_fatigue
+	await br.heave()
+	_check(br.front == was - 2, "bridge: ... but not without breath")
+	# The river.
+	_place(ours[2], Vector2i(12, BattleBridge.PLANKS.x))
+	_place(ours[3], Vector2i(12, BattleBridge.PLANKS.x + 1))
+	ours[2].data.hp = 60
+	ours[2].data.max_hp = 60
+	ours[2].heels = false
+	for id in ["deck_legs", "ironback", "rooted"]:
+		ours[2].data.skills.erase(id)
+	ours[2].data.set_gear("hooves", "")
+	var wet := await b._push(ours[3], ours[2])
+	_check(not wet and ours[2].cell == Vector2i(12, BattleBridge.PLANKS.x) and (60 - ours[2].data.hp in range(BattleBridge.SCORCH.x, BattleBridge.SCORCH.y + 1) or b._firm), "bridge: pushed into the river: burned, and out again (%d)" % (60 - ours[2].data.hp))
+	# The end of the bridge.
+	for u in ours:
+		_place(u, Vector2i(2, ours.find(u) + 2))
+	while not br.crossed and br.front > 0:
+		await br.heave()
+	_check(br.crossed and br.front == BattleBridge.RIVER.x - 1, "bridge: on the bank, and the night is lost")
+	b.queue_free()
+	await get_tree().process_frame
+	Game.debug_chudo = 0
+	Game.debug_company_size = 0
 
 
 ## Step 36d: a camp by night: the fire and its light, the company up in its lines round it; the company caught asleep, its sleepers down until the

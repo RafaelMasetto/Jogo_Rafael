@@ -1234,10 +1234,39 @@ const WEAPONS := {
 	},
 	"bronze_beak": {
 		"name": "Bronze beak", "family": "natural", "kind": "pierce",
-		"min_dmg": 15, "max_dmg": 22, "ap": 4, "min_range": 1, "max_range": 2, "hit_bonus": 5, "ranged": false,
+		"min_dmg": 18, "max_dmg": 27, "ap": 4, "min_range": 1, "max_range": 2, "hit_bonus": 5, "ranged": false,
 		"natural": true, "price": 0, "sprite": "",
 		"actions": ["bite", "wing_of_knives", "foul_the_ground", "clatter"],
 		"desc": "A spearhead on a neck as long as a man: it reaches 2 tiles.",
+	},
+	"shrike_beak": {
+		"name": "Hooked beak", "family": "natural", "kind": "cut",
+		"min_dmg": 16, "max_dmg": 24, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
+		"natural": true, "price": 0, "sprite": "",
+		"actions": ["bite", "dive", "snatch_up", "thorn_feather"],
+		"desc": "Bent at the tip like a butcher's hook, and used as one.",
+	},
+	"white_hands": {
+		"name": "White hands", "family": "natural", "kind": "blunt",
+		"min_dmg": 9, "max_dmg": 14, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
+		"natural": true, "price": 0, "sprite": "",
+		"actions": ["clout", "song_over_the_water", "comb_the_water", "tickle"],
+		"desc": "Small, cold, and much stronger than they have any right to be.",
+	},
+	# Step 41j: the pond master's hands, and those of the drowned who serve him.
+	"pond_fists": {
+		"name": "Webbed fists", "family": "natural", "kind": "blunt",
+		"min_dmg": 20, "max_dmg": 30, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
+		"natural": true, "price": 0, "sprite": "",
+		"actions": ["clout", "drag_under", "through_the_water", "open_the_sluice"],
+		"desc": "Each as big as a shovel, and as wet.",
+	},
+	"drowned_hands": {
+		"name": "Cold hands", "family": "natural", "kind": "blunt",
+		"min_dmg": 11, "max_dmg": 16, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
+		"natural": true, "price": 0, "sprite": "",
+		"actions": ["clout", "clutch", "pull_to_the_water", "lungful"],
+		"desc": "White, swollen and very strong. They only want company.",
 	},
 	# Step 29: the gold ants' jaws, that cut, and the soldiers' and the queen's, that lock on and hold.
 	"ant_mandibles": {
@@ -2889,7 +2918,18 @@ const KITS := {
 		"endurance": [140, 155], "stats": {"max_hp": [30, 36], "melee_skill": [40, 48], "ranged_skill": [62, 70], "melee_defense": [14, 18],
 			"ranged_defense": [12, 16], "initiative": [112, 128], "resolve": [46, 56]},
 		"natural_armor": 42, "loot": 10, "skills": ["bronze_wings", "startled_by_din"],
-		"art": ["bronze_bird"],
+		"art": ["bronze_bird", "bronze_bird_soot", "bronze_bird_salt", "bronze_bird_steel"],
+		"look": {},
+	},
+	"bronze_shrike": {
+		"title": "Bronze shrike", "plural": "Bronze shrikes", "race": "beast",
+		"desc": "The flock's butcher: broad, short-necked, hook-beaked, and stone deaf from its own wings. It hangs what it catches on thorns, for later.",
+		"right_hand": "shrike_beak", "chest": "", "head": "",
+		"level": [3, 5],
+		"endurance": [135, 150], "stats": {"max_hp": [56, 66], "melee_skill": [70, 76], "ranged_skill": [0, 0], "melee_defense": [16, 20],
+			"ranged_defense": [4, 8], "initiative": [118, 134], "resolve": [60, 70]},
+		"natural_armor": 57, "loot": 24, "skills": ["deaf_as_bronze", "arrows_bring_it_down"],
+		"art": ["bronze_shrike", "bronze_shrike_masked", "bronze_shrike_rust"],
 		"look": {},
 	},
 	"old_bronze": {
@@ -2897,10 +2937,44 @@ const KITS := {
 		"desc": "The oldest bird of the flock, so heavy with metal that it has not flown for years. It no longer needs to.",
 		"right_hand": "bronze_beak", "chest": "", "head": "",
 		"level": [4, 6],
-		"endurance": [140, 155], "stats": {"max_hp": [70, 82], "melee_skill": [68, 74], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+		"endurance": [140, 155], "stats": {"max_hp": [90, 104], "melee_skill": [74, 80], "ranged_skill": [0, 0], "melee_defense": [6, 10],
 			"ranged_defense": [8, 12], "initiative": [82, 96], "resolve": [70, 80]},
-		"natural_armor": 96, "loot": 45, "leader": true, "skills": ["feathers_of_bronze", "first_of_the_flock"],
-		"art": ["old_bronze"],
+		"natural_armor": 99, "loot": 45, "leader": true, "skills": ["feathers_of_bronze", "first_of_the_flock"],
+		"art": ["old_bronze", "old_bronze_green", "old_bronze_black", "old_bronze_gold"],
+		"look": {},
+	},
+	# Step 41j: the master of a mill-pond (the vodyanoy) and the drowned he keeps. "traits": besides the race's own: the drowned are dead.
+	"drowned_man": {
+		"title": "Drowned man", "plural": "Drowned", "race": "beast", "kin": "drowned", "traits": ["undead"],
+		"desc": "Somebody who went to the mill one evening and did not come home. He knows the way to the water, and wants to show it to you.",
+		"right_hand": "drowned_hands", "chest": "", "head": "",
+		"level": [1, 2],
+		"endurance": [100, 100], "stats": {"max_hp": [44, 52], "melee_skill": [60, 68], "ranged_skill": [0, 0], "melee_defense": [4, 8],
+			"ranged_defense": [6, 10], "initiative": [66, 80], "resolve": [100, 100]},
+		"natural_armor": 33, "loot": 9, "skills": ["waterlogged", "does_not_let_go"],
+		"art": ["drowned_man", "drowned_woman", "drowned_soldier", "drowned_carter", "drowned_monk"],
+		"look": {},
+	},
+	"rusalka": {
+		"title": "Rusalka", "plural": "Rusalki", "race": "beast", "kin": "drowned",
+		"desc": "A girl who drowned before her wedding and has been combing her hair ever since. She sings, she laughs, and she does not mean well.",
+		"right_hand": "white_hands", "chest": "", "head": "",
+		"level": [3, 5],
+		"endurance": [125, 140], "stats": {"max_hp": [54, 64], "melee_skill": [70, 76], "ranged_skill": [0, 0], "melee_defense": [14, 18],
+			"ranged_defense": [16, 20], "initiative": [104, 120], "resolve": [70, 80]},
+		"natural_armor": 36, "loot": 22, "skills": ["wet_hair", "nobody_strikes_her_first"],
+		"art": ["rusalka", "rusalka_bride", "rusalka_black"],
+		"look": {},
+	},
+	"pond_master": {
+		"title": "Pond master", "plural": "Pond masters", "race": "beast", "kin": "drowned",
+		"desc": "The vodyanoy: a fat old man with a frog's face, weed in his beard and one coat-tail that never stops dripping. The pond is his, and everything that falls into it.",
+		"right_hand": "pond_fists", "chest": "", "head": "",
+		"level": [4, 6],
+		"endurance": [140, 155], "stats": {"max_hp": [120, 136], "melee_skill": [80, 86], "ranged_skill": [0, 0], "melee_defense": [6, 10],
+			"ranged_defense": [10, 14], "initiative": [84, 98], "resolve": [80, 90]},
+		"natural_armor": 84, "loot": 60, "leader": true, "skills": ["never_dry", "keeper_of_the_drowned"],
+		"art": ["pond_master", "pond_master_catfish", "pond_master_pike"],
 		"look": {},
 	},
 }
@@ -3010,16 +3084,28 @@ const FACTIONS := {
 			["ant_queen", "ant_queen", "ant_soldier", "ant_soldier", "ant_soldier", "ant_soldier", "ant_soldier", "gold_ant", "gold_ant", "gold_ant", "gold_ant", "gold_ant", "gold_ant"],
 		],
 	},
+	# Step 41j: what comes up out of a mill-pond: the drowned, and from strength 2 on their master.
+	"drowned": {
+		"name": "The drowned", "leader": "pond_master", "lair": "mill_pond", "band": "The drowned",
+		"tiers": [
+			["drowned_man", "drowned_man", ["drowned_man", 0.5]],
+			["drowned_man", "drowned_man", "drowned_man", ["drowned_man", 0.5]],
+			["pond_master", "rusalka", "drowned_man", "drowned_man"],
+			["pond_master", "rusalka", "rusalka", "drowned_man", "drowned_man", "drowned_man", "drowned_man"],
+			["pond_master", "rusalka", "rusalka", "rusalka", "drowned_man", "drowned_man", "drowned_man", "drowned_man", "drowned_man", "drowned_man", "drowned_man"],
+			["pond_master", "pond_master", "rusalka", "rusalka", "rusalka", "rusalka", "rusalka", "drowned_man", "drowned_man", "drowned_man", "drowned_man", "drowned_man", "drowned_man", "drowned_man", "drowned_man", "drowned_man"],
+		],
+	},
 	# Step 41i: a flock of bronze birds, out of the swamps; an old one that no longer flies from strength 2 on.
 	"birds": {
 		"name": "Bronze birds", "leader": "old_bronze", "lair": "bronze_roost", "band": "A flock of bronze birds",
 		"tiers": [
 			["bronze_bird", "bronze_bird", ["bronze_bird", 0.5]],
 			["bronze_bird", "bronze_bird", "bronze_bird", ["bronze_bird", 0.5]],
-			["old_bronze", "bronze_bird", "bronze_bird", "bronze_bird"],
-			["old_bronze", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird"],
-			["old_bronze", "old_bronze", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird"],
-			["old_bronze", "old_bronze", "old_bronze", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird"],
+			["old_bronze", "bronze_shrike", "bronze_bird", "bronze_bird"],
+			["old_bronze", "bronze_shrike", "bronze_shrike", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird"],
+			["old_bronze", "old_bronze", "bronze_shrike", "bronze_shrike", "bronze_shrike", "bronze_shrike", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird"],
+			["old_bronze", "old_bronze", "old_bronze", "bronze_shrike", "bronze_shrike", "bronze_shrike", "bronze_shrike", "bronze_shrike", "bronze_shrike", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird", "bronze_bird"],
 		],
 	},
 }
@@ -3161,6 +3247,12 @@ const BEAST_LOOK_NAMES := {
 	"boar_great": "Great boar", "boar_great_black": "Black great boar", "boar_razorback": "Razorback", "boar_white": "White boar",
 	"ant_gold": "Gold ant", "ant_red": "Red gold ant", "ant_soldier": "Gold-ant soldier", "ant_queen": "Gold-ant queen",  # step 29
 	"bronze_bird": "Bronze bird", "old_bronze": "Old bronze",  # step 41i
+	"bronze_bird_soot": "Copper-winged bird", "bronze_bird_salt": "Verdigris bird", "bronze_bird_steel": "Iron-quilled bird",
+	"old_bronze_green": "Old verdigris", "old_bronze_black": "Old copper", "old_bronze_gold": "Old brass",
+	"bronze_shrike": "Bronze shrike", "bronze_shrike_masked": "Masked shrike", "bronze_shrike_rust": "Rust shrike",
+	"rusalka": "Rusalka", "rusalka_bride": "Rusalka, the bride", "rusalka_black": "Rusalka of the black water",
+	"drowned_man": "Drowned man", "drowned_woman": "Drowned woman", "drowned_soldier": "Drowned soldier", "drowned_carter": "Drowned carter", "drowned_monk": "Drowned monk",  # step 41j
+	"pond_master": "Pond master", "pond_master_catfish": "Pond master, the catfish", "pond_master_pike": "Pond master, the pike",
 	"cargo_wagon": "Cargo wagon",
 }
 
@@ -4441,9 +4533,18 @@ const SKILLS := {
 	"pack_leader": {"branch": "beast", "tier": 1, "name": "Pack leader", "desc": "The wolves within 5 tiles get +10 Resolve and do not run while it lives. When it falls, every wolf tests its nerve: kill it first."},
 	"bloodlust": {"branch": "beast", "tier": 1, "name": "Bloodlust", "desc": "Each kill on its own turn gives it 4 AP at once: it goes straight on to the next. Leave nobody near it who will fall to one more bite."},
 	"hide_like_iron": {"branch": "beast", "tier": 1, "name": "Hide like iron", "desc": "Its wounds do not bleed: a cleaver opens nothing in it. Heavy blows and blunt weapons do as well as ever."},
+	# Step 41j: the pond master's, his rusalki's and his drowned's.
+	"wet_hair": {"branch": "beast", "tier": 1, "name": "Wet hair", "desc": "As long as her hair is wet: with no water beside her, no pool and no flooded ground, blows and shots do her half as much harm again. Drive her onto dry land, or wait for her there."},
+	"nobody_strikes_her_first": {"branch": "beast", "tier": 1, "name": "Nobody strikes her first", "desc": "The first blow or shot of each of her enemies is 20% less sure: the arm does not quite want to. After that it knows better."},
+	"waterlogged": {"branch": "beast", "tier": 1, "name": "Waterlogged", "desc": "Clubs, points and arrows sink into it and do a third less. Blades do not: cut it."},
+	"does_not_let_go": {"branch": "beast", "tier": 1, "name": "Does not let go", "desc": "What it has clutched it keeps, dazed or off balance or not: only its end, or a tile between the two, sets anybody free. Cut it down, or push it off."},
+	"never_dry": {"branch": "beast", "tier": 1, "name": "Never dry", "desc": "Every turn it begins with water beside it, a pool or flooded ground, gives it back 6 Health. Get it away from the water, or stand where it wants to be."},
+	"keeper_of_the_drowned": {"branch": "beast", "tier": 1, "name": "Keeper of the drowned", "desc": "The drowned within 6 tiles have +5 to hit while it stands. When it falls they lose 2 AP on each of their next two turns: nobody is telling them what to do."},
 	# Step 41i: the bronze birds'.
 	"bronze_wings": {"branch": "beast", "tier": 1, "name": "Bronze wings", "desc": "It flies over everything and everybody. Whoever wounds it by hand sees it flutter a tile back, once a round, unless a din has it cowering: make one, or put it against a wall."},
 	"startled_by_din": {"branch": "beast", "tier": 1, "name": "Startled by a din", "desc": "Metal beaten on metal, a war cry or a shield's blow within 3 tiles startles it to the end of its next turn: 15% less sure to hit, no Bronze rain, no Take wing. Anybody near enough can make a din."},
+	"deaf_as_bronze": {"branch": "beast", "tier": 1, "name": "Deaf as bronze", "desc": "No din startles it, and no clatter gives it heart. It has been standing beside its own wings for too long."},
+	"arrows_bring_it_down": {"branch": "beast", "tier": 1, "name": "Arrows bring it down", "desc": "It flies over everything and everybody. But whoever wounds it from afar brings it down: to the end of its next turn no Dive and no Snatch up. Keep an arrow for it."},
 	"feathers_of_bronze": {"branch": "beast", "tier": 1, "name": "Feathers of bronze", "desc": "Arrows, bolts and whatever is thrown ring off it for half their damage. Go up to it, two or three together: it is slow, and it does not fly."},
 	"first_of_the_flock": {"branch": "beast", "tier": 1, "name": "First of the flock", "desc": "The bronze birds within 6 tiles get +10 Resolve while it stands. When it falls every one of them tests its nerve at -20."},
 	# Step 38b: the gold ants' (their numbers beside Battle.mech's, above).
@@ -4631,12 +4732,26 @@ const ACTIONS := {
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
 	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "motion": "blinding_spit", "icon": "blinding_spit"},
 	# Step 26: the boars' (their tusks' "actions").
+	# Step 41j: the pond's. "needs" "by_water": beside a pool or flooded ground, and one who can drown; "my_walk": held by it, with a way to the water.
+	"clout": {"name": "Clout", "short": "Clout", "kind": "attack", "plain": true, "reach": "weapon", "icon": "bash"},
+	"drag_under": {"name": "Drag under", "short": "Under", "kind": "attack", "reach": "adjacent", "needs": "by_water", "ap": 5, "hit": -5, "no_damage": true, "on_hit": "drown", "cooldown": 3, "fatigue": 8, "motion": "drag_under", "icon": "haul_away"},
+	"through_the_water": {"name": "Through the water", "short": "Dive", "kind": "step", "ap": 3, "cooldown": 2, "fatigue": 5, "motion": "through_the_water", "icon": "burrow"},
+	"open_the_sluice": {"name": "Open the sluice", "short": "Sluice", "kind": "shout", "ap": 4, "cooldown": 4, "fatigue": 6, "motion": "open_the_sluice", "icon": "silk_the_ground"},
+	"song_over_the_water": {"name": "Song over the water", "short": "Song", "kind": "attack", "reach": "sight", "range": 6, "needs": "singable", "ap": 4, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 4, "motion": "song_over_the_water", "icon": "lead_astray"},
+	"comb_the_water": {"name": "Comb the water", "short": "Comb", "kind": "attack", "reach": "sight", "range": 5, "needs": "dry", "ap": 4, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 6, "motion": "comb_the_water", "icon": "silk_the_ground"},
+	"tickle": {"name": "Tickle", "short": "Tickle", "kind": "attack", "reach": "adjacent", "ap": 4, "no_damage": true, "on_hit": "tickle", "cooldown": 2, "fatigue": 4, "motion": "tickle", "icon": "go_for_the_hand"},
+	"clutch": {"name": "Clutch", "short": "Clutch", "kind": "attack", "reach": "weapon", "damage": 0.5, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 2, "motion": "clutch", "icon": "grave_grip"},
+	"pull_to_the_water": {"name": "Pull to the water", "short": "Pull", "kind": "attack", "reach": "adjacent", "needs": "my_walk", "ap": 4, "no_damage": true, "sure": true, "cooldown": 1, "fatigue": 4, "motion": "pull_to_the_water", "icon": "drag_him_out"},
+	"lungful": {"name": "Lungful", "short": "Lungful", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "chill", "cooldown": 3, "fatigue": 4, "motion": "lungful", "icon": "blinding_spit"},
 	# Step 41i: the bronze birds' ("needs" "wounded": bleeding, or below half their Health; their icons borrowed until painted), and what
 	# anybody can do with them near (Battle.actions_of).
 	"loose_a_feather": {"name": "Loose a feather", "short": "Feather", "kind": "attack", "plain": true, "reach": "weapon", "icon": "shoot"},
 	"bronze_rain": {"name": "Bronze rain", "short": "Rain", "kind": "area", "reach": "weapon", "ap": 6, "no_damage": true, "sure": true, "cooldown": 3, "fatigue": 8, "motion": "bronze_rain", "icon": "rain_of_arrows"},
 	"take_wing": {"name": "Take wing", "short": "Wing", "kind": "step", "ap": 3, "cooldown": 2, "fatigue": 5, "motion": "take_wing", "icon": "scuttle_back"},
 	"pick_the_wound": {"name": "Pick the wound", "short": "Pick", "kind": "attack", "reach": "adjacent", "needs": "wounded", "ap": 4, "hit": 10, "damage": 0.8, "ignores_armor": true, "cooldown": 2, "fatigue_extra": 2, "motion": "pick_the_wound", "icon": "find_the_gap"},
+	"dive": {"name": "Dive", "short": "Dive", "kind": "attack", "reach": "leap", "range": 5, "ap": 5, "hit": 10, "on_hit": "opened", "cooldown": 2, "fatigue_extra": 5, "motion": "dive", "icon": "pounce"},
+	"snatch_up": {"name": "Snatch up", "short": "Snatch", "kind": "attack", "reach": "adjacent", "needs": "liftable", "ap": 5, "no_damage": true, "on_hit": "snatch", "cooldown": 3, "fatigue": 10, "motion": "snatch_up", "icon": "carry_them_out"},
+	"thorn_feather": {"name": "Thorn feather", "short": "Thorn", "kind": "attack", "reach": "sight", "range": 3, "ap": 4, "damage": 0.5, "on_hit": "root", "cooldown": 3, "fatigue": 6, "motion": "thorn_feather", "icon": "pinning_throw"},
 	"wing_of_knives": {"name": "Wing of knives", "short": "Wing", "kind": "around", "ap": 5, "damage": 0.5, "on_hit": "push", "throws_back": true, "cooldown": 3, "fatigue_extra": 6, "motion": "wing_of_knives", "icon": "drive_them_off"},
 	"foul_the_ground": {"name": "Foul the ground", "short": "Foul", "kind": "shout", "ap": 4, "cooldown": 4, "fatigue": 6, "motion": "foul_the_ground", "icon": "acid_spatter"},
 	"clatter": {"name": "Clatter", "short": "Clatter", "kind": "shout", "ap": 4, "cooldown": 3, "fatigue": 6, "motion": "clatter", "icon": "call_the_hunt"},
@@ -5064,6 +5179,7 @@ const AURAS := {
 	"heart_of_the_hill": {"kin": "ants", "range": 6, "steadfast": true},
 	"pack_leader": {"kin": "wolves", "range": 5, "resolve": 10, "no_flight": true, "learned": "one_pack"},  # (step 43e, "learned": with this skill it reaches the company's animals and its handler)
 	"mother_of_the_brood": {"kin": "spiders", "range": 5, "resolve": 10},
+	"keeper_of_the_drowned": {"kin": "drowned", "range": 6, "hit": 5},  # step 41j
 	"first_of_the_flock": {"kin": "birds", "range": 6, "resolve": 10},  # step 41i
 	"sire_of_the_sounder": {"kin": "boars", "range": 4, "hit": 5, "learned": "sire_of_them_all"},
 	"lord_of_the_barrow": {"kin": "undead", "range": 5, "hit": 5},
@@ -5077,12 +5193,30 @@ const BONDS := {
 	"heart_of_the_hill": {"kin": "ants", "test": -30},
 	"pack_leader": {"kin": "wolves", "test": 0},
 	"mother_of_the_brood": {"kin": "spiders", "test": 0},
+	"keeper_of_the_drowned": {"kin": "drowned", "ap": 2, "turns": 2},  # step 41j
 	"first_of_the_flock": {"kin": "birds", "test": -20},  # step 41i
 	"bound_to_him": {"kin": "undead", "race": "skeleton", "ap": 2, "turns": 2},
 	"feared_above_all": {"kin": "orcs", "test": -20},
 }
 ## What covers the ground: how many rounds after the one it was laid in it lasts (0: the whole battle).
-const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}, "fire": {"rounds": 1}, "barbs": {"rounds": 2}, "filth": {"rounds": 2}}
+const GROUND := {"web": {"rounds": 0}, "acid": {"rounds": 1}, "fire": {"rounds": 1}, "barbs": {"rounds": 2}, "filth": {"rounds": 2}, "flood": {"rounds": 3}}
+## Step 41j, the pond: what a turn under the water costs in Health; how far it swims from one water to another, how far it floods; what water gives back; what a waterlogged
+## body takes of a blunt blow, a thrust or an arrow.
+const DROWN_DAMAGE := Vector2i(6, 10)
+const SWIM_TILES := 8
+const SLUICE_REACH := 2
+const WATER_HEALTH := 6
+const WATERLOGGED_SHARE := 0.67
+## A rusalka: what her song takes off a Resolve roll, the tiles it walks somebody; the AP and the breath a tickling costs; how much worse she fares dry; how the first blow falters.
+const SONG_NERVE := -10
+const SONG_TILES := 3
+const TICKLE_AP := 3
+const TICKLE_FATIGUE := 15
+const DRY_SHARE := 1.5
+const FIRST_BLOW_LESS := 20
+## A shrike: how far it carries whom it has snatched, and what the fall does.
+const SNATCH_TILES := 3
+const SNATCH_DAMAGE := Vector2i(4, 8)
 ## Step 41i, the bronze birds: what a feather on the ground (or out of the air, in a rain) does, how far one flies on Take wing; how far a din is heard, how much it
 ## takes off their aim, and what makes one besides a Make a din; how far a clatter reaches and what it gives; the turns of the filth's poison, its reach; an arrow's share.
 const BARB_DAMAGE := Vector2i(2, 4)

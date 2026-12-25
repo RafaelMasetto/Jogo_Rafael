@@ -1081,7 +1081,7 @@ func hide_parts(u: BattleUnit, at := NO_CELL) -> Array:
 	if grid.fire.x >= 0 and BattleGrid.manhattan(cell, grid.fire) <= 1:
 		parts.append([tr("beside a fire"), 1])  # step 36d
 	# The undead see in the dark (step 34d).
-	if GameData.light_kind(battle_hour) == "night" and not grid.lit(cell) and not (u.team == GameData.TEAM_PLAYER and Combatant.battle_faction == "undead"):
+	if GameData.light_kind(battle_hour) == "night" and not grid.lit(cell) and not (u.team == GameData.TEAM_PLAYER and ["undead", "drowned"].has(Combatant.battle_faction)):
 		parts.append([tr("the dark"), -1])
 	return parts
 
@@ -1578,6 +1578,7 @@ func _next_turn() -> void:
 	if round_number == 1 and GameData.kin_of(current.data.kit_id) == "undead" and units.any(func(o): return o.team == current.team and o.data.knows("dead_march")):
 		current.ap += GameData.MARCH_AP
 	current.free_steps = turn_free_steps(current)
+	mech.drink_in(current)  # step 41j
 	current.resting = false
 	if not current.has_waited:  # whoever waited has begun this turn already
 		if current.fatigue > 0:  # step 19c: some breath comes back at the start of each turn (step 19d: Hardy, more)
@@ -1610,7 +1611,8 @@ func _next_turn() -> void:
 	if not current.has_waited:
 		current.moved = false  # (who waited has not moved: waiting comes before anything else)
 	if current.rooted:
-		hud.log_message(tr("%s is held fast in the jaws of %s and cannot move.") % [_name_bb(current), _name_bb(current.held_by)] if current.held_by != null else (tr("%s struggles in the net and cannot move this turn.") if current.netted \
+		hud.log_message((tr("%s is held fast in the hands of %s and cannot move.") if current.held_by != null and current.held_by.data.knows("does_not_let_go") \
+			else tr("%s is held fast in the jaws of %s and cannot move.")) % [_name_bb(current), _name_bb(current.held_by)] if current.held_by != null else (tr("%s struggles in the net and cannot move this turn.") if current.netted \
 			else tr("%s is staked to the ground and cannot move this turn.")) % _name_bb(current))
 	current.reeled = mini(current.ap, current.ap_penalty)  # step 38e
 	if current.ap_penalty > 0:  # dazed or knocked off balance (17b)
@@ -1638,8 +1640,10 @@ func _next_turn() -> void:
 	if current.cocooned or current.frozen:  # step 38a: the turn passes (step 38f: so does that of whoever froze with dread)
 		state = State.BUSY
 		hud.set_player_controls(false, false)
-		hud.log_message((tr("%s hangs in the cocoon and cannot act.") if current.cocooned else tr("%s stands frozen with dread and does nothing.")) % _name_bb(current))
+		hud.log_message((tr("%s hangs in the cocoon and cannot act.") if current.cocooned else tr("%s coughs up black water and does nothing else.") if current.half_drowned \
+			else tr("%s stands frozen with dread and does nothing.")) % _name_bb(current))
 		current.frozen = false
+		current.half_drowned = false
 		await get_tree().create_timer(0.4).timeout
 		_end_turn()
 		return
@@ -1877,6 +1881,7 @@ func _end_turn() -> void:
 			current.paced = false
 			current.startled = false  # step 41i
 			current.clattered = false
+			current.brought_down = false
 			current.sicced = null  # step 43d
 			current.gone_wild = false
 		if units.has(current) and not turn_queue.has(current) and not grid.ground.is_empty():
@@ -2023,7 +2028,7 @@ func _set_trait_place(terrain_kind: String) -> void:
 	var climate := str(Game.pending_battle.get("climate", Game.debug_battle_climate))
 	var faction := str(Game.pending_battle.get("faction", Game.debug_enemy_faction))
 	var place: Array = [climate, terrain_kind]
-	if faction == "undead":
+	if faction == "undead" or faction == "drowned":  # (step 41j: they are dead too)
 		place.append("undead")
 	elif faction == "goblins":
 		place.append("goblins")  # step 22b: the Rat-catcher's
@@ -4615,6 +4620,10 @@ func _blow_outcome(attacker: BattleUnit, target: BattleUnit, raw: int, action :=
 		mult *= GameData.BACK_SHARE  # step 38h
 	if target.heaped:  # step 38f
 		mult *= GameData.HEAP_BLUNT if attack_kind(attacker, action) == "blunt" else GameData.HEAP_LESS
+	if target.data.knows("wet_hair") and not mech.by_water(target.cell):
+		mult *= GameData.DRY_SHARE  # step 41j
+	if target.data.knows("waterlogged") and attack_kind(attacker, action) != "cut":
+		mult *= GameData.WATERLOGGED_SHARE  # step 41j
 	if d.weapon()["ranged"] and target.data.knows("feathers_of_bronze"):
 		mult *= GameData.BRONZE_SHARE  # step 41i
 	if not d.weapon()["ranged"] and target.data.knows("helmet_head") and foes_beside(target) <= 1:
@@ -5161,7 +5170,7 @@ func morale_check(u: BattleUnit, bonus: int) -> void:
 		return  # a wagon feels nothing
 	if u.data.is_fearless():
 		return  # the undead feel no fear
-	if u.data.knows("smells_the_grave") and Combatant.battle_faction == "undead":
+	if u.data.knows("smells_the_grave") and ["undead", "drowned"].has(Combatant.battle_faction):
 		return  # step 43b
 	if u.out_of_it() or mech.steadfast(u):
 		return  # step 38a: in a cocoon, under the ground, or beside a queen
@@ -5707,6 +5716,11 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 				await _push_back(target, attacker)
 			await _step_aside(target, attacker)  # step 20a-3
 	attacker.bristled = false  # step 38e: that was its next blow
+	if target.data.knows("nobody_strikes_her_first") and not target.dared.has(attacker):  # step 41j
+		target.dared.append(attacker)
+	if hit and w["ranged"] and target.data.knows("arrows_bring_it_down") and target.data.hp < health_before and target.is_alive() and not target.brought_down:
+		target.brought_down = true
+		_float_text(target, tr("Brought down!"), Color(0.75, 0.88, 1.0), 26.0)
 	if not free and not w["ranged"]:
 		await mech.watch_bites(target, attacker)  # step 43b
 		if hit and target.data.hp < health_before:
@@ -6021,6 +6035,12 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 			await mech.fling(attacker, target)
 		"haul":
 			await mech.haul(attacker, target)
+		"snatch":  # step 41i
+			await mech.snatch(attacker, target)
+		"tickle":  # step 41j
+			mech.tickle(target)
+		"drown":  # step 41j
+			await mech.drown(attacker, target)
 		"crush":
 			mech.knock_armor(target)
 		"daze", "off_balance":
@@ -6058,7 +6078,8 @@ func _on_hit_effect(attacker: BattleUnit, target: BattleUnit, effect: String) ->
 			elif not target.data.is_object():
 				mech.grip(attacker, target)
 				_float_text(target, tr("Gripped!"), Color(0.95, 0.85, 0.5), 26.0)
-				hud.log_message(tr("%s is held fast in the jaws: no moving until they let go.") % whom)
+				hud.log_message((tr("%s is held fast by two cold hands: no moving until they are gone.") if attacker.data.knows("does_not_let_go") \
+					else tr("%s is held fast in the jaws: no moving until they let go.")) % whom)
 		"turn":  # step 43b: a wolfhound's
 			for _i in 2 if attacker.data.knows("turns_him_twice") else 1:  # step 43c
 				await mech.turn_quarry(attacker, target)
@@ -6469,6 +6490,30 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Drags someone in a web or a net, up to %d tiles away, a tile nearer, with no roll: no damage, and they are still caught.") % mech.act_range(u, id)
 		"acid_spatter":
 			text = tr("Spatters a tile and those next to it with acid, with no roll: every enemy there loses %d to %d Health and a condition of their body armor. The acid stays to the end of the next round, for whoever ends a turn in it.") % [GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y]
+		"dive":  # step 41i
+			text = tr("Falls on somebody up to %d tiles away, over whoever is between, at %d%% more to hit, with no free attack: a hit leaves them with no defense against the next blow. Brought down by an arrow, it cannot.") % [mech.act_range(u, id), action_hit(u, id)]
+		"snatch_up":
+			text = tr("Seizes someone next to it and flies up to %d tiles off with them, away from their friends, and lets go: %d to %d Health, whatever the armor, and off balance. Not those in heavy armor, not a centaur, not whoever keeps their feet. Brought down by an arrow, it cannot.") % [GameData.SNATCH_TILES, GameData.SNATCH_DAMAGE.x, GameData.SNATCH_DAMAGE.y]
+		"thorn_feather":
+			text = tr("One long feather through a boot, up to %d tiles away, for %d%% of the damage: a hit nails the target to the ground on their next turn.") % [mech.act_range(u, id), roundi(action_damage_share(u, id) * 100.0)]
+		"song_over_the_water":  # step 41j
+			text = tr("Someone within %d tiles keeps their nerve on a Resolve roll, at %d, or walks up to %d tiles toward the nearest water. The fearless do not hear it.") % [mech.act_range(u, id), GameData.SONG_NERVE, GameData.SONG_TILES]
+		"comb_the_water":
+			text = tr("Water to the feet of somebody on dry ground within %d tiles, on their tile and those next to it, for three rounds: slow to walk through, and enough to be dragged under in. Spread out, and step out of it.") % mech.act_range(u, id)
+		"tickle":
+			text = tr("No damage: a hit makes the target laugh until it hurts: %d AP off their next turn, and %d more fatigue.") % [GameData.TICKLE_AP, GameData.TICKLE_FATIGUE]
+		"drag_under":  # step 41j
+			text = tr("Only at someone with water beside them, a pool or flooded ground, at %d%% less to hit: a hit takes them under for %d to %d Health, whatever the armor, and they lose their next turn coughing. Whoever keeps their feet stays dry. Keep away from the water's edge; the undead do not drown.") % [-action_hit(u, id), GameData.DROWN_DAMAGE.x, GameData.DROWN_DAMAGE.y]
+		"through_the_water":
+			text = tr("From beside one water to beside any other within %d tiles, with no free attack on it. On dry ground it cannot.") % GameData.SWIM_TILES
+		"open_the_sluice":
+			text = tr("Floods every tile within %d of it for three rounds: a step there costs a second tile's AP, and it counts as water, to drag people under and to heal by. Step back out of it, or strike while he stands there.") % GameData.SLUICE_REACH
+		"clutch":
+			text = tr("Two hands that close, for %d%% of the damage: a hit holds the target where they stand until the drowned one is cut down or pushed away. Dazing it does not help.") % roundi(action_damage_share(u, id) * 100.0)
+		"pull_to_the_water":
+			text = tr("Walks whoever it holds a tile nearer to the water, with no roll. Whoever keeps their feet cannot be walked.")
+		"lungful":
+			text = tr("Coughs what is in its lungs over someone next to it: no damage, but a hit chills them: %d less Initiative and %d AP on their next turn.") % [GameData.COLD_INITIATIVE, GameData.COLD_AP]
 		"bronze_rain":  # step 41i
 			text = tr("A tile within reach and those next to it, with no roll: every enemy there loses %d to %d Health, whatever the armor, and feathers stand in the ground to the end of the round after next: a step onto them costs a second tile's AP, and a turn ended there costs as much Health again. Spread out; startled by a din, it cannot.") % [GameData.BARB_DAMAGE.x, GameData.BARB_DAMAGE.y]
 		"take_wing":
@@ -6709,6 +6754,8 @@ func pick_cells(u: BattleUnit, id: String) -> Array:
 		return mech.scuttle_cells(u).keys()
 	if id == "take_wing":  # step 41i
 		return mech.wing_cells(u)
+	if id == "through_the_water":  # step 41j
+		return mech.swim_cells(u)
 	if id == "silk_the_ground":
 		return BattleGrid.DIRS.map(func(dir): return u.cell + dir).filter(func(c): return grid.is_walkable(c))
 	if id == "circle_the_prey":
@@ -6830,6 +6877,16 @@ func ability_targets(u: BattleUnit, id: String) -> Array:
 			found = found.filter(func(e): return not e.data.can_fly() and not e.rooted)
 		"armed":
 			found = found.filter(func(e): return mech.armed(e))
+		"by_water":  # step 41j
+			found = found.filter(func(e): return mech.can_drown(e))
+		"dry":
+			found = found.filter(func(e): return not mech.by_water(e.cell) and not e.data.is_object())
+		"singable":
+			found = found.filter(func(e): return not feels_no_fear(e) and not e.rooted and not e.is_fleeing() and not e.data.is_object() and not mech.song_way(e).is_empty())
+		"liftable":  # step 41i
+			found = found.filter(func(e): return not mech.snatch_plan(u, e).is_empty())
+		"my_walk":
+			found = found.filter(func(e): return e.held_by == u and mech.walk_cell(u, e) != NO_CELL)
 		"wounded":  # step 41i
 			found = found.filter(func(e): return not e.data.is_object() and (e.bleed_turns > 0 or e.data.hp * 2 < e.data.max_hp))
 		"far":  # step 43f
@@ -6949,6 +7006,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 		return hide_block_reason(u)
 	if id == "shoot_from_behind" and mech.lads(u).is_empty():
 		return tr("No goblin next to it to hide behind.")  # step 38h
+	if u.brought_down and ["dive", "snatch_up"].has(id):
+		return tr("Brought down by an arrow.")
 	if u.startled and ["bronze_rain", "take_wing"].has(id):
 		return tr("Cowering from a din.")  # step 41i
 	if id == "sic" and not u.pack().any(func(o): return units.has(o)):  # step 43d
@@ -7559,6 +7618,18 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			mech.acid_spatter(u, cell)
 		"scuttle_back":
 			await mech.scuttle(u, cell)
+		"through_the_water":  # step 41j
+			await mech.swim(u, cell)
+		"pull_to_the_water":
+			await mech.walk_to_water(u, target)
+		"song_over_the_water":
+			await mech.song(u, target)
+		"comb_the_water":
+			mech.comb_water(u, target)
+		"open_the_sluice":
+			_float_text(u, tr("Opens the sluice!"), Color(0.6, 0.82, 0.95), 26.0)
+			hud.log_message(tr("%s claps his hands, and the water comes up through the grass.") % _name_bb(u))
+			mech.lay_ground(mech.sluice_cells(u), "flood", u.team)
 		"bronze_rain":  # step 41i
 			_float_text(u, tr("Bronze rain!"), Color(0.95, 0.75, 0.4), 26.0)
 			mech.bronze_rain(u, cell)

@@ -721,6 +721,10 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Pointed at %s: %d%% surer of hitting them") % [u.sicced.data.display_name, GameData.SIC_HIT])
 	if u.worried:
 		parts.append(tr("A dog at the heels: the next step costs %d AP more") % GameData.WORRY_AP)
+	if u.brought_down:  # step 41i
+		parts.append(tr("Brought down by an arrow: no Dive and no Snatch up until the end of its next turn"))
+	if u.half_drowned:  # step 41j
+		parts.append(tr("Half drowned: loses the next turn"))
 	if u.startled:  # step 41i
 		parts.append(tr("Startled by a din: %d%% less sure to hit, no Bronze rain, no Take wing, until the end of its next turn") % GameData.DIN_LESS)
 	if u.clattered:

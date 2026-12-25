@@ -183,6 +183,10 @@ started, prints the script errors and failed checks, and ends with one line per 
   signature action and one passive of their own on top of their gear, their leaders full kits. Toughness is a number,
   not a passive.
   A new monster gets its kit in `docs/monster_kits.md` first, with the answer the player can find to each mechanic.
+- **At least three kinds in every group, more if possible** (the owner, 2026-12-25: "much like we have the wolf, warg and direwolf"; "a general rule for most things"): a new group of enemies, beasts and monsters included, comes with three kinds from the first day, each its own creature with its own role,
+  actions, passives and answer (*Every monster its own kit*, above), not one kind and its leader. The exceptions have a reason: the lore, or a one-of-a-kind boss or creature. The same thinking goes for most things made in sets: three or more, truly different.
+- **And looks as well** (the same day): at least three for each kind of beast or monster (a kit's `"art"`), each with a silhouette, a mark or a dress of its own and not only another colour, and a name of its own (`GameData.BEAST_LOOK_NAMES`); bodies, faces, hair and gear do it for the armed peoples. `factions_test`
+  counts both; the older kinds still short of looks are in its `OWED_LOOKS`, and come off it as they get theirs.
 - **A battle must play the same on every PC** (step 40c, `docs/coop.md`): no dice but the battle's own (`Battle.rng`); nothing in a rule that
   depends on frames, on what is drawn, on an option, or on a **name or any translated text** (each PC has its own language; use
   `Battle.number_of`). Whatever moves, hides or fells a fighter calls `settle_fog()` right after. A new thing the player can do in battle is a kind of

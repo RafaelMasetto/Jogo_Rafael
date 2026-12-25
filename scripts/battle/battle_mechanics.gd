@@ -19,6 +19,7 @@ extends RefCounted
 ##               tear_down(), earth_shaker() (step 38g)
 ##   The undead  locked_up(), shot_stopped(), follow(), chill(), oath(), raise_the_fallen(), wake_the_host() (step 38f)
 ##   The boars   toss(), barge(), run_plans(), shake_off() (step 38e)
+##   The pond    is_water(), by_water(), drown(), swim(), sluice_cells(), walk_to_water(), drink_in() (step 41j)
 ##   The birds   bronze_rain(), take_wing(), flutter(), din(), clatter(), foul_cells() (step 41i)
 ##   The spiders reel_in(), acid_spatter(), burn(), scuttle_cells(), scuttle(), spawn(), silk_cells(), poison_turns() (step 38d)
 ##   The wolves  back_off(), circle_cells(), circle(), hunt_prey(), call_the_hunt(), break_bone(), fling() (step 38c)
@@ -445,7 +446,7 @@ func slow_cells(u: BattleUnit) -> Dictionary:
 	if not u.data.can_fly():
 		cells = battle.grid.mud.duplicate()  # step 41d: a bog's mud, whoever they are
 		for c in battle.grid.ground:
-			if ["web", "barbs"].has(ground_for(u, c)):
+			if ["web", "barbs", "flood"].has(ground_for(u, c)):
 				cells[c] = true
 	return cells
 
@@ -602,7 +603,7 @@ func grip(u: BattleUnit, target: BattleUnit) -> void:
 
 ## Whether "u" still holds "target": beside it, on its feet, neither off balance nor dazed, nor running.
 func holds(u: BattleUnit, target: BattleUnit) -> bool:
-	return battle.units.has(u) and u.is_alive() and not u.is_fleeing() and not u.out_of_it() and (u.ap_penalty <= 0 or u.data.knows("dead_weight")) \
+	return battle.units.has(u) and u.is_alive() and not u.is_fleeing() and not u.out_of_it() and (u.ap_penalty <= 0 or u.data.knows("dead_weight") or u.data.knows("does_not_let_go")) \
 		and BattleGrid.manhattan(u.cell, target.cell) == 1
 
 
@@ -1475,7 +1476,7 @@ func check_holds() -> void:
 			u.queue_redraw()
 			if not u.rooted:
 				_float(u, Loc.t("Let go!"), Color(0.6, 0.9, 0.55))
-				_say(Loc.t("The jaws let %s go.") % _name(u))
+				_say(Loc.t("%s is free again.") % _name(u))
 
 
 ## Already seized by something: gripped, netted, staked down or off balance.
@@ -1534,6 +1535,8 @@ func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
 			list.append(["swarm", mini(GameData.SWARM_MOST, others * GameData.SWARM_HIT)])
 	if u.data.knows("scent_of_blood") and (target.bleed_turns > 0 or target.data.hp * 2 < target.data.max_hp):
 		list.append(["scent_of_blood", GameData.SCENT_OF_BLOOD])  # step 38c
+	if target.data.knows("nobody_strikes_her_first") and not target.dared.has(u):  # step 41j
+		list.append(["nobody_strikes_her_first", -GameData.FIRST_BLOW_LESS])
 	if u.startled:  # step 41i
 		list.append(["startled_by_din", -GameData.DIN_LESS])
 	elif u.clattered:
@@ -1690,6 +1693,176 @@ func fling(u: BattleUnit, target: BattleUnit) -> void:
 		_float(target, Loc.t("Off balance!"))
 
 
+# ------------------------------------------------------------------ the mill-pond (step 41j)
+
+## Whether "cell" is water: a pool, or ground a pond master has flooded.
+func is_water(cell: Vector2i) -> bool:
+	return battle.grid.obstacles.get(cell, "") == "pool" or battle.grid.ground.get(cell, {}).get("kind", "") == "flood"
+
+
+## Whether whoever stands on "cell" has water beside them, or stands in it.
+func by_water(cell: Vector2i) -> bool:
+	return is_water(cell) or BattleGrid.DIRS.any(func(d): return is_water(cell + d))
+
+
+## Who can be dragged under now: beside water, breathing, and not just come up.
+func can_drown(u: BattleUnit) -> bool:
+	return by_water(u.cell) and not u.data.has_trait("undead") and not u.data.is_object() and not u.frozen and not u.cocooned
+
+
+## A turn under the water: Health lost whatever the armor, and the next turn gone. Whoever cannot be moved keeps their feet.
+func drown(u: BattleUnit, target: BattleUnit) -> void:
+	if battle.immovable(target, true):
+		battle._stands_firm(target)
+		return
+	var dmg := battle.rng.randi_range(GameData.DROWN_DAMAGE.x, GameData.DROWN_DAMAGE.y)
+	_say(Loc.t("%s goes under with %s. The water closes, and it is a long time before anybody comes up.") % [_name(target), _name(u)])
+	await battle._shield_wound(u, target, dmg)
+	if target.is_alive() and battle.units.has(target):
+		target.frozen = true
+		target.half_drowned = true
+		_float(target, Loc.t("Half drowned!"), Color(0.6, 0.82, 0.95))
+
+
+## Through the water: the free tiles beside water within SWIM_TILES, for one who stands beside some.
+func swim_cells(u: BattleUnit) -> Array:
+	var out: Array = []
+	if u.rooted or not by_water(u.cell):
+		return out
+	for y in range(-GameData.SWIM_TILES, GameData.SWIM_TILES + 1):
+		for x in range(-GameData.SWIM_TILES, GameData.SWIM_TILES + 1):
+			var c := u.cell + Vector2i(x, y)
+			if c != u.cell and absi(x) + absi(y) <= GameData.SWIM_TILES and battle.grid.is_walkable(c) and battle.unit_at(c) == null and by_water(c):
+				out.append(c)
+	return out
+
+
+func swim(u: BattleUnit, cell: Vector2i) -> void:
+	_say(Loc.t("%s steps into the water as others go down a stair, and comes up somewhere else.") % _name(u))
+	u.moved = true
+	await u.dig_in()
+	u.come_up()
+	u.cell = cell
+	u.position = battle.grid.cell_to_world(cell)
+	_arrived(u)
+
+
+## The tiles a sluice floods: those round it that somebody could stand on.
+func sluice_cells(u: BattleUnit) -> Array:
+	var out: Array = []
+	for y in range(-GameData.SLUICE_REACH, GameData.SLUICE_REACH + 1):
+		for x in range(-GameData.SLUICE_REACH, GameData.SLUICE_REACH + 1):
+			var c := u.cell + Vector2i(x, y)
+			if absi(x) + absi(y) <= GameData.SLUICE_REACH and battle.grid.is_walkable(c):
+				out.append(c)
+	return out
+
+
+## How far "cell" is from the nearest water (99: there is none).
+func to_water(cell: Vector2i) -> int:
+	var best := 99
+	for c in battle.grid.obstacles:
+		if battle.grid.obstacles[c] == "pool":
+			best = mini(best, BattleGrid.manhattan(c, cell))
+	for c in battle.grid.ground:
+		if battle.grid.ground[c]["kind"] == "flood":
+			best = mini(best, BattleGrid.manhattan(c, cell))
+	return best
+
+
+## Where one of the drowned steps to with whom it holds, who comes onto the tile it leaves: nearer to the water than it stands. NO_CELL when that one is there already.
+func walk_cell(u: BattleUnit, target: BattleUnit) -> Vector2i:
+	var best := Battle.NO_CELL
+	if by_water(target.cell):
+		return best
+	var least := to_water(u.cell)
+	if least >= 99:
+		return best
+	for d in BattleGrid.DIRS:
+		var c: Vector2i = u.cell + d
+		if battle.grid.is_walkable(c) and battle.unit_at(c) == null and (to_water(c) < least or best == Battle.NO_CELL and by_water(u.cell)):
+			least = mini(least, to_water(c))
+			best = c
+	return best
+
+
+func walk_to_water(u: BattleUnit, target: BattleUnit) -> void:
+	if battle.immovable(target, true):
+		battle._stands_firm(target)
+		return
+	var to := walk_cell(u, target)
+	if to == Battle.NO_CELL:
+		return
+	var from := u.cell
+	target.held_by = null  # (its hands do not open while it walks)
+	_say(Loc.t("%s walks %s a little nearer to the water.") % [_name(u), _name(target)])
+	await u.move_along([to], battle.grid)
+	await target.move_along([from], battle.grid)
+	target.settle(battle.perch_height(from))
+	_arrived(target)
+	_arrived(u)
+	if u.is_alive() and target.is_alive() and BattleGrid.manhattan(u.cell, target.cell) == 1:
+		grip(u, target)
+
+
+## The way a rusalka's song walks "target": each step to the free tile beside them that is nearest to water, up to SONG_TILES or the water's edge.
+func song_way(target: BattleUnit) -> Array:
+	var way: Array = []
+	var at := target.cell
+	while way.size() < GameData.SONG_TILES and not by_water(at):
+		var next := Battle.NO_CELL
+		var least := to_water(at)
+		for d in BattleGrid.DIRS:
+			var c: Vector2i = at + d
+			if battle.grid.is_walkable(c) and battle.unit_at(c) == null and to_water(c) < least:
+				least = to_water(c)
+				next = c
+		if next == Battle.NO_CELL:
+			break
+		way.append(next)
+		at = next
+	return way
+
+
+func song(u: BattleUnit, target: BattleUnit) -> void:
+	_float(u, Loc.t("Sings..."), Color(0.7, 0.88, 0.95))
+	if battle.rng.randi_range(1, 100) <= battle.morale_chance(target, GameData.SONG_NERVE):
+		_say(Loc.t("%s hears somebody singing over the water, and stays where they are.") % _name(target))
+		return
+	if battle.immovable(target, true):
+		battle._stands_firm(target)
+		return
+	_say(Loc.t("%s hears somebody singing over the water, and goes to see who it is.") % _name(target))
+	await target.move_along(song_way(target), battle.grid)
+	target.settle(battle.perch_height(target.cell))
+	_arrived(target)
+	check_holds()
+
+
+func comb_water(u: BattleUnit, target: BattleUnit) -> void:
+	_say(Loc.t("%s draws the comb through her hair, and the water runs out of it to %s's feet, and round them.") % [_name(u), _name(target)])
+	lay_ground(battle.area_cells(target.cell), "flood", u.team)
+
+
+func tickle(target: BattleUnit) -> void:
+	battle._lose_ap(target, GameData.TICKLE_AP)
+	if not target.data.never_tires():
+		target.fatigue = mini(target.max_fatigue, target.fatigue + GameData.TICKLE_FATIGUE)
+	_float(target, Loc.t("Ha! Ha! Ha!"), Color(0.95, 0.85, 0.5))
+	_say(Loc.t("%s laughs until there is no breath left to laugh with.") % _name(target))
+
+
+## Never dry: at the start of its turn, beside water.
+func drink_in(u: BattleUnit) -> void:
+	if not u.data.knows("never_dry") or not by_water(u.cell) or u.data.hp >= u.data.max_hp:
+		return
+	var back := mini(GameData.WATER_HEALTH, u.data.max_hp - u.data.hp)
+	u.data.hp += back
+	_float(u, "+%d" % back, Color(0.6, 0.85, 0.95))
+	_say(Loc.t("The water gives %s back %d Health.") % [_name(u), back])
+	u.queue_redraw()
+
+
 # ------------------------------------------------------------------ the bronze birds (step 41i)
 
 ## A bronze feather in somebody: a little Health, never the last.
@@ -1759,6 +1932,52 @@ func flutter(u: BattleUnit, foe: BattleUnit) -> void:
 	await u.move_along([to], battle.grid, true)
 	u.settle(battle.perch_height(to))
 	_arrived(u)
+
+
+## Where a shrike sets down whom it snatches: the free tile within SNATCH_TILES of them farthest from their friends, with a free one beside it for itself. {} for nowhere, or
+## somebody too heavy (heavy armor, a horse's body) or too well planted.
+func snatch_plan(u: BattleUnit, target: BattleUnit) -> Dictionary:
+	if target.data.is_object() or target.data.body_type() == "centaur" or GameData.armor_path(target.data.gear("chest")) == "heavy_armor":
+		return {}
+	var mates: Array = battle.units.filter(func(o): return o != target and o.team == target.team and o.is_alive())
+	var best := {}
+	var best_key := []
+	for y in range(-GameData.SNATCH_TILES, GameData.SNATCH_TILES + 1):
+		for x in range(-GameData.SNATCH_TILES, GameData.SNATCH_TILES + 1):
+			var c := target.cell + Vector2i(x, y)
+			if absi(x) + absi(y) < 2 or absi(x) + absi(y) > GameData.SNATCH_TILES or not battle.grid.is_walkable(c) or battle.unit_at(c) != null:
+				continue
+			var beside := BattleGrid.DIRS.map(func(d): return c + d).filter(func(n): return battle.grid.is_walkable(n) and battle.unit_at(n) == null)
+			if beside.is_empty():
+				continue
+			var key := [0 if mates.is_empty() else -mates.map(func(o): return BattleGrid.manhattan(o.cell, c)).min(), c.x, c.y]
+			if best.is_empty() or key < best_key:
+				best = {"to": c, "own": beside[0]}
+				best_key = key
+	return best
+
+
+func snatch(u: BattleUnit, target: BattleUnit) -> void:
+	if battle.immovable(target, true):
+		battle._stands_firm(target)
+		return
+	var plan := snatch_plan(u, target)
+	if plan.is_empty():
+		return
+	_say(Loc.t("%s has %s by the collar, and they are in the air.") % [_name(u), _name(target)])
+	target.held_by = null
+	target.rooted = target.netted
+	await u.take_off()
+	await u.move_along([plan["own"]], battle.grid, true)
+	await target.move_along([plan["to"]], battle.grid, true)
+	await u.land(battle.perch_height(plan["own"]))
+	target.settle(battle.perch_height(plan["to"]))
+	_arrived(u)
+	_arrived(target)
+	check_holds()
+	await battle._shield_wound(u, target, battle.rng.randi_range(GameData.SNATCH_DAMAGE.x, GameData.SNATCH_DAMAGE.y))
+	if target.is_alive() and battle.units.has(target) and battle._lose_ap(target, battle.ap_lost(u, "sweep")):
+		_float(target, Loc.t("Off balance!"))
 
 
 ## The bronze birds a din made by "u" would startle: its enemies', near enough, not cowering yet.
@@ -2419,6 +2638,8 @@ func tile_lines(cell: Vector2i, team: int) -> Array:
 			lines.append(Loc.t("The ground burns: whoever ends their turn on it, of either side, loses %d to %d Health (never the last), whatever their armor. Out after round %d.") % [GameData.FIRE_AFTER.x, GameData.FIRE_AFTER.y, int(g["until"])])
 		elif g["kind"] == "barbs":  # step 41i
 			lines.append(Loc.t("Bronze feathers stand in the ground: a step onto it costs a second tile's AP, and whoever ends their turn on it loses %d to %d Health (never the last). Flyers pass over it. Trodden flat after round %d.") % [GameData.BARB_DAMAGE.x, GameData.BARB_DAMAGE.y, int(g["until"])])
+		elif g["kind"] == "flood":  # step 41j
+			lines.append(Loc.t("Flooded: a step onto it costs a second tile's AP, and it counts as water: whoever stands in it or beside it can be dragged under. Flyers pass over it. Drained after round %d.") % int(g["until"]))
 		elif g["kind"] == "filth":
 			lines.append(Loc.t("Fouled ground: whoever ends their turn on it is poisoned for %d turns. Not the undead. Washed out after round %d.") % [GameData.FILTH_TURNS, int(g["until"])])
 		else:

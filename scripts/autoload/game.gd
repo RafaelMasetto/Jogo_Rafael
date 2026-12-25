@@ -4072,7 +4072,7 @@ func start_lair_battle(lair: Lair) -> void:
 		"party_name": tr("the %s") % lair.kind_name().to_lower(),
 		"enemies": foes,
 		"tier": lair.fight_tier(),  # step 33g: a people's lair fights as the warband it sends
-		"terrain": "lair",
+		"terrain": str(Lair.KINDS.get(lair.kind, {}).get("ground", "lair")),  # step 41j: a mill-pond's is its water
 		"climate": world.battle_climate(pos),
 		"loot": _roll_gold_loot(foes) + LAIR_HOARD * lair.tier * int(Lair.KINDS.get(lair.kind, {}).get("hoard", 1)),  # step 29: the ant hill's gold
 		"battle_seed": rng.randi(),

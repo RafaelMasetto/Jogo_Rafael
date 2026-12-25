@@ -7,6 +7,19 @@ DARK, LOW, MID, HIGH, SHINE = (74, 42, 18), (122, 74, 30), (176, 114, 46), (222,
 GREY, PALE, LEG, EYE, INK = (92, 88, 74), (150, 144, 120), (70, 64, 48), (214, 46, 30), (16, 10, 8)
 
 
+# The looks: every enemy has at least three (the owner, 2026-12-25). Each changes the metal, the feathers and the skin, and has a mark of its own besides.
+FIRST = (DARK, LOW, MID, HIGH, SHINE, GREY, PALE, LEG)
+SOOT = ((38, 20, 20), (92, 40, 26), (150, 66, 38), (206, 106, 62), (255, 186, 132), (48, 46, 52), (84, 82, 92), (150, 56, 40))      # black feathers, red copper
+SALT = ((48, 70, 58), (84, 118, 96), (134, 168, 138), (188, 212, 180), (238, 250, 226), (168, 164, 152), (222, 218, 204), (120, 96, 70))    # bleached, green with verdigris
+STEEL = ((34, 40, 56), (62, 74, 98), (108, 124, 150), (164, 180, 200), (232, 242, 250), (112, 74, 58), (164, 116, 88), (84, 60, 44))    # blue-grey iron on a russet bird
+GOLD = ((84, 50, 10), (138, 88, 20), (196, 138, 34), (236, 192, 74), (255, 244, 176), (60, 72, 58), (100, 114, 92), (50, 54, 40))   # rubbed bright, moss-green skin
+
+
+def coat(colours):
+    global DARK, LOW, MID, HIGH, SHINE, GREY, PALE, LEG
+    DARK, LOW, MID, HIGH, SHINE, GREY, PALE, LEG = colours
+
+
 def finish(img, path):
     """The near-black outline all round, then the picture alone."""
     w, h = img.size
@@ -49,7 +62,7 @@ class Small:
         self.d.point(self._at(pts), fill=fill)
 
 
-def bird():
+def bird(look, mark):
     """In the air, wings thrown up, a long neck drawn back, legs trailing."""
     img = Image.new("RGBA", (72, 60)); d = Small(ImageDraw.Draw(img), 0.72)
     for i in range(6):  # the far wing
@@ -69,10 +82,17 @@ def bird():
     d.polygon([(40, 34), (32, 14), (18, 22), (24, 38)], fill=LOW)
     for k in range(5):
         d.line([(37 - k * 3, 33 - k), (31 - k * 3, 17 + k * 2)], fill=HIGH)
-    finish(img, "art_source/pixellab/beasts/bird_1_bronze/east.png")
+    if mark == "crest":  # a tall fan of quills
+        for i in range(4):
+            d.line([(50 + i, 22), (44 + i * 3, 9 + i)], fill=HIGH, width=2)
+    elif mark == "torn":  # half the near wing's blades gone
+        ImageDraw.Draw(img).rectangle([0, 0, 8, 17], fill=(0, 0, 0, 0))
+    elif mark == "ruff":  # a white ring round the neck
+        d.ellipse([46, 32, 54, 38], fill=SHINE)
+    finish(img, "art_source/pixellab/beasts/%s/east.png" % look)
 
 
-def old():
+def old(look, mark):
     """On the ground: a great hunched body all plates of bronze, two thick legs, a neck like a crane's with a spearhead on it."""
     img = Image.new("RGBA", (96, 78)); d = ImageDraw.Draw(img)
     d.line([(48, 50), (52, 62), (47, 74)], fill=DARK, width=5); d.line([(47, 74), (57, 75)], fill=DARK, width=3)  # the far leg
@@ -95,8 +115,50 @@ def old():
         d.line([(66 - i, 6), (58 - i * 2, 1 + i * 3)], fill=HIGH, width=2)
     d.polygon([(74, 6), (94, 13), (74, 14)], fill=MID); d.line([(74, 7), (92, 12)], fill=SHINE); d.line([(74, 11), (90, 13)], fill=DARK)
     d.rectangle([69, 8, 71, 9], fill=EYE)
-    finish(img, "art_source/pixellab/beasts/bird_2_old/east.png")
+    if mark == "weed":  # hung with it
+        for x, y, n in ((26, 26, 14), (34, 24, 20), (43, 25, 11), (52, 28, 17)):
+            d.line([(x, y), (x + 1, y + n)], fill=(54, 78, 34), width=2)
+    elif mark == "spears":  # what broke in it
+        for x, y in ((28, 24), (38, 20), (48, 24)):
+            d.line([(x, y + 6), (x - 7, y - 12)], fill=(120, 88, 56), width=2)
+            d.line([(x - 7, y - 12), (x - 9, y - 16)], fill=(196, 200, 206), width=2)
+    finish(img, "art_source/pixellab/beasts/%s/east.png" % look)
 
 
-bird()
-old()
+def shrike(look, mark):
+    """In a dive, broad and short-necked, the hooked beak open, both feet thrown forward, wings half shut behind it like two axes."""
+    img = Image.new("RGBA", (72, 60)); d = ImageDraw.Draw(img)
+    d.polygon([(30, 26), (38, 6), (52, 2), (48, 14), (40, 30)], fill=DARK)  # the far wing
+    for i in range(4):
+        feather(d, 38, 24 - i, 50 + i * 2, 3 + i * 4, LOW, MID)
+    for i in range(4):  # the tail, a blunt fan
+        feather(d, 20, 30, 4 + i * 2, 22 + i * 6, LOW, HIGH)
+    d.ellipse([16, 22, 48, 44], fill=GREY); d.ellipse([20, 23, 46, 36], fill=PALE)
+    d.polygon([(38, 24), (52, 20), (56, 32), (44, 40)], fill=GREY)
+    d.ellipse([43, 15, 60, 31], fill=GREY); d.ellipse([44, 15, 57, 25], fill=PALE)  # a heavy round head on no neck
+    d.polygon([(57, 19), (68, 22), (69, 29), (65, 26), (57, 26)], fill=MID); d.line([(57, 19), (67, 22)], fill=SHINE); d.polygon([(56, 28), (63, 31), (56, 31)], fill=LOW)
+    if mark == "mask":  # the bandit's black band
+        d.polygon([(43, 19), (60, 19), (60, 24), (43, 24)], fill=(18, 16, 20))
+    elif mark == "thorns":  # what it carries about
+        for x, y in ((24, 24), (31, 22), (38, 23)):
+            d.line([(x, y), (x - 4, y - 8)], fill=(196, 188, 160), width=2)
+    d.rectangle([54, 21, 55, 22], fill=EYE)
+    for x in (40, 47):  # the feet
+        d.line([(x - 4, 40), (x + 4, 46), (x + 11, 45)], fill=LEG, width=3)
+        for k in (-3, 0, 3):
+            d.line([(x + 11, 45), (x + 16, 45 + k)], fill=SHINE)
+    d.polygon([(38, 32), (30, 6), (14, 2), (10, 16), (20, 36)], fill=LOW)  # the near wing, edge on
+    for i in range(6):
+        feather(d, 34 - i * 2, 30, 27 - i * 4, 4 + i * 3, MID, SHINE)
+    finish(img, "art_source/pixellab/beasts/%s/east.png" % look)
+
+
+for look, colours, mark in (("bird_3_shrike", FIRST, ""), ("bird_3_masked", STEEL, "mask"), ("bird_3_rust", SOOT, "thorns")):
+    coat(colours)
+    shrike(look, mark)
+for look, colours, mark in (("bird_1_bronze", FIRST, ""), ("bird_1_soot", SOOT, "torn"), ("bird_1_salt", SALT, "crest"), ("bird_1_steel", STEEL, "ruff")):
+    coat(colours)
+    bird(look, mark)
+for look, colours, mark in (("bird_2_old", FIRST, ""), ("bird_2_green", SALT, "weed"), ("bird_2_black", SOOT, "spears"), ("bird_2_gold", GOLD, "")):
+    coat(colours)
+    old(look, mark)

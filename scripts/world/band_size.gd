@@ -34,7 +34,7 @@ const HOST_GAP := 14.0
 ## Contracts pay for this share of what the company's size adds to a band (docs/company_size.md, *Money and food*).
 const PAY_SHARE := 0.5
 ## Beasts whose kind has few of them, however large the brood (the peoples' few are their leaders).
-const FEW_BEASTS := ["spider_broodmother", "ant_queen", "old_bronze"]
+const FEW_BEASTS := ["spider_broodmother", "ant_queen", "old_bronze", "pond_master"]
 
 
 ## A new band's or garrison's own size: {"size": KINDS, "share", "own": its number, 0 when it scales}. "hosts": whether one may be

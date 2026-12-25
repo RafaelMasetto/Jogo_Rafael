@@ -38,7 +38,7 @@ const GAP_DAYS := 5.0
 ## through it, or was let go by, it is not asked again for WARY_DAYS.
 const REACH := 6.0
 const LAID := 20
-const BAND_EYES := {"bandits": -10, "goblins": -15, "spiders": -15, "wolves": -20, "boars": -20, "ants": -10, "birds": 15, "orcs": 15, "undead": 15}
+const BAND_EYES := {"bandits": -10, "goblins": -15, "spiders": -15, "wolves": -20, "boars": -20, "ants": -10, "birds": 15, "drowned": -5, "orcs": 15, "undead": 15}
 const HIDER := 5
 const HEAVY := -5
 const MOST_COUNTED := 4

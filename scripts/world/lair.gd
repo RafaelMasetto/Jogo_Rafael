@@ -38,8 +38,12 @@ const KINDS := {
 	# Step 41i: the bronze birds' roost. Only in a swamp, one to a world, and not in KIND_ORDER: WorldState.add_roost() places it with dice of its own.
 	"bronze_roost": {"name": "Bronze roost", "faction": "birds", "tier": 2, "max_bands": 2,
 		"terrain": {WorldState.Terrain.SWAMP: 1.0}, "climate": {}, "regions": {WorldState.Region.SOUTH: 2.0}},
+	# Step 41j: the mill-pond of a vodyanoy, beside a river or a lake; placed as the roost is. "ground": what its battle is fought on, in place of a lair's rocks.
+	"mill_pond": {"name": "Black mill-pond", "faction": "drowned", "tier": 2, "max_bands": 1, "ground": "bog",
+		"terrain": {WorldState.Terrain.SWAMP: 0.0}, "climate": {WorldState.Climate.DESERT: 0.1, WorldState.Climate.SNOW: 0.6}, "regions": {WorldState.Region.EAST: 4.0, WorldState.Region.HEARTLANDS: 1.6, WorldState.Region.NORTH: 0.6}},
 }
 const ROOST := "bronze_roost"
+const POND := "mill_pond"
 const KIND_ORDER := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow", "wolf_den", "spider_nest", "boar_wallow", "ant_hill"]
 ## Days between two warbands leaving the same lair.
 const SPAWN_DAYS := Vector2(4.0, 7.0)

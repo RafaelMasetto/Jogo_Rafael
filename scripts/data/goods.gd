@@ -120,6 +120,15 @@ const VALUABLES := {
 		"desc": "One breath of it and every ant for a league would die for you. It fades on the skin of the rich."},
 	"heart_nugget": {"faction": "ants", "tier": 5, "name": "Heart-nugget", "worth": 250, "weight": 3.0,
 		"desc": "The lump of raw gold the queen lay curled round, licked smooth as an egg."},
+	# the mill-pond (step 41j)
+	"wet_purse": {"faction": "drowned", "tier": 0, "name": "Wet purse", "worth": 12, "weight": 0.5,
+		"desc": "The coins are green and there is a small fish in it. The fish is not for sale."},
+	"drowned_bell": {"faction": "drowned", "tier": 1, "name": "Drowned bell", "worth": 37, "weight": 3.0,
+		"desc": "Off a goat, a sledge or a chapel boat. Shake it, and it takes a moment to remember how."},
+	"soul_cup": {"faction": "drowned", "tier": 3, "name": "Upturned cup", "worth": 90, "weight": 0.5,
+		"desc": "A plain clay cup, stopped with wax and kept upside down. Those who know what he keeps under them pay to turn one over."},
+	"masters_pipe": {"faction": "drowned", "tier": 5, "name": "Pond master's pipe", "worth": 225, "weight": 1.0,
+		"desc": "Black oak and silver, as long as an arm. It draws best in the rain."},
 	# the bronze birds (step 41i)
 	"bronze_quills": {"faction": "birds", "tier": 0, "name": "Bundle of bronze quills", "worth": 13, "weight": 1.0,
 		"desc": "They write very well, if one does not mind the holes in the table."},
@@ -436,7 +445,7 @@ static func icon(id: String, size := 32) -> Control:
 
 
 const FACTION_COLORS := {"bandits": "b8b8c0", "orcs": "c8a040", "goblins": "5fa86a", "undead": "7f9a86", "wolves": "7a7672", "boars": "a08050",
-	"spiders": "d8d4e0", "ants": "e0b030", "birds": "c08038"}
+	"spiders": "d8d4e0", "ants": "e0b030", "birds": "c08038", "drowned": "5f8f8a"}
 
 
 static func _draw_icon(c: Control, id: String) -> void:

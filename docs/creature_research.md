@@ -111,8 +111,8 @@ only the draugr, the wargs and Arachne's brood are in.
 | Leshy *(planned, painted)* | the forest lord who leads travellers astray | spirit, event; Gemini sheet later | a forest boss: moves the trees (the lanes change) |
 | Rusalki *(planned)* | drowned maidens who tickle men to death | spirit | the water-spirit family |
 | Strigoi, upyr *(planned)* | blood-drinkers; the South Slavic **vukodlak** is a werewolf that becomes a vampire after death | undead, late | an elite undead: drinks to heal |
-| Zmey *(planned)*, **Zmey Gorynych**, **Chudo-Yudo** | the three- to twelve-headed dragon; Chudo-Yudo, the many-headed monster fought **on the Kalinov bridge** over the river of fire | monster (boss), late | ★ a boss with heads to cut (each a target that grows back unless burned); the Chudo-Yudo **at a bridge** (the game has bridges) |
-| Vodyanoy *(planned)*, **Bolotnik** | the river master (a frog-faced old man), and the swamp master | spirit, Gemini sheet | a mill-pond or swamp lair; drags units into the water |
+| Zmey *(planned)*, **Zmey Gorynych**, **Chudo-Yudo** *(chosen by the owner, 2026-12-25: the first big monster)* | the three- to twelve-headed dragon; Chudo-Yudo, the many-headed monster fought **on the Kalinov bridge** over the river of fire | monster (boss), late | ★ a boss with heads to cut (each a target that grows back unless burned); the Chudo-Yudo **at a bridge** (the game has bridges) |
+| Vodyanoy *(in the game, step 41j, with rusalki and the drowned)*, **Bolotnik** | the river master (a frog-faced old man), and the swamp master | spirit, Gemini sheet | a mill-pond or swamp lair; drags units into the water |
 | The Hut-witch *(planned)* | the crone in the hut on chicken legs | spirit, legendary event | already planned |
 | Orcs *(in the game)* | from beyond the steppe | folk | in |
 | **Koschei the Deathless** | the sorcerer who cannot die because his death is hidden: **a needle, in an egg, in a duck, in a hare, in an iron chest, buried under an oak on an island** | monster (boss), legendary | ★ a contract chain: he can't be killed until the company has found the needle (a hunt across the map) |

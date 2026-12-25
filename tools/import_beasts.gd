@@ -34,6 +34,13 @@ const LOOKS := {
 	# Step 43f: stand-ins, two recoloured hounds and two drawn by hand, until the peoples' own are painted.
 	"mine_badger": "badger_1_mine/east.png", "white_hound": "dog_6_white/east.png", "hunting_eagle": "eagle_1_hunting/east.png", "coursers": "dog_7_coursers/east.png",
 	"bronze_bird": "bird_1_bronze/east.png", "old_bronze": "bird_2_old/east.png",  # step 41i: drawn by code, until painted
+	"bronze_bird_soot": "bird_1_soot/east.png", "bronze_bird_salt": "bird_1_salt/east.png", "bronze_bird_steel": "bird_1_steel/east.png",
+	"old_bronze_green": "bird_2_green/east.png", "old_bronze_black": "bird_2_black/east.png", "old_bronze_gold": "bird_2_gold/east.png",
+	"bronze_shrike": "bird_3_shrike/east.png", "bronze_shrike_masked": "bird_3_masked/east.png", "bronze_shrike_rust": "bird_3_rust/east.png",
+	"rusalka": "pond_3_rusalka/east.png", "rusalka_bride": "pond_3_bride/east.png", "rusalka_black": "pond_3_black/east.png",
+	"drowned_man": "pond_1_man/east.png", "drowned_woman": "pond_1_woman/east.png", "drowned_soldier": "pond_1_soldier/east.png",  # step 41j: the same
+	"drowned_carter": "pond_1_carter/east.png", "drowned_monk": "pond_1_monk/east.png",
+	"pond_master": "pond_2_master/east.png", "pond_master_catfish": "pond_2_catfish/east.png", "pond_master_pike": "pond_2_pike/east.png",
 	"spiderling": "spider_6_spiderling/east.png",  # step 38d: from its two 12-frame sheets
 }
 

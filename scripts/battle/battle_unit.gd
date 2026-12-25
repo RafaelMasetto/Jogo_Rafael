@@ -244,8 +244,13 @@ var between_more := false
 var paced := false
 ## Step 41i, a bronze bird: cowering from a din, or taking heart from an old one's clatter, to the end of its next turn; the last round it fluttered back.
 var startled := false
+## Step 41j: dragged under by a pond master: the turn it loses (frozen) is spent coughing.
+var half_drowned := false
 var clattered := false
 var flutter_round := -1
+## A shrike an arrow has brought down, to the end of its next turn; a rusalka's: who has struck at her already.
+var brought_down := false
+var dared: Array = []
 ## Step 43a: a dog at the heels (the next step costs GameData.WORRY_AP more), and brought to the knees by a mastiff (the next blow lands on the head).
 var worried := false
 var kneeling := false

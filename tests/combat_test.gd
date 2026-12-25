@@ -74,6 +74,8 @@ func _ready() -> void:
 	_test_lying_low()
 	_test_bog()  # step 41d (last, so the dice of the others fall as they did)
 	_test_birds()  # step 41i
+	_test_pond()  # step 41j
+	_test_third_kinds()
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -4098,6 +4100,103 @@ func _test_attack_and_fall() -> void:
 
 ## Step 37: a beast's own action plays its own clip (painted in Gemini, tools/cut_beast_actions.gd), comes back to the
 ## idle by itself, and the health bar stays; a look whose clip is not painted yet plays its plain bite.
+## Step 41j: the pond: who can be dragged under and what it costs, the way through the water, the sluice, the hands that do not open, the blade that a waterlogged body feels.
+func _test_pond() -> void:
+	var b := _make_battle()
+	for c in [Vector2i(5, 4), Vector2i(10, 6)]:
+		b.grid.blocked[c] = true
+		b.grid.obstacles[c] = "pool"
+	var man := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var dry := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(7, 5))
+	var master := _add_unit(b, "pond_master", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	var dead := _add_unit(b, "drowned_man", GameData.TEAM_ENEMY, Vector2i(8, 5))
+	for u in [master, dead]:
+		u.data.skills = GameData.KITS[u.data.kit_id]["skills"].duplicate()
+	_check(b.ability_targets(master, "drag_under") == [man], "only whoever has water beside them can be dragged under")
+	_check(not b.mech.can_drown(dead) and b.mech.by_water(Vector2i(9, 6)) and not b.mech.by_water(dry.cell), "the dead do not drown; water is water from the next tile")
+	man.frozen = true
+	_check(b.ability_targets(master, "drag_under").is_empty(), "nor somebody who has just come up")
+	man.frozen = false
+	_check(b.mech.swim_cells(master).is_empty(), "from dry ground he cannot dive")
+	master.cell = Vector2i(4, 4)
+	var ways := b.mech.swim_cells(master)
+	_check(ways.has(Vector2i(10, 5)) and ways.has(Vector2i(6, 4)) and not ways.has(Vector2i(8, 3)), "through one water and out of another")
+	master.data.hp = 20
+	b.mech.drink_in(master)
+	_check(master.data.hp == 20 + GameData.WATER_HEALTH, "the water gives him back 6")
+	master.cell = Vector2i(6, 5)
+	b.mech.drink_in(master)
+	_check(master.data.hp == 20 + GameData.WATER_HEALTH, "... and dry ground nothing")
+	b.mech.lay_ground(b.mech.sluice_cells(master), "flood", master.team)
+	_check(b.ability_targets(master, "drag_under").size() == 2 and b.mech.slow_cells(dry).has(dry.cell) and not b.mech.slow_cells(master).has(dry.cell), "the sluice brings the water to them, and slows them and not him")
+	_check(b.mech.tile_lines(dry.cell, dry.team).size() == 1, "... and the tile says so")
+	b.grid.ground.clear()
+	# The hands.
+	b.mech.grip(dead, dry)
+	dead.ap_penalty = 3
+	b.mech.check_holds()
+	_check(dry.held_by == dead and dry.rooted, "dazed, one of the drowned holds on")
+	_check(b.mech.walk_cell(dead, dry) != Battle.NO_CELL and b.mech.to_water(b.mech.walk_cell(dead, dry)) < b.mech.to_water(dead.cell) and b.ability_targets(dead, "pull_to_the_water") == [dry], "... and knows the way to the water")
+	dead.cell = Vector2i(11, 2)
+	b.mech.check_holds()
+	_check(dry.held_by == null and not dry.rooted, "a tile between them sets anybody free")
+	dead.ap_penalty = 0
+	# Waterlogged: a blade does it whole, a club two thirds.
+	dead.cell = Vector2i(8, 5)
+	dead.armor_lost = 999
+	var harm := {}
+	for w in ["sword", "club"]:
+		man.data.set_gear("right_hand", w)
+		var with := b.damage_range(man, dead, "").y
+		dead.data.skills.erase("waterlogged")
+		harm[w] = float(with) / b.damage_range(man, dead, "").y
+		dead.data.skills.append("waterlogged")
+	_check(is_equal_approx(harm["sword"], 1.0) and harm["club"] < 0.75, "a sword cuts it as anybody, a club sinks in (%s)" % harm)
+
+
+## The third of the birds and of the pond: the shrike, that carries people off and that an arrow brings down; the rusalka, her song, her comb and her wet hair.
+func _test_third_kinds() -> void:
+	var b := _make_battle()
+	var man := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var mate := _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(4, 5))
+	var shrike := _add_unit(b, "bronze_shrike", GameData.TEAM_ENEMY, Vector2i(6, 5))
+	shrike.data.skills = GameData.KITS["bronze_shrike"]["skills"].duplicate()
+	man.data.set_gear("chest", "gambeson")
+	b.current = shrike
+	shrike.ap = 9
+	_check(shrike.data.can_fly() and b.mech.din_hears(man).is_empty() and not b.actions_of(man).has("make_a_din"), "a shrike flies, and hears no din")
+	var plan := b.mech.snatch_plan(shrike, man)
+	_check(BattleGrid.manhattan(plan["to"], man.cell) in [2, 3] and BattleGrid.manhattan(plan["to"], mate.cell) == 4 and BattleGrid.manhattan(plan["own"], plan["to"]) == 1, "it sets him down three tiles off, away from his friend (%s)" % plan)
+	_check(b.ability_targets(shrike, "snatch_up") == [man], "it can lift a man in a gambeson")
+	man.data.set_gear("chest", "full_plate")
+	_check(b.ability_targets(shrike, "snatch_up").is_empty(), "... and not one in plate")
+	man.data.set_gear("chest", "gambeson")
+	shrike.brought_down = true
+	_check(not b.can_use_ability(shrike, "snatch_up") and b.ability_block_reason(shrike, "dive") != "", "brought down by an arrow, neither Dive nor Snatch up")
+	# The rusalka.
+	b = _make_battle()
+	b.grid.blocked[Vector2i(9, 5)] = true
+	b.grid.obstacles[Vector2i(9, 5)] = "pool"
+	man = _add_unit(b, "swordsman", GameData.TEAM_PLAYER, Vector2i(5, 5))
+	var girl := _add_unit(b, "rusalka", GameData.TEAM_ENEMY, Vector2i(9, 4))
+	girl.data.skills = GameData.KITS["rusalka"]["skills"].duplicate()
+	_check(b.mech.song_way(man) == [Vector2i(6, 5), Vector2i(7, 5), Vector2i(8, 5)], "her song walks him three tiles, to the water's edge (%s)" % [b.mech.song_way(man)])
+	_check(b.ability_targets(girl, "song_over_the_water") == [man] and b.ability_targets(girl, "comb_the_water") == [man], "she sings to him, and combs the water to his feet")
+	b.mech.comb_water(girl, man)
+	_check(b.mech.can_drown(man) and b.ability_targets(girl, "comb_the_water").is_empty() and b.ability_targets(girl, "song_over_the_water").is_empty(), "... and there he stands, in it")
+	var aim := b.hit_chance(man, girl, man.cell)
+	girl.dared.append(man)
+	_check(b.hit_chance(man, girl, man.cell) == mini(95, aim + GameData.FIRST_BLOW_LESS), "the first blow at her falters, the second does not (%d)" % aim)
+	girl.armor_lost = 999
+	var wet := b.damage_range(man, girl, "").y
+	girl.cell = Vector2i(2, 1)
+	_check(is_equal_approx(roundf(wet * GameData.DRY_SHARE), float(b.damage_range(man, girl, "").y)) or b.damage_range(man, girl, "").y > wet * 1.4, "on dry land she takes half as much again")
+	var breath := man.fatigue
+	man.ap_penalty = 0
+	b.mech.tickle(man)
+	_check(man.ap_penalty == GameData.TICKLE_AP and man.fatigue == breath + GameData.TICKLE_FATIGUE, "tickled: 3 AP and 15 breath gone")
+
+
 ## Step 41i: the bronze birds: the rain and what stands in the ground after it, the din and what it stops, the old one's clatter, filth and plumage, the flutter.
 func _test_birds() -> void:
 	var b := _make_battle()

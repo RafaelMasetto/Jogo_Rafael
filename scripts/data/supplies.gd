@@ -184,6 +184,7 @@ const LOOT := {
 	"undead": [],
 	"spiders": [],
 	"ants": [],
+	"drowned": [],
 	"birds": [["scrap_iron", 0.5]],  # step 41i: bent feathers
 }
 const LOOT_SHARE := [0.5, 1.0]

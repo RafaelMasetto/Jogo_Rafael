@@ -1,12 +1,12 @@
 # The bronze birds of the swamps (step 41i)
 
-The Stymphalian birds of the old stories: a flock of man-eaters that shoot their own bronze feathers, and fear nothing but a din (`docs/monster_kits.md`). In the game since 2026-12-25 with **stand-ins drawn by code** (`tools/draw_bronze_birds.py`), borrowed icons and the sunken chapel for a lair. Seven pictures:
+The Stymphalian birds of the old stories: a flock of man-eaters that shoot their own bronze feathers, and fear nothing but a din (`docs/monster_kits.md`). In the game since 2026-12-25 with **stand-ins drawn by code** (`tools/draw_bronze_birds.py`), borrowed icons and the sunken chapel for a lair. Eleven pictures, the last four at the end of this file (the third kind and the other looks, 2026-12-25):
 
 | Picture | What it is | Then |
 |---|---|---|
 | `beasts/bronze_bird_design` | the flock's bird, one big still | `still_from_design.py` over `bird_1_bronze` (39 pixels high, wings and all); then Claude writes its animation sheets |
 | `beasts/old_bronze_design` | the old one that no longer flies | the same, `bird_2_old`, 78 high |
-| `bronze_birds/icons` (4 by 3) | `bronze_rain`, `take_wing`, `pick_the_wound`, `make_a_din` / `wing_of_knives`, `foul_the_ground`, `clatter`, `loose_a_feather` / `bronze_wings`, `startled_by_din`, `feathers_of_bronze`, `first_of_the_flock` | `cut_icon_sheet.gd --grid=4x3 --size=48 --bg=1c1c1c` into `assets/ui/skill_icons/`; each action its own `"icon"` in `GameData.ACTIONS`; the four passives off the waiting list in `tests/progression_test.gd` |
+| `bronze_birds/icons` (4 by 4) | `bronze_rain`, `take_wing`, `pick_the_wound`, `make_a_din` / `wing_of_knives`, `foul_the_ground`, `clatter`, `dive` / `bronze_wings`, `startled_by_din`, `feathers_of_bronze`, `first_of_the_flock` / `snatch_up`, `thorn_feather`, `deaf_as_bronze`, `arrows_bring_it_down` | `cut_icon_sheet.gd --grid=4x4 --size=48 --bg=1c1c1c` into `assets/ui/skill_icons/`; each action its own `"icon"` in `GameData.ACTIONS`; the six passives off the waiting list in `tests/progression_test.gd` |
 | `bronze_birds/goods` (2 by 2) | `bronze_quills`, `bronze_beak_tip` / `singing_plume`, `bronze_egg` | `cut_icon_sheet.gd --grid=2x2 --trim --size=48` into `assets/ui/goods_icons/`; the exception in `tests/world_test.gd` goes |
 | `places/encounter_birds`, `places/lair_bronze_roost` | the windows' pictures | `tools/cut_places.ps1`; the unpainted list in `tests/world_test.gd` |
 | `world_map/lairs_c` (2 by 2) | the roost on the map: two in temperate swamp, one in snow, one in the desert | `cut_world_map.py` (`SHEETS`: 2, 2, 1), and `SettlementArt.LAIR_BORROWS` goes |
@@ -62,8 +62,8 @@ The Stymphalian birds of the old stories: a flock of man-eaters that shoot their
 
 ## 3. The birds' actions and nature (`bronze_birds/icons`)
 
-<!-- paint: art_source/gemini/bronze_birds/icons.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/pets_icons/sheet_c.jpeg; art_source/gemini/beasts/bronze_bird_design.jpeg; art_source/gemini/beasts/old_bronze_design.jpeg | prefix: Create an image, landscape 4:3, painted in exactly the same style as the first two attached sheets. | grid: 4x3 | note: twelve icons; paint after both designs -->
-> A sheet of 12 skill icons for a grim, low-fantasy mercenary game, arranged as an exact grid of 4 columns and 3 rows of equal square cells separated by thin near-black lines. Each cell is one small scene, centred, with a clear margin
+<!-- paint: art_source/gemini/bronze_birds/icons.png | attach: art_source/gemini/skill_pictures/sheet_17.jpeg; art_source/gemini/pets_icons/sheet_c.jpeg; art_source/gemini/beasts/bronze_bird_design.jpeg; art_source/gemini/beasts/old_bronze_design.jpeg; art_source/gemini/beasts/bronze_shrike_design.jpeg | prefix: Create an image, square 1:1, painted in exactly the same style as the first two attached sheets. | grid: 4x4 | note: sixteen icons; paint after all three designs (the shrike's is 8, further down) -->
+> A sheet of 16 skill icons for a grim, low-fantasy mercenary game, arranged as an exact grid of 4 columns and 4 rows of equal square cells separated by thin near-black lines. Each cell is one small scene, centred, with a clear margin
 > all round so nothing touches the cell's edge but what comes in from it, on a plain, flat, very dark charcoal background. **Painted** style, as in the first two attached sheets (never pixel art): bold, simple silhouettes that read at a
 > very small size (48 pixels), a dark outline around each thing, detailed but restrained shading, a clear light side and shadow side, lit by warm firelight from the upper left. The base colours are weathered: mud brown, ash grey,
 > tarnished bronze; on top of that **each icon has one strong, saturated accent colour of its own**, named in its cell. No text, no letters, no numbers, no frames inside the cells, no magical glow, no drawn lines for sound, speed or
@@ -71,10 +71,10 @@ The Stymphalian birds of the old stories: a flock of man-eaters that shoot their
 >
 > **People:** an arm or a leg comes in from the cell's edge, where its body is; a body is either whole, head and all, or cut off by the cell's own edge. A face is dim under a nasal bar or a hood, or we see the person from behind.
 > **Ground:** a small patch of earth or water in the middle of the dark background, never reaching the cell's edges. A bird has two legs and two wings. The first two attached sheets are the **style** alone: copy nothing from them. The
-> other two are pixel-art figures, attached **only to show the two birds**: **the young one**, lean, long-necked, in the air, its wings edged with bronze blades; **the old one**, a hunched mound of bronze scales on two thick legs with a
+> other two are pixel-art figures, attached **only to show the three birds**: **the young one**, lean, long-necked, in the air, its wings edged with bronze blades; **the old one**, a hunched mound of bronze scales on two thick legs with a
 > neck like a python. Paint them in the style of the first two, never as pixels.
 >
-> The 12 icons, left to right, top to bottom:
+> The 16 icons, left to right, top to bottom:
 > 1. **Bronze rain** (accent: storm blue). Seen from the ground looking up: a round shield held overhead by a mailed arm that comes in from the lower edge; seven bronze feathers have gone through it, their bright points standing out of
 > the inside, and more are slanting down past its rim out of a **storm-blue** gap in the dark.
 > 2. **Take wing** (accent: water green). A puddle of **green** marsh water with two rings still spreading on it and three long-toed prints in the mud beside it; above, cut off by the upper edge, only two long black legs trailing upward,
@@ -89,8 +89,8 @@ The Stymphalian birds of the old stories: a flock of man-eaters that shoot their
 > dead reeds lie bent flat away from it.
 > 7. **Clatter** (accent: signal orange). The old one from the front, whole, chest out, its two wing slabs just struck together before its breast like a pair of cymbals; on a branch above it three young ones, small, all heads up and all
 > beaks open at the same instant, **orange** light on their throats.
-> 8. **Loose a feather** (accent: pale gold). One single bronze feather, large, slanting across the whole cell: a grey ragged quill at the lower left, a notched blade at the upper right, **pale gold** along its edge and one drop of water
-> on its point; behind it, small and dim, the wing it left, with a gap in the row.
+> 8. **Dive** (accent: pale gold). The shrike from in front and below, whole, coming straight down at us, both thick feet foremost with their hooks open, the two axe-like wings shut behind its great round head, a **pale gold** gleam
+> along both edges; in the lower corners, cut off by the edges, two helmets, their wearers looking the wrong way.
 > 9. **Bronze wings** (accent: sky blue). The young one from below and a little behind, whole, both wings spread to the cell's margins, tail fanned, long legs trailing, a sliver of cold **blue** between the blades of its wings, and in
 > the lower corner, tiny, the top of a spear that is a hand too short.
 > 10. **Startled by a din** (accent: violet). The young one crouched flat on the ground, neck drawn in between its shoulders, both wings clapped over its own head like a child under a blanket, one red eye looking out between two blades;
@@ -99,6 +99,14 @@ The Stymphalian birds of the old stories: a flock of man-eaters that shoot their
 > the middle.
 > 12. **First of the flock** (accent: royal crimson). The old one's head and long neck alone, from the side, rising out of the lower edge, its broken crown of quills up, the scarred white eye toward us; round the base of its neck, small,
 > five young heads all bowed to it, a last **crimson** evening light along every beak.
+> 13. **Snatch up** (accent: cobalt). Two thick scaly feet come in from the upper edge and have hold of a man by the back of his **cobalt** cloak; he hangs from them whole, folded in the middle, arms and legs dangling, one boot falling,
+> a small patch of ground and four upturned spear points far below him.
+> 14. **Thorn feather** (accent: acid green). A leather boot from the side, cut off at the shin by the upper edge, nailed to the ground through its toe by one long bronze quill; round the point, where it has gone in, three blades of
+> **acid-green** grass stand quite undisturbed.
+> 15. **Deaf as bronze** (accent: pearl). The shrike's round head from the side, large, eyes calmly shut; right beside it, coming in from the right edge, a mailed fist beats an iron pan with a ladle so hard that the pan has split, and a
+> **pearl-white** scar lies where the bird's ear should be.
+> 16. **Arrows bring it down** (accent: scarlet). The shrike tumbling, one wing up, one folded wrong under it, an arrow with **scarlet** feathers standing in its shoulder, just above a small patch of trampled ground on which its shadow
+> is already waiting.
 
 ## 4. What the flock leaves (`bronze_birds/goods`)
 
@@ -190,3 +198,88 @@ The Stymphalian birds of the old stories: a flock of man-eaters that shoot their
 > 4. **In the desert: a shrunken salt marsh, cracked pale mud with one green pool, and one dead palm bent to the ground** by a nest of bones and tent poles. Pale ochre and green.
 >
 > They must **not** look like: a tree house, a stork's nest on a chimney, a scarecrow, a shipwreck with sails, the attached sheet's lairs.
+
+# The third kind, and the other looks (2026-12-25)
+
+The owner: three kinds at least in every group, and looks as well. **The bronze shrike** is the third; and each kind has three looks or four, whose stand-ins are the same drawing in other metals: here they get bodies of their own. Each `_looks` picture is cut apart into its stills; the animation sheets come after, the first look's in full and the others' over it.
+
+## 8. The bronze shrike (`bronze_shrike`)
+
+<!-- paint: art_source/gemini/beasts/bronze_shrike_design.png | attach: art_source/gemini/beasts/boar_brown.png; art_source/gemini/beasts/bronze_bird_design.jpeg | prefix: Create an image, 16:9. | note: the flock's butcher, in a dive: broad and short where the first bird is long and thin -->
+> [the bird design above]
+>
+> The second attached picture is another bird of the same flock, there only for the metal: **everything it is, long, thin and far off, this one is not**.
+>
+> The creature is **the flock's butcher: a shrike as heavy as a boar, that hangs what it catches on thorns for later**. **It is in a dive, a hand's breadth from somebody's shoulders**, coming down to the right. It is **built like a
+> fist**: a broad deep breast, no neck at all, **a great round head set straight on the shoulders**, flat on top, and in it a small hot red eye under a heavy ledge of a brow. The **beak is short, thick and black-brown, hooked at its tip
+> like a butcher's hook**, the hook alone of bright bronze, with a second tooth of bronze behind it, and it is open: a dark red gullet. The wings are half shut and thrown back on both sides **like two great axes**, short, broad, blunt at
+> the end, their front edge one single curved blade of beaten bronze, notched and shining; the feathers behind it soot brown and ash, barred. **Both feet are thrown forward in front of the breast, as thick as a child's arms, wrapped in
+> rusty scales, each with three hooks open and one behind**; in the near one is still stuck a torn strip of blue cloth with a button on it. The tail is a short stiff wedge, worn ragged by thorns.
+>
+> What belongs to it alone: **in the feathers of its back stand five or six long black thorns, driven in point outward like nails**, and on one of them, small, hangs a leather glove. There is a scar where its ear should be.
+>
+> It must not look like: the first bird, or a fat version of it; an eagle, a hawk, a falcon or an owl; a parrot, a raven, a turkey; a gryphon, a dragon; a robot; no body and no limb on the thorns, only the glove.
+
+## 9. The bronze bird's other looks
+
+<!-- paint: art_source/gemini/beasts/bronze_bird_looks.png | attach: art_source/gemini/beasts/bronze_bird_design.jpeg | prefix: Create an image, 16:9. | note: three more of the flock's birds in one row -->
+> **Three creatures in one row**, each whole, with much white between them, on a flat pure white background (#FFFFFF) and nothing else: no ground, no shadow, no text, no lines between them. Crisp pixel art exactly as in the first
+> attached picture: the same big square pixels, the same thick near-black outline unbroken all round, the same few flat shades with hard edges, the light from the upper left; all seen exactly from the side, facing right, all of one
+> height.
+>
+> The first attached picture shows **the bronze bird: a lean marsh bird in the air, its long neck folded in an S, its wings thrown up**, finished. These are others of the same kind: **the same size and the same way of standing or moving,
+> so that they fight alike, but nobody may take one for another**: each has its own silhouette, its own dress or feathers, its own face, and one thing that belongs to it alone. Do not paint the attached one again.
+>
+> From left to right:
+>
+> **First, the copper-winged bird** (`bronze_bird_soot`): soot black all over with a dull violet sheen, **its blades of red copper**, and **half of the near wing's are gone**, so that the wing's rim is a gap-toothed comb; the skin of its
+> neck black, the beak shorter and thicker than the others', copper red with a black tip; one leg ends in a stump and it does not seem to mind. The oldest fighter among them, and the ugliest.
+>
+> **Second, the verdigris bird** (`bronze_bird_salt`): bleached by salt: bone-white and pale grey feathers, thin as straw, and **every blade of metal gone pale green**, crusted and streaming with it, the green run down over its breast
+> like tears; **a tall fan of green quills stands up on its head like a cockatoo's**; the neck longest of all, bare and pinkish white, the eye yellow and not red.
+>
+> **Third, the iron-quilled bird** (`bronze_bird_steel`): a russet bird, fox red on the breast and dark brown above, **its blades not bronze but blue-grey iron, narrow and long as knitting needles**, set wide apart, so that the wing
+> looks like a rake; a **thick white ruff round the base of its neck**, like a vulture's collar but clean as snow; a slim straight grey beak, and a tail of only two feathers, as long as the bird itself.
+>
+> It must not look like: three colourings of one drawing; eagles, parrots, peacocks, phoenixes; anything pretty; machines.
+
+## 10. The old one's other looks
+
+<!-- paint: art_source/gemini/beasts/old_bronze_looks.png | attach: art_source/gemini/beasts/old_bronze_design.jpeg | prefix: Create an image, 16:9. | note: three more old ones in one row, standing -->
+> **Three creatures in one row**, each whole, with much white between them, on a flat pure white background (#FFFFFF) and nothing else: no ground, no shadow, no text, no lines between them. Crisp pixel art exactly as in the first
+> attached picture: the same big square pixels, the same thick near-black outline unbroken all round, the same few flat shades with hard edges, the light from the upper left; all seen exactly from the side, facing right, all of one
+> height.
+>
+> The first attached picture shows **the old bronze: a hunched mound of metal scales on two thick legs with a neck like a python**, finished. These are others of the same kind: **the same size and the same way of standing or moving, so
+> that they fight alike, but nobody may take one for another**: each has its own silhouette, its own dress or feathers, its own face, and one thing that belongs to it alone. Do not paint the attached one again.
+>
+> From left to right:
+>
+> **First, old verdigris** (`old_bronze_green`): she has stood in the lake up to her breast for a lifetime: **green from the crown to the water line, and below it black**, the scales grown together under a crust like limescale, **long
+> curtains of dripping weed hanging from both wings to the ground**, three freshwater mussels on her shoulder; her neck thin and white with loose folds, the beak worn down to half its length; one eye shut for good.
+>
+> **Second, old copper** (`old_bronze_black`): the one that was hunted: narrow and high-backed, standing half turned to spring, black scales with **red copper showing raw wherever something tore them**; **six broken spears and a whole
+> boat-hook stand in its back like the spines of a hedgehog**, their shafts grey with age, a rag of a banner still on one; its crown is gone, the head bald and dented; the beak bent a little to one side.
+>
+> **Third, old brass** (`old_bronze_gold`): the one people brought gifts to: the broadest, sitting back on its tail like a merchant on a bench; its scales **rubbed smooth and bright yellow on the breast and the shoulders by a hundred
+> years of hands**, brown everywhere else; round the foot of its neck **a tangle of old offerings: strings of beads, two cow bells, a horseshoe, a child's shoe**; a double crown of quills, all whole; both eyes clear and quite pleased.
+>
+> It must not look like: one bird painted three times; ostriches or turkeys; statues on a plinth; dragons; a treasure; anything about to fly.
+
+## 11. The shrike's other looks
+
+<!-- paint: art_source/gemini/beasts/bronze_shrike_looks.png | attach: art_source/gemini/beasts/bronze_shrike_design.jpeg | prefix: Create an image, 16:9. | note: two more shrikes, side by side, in a dive -->
+> **Two creatures in one row**, each whole, with much white between them, on a flat pure white background (#FFFFFF) and nothing else: no ground, no shadow, no text, no lines between them. Crisp pixel art exactly as in the first attached
+> picture: the same big square pixels, the same thick near-black outline unbroken all round, the same few flat shades with hard edges, the light from the upper left; all seen exactly from the side, facing right, all of one height.
+>
+> The first attached picture shows **the bronze shrike: a bird built like a fist, in a dive, both feet thrown forward**, finished. These are others of the same kind: **the same size and the same way of standing or moving, so that they
+> fight alike, but nobody may take one for another**: each has its own silhouette, its own dress or feathers, its own face, and one thing that belongs to it alone. Do not paint the attached one again.
+>
+> **On the left, the masked shrike** (`bronze_shrike_masked`): pearl grey above and white below, sleek, narrower than the first, every feather in its place, **a band as black as tar across both eyes, from the beak to the back of the
+> head, like a robber's mask**, and out of the black the red eye; the wings' edges of cold blue iron, long and sickle-shaped; the feet clean and grey. It carries no thorns: **round its neck, on a thong, hangs one long polished thorn like
+> a priest's cross**. It is quiet, and enjoys its work.
+>
+> **On the right, the rust shrike** (`bronze_shrike_rust`): big-headed and shaggy, dark red-brown like an old nail, its feathers stiff with it, standing off in clumps; the wings' blades **eaten through by rust, full of holes like lace**;
+> the beak cracked down the middle and bound round, somehow, with wire; the breast stuck all over with burrs; **a whole branch of blackthorn has grown fast in its back and has two white flowers on it**.
+>
+> It must not look like: the first shrike in other colours; eagles, falcons, owls; pirates; anything cute.

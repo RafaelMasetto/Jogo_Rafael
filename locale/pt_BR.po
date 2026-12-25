@@ -24718,3 +24718,352 @@ msgstr "Ovo de bronze"
 
 msgid "Warm, whatever the weather. Something inside it is waiting, and has been for a long time."
 msgstr "Morno, faça o tempo que fizer. Alguma coisa lá dentro está esperando, e há muito tempo."
+
+# Step 41j: the mill-pond, and the looks of the birds.
+msgid "Webbed fists"
+msgstr "Punhos de nadadeira"
+
+msgid "Each as big as a shovel, and as wet."
+msgstr "Cada um do tamanho de uma pá, e molhado como ela."
+
+msgid "Cold hands"
+msgstr "Mãos frias"
+
+msgid "White, swollen and very strong. They only want company."
+msgstr "Brancas, inchadas e muito fortes. Só querem companhia."
+
+msgid "Drowned man"
+msgstr "Afogado"
+
+msgid "Drowned"
+msgstr "Afogados"
+
+msgid "Somebody who went to the mill one evening and did not come home. He knows the way to the water, and wants to show it to you."
+msgstr "Alguém que foi ao moinho uma noite e não voltou para casa. Sabe o caminho até a água, e quer mostrá-lo a você."
+
+msgid "Pond master"
+msgstr "Senhor do açude"
+
+msgid "Pond masters"
+msgstr "Senhores do açude"
+
+msgid "The vodyanoy: a fat old man with a frog's face, weed in his beard and one coat-tail that never stops dripping. The pond is his, and everything that falls into it."
+msgstr "O vodianói: um velho gordo de cara de sapo, com limo na barba e uma aba do casaco que nunca para de pingar. O açude é dele, e tudo o que cai lá dentro."
+
+msgid "The drowned"
+msgstr "Os afogados"
+
+msgid "Copper-winged bird"
+msgstr "Ave de asas de cobre"
+
+msgid "Verdigris bird"
+msgstr "Ave azinhavrada"
+
+msgid "Iron-quilled bird"
+msgstr "Ave de penas de ferro"
+
+msgid "Old verdigris"
+msgstr "Velha azinhavrada"
+
+msgid "Old copper"
+msgstr "Velha de cobre"
+
+msgid "Old brass"
+msgstr "Velha de latão"
+
+msgid "Drowned woman"
+msgstr "Afogada"
+
+msgid "Drowned soldier"
+msgstr "Soldado afogado"
+
+msgid "Drowned carter"
+msgstr "Carroceiro afogado"
+
+msgid "Drowned monk"
+msgstr "Monge afogado"
+
+msgid "Pond master, the catfish"
+msgstr "Senhor do açude, o bagre"
+
+msgid "Pond master, the pike"
+msgstr "Senhor do açude, o lúcio"
+
+msgid "Waterlogged"
+msgstr "Encharcado"
+
+msgid "Clubs, points and arrows sink into it and do a third less. Blades do not: cut it."
+msgstr "Porretes, pontas e flechas afundam nele e causam um terço a menos. Lâminas, não: corte-o."
+
+msgid "Does not let go"
+msgstr "Não solta"
+
+msgid "What it has clutched it keeps, dazed or off balance or not: only its end, or a tile between the two, sets anybody free. Cut it down, or push it off."
+msgstr "O que agarrou não larga, atordoado, desequilibrado ou não: só o fim dele, ou uma casa entre os dois, liberta alguém. Derrube-o, ou empurre-o para longe."
+
+msgid "Never dry"
+msgstr "Nunca seca"
+
+msgid "Every turn it begins with water beside it, a pool or flooded ground, gives it back 6 Health. Get it away from the water, or stand where it wants to be."
+msgstr "Cada turno que começa com água ao lado, um poço ou chão alagado, lhe devolve 6 de Vida. Afaste-o da água, ou ocupe o lugar que ele quer."
+
+msgid "Keeper of the drowned"
+msgstr "Guardião dos afogados"
+
+msgid "The drowned within 6 tiles have +5 to hit while it stands. When it falls they lose 2 AP on each of their next two turns: nobody is telling them what to do."
+msgstr "Os afogados a até 6 casas têm +5 para acertar enquanto ele está de pé. Quando ele cai, perdem 2 PA em cada um dos dois turnos seguintes: ninguém mais lhes diz o que fazer."
+
+msgid "Clout"
+msgstr "Bofetada"
+
+msgid "Drag under"
+msgstr "Puxar para o fundo"
+
+msgid "Under"
+msgstr "Fundo"
+
+msgid "Through the water"
+msgstr "Por dentro da água"
+
+msgid "Dive"
+msgstr "Mergulho"
+
+msgid "Open the sluice"
+msgstr "Abrir a comporta"
+
+msgid "Sluice"
+msgstr "Comporta"
+
+msgid "Clutch"
+msgstr "Agarrar"
+
+msgid "Pull to the water"
+msgstr "Levar para a água"
+
+msgid "Lungful"
+msgstr "Pulmão cheio"
+
+msgid "%s is free again."
+msgstr "%s está livre de novo."
+
+msgid "%s goes under with %s. The water closes, and it is a long time before anybody comes up."
+msgstr "%s afunda com %s. A água se fecha, e demora muito até alguém voltar à tona."
+
+msgid "Half drowned!"
+msgstr "Quase afogou!"
+
+msgid "%s steps into the water as others go down a stair, and comes up somewhere else."
+msgstr "%s entra na água como quem desce uma escada, e sai em outro lugar."
+
+msgid "%s walks %s a little nearer to the water."
+msgstr "%s leva %s um pouco mais para perto da água."
+
+msgid "The water gives %s back %d Health."
+msgstr "A água devolve a %s %d de Vida."
+
+msgid "Flooded: a step onto it costs a second tile's AP, and it counts as water: whoever stands in it or beside it can be dragged under. Flyers pass over it. Drained after round %d."
+msgstr "Alagado: pisar aqui custa os PA de uma segunda casa, e vale como água: quem está nela ou ao lado pode ser puxado para o fundo. Quem voa passa por cima. Escoa depois da rodada %d."
+
+msgid "%s coughs up black water and does nothing else."
+msgstr "%s tosse água preta e não faz mais nada."
+
+msgid "%s is held fast in the hands of %s and cannot move."
+msgstr "%s está preso nas mãos de %s e não pode se mover."
+
+msgid "%s is held fast by two cold hands: no moving until they are gone."
+msgstr "%s está preso por duas mãos frias: sem se mover até que elas sumam."
+
+msgid "Opens the sluice!"
+msgstr "Abre a comporta!"
+
+msgid "%s claps his hands, and the water comes up through the grass."
+msgstr "%s bate palmas, e a água brota no meio do capim."
+
+msgid "Only at someone with water beside them, a pool or flooded ground, at %d%% less to hit: a hit takes them under for %d to %d Health, whatever the armor, and they lose their next turn coughing. Whoever keeps their feet stays dry. Keep away from the water's edge; the undead do not drown."
+msgstr "Só em alguém com água ao lado, um poço ou chão alagado, com %d%% a menos de chance de acertar: se acerta, leva a pessoa para o fundo e tira de %d a %d de Vida, seja qual for a armadura, e ela perde o próximo turno tossindo. Quem se mantém firme fica seco. Fique longe da beira; os mortos-vivos não se afogam."
+
+msgid "From beside one water to beside any other within %d tiles, with no free attack on it. On dry ground it cannot."
+msgstr "Da beira de uma água à beira de qualquer outra a até %d casas, sem sofrer ataque livre. Em chão seco, não consegue."
+
+msgid "Floods every tile within %d of it for three rounds: a step there costs a second tile's AP, and it counts as water, to drag people under and to heal by. Step back out of it, or strike while he stands there."
+msgstr "Alaga todas as casas a até %d dele por três rodadas: pisar ali custa os PA de uma segunda casa, e vale como água, para puxar gente para o fundo e para se curar. Recue para fora, ou bata enquanto ele está ali."
+
+msgid "Two hands that close, for %d%% of the damage: a hit holds the target where they stand until the drowned one is cut down or pushed away. Dazing it does not help."
+msgstr "Duas mãos que se fecham, com %d%% do dano: se acerta, prende o alvo no lugar até que o afogado seja derrubado ou empurrado para longe. Atordoá-lo não adianta."
+
+msgid "Walks whoever it holds a tile nearer to the water, with no roll. Whoever keeps their feet cannot be walked."
+msgstr "Leva quem está segurando uma casa mais para perto da água, sem rolagem. Quem se mantém firme não é levado."
+
+msgid "Coughs what is in its lungs over someone next to it: no damage, but a hit chills them: %d less Initiative and %d AP on their next turn."
+msgstr "Tosse o que tem nos pulmões em alguém ao lado: sem dano, mas se acerta dá um calafrio: %d a menos de Iniciativa e %d PA a menos no próximo turno."
+
+msgid "Half drowned: loses the next turn"
+msgstr "Quase afogou: perde o próximo turno"
+
+msgid "Black mill-pond"
+msgstr "Açude negro"
+
+msgid "Wet purse"
+msgstr "Bolsa molhada"
+
+msgid "The coins are green and there is a small fish in it. The fish is not for sale."
+msgstr "As moedas estão verdes e há um peixinho dentro. O peixe não está à venda."
+
+msgid "Drowned bell"
+msgstr "Sino afogado"
+
+msgid "Off a goat, a sledge or a chapel boat. Shake it, and it takes a moment to remember how."
+msgstr "De uma cabra, de um trenó ou do barco de uma capela. Sacuda, e ele demora um instante para lembrar como se faz."
+
+msgid "Upturned cup"
+msgstr "Copo emborcado"
+
+msgid "A plain clay cup, stopped with wax and kept upside down. Those who know what he keeps under them pay to turn one over."
+msgstr "Um copo de barro simples, tapado com cera e guardado de boca para baixo. Quem sabe o que ele guarda ali embaixo paga para desvirar um."
+
+msgid "Pond master's pipe"
+msgstr "Cachimbo do senhor do açude"
+
+msgid "Black oak and silver, as long as an arm. It draws best in the rain."
+msgstr "Carvalho negro e prata, comprido como um braço. Puxa melhor na chuva."
+
+msgid "Hooked beak"
+msgstr "Bico em gancho"
+
+msgid "Bent at the tip like a butcher's hook, and used as one."
+msgstr "Torto na ponta como gancho de açougueiro, e usado como um."
+
+msgid "White hands"
+msgstr "Mãos brancas"
+
+msgid "Small, cold, and much stronger than they have any right to be."
+msgstr "Pequenas, frias e muito mais fortes do que teriam direito de ser."
+
+msgid "Bronze shrike"
+msgstr "Picanço de bronze"
+
+msgid "Bronze shrikes"
+msgstr "Picanços de bronze"
+
+msgid "The flock's butcher: broad, short-necked, hook-beaked, and stone deaf from its own wings. It hangs what it catches on thorns, for later."
+msgstr "O açougueiro do bando: largo, de pescoço curto e bico em gancho, surdo como uma porta por causa das próprias asas. Pendura nos espinhos o que apanha, para depois."
+
+msgid "Masked shrike"
+msgstr "Picanço mascarado"
+
+msgid "Rust shrike"
+msgstr "Picanço ferrugem"
+
+msgid "Rusalka"
+msgstr "Rusalka"
+
+msgid "Rusalki"
+msgstr "Rusalkas"
+
+msgid "Rusalka, the bride"
+msgstr "Rusalka, a noiva"
+
+msgid "Rusalka of the black water"
+msgstr "Rusalka da água preta"
+
+msgid "A girl who drowned before her wedding and has been combing her hair ever since. She sings, she laughs, and she does not mean well."
+msgstr "Uma moça que se afogou antes do casamento e desde então penteia o cabelo. Canta, ri e não quer o bem de ninguém."
+
+msgid "Wet hair"
+msgstr "Cabelo molhado"
+
+msgid "As long as her hair is wet: with no water beside her, no pool and no flooded ground, blows and shots do her half as much harm again. Drive her onto dry land, or wait for her there."
+msgstr "Enquanto o cabelo estiver molhado: sem água ao lado, nem poço nem chão alagado, golpes e tiros lhe causam metade a mais de dano. Leve-a para terra seca, ou espere por ela lá."
+
+msgid "Nobody strikes her first"
+msgstr "Ninguém bate nela primeiro"
+
+msgid "The first blow or shot of each of her enemies is 20% less sure: the arm does not quite want to. After that it knows better."
+msgstr "O primeiro golpe ou tiro de cada inimigo dela tem 20% menos chance de acertar: o braço não quer muito. Depois disso, já aprendeu."
+
+msgid "Deaf as bronze"
+msgstr "Surdo como o bronze"
+
+msgid "No din startles it, and no clatter gives it heart. It has been standing beside its own wings for too long."
+msgstr "Nenhum estrondo o assusta e nenhum matraquear o anima. Passou tempo demais ao lado das próprias asas."
+
+msgid "Arrows bring it down"
+msgstr "Flechas o derrubam"
+
+msgid "It flies over everything and everybody. But whoever wounds it from afar brings it down: to the end of its next turn no Dive and no Snatch up. Keep an arrow for it."
+msgstr "Voa por cima de tudo e de todos. Mas quem o fere de longe o faz descer: até o fim do próximo turno, sem Mergulhar nem Arrebatar. Guarde uma flecha para ele."
+
+msgid "Snatch up"
+msgstr "Arrebatar"
+
+msgid "Snatch"
+msgstr "Arrebatar"
+
+msgid "Thorn feather"
+msgstr "Pena-espinho"
+
+msgid "Thorn"
+msgstr "Espinho"
+
+msgid "Song over the water"
+msgstr "Canto sobre a água"
+
+msgid "Song"
+msgstr "Canto"
+
+msgid "Comb the water"
+msgstr "Pentear a água"
+
+msgid "Comb"
+msgstr "Pentear"
+
+msgid "Tickle"
+msgstr "Cócegas"
+
+msgid "Sings..."
+msgstr "Canta..."
+
+msgid "%s hears somebody singing over the water, and stays where they are."
+msgstr "%s ouve alguém cantar sobre a água, e fica onde está."
+
+msgid "%s hears somebody singing over the water, and goes to see who it is."
+msgstr "%s ouve alguém cantar sobre a água, e vai ver quem é."
+
+msgid "%s draws the comb through her hair, and the water runs out of it to %s's feet, and round them."
+msgstr "%s passa o pente no cabelo, e a água escorre dele até os pés de %s, e em volta deles."
+
+msgid "Ha! Ha! Ha!"
+msgstr "Ha! Ha! Ha!"
+
+msgid "%s laughs until there is no breath left to laugh with."
+msgstr "%s ri até não ter mais fôlego para rir."
+
+msgid "%s has %s by the collar, and they are in the air."
+msgstr "%s agarrou %s pela gola, e já estão no ar."
+
+msgid "Brought down!"
+msgstr "Derrubado do céu!"
+
+msgid "Brought down by an arrow."
+msgstr "Derrubado por uma flecha."
+
+msgid "Falls on somebody up to %d tiles away, over whoever is between, at %d%% more to hit, with no free attack: a hit leaves them with no defense against the next blow. Brought down by an arrow, it cannot."
+msgstr "Cai sobre alguém a até %d casas, por cima de quem estiver no meio, com %d%% a mais de chance de acertar e sem sofrer ataque livre: se acerta, deixa o alvo sem defesa contra o próximo golpe. Derrubado por uma flecha, não consegue."
+
+msgid "Seizes someone next to it and flies up to %d tiles off with them, away from their friends, and lets go: %d to %d Health, whatever the armor, and off balance. Not those in heavy armor, not a centaur, not whoever keeps their feet. Brought down by an arrow, it cannot."
+msgstr "Agarra alguém ao lado, voa até %d casas para longe dos amigos dele e solta: de %d a %d de Vida, seja qual for a armadura, e desequilibrado. Não leva quem usa armadura pesada, nem centauros, nem quem se mantém firme. Derrubado por uma flecha, não consegue."
+
+msgid "One long feather through a boot, up to %d tiles away, for %d%% of the damage: a hit nails the target to the ground on their next turn."
+msgstr "Uma pena comprida atravessando a bota, a até %d casas, com %d%% do dano: se acerta, prega o alvo no chão no próximo turno."
+
+msgid "Someone within %d tiles keeps their nerve on a Resolve roll, at %d, or walks up to %d tiles toward the nearest water. The fearless do not hear it."
+msgstr "Alguém a até %d casas mantém a calma numa rolagem de Determinação, com %d, ou caminha até %d casas rumo à água mais próxima. Quem não sente medo não a ouve."
+
+msgid "Water to the feet of somebody on dry ground within %d tiles, on their tile and those next to it, for three rounds: slow to walk through, and enough to be dragged under in. Spread out, and step out of it."
+msgstr "Água até os pés de alguém em chão seco a até %d casas, na casa dele e nas vizinhas, por três rodadas: difícil de atravessar, e o bastante para ser puxado para o fundo. Espalhe o grupo, e saia dela."
+
+msgid "No damage: a hit makes the target laugh until it hurts: %d AP off their next turn, and %d more fatigue."
+msgstr "Sem dano: se acerta, faz o alvo rir até doer: %d PA a menos no próximo turno, e %d a mais de fadiga."
+
+msgid "Brought down by an arrow: no Dive and no Snatch up until the end of its next turn"
+msgstr "Derrubado por uma flecha: sem Mergulhar nem Arrebatar até o fim do próximo turno"

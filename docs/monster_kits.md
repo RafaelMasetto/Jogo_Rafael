@@ -221,6 +221,14 @@ Role: the archer in the air. Weak in the hand, never where it was.
 - **Pick the wound**: 4 AP, only at somebody beside it who bleeds or is below half their Health: 80% of the damage, all past the armor. Cooldown 2. *Answer: bind the wounded, or put them behind.*
 - Passives: **Bronze wings** (it flies; wounded by hand it flutters a tile back, once a round), **Startled by a din** (its weakness).
 
+### Bronze shrike (2026-12-25: the third kind; the owner: "much like we have the wolf, warg and direwolf")
+Role: the butcher. Falls on somebody, or carries them off. Where the others fear a din and close steel, it fears arrows: so a flock asks for all three.
+- Plain: **Bite** (4 AP, the hardest of the flying two).
+- **Dive**: 5 AP, up to 5 tiles over everybody, 10% surer; a hit leaves no defense against the next blow. Cooldown 2.
+- **Snatch up**: 5 AP, somebody beside it: up to 3 tiles off, as far as can be from their friends, 4 to 8 Health and off balance. Not heavy armor, not a centaur, not whoever keeps their feet. Cooldown 3.
+- **Thorn feather**: 4 AP, 3 tiles, half the damage: nailed to the ground a turn. Cooldown 3.
+- Passives: **Deaf as bronze** (no din, no clatter), **Arrows bring it down** (it flies; a wound from afar: no Dive and no Snatch up to the end of its next turn).
+
 ### Old bronze (leader)
 Role: too heavy to fly. It holds ground, and the flock's nerve.
 - Plain: **Bite** (4 AP, 2 tiles: a neck like a spear).
@@ -231,13 +239,41 @@ Role: too heavy to fly. It holds ground, and the flock's nerve.
 
 **Make a din** (3 AP, cooldown 2) is open to everybody but beasts with a bird within 3 tiles that does not cower yet. A war cry, a shield bash, a spiked ram, a hog's squeal and an elkhound's bay do the same by the way. Startled: 15% less sure to hit, no Bronze rain, no Take wing, no fluttering, to the end of its next turn.
 
-**Tuned by the runs** (AI on both sides, in a swamp, 4 battles each: few, enough for the direction only; the spiders on the same seeds beside them; won, and how many of the company stood at the end). As first written the flock killed nobody after the first days: out of breath, and silenced eleven times a battle by a din of 4 tiles and 25%.
+**Tuned by the runs** (AI on both sides, in a swamp, 4 battles each: few, enough for the direction only; won, and how many of the company stood at the end). Twice made harder: at first the flock was out of breath and silenced eleven times a battle, and the late ones hurt nobody. The fights are long, 17 to 21 rounds, for the birds keep away.
 
-| Company | Flock, first | Flock, now | Spiders |
+| Company | Birds | The drowned | Spiders, the same seeds |
 |---|---|---|---|
-| new, 5 (strength 1) | not kept | 3 of 4, 2.5 | 4 of 4, 3.2 |
-| middle, 8 (strength 3) | 4 of 4, 8.0 | 4 of 4, 7.5 | 4 of 4, 6.8 |
-| late, 10 (strength 5) | 4 of 4, 10.0 | 4 of 4, 8.5 | 4 of 4, 7.2 |
+| new, 5 (strength 1) | 3 of 4, 2.5 | 4 of 4, 2.8 | 4 of 4, 3.2 |
+| middle, 8 (strength 3) | 4 of 4, 5.8 | 4 of 4, 6.8 | 4 of 4, 6.8 |
+| late, 10 (strength 5) | 3 of 4, 6.2 | 4 of 4, 8.5 | 4 of 4, 7.2 |
+
+## The mill-pond (step 41j)
+
+*The vodyanoy, who keeps a pond and everybody who fell into it. **The answer is dry ground**: all three want people beside water, and are less without it. "Water" is a pool or flooded ground, on the tile or next to it (`Mechanics.by_water`).*
+
+### Drowned
+Role: slow hands. They hold, and walk whom they hold. Undead: no fear, no bleeding, no poison.
+- Plain: **Clout** (4 AP).
+- **Clutch**: half the damage; held until it is cut down or pushed a tile away. Cooldown 2.
+- **Pull to the water**: 4 AP, whom it holds, a tile nearer to the water, no roll. *Answer: whoever keeps their feet; a friend with a blade.*
+- **Lungful**: 3 AP, a chill: less Initiative and AP next turn. Cooldown 3.
+- Passives: **Waterlogged** (blunt blows, points and arrows a third less: cut it), **Does not let go** (dazed or off balance, it still holds).
+
+### Rusalka
+Role: she brings people to the water, or the water to them. Weak in the hand.
+- Plain: **Clout**.
+- **Song over the water**: 4 AP, 6 tiles: a Resolve roll at -10, or up to 3 tiles toward the water. Cooldown 2. *Answer: Resolve; the fearless do not hear it.*
+- **Comb the water**: 4 AP, 5 tiles, somebody dry: their tile and those next to it flooded for three rounds. Cooldown 3. *Answer: spread out, step out.*
+- **Tickle**: 4 AP, a hit costs 3 AP and 15 breath. Cooldown 2.
+- Passives: **Wet hair** (away from water she takes half as much again), **Nobody strikes her first** (each enemy's first blow or shot 20% less sure).
+
+### Pond master (leader)
+Role: the water itself.
+- Plain: **Clout** (heavy).
+- **Drag under**: 5 AP, somebody beside him with water beside them: 6 to 10 Health whatever the armor, and their next turn gone. Cooldown 3.
+- **Through the water**: 3 AP, from beside one water to beside any other within 8 tiles. Cooldown 2.
+- **Open the sluice**: 4 AP, the tiles within 2 of him flooded for three rounds. Cooldown 4.
+- Passives: **Never dry** (6 Health back each turn begun beside water), **Keeper of the drowned** (the drowned within 6: +5 to hit; when he falls, 2 AP less for two turns).
 
 ## The armed peoples: undead, orcs and goblins
 

@@ -296,7 +296,7 @@ static func field_set(kind: String, faction: String = "") -> String:
 
 ## Step 29: a lair whose leavings are not drawn yet borrows another's (the gold-ant hill the wolf den's bones, the dead
 ## gold-diggers' and their camels') until PixelLab draws its own set.
-const BORROWED_LAIR_SETS := {"ants": "lair_wolves", "birds": "lair_wolves"}
+const BORROWED_LAIR_SETS := {"ants": "lair_wolves", "birds": "lair_wolves", "drowned": "lair_undead"}
 
 
 ## Scatters the pieces over this field, from "seed" alone (same seed, same pieces): road pieces along the road,
@@ -596,6 +596,13 @@ func _draw_ground() -> void:
 				draw_line(foot + Vector2(-3, 1), foot + Vector2(4, 1), Color(0.08, 0.05, 0.03, 0.55), 2.0)
 				draw_colored_polygon(PackedVector2Array([foot, foot.lerp(tip, 0.45) + wide, tip, foot.lerp(tip, 0.45) - wide]), Color(0.62, 0.38, 0.13))
 				draw_line(foot, tip, Color(0.98, 0.8, 0.45), 1.3)
+		elif ground[c]["kind"] == "flood":  # step 41j: thin black water with the grass standing in it
+			draw_rect(r.grow(2), Color(0.09, 0.15, 0.17, 0.62))
+			for p in [Vector3(-12, -9, 16), Vector3(6, -2, 20), Vector3(-6, 9, 18), Vector3(12, 14, 10)]:
+				draw_line(mid + Vector2(p.x - p.z / 2.0, p.y), mid + Vector2(p.x + p.z / 2.0, p.y), Color(0.55, 0.72, 0.74, 0.6), 2.0)
+			for p in [Vector2(-17, 3), Vector2(1, -13), Vector2(15, 6)]:
+				draw_line(mid + p, mid + p + Vector2(2, -7), Color(0.3, 0.42, 0.16, 0.95), 2.0)
+				draw_line(mid + p + Vector2(3, 0), mid + p + Vector2(6, -5), Color(0.36, 0.48, 0.2, 0.95), 2.0)
 		elif ground[c]["kind"] == "filth":
 			draw_set_transform(mid, 0.0, Vector2(1.0, 0.7))
 			for p in [Vector3(-9, 4, 11), Vector3(8, 9, 9), Vector3(4, -9, 10), Vector3(-6, -14, 6)]:

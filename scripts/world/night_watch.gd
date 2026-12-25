@@ -104,7 +104,7 @@ static func text(state: String, watch: Array, faction: String) -> String:
 	if watch.is_empty():
 		return Loc.t("A dog barks somewhere, and the company is on its feet before they come.")
 	var who: String = watch[0].display_name
-	if faction == "undead":
+	if faction == "undead" or faction == "drowned":
 		return Loc.t("%s smells the cold earth before seeing them, and kicks everybody awake. The fire goes out under a boot, and the company stands ready in the dark.") % who
 	return Loc.t("%s hears a twig where nobody should be walking, and kicks everybody awake. The fire goes out under a boot, and the company stands ready in the dark.") % who
 

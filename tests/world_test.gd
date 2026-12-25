@@ -808,7 +808,7 @@ func _test_goods() -> void:
 	for thing in Goods.GOODS.keys() + Goods.RAW.keys() + Goods.VALUABLES.keys():
 		var icon := Goods.icon(thing)
 		_check(icon != null and not Goods.tip(thing).contains("%"), "%s has an icon and a whole tooltip" % thing)
-		_check(Goods.icon_texture(thing) != null or str(Goods.VALUABLES.get(thing, {}).get("faction", "")) == "birds", "%s has its painted icon" % thing)  # (step 41i: the birds' four wait for bronze_birds_prompts.md)
+		_check(Goods.icon_texture(thing) != null or str(Goods.VALUABLES.get(thing, {}).get("faction", "")) in ["birds", "drowned"], "%s has its painted icon" % thing)  # (step 41i: the birds' four wait for bronze_birds_prompts.md)
 		icon.free()
 	Game.world = kept["world"]
 	Game.gold = kept["gold"]
@@ -2158,7 +2158,7 @@ func _test_place_pictures() -> void:
 	for id in Facilities.kinds_open():
 		_check(names.has("place_" + id) or id == "church", "the %s has its picture" % id)
 		_check(TownPages.icon(id) != null, "and its icon")
-	_check(names.size() == 80, "80 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
+	_check(names.size() == 82, "82 place pictures in all, as the prompts list (%d)" % names.size())  # step 26: the boars' two; 29 the ants'
 	var painted := 0
 	for file in DirAccess.get_files_at(PlacePictures.DIR):
 		if not file.ends_with(".jpg"):
@@ -2170,7 +2170,7 @@ func _test_place_pictures() -> void:
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
 	# Step 29: the gold ants' two are prompted (places_prompts.md), not painted yet; their windows show no picture meanwhile.
-	var unpainted := (["encounter_ants", "lair_ant_hill", "encounter_birds", "lair_bronze_roost"]).filter(func(p): return PlacePictures.path(p) == "")
+	var unpainted := (["encounter_ants", "lair_ant_hill", "encounter_birds", "lair_bronze_roost", "encounter_drowned", "lair_mill_pond"]).filter(func(p): return PlacePictures.path(p) == "")
 	_check(painted + unpainted.size() == names.size(), "every place has its painted picture (%d of %d; waiting: %s)" % [painted, names.size(), unpainted])
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0

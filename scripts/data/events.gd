@@ -1757,7 +1757,7 @@ const EVENTS := {
 			]},
 			{"text": "Tell him whose parlour it is now.", "outcomes": [
 				{"text": "He sighs, as over a glass somebody has broken, and is not there any more. The puddle is, and it spreads. He does not trouble himself with such things. He has people for that, everybody who ever went under here.",
-					"effects": [["fight", ["draugr", "skeleton", "skeleton", "skeleton", "skeleton_archer"], "undead"]]},
+					"effects": [["fight", ["drowned_man", "drowned_man", "drowned_man", "drowned_man"], "drowned"]]},
 			]},
 		],
 	},

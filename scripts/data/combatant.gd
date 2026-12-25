@@ -234,6 +234,9 @@ static func create(new_kit_id: String, rng: RandomNumberGenerator, is_enemy: boo
 	if not m.is_beast() and not m.is_object():
 		m.arm_second_hand(c, growth)  # step 18h
 		m.learn_as_kit(growth)
+	for t in c.get("traits", []):  # step 41j: a kit's own, besides its race's (the drowned are undead)
+		if not m.traits.has(t):
+			m.traits.append(t)
 	m.hp = m.max_hp
 	m.hair_color = Color(_pick(r.get("hair", GameData.HAIR_COLORS), rng))
 	_give_name(m, r, is_enemy, str(c["title"]), rng)
@@ -574,7 +577,7 @@ func _apply_trait_stats() -> void:
 
 ## The winged fly if their body armor is light (gambeson, leather or none).
 func can_fly() -> bool:
-	if has_skill("on_the_wing") or has_skill("bronze_wings"):
+	if has_skill("on_the_wing") or has_skill("bronze_wings") or has_skill("arrows_bring_it_down"):
 		return true  # step 43f: an eagle; 41i: a bronze bird
 	if at_their_heel().any(func(p): return p.kit_id != "hunting_eagle"):
 		return false  # step 43a: not with a dog on the leash (step 43f: an eagle flies along)

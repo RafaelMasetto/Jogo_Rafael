@@ -59,7 +59,7 @@ const EARLY_EASY_TIERS := [0, 0, 1]
 const STAGE_BAND_TIERS := [[0, 1, 1, 2], [1, 2, 2, 3], [2, 3, 3, 4, 4, 5]]
 ## Step 23g: the day each faction's warbands start to roam (their lairs keep their garrisons till then, send no band out and
 ## take no contract against them); every faction from Hard times on, whether they come by the days or by Glory.
-const FACTION_OPEN_DAYS := {"bandits": 0.0, "wolves": 0.0, "boars": 0.0, "spiders": 6.0, "ants": 6.0, "birds": 6.0, "goblins": 12.0, "undead": 18.0, "orcs": 24.0}
+const FACTION_OPEN_DAYS := {"bandits": 0.0, "wolves": 0.0, "boars": 0.0, "spiders": 6.0, "ants": 6.0, "birds": 6.0, "drowned": 12.0, "goblins": 12.0, "undead": 18.0, "orcs": 24.0}
 ## The warbands roaming when the world is made: rabble and small packs (step 23g; were up to Strong).
 const START_BAND_TIERS := [0, 0, 0, 0, 1, 1, 1]
 ## How many tiers a lair's garrison has grown over its kind's own in each stage.
@@ -588,11 +588,12 @@ func update_spawns(time_days: float, rng: RandomNumberGenerator, glory := 0) -> 
 		spawn_party(rng, mini(tier, lair.tier - 1), lair.faction(), lair, time_days)
 	if time_days >= next_lair_day:
 		next_lair_day = time_days + rng.randf_range(8.0, 14.0)
-		if lairs.size() < lair_target():
+		if lairs.filter(func(l): return Lair.KIND_ORDER.has(l.kind)).size() < lair_target():  # (the roost and the mill-pond come on top)
 			var kind: String = Lair.KIND_ORDER[rng.randi() % Lair.KIND_ORDER.size()]
 			add_lair(rng, kind, LAIR_PLAYER_GAP + 6.0)
-		if absi(hash([floori(time_days), "roost"])) % 4 == 0:
-			add_roost(LAIR_PLAYER_GAP + 6.0, floori(time_days))  # step 41i: another flock finds the empty nests
+		for special in [Lair.ROOST, Lair.POND]:  # step 41i: another flock finds the empty nests; 41j: another master the pond
+			if absi(hash([floori(time_days), "roost" if special == Lair.ROOST else special])) % 4 == 0:
+				add_special(special, LAIR_PLAYER_GAP + 6.0, floori(time_days))
 	if time_days < next_spawn_day:
 		return
 	next_spawn_day = time_days + 2.5
@@ -696,32 +697,41 @@ func _place_lairs(rng: RandomNumberGenerator) -> void:
 	for i in target:
 		var kind: String = kinds[i] if i < kinds.size() else kinds[rng.randi() % kinds.size()]
 		add_lair(rng, kind, LAIR_PLAYER_GAP)
-	add_roost(LAIR_PLAYER_GAP, 0)
+	add_special(Lair.ROOST, LAIR_PLAYER_GAP, 0)
+	add_special(Lair.POND, LAIR_PLAYER_GAP, 0)
 
 
-## Step 41i: the bronze birds' roost, in a world with a swamp to put it in and none yet: over the lairs it would have anyway, with dice of its own, so that
-## nothing else in the world moves for it. "salt": the day, for one that comes back.
-func add_roost(player_gap: float, salt: int) -> Lair:
-	if lairs.any(func(l): return l.kind == Lair.ROOST):
+## Where a special lair may stand: the bronze birds' roost in a swamp (step 41i), a mill-pond on dry land beside a river or a lake (41j).
+func fits_special(kind: String, c: Vector2i) -> bool:
+	if kind == Lair.ROOST:
+		return terrain_at(c) == Terrain.SWAMP
+	return terrain_at(c) != Terrain.SWAMP and [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(func(d): \
+		return Rect2i(0, 0, width, height).has_point(c + d) and (river.has(c + d) or terrain_at(c + d) == Terrain.WATER))
+
+
+## Steps 41i and 41j: a lair of a kind there is one of in a world, where there is a place for it (fits_special) and none yet: over the lairs it would have anyway, with
+## dice of its own, so that nothing else in the world moves for it. "salt": the day, for one that comes back.
+func add_special(kind: String, player_gap: float, salt: int) -> Lair:
+	if lairs.any(func(l): return l.kind == kind):
 		return null
 	var dice := RandomNumberGenerator.new()
-	dice.seed = hash([settings.world_seed, width, height, towns[0].cell, "roost", salt])
-	var info: Dictionary = Lair.KINDS[Lair.ROOST]
+	dice.seed = hash([settings.world_seed, width, height, towns[0].cell, "roost" if kind == Lair.ROOST else kind, salt])
+	var info: Dictionary = Lair.KINDS[kind]
 	var best := Vector2i(-1, -1)
 	var best_score := 0.0
 	for y in range(2, height - 2):
 		for x in range(2, width - 2):
 			var c := Vector2i(x, y)
-			if terrain_at(c) != Terrain.SWAMP or not is_walkable(c) or river.has(c) or road.has(c) or track.has(c) or Vector2(c).distance_to(player_pos / TILE) < player_gap \
+			if not fits_special(kind, c) or not is_walkable(c) or river.has(c) or road.has(c) or track.has(c) or Vector2(c).distance_to(player_pos / TILE) < player_gap \
 					or towns.any(func(t): return Vector2(c).distance_to(Vector2(t.cell)) < LAIR_SETTLEMENT_GAP) or lairs.any(func(l): return Vector2(c).distance_to(Vector2(l.cell)) < LAIR_GAP):
 				continue
-			var score := float(info["regions"].get(region_at(c), 1.0)) * dice.randf_range(0.6, 1.4)
+			var score := float(info["regions"].get(region_at(c), 1.0)) * float(info["climate"].get(climate_at(c), 1.0)) * dice.randf_range(0.6, 1.4)
 			if score > best_score and not astar.get_id_path(towns[0].cell, c).is_empty():
 				best_score = score
 				best = c
 	if best.x < 0:
 		return null
-	var lair := Lair.create(next_lair_id, Lair.ROOST, best, dice)
+	var lair := Lair.create(next_lair_id, kind, best, dice)
 	lair.set_size(BandSize.roll(_size_dice(dice, lair.id), lair.fight_tier(), lair.garrison.size(), _far_from_start(best), true))
 	next_lair_id += 1
 	lairs.append(lair)

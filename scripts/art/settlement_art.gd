@@ -43,7 +43,7 @@ const LAIR_ROWS := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow",
 ## Which of a kind's two stands in a swamp: the sunken chapel, the web in the dead tree, the wallow.
 const LAIR_IN_BOG := {"undead_barrow": 1, "spider_nest": 0, "boar_wallow": 0}
 ## Step 41i: a kind with no pictures of its own yet stands in another's (the bronze birds roost on the sunken chapel, until lairs_c is painted).
-const LAIR_BORROWS := {"bronze_roost": "undead_barrow"}
+const LAIR_BORROWS := {"bronze_roost": "undead_barrow", "mill_pond": "boar_wallow"}
 
 ## The attachments' sheets, in the order they are painted. One with no picture of its own yet shows its ware's ordinary one (attachments_a).
 const ATTACHMENTS := {

@@ -64,6 +64,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _pack_start(unit)  # step 38c
 	await _web_start(unit)  # step 38d
 	await _flock_start(unit)  # step 41i
+	await _pond_start(unit)  # step 41j
 	await _tusk_start(unit)  # step 38e
 	await _grave_start(unit)  # step 38f
 	await _orc_start(unit)  # step 38g
@@ -286,6 +287,55 @@ func _web_start(unit: BattleUnit) -> void:
 		var front := silk_pick(unit)
 		if front != Battle.NO_CELL:
 			await battle.use_ability(unit, "silk_the_ground", null, front)
+
+
+## Step 41j, the pond before it fights. A master floods the ground when somebody beside him stands dry; badly hurt with two at him, or with nobody to strike, he goes through
+## the water: away, or to where somebody can be dragged under. One of the drowned walks whom it holds to the water.
+func _pond_start(unit: BattleUnit) -> void:
+	if unit.is_fleeing() or Game.debug_plain_ai or GameData.kin_of(unit.data.kit_id) != "drowned":
+		return
+	if battle.can_use_ability(unit, "pull_to_the_water"):
+		await battle.use_ability(unit, "pull_to_the_water", battle.ability_targets(unit, "pull_to_the_water")[0])
+	if not unit.is_alive() or not battle.units.has(unit):
+		return
+	if battle.can_use_ability(unit, "comb_the_water"):  # a rusalka: to whoever has one of her side at them, and the most others round them
+		var dry := battle.ability_targets(unit, "comb_the_water").filter(func(e): return not e.data.has_trait("undead"))
+		if not dry.is_empty():
+			var worth := func(e: BattleUnit) -> Array:
+				var cells := battle.area_cells(e.cell)
+				return [-battle.known_enemies(unit).filter(func(o): return cells.has(o.cell)).size() - 2 * _adjacent_enemies(e, e.cell), e.number]
+			dry.sort_custom(func(x, y): return worth.call(x) < worth.call(y))
+			await battle.use_ability(unit, "comb_the_water", dry[0])
+	var beside := _adjacent_enemies(unit, unit.cell)
+	if battle.can_use_ability(unit, "open_the_sluice") and battle.known_enemies(unit).any(func(e): \
+			return BattleGrid.manhattan(e.cell, unit.cell) <= GameData.SLUICE_REACH and not battle.mech.by_water(e.cell) and not e.data.has_trait("undead")):
+		await battle.use_ability(unit, "open_the_sluice")
+	if battle.can_use_ability(unit, "through_the_water") and (beside == 0 or beside >= 2 and unit.data.hp * 5 < unit.data.max_hp * 2):
+		var to := swim_pick(unit, beside == 0)
+		if to != Battle.NO_CELL:
+			await battle.use_ability(unit, "through_the_water", null, to)
+
+
+## Where a pond master comes up: "hunting", beside the one worst off of those who can be dragged under, with the fewest others round it; else the farthest from everybody.
+func swim_pick(unit: BattleUnit, hunting: bool) -> Vector2i:
+	var foes := battle.known_enemies(unit).filter(func(e): return e.is_alive() and not e.is_fleeing() and not e.data.is_object())
+	var best := Battle.NO_CELL
+	var best_key := []
+	for c in battle.mech.swim_cells(unit):
+		var key: Array
+		if hunting:
+			var prey := foes.filter(func(e): return BattleGrid.manhattan(e.cell, c) == 1 and battle.mech.can_drown(e))
+			if prey.is_empty():
+				continue
+			key = [prey.map(func(e): return e.data.hp).min() + 8 * (_adjacent_enemies(unit, c) - 1), c.x, c.y]
+		else:
+			if foes.is_empty() or _adjacent_enemies(unit, c) > 0:
+				continue
+			key = [-foes.map(func(e): return BattleGrid.manhattan(e.cell, c)).min(), c.x, c.y]
+		if best == Battle.NO_CELL or key < best_key:
+			best = c
+			best_key = key
+	return best
 
 
 ## Step 41i, the bronze birds before they fight, and whoever fights them. An old one clatters for two birds or more with somebody to shoot at, or one that cowers; it fouls the
@@ -900,6 +950,21 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		return 0.0 if target.rooted or target.is_fleeing() or target.data.weapon()["ranged"] or _adjacent_enemies(target, target.cell) > 0 else 5.0
 	if id == "mark_for_the_brood":
 		return 0.0  # step 38b: _brood_start's
+	if id == "snatch_up":  # step 41i: out of their line, and a fall
+		return battle.hit_chance(unit, target, unit.cell, Battle.NO_CELL, false, id) / 100.0 * (0.1 if battle.immovable(target) else 1.0) \
+			* ((GameData.SNATCH_DAMAGE.x + GameData.SNATCH_DAMAGE.y) / 2.0 + battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE + 1.5 * battle.mates_beside(target).size())
+	if id == "song_over_the_water":  # step 41j
+		return (1.0 - battle.morale_chance(target, GameData.SONG_NERVE) / 100.0) * (4.0 + 1.5 * battle.mates_beside(target).size())
+	if id == "tickle":
+		return battle.hit_chance(unit, target, unit.cell, Battle.NO_CELL, false, id) / 100.0 * (GameData.TICKLE_AP * AP_DENIED_VALUE + 2.0)
+	if id == "pull_to_the_water" or id == "comb_the_water":
+		return 0.0  # step 41j: _pond_start's
+	if id == "drag_under":
+		var under := (GameData.DROWN_DAMAGE.x + GameData.DROWN_DAMAGE.y) / 2.0
+		return battle.hit_chance(unit, target, unit.cell, Battle.NO_CELL, false, id) / 100.0 * (0.1 if battle.immovable(target) else 1.0) \
+			* (under + target.data.max_ap * AP_DENIED_VALUE * 0.6 + (12.0 if under >= target.data.hp else 0.0))
+	if id == "lungful":
+		return battle.hit_chance(unit, target, unit.cell, Battle.NO_CELL, false, id) / 100.0 * GameData.COLD_AP * AP_DENIED_VALUE
 	if id == "acid_spatter" or id == "bronze_rain":
 		return 0.0  # step 38d: _web_start's; step 41i: _flock_start's
 	if id == "reel_in":  # step 38d: out of his line, toward its fangs

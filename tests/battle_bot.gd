@@ -17,7 +17,7 @@ const BATTLES := {
 	"ants": {"debug_enemy_faction": "ants", "debug_enemy_tier": 3, "debug_company_level": 6, "debug_company_gear": 2, "debug_battle_climate": "desert"},
 	"ambushed": {"debug_enemy_faction": "goblins", "debug_enemy_tier": 1, "debug_ambush": true, "debug_battle_terrain": "forest"},
 	"laid": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 1, "debug_laid": true, "debug_battle_terrain": "forest"},
-	"bridge": {"debug_chudo": 1, "debug_company_size": 12, "debug_company_level": 8, "debug_company_gear": 3},  # step 46a
+	"bridge": {"debug_chudo": 3, "debug_company_size": 12, "debug_company_level": 8, "debug_company_gear": 3},  # step 46a; 46c: the third night, half of them asleep
 	"asleep": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 1, "debug_camp": "asleep", "debug_battle_hour": 23, "debug_battle_terrain": "forest"},
 	"lair": {"debug_enemy_faction": "undead", "debug_enemy_tier": 1, "debug_camp": "lair", "debug_battle_hour": 23, "debug_battle_terrain": "lair"},
 	"allies": {"debug_enemy_faction": "bandits", "debug_enemy_tier": 2, "debug_allies": ["militia", "militia", "militia_archer"], "debug_vip": true},

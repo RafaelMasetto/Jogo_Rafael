@@ -53,6 +53,7 @@ func _ready() -> void:
 	await _test_ambushed()
 	await _test_camp_at_night()
 	await _test_bridge()  # step 46a
+	await _test_hut()  # step 46a
 	await _test_placing()
 	_check(is_equal_approx(Engine.time_scale, 8.0) and is_equal_approx(BattleUnit.time_factor, 1.0),
 		"the battle over, the speed it began with comes back (%.1f)" % Engine.time_scale)
@@ -1002,6 +1003,64 @@ func _test_bridge() -> void:
 	while not br.crossed and br.front > 0:
 		await br.heave()
 	_check(br.crossed and br.front == BattleBridge.RIVER.x - 1, "bridge: on the bank, and the night is lost")
+	b.queue_free()
+	await get_tree().process_frame
+	Game.debug_chudo = 0
+	Game.debug_company_size = 0
+
+
+## Step 46c: the third night: half the company asleep before the hut, no noise wakes them, something thrown does (one, two more, everybody; one thing a round), or a
+## hand on the shoulder; what a night leaves behind it.
+func _test_hut() -> void:
+	Game.debug_chudo = 3
+	Game.debug_company_size = 13
+	Game.debug_seed = 4
+	Game.autoplay_rounds = 0
+	_battle = BATTLE_SCENE.instantiate()
+	add_child(_battle)
+	var b := _battle
+	var br := b.bridge
+	_check(b.camp is BattleHut and br.head_count() == 12 and br.front == BattleBridge.START + BattleBridge.FARTHER, "hut: twelve heads, and farther off than the other nights")
+	_check(b.grid.solid(Vector2i(br.front + 3, 8)) and b.grid.is_walkable(Vector2i(BattleBridge.START, 8)) and BattleHut.cells().all(func(c): return not b.grid.is_walkable(c)), "hut: the body and the hut are where they are")
+	var hut: BattleHut = b.camp
+	var ours := b.units.filter(func(u): return u.is_company())
+	var beds := hut.sleepers()
+	_check(ours.size() == 13 and beds.size() == 6, "hut: six of thirteen asleep (%d)" % beds.size())
+	_check(beds.all(func(u): return not beds.any(func(o): return BattleGrid.manhattan(o.cell, u.cell) == 1)), "hut: none within reach of another")
+	_check(b.tile_tip(BattleHut.HUT.position, 0).contains("Asleep before it: 6"), "hut: it says who sleeps before it")
+	_check(await _wait_for_turn(), "hut: the player's turn comes")
+	var up: BattleUnit = ours.filter(func(u): return not u.asleep)[0]
+	hut.noise()
+	_check(hut.sleepers().size() == 6, "hut: the fight does not wake them")
+	_check(b.actions_of(up).has("throw_at_the_hut") and b.action_desc(up, "throw_at_the_hut").contains(hut.next_awake()[0].data.display_name), "hut: something to throw, and it says whom it wakes")
+	hut.throw_at(up)
+	_check(hut.sleepers().size() == 5 and hut.down().size() == 6 and not b.actions_of(up).has("throw_at_the_hut"), "hut: the first wakes one, who is getting up; one thing a round")
+	_place(up, beds.filter(func(u): return u.asleep)[0].cell + Vector2i.UP)
+	hut.heard(up)
+	var by_din := 5 - hut.sleepers().size()
+	_check(by_din >= 1, "hut: a din close by wakes those near it")
+	for u in ours.filter(func(o): return o.groggy and beds.has(o)):
+		u.groggy = false
+		u.set_asleep(true)
+	b.round_number += 1
+	hut.throw_at(up)
+	_check(hut.sleepers().size() == 4, "hut: the second wakes two more")
+	b.round_number += 1
+	hut.throw_at(up)
+	_check(hut.sleepers().is_empty() and hut.thrown == 3 and not hut.can_throw(up), "hut: the boot wakes everybody")
+	hut.all_up()
+	_check(hut.down().is_empty(), "hut: on their feet with the new round")
+	# With nobody else on their feet, the quiet wakes them.
+	beds[0].set_asleep(true)
+	hut.all_up()
+	_check(beds[0].asleep, "hut: they sleep on while somebody stands")
+	for u in ours:
+		u.set_asleep(true)
+	hut.all_up()
+	_check(hut.down().is_empty(), "hut: ... and wake when nobody does")
+	_check(BattleBridge.after_night(1, 0, true) == {"night": 2, "lost": 0, "burned": false, "over": ""} and BattleBridge.after_night(3, 1, true)["over"] == "won", "hut: a night held, and the next has more heads; the third is the last")
+	_check(BattleBridge.after_night(2, 0, false) == {"night": 2, "lost": 1, "burned": true, "over": ""} and BattleBridge.after_night(2, 2, false)["over"] == "gone", "hut: a night lost: the village burns, and it comes again with as many; three lost, and there is nothing left")
+	_check([1, 2, 3].all(func(n): return br.farewell(true)["body"] != "") and br.farewell(false)["title"] != br.farewell(true)["title"], "hut: the end window has its words")
 	b.queue_free()
 	await get_tree().process_frame
 	Game.debug_chudo = 0

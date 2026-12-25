@@ -25404,3 +25404,75 @@ msgstr "Queimar"
 
 msgid "Brush"
 msgstr "Varrer"
+
+msgid "The others are asleep before the hut, two nights' worth. Calling them does nothing. Throw something."
+msgstr "Os outros dormem diante da cabana, com o sono de duas noites. Chamar não adianta. Atirem alguma coisa."
+
+msgid "The hut by the bridge. Nobody can stand here."
+msgstr "A cabana junto à ponte. Ninguém pode ficar aqui."
+
+msgid "Asleep before it: %d. The fight does not wake them. Something thrown at the hut does, or a hand on the shoulder, smelling salts, a din within %d tiles, a war horn."
+msgstr "Dormindo diante dela: %d. A luta não os acorda. Alguma coisa atirada na cabana acorda, ou uma mão no ombro, sais, um estrondo a até %d casas, uma trompa de guerra."
+
+msgid "Wakes one of their own beside them, who gets up and acts next."
+msgstr "Acorda um dos seus ao lado, que se levanta e age em seguida."
+
+msgid "From anywhere, one thing a round, whoever throws it. The first thing thrown at the hut wakes one of the sleepers, the second two more, the third brings it down and wakes everybody. Whoever wakes gets up and is in the fight from the next round."
+msgstr "De qualquer lugar, uma coisa por rodada, não importa quem atire. A primeira coisa atirada na cabana acorda um dos que dormem, a segunda mais dois, a terceira derruba a cabana e acorda todos. Quem acorda se levanta e entra na luta na rodada seguinte."
+
+msgid "Thrown so far: %d. The next wakes: %s."
+msgstr "Atiradas até agora: %d. A próxima acorda: %s."
+
+msgid "The bridge is held"
+msgstr "A ponte resistiu"
+
+msgid "Six heads went into the river, one after another, and the rest of it after them. By cockcrow there is only the smell. The village sleeps; nobody there will ever know how near it was."
+msgstr "Seis cabeças foram para o rio, uma atrás da outra, e o resto atrás delas. Quando o galo canta, só ficou o cheiro. A aldeia dorme; ninguém ali vai saber como foi por pouco."
+
+msgid "Nine heads this time, and a hand. Whatever sends them has counted yours. Nobody says aloud what comes after six and nine."
+msgstr "Nove cabeças desta vez, e uma mão. Quem quer que as mande já contou as de vocês. Ninguém diz em voz alta o que vem depois de seis e nove."
+
+msgid "Twelve heads. The bridge is quiet, and the river burns lower than it did. Somebody goes to look for a boot."
+msgstr "Doze cabeças. A ponte está quieta, e o rio arde mais baixo do que antes. Alguém vai procurar uma bota."
+
+msgid "It is over the bridge"
+msgstr "Ele atravessou a ponte"
+
+msgid "Behind you the sky over the village goes red. At cockcrow it comes back the way it went, slowly, full, and does not look at anybody. Tomorrow night it will come again, with as many heads."
+msgstr "Atrás de vocês, o céu sobre a aldeia fica vermelho. Quando o galo canta, ele volta por onde veio, devagar, farto, sem olhar para ninguém. Amanhã à noite virá de novo, com outras tantas cabeças."
+
+msgid "It is the quiet that wakes them. Nobody is left on the bridge."
+msgstr "É o silêncio que os acorda. Não sobrou ninguém na ponte."
+
+msgid "Huh?"
+msgstr "Hã?"
+
+msgid "%s throws a mitten at the hut. It takes the door off its hinges. Somebody sits up."
+msgstr "%s atira uma luva na cabana. Ela arranca a porta das dobradiças. Alguém se senta."
+
+msgid "%s throws a cap at the hut. Half the roof comes down."
+msgstr "%s atira um gorro na cabana. Metade do telhado vem abaixo."
+
+msgid "%s pulls off a boot and throws it. The hut comes down, all of it, and everybody is awake."
+msgstr "%s arranca uma bota e a atira. A cabana vem abaixo, inteira, e todos estão acordados."
+
+msgid "Fought at night, by the light of the burning river: everyone sees as far as their Sight."
+msgstr "Travada à noite, à luz do rio em chamas: todos enxergam até onde vai a sua Visão."
+
+msgid "Asleep: no defense at all; the fight does not wake them, something thrown at the hut does, or somebody beside them"
+msgstr "Dormindo: sem defesa nenhuma; a luta não os acorda, alguma coisa atirada na cabana sim, ou alguém ao lado"
+
+msgid "Getting up: no defense yet; in the fight from the next round, or at once if somebody beside them shakes them awake"
+msgstr "Levantando-se: ainda sem defesa; na luta a partir da próxima rodada, ou na hora, se alguém ao lado os sacudir"
+
+msgid "Throw something at the hut"
+msgstr "Atirar algo na cabana"
+
+msgid "Hut"
+msgstr "Cabana"
+
+msgid "Leave the bridge?"
+msgstr "Deixar a ponte?"
+
+msgid "Every enemy next to your men gets a free attack.\nThe Chudo-Yudo crosses, and the night is lost: the village behind you burns.\nTomorrow night it comes again, with as many heads."
+msgstr "Cada inimigo ao lado dos seus ganha um ataque livre.\nO Tchudo-Iudo atravessa, e a noite está perdida: a aldeia atrás de vocês queima.\nAmanhã à noite ele vem de novo, com outras tantas cabeças."

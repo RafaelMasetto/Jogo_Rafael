@@ -197,7 +197,9 @@ func _ready() -> void:
 		elif Game.pending_battle.get("laid", false):
 			ambush = BattleAmbush.new(self, GameData.TEAM_PLAYER)  # step 36e
 		var night := str(Game.pending_battle.get("camp", ""))  # step 36d
-		if ambush == null and night == "":
+		if bridge != null:
+			bridge.take_the_bank(ours)  # step 46c
+		elif ambush == null and night == "":
 			_spawn_army(ours, GameData.TEAM_PLAYER)
 		_ally_roster = _create_allies(Game.pending_battle.get("allies", []))
 		if ambush != null and ambush.hiders == GameData.TEAM_ENEMY:
@@ -267,6 +269,8 @@ func _ready() -> void:
 		elif Game.debug_ambush:
 			ambush = BattleAmbush.new(self)  # step 36c: --ambush
 			ambush.march([[company, false]])
+		elif bridge != null:
+			bridge.take_the_bank(company)  # step 46c
 		elif Game.debug_camp == "":  # (step 36d: --camp)
 			_spawn_army(company, GameData.TEAM_PLAYER)
 		if Game.print_battle_log:  # step 35b: each fighter's Load, for the balance runs
@@ -313,7 +317,10 @@ func _ready() -> void:
 	_player_start = _player_roster.size()
 	if bout != null:
 		bout.let_in()  # step 42f
-	if camp != null:  # step 36d
+	if camp is BattleHut:
+		hud.hut_night = true
+		hud.log_message("[color=#e0b060]%s[/color]" % tr("The others are asleep before the hut, two nights' worth. Calling them does nothing. Throw something."))
+	elif camp != null:  # step 36d
 		hud.log_message("[color=#e0b060]%s[/color]" % (tr("The company is caught asleep round its fire.") if camp.down().any(func(u): return u.team == GameData.TEAM_PLAYER) \
 			else tr("The garrison is asleep round its fire.") if not camp.down().is_empty() else tr("The watch saw them coming: the fire is kicked out, and the company stands ready in the dark.")))
 	elif campaign:
@@ -635,7 +642,7 @@ func _build_scene(terrain_kind: String, fighters := 0) -> void:
 	overlay.draw.connect(_draw_overlay)
 
 	for c in grid.obstacles:
-		if ["pool", "flames", "body", "brazier"].has(grid.obstacles[c]):
+		if ["pool", "flames", "body", "brazier"].has(grid.obstacles[c]) or bridge != null and grid.obstacles[c] == "hut":
 			continue  # (step 41d: it is in the ground; 46a: the bridge's, drawn by it)
 		var cell: Vector2i = c
 		var s := Sprite2D.new()
@@ -658,6 +665,9 @@ func _build_scene(terrain_kind: String, fighters := 0) -> void:
 		hud.visible = false
 	hud.is_shown = shown  # step 34a: hidden enemies are a `?` in the turn order
 	hud.set_light(light(), GameData.light_kind(battle_hour) if fog else "day")  # step 34d
+	if bridge != null:
+		hud.set_river_light()  # step 46c
+		hud.begin_night_at_the_bridge()
 	if light() != 0:
 		var dark := CanvasModulate.new()  # the board drawn darker (the interface, on its own layer, is not)
 		dark.color = NIGHT_TINT if light() == GameData.SIGHT_NIGHT else TWILIGHT_TINT
@@ -750,6 +760,11 @@ func _room_behind(back_col: int, left: bool) -> Vector2i:
 			if grid.is_walkable(c) and unit_at(c) == null:
 				return c
 	return NO_CELL
+
+
+## Step 46c: would a din made here wake somebody before the hut?
+func _hut_in_earshot(u: BattleUnit) -> bool:
+	return camp is BattleHut and u.is_company() and (camp as BattleHut).sleepers().any(func(o): return BattleGrid.manhattan(o.cell, u.cell) <= GameData.DIN_RANGE)
 
 
 ## Step 46a: the Kalinov bridge and the Chudo-Yudo on it (null in every other battle).
@@ -2879,6 +2894,11 @@ func pack_line(u: BattleUnit) -> String:
 func tile_tip(cell: Vector2i, team: int) -> String:
 	var lines: Array = []
 	var what := str(grid.obstacles.get(cell, ""))
+	if what == "hut" and bridge != null:  # step 46c
+		lines.append(tr("The hut by the bridge. Nobody can stand here."))
+		if camp is BattleHut and not (camp as BattleHut).sleepers().is_empty():
+			lines.append(tr("Asleep before it: %d. The fight does not wake them. Something thrown at the hut does, or a hand on the shoulder, smelling salts, a din within %d tiles, a war horn.") % [(camp as BattleHut).sleepers().size(), GameData.DIN_RANGE])
+		return "\n".join(lines)
 	if what == "brazier":
 		return tr("A brazier. Whoever stands beside it can take a brand, and whoever stands beside a friend with one can light theirs at it.")
 	if what == "flames":  # step 46a
@@ -6350,7 +6370,9 @@ func actions_of(u: BattleUnit) -> Array:
 			ids.append("take_a_brand")
 		if u.brand and not bridge.stumps_beside(u.cell).is_empty():
 			ids.append("burn_the_stump")
-	if GameData.kit_race(u.data.kit_id) != "beast" and not mech.din_hears(u).is_empty():
+		if camp is BattleHut and (camp as BattleHut).can_throw(u):
+			ids.append("throw_at_the_hut")  # step 46c
+	if GameData.kit_race(u.data.kit_id) != "beast" and (not mech.din_hears(u).is_empty() or _hut_in_earshot(u)):
 		ids.append("make_a_din")  # step 41i
 	if u.leashed != null:
 		ids.append("unleash")  # step 43a
@@ -6499,7 +6521,8 @@ func action_desc(u: BattleUnit, id: String) -> String:
 		"pilum_in_the_shield":
 			text = tr("A throw at a shield, for %d%% of the damage: a hit leaves the pilum hanging in it, and the shield counts for nothing until its bearer wrenches it free (%d AP).") % [roundi(action_damage_share(u, id) * 100.0), int(GameData.ACTIONS["wrench_free"]["ap"])]
 		"shake_awake":  # step 36d
-			text = tr("Wakes one of their own beside them, who gets up and acts next. The others are up by the second round.")
+			text = tr("Wakes one of their own beside them, who gets up and acts next.") if camp is BattleHut \
+				else tr("Wakes one of their own beside them, who gets up and acts next. The others are up by the second round.")
 		"lie_low":  # step 36a
 			text = tr("Beside a tree, a rock, a hut or crates: seen only from %d tile(s) away here (%s), until they move, strike, are hit or do anything but catch their breath, use the bag or bind a wound. Wolves and boars still smell them, spiders feel those who move.") % [hide_distance(u), hide_text(u)]
 			text += "\n" + tr("Their first blow or shot from there, at someone whose side does not see them, is a surprise: +%d%% to hit, %d%% more damage, no parry, and a hit tests the target's Resolve. A blow by hand may end a rush of up to %d tiles; a longer walk, or walking before a shot, spoils it.") \
@@ -6576,6 +6599,10 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Everybody beside it is struck for %d%% of the damage and thrown a tile back.") % roundi(action_damage_share(u, id) * 100.0)
 		"take_a_brand":
 			text = tr("A burning brand, from a brazier or lit at a friend's: with it a stump can be burned. It takes the off hand's attention: %d%% less sure to hit for the rest of the battle.") % BattleBridge.BRAND_LESS
+		"throw_at_the_hut":  # step 46c
+			text = tr("From anywhere, one thing a round, whoever throws it. The first thing thrown at the hut wakes one of the sleepers, the second two more, the third brings it down and wakes everybody. Whoever wakes gets up and is in the fight from the next round.")
+			if camp is BattleHut:
+				text += "\n" + tr("Thrown so far: %d. The next wakes: %s.") % [(camp as BattleHut).thrown, ", ".join((camp as BattleHut).next_awake().map(func(o): return o.data.display_name))]
 		"burn_the_stump":
 			text = tr("Holds the brand to a stump before the breast, in this row or the next: no head comes out of it again.")
 		"dive":  # step 41i
@@ -7337,6 +7364,8 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 		u.from_hiding = u.from_hiding and strikes  # step 36b: after a shout nobody is surprised
 	if GameData.DIN_MAKERS.has(id):
 		mech.din(u)  # step 41i
+		if camp is BattleHut and u.is_company():
+			(camp as BattleHut).heard(u)  # step 46c
 	if a.has("motion") and not strikes and not ["trample", "gouging_run"].has(id):  # (those play it at each blow)
 		u.play_anim(str(a["motion"]))  # step 38c: a howl, a scent (when the figure has the clip)
 	match id:
@@ -7484,6 +7513,8 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 					hud.log_message(tr("%s keeps their nerve.") % _name_bb(o))
 		"sound_the_horn":
 			_sound_the_horn(u)
+			if camp is BattleHut and u.is_company():
+				(camp as BattleHut).heard(u, true)  # step 46c
 		"slip_past":
 			u.moved = true
 			_count_step(u)  # step 18f
@@ -7754,6 +7785,10 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			u.queue_redraw()
 			_float_text(u, tr("A brand!"), Color(1.0, 0.72, 0.35), 26.0)
 			hud.log_message(tr("%s takes a burning brand in the off hand.") % _name_bb(u))
+		"throw_at_the_hut":  # step 46c
+			(camp as BattleHut).throw_at(u)
+			if hud != null and not Game.debug_fast:
+				await get_tree().create_timer(0.7).timeout
 		"burn_the_stump":
 			bridge.burn(bridge.stumps_beside(u.cell)[0], u)
 		"through_the_water":  # step 41j
@@ -8356,6 +8391,10 @@ func _check_battle_end() -> bool:
 			body = tr("The company was defeated in round %d.\nThe raiders keep your gold...") % round_number if int(Game.pending_battle.get("stayed", 0)) <= 0 \
 				else tr("Everybody who went out fell, in round %d.\nThose who guarded the camp carry on without them.") % round_number  # step 44d
 
+	if bridge != null:  # step 46c: the night has its own words
+		var words := bridge.farewell(_outcome == GameData.Outcome.VICTORY)
+		title = words["title"]
+		body += "\n" + words["body"]
 	# Each man's deeds, and his XP: damage and kills always count; those on the field in a victory get the
 	# bonus; nobody gains anything in a defeat, and the dead gain nothing.
 	var rows: Array = []

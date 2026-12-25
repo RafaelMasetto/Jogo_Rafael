@@ -301,6 +301,8 @@ func _bridge_start(unit: BattleUnit) -> void:
 		var ours := battle.units.filter(func(o): return o.team == unit.team and o.is_alive() and not o.is_fleeing())
 		if battle.can_use_ability(unit, "take_a_brand") and not unit.data.weapon()["ranged"] and ours.filter(func(o): return o.brand).size() * 4 < ours.size() + 3:
 			await battle.use_ability(unit, "take_a_brand")
+		if battle.can_use_ability(unit, "throw_at_the_hut") and _adjacent_enemies(unit, unit.cell) == 0:
+			await battle.use_ability(unit, "throw_at_the_hut")  # step 46c
 		if not unit.brand or not br.regrows() or br.open_stumps().is_empty():
 			return
 		if br.stumps_beside(unit.cell).is_empty() and not unit.rooted:
@@ -393,7 +395,7 @@ func swim_pick(unit: BattleUnit, hunting: bool) -> Vector2i:
 func _flock_start(unit: BattleUnit) -> void:
 	if unit.is_fleeing() or Game.debug_plain_ai:
 		return
-	if battle.can_use_ability(unit, "make_a_din") and _adjacent_enemies(unit, unit.cell) < 2:
+	if not battle.mech.din_hears(unit).is_empty() and battle.can_use_ability(unit, "make_a_din") and _adjacent_enemies(unit, unit.cell) < 2:
 		var hears := battle.mech.din_hears(unit)
 		if hears.size() >= 2 or (unit.ap >= battle.ability_ap(unit, "make_a_din") + unit.data.attack_ap() and BattleGrid.manhattan(hears[0].cell, unit.cell) <= 2):
 			await battle.use_ability(unit, "make_a_din")
@@ -816,6 +818,8 @@ func should_burrow(unit: BattleUnit, foes: Array) -> bool:
 
 ## Step 38b: a queen with others of her brood still fighting lets the enemy come: she does not walk up to them.
 func _holds_back(unit: BattleUnit) -> bool:
+	if battle.camp is BattleHut and unit.is_company() and not battle.camp.down().is_empty():
+		return true  # step 46c: nobody goes out on the bridge before the others are up
 	return unit.data.knows("heavy_with_eggs") and battle.fighting_count(unit.team) > 1 and _enemy_within(unit, 6)
 
 

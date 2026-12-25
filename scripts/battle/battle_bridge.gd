@@ -59,6 +59,52 @@ var _necks: Node2D = null
 func _init(for_battle: Battle, which: int) -> void:
 	battle = for_battle
 	night = clampi(which, 1, NIGHTS.size())
+	front = START + (FARTHER if night == SLEEPY_NIGHT else 0)
+
+
+# ------------------------------------------------------------------ the night (step 46c)
+
+## The night on which half the company sleeps; how many nights may be lost before there is nothing left there to defend.
+const SLEEPY_NIGHT := 3
+const NIGHTS_TO_LOSE := 3
+## That night it is this much farther off when they see it.
+const FARTHER := 2
+
+
+## Puts the company on the near bank: on the third night half of it asleep before the hut.
+func take_the_bank(company: Array) -> void:
+	if night != SLEEPY_NIGHT:
+		battle._spawn_army(company, GameData.TEAM_PLAYER)
+		return
+	for c in body_cells(START):
+		battle.grid.blocked.erase(c)
+		battle.grid.obstacles.erase(c)
+	for c in body_cells(front):
+		battle.grid.blocked[c] = true
+		battle.grid.obstacles[c] = "body"
+	var tired := BattleHut.who_sleeps(company)
+	battle._spawn_army(company.filter(func(c): return not tired.has(c)), GameData.TEAM_PLAYER)
+	var hut := BattleHut.new(battle)
+	battle.camp = hut
+	hut.bed(tired)
+
+
+## What a night leaves behind it: "night": the next one's heads (the same after a lost one: it comes again with as many); "lost": the nights lost so far; "burned": it
+## was over the bridge, and the village is as after a sack; "over": "" while it goes on, "won" after the third, "gone" when there is nothing left to defend.
+static func after_night(which: int, lost: int, won: bool) -> Dictionary:
+	if won:
+		return {"night": which + 1, "lost": lost, "burned": false, "over": "won" if which >= NIGHTS.size() else ""}
+	return {"night": which, "lost": lost + 1, "burned": true, "over": "gone" if lost + 1 >= NIGHTS_TO_LOSE else ""}
+
+
+## The end window's words for it.
+func farewell(won: bool) -> Dictionary:
+	if won:
+		return {"title": battle.tr("The bridge is held"), "body": [
+			battle.tr("Six heads went into the river, one after another, and the rest of it after them. By cockcrow there is only the smell. The village sleeps; nobody there will ever know how near it was."),
+			battle.tr("Nine heads this time, and a hand. Whatever sends them has counted yours. Nobody says aloud what comes after six and nine."),
+			battle.tr("Twelve heads. The bridge is quiet, and the river burns lower than it did. Somebody goes to look for a boot.")][night - 1]}
+	return {"title": battle.tr("It is over the bridge"), "body": battle.tr("Behind you the sky over the village goes red. At cockcrow it comes back the way it went, slowly, full, and does not look at anybody. Tomorrow night it will come again, with as many heads.")}
 
 
 # ------------------------------------------------------------------ the ground
@@ -92,6 +138,9 @@ static func lay(grid: BattleGrid, rng: RandomNumberGenerator) -> void:
 	for c in BRAZIERS:
 		grid.blocked[c] = true
 		grid.obstacles[c] = "brazier"
+	for c in BattleHut.cells():
+		grid.blocked[c] = true
+		grid.obstacles[c] = "hut"
 	grid.pieces.clear()
 	grid.queue_redraw()
 
@@ -502,6 +551,7 @@ func draw_in() -> void:
 		s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height())
 		s.position = battle.grid.cell_to_world(c)
 		battle.entities.add_child(s)
+	BattleHut.draw_in(battle)
 	var dusk := CanvasModulate.new()  # night, and the fire's light on everything
 	dusk.color = Color(0.86, 0.68, 0.66)
 	battle.add_child(dusk)

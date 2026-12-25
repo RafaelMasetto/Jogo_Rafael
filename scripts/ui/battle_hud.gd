@@ -43,6 +43,8 @@ var _root: Control
 var _round_label: Label
 ## The round being fought (step 38b: what lasts a number of rounds is told by it).
 var battle_round := 0
+## Step 46c: the sleepers are those before the hut, whom no blow wakes.
+var hut_night := false
 ## Step 34d: the time of day the battle is fought at (by day, dawn, dusk or night) and what its light costs sight.
 var _light_label: Label
 var light := 0
@@ -190,6 +192,12 @@ func set_light(amount: int, kind: String) -> void:
 	_light_label.text = names.get(kind, "")
 	_light_label.tooltip_text = tr("Fought by day: everyone sees as far as their Sight.") if amount == 0 \
 		else tr("Fought at %s: everyone sees %d tile(s) less than their Sight; the undead see in the dark. Night is 21:00 to 5:00 (3 less), dawn 5:00 to 7:00 and dusk 18:00 to 21:00 (1 less).") % [str(names.get(kind, "")).to_lower(), absi(amount)]
+
+
+## Step 46c: a night at the burning river, which is light enough.
+func set_river_light() -> void:
+	_light_label.text = tr("Night")
+	_light_label.tooltip_text = tr("Fought at night, by the light of the burning river: everyone sees as far as their Sight.")
 
 
 func set_round(n: int) -> void:
@@ -759,8 +767,12 @@ func _stance_text(u: BattleUnit) -> String:
 		parts.append(tr("Answering steel: strikes back at a miss"))
 	if u.song > 0:
 		parts.append(tr("Sword song (+%d against blows)") % u.song)
-	if u.asleep:  # step 36d
+	if u.asleep and hut_night:  # step 46c
+		parts.append(tr("Asleep: no defense at all; the fight does not wake them, something thrown at the hut does, or somebody beside them"))
+	elif u.asleep:  # step 36d
 		parts.append(tr("Asleep: no defense at all; the first blow wakes the camp"))
+	elif u.groggy and hut_night:
+		parts.append(tr("Getting up: no defense yet; in the fight from the next round, or at once if somebody beside them shakes them awake"))
 	elif u.groggy:
 		parts.append(tr("Getting up: no defense yet; acts from the second round, or at once if somebody beside them shakes them awake"))
 	if u.unbuckled > 0:
@@ -1465,6 +1477,12 @@ func begin_bout() -> void:
 	_confirm_words["title"].text = tr("Give up the bout?")
 	_confirm_words["text"].text = tr("The bout is lost, and the wager with it. Nobody strikes after the bell.")
 	_confirm_words["yes"].text = tr("Give up")
+
+
+## Step 46c: whoever leaves the bridge leaves it to the Chudo-Yudo.
+func begin_night_at_the_bridge() -> void:
+	_confirm_words["title"].text = tr("Leave the bridge?")
+	_confirm_words["text"].text = tr("Every enemy next to your men gets a free attack.\nThe Chudo-Yudo crosses, and the night is lost: the village behind you burns.\nTomorrow night it comes again, with as many heads.")
 
 
 ## "Retreat from battle?" window (the retreat only happens after confirming).

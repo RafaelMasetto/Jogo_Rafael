@@ -49,7 +49,7 @@ A later giant, a bear or a troll of two tiles by two, would still need fighters 
 
 1. **Six heads.** It teaches the stump. No hand yet.
 2. **Nine heads, and the hand.** It teaches the finger. It has learned: the biters go for whoever carries a brand.
-3. **Twelve heads. Half the company is asleep** in the hut on the near bank, as in the tale: they had watched two nights. They wake as after a night attack (`shake_awake`, step 36d), or by **the boot**: anybody can take off a boot and throw it at the hut, from anywhere, once (4 AP, and one boot less until morning). A **din** wakes them too (step 41i).
+3. **Twelve heads. Half the company is asleep** in the hut on the near bank, as in the tale: they had watched two nights. The fight does not wake them. **Something thrown at the hut** does, from anywhere, 4 AP, one thing a round, as in the tale: a mitten takes the door off and wakes one, a cap brings half the roof down and wakes two more, **the boot** brings the hut down and wakes everybody; whoever wakes is in the fight from the next round. A hand on the shoulder (`shake_awake`), smelling salts, a din close by and a war horn do it too, and the quiet when nobody else is left standing. They slept in their armor, half buckled. That night the monster starts two tiles farther off.
 
 A day lies between them, for the surgeon, the smith and the alchemist's fire pots in the village. Whoever is hurt on the first night is hurt on the third: **this is what the company's size and its second rank are for.**
 
@@ -82,7 +82,7 @@ The owner: "almost everything should be able to be fought again, for the loot, f
 |---|---|
 | ~~**46a**~~ (done 2026-12-25) | The bridge battlefield: the burning river, the bridge, braziers, the hut; the body as ground; heads bound to it by their necks; the heave forward |
 | ~~**46b**~~ (done 2026-12-25) | The heads' kits, the stump, brands and burning, the finger; the AI for all of them; tooltips for each |
-| **46c** | The third night: sleepers, the boot; what a lost night does |
+| ~~**46c**~~ (done 2026-12-25) | The third night: sleepers, the boot; what a lost night does (`BattleBridge.after_night`, which 46d puts to work) |
 | **46d** | On the map: the rumour, the village, the three nights and the day between them, the rewards (a new save version) |
 | **46e** | The three widows |
 | **46f** | Balance, by many runs at three sizes of company; co-op checked, since a new kind of order comes in (`docs/coop.md`) |

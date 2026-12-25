@@ -4824,6 +4824,7 @@ const ACTIONS := {
 	"point_at": {"name": "Point", "short": "Point", "kind": "attack", "reach": "sight", "range": 5, "ap": 4, "damage": 0.7, "ignores_armor": true, "on_hit": "crush", "cooldown": 2, "fatigue": 4, "motion": "point_at", "icon": "champions_challenge"},
 	"sweep_them_back": {"name": "Sweep them back", "short": "Brush", "kind": "around", "ap": 4, "damage": 0.5, "on_hit": "push", "throws_back": true, "cooldown": 2, "fatigue": 6, "motion": "sweep_them_back", "icon": "drive_them_off"},
 	"take_a_brand": {"name": "Take a brand", "short": "Brand", "kind": "guard", "ap": 2, "fatigue": 0, "icon": "throw_fire"},
+	"throw_at_the_hut": {"name": "Throw something at the hut", "short": "Hut", "kind": "guard", "ap": 4, "fatigue": 2, "icon": "shake_awake"},  # step 46c
 	"burn_the_stump": {"name": "Burn the stump", "short": "Burn", "kind": "guard", "ap": 4, "fatigue": 4, "icon": "throw_fire"},
 	# Step 41j: the pond's. "needs" "by_water": beside a pool or flooded ground, and one who can drown; "my_walk": held by it, with a way to the water.
 	"clout": {"name": "Clout", "short": "Clout", "kind": "attack", "plain": true, "reach": "weapon", "icon": "bash"},

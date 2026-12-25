@@ -4117,6 +4117,24 @@ func _test_beast_actions(b: Battle, merc: BattleUnit) -> void:
 		var baked := PixelArt.beast_animations(t[1])
 		for clip in t[2]:
 			_check(baked.has(clip) and int(baked[clip]["frames"]) == 12, "%s has its %s, twelve frames" % [t[1], clip])
+	# Step 43f: the peoples' own animals' actions name their clips, which play once they are painted; what is baked of them is twelve frames.
+	for t in [["mine_badger", ["go_to_ground", "rip_the_straps"], "burrow"], ["white_hound", ["far_cry", "lead_astray", "the_third_cry"], ""],
+			["hunting_eagle", ["stoop", "wings_in_the_face", "drop_a_stone"], ""], ["coursers", ["one_each", "between_them", "set_the_pace"], ""]]:
+		_check(t[1].all(func(id): return GameData.ACTIONS[id].get("motion", "") == id), "%s: each action has its own clip's name" % t[0])
+		var baked := PixelArt.beast_animations(t[0])
+		_check((t[1] + [t[2]]).all(func(clip): return not baked.has(clip) or int(baked[clip]["frames"]) == 12), "%s: what is painted has twelve frames" % t[0])
+	# The badger dug in stays down, on its clip's last frames, until the stance ends (a made-up clip, until its own is painted).
+	var digger := _add_unit(b, "mine_badger", GameData.TEAM_PLAYER, Vector2i(9, 3))
+	var strip := ImageTexture.create_from_image(Image.create(120, 8, false, Image.FORMAT_RGBA8))
+	digger._anims = {"idle": {"texture": strip, "frames": 12, "time": 0.1}, "go_to_ground": {"texture": strip, "frames": 12, "time": 0.1, "hold": 4}}
+	digger.earthed = true
+	digger.refresh_pose()
+	digger._process(3.05)
+	_check(digger.anim == "go_to_ground" and digger.sprite.frame >= 8, "a badger gone to ground stays in its hollow (frame %d)" % digger.sprite.frame)
+	digger.clear_stances()
+	_check(digger.anim == "idle", "... and is out of it when the stance ends")
+	b.units.erase(digger)
+	digger.free()
 	var warg := _add_unit(b, "warg", GameData.TEAM_ENEMY, Vector2i(8, 3))
 	var bar := warg.bar_top()
 	warg.lunge(merc.position, str(GameData.ACTIONS["drag_down"]["motion"]))

@@ -12,7 +12,8 @@ extends SceneTree
 ## stance may be painted lower), and each clip set so that its first frame stands there. A frame whose feet are above its row's ground line stays above it (a leap).
 ##
 ## Usage (from the project folder):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_actions.gd -- SHEET LOOK CLIP[,CLIP] [rows=1,2,4,5] [white=0.88] [silk=web] [like=attack] [scale=0.429] [solid=CLIP] [stance=CLIP] [tone=yes] [check=FILE.png]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_actions.gd -- SHEET LOOK CLIP[,CLIP] [rows=1,2,4,5] [white=0.88] [silk=web] [like=attack] [scale=0.429] [solid=CLIP] [stance=CLIP] [tone=yes] [air=yes] [check=FILE.png]
+## air: "yes" for a look that hangs in the air (the hunting eagle): a wing may reach lower than the talons of the stance, and is not pushed up for it.
 ## silk: the clips with white silk or pale spray, whose light pixels are kept (the pale fringe is cleared only beside the
 ## outline). like: the look's clip whose first frame has the pose of this sheet's first frame ("attack" when the sheet
 ## starts from the crouch before the bite, as the black spider's; the idle otherwise): the size is taken from it.
@@ -104,7 +105,7 @@ func _cut(path: String, look: String, clips: PackedStringArray, options: Diction
 				SheetWhite.clear_fringe(part)
 			var out := Image.create(still.get_width(), still.get_height(), false, Image.FORMAT_RGBA8)
 			var at := Vector2i(roundi(_mid(f) * scale + shift - part.get_width() / 2.0),
-				stand.end.y - part.get_height() - roundi(float(f["lift"]) * scale))
+				stand.end.y - part.get_height() - roundi((float(f["lift"]) if options.has("air") else maxf(0.0, f["lift"])) * scale))
 			if at.y < 0 or at.x < 0 or at.x + part.get_width() > out.get_width():
 				print("  %s frame %d leaves the canvas: %s at %s" % [clips[i], n + 1, part.get_size(), at])
 			out.blend_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), at)
@@ -161,7 +162,7 @@ func _row(sheet: Image, band: Vector2i, white: float, stance: int, solid: bool) 
 		out.append({"image": img, "used": used})
 	var ground: int = (out[stance]["used"] as Rect2i).end.y
 	for f in out:
-		f["lift"] = maxi(0, ground - (f["used"] as Rect2i).end.y)
+		f["lift"] = ground - (f["used"] as Rect2i).end.y
 	return out
 
 

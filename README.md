@@ -2504,7 +2504,8 @@ tools/cut_figure_sheet.gd      cuts a figure's Gemini sheet (or a layer of one) 
 tools/cut_beast_sheet.gd       cuts a beast's Gemini animation sheet (6x5 frames on white) into the stills and frames
                               the beast importers read (step 23d, the dire wolf); two sheets A,B of 6x4 (the gold ant on)
                               give 12-frame clips (A idle and walk, B bite and death, the hit from the death's start),
-                              which import_beast_animations.gd plays at half the time a frame
+                              which import_beast_animations.gd plays at half the time a frame; air=5 for one that flies
+                              (the hunting eagle): it hangs that high, and its death falls to the ground
 tools/cut_beast_actions.gd     cuts a beast's action sheet (Gemini, two rows of six a clip) into the clips of its own
                               actions, at its own size, a leap kept in the air; it can keep solid silk, stand a clip's last
                               frame in for a spoiled first one, cut two beasts apart at the gap between them, and shift a tinted coat to the look's own greys;

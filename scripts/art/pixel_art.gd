@@ -828,6 +828,8 @@ static func beast_animations(look_id: String) -> Dictionary:
 				var tex: Texture2D = load(dir + str(anim) + ".png")
 				tex.set_meta("pixel_scale", BEAST_SCALE)
 				animated[anim] = {"texture": tex, "frames": int(baked[anim]["frames"]), "time": float(baked[anim]["time"])}
+				if baked[anim].has("hold"):
+					animated[anim]["hold"] = int(baked[anim]["hold"])  # step 43f: a stance's last frames, looped while it lasts
 		_cache[key] = animated
 	return _cache[key]
 

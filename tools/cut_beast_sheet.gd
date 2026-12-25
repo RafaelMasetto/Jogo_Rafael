@@ -10,7 +10,7 @@ extends SceneTree
 ## canvas with its feet on the canvas's ground line, where it stood in its cell left to right.
 ##
 ## Usage (from the project folder):
-##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT] [WHITE] [skip=N,N] [grid=L,T,W,H]
+##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT] [WHITE] [skip=N,N] [grid=L,T,W,H] [air=N]
 ## HEIGHT: the standing figure's height in pixels on the board (default 60). WHITE (default 0.88): how light the sheet's
 ## white is; a white beast (the snow wolf) takes a stricter one, 0.97, so its fur is not taken for the white. Then run tools/import_beasts.gd and
 ## tools/import_beast_animations.gd.
@@ -23,6 +23,9 @@ extends SceneTree
 ## (of sheet B's own death too, when there is no third sheet: the sheepdog's twelfth, where it curls up again).
 ## "grid=65,34,1219,688": where the grid lies in the sheet, in its pixels, when Gemini drew the animals closer together than the picture's sixths
 ## and quarters (the elkhound, the wolfhound: their noses were cut off into the next frame). The same for both sheets.
+## "air=5" (the hunting eagle): it hangs so many pixels of the board above the ground. Its frames are not set on their lowest pixel, which is a wingtip as often as a
+## talon and would make the body jump, but left as high as they are painted in their row, counted from the row's frame with the wings up (a clip's first and last); the
+## death's second row from its last frame, which lies on the ground. A 12-frame look only; its name goes into FLYING in tools/import_beast_animations.gd.
 ## tools/import_beast_animations.gd plays a 12-frame clip at half the time a frame, so it lasts as long as six.
 
 const SheetWhite := preload("res://tools/sheet_white.gd")
@@ -39,6 +42,9 @@ var white_floor := 0.88
 var fringe := false
 ## The part of a sheet its grid fills (grid=); empty: all of it.
 var grid := Rect2i()
+## How far above the ground it hangs (air=), and how far each of its frames does, on the board: a frame -> rows, not rounded.
+var air := 0
+var _lifts := {}
 
 
 func _init() -> void:
@@ -51,6 +57,9 @@ func _init() -> void:
 		elif String(arg).begins_with("grid="):
 			var g := String(arg).trim_prefix("grid=").split(",")
 			grid = Rect2i(int(g[0]), int(g[1]), int(g[2]), int(g[3]))
+			args.erase(arg)
+		elif String(arg).begins_with("air="):
+			air = int(String(arg).trim_prefix("air="))
 			args.erase(arg)
 	if args.size() < 3:
 		print("Usage: ... --script res://tools/cut_beast_sheet.gd -- SHEET LOOK FOLDER [HEIGHT]")
@@ -122,6 +131,15 @@ func _init() -> void:
 		first = cells[0][0]
 	# One scale for every frame: the first idle frame stands `height` pixels tall.
 	var scale := float(height) / first.get_used_rect().size.y
+	if air > 0:
+		for anim in ["idle", "walk", "attack", "death"]:
+			var clip: Array = frames[anim]
+			for i in clip.size():
+				var stands: Image = clip[0 if i < COLS else clip.size() - 1]
+				var lift := (stands.get_used_rect().end.y - (clip[i] as Image).get_used_rect().end.y) * scale + (air if anim != "death" or i < COLS else 0)
+				if anim == "death" and i > 3:
+					lift = minf(lift, _lifts[clip[i - 1]])  # it falls, and never rises again between the sheet's two rows
+				_lifts[clip[i]] = maxf(0.0, lift)
 	var anims_dir := ProjectSettings.globalize_path("res://art_source/pixellab/anims_beasts/" + look)
 	for anim in frames:
 		var dir := anims_dir.path_join(anim)
@@ -173,5 +191,7 @@ func _place(frame: Image, scale: float, cell: Vector2i) -> Image:
 	# Its middle where its middle was in the cell, the cell's middle at the canvas's.
 	var mid := (used.position.x + used.size.x / 2.0 - cell.x / 2.0) * scale + CANVAS.x / 2.0
 	var at := Vector2i(roundi(mid - part.get_width() / 2.0), CANVAS.y - part.get_height())
+	if _lifts.has(frame):  # (its top is where it was painted, in one rounding: two made the body tremble by a pixel)
+		at.y = mini(at.y, roundi(CANVAS.y - _lifts[frame] - used.size.y * scale))
 	out.blend_rect(part, Rect2i(Vector2i.ZERO, part.get_size()), at)
 	return out

@@ -24,6 +24,10 @@ const ANIMS := {"idle": 0.16, "walk": 0.06, "hit": 0.06, "attack": 0.07, "death"
 ## tools/cut_beast_actions.gd), at this many seconds per frame. Each has a crop of its own, so a thrown web or a leap
 ## does not widen the others: the battle stands every clip on the bottom centre.
 const ACTION_TIME := 0.05
+## Step 43f: a clip whose last frames are held, in a loop, for as long as the stance lasts (the badger dug in): how many of them.
+const HOLDS := {"go_to_ground": 4}
+## The looks that hang in the air: their pictures keep the clear rows under them, down to the canvas's edge, and their death falls through those onto the ground.
+const FLYING := ["hunting_eagle"]
 
 
 func _init() -> void:
@@ -59,6 +63,7 @@ func _import_look(look: String) -> bool:
 	# Where the standing figure is on the animations' canvas.
 	var stand := still.get_used_rect()
 	stand.position += (canvas - still.get_size()) / 2
+	var ground := canvas.y if FLYING.has(look) else stand.end.y
 	var used := stand
 	for anim in animations:
 		for f in animations[anim]:
@@ -67,7 +72,7 @@ func _import_look(look: String) -> bool:
 	# its feet: what a leap or a recoil draws below them is cut, so the figure never floats above the ground.
 	var middle := stand.position.x * 2 + stand.size.x
 	var width := maxi(middle - used.position.x * 2, used.end.x * 2 - middle)
-	var crop := Rect2i((middle - width) / 2, used.position.y, width, stand.end.y - used.position.y)
+	var crop := Rect2i((middle - width) / 2, used.position.y, width, ground - used.position.y)
 	var out_dir := ProjectSettings.globalize_path(OUT + look)
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var manifest := {}
@@ -91,9 +96,11 @@ func _import_look(look: String) -> bool:
 				return false
 			reach = reach.merge(f.get_used_rect())
 		var wide := maxi(middle - reach.position.x * 2, reach.end.x * 2 - middle)
-		var own := Rect2i((middle - wide) / 2, reach.position.y, wide, stand.end.y - reach.position.y)
+		var own := Rect2i((middle - wide) / 2, reach.position.y, wide, ground - reach.position.y)
 		_strip(frames, own, canvas).save_png(out_dir.path_join(clip + ".png"))
 		manifest[clip] = {"frames": frames.size(), "time": ACTION_TIME}
+		if HOLDS.has(clip) and frames.size() >= 12:
+			manifest[clip]["hold"] = HOLDS[clip]
 		print("%s %s: %d frames of %dx%d" % [look, clip, frames.size(), own.size.x, own.size.y])
 	var file := FileAccess.open(out_dir.path_join("anims.json"), FileAccess.WRITE)
 	file.store_string(JSON.stringify(manifest, "\t", false) + "\n")

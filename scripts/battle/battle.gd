@@ -7481,6 +7481,7 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			await _resolve_attack(u, target, false, 0, id)
 		"go_to_ground":
 			u.earthed = true
+			u.refresh_pose()
 			u.queue_redraw()
 			_float_text(u, tr("Gone to ground!"), Color(0.85, 0.9, 1.0), 26.0)
 			hud.log_message(tr("%s digs itself in to the ears: no shot will find it, and few blows.") % _name_bb(u))

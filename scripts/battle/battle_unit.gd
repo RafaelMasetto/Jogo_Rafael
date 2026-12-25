@@ -553,6 +553,8 @@ func wanted_pose() -> String:
 		return "guard"
 	if shield_wall or heels or locked or throned:
 		return "brace"
+	if earthed:
+		return "go_to_ground"  # step 43f: the badger stays in its hollow
 	return ""
 
 

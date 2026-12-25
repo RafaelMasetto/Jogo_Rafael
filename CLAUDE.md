@@ -94,7 +94,7 @@ started, prints the script errors and failed checks, and ends with one line per 
   so "[the NAME above]" is filled in. The figure files written by `figures_12_prompts.ps1` need no markers. Check with
   `tools\paint_queue.ps1 -List` and `-Show NAME`. The owner paints several at once: each copied prompt starts with the
   picture's name (`armor/sheet_a`), which Gemini is asked to write as its reply's first line, and with more than one
-  picture "in Gemini" the downloads wait for *Sort the downloads* (2026-12-24). It checks each picture's shape, size and flat background
+  picture "in Gemini" the downloads it does not surely know wait for *Sort the downloads* (the known ones file themselves, 2026-12-25). It checks each picture's shape, size and flat background
   against its prompt, so **say them in the usual words**: `16:9` or `1:1`, `large, high-resolution`, `pure white background` (or magenta,
   or chroma green). Those that ask for `large, high-resolution` are offered first, since Gemini soon gives only small ones: ask it only of
   pictures that need it. **Hardly any do** (measured 2026-12-24): the small download (1024 square, 1344x756) holds the map's sheets (256 pixels
@@ -140,7 +140,7 @@ started, prints the script errors and failed checks, and ends with one line per 
   - **Attacks and deaths** (step 25), a layer at a time: the set's bare actions sheet, then "the same sheet with only X
     added" for each worn layer, weapon and shield (`art_source/gemini/figures_prompts.md`, baked by
     `tools/import_figure_actions.gd`). **From the elf woman's sheet 4 on, the layers are painted over the mannequin** (the
-    owner, 2026-12-18): once a bare sheet is in, Claude turns it into `actions_mannequin.png` (`tools/make_mannequin.gd`,
+    owner, 2026-12-18): once a bare sheet is in, Claude (or the owner, by the paint queue's *Make the mannequin* button) turns it into `actions_mannequin.png` (`tools/make_mannequin.gd`,
     a flat green figure) and every layer attaches that instead; the bake sees the green and cuts each thing by its
     colour, far cleaner. A green thing (an elven cloak) would need a mannequin of another key colour. **Hair goes over a dressed mannequin** (2026-12-24: Gemini refused hair alone on an undressed one lying down, as "unsafe"): paint the
     clothes first, then `tools/dress_mannequin.py FOLDER` makes `actions_mannequin_dressed.png` from them, green too, and `DRESSED = $true` on the sheet in `figures_12_prompts.ps1` attaches it. Call the figure a "costume dummy", never a body. **Where the figure lies down, hair goes on a wig stand** (the same evening: the green coat read as none and Gemini refused again): `dress_mannequin.py --stand FOLDER` (head, arms, a quilted top, no legs) and `--stand-refs SET`, `STAND = $true` on the sheet, and the prompt speaks of a wig.

@@ -72,7 +72,8 @@ Move-Shown 1; Check ((Get-Names @($script:current)) -eq 'e') 'Next skips what is
 Move-Shown -1; Check ((Get-Names @($script:current)) -eq 'd') 'Back too'
 
 # The downloads wait, and are sorted together.
-Drop '2' 'Gemini_1.png'; Click '0:c'; Drop '3' 'Gemini_2.png'; Drop '1' 'Gemini_3.png'
+$script:sorting = $true   # (as if the sorting window were open: nothing files itself meanwhile)
+Drop '2' 'Gemini_1.png'; Click '0:c'; Drop '3' 'Gemini_2.png'; Drop '1' 'Gemini_3.png'; Update-GemList
 Check ($script:tray.Count -eq 3 -and $btnSort.Text -eq 'Sort the downloads (3)') "three wait: $($btnSort.Text)"
 $dlg = New-SortWindow
 Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'bca') 'suggested by shape and by the click'
@@ -91,7 +92,7 @@ if ($env:PAINT_QUEUE_TEST_PICTURES) {
         [void][Quiet]::ShowWindow($w[0].Handle, 0)
     }
 }
-Complete-Sort; $dlg.Dispose()
+Complete-Sort; $dlg.Dispose(); $script:sorting = $false
 $at = { param($n) Join-Path $Root "art_source/gemini/icons/$n" }
 Check ((Test-Path (& $at 'sheet_a.png')) -and (Test-Path (& $at 'sheet_b.png')) -and (Test-Path (& $at 'sheet_c.png')) -and -not $script:tray.Count) 'all three filed'
 Check ((Get-FileHash (& $at 'sheet_c.png')).Hash -eq (Get-FileHash (Join-Path $Root '3.png')).Hash) 'each under its own name'
@@ -132,12 +133,59 @@ Check ((Get-Names @($script:current)) -eq 'c' -and (Get-Names (Get-ToSend)) -eq 
 Get-ChildItem -LiteralPath (Join-Path $Root 'art_source/gemini/icons') -Filter 'sheet_*' | Remove-Item
 $script:inGemini.Clear(); $script:tray.Clear(); $script:clicks.Clear(); Update-Queue
 foreach ($n in 0, 3, 4) { $script:inGemini.Add([pscustomobject]@{ Target = $script:items[$n].Target; Line = $script:items[$n].Line; Filed = $false }) }
+$script:sorting = $true
 Click '0:e' $true 14; Click '0:a' $true 8; Drop '1' 'Gemini_7.png'; Click '0:d' $true 2; Drop '3' 'Gemini_8.png'; Drop '1' 'Gemini_9.png'
 Check ((@($script:tray | ForEach-Object { $_.Chat -replace '0:', '' }) -join '') -eq 'ead') "each to its own chat, not the next: $(@($script:tray | ForEach-Object { $_.Chat }) -join ' ')"
 $dlg = New-SortWindow
 Check ((@($script:cards | ForEach-Object { (Get-CardOption $_).Name -replace 'icons/sheet_', '' }) -join '') -eq 'ead' -and $dlg.Text -like '*3 known*0 to look at*') "and all known: $($dlg.Text)"
 Check ($script:sortAsked.Controls.Count -eq 1) 'the attached picture is shown beside it'
-$dlg.Dispose()
+$dlg.Dispose(); $script:sorting = $false
+
+# The same three file themselves: each is known by its click.
+$script:held.Clear(); Watch-Downloads
+Check (-not $script:tray.Count -and (Test-Path (& $at 'sheet_a.png')) -and (Test-Path (& $at 'sheet_d.png')) -and (Test-Path (& $at 'sheet_e.png'))) "the known ones are filed by themselves: $($lblStatus.Text)"
+Check ((Get-FileHash (& $at 'sheet_a.png')).Hash -eq (Get-FileHash (Join-Path $Root '3.png')).Hash) 'each under its own name'
+$lstGem.SelectedIndex = 0; Show-Marked
+Check ($lblFiled.Text -like '*sheet_a.png*') "an earlier one can be shown again: $($lblFiled.Text)"
+Press $btnUndo
+Check (-not (Test-Path (& $at 'sheet_a.png')) -and (Test-Path (& $at 'sheet_e.png')) -and $script:tray.Count -eq 1) 'and undone, it alone'
+Watch-Downloads
+Check ($script:tray.Count -eq 1) 'what was undone does not file itself again'
+$script:clicks.Clear(); Click '0:a'; Drop '2' 'Gemini_10.png'
+Check ($script:tray.Count -eq 2 -and -not (Test-Path (& $at 'sheet_a.png')) -and $lblStatus.Text -like 'icons/sheet_a waits to be looked at. Shape*') "one with something wrong waits: $($lblStatus.Text)"
+$script:clicks.Clear(); Click '0:z'; Drop '1' 'Gemini_11.png'
+Check ($script:tray.Count -eq 3) 'a chat whose picture is not known yet: it waits'
+$script:watch.Names['0:z'] = 'icons/sheet_a'; Watch-Downloads
+Check ($script:tray.Count -eq 2 -and (Test-Path (& $at 'sheet_a.png'))) 'until the page is read'
+$script:tray.Clear(); $script:clicks.Clear(); $script:inGemini.RemoveAt(0); Click '0:a'; Drop '3' 'Gemini_12.png'
+Check ($script:tray.Count -eq 1) 'a picture no longer on the list waits for the owner'
+$dlg = New-SortWindow
+Check ((Get-CardOption $script:cards[0]).Name -eq 'icons/sheet_a') 'its own name is offered for it'
+$dlg.Dispose(); $script:cards = @()
+
+# Those that others wait for come first, and the mannequin's button.
+Get-ChildItem -LiteralPath (Join-Path $Root 'art_source/gemini/icons') -Filter 'sheet_*' | Remove-Item
+$script:inGemini.Clear(); $script:tray.Clear(); $opened.Prompt = 'x'; $chkLarge.Checked = $false
+$opened.Attach = @('art_source/gemini/icons/sheet_e.png'); $script:items[0].Attach = @('art_source/gemini/icons/actions_mannequin.png'); Update-Queue; Show-Next
+Check ((Get-Names (Get-ToSend)) -eq 'ebd' -and $lblNote.Text -like '1 other picture waits for it.*') "what another waits for is first: $(Get-Names (Get-ToSend)), $($lblNote.Text)"
+$chkOpen.Checked = $false
+Check ((Get-Names (Get-ToSend)) -eq 'bde' -and -not (Read-State $Root).OpenFirst) 'unticked: the order of the queue, and remembered'
+$chkOpen.Checked = $true
+Check ($null -eq $script:bare) 'no button before the bare sheet is in'
+Copy-Item -LiteralPath (Join-Path $Root '1.png') -Destination (& $at 'actions_bare.png'); Update-Queue; Show-Next
+Check ($script:bare.Count -eq 1 -and $btnBare.Text -eq 'Make the mannequin: icons (1 wait)') "the button offers it: $($btnBare.Text)"
+$script:answer = $false; $script:madeBy = { param($out) }
+function Confirm-Bare($sheet) { return $script:answer }
+function Start-Mannequin($sheet, [string]$out) { & $script:madeBy $out; return [pscustomobject]@{ HasExited = $true; ExitCode = 0 } }
+Press $btnBare
+Check (-not $script:making) 'a sheet that is not right makes none'
+$script:answer = $true; Press $btnBare
+Check ($script:making -and -not $btnBare.Enabled) 'one at a time'
+Complete-Mannequin
+Check (-not $script:making -and -not (Test-Path (& $at 'actions_mannequin.png')) -and $lblStatus.Text -like '*was not made*' -and $btnBare.Enabled) "nothing came of it: said, and offered again: $($lblStatus.Text)"
+$script:madeBy = { param($out) Copy-Item -LiteralPath (Join-Path $Root '3.png') -Destination $out }
+Press $btnBare; Complete-Mannequin
+Check ((Test-Path (& $at 'actions_mannequin.png')) -and $null -eq $script:bare -and (Get-Names (Get-ToSend)) -like '*a*') "made, and what waited is to be sent: $(Get-Names (Get-ToSend))"
 
 # The key itself: Windows' message for it reaches the queue (posted to the queue's own window, no key is pressed).
 Add-Type 'using System; using System.Runtime.InteropServices; public static class Poster { [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }'

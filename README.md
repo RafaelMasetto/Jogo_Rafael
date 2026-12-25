@@ -2431,16 +2431,21 @@ tools/paint_queue.ps1         the owner's painting window: the next Gemini pictu
                               art_source/gemini/paint_queue.txt, skipping those already saved and holding back those whose
                               attachments are not made yet). **F9** in Gemini's box pastes its attachments, then its prompt,
                               and shows the next one (F8 or F7 if F9 is taken; Enter is the owner's; a pause between the two
-                              pastes can be set). With one picture in Gemini its download is filed by itself; with several they
-                              wait, and *Sort the downloads* shows them side by side, each with the picture it probably is (by
-                              the chat in which Download was clicked, in Chrome, Brave or Edge: green; else by its shape,
-                              background, number of pieces and likeness to the attached pictures: those come first, to look at), to correct and file all at once. A redo is
+                              pastes can be set). With one picture in Gemini its download is filed by itself; with several,
+                              each whose Download was clicked in a chat it knows (Chrome, Brave or Edge) is filed by itself too,
+                              if its checks find nothing wrong. The others wait, and *Sort the downloads* shows them side by side,
+                              each with the picture it probably is (by that click, else by its shape, background, number of pieces
+                              and likeness to the attached pictures), to correct and file all at once. *Show it* on a filed picture
+                              of the list shows what came for it, to compare or undo. A redo is
                               numbered _2, or for a figure sheet replaces the old one, kept in art_source/gemini/_replaced/.
                               Shape, size and flat background are checked against the prompt; a grid, and a flicker against
                               the first attachment. What is in Gemini and what waits is remembered on this PC
                               (_paint_queue_state.json, not in git), and pictures downloaded while it was closed are offered.
                               Pictures whose prompt asks for a *large, high-resolution* one are offered first (a tick box):
-                              Gemini gives large ones for a while, then only small ones.
+                              Gemini gives large ones for a while, then only small ones. Then those that others wait for (a design,
+                              a bare sheet), the one most wait for first (a tick box too). *Make the mannequin* appears when a bare
+                              figure sheet is in and pictures wait for its mannequin: it shows the sheet, and makes the mannequin
+                              in Godot (tools/make_mannequin.gd, half a minute) once the owner says the sheet is right.
                               -List prints the queue, -Show NAME a prompt as it is copied, -SelfTest checks the reading, the
                               checks and the filing (PAINT QUEUE TEST: PASSED)
 tools/paint_queue_watch.cs    the paint queue's eyes, compiled when its window opens: the clicks in Gemini's pages, each chat's

@@ -1,6 +1,6 @@
-# Step 46: the Chudo-Yudo, the first big monster (a design, for the owner to read)
+# Step 46: the Chudo-Yudo, the first big monster
 
-*Chosen by the owner, 2026-12-25. **Nothing is built yet.** Numbers are first guesses. The questions are at the end.*
+*Chosen by the owner, 2026-12-25, and settled with them the same day (the end of this sheet). Numbers are first guesses.*
 
 ## The tale
 
@@ -12,7 +12,8 @@ All of that is a fight, and most of it is a rule already.
 
 ## In short
 
-- **Three battles on three nights, at one bridge in the East**, once in a campaign, late. Three heads, then six, then nine.
+- **Three battles on three nights, at one bridge in the East**, once in a campaign, late. **Six heads, then nine, then twelve.**
+- **It is endgame, and meant to be hard** (the owner): it is never made smaller or weaker for anybody. A small or a weak company does not meet it at all.
 - **The body is part of the field; every head is a fighter.** One goes for the necks, not for a bag of Health.
 - **A head that falls leaves a stump, and comes back**, unless the stump is burned or the finger is gone.
 - **The third night begins with half the company asleep**, and a boot to throw.
@@ -22,7 +23,7 @@ All of that is a fight, and most of it is a rule already.
 
 Every fighter stands on one tile, and more than five hundred places in the battle's code count on it (reach, free attacks, who is beside whom, the AI, the fog, the friend's PC). Teaching them all that a creature may fill twelve tiles would put every battle at risk for one monster. So:
 
-- **The body is ground**: three tiles by four at the far end of the bridge, which nobody enters, like a pool or a rock, drawn as one great picture. It gives no cover to stand behind. It is never struck itself.
+- **The body is ground**: four tiles deep and six wide at the far end of the bridge, which is as wide, which nobody enters, like a pool or a rock, drawn as one great picture. It gives no cover to stand behind. It is never struck itself.
 - **Each head is a fighter on a tile of its own**, before or beside the body, with a neck drawn from it to the shoulders. It has its own Health, armor, turn, actions and look, can be held, blinded, dazed and shot, and moves within **three tiles of the body**, over people's heads: that is its neck.
 - **When the body moves, all of it moves**: at the start of a round, if nobody stands in the way, it heaves itself one tile further over the bridge, heads and all. **If it reaches the company's bank the night is lost**, whoever still stands. That is the clock.
 
@@ -30,12 +31,12 @@ A later giant, a bear or a troll of two tiles by two, would still need fighters 
 
 ## Its parts
 
-| Part | How many (night 1, 2, 3) | Role | Its three actions | What it fears |
+| Part | How many (night 1, 2, 3: six, nine, twelve heads) | Role | Its three actions | What it fears |
 |---|---|---|---|---|
-| **The biters** | 2, 3, 4 | the front: snap, hold, throw | *Snap up* (holds a man in its jaws), *Shake* (whom it holds: off balance, flung), *From above* (over a shield) | being cut at while the jaws are full: it lets go |
-| **The burning heads** | 1, 2, 3 | fire along the bridge | *Breathe fire* (a line of four tiles; the planks burn two rounds), *Hot breath* (armor loses a condition), *Swallow it down* (gathers itself: the next breath is twice as long, and everybody sees it coming) | a blow while it gathers: the fire goes down the wrong way, and the neck beside it burns |
+| **The biters** | 4, 5, 7 | the front: snap, hold, throw | *Snap up* (holds a man in its jaws), *Shake* (whom it holds: off balance, flung), *From above* (over a shield) | being cut at while the jaws are full: it lets go |
+| **The burning heads** | 2, 3, 4 | fire along the bridge | *Breathe fire* (a line of four tiles; the planks burn two rounds), *Hot breath* (armor loses a condition), *Swallow it down* (gathers itself: the next breath is twice as long, and everybody sees it coming) | a blow while it gathers: the fire goes down the wrong way, and the neck beside it burns |
 | **The old head** | 0, 1, 1 | thinks for the others | *Call them by name* (it knows somebody: a Resolve roll or a step of morale), *All at one* (every head goes for one man this round), *Laugh* (the heads shake off daze, dirt and hooks) | it dies first if one gets to it, and the rest then strike at whoever is nearest |
-| **The hand with the fiery finger** | none, 1, 1 | behind the heads, beside the body | *Stroke it on* (a severed head is back, with half its Health), *Point* (somebody burns for two turns), *Sweep* (all before it a tile back) | it is only a hand: little Health, and hard to reach |
+| **The hand with the fiery finger** (besides the heads) | none, 1, 1 | behind the heads, beside the body | *Stroke it on* (a severed head is back, with half its Health), *Point* (somebody burns for two turns), *Sweep* (all before it a tile back) | it is only a hand: little Health, and hard to reach |
 
 **The stump.** A head brought to nothing is cut off and lies there; the neck draws back and leaves a stump on its tile. Two rounds later it grows a new head with half its Health, by itself on the first night, sooner if the hand strokes it on. A stump is **burned** by anybody beside it with fire: the fire pot (`Flasks`), a torch lit at one of the two braziers on the bank
 (a new action, *Take a brand*, 2 AP, carried in the off hand), or its own fire, if a burning head breathes over it. A burned stump stays one.
@@ -46,16 +47,19 @@ A later giant, a bear or a troll of two tiles by two, would still need fighters 
 
 ## The three nights
 
-1. **Three heads.** A fight for six or eight. It teaches the stump. No hand yet.
-2. **Six heads, and the hand.** It teaches the finger. It has learned: the biters go for whoever carries a brand.
-3. **Nine heads. Half the company is asleep** in the hut on the near bank, as in the tale: they had watched two nights. They wake as after a night attack (`shake_awake`, step 36d), or by **the boot**: anybody can take off a boot and throw it at the hut, from anywhere, once (4 AP, and one boot less until morning). A **din** wakes them too (step 41i).
+1. **Six heads.** It teaches the stump. No hand yet.
+2. **Nine heads, and the hand.** It teaches the finger. It has learned: the biters go for whoever carries a brand.
+3. **Twelve heads. Half the company is asleep** in the hut on the near bank, as in the tale: they had watched two nights. They wake as after a night attack (`shake_awake`, step 36d), or by **the boot**: anybody can take off a boot and throw it at the hut, from anywhere, once (4 AP, and one boot less until morning). A **din** wakes them too (step 41i).
 
 A day lies between them, for the surgeon, the smith and the alchemist's fire pots in the village. Whoever is hurt on the first night is hurt on the third: **this is what the company's size and its second rank are for.**
+
+**Twelve heads must not mean twelve long turns.** Heads of one kind that stand together act together, one after another without a pause between them, and a head with nobody in reach only sways: the enemy's half of a round has to stay under half a minute at the usual speed (46f measures it).
 
 **If a night is lost**, or the company goes: it crosses, the village on this side is burned as after a sack, and it goes home at cockcrow. The company may stand on the bridge again the next night, against as many heads. After three lost nights there is nothing left there to defend, and the tale is told of somebody else.
 
 ## How one comes to it
 
+- **Who**: only a company that could stand there: **at least twelve fit to fight, their level eight on average**, in dark times. Until then nobody speaks of it: no rumour, no village, no bridge to stumble on. (First guesses, for 46f.) The village's elder looks them over and says what they are up against before they agree; the window gives the heads of all three nights.
 - **When**: dark times (stage 2: day 70, or Glory). **Where**: the bridge nearest to a village in the East; in a world without an East, the longest bridge there is. Once a campaign.
 - **First a rumour**, two or three weeks before, in taverns of the East: of a bridge nobody will cross by night. Then **an event in the village**: they have no money to speak of, and say so. They have a hut by the bridge.
 - **Afterwards, on the road home, the three widows**: three small events, days apart, that look like good fortune: a well with a silver cup in the heat, an apple tree in fruit out of season, a bed made up in an empty house. [Bargeman, Superstitious, anybody who listened to the old woman in the village] strikes it with a sword first. It bleeds.
@@ -66,18 +70,18 @@ A day lies between them, for the surgeon, the smith and the alchemist's fire pot
 
 | Part | What |
 |---|---|
-| **46a** | The bridge battlefield: the burning river, the bridge, braziers, the hut; the body as ground; heads bound to it by their necks; the heave forward |
+| **46a** (begun: the necks) | The bridge battlefield: the burning river, the bridge, braziers, the hut; the body as ground; heads bound to it by their necks; the heave forward |
 | **46b** | The heads' kits, the stump, brands and burning, the finger; the AI for all of them; tooltips for each |
 | **46c** | The third night: sleepers, the boot; what a lost night does |
 | **46d** | On the map: the rumour, the village, the three nights and the day between them, the rewards (a new save version) |
 | **46e** | The three widows |
 | **46f** | Balance, by many runs at three sizes of company; co-op checked, since a new kind of order comes in (`docs/coop.md`) |
 
-**Pictures**: the body (one large one), the three kinds of heads and the hand (a design each, two or three looks for the heads so that nine are not one nine times, then their animation sheets), the stump, the bridge and the river, icons, the two windows, the village's and the widows' events: about thirty. The body and one biter first, as a pilot: **a neck that joins a painted body to
+**Pictures**: the body (one large one), the three kinds of heads and the hand (a design each, two or three looks for the heads so that nine are not one nine times, then their animation sheets), the stump, the bridge and the river, icons, the two windows, the village's and the widows' events: about thirty-five. The body and one biter first, as a pilot (`art_source/gemini/chudo_yudo_prompts.md`): **a neck that joins a painted body to
 a painted head, and bends as the head moves, is the one thing here that has not been tried.** It is drawn by code between the two, in the hide's own pixels; if that does not look right, the design has to change, so it comes before everything else.
 
-## Questions for the owner
+## Settled with the owner (2026-12-25)
 
-1. **How many heads?** Three, six and nine, as above; or six, nine and twelve, the grander telling, with longer fights. *Claude's advice: three, six, nine. Twelve heads are twelve turns a round for the enemy.*
-2. **Can it be lost for good?** As above, three lost nights end it; or it comes back every night until it is dead. *Advice: as above, so that a night matters.*
-3. **May a small company meet it?** As above only late in a campaign, scaled a little by the company's size (`BandSize`). *Advice: the number of heads never changes; only their Health does.*
+1. **Six, nine and twelve heads**, the grander telling.
+2. **Small or weak companies do not face it**: "it's supposed to be late/endgame content. So it's supposed to be difficult". No scaling down; a threshold instead.
+3. Whether it can be lost for good was not answered: **three lost nights end it**, as above, until the owner says otherwise.

@@ -5,6 +5,7 @@
 
 mode: a new chat for each picture, Helium, thinking on High
 
+chudo_yudo_prompts.md
 figures_12_elf_female_2.md
 
 world_map_3_prompts.md

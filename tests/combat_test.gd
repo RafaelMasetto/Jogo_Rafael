@@ -76,6 +76,7 @@ func _ready() -> void:
 	_test_birds()  # step 41i
 	_test_pond()  # step 41j
 	_test_third_kinds()
+	_test_necks()  # step 46a
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -4100,6 +4101,20 @@ func _test_attack_and_fall() -> void:
 
 ## Step 37: a beast's own action plays its own clip (painted in Gemini, tools/cut_beast_actions.gd), comes back to the
 ## idle by itself, and the health bar stays; a look whose clip is not painted yet plays its plain bite.
+## Step 46a: the neck between a body and a head: it begins and ends where it should, goes without a gap, grows thinner, and is there wherever the head goes.
+func _test_necks() -> void:
+	for to in [Vector2(-90, 10), Vector2(-20, -60), Vector2(-60, 90), Vector2(70, 20), Vector2(0, -40)]:
+		var way := NeckArt.way(Vector2.ZERO, to)
+		_check(way[0] == Vector2.ZERO and way[-1].distance_to(to) <= NeckArt.STEP + 0.5, "a neck to %s arrives" % to)
+		_check(range(1, way.size()).all(func(i): return way[i].distance_to(way[i - 1]) < NeckArt.STEP + 2.0), "... with no gap in it")
+		var neck := NeckArt.draw(Vector2.ZERO, to)
+		var img: Image = neck["image"]
+		var corner: Vector2i = neck["at"]
+		_check(way.duplicate().size() > 4 and range(way.size()).all(func(i): return img.get_pixelv(Vector2i(way[i].round()) - corner).a > 0.5), "... and hide all the way")
+	_check(NeckArt.THICK.x > NeckArt.THICK.y, "thinner behind the head than at the shoulders")
+	_check(NeckArt.way(Vector2.ZERO, Vector2(-90, 10), 1.0) != NeckArt.way(Vector2.ZERO, Vector2(-90, 10), -1.0), "it sways")
+
+
 ## Step 41j: the pond: who can be dragged under and what it costs, the way through the water, the sluice, the hands that do not open, the blade that a waterlogged body feels.
 func _test_pond() -> void:
 	var b := _make_battle()

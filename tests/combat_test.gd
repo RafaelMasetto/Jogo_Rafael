@@ -72,6 +72,7 @@ func _ready() -> void:
 	_test_armor_branches()
 	_test_shared_mechanics()  # step 38a
 	_test_lying_low()
+	_test_bog()  # step 41d (last, so the dice of the others fall as they did)
 	for b in _battles:
 		b.free()
 	if _failures.is_empty():
@@ -1729,6 +1730,51 @@ func _test_load() -> void:
 	u.data.skills = []
 	foe.data.test_load = -1
 # ------------------------------------------------------------------ line of sight
+
+## Step 41d: the bog: pools nobody stands in but everybody sees over, mud that costs a second tile's AP (not to who flies), dry ground to begin on,
+## and as many ways across as on any field.
+func _test_bog() -> void:
+	for climate in ["temperate", "snow"]:
+		for size in [Vector2i(Battle.MAP_W, Battle.MAP_H), Vector2i(38, 26)]:
+			for seed_value in 6:
+				var tag := "bog %s %s %d" % [climate, size, seed_value]
+				var rng := RandomNumberGenerator.new()
+				rng.seed = 900 + seed_value
+				var g := BattleGrid.new()
+				g.generate(rng, size.x, size.y, "bog", climate)
+				var pools: Array = g.obstacles.keys().filter(func(c): return g.obstacles[c] == "pool")
+				_check(not pools.is_empty() and g.obstacles.size() > pools.size() and not g.mud.is_empty(), "%s: pools, trees and mud" % tag)
+				_check(pools.all(func(c): return not g.is_walkable(c) and not g.can_stand(c, true) and not g.solid(c) and g.terrain[c] == "water"), "%s: nobody stands in a pool" % tag)
+				var clear := BattleGrid.deploy_columns(size.x)
+				_check(g.mud.keys().all(func(c): return g.is_walkable(c) and not clear.has(c.x)) and pools.all(func(c): return not clear.has(c.x)), "%s: the lines begin on dry ground" % tag)
+				_check(g.mud.size() <= size.x * size.y * BattleGrid.MUD_SHARE + 1 and g._all_connected() and g.lanes_across(BattleGrid.min_lanes(size.y)) >= BattleGrid.min_lanes(size.y), "%s: ways across" % tag)
+				g.free()
+	var b := _make_battle()
+	var walker := _add_unit(b, "raider", GameData.TEAM_PLAYER, Vector2i(3, 5))
+	var foe := _add_unit(b, "raider", GameData.TEAM_ENEMY, Vector2i(8, 5))
+	for c in [Vector2i(4, 5), Vector2i(4, 4)]:
+		b.grid.mud[c] = true
+	b.grid.blocked[Vector2i(6, 5)] = true
+	b.grid.obstacles[Vector2i(6, 5)] = "pool"
+	walker.free_steps = 0
+	walker.ap = 3
+	_check(not b.can_pay_step(walker, Vector2i(4, 5)) and b.can_pay_step(walker, Vector2i(3, 4)), "a step into mud costs a second tile")
+	walker.ap = 9
+	_check(b.path_steps(walker, [Vector2i(4, 5), Vector2i(5, 5)]) == 3, "one muddy tile in two: three tiles' AP")
+	var reach := b.move_flood(walker, 3)
+	for c in reach:
+		_check(b.path_steps(walker, BattleGrid.path_to(reach, c)) == int(reach[c]["dist"]), "the way to %s costs what it says" % c)
+	b._pay_step(walker, Vector2i(4, 5))
+	_check(walker.ap == 9 - 2 * b.step_ap(walker), "and is paid so")
+	_check(b.mech.slow_cells(foe).has(Vector2i(4, 5)), "it holds both sides")
+	_check(b.grid.clear_line(walker.cell, foe.cell) and not reach.has(Vector2i(6, 5)), "over the pool everybody sees and shoots, and nobody walks")
+	foe.cell = Vector2i(5, 5)
+	walker.cell = Vector2i(4, 5)
+	_check(not b.against_wall(walker, foe), "water at his back is no wall")
+	b.grid.obstacles[Vector2i(6, 5)] = "rock"
+	_check(b.against_wall(walker, foe), "... a rock is")
+	_check(b.tile_tip(Vector2i(4, 4), GameData.TEAM_PLAYER).contains("Mud"), "the mud says what it does")
+
 
 func _test_line_of_sight() -> void:
 	var b := _make_battle()
@@ -3544,7 +3590,7 @@ func _test_big_battles() -> void:
 			break
 		last = size
 	# Lined up: both sides whole, each on a tile of its own, their fronts as far apart as ever.
-	for run in [[10, 30, "forest"], [40, 40, "lair"], [80, 80, "settlement"], [5, 80, "hills"]]:
+	for run in [[10, 30, "forest"], [40, 40, "lair"], [80, 80, "settlement"], [5, 80, "hills"], [40, 40, "bog"]]:
 		var b := _big_battle(run[0] + run[1], run[2], 440 + run[0])
 		b._spawn_army(_crowd(run[0], false), GameData.TEAM_PLAYER)
 		b._spawn_army(_crowd(run[1], true), GameData.TEAM_ENEMY)

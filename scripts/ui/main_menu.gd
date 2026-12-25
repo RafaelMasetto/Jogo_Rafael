@@ -371,8 +371,8 @@ func _show_setup() -> void:
 	_add_setup_slider(grid, "size", tr("Map size"), 0, 2)
 	_add_setup_slider(grid, "enemy_density", tr("Enemies"), 1, 3)
 	var percent_labels := {"water": tr("Water %"), "snow": tr("Snow %"), "desert": tr("Desert %"),
-		"forest": tr("Forest %"), "mountains": tr("Mountains %")}
-	for key in ["water", "snow", "desert", "forest", "mountains"]:
+		"forest": tr("Forest %"), "mountains": tr("Mountains %"), "swamps": tr("Swamps %")}
+	for key in ["water", "snow", "desert", "forest", "mountains", "swamps"]:
 		var lim: Vector2i = WorldSettings.PERCENT_LIMITS[key]
 		_add_setup_slider(grid, key, percent_labels[key], lim.x, lim.y)
 	_add_setup_slider(grid, "rivers", tr("Rivers"), 0, 11)
@@ -551,6 +551,7 @@ static func world_preview(w: WorldState, scale: int) -> Image:
 		WorldState.Terrain.FOREST: [Color("2f6b35"), Color("3f6a52"), Color("8a9a4a")],
 		WorldState.Terrain.HILLS: [Color("86a052"), Color("bcc8d2"), Color("c4a061")],
 		WorldState.Terrain.MOUNTAIN: [Color("6e6a58"), Color("9aa0a8"), Color("8a7258")],
+		WorldState.Terrain.SWAMP: [Color("4b5a3a"), Color("93a3a3"), Color("6b6a42")],  # step 41d
 		WorldState.Terrain.WATER: [Color("3b6ea8"), Color("a9c9df"), Color("3a86a8")],
 	}
 	var img := Image.create_empty(w.width * scale, w.height * scale, false, Image.FORMAT_RGBA8)

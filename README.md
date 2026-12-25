@@ -29,7 +29,7 @@ or just open `project.godot` in an installed Godot 4.7.
 | Pause / resume travel (or close the tip shown) | `Space` |
 | Camp (time passes and the wounded heal faster) | `R` |
 | The night watch (who watches the camp at night) | `T` or the *Watch* button |
-| Lie in wait for a band, in a forest or hills (again: get up) | `L` or the *Ambush* button |
+| Lie in wait for a band, in a forest, hills or a swamp (again: get up) | `L` or the *Ambush* button |
 | Move the camera | `WASD`, arrow keys or drag with the right button |
 | Zoom / center | Mouse wheel (3 steps; with a window open the wheel scrolls the window only) / `C` |
 | Show or hide the lands of the noble houses | `B` |
@@ -188,6 +188,13 @@ or just open `project.godot` in an installed Godot 4.7.
   not in winter; and are likelier or rarer by season (the wolves at camp and the Wild Hunt twice as likely in winter,
   the hungry village in winter and spring, the wet sack in spring and autumn). **Cold nights**: each night in camp in
   winter, mood -1, not for the Winter-born (the inn is warm). The day's tooltip says what the season does on the roads.
+- **Swamps** (step 41d): the wettest land beside lakes and rivers, in whole bodies of 10 to 30 tiles, none in the desert, no town or city beside one; frozen
+  bogs in the snow. The *Swamps %* of a new world says how much of the land (4% as a rule, 7% in the Wild Lands); worlds from before save version 81 have none.
+  - **The slowest land** (2.4 times open ground, hills 2.0); a road or track over it is a causeway, at a road's speed.
+  - **Good to hide in**: an ambush there has a base of 40%, theirs or the company's own. A Hunter or Trapper finds game there; nothing to forage.
+  - **Who likes it**: spiders above all, boars and the undead make their lairs there; bog-cutters, bog-iron diggers and eel weirs stand by it (`Trade.BOG_PLACES`).
+  - **Its battlefield** (`BattleGrid`, "bog"): **pools** nobody can stand in, but everybody sees, shoots and reaches over, and flyers cross; **mud**, a step onto which
+    costs a second tile's AP, to both sides (a quarter of the ground; the routes and the AI go round it where they can); a few drowned trees. Water at a man's back is no wall.
 - **Terrain**: roads are fast and village tracks a bit slower; forests and hills slow you down, and so do
   snow and desert; mountains and lakes are impassable. **Rivers** can only be crossed at bridges (where a road
   crosses) and at slow **fords**.
@@ -196,7 +203,7 @@ or just open `project.godot` in an installed Godot 4.7.
 - **A band that catches the company may have laid an ambush** (step 36c, `Ambush`, `docs/hiding_and_surprise.md`): never when the company
   attacks it, only bands of Medium strength and more, not in the first ten days, not within five days of another, not beside a
   settlement whose militia would come, nor by a band busy with a cart or an attachment.
-  - **The chance**: a forest 45%, hills 35%, open ground 10%; +5% on a road, +15% at night; goblins and spiders +15%, orcs -20%, wolves,
+  - **The chance**: a forest 45%, a swamp 40%, hills 35%, open ground 10%; +5% on a road, +15% at night; goblins and spiders +15%, orcs -20%, wolves,
     boars and ants half of it, the undead never.
   - **The company's eyes** take some of it away: 10% each for a Hunter, a Trapper, a Shepherd, a Watchman, a Woods-wise in a forest or
     anybody who sees 8 tiles (four of them at most), 25% for one Drover or Cliff lookout. Never under 5%. Hovering a band on the map says
@@ -209,9 +216,9 @@ or just open `project.godot` in an installed Godot 4.7.
     ambushers shoot from hiding, or rush out of it, at once.
   - A beaten ambush is worth **a third more Glory**.
 - **The company's own ambush** (step 36e; **L**, or the *Ambush* button, which stands in *Pause*'s place while the company is still in a
-  forest or in hills): the company lies in wait and time passes. Not in the open, not alone, not with people or cargo to escort. Bands do not notice
+  forest, in hills or in a swamp): the company lies in wait and time passes. Not in the open, not alone, not with people or cargo to escort. Bands do not notice
   it, but those already chasing it come on.
-  - **A band that comes within 6 tiles** may walk in: the same table (a forest 45%, hills 35%, a road +5%, night +15%), +20% for ground of the
+  - **A band that comes within 6 tiles** may walk in: the same table (a forest 45%, a swamp 40%, hills 35%, a road +5%, night +15%), +20% for ground of the
     company's choosing, by the band's eyes (bandits and ants -10%, goblins and spiders -15%, wolves and boars -20%, orcs and the undead +15%), +5%
     for each who knows how to hide (a thief, a trapper, the Woods-wise in a forest, the Hill-bred in hills) and -5% for each in heavy
     armor, four of each at most; from 10 to 90% (`Ambush.laid_odds`). A band's tooltip and the button's say it. One that sees through
@@ -875,7 +882,7 @@ orders sent between them, so a battle has to come out the same on each from the 
 - **Living off the land** (step 30f-1): a **won battle** leaves some of what the enemy carried, by faction and their
   number (`Supplies.LOOT`): bandits bread, salt pork, bandages and scrap iron; orcs fresh meat and scrap iron; goblins
   scrap iron and herbs; boars fresh meat; the undead, wolves, spiders and ants nothing (a journal line: *Supplies
-  taken*). Each **night in camp**, a **Hunter** or **Trapper** (two at most) brings 4 fresh meat in a forest or the hills
+  taken*). Each **night in camp**, a **Hunter** or **Trapper** (two at most) brings 4 fresh meat in a forest, the hills or a swamp
   out of the desert, and the company **forages** 1 or 2 *roots and berries* (10 a whole one, wilting in 2 days) on grass
   or in a forest of a temperate land; nothing in snow or sand. The camp button's and the camp's tooltips say what the
   land brings there.
@@ -1905,7 +1912,7 @@ not). On the battle sheet, trait and skill descriptions show their terms hoverab
 - **Damage** (step 20a-1): the weapon's roll, split by the target's armor while it lasts (see *Armor that wears down*);
   at least 1 on Health. A hit on the head (step 20b: 20% in melee, 15% a shot) does a quarter more and meets the helmet alone.
 - **Two-handed spears and polearms** reach 2 tiles: you can attack from behind an ally. A **one-handed spear** reaches 1 (the owner, 2026-12-24; every spear reached 2 before): the reach is what giving up the shield buys. In return its blow costs 4 AP, a two-handed one's 5.
-- The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks,
+- The battlefield depends on where the fight happens: a **forest** has many trees, **hills** many rocks, a **swamp** pools and mud,
   a **lair** is cramped with both, and a fight at a settlement's walls (a raid, see *World map*) is among
   its **fences, huts and crates**. However crowded, every battlefield leaves the melee a way through: at least
   three lanes that share no tile cross it from one deployment edge to the other (`BattleGrid.MIN_LANES`; six on the
@@ -3217,7 +3224,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
 - `--vip`: (standalone battle, with `--allies`) the first ally must survive, as an escort's client:
   `--allies=merchant,caravan_guard,caravan_guard --vip`, or a cargo's wagon: `--allies=cargo_wagon --vip`
 - `--battle-climate=C`: (standalone battle) the battlefield's climate: `temperate` (default), `snow` or `desert`
-- `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`,
+- `--battle-terrain=K`: (standalone battle) the battlefield's kind: `field` (default, with a road), `forest`, `hills`, `bog`,
   `lair` or `settlement` (a village's fences, huts and crates)
 - `--open-menu=retreat`: (battle) opens the retreat window on your first turn; `--open-menu=sheet`, the first
   enemy's full sheet; `--open-menu=keys`, the list of battle keys; `--open-menu=lie_low`, whoever acts lying low beside the nearest

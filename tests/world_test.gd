@@ -62,6 +62,7 @@ func _ready() -> void:
 	_test_seasons_march()  # step 31c
 	_test_seasons_world()  # step 31d
 	_test_land_painter()  # step 41b
+	_test_swamps()  # step 41d
 	if _failures.is_empty():
 		print("WORLD TEST: PASSED (%d checks)" % _checks)
 		get_tree().quit(0)
@@ -77,7 +78,7 @@ func _ready() -> void:
 func _test_land_painter() -> void:
 	var sheet_size := LandPainter.sheet().get_size()
 	for land in LandPainter.LANDS.size():
-		for name in ["range", "peak", "low", "slope", "stone", "hill", "fir", "fir_small", "broad", "broad_small", "lone", "mark", "small"]:
+		for name in ["range", "peak", "low", "slope", "stone", "hill", "fir", "fir_small", "broad", "broad_small", "lone", "mark", "small"] + (["fen", "fen_tree", "fen_mark"] if land != WorldState.Region.DESERT else []):
 			var places := LandPainter.part(land, name)
 			_check(not places.is_empty(), "%s has pieces for %s" % [LandPainter.LANDS[land], name])
 			_check(places.all(func(r): return r.size.x > 0 and r.size.y > 0 and r.end.x <= sheet_size.x and r.end.y <= sheet_size.y), "%s: %s lies on the sheet" % [LandPainter.LANDS[land], name])
@@ -92,7 +93,7 @@ func _test_land_painter() -> void:
 		_check(took < 6000, "%s: the land is laid out in %d ms" % [preset, took])
 		_check(land.feet.size() > w.width * w.height / 2, "%s: %d pieces" % [preset, land.feet.size()])
 		_check(land.places.size() == land.feet.size() and land.kinds.size() == land.feet.size() and land.lights.size() == land.feet.size(), "%s: each piece whole" % preset)
-		var in_the_way := 0
+		var in_the_way: Array = []
 		var astray := 0
 		var upon := 0
 		var back_to_front := true
@@ -103,7 +104,7 @@ func _test_land_painter() -> void:
 			var kind := land.kinds[i]
 			var tile := Vector2i(clampi(int(at.x), 0, w.width - 1), clampi(int(at.y), 0, w.height - 1))
 			if land._way(land.road, at.x, at.y) > 0.05 or land._way(land.river, at.x, at.y) > 0.05 or land._at(land.lake, at.x, at.y) > 0.05:
-				in_the_way += 1
+				in_the_way.append(kind)
 			var high := kind in ["giant", "range", "peak", "furred", "low"]
 			if high or kind == "tree":
 				var wanted := WorldState.Terrain.MOUNTAIN if high else WorldState.Terrain.FOREST
@@ -123,7 +124,7 @@ func _test_land_painter() -> void:
 			if kind != "field":
 				back_to_front = back_to_front and land.feet[i].y >= last - 1.0
 				last = land.feet[i].y
-		_check(in_the_way == 0, "%s: %d pieces stand in a road, a river or a lake" % [preset, in_the_way])
+		_check(in_the_way.is_empty(), "%s: these stand in a road, a river or a lake: %s" % [preset, in_the_way])
 		_check(astray == 0, "%s: %d mountains and trees far from their terrain" % [preset, astray])
 		_check(upon == 0, "%s: %d pieces stand upon a settlement" % [preset, upon])
 		_check(back_to_front, "%s: drawn from the back to the front" % preset)
@@ -154,6 +155,66 @@ func _test_land_painter() -> void:
 				_check(trampled == 0, "nothing stands on a lair")
 				w.lairs.remove_at(0)
 				_check(LandPainter.picture_key(w) != key, "a lair gone: the land is drawn again")
+
+
+## Step 41d: a swamp is the slowest land there is, a road over it a causeway; it is fought in and hidden in as a swamp, hunted in, and worked;
+## the settings and the save hold it, and a world from before it has none.
+func _test_swamps() -> void:
+	var w := _generate(WorldSettings.from_preset("wild_lands"), 2024)
+	var bog := Vector2i(-1, -1)
+	var causeway := Vector2i(-1, -1)
+	for i in w.terrain.size():
+		var c := Vector2i(i % w.width, i / w.width)
+		if w.terrain[i] != WorldState.Terrain.SWAMP or w.river.has(c):
+			continue
+		if w.road.has(c) or w.track.has(c):
+			causeway = c
+		elif w.climate_at(c) == WorldState.Climate.TEMPERATE:
+			bog = c
+	_check(bog.x >= 0, "a temperate swamp to try")
+	_check(w.is_walkable(bog) and is_equal_approx(w.travel_cost(bog), 2.4) and w.travel_cost(bog) > WorldState.TRAVEL_COST[WorldState.Terrain.HILLS], "slower than hills, and not shut")
+	_check(w.terrain_description(bog) == "Swamp (slowest travel)" and w.battle_terrain(w.cell_center(bog)) == "bog", "its name, and its battlefield")
+	if causeway.x < 0:
+		causeway = bog + Vector2i(1, 0)
+		w.terrain[causeway.y * w.width + causeway.x] = WorldState.Terrain.SWAMP
+		w.road[causeway] = true
+	_check(w.travel_cost(causeway) <= WorldState.TRACK_COST and w.terrain_description(causeway).begins_with("Causeway") and w.battle_terrain(w.cell_center(causeway)) == "field",
+		"a road over it: a road's speed and a road's field")
+	# The save, and the settings from before.
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(w.to_dict())))
+	_check(back != null and back.terrain == w.terrain and back.settings.swamps == w.settings.swamps, "a saved swamp comes back")
+	var old := WorldSettings.from_preset("medium").to_dict()
+	old.erase("swamps")
+	_check(WorldSettings.from_dict(old).swamps == 0 and WorldSettings.legacy().swamps == 0 and SaveSystem.SAVE_VERSION >= 81, "a world from before the swamps has none")
+	var dry := WorldSettings.from_preset("medium")
+	dry.swamps = 0
+	_check(_generate(dry, 5).terrain.count(WorldState.Terrain.SWAMP) == 0, "0% swamps: none")
+	# Who lies in wait, who hunts.
+	Game.world = w
+	w.player_pos = w.cell_center(bog)
+	_check(Game.where_now()["ground"] == "bog", "the company stands in a swamp")
+	var plain := {"ground": "bog", "road": false, "night": false}
+	_check(int(Ambush.odds(plain, "bandits", 2, [])["base"]) >= 40 and int(Ambush.laid_odds(plain, "bandits", [])["chance"]) > 0, "an ambush can be laid there, by them and by us")
+	_check(Ambush.ground_text("bog") == "a swamp" and Ambush.text("seen", {"eyes": [["Ana", "", 5]], "where": plain}).contains("reeds"), "and it is told so")
+	# The people of the swamp stand by it.
+	var by_it := 0
+	var astray := 0
+	for seed_value in 8:
+		var v := _generate(WorldSettings.from_preset("wild_lands"), 300 + seed_value)
+		for t in v.towns:
+			for a in t.attachments:
+				if Trade.BOG_PLACES.has(a["id"]) and Trade.land_around(v, t.cell)["bog"] > 0.0:
+					by_it += 1
+					astray += 0 if v._near_terrain(a["cell"], WorldState.Terrain.SWAMP, 1) else 1
+	_check(by_it > 0 and astray * 4 <= by_it, "bog-cutters, bog-iron diggers and eel weirs by their swamp (%d, %d astray)" % [by_it, astray])
+	for kind in Lair.KINDS:
+		_check(Lair.KINDS[kind]["terrain"].has(WorldState.Terrain.SWAMP), "%s knows what it thinks of swamps" % kind)
+	var land := LandPainter.plan(w)
+	var in_bog := 0
+	for i in land.feet.size():
+		if land.kinds[i].begins_with("fen") and land._at(land.fen, land.feet[i].x / LandPainter.T, land.feet[i].y / LandPainter.T) > -0.4:
+			in_bog += 1
+	_check(in_bog > w.terrain.count(WorldState.Terrain.SWAMP), "reeds and drowned trees stand in it (%d)" % in_bog)
 
 
 ## Step 42e (Fortunes): wealth that moves: what is weighed, a step up and what it builds, a step down and what shuts, what is said of it and what the company knows.
@@ -382,6 +443,7 @@ func _test_surgeon() -> void:
 			town = t
 	village.facilities = []
 	town.facilities = ["surgeon"]  # step 42a: a town's is drawn
+	town.attachments = []  # (no gift of a healers' camp in the prices)
 	var h = w.houses[0]
 	var castle: Town = w.towns[h.seat]
 	_check(not Game.has_surgeon(village) and Game.has_surgeon(town) and Game.has_surgeon(castle), "a surgeon where one was drawn, and in every castle")
@@ -2223,6 +2285,22 @@ func _test_world(preset: String, seed_value: int) -> void:
 	# Snow wins where both would fall, so the desert can come out a little smaller.
 	_check(desert_pct <= s.desert + CLIMATE_TOLERANCE and desert_pct >= s.desert - 2.0 * CLIMATE_TOLERANCE,
 		"desert %.1f%% vs %d%% (%s)" % [desert_pct, s.desert, tag])
+	# Step 41d: as much swamp as asked for, or less where there is little wet land; whole ones, by water, never in the desert nor under a town.
+	var swamp_pct := 100.0 * int(counts.get(WorldState.Terrain.SWAMP, 0)) / land
+	_check(swamp_pct <= s.swamps + 0.5 and swamp_pct >= s.swamps * 0.5, "swamps %.1f%% vs %d%% (%s)" % [swamp_pct, s.swamps, tag])
+	var misplaced := 0
+	for i in n:
+		if w.terrain[i] != WorldState.Terrain.SWAMP:
+			continue
+		var c := Vector2i(i % w.width, i / w.width)
+		var near := 0
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			near += 1 if w.in_bounds(c + d) and w.terrain_at(c + d) == WorldState.Terrain.SWAMP else 0
+		if near == 0 or w.climate[i] == WorldState.Climate.DESERT or not w._near_water(c, WorldState.SWAMP_WATER):
+			misplaced += 1
+	_check(misplaced == 0, "%d tiles of swamp out of place (%s)" % [misplaced, tag])
+	_check(w.towns.all(func(t): return w.terrain_at(t.cell) != WorldState.Terrain.SWAMP and (t.kind in ["village", "castle"] or not w._near_terrain(t.cell, WorldState.Terrain.SWAMP, WorldState.SWAMP_TOWN_GAP))),
+		"no settlement in a swamp, no town beside one (%s)" % tag)
 	_check(int(counts.get(WorldState.Terrain.FOREST, 0)) > 0 or s.forest == 0, "there are forests (%s)" % tag)
 	# The snow is in the north and the desert in the south (the lore compass).
 	if snow > 0 and desert > 0:

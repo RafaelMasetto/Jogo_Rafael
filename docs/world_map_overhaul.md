@@ -42,6 +42,8 @@ card.
 
 ## Swamps, a new terrain
 
+**In the game since 2026-12-24** (41d; the README's *Swamps*). Two things differ from the suggestion below: mud costs a second tile's AP (two, not one: the same rule as a web, which the routes and the AI already know), and spiders and the undead have no footing of their own in it.
+
 Suggested, for the owner to change:
 
 - **Where**: low wet land by lakes and slow rivers, and never by a road's city. In the temperate lands and the North (there a frozen bog); none in the
@@ -61,7 +63,7 @@ Suggested, for the owner to change:
   ones are painted.
 - ~~**41c. The big set**~~ Done 2026-12-24, all six regions at once (the owner, 2026-12-23: perfection in quality and variety): `art_source/gemini/world_map_2_prompts.md`, 49 pictures, a land of its own for each of the six regions: great mountains, peaks and crags, woods,
   hills, landmarks, grounds; the Heartlands first. With it the map picks its pieces by **region**, not only by climate.
-- **41d. Swamps**: the terrain, its travel, its battlefield, its pictures.
+- ~~**41d. Swamps**~~ Done 2026-12-24: the terrain, its travel, its battlefield, its pictures.
 - ~~**41e. The snow and the desert** in the game~~ Done 2026-12-24, with 41b. Winter's snow lies on the temperate lands' own pieces (a shader), not on pieces of the North.
 - **41f. Water and ways**: shores with reeds, rocks and beaches, rivers with banks, roads with ruts, milestones and verges, bridges by region.
 - **41g. Every settlement its own** (the owner, 2026-12-24: "each settlement might even feel rather unique"): a base picture of its region or people and round it a handful of parts, picked by its place, the seed, the water, its people, its places and its wealth; four looks of each lair, by its land; a picture for each of the 56 attachments. To paint: `art_source/gemini/world_map_3_prompts.md`, 21 sheets, whose head says how they are composed.

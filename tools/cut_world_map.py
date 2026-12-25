@@ -37,17 +37,22 @@ SHEETS = {
     "north_hills": (256, 3, 3, 48), "north_trees": (256, 5, 5, 48), "north_marks": (256, 4, 4, 48),
     "desert_giants": (256, 2, 2, 64), "desert_ranges": (256, 1, 3, 64), "desert_peaks": (256, 3, 3, 48), "desert_slopes": (256, 3, 3, 48), "desert_crags": (256, 4, 4, 48),
     "dunes_a": (256, 3, 3, 40), "desert_trees": (256, 5, 5, 48), "desert_marks": (256, 4, 4, 48), "shore_a": (256, 4, 4, 48),
+    "swamp_a": (256, 4, 4, 48), "swamp_trees": (256, 5, 5, 48), "north_swamp": (256, 4, 4, 48),
 }
 
 # How much of a part's foot breaks up into the ground.
-MELT = {"giant": 0.34, "range": 0.34, "peak": 0.34, "furred": 0.22, "low": 0.34, "slope": 0.5, "stone": 0.2, "hill": 0.75, "mark": 0.05, "small": 0.05, "field": 0.12, "shore": 0.05}
+MELT = {"giant": 0.34, "range": 0.34, "peak": 0.34, "furred": 0.22, "low": 0.34, "slope": 0.5, "stone": 0.2, "hill": 0.75, "mark": 0.05, "small": 0.05, "field": 0.12, "shore": 0.05, "fen": 0.08, "fen_tree": 0.0, "fen_mark": 0.05}
 
 # What each land is made of. "sheet indices"; /2 after the sheet's name: at half its size, /4 at a quarter (always whole steps, so the pixels stay true).
 TREES = {"fir": ["trees_a 0 0 1 1 2 4 4 5 5 6 7 8 9 10 11 11"], "fir_small": ["trees_a 0 1 12 13 12 13 14 10"],
          "broad": ["trees_b 0 0 1 6 6 6 14 15 8 4", "broad_a/2 0 1 2 3 4 6 7 8 15 16 17 18"], "broad_small": ["trees_b 12 12 13 9 10 0 1", "broad_a/2 10 11 12 13 20 22 24"]}
+# Swamps (step 41d): what grows in them, their trees, and what somebody left there.
+FENS = dict(fen=["swamp_a/2 0 0 0 1 1 5 5 5 13 14", "swamp_trees/2 15 19 22 22 23 23 23 24"], fen_tree=["swamp_trees/2 0 1 2 3 4 5 6 7 8 9 11 12 14 16 18", "swamp_a/2 2 3 4 4"],
+            fen_mark=["swamp_a/2 6 7 8 9 10 11 12 15", "swamp_trees/2 17 20 21"])
+FROZEN_FENS = dict(fen=["north_swamp/2 0 0 0 0 1 1 1 10"], fen_tree=["north_swamp/2 2 2 3 3 6 6", "north_trees/2 10 11 12"], fen_mark=["north_swamp/2 4 5 7 8 9 11 12 14 15"])
 STONES = ["mountains_c/4 0 4 4 7 9 12", "open_land_a/2 0", "small_a/2 15 16 17 19"]
 LANDS = {
-    "heartlands": dict(TREES,
+    "heartlands": dict(TREES, **FENS,
         giant=["giants_a 0 1 2 3", "giants_b 0 2 3"], range=["ranges_a 0 1 2"],
         peak=["mountains_a 0 3", "mountains_b 0 0 1 1 3 5 6 10 10 11 7"], furred=["peaks_c 0 1 2 3 4 6 7 8"],
         low=["mountains_a/2 3 0", "mountains_b/2 0 1 1 3 10", "mountains_c/2 2 7 7 8"], slope=["slopes_a/2 0 1 4 6 8", "slopes_a 0 4 8"], stone=STONES,
@@ -55,7 +60,7 @@ LANDS = {
         lone=["trees_a 0 1 12 13", "trees_b 0 12 4", "broad_a/2 0 1 5 6 8 9"],
         mark=["open_land_a/2 1 2 5 6 7 10 12 13 14 15", "open_land_a/2 1 4 4"], small=["open_land_a/2 3 8 8 9 9 0", "small_a/2 0 1 2 4 10 11 12 13 14 15 17 19 22"],
         field=["fields_a/2 0 1 2 3 4 5 6 8"]),
-    "north": dict(
+    "north": dict(FROZEN_FENS,
         giant=["north_giants 0 1 2 3"], range=["north_ranges 0 1 2"], peak=["north_peaks 0 0 1 1 2 4 5 5 6 8"], furred=["north_slopes 0 3 5"],
         low=["north_peaks/2 0 1 5 6", "north_crags 3 6", "north_slopes/2 0 5 8"], slope=["north_slopes 0 5 8", "north_slopes/2 0 5 6 8", "north_crags 2"],
         stone=["north_crags/2 0 0 3 8 7", "north_crags/4 0 1 8"],
@@ -63,21 +68,21 @@ LANDS = {
         fir=["north_trees/2 0 1 2 3 4 5 6 8 9", "north_trees/2 15 16 17 18 19 15 16 17", "trees_a 6"], fir_small=["north_trees/2 5 6 8 9 20 22 10"],
         broad=["north_trees/2 10 11 12 13 21 23 24", "north_trees/2 0 2 4 5 9"], broad_small=["north_trees/2 20 21 22 23 24 14"],
         lone=["north_trees/2 0 1 3 5 8 21 23"], mark=["north_marks/2 0 1 2 4 5 6 7 8 10 11 13 14"], small=["north_crags/2 0 0 2 14 12", "north_trees/2 20 22 14 7", "north_crags/4 0 8"], field=[]),
-    "west": dict(
+    "west": dict(FENS,
         giant=["giants_a 0 2", "giants_b 0 2"], range=["ranges_a 1 2"], peak=["mountains_b 1 1 3 5 10", "mountains_a 0 3"], furred=["peaks_c 3 7 8"],
         low=["mountains_c/2 2 7 8", "mountains_b/2 1 3 10", "west_hills/2 0 7"], slope=["slopes_a 0 8", "west_hills 0 7", "slopes_a/2 0 1 8"], stone=STONES,
         hill=["west_hills 0 1 1 2 3 4 5 6 8", "hills_a 6 10 3 0"],
         fir=["west_trees/2 5 6 7 8 9 5 7 9", "west_trees/2 15 16 17 18 19"], fir_small=["west_trees/2 20 21 8 20 5"],
         broad=["west_trees/2 0 1 2 3 4", "west_trees/2 15 16 17 18 19 15 16 17 18", "trees_b 1"], broad_small=["west_trees/2 10 12 14 24 10 12 21", "west_trees*fern/2 22 23"],
         lone=["west_trees/2 0 2 3 10 11 12 13 14 24"], mark=["west_marks/2 0 1 2 3 4 5 6 8 10 11 12 13 14 15"], small=["west_trees*fern/2 22 23", "open_land_a/2 0 8 8 9", "small_a/2 2 10 11 15 16 17 23"], field=["fields_a/2 3 4 6"]),
-    "east": dict(
+    "east": dict(FENS,
         giant=[], range=["east_ranges 0 2 1"], peak=["east_mountains 0 0 2 3 4 5 6 7 8"], furred=["east_mountains 0 2 3 4"],
         low=["east_mountains/2 0 2 3 4 5 8"], slope=["east_mountains/2 0 2 7 8"], stone=STONES,
         hill=["hills_b*steppe 0 1 1 2 3 4 7 7", "hills_a*steppe 0 2 8"],
         fir=["east_trees/2 15 16 17 18 19", "east_trees/2 5 6 7 9", "trees_a 4 8 11"], fir_small=["east_trees/2 5 8 6", "trees_a 12 13 1"],
         broad=["east_trees/2 0 1 2 3 0 1 2 3", "east_trees/2 10 11 13 14 5 6", "trees_b 4 4"], broad_small=["east_trees/2 1 3 8 20 22 24", "trees_b 12"],
         lone=["east_trees/2 0 1 2 3 5 10 11 20 24"], mark=["east_marks/2 0 1 3 4 5 6 7 8 10 11 12 14 15"], small=["east_trees/2 21 23 23", "small_a/2 0 0 1 4 4 7 17", "open_land_a/2 9 9"], field=["fields_a/2 0 1 5 1 4"]),
-    "south": dict(
+    "south": dict(FENS,
         giant=["south_giants 0 1 2 3"], range=["south_ranges 0 1 2"], peak=["south_mountains 0 0 2 2 3 5", "south_giants/2 2 3"], furred=["south_mountains 1 4"],
         low=["south_mountains/2 0 2 3 5", "south_giants/2 2"], slope=["south_mountains 8 4", "south_mountains/2 8 4 2"], stone=["south_mountains/4 8 4 2 0", "small_a/2 17 19"],
         hill=["hills_b*dry 0 1 1 2 4 5 7", "hills_a*dry 0 6 10"],
@@ -99,7 +104,10 @@ TINTS = {"moor": ((0.90, 0.93, 0.92), 0.12), "dry": ((1.0, 0.84, 0.74), 0.10), "
 # The grounds from top to bottom on their sheet: the file, its own width in pixels, how light it is laid.
 GROUNDS = [(P + "ground_moor", 256, 1.0), (M + "ground_snow", 256, 0.95), (M + "ground_heath", 256, 1.08), (M + "ground_steppe", 256, 0.92), (M + "ground_dry", 256, 0.98), (M + "ground_sand", 256, 0.98),
            (M + "ground_rock", 128, 1.05), (M + "ground_wood", 128, 1.25), (M + "ground_leaf", 256, 0.95), (M + "ground_cracked", 256, 0.9), (M + "ground_water", 256, 1.0), (M + "ground_ice", 256, 1.15),
-           (P + "ground_road", 128, 1.05)]
+           (P + "ground_road", 128, 1.05), (M + "ground_bog_b", 256, 0.95)]
+
+# The battlefield's drowned trees (step 41d): at their own size, onto assets/world/battle_drowned_N.png and battle_drowned_snow_N.png.
+DROWNED = {"": ["swamp_trees 0 1 4 6 7 8 11 14"], "_snow": ["north_swamp 2 3 6"]}
 
 
 def sheet_path(name):
@@ -280,6 +288,13 @@ def main():
     with open(OUT + "pieces.json", "w", newline="\n") as f:
         json.dump({land: {part: [list(at[k]) for k in keys] for part, keys in parts.items()} for land, parts in table.items()}, f, separators=(",", ":"))
     Image.fromarray(np.vstack([ground(*g) for g in GROUNDS])).save(OUT + "grounds.png", optimize=True)
+    for look, lines in DROWNED.items():
+        n = 0
+        for line in lines:
+            name, *which = line.split()
+            for k in which:
+                n += 1
+                Image.fromarray(sheets[name][int(k)]).save("assets/world/battle_drowned%s_%d.png" % (look, n))
     print(len(made), "pieces on", img.shape[1], "x", img.shape[0], "|", len(GROUNDS), "grounds")
     if "--look" in sys.argv:
         folder = sys.argv[sys.argv.index("--look") + 1]

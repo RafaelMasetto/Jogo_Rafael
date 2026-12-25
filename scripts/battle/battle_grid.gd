@@ -14,7 +14,9 @@ var width := 0
 var height := 0
 var blocked := {}     # Vector2i -> true (tiles nobody can step on)
 var obstacles := {}   # Vector2i -> "tree" | "rock" | "fence" | "hut" | "crates" (the last three at a settlement)
-var terrain := {}     # Vector2i -> "grass" | "flowers" | "road"
+var terrain := {}     # Vector2i -> "grass" | "flowers" | "road" | "water" and "mud" (a bog's)
+## Step 41d: a bog's mud: a step onto it costs a second tile's AP, to everybody but flyers (Mechanics.slow_cells).
+var mud := {}
 ## "temperate", "snow" or "desert" (the colours of the ground and obstacles).
 var climate := "temperate"
 
@@ -35,7 +37,7 @@ var _hover_cell := Vector2i(-1, -1)
 
 
 ## Generates a random map with trees and rocks (and a road on the "field").
-## kind: "field", "forest", "hills", "lair" (the most crowded) or "settlement" (fighting at a settlement's
+## kind: "field", "forest", "hills", "bog" (step 41d: pools nobody stands in, mud, a few drowned trees), "lair" (the most crowded) or "settlement" (fighting at a settlement's
 ## walls: fences, huts and stacked crates, a track through it) — changes the amount and kind of obstacles.
 ## climate: "temperate", "snow" or "desert" — changes the ground and obstacle colours.
 ## faction: at a lair, whose it is (GameData.FACTIONS), for the painted pieces it leaves about (field_set).
@@ -66,7 +68,12 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	elif kind == "settlement":
 		min_obstacles = 11
 		max_obstacles = 15
+	elif kind == "bog":  # (besides the pools)
+		min_obstacles = 4
+		max_obstacles = 7
+		tree_chance = 1.0
 
+	mud.clear()
 	if kind == "pit":
 		_lay_pit(rng)
 		return
@@ -92,9 +99,12 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	for attempt in 100:
 		blocked.clear()
 		obstacles.clear()
+		if kind == "bog":
+			_dig_pools(rng, maxi(0, roundi(rng.randi_range(POOLS.x, POOLS.y) * k) - int(attempt / 10.0)), clear)
+		var pools := obstacles.size()
 		var wanted := maxi(0, int(round(rng.randi_range(min_obstacles, max_obstacles) * k)) - int(attempt / 10.0 * k))
 		var tries := 0
-		while obstacles.size() < wanted and tries < 500 * k:
+		while obstacles.size() - pools < wanted and tries < 500 * k:
 			tries += 1
 			var c := Vector2i(rng.randi_range(0, w - 1), rng.randi_range(0, h - 1))
 			if blocked.has(c) or terrain[c] == "road" or clear.has(c.x):
@@ -107,6 +117,11 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	if not good:
 		blocked.clear()
 		obstacles.clear()
+	if kind == "bog":
+		for c in obstacles:
+			if obstacles[c] == "pool":
+				terrain[c] = "water"
+		_spread_mud(rng, clear)
 
 	_tile_tex.clear()
 	for c in terrain:
@@ -114,6 +129,52 @@ func generate(rng: RandomNumberGenerator, w: int, h: int, kind: String = "field"
 	# The painted pieces get their own random numbers, seeded from the field's, so the battle's rolls stay the same.
 	scatter_pieces(kind, rng.state, faction)
 	queue_redraw()
+
+
+## Step 41d: a bog's pools, how many on the old board and how many tiles each; and how much of the ground that is left is mud.
+const POOLS := Vector2i(3, 4)
+const POOL_TILES := Vector2i(2, 5)
+const MUD_SHARE := 0.24
+
+
+## Pools of a few tiles each, off the deploying columns: obstacles nobody stands in, over which everybody sees and shoots (see solid).
+func _dig_pools(rng: RandomNumberGenerator, count: int, clear: Array) -> void:
+	for i in count:
+		var c := Vector2i(rng.randi_range(0, width - 1), rng.randi_range(0, height - 1))
+		for k in rng.randi_range(POOL_TILES.x, POOL_TILES.y):
+			if in_bounds(c) and not clear.has(c.x):
+				blocked[c] = true
+				obstacles[c] = "pool"
+			c += DIRS[rng.randi() % DIRS.size()]
+
+
+## Mud in patches: the pools' edges first, then runs of it here and there. The deploying columns stay dry, so no side begins stuck.
+func _spread_mud(rng: RandomNumberGenerator, clear: Array) -> void:
+	var dry: Array = []
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			if not blocked.has(c) and not clear.has(x):
+				dry.append(c)
+	var wanted := roundi(dry.size() * MUD_SHARE)
+	for c in dry:
+		if mud.size() < wanted and DIRS.any(func(d): return obstacles.get(c + d, "") == "pool") and rng.randf() < 0.45:
+			mud[c] = true
+	for tries in 400:
+		if mud.size() >= wanted or dry.is_empty():
+			break
+		var c: Vector2i = dry[rng.randi() % dry.size()]
+		for k in rng.randi_range(2, 5):
+			if mud.size() < wanted and in_bounds(c) and not blocked.has(c) and not clear.has(c.x):
+				mud[c] = true
+			c += DIRS[rng.randi() % DIRS.size()]
+	for c in mud:
+		terrain[c] = "mud"
+
+
+## Is there something on this tile that stands in the way of a shot, a look or a man's back? (A pool is not.)
+func solid(c: Vector2i) -> bool:
+	return blocked.has(c) and obstacles.get(c, "") != "pool"
 
 
 ## Step 42f: the fighting pit (BattlePit): a round floor of sand in the middle, PIT_RING tiles to its edge each way, a fence round it, and no way out of it.
@@ -264,7 +325,7 @@ func scatter_pieces(kind: String, seed: int, faction: String = "") -> void:
 	for c in cells:
 		if terrain[c] == "road" and prng.randf() < ROAD_PIECE_CHANCE:
 			_place_piece(prng, by_kind["road"], c)
-	var open: Array = cells.filter(func(c): return terrain[c] != "road" and not blocked.has(c))
+	var open: Array = cells.filter(func(c): return terrain[c] != "road" and not blocked.has(c) and not mud.has(c))
 	if open.is_empty():
 		return
 	# The features first: they are the field's landmarks (a lair's leavings), and the grass pieces fill in around them.
@@ -863,7 +924,7 @@ func clear_line(a: Vector2i, b: Vector2i, ignore_trees := false) -> bool:
 	for c in line_cells(a, b):
 		if smoky and smoke.has(c):
 			return false
-		if blocked.has(c) and not (ignore_trees and obstacles.get(c, "") == "tree"):
+		if solid(c) and not (ignore_trees and obstacles.get(c, "") == "tree"):
 			return false
 	return true
 
@@ -936,6 +997,7 @@ func _draw() -> void:
 	for c in _tile_tex:
 		draw_texture_rect(_tile_tex[c], cell_rect(c), false)
 	_draw_ready_ground()
+	_draw_mud()  # step 41d
 	_draw_pieces()
 	_draw_marks()
 	_draw_ground()  # step 38a
@@ -1032,6 +1094,19 @@ func _draw_threat(fill: Color) -> void:
 			draw_line(r.position, r.position + Vector2(0, TILE), edge, 2.0)
 		if not _threat_cells.has(cell + Vector2i(1, 0)):
 			draw_line(r.end - Vector2(0, TILE), r.end, edge, 2.0)
+
+
+## Step 41d: the bog's mud over the turf, ragged where it ends (WorldArt.mud_tile), under a damp shade that lies on the whole field.
+func _draw_mud() -> void:
+	if mud.is_empty():
+		return
+	draw_rect(Rect2(0, 0, width * TILE, height * TILE), Color(0.05, 0.08, 0.06, 0.20) if climate != "snow" else Color(0.10, 0.14, 0.20, 0.14))
+	for c in mud:
+		var sides := 0
+		for i in DIRS.size():
+			if mud.has(c + DIRS[i]):
+				sides |= 1 << i
+		draw_texture_rect(WorldArt.mud_tile(sides, absi(hash(c)) % 3, climate), cell_rect(c), false)
 
 
 ## The world map's ready-made ground (WorldArt) over the code tiles, the same way as on the map:

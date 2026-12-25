@@ -13687,8 +13687,8 @@ msgstr "Da terra em volta do acampamento: %s."
 msgid "Here a night in camp brings %d fresh meat: %s hunt."
 msgstr "Aqui uma noite de acampamento traz %d de carne fresca: %s caçam."
 
-msgid "No hunting here: it needs a Hunter or a Trapper in the company, and a forest or the hills out of the desert."
-msgstr "Sem caça aqui: é preciso um Caçador ou um Armadilheiro na companhia, e uma floresta ou colinas fora do deserto."
+msgid "No hunting here: it needs a Hunter or a Trapper in the company, and a forest, the hills or a swamp out of the desert."
+msgstr "Sem caça aqui: é preciso um Caçador ou um Armadilheiro na companhia, e uma floresta, colinas ou um pântano fora do deserto."
 
 msgid "The company forages %d to %d roots and berries a night here."
 msgstr "A companhia colhe de %d a %d raízes e frutinhas por noite aqui."
@@ -18926,8 +18926,8 @@ msgstr "%d de armadura pesada"
 msgid "The chance that they walk into the ambush:"
 msgstr "A chance de caírem na emboscada:"
 
-msgid "Only in a forest or in the hills: there has to be something to hide behind."
-msgstr "Só numa floresta ou nas colinas: é preciso ter atrás do que se esconder."
+msgid "Only in a forest, in the hills or in a swamp: there has to be something to hide behind."
+msgstr "Só numa floresta, nas colinas ou num pântano: é preciso ter atrás do que se esconder."
 
 msgid "Not with people or cargo to escort: they cannot lie in wait."
 msgstr "Não com gente ou carga para escoltar: não dá para ficar à espreita com eles."
@@ -22380,8 +22380,8 @@ msgid "Tamed boars"
 msgstr "Javalis mansos"
 
 #. data table: background hunter
-msgid "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most). Can noose wolves and boars alive, break them in, and raise their young."
-msgstr "Caça no acampamento: numa floresta ou nas colinas, cada noite traz 4 de carne fresca (dois caçadores no máximo). Sabe laçar lobos e javalis vivos, amansá-los e criar os filhotes."
+msgid "Hunts at camp: in a forest, the hills or a swamp, each night brings 4 fresh meat (two hunters at most). Can noose wolves and boars alive, break them in, and raise their young."
+msgstr "Caça no acampamento: numa floresta, nas colinas ou num pântano, cada noite traz 4 de carne fresca (dois caçadores no máximo). Sabe laçar lobos e javalis vivos, amansá-los e criar os filhotes."
 
 #. data table: background houndsman
 msgid "Houndsman"
@@ -24261,3 +24261,36 @@ msgstr "Cascos"
 
 msgid "Hooves: a centaur's shoes. Light ones save fatigue with every tile, spiked ones hold their ground against any push, war shoes throw whoever is trampled off balance. Hardly any armor. Sold where centaurs live."
 msgstr "Cascos: as ferraduras de um centauro. As leves poupam fadiga a cada casa, as com cravos firmam o pé contra qualquer empurrão, as de guerra desequilibram quem for atropelado. Quase nenhuma armadura. Vendem-se onde vivem centauros."
+
+msgid "Causeway through the swamp (fast travel)"
+msgstr "Aterro pelo pântano (viagem rápida)"
+
+msgid "Frozen swamp (slowest travel)"
+msgstr "Pântano congelado (a viagem mais lenta)"
+
+msgid "Swamp (slowest travel)"
+msgstr "Pântano (a viagem mais lenta)"
+
+msgid "Swamps, as a share of the land: low wet ground by lakes and rivers, the slowest to cross off a road. Their battles are fought in mud, among pools. None in the desert."
+msgstr "Pântanos, como parte da terra: terreno baixo e molhado junto a lagos e rios, o mais lento de atravessar fora da estrada. As batalhas ali são na lama, entre poças fundas. Não há nenhum no deserto."
+
+msgid "Swamps %"
+msgstr "Pântanos %"
+
+msgid "a swamp"
+msgstr "um pântano"
+
+msgid "%s holds up a hand. The herons ahead have all gone up at once: somebody is lying in those reeds."
+msgstr "%s ergue a mão. As garças lá na frente levantaram voo todas de uma vez: há alguém deitado naqueles juncos."
+
+msgid "%s stopped, looked at the reeds for a while, and saw through the ambush."
+msgstr "%s parou, olhou os juncos por um tempo e percebeu a emboscada."
+
+msgid "Mud: a step onto it costs a second tile's AP, to either side. Flyers pass over it."
+msgstr "Lama: pisar nela custa o PA de uma segunda casa, para os dois lados. Quem voa passa por cima."
+
+msgid "Mud on the way: %d more AP."
+msgstr "Lama no caminho: mais %d PA."
+
+msgid "Deep water: nobody can stand here, but everybody sees, shoots and reaches over it, and flyers cross it."
+msgstr "Água funda: ninguém pode ficar aqui, mas todos veem, atiram e alcançam por cima dela, e quem voa a atravessa."

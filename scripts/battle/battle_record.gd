@@ -162,6 +162,8 @@ static func parts_of(b: Battle) -> Dictionary:
 		"enemy_seen": b.enemy_seen_cells.size(), "roused": b._garrison_roused, "escaped": b._escaped, "retreat": b._retreating,
 		"blocked": g.blocked, "snares": g.snares, "banners": g.banners, "ground": g.ground, "smoke": g.smoke, "fire": g.fire,
 		"bones": b.mech.bones, "fallen": b.mech.fallen, "deep": b.mech.deep_snares}, b)
+	if not g.mud.is_empty():  # step 41d (only then, so battles recorded before it still compare)
+		out["mud"] = _plain(g.mud, b)
 	out["deeds"] = _plain({"xp": b._xp, "deeds": b._deeds, "practice": b._practice, "bounty": b._bounty, "vip": b._vip_fallen, "caught": b.caught}, b)
 	for u in b.numbered:
 		if is_instance_valid(u):

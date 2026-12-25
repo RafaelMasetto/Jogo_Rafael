@@ -2077,7 +2077,7 @@ func hunters() -> Array:
 
 
 ## Step 30f-1: what a night in camp at the company's place brings: {"game": units, "forage": units} (0 where the land
-## gives none: hunting in a forest or the hills out of the desert, foraging on grass or in a forest of a temperate land).
+## gives none: hunting in a forest, the hills or a swamp (step 41d: duck and heron) out of the desert, foraging on grass or in a forest of a temperate land).
 ## Step 31b: by the season of "on_day" (today by default): Seasons.hunt_units a hunter, Seasons.forage's least and most
 ## ("forage_least"); nothing in winter, nor where winter's snow still lies.
 func land_yield(on_day := -1) -> Dictionary:
@@ -2090,7 +2090,7 @@ func land_yield(on_day := -1) -> Dictionary:
 		return out
 	var terrain := world.terrain_at(cell)
 	var climate := world.climate_at(cell)
-	if (terrain == WorldState.Terrain.FOREST or terrain == WorldState.Terrain.HILLS) and climate != WorldState.Climate.DESERT:
+	if (terrain == WorldState.Terrain.FOREST or terrain == WorldState.Terrain.HILLS or terrain == WorldState.Terrain.SWAMP) and climate != WorldState.Climate.DESERT:
 		out["game"] = hunters().size() * Seasons.hunt_units(d)
 	if (terrain == WorldState.Terrain.GRASS or terrain == WorldState.Terrain.FOREST) and climate == WorldState.Climate.TEMPERATE:
 		var f: Array = Seasons.forage(d)
@@ -3960,6 +3960,8 @@ func where_now() -> Dictionary:
 				where["ground"] = "forest"
 			WorldState.Terrain.HILLS:
 				where["ground"] = "hills"
+			WorldState.Terrain.SWAMP:
+				where["ground"] = "bog"  # step 41d
 	return where
 
 
@@ -3991,8 +3993,8 @@ func roll_ambush(party: EnemyParty) -> Dictionary:
 
 ## Step 36e: why the company cannot lie in wait where it stands ("" = it can).
 func ambush_block_reason() -> String:
-	if not ["forest", "hills"].has(str(where_now()["ground"])):
-		return tr("Only in a forest or in the hills: there has to be something to hide behind.")
+	if not Ambush.HIDING.has(str(where_now()["ground"])):
+		return tr("Only in a forest, in the hills or in a swamp: there has to be something to hide behind.")
 	if not escort_contract().is_empty():
 		return tr("Not with people or cargo to escort: they cannot lie in wait.")
 	if company.size() < 2:

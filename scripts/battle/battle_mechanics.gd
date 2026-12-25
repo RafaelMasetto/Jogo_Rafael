@@ -442,6 +442,7 @@ func ground_for(u: BattleUnit, cell: Vector2i) -> String:
 func slow_cells(u: BattleUnit) -> Dictionary:
 	var cells := {}
 	if not u.data.can_fly():
+		cells = battle.grid.mud.duplicate()  # step 41d: a bog's mud, whoever they are
 		for c in battle.grid.ground:
 			if ground_for(u, c) == "web":
 				cells[c] = true
@@ -449,7 +450,7 @@ func slow_cells(u: BattleUnit) -> Dictionary:
 
 
 func extra_steps(u: BattleUnit, path: Array) -> int:
-	if battle.grid.ground.is_empty():
+	if battle.grid.ground.is_empty() and battle.grid.mud.is_empty():
 		return 0
 	var slow := slow_cells(u)
 	return path.filter(func(c): return slow.has(c)).size()
@@ -2296,6 +2297,8 @@ func tile_lines(cell: Vector2i, team: int) -> Array:
 			lines.append(Loc.t("The ground burns: whoever ends their turn on it, of either side, loses %d to %d Health (never the last), whatever their armor. Out after round %d.") % [GameData.FIRE_AFTER.x, GameData.FIRE_AFTER.y, int(g["until"])])
 		else:
 			lines.append(Loc.t("Acid on the ground: whoever ends their turn on it loses %d to %d Health (never the last), and their body armor drops a condition. Gone after round %d.") % [GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y, int(g["until"])])
+	if battle.grid.mud.has(cell):  # step 41d
+		lines.append(Loc.t("Mud: a step onto it costs a second tile's AP, to either side. Flyers pass over it."))
 	if battle.grid.smoke.has(cell):  # step 42c
 		lines.append(Loc.t("Smoke: nobody sees or shoots into it, out of it or through it, but from the next tile, and whoever stands in it strikes nobody who walks away. Gone after round %d.") % int(battle.grid.smoke[cell]))
 	if battle.grid.banners.has(cell):  # step 38g

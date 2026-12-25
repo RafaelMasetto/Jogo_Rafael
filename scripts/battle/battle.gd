@@ -625,10 +625,12 @@ func _build_scene(terrain_kind: String, fighters := 0) -> void:
 	overlay.draw.connect(_draw_overlay)
 
 	for c in grid.obstacles:
+		if grid.obstacles[c] == "pool":
+			continue  # (step 41d: it is in the ground)
 		var cell: Vector2i = c
 		var s := Sprite2D.new()
 		# Ready-made trees and rocks (WorldArt, 2 screen pixels per art pixel), else the code ones.
-		var art := WorldArt.battle_obstacle(grid.obstacles[c], grid.climate, absi(hash(cell)))
+		var art := WorldArt.battle_obstacle("drowned" if terrain_kind == "bog" else str(grid.obstacles[c]), grid.climate, absi(hash(cell)))
 		s.texture = art if art != null else PixelArt.obstacle_texture(grid.obstacles[c], grid.climate)
 		s.centered = false
 		var tex_size := s.texture.get_size()
@@ -2802,7 +2804,8 @@ func _update_hover() -> void:
 			if risk["halted_by"] != null:  # step 18g
 				tip += "\n" + _halt_line(risk["halted_by"])
 			if path_steps(current, path) > path.size():  # step 38a
-				tip += "\n" + tr("Web on the way: %d more AP.") % (cost - move_cost(current, path.size()))
+				var webbed := path.any(func(c): return mech.ground_for(current, c) == "web")
+				tip += "\n" + (tr("Web on the way: %d more AP.") if webbed else tr("Mud on the way: %d more AP.")) % (cost - move_cost(current, path.size()))
 			if _snare_line(current, path) != "":  # step 18g-2
 				tip += "\n" + _snare_line(current, path)
 	# Step 21d: with nothing else to say, a unit's marks, or what the tile is.
@@ -2847,7 +2850,9 @@ func pack_line(u: BattleUnit) -> String:
 func tile_tip(cell: Vector2i, team: int) -> String:
 	var lines: Array = []
 	var what := str(grid.obstacles.get(cell, ""))
-	if what != "":
+	if what == "pool":  # step 41d
+		lines.append(tr("Deep water: nobody can stand here, but everybody sees, shoots and reaches over it, and flyers cross it."))
+	elif what != "":
 		var name: String = {"tree": tr("A tree"), "rock": tr("A rock"), "fence": tr("A fence"), "hut": tr("A hut"), "crates": tr("Stacked crates")}.get(what, what)
 		lines.append(tr("%s: nobody can stand here, and no shot or reach longer than one tile passes it.") % name)
 		if what == "tree":
@@ -4081,7 +4086,7 @@ func origin_defenses(u: BattleUnit, attacker: BattleUnit, ranged: bool, at_cell 
 	if not u.feinted and d.knows("stage_feint"):
 		list.append(["stage_feint", GameData.FEINT_DEFENSE])
 	if d.knows("cellar_wise"):
-		var walls := BattleGrid.DIRS.filter(func(dir): return not grid.in_bounds(cell + dir) or grid.blocked.has(cell + dir)).size()
+		var walls := BattleGrid.DIRS.filter(func(dir): return not grid.in_bounds(cell + dir) or grid.solid(cell + dir)).size()
 		if walls > 0:
 			list.append(["cellar_wise", mini(GameData.CELLAR_MAX, walls * GameData.CELLAR_DEFENSE)])
 	if d.knows("hold_the_gate") and (_gate_post(u, cell + Vector2i.UP) and _gate_post(u, cell + Vector2i.DOWN) \
@@ -4095,7 +4100,7 @@ func origin_defenses(u: BattleUnit, attacker: BattleUnit, ranged: bool, at_cell 
 ## Hold the gate: whether an ally, a tree, a rock or a fence stands on this tile.
 func _gate_post(u: BattleUnit, cell: Vector2i) -> bool:
 	var other := unit_at(cell)
-	return grid.blocked.has(cell) or (other != null and other != u and other.team == u.team and not other.is_fleeing())
+	return grid.solid(cell) or (other != null and other != u and other.team == u.team and not other.is_fleeing())
 
 
 ## Whether this unit stands up on a rock, a fence or crates (or would, on that tile).
@@ -4145,7 +4150,7 @@ func against_wall(u: BattleUnit, target: BattleUnit) -> bool:
 	if way.x != 0 and way.y != 0:
 		return false
 	var behind_it := target.cell + way.sign()
-	return not grid.in_bounds(behind_it) or grid.blocked.has(behind_it)
+	return not grid.in_bounds(behind_it) or grid.solid(behind_it)
 
 
 ## The fatigue their skills take off an attack's: Dawn to dusk, late in the battle, and Stonefoot, for who has hardly moved.
@@ -6750,7 +6755,7 @@ func behind(u: BattleUnit, target: BattleUnit, id: String) -> Array:
 	var found: Array = []
 	var from := target.cell
 	for c in line:
-		if found.size() >= count or BattleGrid.manhattan(c, from) > 2 or not grid.in_bounds(c) or grid.blocked.has(c):
+		if found.size() >= count or BattleGrid.manhattan(c, from) > 2 or not grid.in_bounds(c) or grid.solid(c):
 			break
 		var other := unit_at(c)
 		if other == null:

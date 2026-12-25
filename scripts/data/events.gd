@@ -2792,6 +2792,7 @@ static func _terrain_near(world: WorldState, cell: Vector2i, kinds: Array) -> bo
 				continue
 			var t := world.terrain_at(c)
 			if (kinds.has("forest") and t == WorldState.Terrain.FOREST) or (kinds.has("hills") and t == WorldState.Terrain.HILLS) \
+					or (kinds.has("swamp") and t == WorldState.Terrain.SWAMP) \
 					or (kinds.has("mountains") and t == WorldState.Terrain.MOUNTAIN) \
 					or (kinds.has("snow") and world.climate_now(c) == WorldState.Climate.SNOW):  # step 31d: winter's snow too
 				return true

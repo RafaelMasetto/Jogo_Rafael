@@ -6,7 +6,9 @@ extends RefCounted
 ## is the usual one; else there was no ambush.
 
 ## The chance by the ground (its terrain, even on a road through it), and what the night and a road add.
-const GROUND := {"forest": 45, "hills": 35, "field": 10}
+const GROUND := {"forest": 45, "bog": 40, "hills": 35, "field": 10}
+## The grounds with something to lie in wait behind: trees, rocks, reeds (step 41d).
+const HIDING := ["forest", "hills", "bog"]
 const NIGHT := 15
 const ROAD := 5
 ## Who is good at it, who is not; those who hunt rather than wait have half the chance; the undead never.
@@ -48,7 +50,7 @@ const WARY_DAYS := 1.0
 ## The chance that a band of "faction" walks into the company's ambush: {"chance", "parts": [[why, %], ...]} (0: no cover to lie in).
 static func laid_odds(where: Dictionary, faction: String, company: Array) -> Dictionary:
 	var ground := str(where.get("ground", "field"))
-	if not ["forest", "hills"].has(ground):
+	if not HIDING.has(ground):
 		return {"chance": 0, "parts": []}
 	var parts: Array = [[ground_text(ground), int(GROUND[ground])], [Loc.t("ground of the company's choosing"), LAID]]
 	if where.get("road", false):
@@ -83,7 +85,7 @@ static func laid_tip(o: Dictionary) -> String:
 
 
 ## {"base": the chance before the company's eyes, "chance": what is left, "parts": [[why, %], ...], "eyes": [[who, why, %], ...]}. "where":
-## {"ground": "forest" | "hills" | "field", "road": bool, "night": bool}.
+## {"ground": "forest" | "hills" | "bog" | "field", "road": bool, "night": bool}.
 static func odds(where: Dictionary, faction: String, tier: int, company: Array) -> Dictionary:
 	var out := {"base": 0, "chance": 0, "parts": [], "eyes": [], "where": where}
 	if tier < MIN_TIER or NEVER.has(faction):
@@ -116,7 +118,7 @@ static func odds(where: Dictionary, faction: String, tier: int, company: Array) 
 
 
 static func ground_text(ground: String) -> String:
-	return {"forest": Loc.t("a forest"), "hills": Loc.t("hills")}.get(ground, Loc.t("open ground"))
+	return {"forest": Loc.t("a forest"), "hills": Loc.t("hills"), "bog": Loc.t("a swamp")}.get(ground, Loc.t("open ground"))
 
 
 ## Who in the company sees an ambush coming: [[name, why, %], ...], the one who knows the roads first, then the good eyes, MOST_EYES
@@ -200,6 +202,8 @@ static func text(state: String, o: Dictionary) -> String:
 		sign = Loc.t("%s holds up a hand. There is no birdsong: somebody is lying among those trees.")
 	elif where.get("ground") == "hills":
 		sign = Loc.t("%s holds up a hand. A stone rolls down where nobody walks: somebody is up there.")
+	elif where.get("ground") == "bog":
+		sign = Loc.t("%s holds up a hand. The herons ahead have all gone up at once: somebody is lying in those reeds.")
 	return sign % first + " " + Loc.t("The company forms its line in time, and they have to come out and fight.")
 
 

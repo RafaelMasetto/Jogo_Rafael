@@ -1758,7 +1758,7 @@ static func land_tip() -> String:
 	if int(y["game"]) > 0:
 		lines.append(Loc.t("Here a night in camp brings %d fresh meat: %s hunt.") % [int(y["game"]), ", ".join(Game.hunters().map(func(m): return m.display_name))])
 	else:
-		lines.append(Loc.t("No hunting here: it needs a Hunter or a Trapper in the company, and a forest or the hills out of the desert."))
+		lines.append(Loc.t("No hunting here: it needs a Hunter or a Trapper in the company, and a forest, the hills or a swamp out of the desert."))
 	if int(y["forage"]) > 0:
 		lines.append(Loc.t("The company forages %d to %d roots and berries a night here.") % [int(y["forage_least"]), int(y["forage"])])
 	else:

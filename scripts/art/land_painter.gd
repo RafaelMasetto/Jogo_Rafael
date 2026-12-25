@@ -21,6 +21,8 @@ const RIVER_HALF := 0.31
 const WAY_REACH := 0.95         # how far from a road or a river its field is known, in tiles
 const DIR := "res://assets/world/map/"
 ## In the order of WorldState.Region: the land a piece or a ground belongs to.
+const GROUND_CELL := 200        # a ground's side on grounds.png, and the mud's place there (tools/cut_world_map.py, GROUNDS)
+const MUD_ROW := 12
 const LANDS := ["heartlands", "north", "west", "east", "south", "desert"]
 
 static var _parts := {}         # land -> part -> Array of Rect2 (places on the sheet)
@@ -42,6 +44,7 @@ var mount := PackedFloat32Array()
 var wood := PackedFloat32Array()
 var lake := PackedFloat32Array()
 var hill := PackedFloat32Array()
+var fen := PackedFloat32Array()     # the swamps (step 41d)
 var blend := PackedFloat32Array()   # which wood grows here: firs below 0.1, broadleaf above
 var height_map := PackedFloat32Array()
 var ridges := PackedFloat32Array()
@@ -194,6 +197,7 @@ func _lay_out() -> void:
 	_raise_mountains()
 	_lay_hills()
 	_grow_woods()
+	_fill_fens()
 	_dress_open_land()
 	_put_in_order()
 
@@ -293,6 +297,7 @@ func _find_fields() -> void:
 	wood = _smooth(_depth(WorldState.Terrain.FOREST))
 	lake = _smooth(_depth(WorldState.Terrain.WATER))
 	hill = _smooth(_depth(WorldState.Terrain.HILLS))
+	fen = _smooth(_depth(WorldState.Terrain.SWAMP))
 	var rough := _noise(1, 2.6)
 	var spurs := _noise(2, 2.2)
 	var mixed := _noise(3, 6.0)
@@ -309,6 +314,7 @@ func _find_fields() -> void:
 		lake[i] = l
 		wood[i] = wood[i] + r * 0.40 - maxf(0.0, m + 0.3) - maxf(0.0, l + 0.35) * 3.0
 		hill[i] = hill[i] - r * 0.25 - maxf(0.0, l + 0.5) * 2.0
+		fen[i] = minf(fen[i] - r * 0.30, 0.25 - l * 2.0)
 		blend[i] = mixed[i] / 127.5 - 1.0
 		# One height under everything, from the plain through the hills to the crest, with spurs running down from it.
 		var spur := 1.0 - clampf(absf(spurs[i] / 127.5 - 1.0) * 1.7, 0.0, 1.0)
@@ -319,9 +325,11 @@ func _find_fields() -> void:
 	for c in _clear:
 		_lower(wood, c, 1.45)
 		_lower(hill, c, 1.45)
+		_lower(fen, c, 1.1)
 	for c in _yards:
 		_lower(wood, c, 1.0)
 		_lower(hill, c, 1.0)
+		_lower(fen, c, 0.7)
 	for c in world.fords:  # where the river may be crossed has to be found
 		_lower(wood, Vector2(c) + Vector2(0.5, 0.9), 1.2)
 
@@ -407,6 +415,12 @@ func _land(x: float, y: float) -> int:
 
 # ------------------------------------------------------------------ what stands where
 
+## A place (in tiles) on a whole pixel. Every foot is put there before it is asked whether it may stand: a rounding afterwards could
+## carry it over the edge of a lake.
+static func _px(tiles: float) -> float:
+	return roundf(tiles * T) / T
+
+
 func _pick(land: int, name: String) -> Rect2:
 	var all := part(land, name)
 	return all[rng.randi() % all.size()] if not all.is_empty() else Rect2()
@@ -427,6 +441,8 @@ func _put(kind: String, place: Rect2, x: float, y: float, dark: float, light := 
 func _may_rise(place: Rect2, x: float, y: float, lean: float) -> bool:
 	var w := place.size.x / T
 	var h := place.size.y / T
+	if _at(lake, x, y) > -0.1 or _way(river, x, y) > -0.12 or _way(road, x, y) > -0.12:
+		return false
 	for up: float in [0.12, 0.45, 0.8]:
 		var half: float = w * (0.42 if up < 0.3 else (0.30 if up < 0.6 else 0.12))
 		for side: float in [-1.0, 0.0, 1.0]:
@@ -488,8 +504,8 @@ func _tiles_where(field: PackedFloat32Array, least: float, most := INF) -> Packe
 func _raise_mountains() -> void:
 	var inner := _tiles_where(mount, 0.6)
 	for c in inner:
-		var x := c.x + rng.randf()
-		var y := c.y + rng.randf() + 0.6
+		var x := _px(c.x + rng.randf())
+		var y := _px(c.y + rng.randf() + 0.6)
 		var land := _land(x, y)
 		var place := _pick(land, "giant")
 		if place.size.x > 0.0 and _far_from_thrones(x, y, 4.6) and _may_rise(place, x, y, 0.0):
@@ -497,8 +513,8 @@ func _raise_mountains() -> void:
 			_put("giant", place, x, y, 0.12)
 	var great := _thrones.duplicate()
 	for c in inner:
-		var x := c.x + rng.randf()
-		var y := c.y + rng.randf() + 0.4
+		var x := _px(c.x + rng.randf())
+		var y := _px(c.y + rng.randf() + 0.4)
 		var place := _pick(_land(x, y), "range")
 		var near := false
 		for k in great:
@@ -516,8 +532,8 @@ func _raise_mountains() -> void:
 	var strewn := {}
 	for c in rim:
 		for k in 4:
-			var x := c.x + rng.randf()
-			var y := c.y + rng.randf()
+			var x := _px(c.x + rng.randf())
+			var y := _px(c.y + rng.randf())
 			var v := _at(mount, x, y)
 			if v > 0.35 or v < -0.95 or not _open(x, y, 0.35):
 				continue
@@ -542,8 +558,8 @@ func _far_from_thrones(x: float, y: float, gap: float) -> bool:
 func _climb(tiles: PackedVector2Array, tries: int, what: String, gap: float, squash: float, least: float, lean: float, taken: Dictionary) -> void:
 	for k in tries:
 		for c in tiles:
-			var x := c.x + rng.randf()
-			var y := c.y + rng.randf() + 0.25
+			var x := _px(c.x + rng.randf())
+			var y := _px(c.y + rng.randf() + 0.25)
 			var v := _at(mount, x, y - 0.3)
 			if v < least or (what == "furred" and (v > 1.0 or _at(blend, x, y) < -0.1)):
 				continue
@@ -583,8 +599,8 @@ func _lay_hills() -> void:
 	var tiles := _tiles_where(hill, -0.45)
 	for k in 14:
 		for c in tiles:
-			var x := c.x + rng.randf()
-			var y := c.y + rng.randf() + 0.3
+			var x := _px(c.x + rng.randf())
+			var y := _px(c.y + rng.randf() + 0.3)
 			if _at(hill, x, y - 0.25) < -0.02 or _at(mount, x, y) > -0.05 or not _open(x, y, 0.25):
 				continue
 			var place := _pick(_land(x, y), "hill")
@@ -608,8 +624,8 @@ func _grow_woods() -> void:
 			x += 0.48
 			if _at(wood, x, y) < -0.35:
 				continue
-			var tx := x + rng.randf_range(-0.2, 0.2)
-			var ty := y + rng.randf_range(-0.12, 0.12)
+			var tx := _px(x + rng.randf_range(-0.2, 0.2))
+			var ty := _px(y + rng.randf_range(-0.12, 0.12))
 			var v := _at(wood, tx, ty)
 			if v < -0.1 or (v < 0.25 and rng.randf() < 0.35) or _way(road, tx, ty - 0.1) > -0.14 or _way(river, tx, ty) > -0.12 or _way(river, tx, ty - 0.6) > -0.05 or _at(lake, tx, ty) > -0.1:
 				continue  # (a river is never lost behind the crowns before it: it must be seen where it bars the way)
@@ -621,6 +637,32 @@ func _grow_woods() -> void:
 			var place := _pick(land, ("broad" if broad else "fir") + ("_small" if small else ""))
 			var light := (1.12 if land != WorldState.Region.NORTH else 1.0) + 0.10 * _at(blend, tx * 0.7 + 9.0, ty) + rng.randf_range(-0.07, 0.07)
 			_put("tree", place, tx, ty, 0.30 if small else 0.16, light, rng.randf() < 0.5)
+
+
+## Swamps: reeds and tussocks close together, drowned trees in drifts among them, and now and then what somebody left there; reeds run out
+## a little over the rim and along the nearest shore. The black water shows between them.
+func _fill_fens() -> void:
+	var taken := {}
+	var tiles := _tiles_where(fen, -0.6)
+	for k in 9:
+		for c in tiles:
+			var x := _px(c.x + rng.randf())
+			var y := _px(c.y + rng.randf())
+			var v := _at(fen, x, y)
+			if v < -0.35 or (v < 0.0 and rng.randf() < 0.6) or not _open(x, y, 0.16) or _at(mount, x, y) > -0.2:
+				continue
+			var land := _land(x, y)
+			var what := "fen"
+			if v > 0.05 and _at(blend, x * 1.7 + 5.0, y * 1.7) + rng.randfn(0.0, 0.25) > 0.12:
+				what = "fen_tree"
+			elif v > 0.2 and rng.randf() < 0.07:
+				what = "fen_mark"
+			var place := _pick(land, what)
+			var r := place.size.x / T * (0.74 if what == "fen_tree" else 1.0)
+			if place.size.x <= 0.0 or not _free(taken, 2.0, x, y, r, 0.62) or _way(river, x, y - 0.5) > -0.05 or _way(road, x, y - 0.4) > -0.05:
+				continue
+			_take(taken, 2.0, x, y, r)
+			_put(what, place, x, y, 0.2, 1.06 if land != WorldState.Region.NORTH else 1.0, rng.randf() < 0.5)
 
 
 ## The open land has things on it, a few to a screen: trees by themselves, tufts and boulders, now and then what somebody left; and the
@@ -653,8 +695,8 @@ func _dress_open_land() -> void:
 func _dress(cx: int, cy: int, what: String, chance: float, room: float, dark: float, taken: Dictionary) -> void:
 	if rng.randf() >= chance:
 		return
-	var x := cx + rng.randf()
-	var y := cy + rng.randf()
+	var x := _px(cx + rng.randf())
+	var y := _px(cy + rng.randf())
 	if not _bare(x, y, 0.30) or not _free(taken, 3.0, x, y, room, 0.8):
 		return
 	var place := _pick(_land(x, y), what)
@@ -666,7 +708,7 @@ func _dress(cx: int, cy: int, what: String, chance: float, room: float, dark: fl
 
 ## Open land, with nothing of another kind within `gap` tiles.
 func _bare(x: float, y: float, gap: float) -> bool:
-	return x > 0.2 and y > 0.5 and x < width - 0.2 and y < height and _at(mount, x, y) < -gap and _at(wood, x, y) < -gap and _at(hill, x, y) < -gap * 0.5 and _open(x, y, gap)
+	return x > 0.2 and y > 0.5 and x < width - 0.2 and y < height and _at(mount, x, y) < -gap and _at(wood, x, y) < -gap and _at(hill, x, y) < -gap * 0.5 and _at(fen, x, y) < -gap and _open(x, y, gap)
 
 
 ## From the back to the front.
@@ -753,6 +795,7 @@ func _draw_maps() -> Dictionary:
 		"map_size": Vector2(width, height) * T,
 		"fields": _texture(w, h, Image.FORMAT_RGBAF, four.to_byte_array()),
 		"relief": _texture(w, h, Image.FORMAT_RGBAF, light.to_byte_array()),
+		"fens": _texture(w, h, Image.FORMAT_RF, fen.to_byte_array()),
 		"ways": _texture(width * WAY_FINE, height * WAY_FINE, Image.FORMAT_RGF, paths.to_byte_array()),
 		"lands": _texture(width, height, Image.FORMAT_R8, lands),
 		"cloud": ImageTexture.create_from_image(noise.get_seamless_image(256, 256)),

@@ -372,7 +372,8 @@ func _check_laid() -> bool:
 			_laid_now(party, rolled["odds"])
 			return true
 		var said := tr("%s stopped, looked at the trees for a while, and saw through the ambush.") % party.display_name if Game.where_now()["ground"] == "forest" \
-			else tr("%s stopped, looked at the slopes for a while, and saw through the ambush.") % party.display_name
+			else (tr("%s stopped, looked at the reeds for a while, and saw through the ambush.") if Game.where_now()["ground"] == "bog" \
+			else tr("%s stopped, looked at the slopes for a while, and saw through the ambush.")) % party.display_name
 		Game.add_log(said)
 		hud.flash_hint(said, 5.0)
 	return false

@@ -3395,7 +3395,7 @@ const COMMON_TRAITS := 2
 ## Step 22a: what a battle's "place" can be, for the traits' "place" bonuses (Combatant.battle_place): its climate, its
 ## ground, and "undead", "goblins", "beasts" or "people" by who the enemy is (BEAST_FACTIONS, PEOPLE_FACTIONS: the human
 ## ones). The backgrounds' "place" bonuses read it too (step 22b).
-const TRAIT_PLACES := ["temperate", "snow", "desert", "field", "forest", "hills", "undead", "people", "goblins", "beasts"]
+const TRAIT_PLACES := ["temperate", "snow", "desert", "field", "forest", "hills", "bog", "undead", "people", "goblins", "beasts"]
 const PEOPLE_FACTIONS := ["bandits"]
 ## Step 22b: the factions that are beasts (the Rat-catcher's).
 const BEAST_FACTIONS := ["wolves", "spiders", "boars", "ants"]  # step 26: the boars; step 29: the gold ants
@@ -6203,7 +6203,7 @@ const BACKGROUNDS := {
 		"right_hand": "bow", "chest": "gambeson", "head": "hood",
 		"branches": ["bows", "light_armor", "skirmisher"],
 		"where": {"village": 5, "town": 3, "city": 2},
-		"perk": "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most). Can noose wolves and boars alive, break them in, and raise their young.",
+		"perk": "Hunts at camp: in a forest, the hills or a swamp, each night brings 4 fresh meat (two hunters at most). Can noose wolves and boars alive, break them in, and raise their young.",
 	},
 	"woodcutter": {
 		"name": "Woodcutter", "plural": "Woodcutters",
@@ -6388,7 +6388,7 @@ const BACKGROUNDS := {
 		"right_hand": "bow", "weapons": ["bow", "crossbow"], "head": "hood",
 		"branches": ["bows", "crossbows", "footwork"],
 		"where": {"village": 2, "town": 1}, "regions": ["north"],
-		"perk": "Hunts at camp: in a forest or the hills, each night brings 4 fresh meat (two hunters at most). Can noose wolves and boars alive, break them in, and raise their young.",
+		"perk": "Hunts at camp: in a forest, the hills or a swamp, each night brings 4 fresh meat (two hunters at most). Can noose wolves and boars alive, break them in, and raise their young.",
 	},
 	"drover": {
 		"name": "Drover", "plural": "Drovers",

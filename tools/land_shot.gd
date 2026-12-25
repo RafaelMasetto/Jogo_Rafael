@@ -38,6 +38,11 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	var plan := LandPainter.plan(world)
 	var t1 := Time.get_ticks_msec()
+	var bogs: Array = []
+	for i in world.terrain.size():
+		if world.terrain[i] == WorldState.Terrain.SWAMP:
+			bogs.append(Vector2i(i % world.width, i / world.width))
+	print("%d tiles of swamp, some at " % bogs.size(), bogs.slice(0, 200, 40))
 	print("bridges ", world.bridges.keys().slice(0, 3), " fords ", world.fords.keys().slice(0, 3), " lairs ", world.lairs.slice(0, 3).map(func(l): return l.cell))
 	LandPainter.paint(world, self, func(picture: Texture2D):
 		if picture is ViewportTexture:

@@ -4,6 +4,7 @@ render_mode unshaded;
 #include "res://shaders/world_light.gdshaderinc"
 
 uniform sampler2D fields : filter_linear, repeat_disable;   // how many tiles inside: r the mountains, g the woods, b the lakes, a the hills
+uniform sampler2D fens : filter_linear, repeat_disable;     // the same: the swamps
 uniform sampler2D ways : filter_linear, repeat_disable;     // the same: r the rivers, g the roads and tracks
 uniform sampler2D grounds : filter_nearest, repeat_disable; // tools/cut_world_map.py, GROUNDS
 uniform bool river_ice;                                     // the North's rivers, in winter
@@ -15,6 +16,7 @@ const int LEAF = 8;
 const int WATER = 10;
 const int ICE = 11;
 const int MUD = 12;
+const int BOG = 13;
 
 vec3 soil(int row, vec2 p) {
 	ivec2 q = ivec2(p);
@@ -35,6 +37,7 @@ void fragment() {
 	int land = land_at(p, 1.0);
 	bool white = snow_on(p) > 0.5 && land != 1 && land != 5;
 	bool cold = white || land == 1;
+	float fen = texture(fens, uv).r;
 	float lake = f.b + swell(p, 0.7, 1.0) * 0.12;
 	float river = way.r + swell(p, 0.6, 2.0) * 0.07;
 	float water = max(lake, river);
@@ -42,7 +45,7 @@ void fragment() {
 	// The open land is not one colour: dry on its swells, dark in its hollows, darker toward the high ground and by the water.
 	float dry = steps(swell(p, 7.0, 0.2) * 0.6 + swell(p, 2.6, 0.4) * 0.3 + 0.45, 4.0, g);
 	float heath = steps(clamp(0.55 + f.r * 0.24 + swell(p, 3.6, 0.6) * 0.35, 0.0, 1.0), 4.0, g);
-	float damp = steps(clamp(1.05 + water * 0.75 + swell(p, 2.0, 0.8) * 0.2, 0.0, 1.0), 4.0, g);
+	float damp = steps(clamp(1.05 + max(water * 0.75, fen * 0.9) + swell(p, 2.0, 0.8) * 0.2, 0.0, 1.0), 4.0, g);
 	vec3 c = white ? soil(1, p) : soil(land, p);
 	if (cold) {
 		c *= 0.93 + 0.07 * dry;
@@ -82,8 +85,22 @@ void fragment() {
 		c = rough;
 	}
 
-	// Water: a wet bank, a dark lip, then the water, darker where it is deep; ice in the snow.
+	// Swamps: a rim of black mud, then tussocks and dark water; half frozen in the snow.
 	vec3 mud = soil(MUD, p);
+	if (lies(fen + 0.16, 0.22, p, g)) {
+		c = cold ? mix(mud, vec3(0.50, 0.56, 0.62), 0.6) : mud * 0.72;
+	}
+	if (lies(fen, 0.14, p, g)) {
+		vec3 bog = soil(BOG, p);
+		if (cold) {
+			// Its water is ice, its tussocks stand white out of it.
+			float wet = step((bog.r + bog.g + bog.b) / 3.0, 0.20);
+			bog = mix(mix(soil(1, p) * 0.86, bog, 0.22), soil(ICE, p) * 1.25 + vec3(0.07, 0.09, 0.10), wet);
+		}
+		c = bog;
+	}
+
+	// Water: a wet bank, a dark lip, then the water, darker where it is deep; ice in the snow.
 	vec3 bank = cold ? mix(mud, vec3(0.55, 0.60, 0.66), 0.55) : (land == 5 ? mix(mud, vec3(0.62, 0.50, 0.34), 0.5) : mud);
 	if (lies(water + 0.13, 0.10, p, g)) {
 		c = bank * 0.82;

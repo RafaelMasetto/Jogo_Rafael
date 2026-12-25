@@ -4,7 +4,7 @@ extends RefCounted
 ## WorldState.generate() reads them; they are saved with the world.
 ##
 ## Percentages: water is a share of the whole map; snow, desert and mountains are shares
-## of the land; forest is a share of the open land left after hills and mountains.
+## of the land, and so are swamps; forest is a share of the open land left after hills and mountains.
 
 ## Map size in tiles.
 const SIZES := {"small": Vector2i(56, 36), "medium": Vector2i(80, 50), "large": Vector2i(110, 70)}
@@ -21,7 +21,7 @@ const MAX_COUNTS := {
 ## Slider limits for the percentages.
 const PERCENT_LIMITS := {
 	"water": Vector2i(0, 40), "snow": Vector2i(0, 60), "desert": Vector2i(0, 50),
-	"forest": Vector2i(0, 60), "mountains": Vector2i(0, 25),
+	"forest": Vector2i(0, 60), "mountains": Vector2i(0, 25), "swamps": Vector2i(0, 12),
 }
 
 ## Enemy density: 1 = few lairs and warbands, 2 = normal, 3 = many.
@@ -31,22 +31,22 @@ const DENSITY_NAMES := ["", "Low", "Normal", "High"]
 ## start from a size and change a few values.
 const PRESETS := {
 	"small": {"name": "Small", "size": "small", "water": 10, "snow": 15, "desert": 12, "forest": 32,
-		"mountains": 10, "rivers": 2, "cities": 1, "towns": 3, "villages": 5, "castles": 2, "houses": 2,
+		"mountains": 10, "swamps": 4, "rivers": 2, "cities": 1, "towns": 3, "villages": 5, "castles": 2, "houses": 2,
 		"enemy_density": 2},
 	"medium": {"name": "Medium", "size": "medium", "water": 12, "snow": 15, "desert": 12, "forest": 32,
-		"mountains": 10, "rivers": 4, "cities": 2, "towns": 4, "villages": 9, "castles": 4, "houses": 3,
+		"mountains": 10, "swamps": 4, "rivers": 4, "cities": 2, "towns": 4, "villages": 9, "castles": 4, "houses": 3,
 		"enemy_density": 2},
 	"large": {"name": "Large", "size": "large", "water": 14, "snow": 15, "desert": 12, "forest": 32,
-		"mountains": 10, "rivers": 7, "cities": 3, "towns": 7, "villages": 16, "castles": 7, "houses": 5,
+		"mountains": 10, "swamps": 4, "rivers": 7, "cities": 3, "towns": 7, "villages": 16, "castles": 7, "houses": 5,
 		"enemy_density": 2},
 	"frozen_north": {"name": "Frozen North", "size": "medium", "water": 14, "snow": 50, "desert": 0, "forest": 38,
-		"mountains": 14, "rivers": 4, "cities": 1, "towns": 4, "villages": 8, "castles": 4, "houses": 3,
+		"mountains": 14, "swamps": 5, "rivers": 4, "cities": 1, "towns": 4, "villages": 8, "castles": 4, "houses": 3,
 		"enemy_density": 2},
 	"civilized": {"name": "Civilized", "size": "medium", "water": 12, "snow": 10, "desert": 8, "forest": 24,
-		"mountains": 8, "rivers": 5, "cities": 4, "towns": 7, "villages": 14, "castles": 6, "houses": 4,
+		"mountains": 8, "swamps": 2, "rivers": 5, "cities": 4, "towns": 7, "villages": 14, "castles": 6, "houses": 4,
 		"enemy_density": 1},
 	"wild_lands": {"name": "Wild Lands", "size": "medium", "water": 12, "snow": 18, "desert": 15, "forest": 45,
-		"mountains": 14, "rivers": 4, "cities": 1, "towns": 3, "villages": 6, "castles": 2, "houses": 2,
+		"mountains": 14, "swamps": 7, "rivers": 4, "cities": 1, "towns": 3, "villages": 6, "castles": 2, "houses": 2,
 		"enemy_density": 3},
 }
 const PRESET_ORDER := ["small", "medium", "large", "frozen_north", "civilized", "wild_lands"]
@@ -68,6 +68,7 @@ const FIELD_DESCS := {
 	"desert": "Desert, as a share of the land: slower to cross.",
 	"forest": "Forest, as a share of the open land: slower to cross, and its battles crowded with trees.",
 	"mountains": "Mountains, as a share of the land: they cannot be crossed.",
+	"swamps": "Swamps, as a share of the land: low wet ground by lakes and rivers, the slowest to cross off a road. Their battles are fought in mud, among pools. None in the desert.",
 	"rivers": "How many rivers cross the map: crossed only at bridges and fords.",
 	"cities": "Cities: the biggest settlements, with the best markets, a smith, a surgeon and the most places to go to.",
 	"towns": "Towns: a tavern, an inn, a market, a smith and a few places that differ from one to the next. The company starts in a city or a town.",
@@ -77,7 +78,7 @@ const FIELD_DESCS := {
 }
 
 ## Every saved field (also the sliders, in this order after "size").
-const FIELDS := ["size", "water", "snow", "desert", "forest", "mountains", "rivers",
+const FIELDS := ["size", "water", "snow", "desert", "forest", "mountains", "swamps", "rivers",
 	"cities", "towns", "villages", "castles", "houses", "enemy_density", "world_seed"]
 
 var size := "medium"
@@ -86,6 +87,7 @@ var snow := 15
 var desert := 12
 var forest := 32
 var mountains := 10
+var swamps := 4  # step 41d
 var rivers := 4
 var cities := 2
 var towns := 4
@@ -163,6 +165,8 @@ func to_dict() -> Dictionary:
 static func from_dict(d) -> WorldSettings:
 	var s := WorldSettings.new()
 	if d is Dictionary:
+		if not d.has("swamps"):
+			s.swamps = 0  # (a world from before step 41d has none)
 		for key in FIELDS:
 			if d.has(key):
 				s.set(key, str(d[key]) if key == "size" else int(d[key]))
@@ -179,6 +183,7 @@ static func legacy() -> WorldSettings:
 	s.desert = 0
 	s.forest = 32
 	s.mountains = 9
+	s.swamps = 0
 	s.rivers = 0
 	s.cities = 0
 	s.towns = 5

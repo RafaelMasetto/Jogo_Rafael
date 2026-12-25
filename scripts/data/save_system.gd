@@ -146,7 +146,8 @@ extends RefCounted
 ## v78: the fighting pit (step 42f, Pit): a town's "bouts", "pit_day" and "pit_fought"; older saves' pits lay out their first bouts on the next visit.
 ## v79: the peoples' own animals (step 43f): four kinds more in "pet", "pets" and a town's "kennel", which an older game would drop; older saves need nothing.
 ## v80: the centaurs' own slots (step 45a): "barding" and "hooves" in their gear; an older save's centaurs get plain shoes and no barding.
-const SAVE_VERSION := 80
+## v81: swamps (step 41d): a new terrain value (5) in the world's "terrain" and "swamps" in its settings; an older save's land has none.
+const SAVE_VERSION := 81
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

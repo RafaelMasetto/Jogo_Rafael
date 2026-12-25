@@ -75,6 +75,8 @@ static func ground_kind(terrain: int, climate: int) -> String:
 ## The ground of a battlefield cell. terrain: the battle grid's "grass", "flowers", "road" or "sand";
 ## climate: "temperate", "snow" or "desert".
 static func battle_ground_kind(terrain: String, climate: String) -> String:
+	if terrain == "water":  # step 41d: a bog's pools
+		return "ice" if climate == "snow" else "water"
 	if terrain == "road" or terrain == "sand":  # (sand in any climate: the fighting pit's floor, step 42f)
 		return terrain
 	match climate:
@@ -85,8 +87,45 @@ static func battle_ground_kind(terrain: String, climate: String) -> String:
 	return "moor"
 
 
+## Step 41d: a tile of a bog's mud (32 art pixels), ragged on the sides where the mud ends. "sides": which of BattleGrid.DIRS' neighbours are mud
+## too (a bit each); "variant": 0 to 2; in the snow it is half frozen.
+static func mud_tile(sides: int, variant: int, climate: String) -> Texture2D:
+	var key := "mud|%d|%d|%s" % [sides, variant, climate]
+	if _textures.has(key):
+		return _textures[key]
+	var grounds: Image = (load(LandPainter.DIR + "grounds.png") as Texture2D).get_image()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	var img := Image.create(TILE, TILE, false, Image.FORMAT_RGBA8)
+	var from := Vector2i(variant * 53 + 9, LandPainter.MUD_ROW * LandPainter.GROUND_CELL + variant * 47 + 11)
+	for y in TILE:
+		for x in TILE:
+			# How far inside: from each side that is not mud (right, left, down, up, as in BattleGrid.DIRS).
+			var deep := 99.0
+			for i in 4:
+				if not sides & (1 << i):
+					deep = minf(deep, float([TILE - 1 - x, x, TILE - 1 - y, y][i]))
+			# Rounded where two dry sides meet.
+			for pair in [[0, 2, TILE - 1, TILE - 1], [0, 3, TILE - 1, 0], [1, 2, 0, TILE - 1], [1, 3, 0, 0]]:
+				if not sides & (1 << int(pair[0])) and not sides & (1 << int(pair[1])):
+					deep = minf(deep, 11.0 - Vector2(x, y).distance_to(Vector2(pair[2], pair[3]) + Vector2(11 if pair[2] == 0 else -11, 11 if pair[3] == 0 else -11)) if (absi(x - int(pair[2])) < 11 and absi(y - int(pair[3])) < 11) else 99.0)
+			# A lumpy edge: two slow waves and a little grit.
+			if deep < 3.2 + 1.8 * sin((x + variant * 9) * 0.55) + 1.6 * sin((y + variant * 5) * 0.75) + rng.randf() * 1.8:
+				continue
+			var c := grounds.get_pixel(from.x + x, from.y + y).darkened(0.30)
+			if climate == "snow":
+				c = c.lerp(Color("9fb0bd"), 0.42)
+			elif rng.randf() < 0.05:
+				c = Color("4d5a5c")  # a wet glint
+			if deep < 7.5:
+				c = c.darkened(0.18)
+			img.set_pixel(x, y, c)
+	_textures[key] = ImageTexture.create_from_image(img)
+	return _textures[key]
+
+
 ## A battlefield obstacle picture ("battle_tree_1.png", "battle_rock_snow_1.png"...), or null.
-## kind: "tree" or "rock"; climate: "temperate", "snow" or "desert" (falls back to the temperate
+## kind: "tree", "rock" or "drowned" (a bog's trees); climate: "temperate", "snow" or "desert" (falls back to the temperate
 ## pictures); variant: any non-negative number.
 static func battle_obstacle(kind: String, climate: String, variant: int) -> Texture2D:
 	var suffix := "" if climate == "temperate" else "_" + climate

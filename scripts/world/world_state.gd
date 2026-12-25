@@ -8,7 +8,7 @@ extends RefCounted
 ## following the lore compass: snow grows from the north, desert from the south, and the land
 ## is split into six regions (see docs/world_lore.md).
 
-enum Terrain { GRASS, FOREST, HILLS, MOUNTAIN, WATER }
+enum Terrain { GRASS, FOREST, HILLS, MOUNTAIN, WATER, SWAMP }  # (SWAMP: step 41d; the number is what a save holds)
 enum Climate { TEMPERATE, SNOW, DESERT }
 enum Region { HEARTLANDS, NORTH, WEST, EAST, SOUTH, DESERT }
 
@@ -18,11 +18,15 @@ const TILE := 32
 const LEGACY_SIZE := Vector2i(56, 36)
 
 ## How much each terrain slows travel down (1.0 = open field).
-const TRAVEL_COST := {Terrain.GRASS: 1.0, Terrain.FOREST: 1.7, Terrain.HILLS: 2.0}
+const TRAVEL_COST := {Terrain.GRASS: 1.0, Terrain.FOREST: 1.7, Terrain.HILLS: 2.0, Terrain.SWAMP: 2.4}
 const CLIMATE_COST := {Climate.TEMPERATE: 1.0, Climate.SNOW: 1.3, Climate.DESERT: 1.2}
 const ROAD_COST := 0.6
 const TRACK_COST := 0.8
 const FORD_COST := 2.2
+## Step 41d: a swamp lies within this many tiles of a lake or a river, and no city or town within SWAMP_TOWN_GAP tiles of one.
+const SWAMP_WATER := 4
+const SWAMP_TOWN_GAP := 1
+const SWAMP_SIZE := Vector2i(10, 30)
 ## Settlements keep at least the sum of both kinds' spacing (in tiles) between them.
 const SPACING := {"city": 5.5, "town": 4.5, "castle": 4.5, "village": 2.6}
 ## How far (in tiles) a settlement's lands reach on the house map.
@@ -119,6 +123,7 @@ func generate(rng: RandomNumberGenerator, new_settings: WorldSettings = null) ->
 		_generate_climate(rng)
 		compute_regions()
 		_generate_rivers(rng)
+		_generate_swamps()
 		_clear_routes()
 		if _place_settlements(rng, attempt == 29):
 			break
@@ -338,6 +343,8 @@ func refresh_travel() -> void:
 func terrain_description(c: Vector2i) -> String:
 	if bridges.has(c):
 		return Loc.t("Bridge (fast travel)")
+	if terrain_at(c) == Terrain.SWAMP and (road.has(c) or track.has(c)):
+		return Loc.t("Causeway through the swamp (fast travel)")  # step 41d
 	if road.has(c):
 		return Loc.t("Road (fast travel)")
 	if track.has(c):
@@ -356,6 +363,8 @@ func terrain_description(c: Vector2i) -> String:
 		Terrain.HILLS:
 			return [Loc.t("Hills (very slow travel)"), Loc.t("Snowy hills (very slow travel)"),
 				Loc.t("Dunes (very slow travel)")][cl]
+		Terrain.SWAMP:
+			return Loc.t("Frozen swamp (slowest travel)") if cl == Climate.SNOW else Loc.t("Swamp (slowest travel)")
 		Terrain.MOUNTAIN:
 			return Loc.t("Mountains (impassable)")
 		Terrain.WATER:
@@ -385,6 +394,8 @@ func battle_terrain(pos: Vector2) -> String:
 			return "forest"
 		Terrain.HILLS:
 			return "hills"
+		Terrain.SWAMP:
+			return "bog"
 	return "field"
 
 
@@ -1045,6 +1056,86 @@ func _generate_rivers(rng: RandomNumberGenerator) -> void:
 		made += 1
 
 
+## Step 41d: the lowest, wettest open land beside lakes and rivers turns to swamp, as much of the land as the settings ask for (less where
+## there is not enough of it), each in one body of SWAMP_SIZE tiles; never in the desert. A little wood drowns with it. No dice: it comes
+## from the land.
+func _generate_swamps() -> void:
+	if settings.swamps <= 0:
+		return
+	var n := width * height
+	# How far each tile is from water, up to SWAMP_WATER.
+	var far := PackedInt32Array()
+	far.resize(n)
+	far.fill(SWAMP_WATER + 1)
+	var edge: Array[Vector2i] = []
+	var land := 0
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			if terrain[y * width + x] == Terrain.WATER or river.has(c):
+				far[y * width + x] = 0
+				edge.append(c)
+			if terrain[y * width + x] != Terrain.WATER:
+				land += 1
+	var head := 0
+	while head < edge.size():
+		var c := edge[head]
+		head += 1
+		var d := far[c.y * width + c.x]
+		if d >= SWAMP_WATER:
+			continue
+		for way in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var nb: Vector2i = c + way
+			if in_bounds(nb) and far[nb.y * width + nb.x] > d + 1:
+				far[nb.y * width + nb.x] = d + 1
+				edge.append(nb)
+	var fits := {}  # tile -> how wet it is
+	for i in n:
+		if (terrain[i] == Terrain.GRASS or terrain[i] == Terrain.FOREST) and climate[i] != Climate.DESERT and far[i] <= SWAMP_WATER:
+			fits[i] = _moist[i] * 0.6 - _elev[i] - far[i] * 0.06 - (0.15 if terrain[i] == Terrain.FOREST else 0.0)
+	var hearts: Array = fits.keys()
+	hearts.sort_custom(func(a, b): return fits[a] > fits[b] if fits[a] != fits[b] else a < b)
+	var left := roundi(land * settings.swamps / 100.0)
+	var taken := {}  # the swamps, and the ring kept dry round each
+	for heart in hearts:
+		if left < SWAMP_SIZE.x:
+			break
+		if taken.has(heart):
+			continue
+		# From its wettest spot a swamp grows as one body, the wettest neighbour first, and not far from its heart.
+		var at := Vector2i(heart % width, heart / width)
+		var wanted := mini(left, SWAMP_SIZE.x + absi(hash(at)) % (SWAMP_SIZE.y - SWAMP_SIZE.x + 1))
+		var body: Array = []
+		var rim := {heart: true}
+		while body.size() < wanted and not rim.is_empty():
+			var best := -1
+			var best_fit := -INF
+			for i in rim:
+				var fit: float = fits[i] - Vector2(i % width - at.x, i / width - at.y).length() * 0.09
+				if fit > best_fit:
+					best_fit = fit
+					best = i
+			rim.erase(best)
+			body.append(best)
+			taken[best] = true
+			var c := Vector2i(best % width, best / width)
+			for way in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var nb: Vector2i = c + way
+				var j := nb.y * width + nb.x
+				if in_bounds(nb) and fits.has(j) and not taken.has(j):
+					rim[j] = true
+		if body.size() < SWAMP_SIZE.x:
+			continue  # too narrow a place for one
+		left -= body.size()
+		for i in body:
+			terrain[i] = Terrain.SWAMP
+			for dy in range(-3, 4):
+				for dx in range(-3, 4):
+					var c := Vector2i(i % width + dx, i / width + dy)
+					if in_bounds(c):
+						taken[c.y * width + c.x] = true
+
+
 ## The tiles of one river from "source", or [] if it does not reach water or the edge.
 func _trace_river(source: Vector2i, rng: RandomNumberGenerator) -> Array:
 	var dirs := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -1220,7 +1311,9 @@ func _pick_site(rng: RandomNumberGenerator, kind: String, land: PackedByteArray)
 		if land[i] == 0 or river.has(c):
 			continue
 		var t := terrain[i]
-		if t == Terrain.WATER or t == Terrain.MOUNTAIN:
+		if t == Terrain.WATER or t == Terrain.MOUNTAIN or t == Terrain.SWAMP:
+			continue
+		if (kind == "city" or kind == "town") and _near_terrain(c, Terrain.SWAMP, SWAMP_TOWN_GAP):
 			continue
 		if kind == "city" and t != Terrain.GRASS:
 			continue

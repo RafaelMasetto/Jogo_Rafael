@@ -1750,7 +1750,8 @@ func _test_boards() -> void:
 	Game.advance_time(1.0, false)
 	Game.visit_town(town)
 	_check(town.contract_offers.all(func(o): return int(o["id"]) != first_id), "an expired offer comes down")
-	_check(town.contract_offers.size() == town.offer_count(Game.day()), "and new ones go up")
+	var pleas := town.contract_offers.filter(func(o): return ContractTypes.HELP.has(ContractTypes.type_of(o))).size()  # (on top, step 32c)
+	_check(town.contract_offers.size() == town.offer_count(Game.day()) + pleas, "and new ones go up")
 
 
 func _test_several() -> void:
@@ -2580,6 +2581,9 @@ func _test_reputation_deeds() -> void:
 
 func _test_reputation_effects() -> void:
 	var town := _start(72)
+	town.attachments = []  # no gift, and enough of every ware: the usual prices (step 32d)
+	for ware in Trade.WARES:
+		town.stores[ware] = 6.0
 	var item: String = town.market[0] if not town.market.is_empty() else "short_sword"
 	var recruit: Combatant = town.recruits[0] if not town.recruits.is_empty() else null
 	var neutral_buy := Game.buy_price(town, item)
@@ -3271,17 +3275,20 @@ func _test_background_days() -> void:
 		m.background_id = "farmer"
 		m.traits = []
 		m.mood = 50
+	Game.company[2].mood = 90
 	Game.last_town_day = Game.day()
 	Game.advance_time(1.0, true)
 	var plain: int = Game.company[1].mood
+	var content: int = Game.company[2].mood
 	Game.company[0].background_id = "mummer"
+	_feed()  # (the same supper again: roots foraged meanwhile would lift them too)
 	for m in Game.company:
 		m.mood = 50
-	Game.company[2].mood = 80
+	Game.company[2].mood = 90
 	Game.last_town_day = Game.day()
 	Game.advance_time(1.0, true)
 	_check(Game.company[1].mood == plain + Mood.MUMMER_NIGHT, "a Mummer: +%d mood after a night at camp" % Mood.MUMMER_NIGHT)
-	_check(Game.company[2].mood < 81, "... but not for the Content")
+	_check(Game.company[2].mood == content, "... but not for the Content")
 	for m in Game.company:
 		m.mood = 50
 	Game.last_town_day = Game.day()
@@ -3950,6 +3957,10 @@ func _test_money_and_training() -> void:
 	town.wealth = Facilities.Wealth.WELL_OFF
 	town.facilities = ["trophy_house", "merchants_hall", "goldsmith", "stables", "training_ground"]
 	Game.town_rep[town.id] = 0
+	town.orders = []
+	town.orders_day = 0  # (it may have been drawn a trophy house or a hall of its own, open since the first visit)
+	town.hall = {}
+	town.hall_day = -1000
 	Game.visit_town(town)
 	# The trophy house: half as much again, and only what beasts leave; orders, all or nothing, until their day.
 	_check(town.orders.size() == 2 and town.orders.all(func(o): return Trophies.parts().has(o["id"]) and int(o["n"]) >= 1 and int(o["by"]) >= Game.day() + Trophies.STANDS.x), "two orders: %s" % [town.orders])

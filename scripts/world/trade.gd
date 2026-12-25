@@ -147,9 +147,13 @@ static func level_for(days_in_store: float) -> int:
 
 # ------------------------------------------------------------------ attachments from the land
 
+## Step 41d: the attachments that work a swamp.
+const BOG_PLACES := ["bog_cutters", "bog_iron_diggers", "eel_weirs"]
+
+
 ## What lies within RADIUS tiles of a cell: each terrain, the water, the cold and the dry, as shares of those tiles.
 static func land_around(w: WorldState, cell: Vector2i) -> Dictionary:
-	var out := {"grass": 0.0, "forest": 0.0, "hills": 0.0, "mountain": 0.0, "water": 0.0, "cold": 0.0, "dry": 0.0}
+	var out := {"grass": 0.0, "forest": 0.0, "hills": 0.0, "mountain": 0.0, "water": 0.0, "bog": 0.0, "cold": 0.0, "dry": 0.0}
 	var n := 0.0
 	for dy in range(-RADIUS, RADIUS + 1):
 		for dx in range(-RADIUS, RADIUS + 1):
@@ -180,6 +184,8 @@ static func _land_of(w: WorldState, c: Vector2i) -> String:
 			return "mountain"
 		WorldState.Terrain.WATER:
 			return "water"
+		WorldState.Terrain.SWAMP:
+			return "bog"  # step 41d
 	return "grass"
 
 
@@ -193,9 +199,9 @@ static func suits(ware: String, l: Dictionary) -> float:
 		"meat":
 			return (float(l["grass"]) * 0.7 + float(l["hills"]) * 0.8) * (0.6 + 0.4 * mild)
 		"fish":
-			return minf(0.8, float(l["water"]) * 4.0) if l["water"] > 0.03 else 0.0
+			return minf(0.8, float(l["water"]) * 4.0 + float(l["bog"]) * 1.5) if l["water"] + l["bog"] > 0.03 else 0.0
 		"herbs":
-			return (float(l["forest"]) * 0.8 + float(l["grass"]) * 0.45) * mild
+			return (float(l["forest"]) * 0.8 + float(l["grass"]) * 0.45 + float(l["bog"]) * 1.4) * mild
 		"cloth":
 			return 0.5 * open
 		"hides":
@@ -203,7 +209,7 @@ static func suits(ware: String, l: Dictionary) -> float:
 		"timber":
 			return minf(1.0, float(l["forest"]) * 1.6) if l["forest"] > 0.12 else 0.0
 		"iron":
-			return float(l["hills"]) + float(l["mountain"]) * 1.8 if l["hills"] + l["mountain"] > 0.08 else 0.0
+			return float(l["hills"]) + float(l["mountain"]) * 1.8 + float(l["bog"]) * 0.8 if l["hills"] + l["mountain"] + l["bog"] > 0.08 else 0.0
 	return 0.0
 
 
@@ -260,14 +266,18 @@ static func assign(w: WorldState) -> void:
 		taken[l.cell] = true
 	for t in w.towns:
 		t.attachments = []
+		var boggy := float(land_around(w, t.cell)["bog"]) > 0.0
 		for ware in wares[t.id]:
 			var race: String = "" if t.kind == "castle" else t.favored_race
 			var pick := ""
 			for id in Attachments.varieties(ware, race, WorldNames.region_key(t.region)):
+				if boggy and BOG_PLACES.has(id):  # step 41d: where there is a swamp, the people of the swamp work it
+					pick = id
+					break
 				if pick == "" or int(used.get(id, 0)) < int(used.get(pick, 0)):
 					pick = id
 			used[pick] = int(used.get(pick, 0)) + 1
-			var cell := _site(w, t.cell, ware, taken)
+			var cell := _site(w, t.cell, ware, taken, boggy and BOG_PLACES.has(pick))
 			taken[cell] = true
 			t.attachments.append({"id": pick, "cell": cell})
 		first_stores(t)
@@ -275,7 +285,8 @@ static func assign(w: WorldState) -> void:
 
 ## Where an attachment stands: the nearest free tile of the land its ware comes from (a fishery's on the shore), or else
 ## the nearest free tile; the settlement's own cell when there is none.
-static func _site(w: WorldState, from: Vector2i, ware: String, taken: Dictionary) -> Vector2i:
+## "bog": it works a swamp, and stands at its edge or in it (step 41d).
+static func _site(w: WorldState, from: Vector2i, ware: String, taken: Dictionary, bog := false) -> Vector2i:
 	var best := from
 	var best_score := INF
 	for dy in range(-RADIUS, RADIUS + 1):
@@ -297,6 +308,8 @@ static func _site(w: WorldState, from: Vector2i, ware: String, taken: Dictionary
 					fits = land == "forest" or land == "grass"
 				"meat", "cloth":
 					fits = land == "grass" or land == "hills"
+			if bog:
+				fits = land == "bog" or _beside(w, c, "bog")
 			# Below the settlement stands its name: rather to its sides or above.
 			var v := d + (0.0 if fits else 10.0) + (1.5 if dy > 0 and absi(dx) <= 2 else 0.0) + 0.01 * (absi(hash(c)) % 10)
 			if v < best_score:

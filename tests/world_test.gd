@@ -808,7 +808,7 @@ func _test_goods() -> void:
 	for thing in Goods.GOODS.keys() + Goods.RAW.keys() + Goods.VALUABLES.keys():
 		var icon := Goods.icon(thing)
 		_check(icon != null and not Goods.tip(thing).contains("%"), "%s has an icon and a whole tooltip" % thing)
-		_check(Goods.icon_texture(thing) != null or str(Goods.VALUABLES.get(thing, {}).get("faction", "")) in ["birds", "drowned"], "%s has its painted icon" % thing)  # (step 41i: the birds' four wait for bronze_birds_prompts.md)
+		_check(Goods.icon_texture(thing) != null or str(Goods.VALUABLES.get(thing, {}).get("faction", "")) in ["birds", "drowned", "chudo"], "%s has its painted icon" % thing)  # (step 41i: the birds' four wait for bronze_birds_prompts.md)
 		icon.free()
 	Game.world = kept["world"]
 	Game.gold = kept["gold"]
@@ -1028,7 +1028,7 @@ func _test_gifts() -> void:
 		_check(view.find_child("BuyKit_" + id, true, false) != null, "it is in the market")
 		view.free()
 		_check(Game.buy_kit(village, id) and Game.has_kit(id) and not Game.buy_kit(village, id) and Game.kit_for_sale(village) == "", "%s: bought once" % id)
-	_check(Game.kit.size() == Gifts.KIT.size() - 1 and not Game.kit.has(Taming.POLE), "the whole kit but the kennels' catch-pole (%d)" % Game.kit.size())
+	_check(Game.kit.size() == Gifts.KIT.size() - 2 and not Game.kit.has(Taming.POLE), "the whole kit but the kennels' catch-pole and the fiery finger (%d)" % Game.kit.size())
 	Game.supplies = []
 	Game.gain_supply("bread", 10, 80)
 	_check(int(Game.supplies[0]["spoils"]) - 80 == ceili((int(Supplies.entry("bread", 80)["spoils"]) - 80) * 1.5), "in the wraps food keeps half as long again")
@@ -1900,7 +1900,7 @@ func _test_supply_icons() -> void:
 	var names: Array = Supplies.KINDS.keys() + Supplies.TYPES + ["load"] + Supplies.BEASTS.keys() + Gifts.KIT.keys()
 	# Step 32d: the peoples' own supplies and the kit, sheet D of the prompts (painted 2026-12-22).
 	var sheet_d: Array = Supplies.KINDS.keys().filter(func(id): return Supplies.KINDS[id].has("gift")) + Gifts.KIT.keys()
-	_check(names.size() == 34 and sheet_d.size() == 13, "34 supply icons, as the prompts list (%d, %d of them new)" % [names.size(), sheet_d.size()])
+	_check(names.size() == 35 and sheet_d.size() == 14, "35 supply icons, as the prompts list (%d, %d of them new)" % [names.size(), sheet_d.size()])
 	var painted := 0
 	for id in names:
 		var tex := Supplies.icon_texture(id)
@@ -1915,7 +1915,7 @@ func _test_supply_icons() -> void:
 		for file in DirAccess.get_files_at(Supplies.ICON_DIR):
 			if file.ends_with(".png"):
 				_check(names.has(file.get_basename()), "the supply icon %s is one the game asks for" % file)
-	_check(names.all(func(id): return Supplies.icon_texture(id) != null), "every icon of the four sheets is painted (%d of %d)" % [painted, names.size()])
+	_check(names.all(func(id): return Supplies.icon_texture(id) != null or id == Kalinov.FINGER), "every icon of the four sheets is painted (%d of %d)" % [painted, names.size()])
 
 
 ## Step 31a: the calendar (four seasons of 60 days from early spring), winter's snow creeping south over the temperate

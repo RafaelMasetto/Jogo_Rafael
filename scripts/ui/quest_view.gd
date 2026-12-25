@@ -53,6 +53,13 @@ func _rebuild() -> void:
 	var title := UIStyle.title(tr("Contracts"), 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
+	if Kalinov.marked():  # step 46d: no contract, nobody signs it, but a day all the same
+		var word := UIStyle.wrapped_label(Kalinov.journal(), 14, UIStyle.GOLD)
+		word.name = "Kalinov"
+		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		word.mouse_filter = Control.MOUSE_FILTER_PASS
+		word.tooltip_text = tr("Three nights at the bridge, six heads, nine and twelve. A night on which nobody holds it, or on which the company is beaten or leaves, burns the village, and the same heads come again; after %d lost nights there is nothing left to defend.") % BattleBridge.NIGHTS_TO_LOSE
+		add_child(word)
 	if Game.contracts.is_empty():
 		_build_no_contract()
 	else:

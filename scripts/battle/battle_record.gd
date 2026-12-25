@@ -18,7 +18,7 @@ const OPTIONS := ["autoplay", "autoplay_rounds", "debug_retreat_round", "debug_p
 	"debug_laid", "debug_camp", "debug_enemy_faction", "debug_enemy_tier", "debug_players", "debug_chudo"]
 ## What a battle reads of Game.pending_battle, besides its allies and who must survive.
 const BATTLE_KEYS := ["battle_seed", "terrain", "climate", "faction", "ambush", "laid", "camp", "enemies", "tier", "party_name",
-	"allies_from", "allies_kind", "loot", "valuables", "stayed", "cage", "bout", "chudo"]
+	"allies_from", "allies_kind", "loot", "valuables", "stayed", "cage", "bout", "chudo", "finger"]
 ## A fighter's variables that are only drawn, or only this player's own (what they picked, what they see of a mark).
 const NOT_RULES := ["data", "sprite", "portrait", "anim", "pose", "rest_y", "highlighted", "active", "picked", "low_seen", "low_from",
 	"low_why", "on_moved"]

@@ -61,6 +61,9 @@ static func fire(b: Battle, u: BattleUnit, cell: Vector2i) -> void:
 
 ## Burnt: Health whatever the armor, never the last; a beast tests its nerve.
 static func burn(b: Battle, o: BattleUnit, span: Vector2i, by: BattleUnit = null) -> void:
+	if GameData.item(o.data.gear("chest")).get("fire_slides", false):  # step 46d: the coat of twelve necks
+		b.mech._float(o, Loc.t("The fire slides off!"), Color(0.75, 0.95, 0.6))
+		return
 	var lost := mini(b.rng.randi_range(span.x, span.y), o.data.hp - 1)
 	if lost > 0:
 		o.data.hp -= lost

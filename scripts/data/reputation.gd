@@ -105,6 +105,14 @@ static func why_text(why: String) -> String:
 			return Loc.t("a stolen banner back in noble hands")
 		"grave_goods":
 			return Loc.t("grave goods sold in the market")
+		"kalinov_night":  # step 46d
+			return Loc.t("a night held at the bridge")
+		"kalinov_won":
+			return Loc.t("the Chudo-Yudo killed")
+		"kalinov_told":
+			return Loc.t("the tale of the Chudo-Yudo")
+		"kalinov_missed":
+			return Loc.t("nobody on the bridge")
 		"cart_saved":
 			return Loc.t("a merchant's cart saved from robbers")
 		"beasts":  # step 43e

@@ -147,7 +147,8 @@ extends RefCounted
 ## v79: the peoples' own animals (step 43f): four kinds more in "pet", "pets" and a town's "kennel", which an older game would drop; older saves need nothing.
 ## v80: the centaurs' own slots (step 45a): "barding" and "hooves" in their gear; an older save's centaurs get plain shoes and no barding.
 ## v81: swamps (step 41d): a new terrain value (5) in the world's "terrain" and "swamps" in its settings; an older save's land has none.
-const SAVE_VERSION := 81
+## v82: the Chudo-Yudo (step 46d, Kalinov): "kalinov", where one is and how far it has got; older saves have none, and the first may come once the company is strong enough.
+const SAVE_VERSION := 82
 ## Saves from this version on are still read (new fields get default values).
 const MIN_SAVE_VERSION := 1
 const AUTOSAVE := "autosave"

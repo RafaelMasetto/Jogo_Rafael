@@ -96,6 +96,8 @@ const KIT := {
 		"does": "The mule and the cart carry half as much again."},
 	"catch_pole": {"name": "Catch-pole and cage", "price": 150, "desc": "Six feet of ash with a noose at the end, and an iron cage on wheels for whatever ends up in the noose.",  # step 43d: kennels sell it
 		"does": "A hunter, a trapper, a houndsman or a bear-leader can catch a wolf or a wild boar alive in battle, one at a time, and break it in on the road; a bear-leader, a giant spider or a gold ant too."},
+	"fiery_finger": {"name": "The fiery finger", "price": 0, "desc": "It burns in a pail of sand, in rain, in wind, and has not grown any shorter. It points at whoever is looking.",  # step 46d: the first Chudo-Yudo's
+		"does": "No cold nights in winter camps. Against another Chudo-Yudo anybody can light a brand at it, wherever they stand."},
 }
 const TENT_HEALING := 1.15
 const WRAPS_KEEP := 1.5

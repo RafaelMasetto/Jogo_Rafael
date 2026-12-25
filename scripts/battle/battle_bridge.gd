@@ -49,6 +49,8 @@ var front := START
 ## The heads as they came, the fallen too: the place in the list is the neck.
 var heads: Array = []
 var crossed := false
+## Step 46d: the company has the fiery finger of an earlier one: a brand can be lit at it anywhere.
+var finger := false
 ## Step 46b: neck -> {"kit", "row" (of the bridge, where it hangs down before the breast), "grows" (the round), "burned"}.
 var stumps := {}
 
@@ -59,6 +61,7 @@ var _necks: Node2D = null
 func _init(for_battle: Battle, which: int) -> void:
 	battle = for_battle
 	night = clampi(which, 1, NIGHTS.size())
+	finger = Game.pending_battle.get("finger", false) == true
 	front = START + (FARTHER if night == SLEEPY_NIGHT else 0)
 
 
@@ -351,7 +354,7 @@ func grow_back() -> void:
 
 ## Can they take a brand here: from a brazier beside them, or lit from the one a friend beside them carries?
 func brand_here(u: BattleUnit) -> bool:
-	return not u.brand and (BRAZIERS.any(func(c): return BattleGrid.manhattan(c, u.cell) == 1) \
+	return not u.brand and (finger or BRAZIERS.any(func(c): return BattleGrid.manhattan(c, u.cell) == 1) \
 		or battle.units.any(func(o): return o.team == u.team and o.brand and o.is_alive() and BattleGrid.manhattan(o.cell, u.cell) == 1))
 
 

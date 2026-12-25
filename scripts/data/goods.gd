@@ -127,6 +127,13 @@ const VALUABLES := {
 		"desc": "Off a goat, a sledge or a chapel boat. Shake it, and it takes a moment to remember how."},
 	"soul_cup": {"faction": "drowned", "tier": 3, "name": "Upturned cup", "worth": 90, "weight": 0.5,
 		"desc": "A plain clay cup, stopped with wax and kept upside down. Those who know what he keeps under them pay to turn one over."},
+	# the Chudo-Yudo (step 46d, Kalinov.LEAVES): every one of them leaves these, whatever its strength; one day they will be made into things
+	"chudo_tooth": {"faction": "chudo", "tier": 5, "name": "Tooth as long as a hand", "worth": 90, "weight": 1.0,
+		"desc": "Yellow at the root and clear as glass at the tip. It is still sharp, and nobody has found out how to make it stop."},
+	"chudo_hide": {"faction": "chudo", "tier": 5, "name": "Hide of the Chudo-Yudo", "worth": 320, "weight": 14.0, "wanted": "hides",
+		"desc": "A rolled strip of green scales, each as big as a palm. Water runs off it, and so do sparks."},
+	"fire_gland": {"faction": "chudo", "tier": 5, "name": "Fire gland", "worth": 260, "weight": 2.0,
+		"desc": "It lies in a jar of sand and is warm. Do not take it out of the sand."},
 	"masters_pipe": {"faction": "drowned", "tier": 5, "name": "Pond master's pipe", "worth": 225, "weight": 1.0,
 		"desc": "Black oak and silver, as long as an arm. It draws best in the rain."},
 	# the bronze birds (step 41i)

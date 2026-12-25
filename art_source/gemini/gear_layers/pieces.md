@@ -111,6 +111,13 @@ left shoulder and across the belly** where blows landed; a **sash of faded weddi
 ends hanging on the left hip, frayed and stained. Named: the one thing on a battlefield you would look at twice. It must
 not look like plate, a golden robe or a costume: real mail, gilded and fought in.
 
+## coat_of_twelve_necks
+The Coat of Twelve Necks: a **long coat sewn from the throat-skin of the many-headed Chudo-Yudo**, from the shoulders to the knees, sleeves to the wrist, open at the front and
+tied across with **five short cords of red wool**. It is made of **twelve broad upright strips**, each from under a different jaw and each a slightly different green: moss, bottle, olive, nearly
+black; the scales as big as a thumbnail, **lying downward like shingles**, small and pale along the middle of each strip; the seams between them sewn with **thick, uneven pale sinew stitches** that show.
+A collar standing up at the back, cut from the crest, with a row of **short black spines**. Over everything a wet, dull gleam, as of a thing just out of a river. Named: no smith touched it, a village
+sewed it. It must not look like a steel scale coat (no metal, no two strips alike), a dragon costume, or a robe.
+
 ## the_red_jack
 The Red Jack, worn by the captain of the Red Company through forty fights and never cut through: a **jack of boiled leather
 dyed a deep madder red**, from the neck to the middle of the thighs, in **broad overlapping bands** like the boiled jack's

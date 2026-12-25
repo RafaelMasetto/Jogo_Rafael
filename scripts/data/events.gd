@@ -1785,6 +1785,133 @@ const EVENTS := {
 			]},
 		],
 	},
+	# ---------------------------------------------------------------- the Chudo-Yudo (batch 9, step 46d; Kalinov)
+	"kalinov_rumour": {
+		"place": "town", "cooldown": 0, "priority": true, "needs": {"kalinov": "rumour"},
+		"title": "The bridge nobody crosses",
+		"text": "The carters at the next table have stopped talking, and carters do not. It is about a bridge, they say in the end, the one by {village}, {way}. Nobody crosses it after dark now. The river under it has begun to burn. Not the reeds, not a boat. The river.\n\"And there is something on the far bank,\" says the youngest. \"My brother counted its heads. He got to six, and ran.\"",
+		"choices": [
+			{"text": "\"Where exactly is this bridge?\"", "outcomes": [
+				{"text": "They draw it on the table in beer: a river, a line across it, and a small wet ring for {village}. \"They have a hut there, and an elder with some sense,\" says the oldest. \"They had a watchman, too.\"", "effects": [["kalinov", "heard"]]},
+			]},
+			{"text": "Buy them a jug, and hear the rest (10 gold).", "cost": 10, "outcomes": [
+				{"text": "The jug brings out the oldest, who has not said a word. \"There were three brothers who kept watch on such a bridge. Six heads the first night. Nine the second. Twelve. And it is no use cutting them off, they come back. You have to put fire to the place.\" He looks into his cup. \"Two of the brothers slept through it.\"", "effects": [["gold", -10], ["kalinov", "heard"]]},
+			]},
+		],
+	},
+	"kalinov_rumour_again": {
+		"place": "town", "picture_of": "kalinov_rumour", "cooldown": 0, "priority": true, "needs": {"kalinov": "rumour_again"},
+		"title": "It had a brother",
+		"text": "Nobody in {settlement} says good evening. They look at the pail with the lid on it that one of the company carries, and make room.\n\"You will want to hear this from us,\" the innkeeper says. \"There is another. By {village}, {way}. The river has been burning for two nights, and the storks have gone.\"",
+		"choices": [
+			{"text": "\"We know how this goes.\"", "outcomes": [
+				{"text": "\"That is what we hoped,\" says the innkeeper, and does not take money for the beer. In the pail, something turns over.", "effects": [["kalinov", "heard"], ["mood_all", 1]]},
+			]},
+			{"text": "\"How many of them are there?\"", "outcomes": [
+				{"text": "The old people in the corner talk it over. They agree on three, or on twelve, or on as many as there are bridges. They also agree that the mother has not been seen yet.", "effects": [["kalinov", "heard"]]},
+			]},
+		],
+	},
+	"kalinov_elder": {
+		"place": "town", "cooldown": 1, "priority": true, "needs": {"kalinov": "elder"},
+		"title": "The village by the bridge",
+		"text": "In {settlement} the shutters are nailed up at noon. The elder is a small woman with flour to the elbows who has not slept, and she walks once round the company before she speaks. She looks at hands, and at scars, and counts under her breath.\n\"You might do,\" she says. \"It comes over the bridge in the dark. Six heads the first night, nine the second, twelve the third, and what you cut off grows again unless you burn it. If it gets over, we are what is on this side. There is a hut by the bridge, {way}. We have no money to speak of. We have pitch.\"",
+		"choices": [
+			{"text": "\"We will hold your bridge.\"", "outcomes": [
+				{"text": "She nods, as if a price had been named and were fair, and has three pots of pitch carried out, stopped with rag. \"It comes {when},\" she says. \"Be there when the light goes. And do not all sit down at once. The last ones who came to watch sat down.\"", "effects": [["kalinov", "accept"], ["item", "fire_pot"], ["item", "fire_pot"], ["item", "fire_pot"]]},
+			]},
+			{"text": "\"Not yet. There are things to buy first.\"", "outcomes": [
+				{"text": "\"Then buy them,\" says the elder. \"It is still looking at us from over there. When it has looked enough, it will not ask whether you are ready.\"", "effects": []},
+			]},
+			{"text": "\"No. That is not work for anybody.\"", "outcomes": [
+				{"text": "She does not argue. She goes back in, and through the door you can see that she has been baking: loaves for a long road, one beside another on every bench in the house. They will not have been enough.", "effects": [["kalinov", "refuse"], ["mood_all", -4]]},
+			]},
+		],
+	},
+	"kalinov_elder_again": {
+		"place": "town", "picture_of": "kalinov_elder", "cooldown": 1, "priority": true, "needs": {"kalinov": "elder_again"},
+		"title": "The next bridge",
+		"text": "The elder of {settlement} is a man with one ear, and he has the pitch ready in the yard. He has heard it all from the East: the six, the nine, the twelve, the finger.\n\"They say you did this once before,\" he says. \"They say you threw a boot.\" He seems to find some comfort in the boot. \"The bridge is {way}. There is a hut. We mended the roof.\"",
+		"choices": [
+			{"text": "\"We will hold your bridge.\"", "outcomes": [
+				{"text": "\"It comes {when},\" he says, and shakes every hand there is, one after another, claws and all. Behind him the children have been put up on the roofs to see you go.", "effects": [["kalinov", "accept"], ["item", "fire_pot"], ["item", "fire_pot"], ["item", "fire_pot"]]},
+			]},
+			{"text": "\"Not yet. There are things to buy first.\"", "outcomes": [
+				{"text": "\"Of course,\" he says. \"You know better than we do what a night there costs.\"", "effects": []},
+			]},
+			{"text": "\"Not again.\"", "outcomes": [
+				{"text": "He looks at the pail with the lid on it for a while. \"No,\" he says. \"I would not, either.\" By evening there are carts on the road, but not enough of them.", "effects": [["kalinov", "refuse"], ["mood_all", -4]]},
+			]},
+		],
+	},
+	"kalinov_elder_weak": {
+		"place": "town", "picture_of": "kalinov_elder", "cooldown": 3, "priority": true, "needs": {"kalinov": "elder_weak"},
+		"title": "Not enough of you",
+		"text": "The elder of {settlement} walks once round the company, counting under her breath, and stops too soon.\n\"No,\" she says, not unkindly. \"There have been some of your size already. Come back at least {least}, all of you whole, and seasoned: level {least_level}, one with another. Then I will ask you. I will not ask you now.\"",
+		"choices": [
+			{"text": "\"What is it that comes?\"", "outcomes": [
+				{"text": "She holds up both hands, then two fingers more. \"That many, on the third night. On the first, six. You cut one off and it is there again, unless you burn the place.\" She lowers the hands and looks at them. \"Bring fire.\"", "effects": [["kalinov", "heard"]]},
+			]},
+			{"text": "\"We will be back.\"", "outcomes": [
+				{"text": "\"So they said,\" says the elder, and goes to see whether the next shutter holds.", "effects": [["kalinov", "heard"]]},
+			]},
+		],
+	},
+	"kalinov_night_one": {
+		"place": ["road", "camp"], "cooldown": 0, "priority": true, "needs": {"kalinov": "night_1"},
+		"title": "The first night",
+		"text": "The sun goes into the river, and the river takes fire. It runs along the water from bank to bank without a sound, and in the middle of it the bridge lies black. From the hut you can hear the planks begin to drum: not steps, there are no feet in it. A belly.\nThen a head comes up out of the dark on the far side, as big as an ox, and beside it another. They all look the same way. Six of them.",
+		"choices": [
+			{"text": "Out onto the bridge.", "outcomes": [
+				{"text": "The braziers are lit. {name} spits on both hands. The first plank is still warm from the day, and the second is warm from something else.", "effects": [["kalinov", "fight"]]},
+			]},
+			{"text": "Leave the bridge to it.", "outcomes": [
+				{"text": "The company takes the road the other way, and nobody sings. After a while there is light behind you, more than a river makes.", "effects": [["kalinov", "leave"], ["mood_all", -8]]},
+			]},
+		],
+	},
+	"kalinov_night_two": {
+		"place": ["road", "camp"], "cooldown": 0, "priority": true, "needs": {"kalinov": "night_2"},
+		"title": "The second night",
+		"text": "They have brought soup from the village, and nobody eats it. The fire comes down the river earlier than yesterday, as if it knew the way.\nNine heads tonight. And low down, over the edge of the planks, something is feeling its way along the bridge: a hand with four fingers like tree roots, and a fifth that burns like a candle. Where a neck from last night still hangs in rags, it strokes it, quite gently, the way one strokes a cat.",
+		"choices": [
+			{"text": "Out onto the bridge. The hand first.", "outcomes": [
+				{"text": "\"The hand first,\" {name} says again, to nobody, to the brand in the brazier. Then the drumming starts, and nobody can hear what anybody says.", "effects": [["kalinov", "fight"]]},
+			]},
+			{"text": "Leave the bridge to it.", "outcomes": [
+				{"text": "One night is more than anybody else gave them, says somebody. It is true, and it helps for about a league. Then the light comes up behind you.", "effects": [["kalinov", "leave"], ["mood_all", -8]]},
+			]},
+		],
+	},
+	"kalinov_night_three": {
+		"place": ["road", "camp"], "cooldown": 0, "priority": true, "needs": {"kalinov": "night_3"},
+		"title": "The third night",
+		"text": "They only wanted to get the boots off for a moment. Now half the company lies before the hut as it sat down, with the straps half undone, and sleeps like the dead: two nights on their feet, and the day between spent mending. {name} has called them, and shaken one, who said something friendly and slept on.\nOn the far side of the bridge the heads come up, one beside another beside another. You stop counting at twelve, because there are no more.",
+		"choices": [
+			{"text": "Out onto the bridge, whoever is awake.", "outcomes": [
+				{"text": "\"Somebody throw something at that hut,\" says {name}, and picks up a shield. There is not much to throw. A mitten. A cap.", "effects": [["kalinov", "fight"]]},
+			]},
+			{"text": "Carry the sleepers away, and leave the bridge to it.", "outcomes": [
+				{"text": "They wake one after another over somebody's shoulder, on a road they do not know, with a red sky in the wrong place. Nobody asks. That is worse than if they had.", "effects": [["kalinov", "leave"], ["mood_all", -8]]},
+			]},
+		],
+	},
+	"kalinov_morning": {
+		"place": ["battle", "road", "camp"], "cooldown": 0, "priority": true, "needs": {"kalinov": "morning"},
+		"title": "What lay under it",
+		"text": "In the morning it is a river again, brown and cold, with ducks on it. The thing lies across the bridge like a hill that has changed its mind, and is already going: the scales let go one by one, and the planks groan. The village has come with saws, and with the elder, who bakes nothing today.\nUnder the breast, where the fire was, lie the things of all who stood here before you, melted into one lump. There is time to get one out before the bridge goes. The finger they have put in a pail. It is still burning.",
+		"choices": [
+			{"text": "The sword that stands upright in it.", "shows": "kladenets", "outcomes": [
+				{"text": "It comes out as if somebody had pushed from below. The hilt is warm. {name} swings it once at the air, and three ducks look round.", "effects": [["kalinov", "kladenets"], ["mood_all", 10]]},
+			]},
+			{"text": "The iron mace, if enough of you pull.", "shows": "bogatyrs_mace", "outcomes": [
+				{"text": "It takes six, a rope and the elder's ox. When it is out, a hole as deep as a well fills with water where it lay, and the smallest of the six says he could have done it alone.", "effects": [["kalinov", "bogatyrs_mace"], ["mood_all", 10]]},
+			]},
+			{"text": "Nothing out of it. The skin from under the twelve jaws.", "shows": "coat_of_twelve_necks", "outcomes": [
+				{"text": "The women of the village take it without a word, and by evening the first strips are on the frame. They will not hear of money. They ask to be allowed to keep the boot.", "effects": [["kalinov", "coat_of_twelve_necks"], ["mood_all", 10]]},
+			]},
+		],
+	},
 }
 
 
@@ -1819,6 +1946,9 @@ static func holds(id: String, ctx: Dictionary) -> bool:
 	for key in e.get("needs", {}):
 		var want = e["needs"][key]
 		match key:
+			"kalinov":  # step 46d: where the tale of the Chudo-Yudo has got to
+				if not Kalinov.holds(str(want), town):
+					return false
 			"flag":
 				# {name: at least so many days old}: one of these flags, set long enough ago.
 				if want.keys().all(func(n): return find_flag(str(n), -2, int(want[n])) == ""):
@@ -2262,6 +2392,8 @@ static func choice_tip(choice: Dictionary, ev: Dictionary) -> String:
 		who = Loc.t(str(WHO_WORDS.get(str(choice["who"]), ""))) if WHO_WORDS.has(str(choice["who"])) else ""
 	elif str(choice.get("text", "")).contains("{name}") and member(ev) != null:
 		who = member(ev).display_name
+	if choice.has("shows") and not GameData.item(str(choice["shows"])).is_empty():  # step 46d: the piece it is about
+		return "%s\n%s" % [GameData.item_name(str(choice["shows"])), GameData.item_details(str(choice["shows"]))]
 	return Loc.t("Who: %s.") % who if who != "" else ""
 
 
@@ -2328,7 +2460,10 @@ static func picture(ev: Dictionary) -> String:
 	var scene := str(ev.get("picture", ""))
 	if scene != "" and PlacePictures.path(scene, PlacePictures.EVENT_DIR) != "":
 		return scene
-	return str(ev.get("id", ""))
+	var id := str(ev.get("id", ""))
+	if PlacePictures.path(id, PlacePictures.EVENT_DIR) == "":
+		return str(EVENTS.get(id, {}).get("picture_of", id))  # step 46d: a tale's second telling shows the first one's picture until it has its own
+	return id
 
 
 ## Every picture the events can show: one named after each event, and its other scenes' (for the pictures' test).
@@ -2381,6 +2516,10 @@ static func fill(text: String, ev: Dictionary) -> String:
 		if rival != null:
 			text = text.replace("{rival}", rival.display_name)
 	text = text.replace("{fallen}", str(ev.get("fallen", "")))
+	if str(ev.get("id", "")).begins_with("kalinov"):  # step 46d (filled in on each PC, in its own language)
+		var words := Kalinov.words()
+		for key in words:
+			text = text.replace("{%s}" % key, str(words[key]))
 	text = text.replace("{beast}", str(ev.get("beast", "")))  # step 43e
 	var stranger = ev.get("recruit")
 	if stranger is Combatant:
@@ -2662,6 +2801,8 @@ static func apply(effect: Array, ev: Dictionary, result: Dictionary, rng: Random
 				Game.forget_pet(m, beast)
 				_gold(int(ev.get("amounts", {}).get("offer", 0)), lines)
 				lines.append(Loc.t("%s is gone.") % beast.display_name)
+		"kalinov":  # step 46d
+			Kalinov.effect(str(effect[1]), result)
 		"cage":  # [cage, a wild kit]
 			if Taming.put_in(Combatant.create(str(effect[1]), rng, true)):
 				lines.append(Loc.t("In the cage: %s") % Pets.wild_name(Game.cage["beast"].kit_id).to_lower())

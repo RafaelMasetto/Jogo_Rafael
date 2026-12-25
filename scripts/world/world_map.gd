@@ -137,6 +137,9 @@ func _ready() -> void:
 	_sync_tokens()
 	_update_day_tint()
 
+	if Game.debug_kalinov != "":  # --kalinov=STAGE (step 46d)
+		Kalinov.stage_it(Game.debug_kalinov)
+		Game.debug_kalinov = ""
 	if Game.debug_event != "":  # --event=ID
 		Game.start_event(Game.debug_event, {"town": world.towns[0] if not world.towns.is_empty() else null})
 		Game.debug_event = ""
@@ -336,6 +339,9 @@ func _advance(dd: float) -> void:
 	var cart_news := Game.tell_cart_news()  # step 32b
 	if cart_news != "":
 		hud.flash_hint(cart_news, 5.0)
+	if Kalinov.said != "":  # step 46d
+		hud.flash_hint(Kalinov.said, 7.0)
+		Kalinov.said = ""
 
 	if lying and _check_laid():
 		return
@@ -1165,6 +1171,8 @@ func _update_hover() -> void:
 				hud.set_tooltip(Attachments.tip(str(a["id"]), t) + ("\n" + trouble if trouble != "" else ""))
 				return
 	var text := world.terrain_description(cell)
+	if Kalinov.marked() and maxi(absi(cell.x - Kalinov.bridge_cell().x), absi(cell.y - Kalinov.bridge_cell().y)) <= 1:  # step 46d
+		text = Kalinov.journal() + "\n" + text
 	if world.is_walkable(cell) or world.fords.has(cell) or world.bridges.has(cell):  # step 21c: the number behind "slow"
 		text += "\n" + tr("Travel: %s the time of open ground") % ("×" + Loc.decimal(world.travel_cost(cell)))
 		var note := world.season_note(cell)  # step 31c
@@ -1414,8 +1422,19 @@ func _draw_domains() -> void:
 				domain_layer.draw_line(rect.position + Vector2(0, t), rect.end, edge, 2.0)
 
 
+var _bridge_head: Texture2D = null
+
+
 func _draw_markers() -> void:
 	_draw_ping()
+	if Kalinov.marked():  # step 46d: the burning bridge: a head over it, in a ring of embers
+		var at := Kalinov.bridge_pos() + Vector2(0, -34)
+		marker_layer.draw_circle(at, 17.0, Color(0.09, 0.05, 0.05, 0.92))
+		marker_layer.draw_arc(at, 17.0, 0.0, TAU, 32, Color(0.93, 0.45, 0.14), 2.5)
+		if _bridge_head == null:
+			_bridge_head = load("res://assets/units/beasts/chudo_biter.png")  # (kept: a texture let go before it is drawn comes out white)
+		var size := _bridge_head.get_size() * (26.0 / _bridge_head.get_width())
+		marker_layer.draw_texture_rect(_bridge_head, Rect2(at - size / 2.0, size), false)
 	# A lair under contract: its contract's marker over it (warbands carry theirs, see MapToken).
 	for c in Game.contracts:
 		var lair := Game.contract_lair(c)

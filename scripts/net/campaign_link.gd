@@ -279,11 +279,13 @@ static func _plain_event(ev: Dictionary) -> Dictionary:
 	for key in ["id", "name", "name2", "name3", "name4", "town_id", "state", "text", "picture", "fallen", "rival_id", "_extra", "crime", "days", "amounts"]:
 		if ev.has(key):
 			out[key] = ev[key]
+	if str(ev.get("id", "")).begins_with("kalinov"):
+		out["kalinov"] = Game.kalinov.duplicate()  # step 46d: where, and which night
 	if ev.get("recruit") is Combatant:
 		out["recruit"] = ev["recruit"].to_dict()
 	out["choices"] = ev.get("choices", []).map(func(c):
 		var plain := {"text": c.get("text", "")}
-		for key in ["_label", "_who", "who"]:
+		for key in ["_label", "_who", "who", "shows"]:
 			if c.has(key):
 				plain[key] = c[key]
 		return plain)
@@ -326,6 +328,8 @@ func _say_busy() -> void:
 
 
 func _hear_event(e) -> void:
+	if e is Dictionary and e.get("kalinov") is Dictionary:
+		Game.kalinov = Kalinov.clean(e["kalinov"], Game.world)  # step 46d
 	var map := get_tree().current_scene as WorldMap
 	_event = {}
 	_event_shut = false

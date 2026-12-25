@@ -66,6 +66,7 @@ func _ready() -> void:
 	_test_swamp_events()  # step 41h
 	_test_supply_events()  # step 30f-2
 	_test_trade_events()  # step 32f-2
+	_test_kalinov()  # step 46d
 	_test_supply_contracts()  # step 30f-3
 	_test_ambush()  # step 36c
 	_test_night_watch()  # step 36d
@@ -258,8 +259,8 @@ func _test_events() -> void:
 		if not _effects_known(e["choices"]):
 			data_ok = false
 	_check(data_ok, "every event has a place, a title, a text, two choices or more and known effects")
-	_check(Events.EVENTS.size() == 74 and places.values().all(func(n): return n >= 3),
-		"seventy-four events (batches 1 to 8), three or more per place")
+	_check(Events.EVENTS.size() == 83 and places.values().all(func(n): return n >= 3),
+		"eighty-three events (batches 1 to 9), three or more per place")
 
 	# Conditions and cooldowns.
 	var town := _start(1502)
@@ -1188,6 +1189,141 @@ func _test_supply_events() -> void:
 	_feed()
 
 
+## Step 46d: the Chudo-Yudo in a campaign: who is spoken to, the rumour, the elder, the three nights, a night lost, what it leaves, its kin, the saves.
+func _test_kalinov() -> void:
+	# A place for it in nearly every world, in the East where there is one.
+	var none := 0
+	for i in 12:
+		_start(4600 + i)
+		var dice := RandomNumberGenerator.new()
+		dice.seed = i
+		var at := Kalinov.pick_place(Game.world, -1, dice)
+		if at.is_empty():
+			none += 1
+			continue
+		_check(at[0].kind == "village" and Game.world.bridges.has(at[1]) and maxi(absi(at[1].x - at[0].cell.x), absi(at[1].y - at[0].cell.y)) <= Kalinov.FAR, "kalinov: a village and its bridge")
+	_check(none == 0, "kalinov: every world has a bridge for it (%d of 12 without)" % none)
+	_start(4601)
+	var world: WorldState = Game.world
+	Game.kalinov = {}
+	Game.glory = 0
+	Game.time_days = 80.3
+	Kalinov.pass_time()
+	_check(Kalinov.stage() == "", "kalinov: nobody speaks of it to a small company")
+	while Game.company.size() < 13:
+		Game.company.append(Combatant.create_recruit("watchman", Game.rng))
+	for m in Game.company:
+		m.level = 8
+		m.hp = m.max_hp
+	Game.time_days = 40.3
+	Kalinov.pass_time()
+	_check(Kalinov.stage() == "", "kalinov: nor before dark times")
+	Game.time_days = 80.3
+	Game.company[0].level = 7
+	Game.company[1].hp = 1
+	_check(not Kalinov.strong_enough() and Kalinov.fit().size() == 12, "kalinov: the hurt do not count")
+	Game.company[0].level = 9
+	_check(Kalinov.strong_enough(), "kalinov: twelve of level eight on average will do")
+	Kalinov.pass_time()
+	var village := Kalinov.village()
+	_check(Kalinov.stage() == "rumour" and village != null and Kalinov.journal() == "" and not Kalinov.marked(), "kalinov: one turns up, and nothing is marked before the rumour")
+	var other: Town = world.towns.filter(func(o): return o != village)[0]
+	Game.event_now = {}
+	Game.event_days = {}
+	_check(Events.available("town", {"town": other}, 1).has("kalinov_rumour") and Events.available("town", {"town": village}, 1).has("kalinov_elder"), "kalinov: the rumour elsewhere, the elder in the village")
+	_check(Game.roll_place_event("town", {"town": other}) and Game.event_now["id"] == "kalinov_rumour", "kalinov: the rumour comes at the next settlement")
+	_check(Events.page_text(Game.event_now).contains(village.display_name) and not Events.page_text(Game.event_now).contains("{"), "kalinov: it says where")
+	Game.event_choose(0)
+	Game.end_event()
+	_check(Kalinov.marked() and Kalinov.journal().contains(village.display_name) and not Events.holds("kalinov_rumour", {"town": other}), "kalinov: marked and in the journal, and not told twice")
+	Game.company[0].level = 1
+	_check(Events.holds("kalinov_elder_weak", {"town": village}) and not Events.holds("kalinov_elder", {"town": village}), "kalinov: too weak, the elder sends them away")
+	Game.company[0].level = 9
+	# Saves.
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(Game.to_save_dict()))
+	_check(Kalinov.clean(kept["kalinov"], world) == Game.kalinov, "kalinov: a save keeps it")
+	_check(Kalinov.clean({"stage": "nights", "town": 9999, "x": 1, "y": 1, "since": 1, "night": 1, "lost": 0, "tonight": 3}, world).get("stage", "") == "" and Kalinov.clean(null, world) == {}, "kalinov: what makes no sense is quiet")
+	# Yes, in the morning: tonight.
+	Game.stash = []
+	Game.start_event("kalinov_elder", {"town": village})
+	Game.event_choose(0)
+	Game.end_event()
+	_check(Kalinov.stage() == "nights" and int(Game.kalinov["tonight"]) == 80 and Game.stash.count("fire_pot") == 3, "kalinov: tonight, and three pots of pitch")
+	world.player_pos = Kalinov.bridge_pos()
+	_check(not Events.holds("kalinov_night_one", {}), "kalinov: nothing by day")
+	Game.time_days = 81.1
+	_check(Events.holds("kalinov_night_one", {}) and not Events.holds("kalinov_night_two", {}), "kalinov: past midnight it is still that night")
+	world.player_pos = world.cell_center(village.cell) + Vector2(4000, 0)
+	_check(not Events.holds("kalinov_night_one", {}), "kalinov: only at the bridge")
+	world.player_pos = Kalinov.bridge_pos()
+	Game.time_days = 80.8
+	_check(Game.roll_travel_event(0.01, true) and Game.event_now["id"] == "kalinov_night_one", "kalinov: it comes at dusk to whoever camps there")
+	var result := Game.event_choose(0)
+	_check(result["fight"].get("chudo", false), "kalinov: and there is a fight")
+	Kalinov.start_battle()
+	_check(Game.pending_battle["terrain"] == "kalinov" and int(Game.pending_battle["chudo"]) == 1 and (Game.pending_battle["enemies"] as Array).size() == 6 and not Game.pending_battle["finger"], "kalinov: six heads on the bridge")
+	Game.event_now = {}
+	var fame := Game.glory
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(int(Game.kalinov["night"]) == 2 and int(Game.kalinov["tonight"]) == 81 and Game.glory > fame and not Events.holds("kalinov_night_two", {}), "kalinov: held; the next comes tomorrow")
+	_check(Game.day() == 81 and Game.hour() == 6, "kalinov: and the night is over (%s)" % Game.time_days)
+	Game.end_event()
+	# A night lost, by nobody being there: the village burns, as many heads again.
+	Game.time_days = 82.25
+	Kalinov.pass_time()
+	_check(village.is_sacked(82) and int(Game.kalinov["night"]) == 2 and int(Game.kalinov["lost"]) == 1 and int(Game.kalinov["tonight"]) == 82, "kalinov: nobody there, and it burns (%s)" % str(Game.kalinov))
+	Game.time_days = 82.9
+	Kalinov.start_battle()
+	Game.finish_battle(GameData.Outcome.RETREAT, {}, false)
+	_check(int(Game.kalinov["lost"]) == 2 and int(Game.kalinov["tonight"]) == 83 and int(Game.kalinov["night"]) == 2, "kalinov: beaten, and it comes again tomorrow")
+	Game.end_event()
+	# The last night won: what there is one of, once.
+	Game.kalinov["night"] = 3
+	Game.time_days = 83.9
+	Game.kit = []
+	Game.goods = {}
+	var east := world.towns.filter(func(o): return o.region == Kalinov.EAST and o != village)
+	Kalinov.start_battle()
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(Game.goods == Kalinov.LEAVES and Game.has_kit(Kalinov.FINGER) and Kalinov.stage() == "won" and Kalinov.kin(), "kalinov: hide, teeth, glands and the finger")
+	_check(Game.event_now.get("id", "") == "kalinov_morning", "kalinov: and the morning after")
+	_check(east.all(func(o): return int(Game.town_rep.get(o.id, 0)) >= Kalinov.STANDING_EAST), "kalinov: the East has heard")
+	_check(not GameData.unique_ids().filter(func(id): return GameData.item(id).get("tale", false)).any(func(id): return Game.pick_unique(Game.rng) == id), "kalinov: no hoard has its pieces")
+	Game.event_choose(0)
+	Game.end_event()
+	_check(Game.stash.has("kladenets") and Kalinov.stage() == "" and int(Game.kalinov["next"]) in range(83 + 60, 84 + 91), "kalinov: one thing out of the lump, and months of quiet (%s)" % str(Game.kalinov))
+	# Its kin.
+	Game.time_days = 100.3
+	Kalinov.pass_time()
+	_check(Kalinov.stage() == "", "kalinov: not yet")
+	Game.time_days = 200.3
+	Kalinov.pass_time()
+	_check(Kalinov.stage() == "rumour" and Kalinov.village() != village and Events.holds("kalinov_rumour_again", {"town": village}) and not Events.holds("kalinov_rumour", {"town": village}), "kalinov: another, at another bridge")
+	Game.kalinov.merge({"stage": "nights", "night": 3, "tonight": 200}, true)
+	Kalinov.start_battle()
+	_check(Game.pending_battle["finger"], "kalinov: the finger goes along")
+	Game.goods = {}
+	Game.finish_battle(GameData.Outcome.VICTORY, {}, false)
+	_check(Game.goods == Kalinov.LEAVES and Kalinov.stage() == "" and int(Game.kalinov["beaten"]) == 2, "kalinov: the kin leave what can be won again, and no tale")
+	Game.end_event()
+	# Three nights lost, and one refused.
+	Game.time_days = 400.3
+	Kalinov.pass_time()
+	var third := Kalinov.village()
+	Game.kalinov.merge({"stage": "nights", "tonight": 400, "lost": 2}, true)
+	Game.time_days = 401.3
+	Kalinov.pass_time()
+	_check(Kalinov.stage() == "" and third.is_sacked(401), "kalinov: three lost, and it is gone")
+	Game.time_days = 600.3
+	Kalinov.pass_time()
+	Game.time_days = 640.3
+	Kalinov.pass_time()
+	_check(Kalinov.stage() == "" and int(Game.kalinov["next"]) > 640, "kalinov: it does not wait for ever")
+	_check(Flasks != null and GameData.armor_path("coat_of_twelve_necks") == "medium_armor" and GameData.weapon_path("bogatyrs_mace") == "two_handed_blunt" and GameData.next_on_path("kladenets") == "", "kalinov: the pieces know their kind")
+	Game.kalinov = {}
+	Game.pending_battle = {}
+
+
 ## Batch 6 (step 32f-2): the events about trade and what the company carries to sell: when they come, what they give and take.
 func _test_trade_events() -> void:
 	var town := _start(1540)
@@ -1416,7 +1552,7 @@ func _effects_known(choices: Array) -> bool:
 		"flag_here", "clear_flag", "back", "stay_gone", "forget", "wage_down", "skill_point", "master_skill",
 		"upgrade_weapon", "plain_weapon", "give_item", "lose_item",
 		"item", "lose_trait", "trait_random", "rep_rival", "mood_bg", "xp_all", "escort", "skip_town", "best_weapon",
-		"fight_faction", "supply", "lose_supply", "goods", "lose_goods", "beast_xp", "sell_beast", "cage"]
+		"fight_faction", "supply", "lose_supply", "goods", "lose_goods", "beast_xp", "sell_beast", "cage", "kalinov"]
 	for c in choices:
 		for o in c["outcomes"]:
 			for fx in o.get("effects", []):

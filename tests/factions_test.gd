@@ -729,7 +729,7 @@ func _test_armor_grades() -> void:
 	for id in GameData.ARMORS:
 		if GameData.is_basic(id) or id in ["tunic", "hood", "saddlebags"] or ["usable", "hooves"].has(GameData.item_slot(id)):
 			_check(GameData.item_grade(id) == "", "%s has no grade" % id)
-		elif str(GameData.item(id).get("faction", "")) == "":
+		elif str(GameData.item(id).get("faction", "")) == "" and not GameData.item(id).get("tale", false):  # (step 46d: a tale's piece stands beside its path's own)
 			_check(on_paths.has(id), "%s, a piece people make, is on a path" % id)
 		else:
 			_check(GameData.item_grade(id) != "", "%s, of a people's own, has a grade" % id)
@@ -891,7 +891,7 @@ func _test_weapon_grades() -> void:
 	for id in GameData.WEAPONS:
 		if GameData.is_natural(id):
 			_check(GameData.item_grade(id) == "", "%s, a natural weapon, has no grade" % id)
-		elif str(GameData.item(id).get("faction", "")) == "":
+		elif str(GameData.item(id).get("faction", "")) == "" and not GameData.item(id).get("tale", false):
 			_check(on_paths.has(id), "%s, a weapon people make, is on a path" % id)
 		else:
 			# The peoples' own: by their ladder, four grades, the last their late one; their named pieces Named.

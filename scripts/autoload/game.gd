@@ -147,6 +147,10 @@ var house_rep: Dictionary = {}
 ## The company's fame (Glory): only ever grows.
 var glory := 0
 var log_lines: Array = []
+## Step 46d: the Chudo-Yudo of this campaign (Kalinov): where, how far it has got, when the next may come.
+var kalinov := {}
+## --kalinov=STAGE (word, nights, won): a new campaign with one already there, for tests and pictures.
+var debug_kalinov := ""
 var pending_battle: Dictionary = {}
 var encounter_grace := 0.0
 ## Step 36c: when the company was last ambushed (time_days), for Ambush.GAP_DAYS.
@@ -359,6 +363,8 @@ func _ready() -> void:
 			start_load_slot = arg.get_slice("=", 1)
 		elif arg.begins_with("--open-menu="):
 			open_menu = arg.get_slice("=", 1)
+		elif arg.begins_with("--kalinov="):
+			debug_kalinov = arg.get_slice("=", 1)  # step 46d
 		elif arg.begins_with("--event="):
 			debug_event = arg.get_slice("=", 1)
 		elif arg.begins_with("--event-choice="):
@@ -596,6 +602,7 @@ func new_campaign(settings: WorldSettings = null, names: Array = []) -> void:
 	town_visits = {}
 	flags = {}
 	found_uniques = []
+	kalinov = {}
 	event_people = {}
 	glory = debug_glory
 	if debug_hungry > 0:
@@ -822,6 +829,7 @@ func advance_time(dd: float, camping: bool, at_inn := false) -> void:
 	if world != null:
 		_move_carts(dd)  # step 32b
 		world.update_spawns(time_days, rng, glory)
+		Kalinov.pass_time()  # step 46d
 	if day() > old_day:
 		if world != null:
 			_check_contracts()
@@ -887,7 +895,7 @@ func healing_pace() -> float:
 
 ## Step 31d: a winter night in camp is cold: Seasons.COLD_NIGHT mood for everyone but the Winter-born (not at the inn).
 func _cold_night(on_day: int) -> void:
-	if Seasons.season(on_day) != Seasons.Season.WINTER or has_kit("felt_tent"):  # step 32d: the tent
+	if Seasons.season(on_day) != Seasons.Season.WINTER or has_kit("felt_tent") or has_kit(Kalinov.FINGER):  # step 32d: the tent
 		return
 	for m in company:
 		if not m.has_trait("winter_born"):
@@ -1367,6 +1375,10 @@ func start_event_battle(fight: Dictionary) -> void:
 	event_now = {}
 	staying = []  # step 44d: nobody asks first
 	autosave()
+	if fight.get("chudo", false):  # step 46d
+		Kalinov.start_battle()
+		get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
+		return
 	var list: Array = fight.get("kits", [])
 	var kits := BandSize.field(list, BandSize.count(list.size(), Events.FIGHT_TIER, strength_in_numbers()))  # step 44a
 	pending_battle = {
@@ -2931,9 +2943,8 @@ func check_raids() -> void:
 			_sack(c, town, party)
 
 
-## The raiders sack the settlement: no recruits or market for ContractTypes.SACK_DAYS days, the
-## contract fails (as a failed one, for the standing) and the raiders ride off with their plunder.
-func _sack(c: Dictionary, town: Town, party: EnemyParty) -> void:
+## A settlement sacked (by raiders, or step 46d by the Chudo-Yudo): nobody to hire and nothing to buy for ContractTypes.SACK_DAYS days.
+func burn_town(town: Town) -> void:
 	town.sacked_until = day() + ContractTypes.SACK_DAYS
 	Trade.sack(town)  # step 32a: its food gone, the rest short
 	town.recruits.clear()
@@ -2942,6 +2953,12 @@ func _sack(c: Dictionary, town: Town, party: EnemyParty) -> void:
 	town.shops.clear()  # step 42b
 	town.recruits_day = -100  # both come back on the first visit once it has recovered
 	town.market_day = -100
+
+
+## The raiders sack the settlement: no recruits or market for ContractTypes.SACK_DAYS days, the
+## contract fails (as a failed one, for the standing) and the raiders ride off with their plunder.
+func _sack(c: Dictionary, town: Town, party: EnemyParty) -> void:
+	burn_town(town)
 	contracts.erase(c)
 	world.remove_party(party.id)
 	add_log("[color=#ff8a70]%s[/color]" % tr("%s fell on %s with nobody to stop them and sacked it. The contract from %s is lost.") % [
@@ -4366,7 +4383,8 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 			var loot: int = pending_battle.get("loot", 0)
 			gold += loot
 			world.remove_party(party_id)
-			add_log(tr("Victory against %s! Loot: %d gold.") % [party_name, loot])
+			if not pending_battle.has("chudo"):  # (step 46d: its own words)
+				add_log(tr("Victory against %s! Loot: %d gold.") % [party_name, loot])
 			take_battle_supplies(str(pending_battle.get("faction", "")), (pending_battle.get("enemies", []) as Array).size())  # step 30f-1
 			var finds: Dictionary = pending_battle.get("valuables", {})  # step 32f
 			gain_goods(finds)
@@ -4438,6 +4456,8 @@ func finish_battle(outcome: int, report: Dictionary = {}, go_to_map := true) -> 
 	# A cargo's wagon in a battle the company did not win is left behind.
 	var vip = pending_battle.get("vip")
 	_escorts_after_battle(outcome != GameData.Outcome.VICTORY and vip is Combatant and vip.is_object())
+	if pending_battle.has("chudo") and not company.is_empty():
+		Kalinov.after_battle(outcome == GameData.Outcome.VICTORY)  # step 46d
 	if company.is_empty():
 		game_over = true
 		add_log("[color=#ff8a70]%s[/color]" % tr("The company was wiped out by %s.") % party_name)
@@ -4523,6 +4543,7 @@ func to_save_dict(with_world := true) -> Dictionary:
 		"kept": kept.map(func(k): return {"member": k["member"].to_dict(), "day": k["day"]}),
 		"town_visits": _keys_to_text(town_visits),
 		"flags": flags.duplicate(),
+		"kalinov": kalinov.duplicate(),  # step 46d (version 82)
 		"found_uniques": found_uniques.duplicate(),  # step 23c (version 45)
 		"event_people": event_people.duplicate(true),
 		"glory": glory,
@@ -4703,6 +4724,7 @@ func apply_save_dict(d: Dictionary, with_world := true) -> bool:
 	medicine_owed = 0.0
 	goods = Goods.clean(d.get("goods"))  # step 32f (save version 62)
 	last_ambush = float(d.get("last_ambush", -100.0))
+	kalinov = Kalinov.clean(d.get("kalinov"), world)  # step 46d (save version 82)
 	unmourned = Comforts.names_from(d.get("unmourned"))  # step 42c
 	bathed_day = int(d.get("bathed_day", 0))
 	watch_auto = bool(d.get("watch_auto", true))  # step 36d (save version 64)
@@ -4837,7 +4859,7 @@ func pick_unique(dice: RandomNumberGenerator, slots: Array = [], ranged := -1, m
 		held.append_array(m.bag_ids())  # step 23h-1
 	var pool: Array = []
 	for id in GameData.unique_ids():
-		if found_uniques.has(id) or held.has(id):
+		if found_uniques.has(id) or held.has(id) or GameData.item(id).get("tale", false):  # (step 46d: a tale's own piece comes only of it)
 			continue
 		var slot := GameData.item_slot(id)
 		if not slots.is_empty() and not slots.has(slot):

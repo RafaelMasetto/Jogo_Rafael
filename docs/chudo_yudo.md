@@ -83,7 +83,7 @@ The owner: "almost everything should be able to be fought again, for the loot, f
 | ~~**46a**~~ (done 2026-12-25) | The bridge battlefield: the burning river, the bridge, braziers, the hut; the body as ground; heads bound to it by their necks; the heave forward |
 | ~~**46b**~~ (done 2026-12-25) | The heads' kits, the stump, brands and burning, the finger; the AI for all of them; tooltips for each |
 | ~~**46c**~~ (done 2026-12-25) | The third night: sleepers, the boot; what a lost night does (`BattleBridge.after_night`, which 46d puts to work) |
-| **46d** | On the map: the rumour, the village, the three nights and the day between them, the rewards (a new save version) |
+| ~~**46d**~~ (done 2026-12-25) | On the map: the rumour, the village, the three nights and the day between them, the rewards (a new save version) |
 | **46e** | The three widows |
 | **46f** | Balance, by many runs at three sizes of company; co-op checked, since a new kind of order comes in (`docs/coop.md`) |
 

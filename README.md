@@ -247,6 +247,10 @@ or just open `project.godot` in an installed Godot 4.7.
   - **A sleeping lair**: the garrison of a bandit camp, a goblin den or an orc warcamp attacked at night may be asleep by the same rules (the company creeps up to 3 tiles; its
     watch sees the company 60%, 75% and 40% of the time); the lair's window says the chance. After an attack it is on its guard for 3
     days. The undead and beasts never sleep.
+- **The Chudo-Yudo** (step 46, `docs/chudo_yudo.md`): the first big monster, for the end of a campaign. In Dark times, once a company has **twelve fit to fight, of level 8 on average**, the next settlement tells of a bridge nobody crosses by night. The bridge is marked on the map
+  and stands in the contracts journal. The elder of the village beside it asks for three nights there (and gives three fire pots): six heads, nine, twelve. **Be within two tiles of the bridge between 18:00 and 5:00** (camp there); the night lasts until six in the morning, and the
+  day is yours. **A night lost, left or missed burns the village** as a sack does, and as many heads come again; after three lost nights it is gone, as it is if nobody helps within 30 days. The first one beaten leaves one of three named pieces (the Kladenets, the Bogatyr's Mace, the Coat of
+  Twelve Necks: nowhere else to be had) and **the fiery finger** (no cold nights in winter; against another, a brand can be lit at it anywhere); every one leaves hide, teeth and fire glands, Glory and standing all over the East. Another comes after 60 to 90 days, as hard.
 - **Lairs**: bandit camps, orc warcamps, goblin dens, undead barrows, wolf dens, spider nests, boar wallows, gold-ant hills, the bronze birds' roost (only in a swamp, one to a world) and the black mill-pond (beside a river or a lake, one to a world). Each one holds
   a **garrison** and sends out warbands of its faction, 1 or 2 at a time. Click a lair to attack it:
   - the battle is against the garrison, on a cramped battlefield full of rocks and trees;
@@ -2314,6 +2318,7 @@ scripts/
   world/comforts.gd           the church and the bathhouse (42c): blessings, masses, alms, an evening in hot water
   battle/flasks.gd            the alchemist's flasks in battle (42c): the oil, the smoke, the fire, the salts
   world/pit.gd                the fighting pit (42f): who waits there, the odds, the wager, what comes of a bout
+  world/kalinov.gd            the Chudo-Yudo in a campaign (46d): when and where, the elder's terms, the three nights, a night lost, what it leaves, its kin
   world/fortunes.gd           wealth that moves (42e): what is weighed, what is built and what shuts, the talk of it
   world/facilities.gd         what settlements have (42a): the kinds of places, the draw, the wealth, what the company knows of them, asking the way
   world/trade.gd              settlements' wares (step 32a): their attachments chosen from the land, the stores and their
@@ -3161,6 +3166,7 @@ tools\godot\Godot_v4.7.2-stable_win64_console.exe --path . -- --auto-travel --au
   `bandit_camp`, `orc_warcamp`, `goblin_den`, `undead_barrow`, `wolf_den`, `spider_nest`, `boar_wallow`, `ant_hill`) on the map, or one made
   up for the picture if the map has none; `game_over` the company's end window. For screenshots of the places'
   pictures: `-- --new-game --open-menu=encounter:wolves`
+- `--kalinov=STAGE`: with `--new-game --day=90 --company-size=16`, a Chudo-Yudo is at its bridge already and the company beside it: `word` (the rumour heard), `nights` (six in the evening is near; `nights2` and `nights3` the later ones), `won` (the morning after)
 - `--event=ID`: with `--new-game`, opens that event on the map at once (`town_fair`, `road_man_in_ditch`...: the ids in
   `Events.EVENTS`; a settlement event happens at the first settlement); `--event-choice=N` then picks its choice N,
   to show the result page

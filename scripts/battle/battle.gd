@@ -220,6 +220,8 @@ func _ready() -> void:
 		else:
 			_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		hud.log_message("[color=#e0b060]%s[/color]" % tr("Battle against %s!") % Game.pending_battle["party_name"])
+		if bridge != null:  # step 46d
+			hud.log_message("[color=#e0b060]%s[/color]" % tr("Something with %d heads is coming over the Kalinov bridge. If it reaches this bank, the night is lost.") % bridge.head_count())
 		if Game.pending_battle.has("allies_from"):  # the militia (an escort says so in _log_vip)
 			hud.log_message("[color=%s]%s[/color]" % [ALLY_COLOR, Allies.joins_text(str(Game.pending_battle.get("allies_kind", "")),
 				str(Game.pending_battle.get("allies_from", "")))])
@@ -8445,7 +8447,9 @@ func _check_battle_end() -> bool:
 		body += "\n" + tr("The one you were hired to protect fell: the contract is lost.")
 	elif vip != null and vip.data.is_object() and _outcome != GameData.Outcome.VICTORY:
 		body += "\n\n" + tr("The wagon is left behind: the cargo is lost, and the contract with it.")
-	if campaign and _outcome == GameData.Outcome.VICTORY:
+	if campaign and bridge != null:
+		pass  # step 46d: what it leaves is told on the map
+	elif campaign and _outcome == GameData.Outcome.VICTORY:
 		_loot_items = _roll_item_loot()
 		body += "\n\n" + tr("Loot: %d gold") % int(Game.pending_battle.get("loot", 0))
 		if not (Game.pending_battle.get("valuables", {}) as Dictionary).is_empty():  # step 32f

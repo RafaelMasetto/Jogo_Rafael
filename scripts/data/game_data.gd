@@ -959,7 +959,9 @@ const WEAPONS := {
 	"the_bishops_rod": {"name": "The Bishop's Rod", "family": "mace", "min_dmg": 21, "max_dmg": 32, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 10, "ranged": false, "pierce": 3, "fatigue": 7, "price": 1200, "sprite": "club", "art": "undead_flanged_mace", "art_tint": "gilded", "picture": "the_bishops_rod", "unique": true, "loot_only": true, "desc": "A gilded mace with a cross for its head. Ignores 3 points of armor.", "story": "A fighting bishop swore never to shed a drop of blood, so he carried this. He kept his oath through four wars and broke a great many bones."},
 	"great_hammer": {"name": "Great hammer", "family": "mace", "min_dmg": 20, "max_dmg": 31, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "two_handed": true, "pierce": 3, "fatigue": 13, "price": 340, "sprite": "club", "art": "war_axe", "art_tint": "steel", "picture": "great_hammer", "desc": "A two-handed war hammer with a square face and a beak behind. Ignores 3 points of armor."},
 	"anvil_song": {"name": "Anvil-Song", "family": "mace", "min_dmg": 30, "max_dmg": 46, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "two_handed": true, "pierce": 5, "fatigue": 14, "price": 1200, "sprite": "club", "art": "war_axe", "art_tint": "gilded", "picture": "anvil_song", "unique": true, "loot_only": true, "desc": "A smith's sledge with a head worn into a cup. Two-handed; ignores 5 points of armor.", "story": "A village smith forged swords for the lord who burned his forge. He came to collect the price with this, and every helm it met rang like his anvil."},
-	"ball_and_chain": {"name": "Ball and chain", "family": "flail", "min_dmg": 9, "max_dmg": 14, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "ignores_shield": true, "fatigue": 6, "price": 56, "sprite": "club", "art": "flail", "art_tint": "iron", "picture": "ball_and_chain", "desc": "An iron ball on a short chain and a wooden handle. Clumsy, cheap, and it swings around shields."},
+	# Step 46d: the first Chudo-Yudo's, one of three ("tale": never found anywhere else; "path": the line it belongs to, at whose end the named piece already stands).
+	"kladenets": {"name": "The Kladenets", "family": "sword", "min_dmg": 28, "max_dmg": 45, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 15, "ranged": false, "fatigue": 4, "price": 1700, "sprite": "broadsword", "art": "short_sword", "art_tint": "gilded", "picture": "kladenets", "unique": true, "loot_only": true, "tale": true, "path": "sword", "desc": "A broad straight sword that is always a little warm, and a little ahead of the hand that holds it.", "story": "The grandmothers of the East know of a sword that lies under something large and waits for whoever moves it. They all agree it cuts by itself. It does not. It only makes it feel as if you had meant to."},
+	"bogatyrs_mace": {"name": "The Bogatyr's Mace", "family": "mace", "min_dmg": 33, "max_dmg": 51, "ap": 6, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "two_handed": true, "pierce": 6, "fatigue": 14, "price": 1700, "sprite": "club", "art": "war_axe", "art_tint": "gilded", "picture": "bogatyrs_mace", "unique": true, "loot_only": true, "tale": true, "path": "two_handed_blunt", "desc": "An iron pear on a haft of black oak, as long as a tall man's leg. Two-handed; ignores 6 points of armor.", "story": "Three brothers had it forged three times. Twice the eldest threw it up at the clouds, held out his knee for it to fall on, and it broke. The third time his knee did."},	"ball_and_chain": {"name": "Ball and chain", "family": "flail", "min_dmg": 9, "max_dmg": 14, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "ignores_shield": true, "fatigue": 6, "price": 56, "sprite": "club", "art": "flail", "art_tint": "iron", "picture": "ball_and_chain", "desc": "An iron ball on a short chain and a wooden handle. Clumsy, cheap, and it swings around shields."},
 	"spiked_flail": {"name": "Spiked flail", "family": "flail", "min_dmg": 14, "max_dmg": 22, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": -5, "ranged": false, "ignores_shield": true, "fatigue": 7, "price": 340, "sprite": "club", "art": "flail", "art_tint": "steel", "picture": "spiked_flail", "desc": "A spiked iron ball on a forged chain, the handle bound in steel. It swings around shields."},
 	"twin_flail": {"name": "Twin flail", "family": "flail", "min_dmg": 18, "max_dmg": 27, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false, "ignores_shield": true, "fatigue": 8, "price": 620, "sprite": "club", "art": "flail", "art_tint": "fine", "picture": "twin_flail", "late": true, "desc": "Two spiked heads on two chains from one steel handle: where one is parried, the other lands."},
 	"the_penitent": {"name": "The Penitent", "family": "flail", "min_dmg": 21, "max_dmg": 32, "ap": 5, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "ignores_shield": true, "fatigue": 8, "price": 1200, "sprite": "club", "art": "flail", "art_tint": "gilded", "picture": "the_penitent", "unique": true, "loot_only": true, "desc": "A flail of three knotted chains ending in iron weights. It swings around shields.", "story": "The brothers of a scourging order carried it in their processions for a hundred years. The last of them took it to war and did his penance on others."},
@@ -1623,6 +1625,9 @@ const ARMORS := {
 	"gilded_hauberk": {"slot": "chest", "name": "The Gilded Hauberk", "type": "medium", "armor": 132, "fatigue": 11, "price": 1400,
 		"unique": true, "loot_only": true,
 		"story": "Each ring was dipped in gold for a prince's wedding. He wore it to his first battle instead, and came home."},
+	"coat_of_twelve_necks": {"slot": "chest", "name": "Coat of Twelve Necks", "type": "medium", "armor": 150, "fatigue": 11, "price": 1900,
+		"unique": true, "loot_only": true, "tale": true, "path": "medium_armor", "fire_slides": true,
+		"story": "Sewn by a whole village in one winter, a strip from under every jaw. Rain runs off it, and so does fire. Dogs will not lie near it."},
 	"the_iron_saint": {"slot": "chest", "name": "The Iron Saint", "type": "heavy", "armor": 246, "fatigue": 26, "price": 2400,
 		"unique": true, "loot_only": true,
 		"story": "Plate made for a statue of a warrior saint, and worn by a smith's son when raiders came for the shrine."},
@@ -6022,6 +6027,8 @@ static func item_details(id: String) -> String:
 		lines.append(Loc.t("A closed helmet: more armor, but its narrow sight costs %d to hit with every shot and throw (%d for a Masterwork or Named one, with a better visor).") \
 			% [absi(CLOSED_HELM_RANGED_HIT), absi(CLOSED_HELM_RANGED_HIT_FINE)])
 		lines.append(Loc.t("In battle its wearer sees %d tiles less far (%d for a Masterwork or Named one).") % [absi(SIGHT_CLOSED_HELM), absi(SIGHT_CLOSED_HELM_FINE)])  # step 34a
+	if item(id).get("fire_slides", false):
+		lines.append(Loc.t("Burning ground and fire pots do its wearer no harm."))  # step 46d
 	if horse_tip(id) != "":
 		lines.append(horse_tip(id))  # step 45a
 	if is_centaur_gear(id):
@@ -6178,7 +6185,7 @@ static func weapon_path(id: String) -> String:
 	for key in WEAPON_PATHS:
 		if WEAPON_PATHS[key].has(id):
 			return key
-	return ""
+	return str(WEAPONS.get(id, {}).get("path", ""))  # step 46d
 
 
 ## Step 33e: the path of a piece of armor, a shield or an accessory people make (an ARMOR_PATHS key), "" for one on none
@@ -6189,7 +6196,7 @@ static func armor_path(id: String) -> String:
 	for key in ARMOR_PATHS:
 		if ARMOR_PATHS[key].has(id):
 			return key
-	return ""
+	return str(item(id).get("path", "")) if item_slot(id) != "right_hand" else ""  # step 46d: a named piece beside its line's own
 
 
 ## Step 33e: the line an item's path is (WEAPON_PATHS or ARMOR_PATHS), [] for one on none.
@@ -6264,7 +6271,7 @@ static func grade_name(grade: String) -> String:
 ## Step 33a: the next item up an item's path that is made ("" at the top, or off any path; 33e: armor's paths too).
 static func next_on_path(id: String) -> String:
 	var line := path_line(id)
-	if line.is_empty():
+	if line.is_empty() or is_unique(id):
 		return ""
 	for i in range(line.find(id) + 1, line.size()):
 		if str(line[i]) != "":

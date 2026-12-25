@@ -25476,3 +25476,300 @@ msgstr "Deixar a ponte?"
 
 msgid "Every enemy next to your men gets a free attack.\nThe Chudo-Yudo crosses, and the night is lost: the village behind you burns.\nTomorrow night it comes again, with as many heads."
 msgstr "Cada inimigo ao lado dos seus ganha um ataque livre.\nO Tchudo-Iudo atravessa, e a noite está perdida: a aldeia atrás de vocês queima.\nAmanhã à noite ele vem de novo, com outras tantas cabeças."
+
+msgid "The fire slides off!"
+msgstr "O fogo escorrega!"
+
+msgid "Burning ground and fire pots do its wearer no harm."
+msgstr "Chão em chamas e potes de fogo não fazem mal a quem o veste."
+
+msgid "a night held at the bridge"
+msgstr "uma noite de guarda na ponte"
+
+msgid "the Chudo-Yudo killed"
+msgstr "o Tchudo-Iudo morto"
+
+msgid "the tale of the Chudo-Yudo"
+msgstr "a história do Tchudo-Iudo"
+
+msgid "nobody on the bridge"
+msgstr "ninguém na ponte"
+
+msgid "Three nights at the bridge, six heads, nine and twelve. A night on which nobody holds it, or on which the company is beaten or leaves, burns the village, and the same heads come again; after %d lost nights there is nothing left to defend."
+msgstr "Três noites na ponte: seis cabeças, nove e doze. Uma noite em que ninguém a defende, ou em que a companhia é vencida ou vai embora, queima a aldeia, e as mesmas cabeças voltam; depois de %d noites perdidas não resta nada a defender."
+
+msgid "Nobody stood on the bridge by %s. It came over on the third night, and the village is burned."
+msgstr "Ninguém ficou na ponte de %s. Ele atravessou na terceira noite, e a aldeia queimou."
+
+msgid "Nobody stood on the bridge by %s last night, and it came over."
+msgstr "Ninguém ficou na ponte de %s na noite passada, e ele atravessou."
+
+msgid "The sun is going down. The bridge by %s: %s. It comes when it is dark."
+msgstr "O sol está se pondo. A ponte de %s: %s. Ele vem quando escurecer."
+
+msgid "tonight"
+msgstr "hoje à noite"
+
+msgid "tomorrow night"
+msgstr "amanhã à noite"
+
+msgid "the bridge by %s"
+msgstr "a ponte de %s"
+
+msgid "The burning bridge by %s: %s. They will wait for help until day %d."
+msgstr "A ponte em chamas de %s: %s. Vão esperar por ajuda até o dia %d."
+
+msgid "Three nights at the bridge, %s: be there from %d:00."
+msgstr "Três noites na ponte, %s: esteja lá a partir das %d:00."
+
+msgid "The company left the bridge by %s, and it came over."
+msgstr "A companhia deixou a ponte de %s, e ele atravessou."
+
+msgid "the Chudo-Yudo"
+msgstr "o Tchudo-Iudo"
+
+msgid "It crossed the bridge by %s."
+msgstr "Ele atravessou a ponte de %s."
+
+msgid "A night held at the bridge by %s. Tomorrow night it comes with %d heads."
+msgstr "Uma noite de guarda na ponte de %s. Amanhã à noite ele vem com %d cabeças."
+
+msgid "The Chudo-Yudo is dead under the bridge by %s. They will talk of it in the East as long as anybody talks. Cut from it: %s."
+msgstr "O Tchudo-Iudo está morto debaixo da ponte de %s. Vão falar disso no Leste enquanto alguém falar. Cortado dele: %s."
+
+msgid "In a pail, still burning: %s."
+msgstr "Num balde, ainda ardendo: %s."
+
+msgid "There is nothing left there to defend."
+msgstr "Não resta nada ali para defender."
+
+msgid "The village burns. Tomorrow night it comes again, with %d heads. Nights lost: %d of %d."
+msgstr "A aldeia queima. Amanhã à noite ele vem de novo, com %d cabeças. Noites perdidas: %d de %d."
+
+msgid "The burning bridge by %s. The elder there asks for at least %d fit to fight, of level %d on average (you have %d). They will wait until day %d."
+msgstr "A ponte em chamas de %s. Quem manda na aldeia pede pelo menos %d em condições de lutar, de nível %d em média (você tem %d). Vão esperar até o dia %d."
+
+msgid "The bridge by %s, %s: night %d of 3, %d heads. Be there on day %d from %d:00. Nights lost: %d of %d."
+msgstr "A ponte de %s, %s: noite %d de 3, %d cabeças. Esteja lá no dia %d a partir das %d:00. Noites perdidas: %d de %d."
+
+msgid "The Kladenets"
+msgstr "O Kladenets"
+
+msgid "A broad straight sword that is always a little warm, and a little ahead of the hand that holds it."
+msgstr "Uma espada larga e reta, sempre um pouco morna, e sempre um pouco à frente da mão que a segura."
+
+msgid "The grandmothers of the East know of a sword that lies under something large and waits for whoever moves it. They all agree it cuts by itself. It does not. It only makes it feel as if you had meant to."
+msgstr "As avós do Leste sabem de uma espada que jaz debaixo de algo grande e espera por quem o mover. Todas concordam que ela corta sozinha. Não corta. Só faz parecer que era isso mesmo que você queria."
+
+msgid "The Bogatyr's Mace"
+msgstr "A Maça do Bogatyr"
+
+msgid "An iron pear on a haft of black oak, as long as a tall man's leg. Two-handed; ignores 6 points of armor."
+msgstr "Uma pera de ferro num cabo de carvalho negro, comprida como a perna de um homem alto. De duas mãos; ignora 6 pontos de armadura."
+
+msgid "Three brothers had it forged three times. Twice the eldest threw it up at the clouds, held out his knee for it to fall on, and it broke. The third time his knee did."
+msgstr "Três irmãos mandaram forjá-la três vezes. Duas vezes o mais velho a atirou às nuvens, ofereceu o joelho para ela cair, e ela quebrou. Na terceira, quebrou o joelho."
+
+msgid "Coat of Twelve Necks"
+msgstr "Casaco dos Doze Pescoços"
+
+msgid "Sewn by a whole village in one winter, a strip from under every jaw. Rain runs off it, and so does fire. Dogs will not lie near it."
+msgstr "Costurado por uma aldeia inteira num só inverno, uma tira debaixo de cada queixo. A chuva escorre por ele, e o fogo também. Os cachorros não se deitam perto."
+
+msgid "The bridge nobody crosses"
+msgstr "A ponte que ninguém atravessa"
+
+msgid "The carters at the next table have stopped talking, and carters do not. It is about a bridge, they say in the end, the one by {village}, {way}. Nobody crosses it after dark now. The river under it has begun to burn. Not the reeds, not a boat. The river.\n\"And there is something on the far bank,\" says the youngest. \"My brother counted its heads. He got to six, and ran.\""
+msgstr "Os carroceiros da mesa ao lado pararam de falar, e carroceiro não faz isso. É por causa de uma ponte, dizem por fim, a de {village}, {way}. Ninguém mais a atravessa depois que escurece. O rio debaixo dela começou a queimar. Não os juncos, não um barco. O rio.\n— E tem alguma coisa na outra margem — diz o mais novo. — Meu irmão contou as cabeças. Chegou a seis e correu."
+
+msgid "\"Where exactly is this bridge?\""
+msgstr "— Onde fica essa ponte, exatamente?"
+
+msgid "They draw it on the table in beer: a river, a line across it, and a small wet ring for {village}. \"They have a hut there, and an elder with some sense,\" says the oldest. \"They had a watchman, too.\""
+msgstr "Eles a desenham na mesa com cerveja: um rio, um risco atravessado e uma rodinha molhada para {village}. — Lá tem uma cabana, e uma anciã de juízo — diz o mais velho. — Tinha um vigia, também."
+
+msgid "Buy them a jug, and hear the rest (10 gold)."
+msgstr "Pagar uma jarra e ouvir o resto (10 de ouro)."
+
+msgid "The jug brings out the oldest, who has not said a word. \"There were three brothers who kept watch on such a bridge. Six heads the first night. Nine the second. Twelve. And it is no use cutting them off, they come back. You have to put fire to the place.\" He looks into his cup. \"Two of the brothers slept through it.\""
+msgstr "A jarra solta a língua do mais velho, que ainda não tinha dito nada. — Eram três irmãos que montavam guarda numa ponte assim. Seis cabeças na primeira noite. Nove na segunda. Doze. E não adianta cortar, elas voltam. Tem que pôr fogo no lugar. — Ele olha para dentro da caneca. — Dois dos irmãos dormiram o tempo todo."
+
+msgid "It had a brother"
+msgstr "Ele tinha um irmão"
+
+msgid "Nobody in {settlement} says good evening. They look at the pail with the lid on it that one of the company carries, and make room.\n\"You will want to hear this from us,\" the innkeeper says. \"There is another. By {village}, {way}. The river has been burning for two nights, and the storks have gone.\""
+msgstr "Ninguém em {settlement} dá boa-noite. Olham para o balde com tampa que alguém da companhia carrega, e abrem espaço.\n— Vocês vão querer ouvir isto de nós — diz o dono da taverna. — Tem outro. Perto de {village}, {way}. O rio queima há duas noites, e as cegonhas foram embora."
+
+msgid "\"We know how this goes.\""
+msgstr "— Já sabemos como isso funciona."
+
+msgid "\"That is what we hoped,\" says the innkeeper, and does not take money for the beer. In the pail, something turns over."
+msgstr "— Era o que esperávamos — diz o dono da taverna, e não cobra a cerveja. Dentro do balde, alguma coisa se vira."
+
+msgid "\"How many of them are there?\""
+msgstr "— Quantos deles existem?"
+
+msgid "The old people in the corner talk it over. They agree on three, or on twelve, or on as many as there are bridges. They also agree that the mother has not been seen yet."
+msgstr "Os velhos do canto discutem o assunto. Concordam que são três, ou doze, ou tantos quantas forem as pontes. Concordam também que a mãe ainda não foi vista."
+
+msgid "The village by the bridge"
+msgstr "A aldeia junto da ponte"
+
+msgid "In {settlement} the shutters are nailed up at noon. The elder is a small woman with flour to the elbows who has not slept, and she walks once round the company before she speaks. She looks at hands, and at scars, and counts under her breath.\n\"You might do,\" she says. \"It comes over the bridge in the dark. Six heads the first night, nine the second, twelve the third, and what you cut off grows again unless you burn it. If it gets over, we are what is on this side. There is a hut by the bridge, {way}. We have no money to speak of. We have pitch.\""
+msgstr "Em {settlement} pregam as venezianas ao meio-dia. A anciã é uma mulher miúda, com farinha até os cotovelos, que não dormiu, e dá uma volta inteira em torno da companhia antes de falar. Olha as mãos, olha as cicatrizes, e conta baixinho.\n— Talvez vocês sirvam — diz ela. — Ele vem pela ponte no escuro. Seis cabeças na primeira noite, nove na segunda, doze na terceira, e o que se corta nasce de novo, a não ser que se queime. Se ele passar, o que há deste lado somos nós. Tem uma cabana junto da ponte, {way}. Dinheiro que se diga, não temos. Temos piche."
+
+msgid "\"We will hold your bridge.\""
+msgstr "— Nós defenderemos a sua ponte."
+
+msgid "She nods, as if a price had been named and were fair, and has three pots of pitch carried out, stopped with rag. \"It comes {when},\" she says. \"Be there when the light goes. And do not all sit down at once. The last ones who came to watch sat down.\""
+msgstr "Ela acena com a cabeça, como se um preço tivesse sido dito e fosse justo, e manda trazer três potes de piche tapados com trapo. — Ele vem {when} — diz. — Estejam lá quando a luz se for. E não se sentem todos ao mesmo tempo. Os últimos que vieram vigiar se sentaram."
+
+msgid "\"Not yet. There are things to buy first.\""
+msgstr "— Ainda não. Há coisas para comprar antes."
+
+msgid "\"Then buy them,\" says the elder. \"It is still looking at us from over there. When it has looked enough, it will not ask whether you are ready.\""
+msgstr "— Então comprem — diz ela. — Ele ainda está olhando para nós, do outro lado. Quando tiver olhado o bastante, não vai perguntar se vocês estão prontos."
+
+msgid "\"No. That is not work for anybody.\""
+msgstr "— Não. Isso não é trabalho para ninguém."
+
+msgid "She does not argue. She goes back in, and through the door you can see that she has been baking: loaves for a long road, one beside another on every bench in the house. They will not have been enough."
+msgstr "Ela não discute. Volta para dentro, e pela porta se vê que andou assando: pães para uma estrada longa, um ao lado do outro, em todos os bancos da casa. Não terão sido bastantes."
+
+msgid "The next bridge"
+msgstr "A próxima ponte"
+
+msgid "The elder of {settlement} is a man with one ear, and he has the pitch ready in the yard. He has heard it all from the East: the six, the nine, the twelve, the finger.\n\"They say you did this once before,\" he says. \"They say you threw a boot.\" He seems to find some comfort in the boot. \"The bridge is {way}. There is a hut. We mended the roof.\""
+msgstr "Quem manda em {settlement} é um homem de uma orelha só, e o piche já está pronto no quintal. Ele ouviu tudo o que se conta no Leste: as seis, as nove, as doze, o dedo.\n— Dizem que vocês já fizeram isso uma vez — diz ele. — Dizem que atiraram uma bota. — A bota parece lhe dar algum consolo. — A ponte fica {way}. Tem uma cabana. Consertamos o telhado."
+
+msgid "\"It comes {when},\" he says, and shakes every hand there is, one after another, claws and all. Behind him the children have been put up on the roofs to see you go."
+msgstr "— Ele vem {when} — diz, e aperta todas as mãos que há, uma por uma, com garras e tudo. Atrás dele puseram as crianças nos telhados para ver vocês partirem."
+
+msgid "\"Of course,\" he says. \"You know better than we do what a night there costs.\""
+msgstr "— Claro — diz ele. — Vocês sabem melhor do que nós quanto custa uma noite lá."
+
+msgid "\"Not again.\""
+msgstr "— De novo, não."
+
+msgid "He looks at the pail with the lid on it for a while. \"No,\" he says. \"I would not, either.\" By evening there are carts on the road, but not enough of them."
+msgstr "Ele olha por algum tempo para o balde com tampa. — Não — diz. — Eu também não iria. — Ao anoitecer há carroças na estrada, mas não o bastante."
+
+msgid "Not enough of you"
+msgstr "Vocês são poucos"
+
+msgid "The elder of {settlement} walks once round the company, counting under her breath, and stops too soon.\n\"No,\" she says, not unkindly. \"There have been some of your size already. Come back at least {least}, all of you whole, and seasoned: level {least_level}, one with another. Then I will ask you. I will not ask you now.\""
+msgstr "Quem manda em {settlement} dá uma volta em torno da companhia, contando baixinho, e termina cedo demais.\n— Não — diz, sem maldade. — Já vieram alguns do seu tamanho. Voltem com pelo menos {least}, todos inteiros, e gente calejada: nível {least_level}, uns pelos outros. Aí eu peço. Agora não peço."
+
+msgid "\"What is it that comes?\""
+msgstr "— O que é que vem?"
+
+msgid "She holds up both hands, then two fingers more. \"That many, on the third night. On the first, six. You cut one off and it is there again, unless you burn the place.\" She lowers the hands and looks at them. \"Bring fire.\""
+msgstr "Duas mãos erguidas, e depois mais dois dedos. — Tantas, na terceira noite. Na primeira, seis. Corta-se uma e ela está lá de novo, a não ser que se queime o lugar. — As mãos descem devagar. — Tragam fogo."
+
+msgid "\"We will be back.\""
+msgstr "— Nós voltaremos."
+
+msgid "\"So they said,\" says the elder, and goes to see whether the next shutter holds."
+msgstr "— Foi o que eles disseram — é a resposta, e a anciã vai ver se a próxima veneziana aguenta."
+
+msgid "The first night"
+msgstr "A primeira noite"
+
+msgid "The sun goes into the river, and the river takes fire. It runs along the water from bank to bank without a sound, and in the middle of it the bridge lies black. From the hut you can hear the planks begin to drum: not steps, there are no feet in it. A belly.\nThen a head comes up out of the dark on the far side, as big as an ox, and beside it another. They all look the same way. Six of them."
+msgstr "O sol entra no rio, e o rio pega fogo. O fogo corre pela água de margem a margem sem um som, e no meio dele a ponte fica negra. Da cabana se ouvem as tábuas começarem a rufar: não são passos, não há pés naquilo. É uma barriga.\nEntão uma cabeça sai do escuro do outro lado, grande como um boi, e ao lado dela outra. Todas olham para o mesmo lado. Seis."
+
+msgid "Out onto the bridge."
+msgstr "Para a ponte."
+
+msgid "The braziers are lit. {name} spits on both hands. The first plank is still warm from the day, and the second is warm from something else."
+msgstr "Os braseiros estão acesos. {name} cospe nas duas mãos. A primeira tábua ainda está quente do dia, e a segunda está quente de outra coisa."
+
+msgid "Leave the bridge to it."
+msgstr "Deixar a ponte para ele."
+
+msgid "The company takes the road the other way, and nobody sings. After a while there is light behind you, more than a river makes."
+msgstr "A companhia toma a estrada para o outro lado, e ninguém canta. Depois de algum tempo há luz atrás de vocês, mais do que um rio faz."
+
+msgid "The second night"
+msgstr "A segunda noite"
+
+msgid "They have brought soup from the village, and nobody eats it. The fire comes down the river earlier than yesterday, as if it knew the way.\nNine heads tonight. And low down, over the edge of the planks, something is feeling its way along the bridge: a hand with four fingers like tree roots, and a fifth that burns like a candle. Where a neck from last night still hangs in rags, it strokes it, quite gently, the way one strokes a cat."
+msgstr "Trouxeram sopa da aldeia, e ninguém come. O fogo desce o rio mais cedo do que ontem, como se conhecesse o caminho.\nNove cabeças hoje. E embaixo, na beira das tábuas, alguma coisa vem tateando pela ponte: uma mão com quatro dedos como raízes de árvore, e um quinto que arde como uma vela. Onde ainda pende em farrapos um pescoço da noite passada, ela o afaga, com muito jeito, como se afaga um gato."
+
+msgid "Out onto the bridge. The hand first."
+msgstr "Para a ponte. Primeiro a mão."
+
+msgid "\"The hand first,\" {name} says again, to nobody, to the brand in the brazier. Then the drumming starts, and nobody can hear what anybody says."
+msgstr "— Primeiro a mão — diz {name} outra vez, a ninguém, ao tição no braseiro. Então o rufar começa, e já não se ouve o que ninguém diz."
+
+msgid "One night is more than anybody else gave them, says somebody. It is true, and it helps for about a league. Then the light comes up behind you."
+msgstr "Uma noite é mais do que qualquer outro lhes deu, diz alguém. É verdade, e ajuda por cerca de uma légua. Então a luz sobe atrás de vocês."
+
+msgid "The third night"
+msgstr "A terceira noite"
+
+msgid "They only wanted to get the boots off for a moment. Now half the company lies before the hut as it sat down, with the straps half undone, and sleeps like the dead: two nights on their feet, and the day between spent mending. {name} has called them, and shaken one, who said something friendly and slept on.\nOn the far side of the bridge the heads come up, one beside another beside another. You stop counting at twelve, because there are no more."
+msgstr "Só queriam tirar as botas um instante. Agora metade da companhia está deitada diante da cabana do jeito que se sentou, com as correias meio soltas, e dorme como os mortos: duas noites em pé, e o dia entre elas remendando. {name} chamou por eles, e sacudiu um, que disse algo amável e continuou dormindo.\nDo outro lado da ponte as cabeças se erguem, uma ao lado da outra, ao lado da outra. Vocês param de contar nas doze, porque não há mais."
+
+msgid "Out onto the bridge, whoever is awake."
+msgstr "Para a ponte, quem estiver acordado."
+
+msgid "\"Somebody throw something at that hut,\" says {name}, and picks up a shield. There is not much to throw. A mitten. A cap."
+msgstr "— Alguém atire alguma coisa naquela cabana — diz {name}, e apanha um escudo. Não há muito o que atirar. Uma luva. Um gorro."
+
+msgid "Carry the sleepers away, and leave the bridge to it."
+msgstr "Carregar os que dormem, e deixar a ponte para ele."
+
+msgid "They wake one after another over somebody's shoulder, on a road they do not know, with a red sky in the wrong place. Nobody asks. That is worse than if they had."
+msgstr "Acordam um depois do outro no ombro de alguém, numa estrada que não conhecem, com um céu vermelho no lugar errado. Ninguém pergunta. É pior do que se perguntassem."
+
+msgid "What lay under it"
+msgstr "O que havia debaixo"
+
+msgid "In the morning it is a river again, brown and cold, with ducks on it. The thing lies across the bridge like a hill that has changed its mind, and is already going: the scales let go one by one, and the planks groan. The village has come with saws, and with the elder, who bakes nothing today.\nUnder the breast, where the fire was, lie the things of all who stood here before you, melted into one lump. There is time to get one out before the bridge goes. The finger they have put in a pail. It is still burning."
+msgstr "De manhã é um rio de novo, pardo e frio, com patos em cima. A coisa jaz atravessada na ponte como um morro que mudou de ideia, e já está indo embora: as escamas se soltam uma a uma, e as tábuas gemem. A aldeia veio com serras, e a anciã veio junto, que hoje não assa nada.\nDebaixo do peito, onde ficava o fogo, estão as coisas de todos os que ficaram aqui antes de vocês, derretidas num só bloco. Dá tempo de tirar uma, antes que a ponte ceda. O dedo, puseram num balde. Ainda arde."
+
+msgid "The sword that stands upright in it."
+msgstr "A espada que está de pé no meio dele."
+
+msgid "It comes out as if somebody had pushed from below. The hilt is warm. {name} swings it once at the air, and three ducks look round."
+msgstr "Ela sai como se alguém a empurrasse de baixo. O punho está morno. {name} dá um golpe no ar, e três patos viram a cabeça."
+
+msgid "The iron mace, if enough of you pull."
+msgstr "A maça de ferro, se bastantes de vocês puxarem."
+
+msgid "It takes six, a rope and the elder's ox. When it is out, a hole as deep as a well fills with water where it lay, and the smallest of the six says he could have done it alone."
+msgstr "São precisos seis, uma corda e o boi da anciã. Quando ela sai, um buraco fundo como um poço se enche de água onde estava, e o menor dos seis diz que teria conseguido sozinho."
+
+msgid "Nothing out of it. The skin from under the twelve jaws."
+msgstr "Nada do bloco. A pele de debaixo dos doze queixos."
+
+msgid "The women of the village take it without a word, and by evening the first strips are on the frame. They will not hear of money. They ask to be allowed to keep the boot."
+msgstr "As mulheres da aldeia a levam sem dizer palavra, e ao anoitecer as primeiras tiras estão no bastidor. Não querem ouvir falar em dinheiro. Pedem para ficar com a bota."
+
+msgid "The fiery finger"
+msgstr "O dedo de fogo"
+
+msgid "It burns in a pail of sand, in rain, in wind, and has not grown any shorter. It points at whoever is looking."
+msgstr "Arde num balde de areia, na chuva, no vento, e não ficou mais curto. Aponta para quem estiver olhando."
+
+msgid "No cold nights in winter camps. Against another Chudo-Yudo anybody can light a brand at it, wherever they stand."
+msgstr "Nada de noites frias nos acampamentos de inverno. Contra outro Tchudo-Iudo, qualquer um pode acender um tição nele, onde quer que esteja."
+
+msgid "Tooth as long as a hand"
+msgstr "Dente do tamanho de uma mão"
+
+msgid "Yellow at the root and clear as glass at the tip. It is still sharp, and nobody has found out how to make it stop."
+msgstr "Amarelo na raiz e claro como vidro na ponta. Ainda é afiado, e ninguém descobriu como fazê-lo parar."
+
+msgid "Hide of the Chudo-Yudo"
+msgstr "Couro do Tchudo-Iudo"
+
+msgid "A rolled strip of green scales, each as big as a palm. Water runs off it, and so do sparks."
+msgstr "Uma tira enrolada de escamas verdes, cada uma do tamanho de uma palma. A água escorre por ela, e as faíscas também."
+
+msgid "Fire gland"
+msgstr "Glândula de fogo"
+
+msgid "It lies in a jar of sand and is warm. Do not take it out of the sand."
+msgstr "Fica num pote de areia e está morna. Não a tirem da areia."

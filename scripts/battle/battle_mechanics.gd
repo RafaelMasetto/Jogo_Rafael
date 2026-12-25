@@ -477,6 +477,8 @@ func end_on_ground(u: BattleUnit, was_held: bool) -> void:
 			_say(Loc.t("%s stops on the web and sticks to it: no moving on their next turn.") % _name(u))
 		"acid":
 			burn(u)
+		"fire" when BattleBridge.is_head(u):
+			pass  # step 46b: it is at home in it
 		"fire":  # step 42c
 			Flasks.burn(battle, u, GameData.FIRE_AFTER)
 		"barbs":  # step 41i
@@ -1012,7 +1014,7 @@ var not_left := {}
 
 ## How far an action reaches, with what they have learned of it.
 func act_range(u: BattleUnit, id: String) -> int:
-	return int(GameData.ACTIONS[id]["range"]) + int(u.data.act_mod(id, "range"))
+	return (2 if id == "breathe_fire" and u.gathered else 1) * (int(GameData.ACTIONS[id]["range"]) + int(u.data.act_mod(id, "range")))
 
 
 ## From how far their animal comes to heel ("a": this one; null: the farthest of them).
@@ -1535,6 +1537,10 @@ func scent_hits(u: BattleUnit, target: BattleUnit, ranged: bool) -> Array:
 			list.append(["swarm", mini(GameData.SWARM_MOST, others * GameData.SWARM_HIT)])
 	if u.data.knows("scent_of_blood") and (target.bleed_turns > 0 or target.data.hp * 2 < target.data.max_hp):
 		list.append(["scent_of_blood", GameData.SCENT_OF_BLOOD])  # step 38c
+	if u.brand:  # step 46b
+		list.append(["take_a_brand", -BattleBridge.BRAND_LESS])
+	if target.named_until >= battle.round_number and target.named_until > 0 and BattleBridge.is_head(u):
+		list.append(["all_at_one", BattleBridge.NAMED_HIT])
 	if target.data.knows("nobody_strikes_her_first") and not target.dared.has(u):  # step 41j
 		list.append(["nobody_strikes_her_first", -GameData.FIRST_BLOW_LESS])
 	if u.startled:  # step 41i

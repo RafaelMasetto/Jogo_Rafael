@@ -25167,3 +25167,240 @@ msgstr "Acabou. O peito dele está na margem, e atrás de vocês só resta a ald
 
 msgid "%s goes into the burning river to the knees, and is out again faster."
 msgstr "%s entra no rio em chamas até os joelhos, e sai ainda mais depressa."
+
+msgid "A brazier. Whoever stands beside it can take a brand, and whoever stands beside a friend with one can light theirs at it."
+msgstr "Um braseiro. Quem está ao lado pode pegar um tição, e quem está ao lado de um companheiro que carrega um pode acender o seu nele."
+
+msgid "Open stumps: %d. Each grows a head again when its number runs out. Somebody with a brand, before the breast in the stump's row or the next, burns it for 4 AP and it stays a stump; a fire pot broken on it does the same."
+msgstr "Tocos abertos: %d. De cada um nasce de novo uma cabeça quando o número dele acaba. Alguém com um tição, diante do peito, na fileira do toco ou na vizinha, o queima por 4 PA, e ele fica toco; um pote de fogo quebrado em cima faz o mesmo."
+
+msgid "Open stumps: %d. With the fiery finger gone, no head comes out of them again."
+msgstr "Tocos abertos: %d. Sem o dedo de fogo, nenhuma cabeça sai mais deles."
+
+msgid "Closes on somebody and holds them in its jaws, for %d%% of the damage: they cannot move until a wound by hand makes it let go."
+msgstr "Fecha a boca em alguém e o segura entre os dentes, por %d%% do dano: não pode se mover até que um ferimento corpo a corpo a faça soltar."
+
+msgid "Whoever is in its jaws, shaken and thrown a tile away, for %d%% of the damage: off balance, and whoever they are thrown into too."
+msgstr "Quem está na boca dela, sacudido e jogado a uma casa de distância, por %d%% do dano: desequilibrado, e também aquele contra quem for jogado."
+
+msgid "Down over the shield's rim: the shield counts for nothing, and it goes for the head."
+msgstr "Por cima da borda do escudo: o escudo não conta, e o alvo é a cabeça."
+
+msgid "Fire along a straight line of %d tiles: everybody in it is struck at %d%% of the damage, and the planks burn for a round. Twice as far once it has swallowed its fire down. Do not stand in a file."
+msgstr "Fogo em linha reta por %d casas: todos nela são golpeados com %d%% do dano, e as tábuas queimam por uma rodada. O dobro do alcance depois de engolir o fogo. Não fiquem em fila."
+
+msgid "A breath from close by, for %d%% of the damage: the armor drops a condition."
+msgstr "Um bafo de perto, por %d%% do dano: a armadura perde uma condição."
+
+msgid "Its next breath goes twice as far. Any wound before that sends the fire the wrong way: %d to %d Health to it and to the head nearest to it."
+msgstr "O próximo sopro vai duas vezes mais longe. Qualquer ferimento antes disso manda o fogo pelo caminho errado: %d a %d de Vida, nela e na cabeça mais próxima."
+
+msgid "It knows somebody within %d tiles: a Resolve roll, or a step of morale."
+msgstr "Ela conhece alguém a até %d casas: um teste de Determinação, ou um nível de moral perdido."
+
+msgid "Every head is %d%% surer to hit this one until the end of the next round. Get them behind a shield, or behind you."
+msgstr "Cada cabeça acerta este alvo com %d%% a mais até o fim da próxima rodada. Ponha-o atrás de um escudo, ou atrás de você."
+
+msgid "Every head shakes off what it has been dealt: daze, dirt, nets, and the AP lost for its next turn."
+msgstr "Todas as cabeças se livram do que sofreram: atordoamento, terra nos olhos, redes e os PA perdidos no próximo turno."
+
+msgid "A stump that is not burned has its head again at once, with half its Health."
+msgstr "Um toco que não foi queimado tem de novo sua cabeça, na hora, com metade da Vida."
+
+msgid "The burning finger, at somebody within %d tiles: %d%% of the damage, all of it past the armor, which drops a condition."
+msgstr "O dedo em brasa, apontado para alguém a até %d casas: %d%% do dano, todo ele através da armadura, que perde uma condição."
+
+msgid "Everybody beside it is struck for %d%% of the damage and thrown a tile back."
+msgstr "Todos ao lado dela são golpeados com %d%% do dano e jogados uma casa para trás."
+
+msgid "A burning brand, from a brazier or lit at a friend's: with it a stump can be burned. It takes the off hand's attention: %d%% less sure to hit for the rest of the battle."
+msgstr "Um tição aceso, de um braseiro ou do tição de um companheiro: com ele se pode queimar um toco. Ocupa a atenção da outra mão: %d%% a menos para acertar pelo resto da batalha."
+
+msgid "Holds the brand to a stump before the breast, in this row or the next: no head comes out of it again."
+msgstr "Encosta o tição num toco diante do peito, nesta fileira ou na vizinha: nenhuma cabeça sai mais dele."
+
+msgid "No stump to stroke."
+msgstr "Nenhum toco para afagar."
+
+msgid "Fire!"
+msgstr "Fogo!"
+
+msgid "%s breathes fire down the bridge."
+msgstr "%s sopra fogo ao longo da ponte."
+
+msgid "Swallows its fire!"
+msgstr "Engole o fogo!"
+
+msgid "%s swallows its fire down: the next breath will be twice as long. Wound it before that!"
+msgstr "%s engole o próprio fogo: o próximo sopro irá duas vezes mais longe. Firam-na antes disso!"
+
+msgid "I know you..."
+msgstr "Eu te conheço..."
+
+msgid "%s says %s's name, and what they did, and where."
+msgstr "%s diz o nome de %s, e o que fez, e onde."
+
+msgid "All at one!"
+msgstr "Todas nesse!"
+
+msgid "%s looks at %s, and all the others look too."
+msgstr "%s olha para %s, e todas as outras olham também."
+
+msgid "Laughs!"
+msgstr "Ri!"
+
+msgid "%s laughs, and the others shake off whatever ailed them."
+msgstr "%s ri, e as outras se livram do que as afligia."
+
+msgid "%s strokes the stump with its burning finger."
+msgstr "%s afaga o toco com o dedo em brasa."
+
+msgid "A brand!"
+msgstr "Um tição!"
+
+msgid "%s takes a burning brand in the off hand."
+msgstr "%s pega um tição aceso com a outra mão."
+
+msgid "The finger goes out. What falls now stays down."
+msgstr "O dedo se apaga. O que cair agora não volta."
+
+msgid "The neck draws back, and something is already moving in the stump. Burn it: a head will be there again in %d rounds."
+msgstr "O pescoço se recolhe, e alguma coisa já se mexe no toco. Queimem-no: haverá ali uma cabeça de novo em %d rodadas."
+
+msgid "%s holds the fire to the stump until it stops moving. %d of %d necks are done with."
+msgstr "%s encosta o fogo no toco até que ele pare de se mexer. %d de %d pescoços já não contam."
+
+msgid "Burned!"
+msgstr "Queimado!"
+
+msgid "A new head comes out of the stump, wet and blinking: %s."
+msgstr "Uma cabeça nova sai do toco, molhada e piscando: %s."
+
+msgid "Grown again!"
+msgstr "Nasceu de novo!"
+
+msgid "The fire goes down the wrong way!"
+msgstr "O fogo desce pelo caminho errado!"
+
+msgid "Carries a brand: can burn a stump, and strikes %d%% less surely"
+msgstr "Carrega um tição: pode queimar um toco, e acerta %d%% menos"
+
+msgid "Its fire swallowed down: the next breath goes twice as far, unless it is wounded first"
+msgstr "Fogo engolido: o próximo sopro vai duas vezes mais longe, a menos que seja ferida antes"
+
+msgid "All at one: every head is %d%% surer to hit them"
+msgstr "Todas nesse: cada cabeça acerta este alvo com %d%% a mais"
+
+msgid "Fiery finger"
+msgstr "Dedo de fogo"
+
+msgid "Four fingers like tree roots, and a fifth that burns without burning down."
+msgstr "Quatro dedos como raízes de árvore, e um quinto que arde sem se consumir."
+
+msgid "Hand with the fiery finger"
+msgstr "Mão do dedo de fogo"
+
+msgid "Hands with the fiery finger"
+msgstr "Mãos do dedo de fogo"
+
+msgid "It lies beside the body and hardly moves. Where its finger strokes a stump, there is a head again."
+msgstr "Fica ao lado do corpo e mal se move. Onde o dedo afaga um toco, há de novo uma cabeça."
+
+msgid "The hand with the fiery finger"
+msgstr "A mão do dedo de fogo"
+
+msgid "Full jaws"
+msgstr "Boca cheia"
+
+msgid "It cannot bite with its mouth full, nor hold on when it hurts: whoever wounds it by hand makes it let go of whom it has."
+msgstr "Não pode morder de boca cheia, nem segurar quando dói: quem a fere corpo a corpo a faz soltar quem ela tem."
+
+msgid "Fire in the throat"
+msgstr "Fogo na garganta"
+
+msgid "Any wound while it swallows its fire down sends it the wrong way: the head burns itself, and the head nearest to it, and the breath is lost."
+msgstr "Qualquer ferimento enquanto engole o fogo o manda pelo caminho errado: a cabeça queima a si mesma e a cabeça mais próxima, e o sopro se perde."
+
+msgid "Thinks for the others"
+msgstr "Pensa pelas outras"
+
+msgid "When it falls, every other head loses 2 AP on its next turn: they have to work out for themselves what to do."
+msgstr "Quando ela cai, cada uma das outras cabeças perde 2 PA no próximo turno: têm de descobrir sozinhas o que fazer."
+
+msgid "Puts heads back"
+msgstr "Põe cabeças de volta"
+
+msgid "While this hand lives, every stump that is not burned grows a head again two rounds later, or at once where it strokes it. Cut it off, and what falls stays down. It is only a hand: it has little Health, and it does not go anywhere."
+msgstr "Enquanto esta mão viver, de cada toco que não foi queimado nasce uma cabeça duas rodadas depois, ou na hora, se ela o afagar. Cortem-na, e o que cair não volta. É só uma mão: tem pouca Vida, e não vai a lugar nenhum."
+
+msgid "Snap up"
+msgstr "Abocanhar"
+
+msgid "Snap"
+msgstr "Abocanhar"
+
+msgid "Shake and throw"
+msgstr "Sacudir e jogar"
+
+msgid "From above"
+msgstr "De cima"
+
+msgid "Above"
+msgstr "De cima"
+
+msgid "Breathe fire"
+msgstr "Soprar fogo"
+
+msgid "Hot breath"
+msgstr "Bafo quente"
+
+msgid "Breath"
+msgstr "Bafo"
+
+msgid "Swallow it down"
+msgstr "Engolir o fogo"
+
+msgid "Swallow"
+msgstr "Engolir"
+
+msgid "Call them by name"
+msgstr "Chamar pelo nome"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "All at one"
+msgstr "Todas nesse"
+
+msgid "All"
+msgstr "Todas"
+
+msgid "Laugh"
+msgstr "Rir"
+
+msgid "Stroke it on"
+msgstr "Afagar o toco"
+
+msgid "Stroke"
+msgstr "Afagar"
+
+msgid "Point"
+msgstr "Apontar"
+
+msgid "Sweep them back"
+msgstr "Varrê-los para trás"
+
+msgid "Take a brand"
+msgstr "Pegar um tição"
+
+msgid "Brand"
+msgstr "Tição"
+
+msgid "Burn the stump"
+msgstr "Queimar o toco"
+
+msgid "Burn"
+msgstr "Queimar"
+
+msgid "Brush"
+msgstr "Varrer"

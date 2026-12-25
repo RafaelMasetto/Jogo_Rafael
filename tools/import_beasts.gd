@@ -38,7 +38,7 @@ const LOOKS := {
 	"old_bronze_green": "bird_2_green/east.png", "old_bronze_black": "bird_2_black/east.png", "old_bronze_gold": "bird_2_gold/east.png",
 	"chudo_body": "chudo_body/east.png", "chudo_biter": "chudo_biter/east.png", "chudo_biter_horned": "chudo_biter_horned/east.png", "chudo_biter_scarred": "chudo_biter_scarred/east.png",  # step 46a
 	"chudo_burner": "chudo_burner/east.png", "chudo_burner_crested": "chudo_burner_crested/east.png", "chudo_burner_cracked": "chudo_burner_cracked/east.png",
-	"chudo_old_head": "chudo_old_head/east.png",
+	"chudo_old_head": "chudo_old_head/east.png", "chudo_hand": "chudo_hand/east.png",
 	"bronze_shrike": "bird_3_shrike/east.png", "bronze_shrike_masked": "bird_3_masked/east.png", "bronze_shrike_rust": "bird_3_rust/east.png",
 	"rusalka": "pond_3_rusalka/east.png", "rusalka_bride": "pond_3_bride/east.png", "rusalka_black": "pond_3_black/east.png",
 	"drowned_man": "pond_1_man/east.png", "drowned_woman": "pond_1_woman/east.png", "drowned_soldier": "pond_1_soldier/east.png",  # step 41j: the same

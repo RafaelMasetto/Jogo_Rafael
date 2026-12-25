@@ -22,12 +22,23 @@ const SCORCH := Vector2i(8, 14)
 ## Who comes on each of the three nights.
 const NIGHTS := {
 	1: {"chudo_biter": 4, "chudo_burner": 2},
-	2: {"chudo_biter": 5, "chudo_burner": 3, "chudo_old_head": 1},
-	3: {"chudo_biter": 7, "chudo_burner": 4, "chudo_old_head": 1},
+	2: {"chudo_biter": 5, "chudo_burner": 3, "chudo_old_head": 1, "chudo_hand": 1},
+	3: {"chudo_biter": 7, "chudo_burner": 4, "chudo_old_head": 1, "chudo_hand": 1},
 }
+## Step 46b. A stump grows a head again this many rounds after the head fell, with this share of its Health; what a brand costs whoever carries it, to hit; what a
+## swallowed fire does going the wrong way; what the old head's word gives the others against the one it names, to hit.
+const REGROW := 2
+const REGROWN := 0.5
+const BRAND_LESS := 10
+const CHOKE := Vector2i(12, 20)
+const NAMED_HIT := 15
+## The two braziers on the near bank, where a brand is taken.
+const BRAZIERS := [Vector2i(8, 5), Vector2i(8, 12)]
 ## Where the necks leave the body, as shares of its picture (which faces left): the first six are the lower row's, for the first night's.
 const COLLARS := [Vector2(0.14, 0.46), Vector2(0.20, 0.33), Vector2(0.12, 0.60), Vector2(0.28, 0.22), Vector2(0.15, 0.73), Vector2(0.38, 0.15),
 	Vector2(0.24, 0.42), Vector2(0.22, 0.56), Vector2(0.33, 0.31), Vector2(0.25, 0.68), Vector2(0.44, 0.22), Vector2(0.34, 0.47)]
+## Where the arm with the fiery finger comes out: low, at the breast's near side.
+const SHOULDER := Vector2(0.36, 0.80)
 ## A head hangs this high over its tile, in the figures' own pixels.
 const HANGS := 13
 
@@ -38,6 +49,8 @@ var front := START
 ## The heads as they came, the fallen too: the place in the list is the neck.
 var heads: Array = []
 var crossed := false
+## Step 46b: neck -> {"kit", "row" (of the bridge, where it hangs down before the breast), "grows" (the round), "burned"}.
+var stumps := {}
 
 var _body: Sprite2D = null
 var _necks: Node2D = null
@@ -76,6 +89,9 @@ static func lay(grid: BattleGrid, rng: RandomNumberGenerator) -> void:
 	for c in body_cells(START):
 		grid.blocked[c] = true
 		grid.obstacles[c] = "body"
+	for c in BRAZIERS:
+		grid.blocked[c] = true
+		grid.obstacles[c] = "brazier"
 	grid.pieces.clear()
 	grid.queue_redraw()
 
@@ -147,12 +163,12 @@ var _collar_of: Array = []
 
 
 func _join() -> void:
-	var by_height := range(heads.size())
+	var by_height := range(heads.size()).filter(func(i): return not is_hand(heads[i]))  # (the hand's arm has a place of its own)
 	by_height.sort_custom(func(a, b): return [heads[a].cell.y, -heads[a].cell.x, a] < [heads[b].cell.y, -heads[b].cell.x, b])
-	var holes := range(heads.size())
+	var holes := range(by_height.size())
 	holes.sort_custom(func(a, b): return COLLARS[a].y < COLLARS[b].y)
 	_collar_of.resize(heads.size())
-	for k in heads.size():
+	for k in by_height.size():
 		_collar_of[by_height[k]] = holes[k]
 
 
@@ -163,7 +179,158 @@ func _spots() -> Array:
 		out.append(Vector2i(front - 1 - i % 2, PLANKS.x + i))
 	out += [Vector2i(front - 1, PLANKS.x - 1), Vector2i(front - 1, PLANKS.y + 1), Vector2i(front - 3, PLANKS.x + 1), Vector2i(front - 3, PLANKS.x + 3),
 		Vector2i(front + 1, PLANKS.x - 1), Vector2i(front + 1, PLANKS.y + 1)]
+	# The hand comes last, whichever night: over the river before the breast, a tile farther out than the first heads: a hand nobody can get at would be no answer.
+	if NIGHTS[night].has("chudo_hand"):
+		var n := 0
+		for kit in NIGHTS[night]:
+			n += int(NIGHTS[night][kit])
+		var at := Vector2i(front - 2, PLANKS.x - 1)
+		out.erase(at)
+		out.insert(n - 1, at)
 	return out
+
+
+static func is_hand(u: BattleUnit) -> bool:
+	return is_head(u) and u.data.kit_id == "chudo_hand"
+
+
+func hand() -> BattleUnit:
+	for u in heads:
+		if is_instance_valid(u) and is_hand(u) and u.is_alive() and battle.units.has(u):
+			return u
+	return null
+
+
+func head_count() -> int:
+	return heads.filter(func(u): return is_instance_valid(u) and not is_hand(u)).size()
+
+
+# ------------------------------------------------------------------ the stumps (step 46b)
+
+## A head has fallen: its neck draws back and hangs before the breast, in the row nearest to where it fell. (A hand is only gone.)
+func fell(u: BattleUnit) -> void:
+	var neck := heads.find(u)
+	if neck < 0 or is_hand(u):
+		if is_hand(u):
+			battle.hud.log_message("[color=#9fe0a0]%s[/color]" % battle.tr("The finger goes out. What falls now stays down."))
+		return
+	stumps[neck] = {"kit": u.data.kit_id, "row": clampi(u.cell.y, PLANKS.x, PLANKS.y), "grows": battle.round_number + REGROW, "burned": false}
+	if regrows():
+		battle.hud.log_message(battle.tr("The neck draws back, and something is already moving in the stump. Burn it: a head will be there again in %d rounds.") % REGROW)
+
+
+## Do its heads come back? On the first night by themselves; afterwards as long as the hand is there.
+func regrows() -> bool:
+	return night == 1 or hand() != null
+
+
+## The necks a head may yet come out of.
+func open_stumps() -> Array:
+	return stumps.keys().filter(func(n): return not stumps[n]["burned"])
+
+
+## Is there still something to fight, with no head up?
+func lives() -> bool:
+	return not crossed and regrows() and not open_stumps().is_empty()
+
+
+## The tile of the body before which a stump hangs.
+func stump_cell(neck: int) -> Vector2i:
+	return Vector2i(front, int(stumps[neck]["row"]))
+
+
+## The open stumps somebody standing on "c" could hold a brand to: before the breast, in its row or the ones beside it.
+func stumps_beside(c: Vector2i) -> Array:
+	var near := open_stumps().filter(func(n): return c.x < front and BattleGrid.manhattan(c, stump_cell(n)) <= 2)
+	near.sort_custom(func(a, b): return [int(stumps[a]["grows"]), a] < [int(stumps[b]["grows"]), b])
+	return near
+
+
+func burn(neck: int, by: BattleUnit) -> void:
+	stumps[neck]["burned"] = true
+	battle.hud.log_message(battle.tr("%s holds the fire to the stump until it stops moving. %d of %d necks are done with.") % [battle._name_bb(by), stumps.values().filter(func(s): return s["burned"]).size(), head_count()])
+	battle._float_text(by, battle.tr("Burned!"), Color(1.0, 0.72, 0.35))
+
+
+## A fire pot broken on these tiles: every stump beside one of them.
+func pot(cells: Array, by: BattleUnit) -> void:
+	for n in open_stumps():
+		if cells.any(func(c): return BattleGrid.manhattan(c, stump_cell(n)) <= 1):
+			burn(n, by)
+
+
+## A head comes out of a stump again: the same kind, with half its Health, over the nearest tile that is free.
+func grow(neck: int) -> void:
+	var cell := _another_near(stump_cell(neck) + Vector2i.LEFT)
+	if cell == Battle.NO_CELL:
+		stumps[neck]["grows"] = battle.round_number + 1  # no room: next round
+		return
+	var u := battle.mech.summon(str(stumps[neck]["kit"]), GameData.TEAM_ENEMY, cell)
+	u.data.hp = maxi(1, roundi(u.data.max_hp * REGROWN))
+	if u.sprite != null:
+		u.sprite.offset.y -= HANGS
+	heads[neck] = u
+	stumps.erase(neck)
+	battle.hud.log_message("[color=#ffb070]%s[/color]" % battle.tr("A new head comes out of the stump, wet and blinking: %s.") % battle._name_bb(u))
+	battle._float_text(u, battle.tr("Grown again!"), Color(0.75, 0.95, 0.5))
+
+
+func _another_near(c: Vector2i) -> Vector2i:
+	var best := Battle.NO_CELL
+	var best_key := []
+	for x in range(front - NECK, front + BODY.x + NECK):
+		for y in range(PLANKS.x - NECK, PLANKS.x + BODY.y + NECK):
+			var at := Vector2i(x, y)
+			if within_neck(at) and battle.unit_at(at) == null:
+				var key := [BattleGrid.manhattan(at, c), at.x, at.y]
+				if best == Battle.NO_CELL or key < best_key:
+					best = at
+					best_key = key
+	return best
+
+
+## At the start of a round: the stumps whose time has come.
+func grow_back() -> void:
+	if not regrows():
+		return
+	for n in open_stumps():
+		if battle.round_number >= int(stumps[n]["grows"]):
+			grow(n)
+
+
+# ------------------------------------------------------------------ fire (step 46b)
+
+## Can they take a brand here: from a brazier beside them, or lit from the one a friend beside them carries?
+func brand_here(u: BattleUnit) -> bool:
+	return not u.brand and (BRAZIERS.any(func(c): return BattleGrid.manhattan(c, u.cell) == 1) \
+		or battle.units.any(func(o): return o.team == u.team and o.brand and o.is_alive() and BattleGrid.manhattan(o.cell, u.cell) == 1))
+
+
+## Everybody a breath toward "target" goes over: the straight line from the head, as far as it reaches.
+func in_breath(u: BattleUnit, target: BattleUnit) -> Array:
+	var dir := (target.cell - u.cell).sign()
+	var out: Array = []
+	for k in range(1, battle.mech.act_range(u, "breathe_fire") + 1):
+		var o := battle.unit_at(u.cell + dir * k)
+		if o != null and o.team != u.team and o.is_alive():
+			out.append(o)
+	return out
+
+
+func breath_tiles(u: BattleUnit, target: BattleUnit) -> Array:
+	var dir := (target.cell - u.cell).sign()
+	return range(1, battle.mech.act_range(u, "breathe_fire") + 1).map(func(k): return u.cell + dir * k).filter(func(c): return battle.grid.is_walkable(c))
+
+
+## A wound while the fire is on its way down: into the head itself and the one nearest to it.
+func choke(u: BattleUnit) -> void:
+	u.gathered = false
+	battle.hud.log_message("[color=#9fe0a0]%s[/color]" % battle.tr("The fire goes down the wrong way!"))
+	var others := heads.filter(func(o): return is_instance_valid(o) and o != u and o.is_alive() and battle.units.has(o) and not is_hand(o))
+	others.sort_custom(func(a, b): return [BattleGrid.manhattan(a.cell, u.cell), a.number] < [BattleGrid.manhattan(b.cell, u.cell), b.number])
+	for o in [u] + others.slice(0, 1):
+		if o.is_alive():
+			Flasks.burn(battle, o, CHOKE)
 
 
 static func is_head(u: BattleUnit) -> bool:
@@ -188,7 +355,7 @@ func within_neck(c: Vector2i, at := -1) -> bool:
 
 ## At the start of a round: every HEAVE_EVERY rounds the whole of it comes a tile nearer.
 func heave() -> void:
-	if crossed or battle.round_number <= 1 or battle.round_number % HEAVE_EVERY != 1 or not heads.any(func(u): return u.is_alive() and battle.units.has(u)):
+	if crossed or battle.round_number <= 1 or battle.round_number % HEAVE_EVERY != 1 or not (lives() or heads.any(func(u): return is_instance_valid(u) and u.is_alive() and battle.units.has(u))):
 		return
 	var files := range(PLANKS.x, PLANKS.x + BODY.y).map(func(y): return file(y))
 	# Whoever has planted their feet holds all of it back, while they have the breath for it.
@@ -214,7 +381,7 @@ func heave() -> void:
 		if f.any(func(u): return not is_head(u)):
 			battle.hud.log_message(battle.tr("%s shoved back.") % ", ".join(f.filter(func(u): return not is_head(u)).map(func(u): return battle._name_bb(u))))
 	# The other heads go with it, the foremost first; one that has no room to stays where it is while its neck still reaches, or finds itself another tile.
-	var live: Array = heads.filter(func(u): return u.is_alive() and battle.units.has(u) and not gone.has(u))
+	var live: Array = heads.filter(func(u): return is_instance_valid(u) and u.is_alive() and battle.units.has(u) and not gone.has(u))
 	live.sort_custom(func(a, b): return [a.cell.x, a.cell.y] < [b.cell.x, b.cell.y])
 	for u in live:
 		var to: Vector2i = u.cell + Vector2i.LEFT
@@ -258,6 +425,8 @@ func _room(c: Vector2i) -> bool:
 ## Where a head can go with so many steps: over people and over the river, as far as its neck; as BattleGrid.flood gives it.
 func ways(u: BattleUnit, steps: int, danger: Dictionary) -> Dictionary:
 	var seen := {u.cell: {"dist": 0, "prev": u.cell, "risk": 0, "path": []}}
+	if is_hand(u):
+		return seen  # it lies where it lies
 	var edge: Array = [u.cell]
 	while not edge.is_empty():
 		var cur: Vector2i = edge.pop_front()
@@ -325,9 +494,33 @@ func draw_in() -> void:
 	_necks = NeckLayer.new()
 	_necks.bridge = self
 	battle.entities.add_child(_necks)
+	for c in BRAZIERS:
+		var s := Sprite2D.new()
+		s.texture = brazier()
+		s.centered = false
+		s.scale = Vector2(2, 2)
+		s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height())
+		s.position = battle.grid.cell_to_world(c)
+		battle.entities.add_child(s)
 	var dusk := CanvasModulate.new()  # night, and the fire's light on everything
 	dusk.color = Color(0.86, 0.68, 0.66)
 	battle.add_child(dusk)
+
+
+## An iron basket of coals on three legs.
+static func brazier() -> Texture2D:
+	if not _tiles.has("brazier"):
+		var img := Image.create(22, 30, false, Image.FORMAT_RGBA8)
+		var iron := Color8(38, 34, 36)
+		for y in range(17, 29):
+			for x in [5 - (y - 17) / 5, 11, 16 + (y - 17) / 5]:
+				img.fill_rect(Rect2i(x, y, 2, 1), iron)
+		for y in range(11, 18):
+			img.fill_rect(Rect2i(3 + (y - 11) / 2, y, 16 - (y - 11) / 2 * 2, 1), iron if y % 3 != 1 else Color8(196, 70, 24))
+		for p in [[4, 9, 14, 3, "f0902c"], [6, 5, 10, 5, "ffb84a"], [8, 1, 5, 6, "e86a1c"], [9, 6, 4, 5, "ffe9a0"]]:
+			img.fill_rect(Rect2i(p[0], p[1], p[2], p[3]), Color(p[4]))
+		_tiles["brazier"] = ImageTexture.create_from_image(img)
+	return _tiles["brazier"]
 
 
 func body_place() -> Vector2:
@@ -337,7 +530,8 @@ func body_place() -> Vector2:
 ## Where a neck leaves the body, on the board.
 func collar(i: int) -> Vector2:
 	var size := _body.texture.get_size() * 2.0
-	return _body.position + Vector2(-size.x / 2.0, -size.y) + (COLLARS[_collar_of[i]] as Vector2) * size
+	var at: Vector2 = SHOULDER if i >= COLLARS.size() or _collar_of[i] == null else COLLARS[_collar_of[i]]
+	return _body.position + Vector2(-size.x / 2.0, -size.y) + at * size
 
 
 ## The necks: each a picture of its own (NeckArt), drawn anew only when its head or the body has moved; sorted with the people by where its head stands.
@@ -345,11 +539,35 @@ class NeckLayer extends Node2D:
 	var bridge: BattleBridge
 	var _sprites: Array = []
 	var _was: Array = []
+	const CHARRED := [Color8(10, 8, 8), Color8(22, 18, 18), Color8(34, 28, 27), Color8(48, 40, 38), Color8(74, 58, 52), Color8(30, 24, 23), Color8(150, 52, 20)]
+
+	## Over each open stump that will be a head again: in how many rounds.
+	var _marks := Node2D.new()
+	var _marked := []
 
 	func _ready() -> void:
 		y_sort_enabled = true
+		_marks.z_index = 20
+		_marks.draw.connect(_draw_marks)
+		add_child(_marks)
+
+	func _stump_place(i: int) -> Vector2:
+		return Vector2(bridge._body.position.x - BattleGrid.TILE * (BattleBridge.BODY.x / 2.0 + 0.1), int(bridge.stumps[i]["row"]) * BattleGrid.TILE + 30.0)
+
+	func _draw_marks() -> void:
+		for m in _marked:
+			_marks.draw_circle(m[0], 11.0, Color(0.06, 0.05, 0.05, 0.9))
+			_marks.draw_arc(m[0], 11.0, 0.0, TAU, 24, Color(0.62, 0.86, 0.36), 2.0)
+			_marks.draw_string(ThemeDB.fallback_font, m[0] + Vector2(-11, 6), str(m[1]), HORIZONTAL_ALIGNMENT_CENTER, 22, 16, Color(0.85, 1.0, 0.6))
 
 	func _process(_delta: float) -> void:
+		var marks := []
+		if bridge.regrows():
+			for i in bridge.open_stumps():
+				marks.append([_stump_place(i) + Vector2(-16, 0), maxi(1, int(bridge.stumps[i]["grows"]) - bridge.battle.round_number)])
+		if marks != _marked:
+			_marked = marks
+			_marks.queue_redraw()
 		for i in bridge.heads.size():
 			if i >= _sprites.size():
 				var s := Sprite2D.new()
@@ -360,15 +578,20 @@ class NeckLayer extends Node2D:
 				_was.append([])
 			var from := bridge.collar(i)
 			var to := from + Vector2(-34, 20)  # (a fallen head's: a stump, hanging)
+			var hide: Array = NeckArt.HIDE
+			if bridge.stumps.has(i):  # down before the breast, in its row; burned, it is black
+				to = _stump_place(i)
+				if bridge.stumps[i]["burned"]:
+					hide = CHARRED
 			var u = bridge.heads[i]
 			var on: bool = is_instance_valid(u) and u.is_alive() and not u.is_queued_for_deletion()
 			if on:
 				to = u.position + u.sprite.position + Vector2(26, -HANGS * 2 - 34)
-			var key := [Vector2i((from / 2.0).round()), Vector2i((to / 2.0).round())]
+			var key := [Vector2i((from / 2.0).round()), Vector2i((to / 2.0).round()), hide == CHARRED]
 			if key == _was[i]:
 				continue
 			_was[i] = key
-			var neck := NeckArt.draw(Vector2(key[0]), Vector2(key[1]), sin(i * 1.7))
+			var neck := NeckArt.draw(Vector2(key[0]), Vector2(key[1]), sin(i * 1.7), hide)
 			var s: Sprite2D = _sprites[i]
 			s.texture = ImageTexture.create_from_image(neck["image"])
 			var foot: float = (u.position.y if on else bridge.body_place().y) - 1.0

@@ -894,7 +894,7 @@ func _test_bridge() -> void:
 	var br := b.bridge
 	var heads := b.units.filter(func(u): return BattleBridge.is_head(u))
 	var ours := b.units.filter(func(u): return u.is_company())
-	_check(heads.size() == 9 and ours.size() == 8 and b._enemy_roster.size() == 9, "bridge: nine heads on the second night, and everybody of ours has a tile")
+	_check(heads.size() == 10 and br.head_count() == 9 and br.hand() != null and ours.size() == 8, "bridge: nine heads and the hand on the second night, and everybody of ours has a tile")
 	_check(b.grid.width == BattleBridge.BOARD.x and not b.fog, "bridge: a field of its own, lit by the river")
 	var flame := Vector2i(12, 2)
 	_check(not b.grid.is_walkable(flame) and not b.grid.solid(flame) and b.grid.solid(Vector2i(br.front, 8)) and b.grid.is_walkable(Vector2i(12, 8)), "bridge: nobody walks into the river, all see over it; the body is in the way")
@@ -941,6 +941,61 @@ func _test_bridge() -> void:
 	ours[2].data.set_gear("hooves", "")
 	var wet := await b._push(ours[3], ours[2])
 	_check(not wet and ours[2].cell == Vector2i(12, BattleBridge.PLANKS.x) and (60 - ours[2].data.hp in range(BattleBridge.SCORCH.x, BattleBridge.SCORCH.y + 1) or b._firm), "bridge: pushed into the river: burned, and out again (%d)" % (60 - ours[2].data.hp))
+	# Step 46b. The stumps: a head felled hangs before the breast, grows again in two rounds with half its Health, unless it is burned or the hand is gone.
+	for u in ours:
+		_place(u, Vector2i(2, ours.find(u) + 2))
+		for id in ["heels_in_the_mud"]:
+			u.heels = false
+	var hand := br.hand()
+	var biter: BattleUnit = heads.filter(func(u): return u.data.kit_id == "chudo_biter")[0]
+	var neck: int = br.heads.find(biter)
+	_check(b.move_flood(hand, 6).size() == 1, "bridge: the hand lies where it lies")
+	biter.data.hp = 0
+	await b._kill_unit(biter)
+	_check(br.stumps.has(neck) and br.open_stumps() == [neck] and int(br.stumps[neck]["grows"]) == b.round_number + BattleBridge.REGROW, "bridge: a head falls, and its stump has a time")
+	br.grow_back()
+	_check(br.stumps.has(neck), "bridge: not before it")
+	b.round_number += BattleBridge.REGROW
+	br.grow_back()
+	var again: BattleUnit = br.heads[neck]
+	_check(not br.stumps.has(neck) and again != biter and again.data.kit_id == "chudo_biter" and again.data.hp == roundi(again.data.max_hp * BattleBridge.REGROWN) and br.within_neck(again.cell), "bridge: then the same kind of head, with half its Health")
+	# A brand: from the brazier, and from a friend's; the stump burned stays one.
+	_place(ours[4], BattleBridge.BRAZIERS[0] + Vector2i.LEFT)
+	_place(ours[5], BattleBridge.BRAZIERS[0] + Vector2i(-2, 0))
+	_check(br.brand_here(ours[4]) and not br.brand_here(ours[5]) and b.actions_of(ours[4]).has("take_a_brand") and not b.actions_of(ours[5]).has("take_a_brand"), "bridge: a brand beside the brazier")
+	var sure := b.hit_chance(ours[4], again, ours[4].cell)
+	ours[4].brand = true
+	_check(b.hit_chance(ours[4], again, ours[4].cell) < sure or sure <= 5, "bridge: it costs attention")
+	_check(br.brand_here(ours[5]) and not br.brand_here(ours[4]), "bridge: ... or lit from a friend's")
+	again.data.hp = 0
+	await b._kill_unit(again)
+	_place(ours[4], Vector2i(br.front - 1, int(br.stumps[neck]["row"])))
+	_check(b.actions_of(ours[4]).has("burn_the_stump"), "bridge: it can be burned from before the breast")
+	br.burn(br.stumps_beside(ours[4].cell)[0], ours[4])
+	b.round_number += 5
+	br.grow_back()
+	_check(br.stumps.has(neck) and br.open_stumps().is_empty(), "bridge: burned, nothing comes of it")
+	# A fire pot, and a wound while a head swallows its fire.
+	var burners: Array = heads.filter(func(u): return u.data.kit_id == "chudo_burner")
+	var health := (burners[0] as BattleUnit).data.hp
+	burners[0].gathered = true
+	_check(b.mech.act_range(burners[0], "breathe_fire") == 8 and b.mech.act_range(burners[1], "breathe_fire") == 4, "bridge: a swallowed fire goes twice as far")
+	br.choke(burners[0])
+	_check(not burners[0].gathered and burners[0].data.hp < health, "bridge: the wrong way, it burns the head itself")
+	burners[1].data.hp = 0
+	await b._kill_unit(burners[1])
+	var other: int = br.heads.find(burners[1])
+	br.pot([br.stump_cell(other) + Vector2i.LEFT], ours[4])
+	_check(br.stumps[other]["burned"], "bridge: a fire pot burns a stump")
+	# Without the hand no head comes back, and a battle with no head up is over only then.
+	burners[2].data.hp = 0
+	await b._kill_unit(burners[2])
+	_check(br.lives(), "bridge: an open stump and the hand: it is not over")
+	hand.data.hp = 0
+	await b._kill_unit(hand)
+	b.round_number += 5
+	br.grow_back()
+	_check(not br.regrows() and not br.lives() and br.open_stumps().size() == 1, "bridge: the hand gone, what is down stays down")
 	# The end of the bridge.
 	for u in ours:
 		_place(u, Vector2i(2, ours.find(u) + 2))

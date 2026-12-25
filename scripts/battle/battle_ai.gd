@@ -65,6 +65,7 @@ func take_turn(unit: BattleUnit) -> void:
 	await _web_start(unit)  # step 38d
 	await _flock_start(unit)  # step 41i
 	await _pond_start(unit)  # step 41j
+	await _bridge_start(unit)  # step 46b
 	await _tusk_start(unit)  # step 38e
 	await _grave_start(unit)  # step 38f
 	await _orc_start(unit)  # step 38g
@@ -287,6 +288,55 @@ func _web_start(unit: BattleUnit) -> void:
 		var front := silk_pick(unit)
 		if front != Battle.NO_CELL:
 			await battle.use_ability(unit, "silk_the_ground", null, front)
+
+
+## Step 46b, the Kalinov bridge. The company: up to one in four take a brand, and whoever has one goes to a stump before anything else. The heads: the hand puts one back; the old
+## one laughs when any of them is ailing, and sets all on whoever carries a brand, else whoever most of them can reach; a burning one breathes on two or more in a line,
+## swallows its fire when nobody is at it, and breathes at all once it has.
+func _bridge_start(unit: BattleUnit) -> void:
+	if battle.bridge == null or unit.is_fleeing() or Game.debug_plain_ai:
+		return
+	var br := battle.bridge
+	if not BattleBridge.is_head(unit):
+		var ours := battle.units.filter(func(o): return o.team == unit.team and o.is_alive() and not o.is_fleeing())
+		if battle.can_use_ability(unit, "take_a_brand") and not unit.data.weapon()["ranged"] and ours.filter(func(o): return o.brand).size() * 4 < ours.size() + 3:
+			await battle.use_ability(unit, "take_a_brand")
+		if not unit.brand or not br.regrows() or br.open_stumps().is_empty():
+			return
+		if br.stumps_beside(unit.cell).is_empty() and not unit.rooted:
+			var ways := battle.move_flood(unit, battle.move_steps(unit, unit.ap))
+			var to := Battle.NO_CELL
+			var to_key := []
+			for c in ways:
+				if c == unit.cell or not battle.can_land(unit, c):
+					continue
+				var far: int = br.open_stumps().map(func(n): return BattleGrid.manhattan(c, br.stump_cell(n))).min()
+				var key := [0 if not br.stumps_beside(c).is_empty() else far, int(ways[c]["dist"]), c.x, c.y]
+				if to == Battle.NO_CELL or key < to_key:
+					to = c
+					to_key = key
+			if to != Battle.NO_CELL and (int(to_key[0]) == 0 or battle.fighting_count(GameData.TEAM_ENEMY) == 0):
+				await battle.perform_move(unit, BattleGrid.path_to(ways, to))
+		while unit.is_alive() and battle.units.has(unit) and battle.can_use_ability(unit, "burn_the_stump"):
+			await battle.use_ability(unit, "burn_the_stump")
+		return
+	if battle.can_use_ability(unit, "stroke_it_on"):
+		await battle.use_ability(unit, "stroke_it_on")
+	if battle.can_use_ability(unit, "laugh") and br.heads.filter(func(h): return is_instance_valid(h) and h.is_alive() and (h.ap_penalty > 0 or h.blinded or h.rooted)).size() >= 1:
+		await battle.use_ability(unit, "laugh")
+	if battle.can_use_ability(unit, "all_at_one"):
+		var marks := battle.ability_targets(unit, "all_at_one").filter(func(e): return br.from_body(e.cell) <= BattleBridge.NECK + 1)
+		if not marks.is_empty():
+			var worth := func(e: BattleUnit) -> Array: return [0 if e.brand else 1, -br.heads.filter(func(h): return is_instance_valid(h) and h.is_alive() and BattleGrid.manhattan(h.cell, e.cell) <= 3).size(), e.data.hp, e.number]
+			marks.sort_custom(func(x, y): return worth.call(x) < worth.call(y))
+			await battle.use_ability(unit, "all_at_one", marks[0])
+	if battle.can_use_ability(unit, "breathe_fire"):
+		var lines := battle.ability_targets(unit, "breathe_fire")
+		lines.sort_custom(func(x, y): return [-br.in_breath(unit, x).size(), x.number] < [-br.in_breath(unit, y).size(), y.number])
+		if not lines.is_empty() and (unit.gathered or br.in_breath(unit, lines[0]).size() >= 2):
+			await battle.use_ability(unit, "breathe_fire", lines[0])
+	if battle.can_use_ability(unit, "swallow_it_down") and not unit.gathered and int(unit.cooldowns.get("breathe_fire", 0)) <= 1 and _adjacent_enemies(unit, unit.cell) == 0:
+		await battle.use_ability(unit, "swallow_it_down")
 
 
 ## Step 41j, the pond before it fights. A master floods the ground when somebody beside him stands dry; badly hurt with two at him, or with nobody to strike, he goes through
@@ -950,6 +1000,10 @@ func action_score(unit: BattleUnit, target: BattleUnit, id: String) -> float:
 		return 0.0 if target.rooted or target.is_fleeing() or target.data.weapon()["ranged"] or _adjacent_enemies(target, target.cell) > 0 else 5.0
 	if id == "mark_for_the_brood":
 		return 0.0  # step 38b: _brood_start's
+	if ["breathe_fire", "all_at_one"].has(id):
+		return 0.0  # step 46b: _bridge_start's
+	if id == "call_by_name":
+		return (1.0 - battle.morale_chance(target, GameData.NERVE_BONUS) / 100.0) * NERVE_VALUE
 	if id == "snatch_up":  # step 41i: out of their line, and a fall
 		return battle.hit_chance(unit, target, unit.cell, Battle.NO_CELL, false, id) / 100.0 * (0.1 if battle.immovable(target) else 1.0) \
 			* ((GameData.SNATCH_DAMAGE.x + GameData.SNATCH_DAMAGE.y) / 2.0 + battle.ap_lost(unit, "sweep") * AP_DENIED_VALUE + 1.5 * battle.mates_beside(target).size())
@@ -1490,6 +1544,8 @@ func attack_score(unit: BattleUnit, target: BattleUnit, from_cell: Vector2i) -> 
 		score += 1.5  # frail archers are preferred targets
 	if target.is_fleeing():
 		score *= 0.6  # whoever flees no longer threatens anyone
+	if battle.bridge != null and (target.gathered or BattleBridge.is_hand(target)):
+		score *= 3.0  # step 46b: the hand puts the heads back, and a wound turns a swallowed fire on them
 	if target.vip:
 		score = score * 1.3 + 3.0  # the one the company must protect: the enemies go for them
 	return _scented(unit, target, score)

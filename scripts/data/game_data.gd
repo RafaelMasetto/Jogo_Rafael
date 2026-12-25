@@ -1257,20 +1257,26 @@ const WEAPONS := {
 	"chudo_jaws": {
 		"name": "Anvil jaws", "family": "natural", "kind": "blunt",
 		"min_dmg": 22, "max_dmg": 32, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false, "through": 0.2,
-		"natural": true, "price": 0, "sprite": "", "actions": ["bite"],
+		"natural": true, "price": 0, "sprite": "", "actions": ["bite", "snap_up", "shake_him", "from_above"],
 		"desc": "Made for nothing but closing. A fifth of the bite goes past the armor.",
 	},
 	"chudo_fire_teeth": {
 		"name": "Hot teeth", "family": "natural", "kind": "cut",
 		"min_dmg": 16, "max_dmg": 24, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
-		"natural": true, "price": 0, "sprite": "", "actions": ["bite"],
+		"natural": true, "price": 0, "sprite": "", "actions": ["bite", "breathe_fire", "hot_breath", "swallow_it_down"],
 		"desc": "Black with soot, and warm to stand beside.",
 	},
 	"chudo_old_teeth": {
 		"name": "Three long teeth", "family": "natural", "kind": "pierce",
 		"min_dmg": 18, "max_dmg": 26, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 0, "ranged": false,
-		"natural": true, "price": 0, "sprite": "", "actions": ["bite"],
+		"natural": true, "price": 0, "sprite": "", "actions": ["bite", "call_by_name", "all_at_one", "laugh"],
 		"desc": "All it has left. It mostly talks.",
+	},
+	"chudo_fingers": {
+		"name": "Fiery finger", "family": "natural", "kind": "blunt",
+		"min_dmg": 14, "max_dmg": 20, "ap": 4, "min_range": 1, "max_range": 1, "hit_bonus": 5, "ranged": false,
+		"natural": true, "price": 0, "sprite": "", "actions": ["clout", "stroke_it_on", "point_at", "sweep_them_back"],
+		"desc": "Four fingers like tree roots, and a fifth that burns without burning down.",
 	},
 	# Step 41j: the pond master's hands, and those of the drowned who serve him.
 	"pond_fists": {
@@ -2970,7 +2976,7 @@ const KITS := {
 		"level": [8, 9],
 		"endurance": [150, 160], "stats": {"max_hp": [84, 96], "melee_skill": [74, 80], "ranged_skill": [0, 0], "melee_defense": [8, 12],
 			"ranged_defense": [12, 16], "initiative": [96, 112], "resolve": [100, 100]},
-		"natural_armor": 84, "loot": 0, "skills": ["on_a_neck"],
+		"natural_armor": 84, "loot": 0, "skills": ["on_a_neck", "full_jaws"],
 		"art": ["chudo_biter", "chudo_biter_horned", "chudo_biter_scarred"],
 		"look": {},
 	},
@@ -2981,7 +2987,7 @@ const KITS := {
 		"level": [8, 9],
 		"endurance": [150, 160], "stats": {"max_hp": [76, 88], "melee_skill": [70, 76], "ranged_skill": [60, 66], "melee_defense": [10, 14],
 			"ranged_defense": [12, 16], "initiative": [84, 100], "resolve": [100, 100]},
-		"natural_armor": 72, "loot": 0, "skills": ["on_a_neck"],
+		"natural_armor": 72, "loot": 0, "skills": ["on_a_neck", "fire_in_the_throat"],
 		"art": ["chudo_burner", "chudo_burner_crested", "chudo_burner_cracked"],
 		"look": {},
 	},
@@ -2992,8 +2998,19 @@ const KITS := {
 		"level": [9, 9],
 		"endurance": [150, 160], "stats": {"max_hp": [96, 108], "melee_skill": [66, 72], "ranged_skill": [0, 0], "melee_defense": [12, 16],
 			"ranged_defense": [14, 18], "initiative": [104, 120], "resolve": [100, 100]},
-		"natural_armor": 72, "loot": 0, "skills": ["on_a_neck"],
+		"natural_armor": 72, "loot": 0, "skills": ["on_a_neck", "thinks_for_the_others"],
 		"art": ["chudo_old_head"],
+		"look": {},
+	},
+	"chudo_hand": {
+		"title": "Hand with the fiery finger", "plural": "Hands with the fiery finger", "race": "beast", "kin": "chudo",
+		"desc": "It lies beside the body and hardly moves. Where its finger strokes a stump, there is a head again.",
+		"right_hand": "chudo_fingers", "chest": "", "head": "",
+		"level": [9, 9],
+		"endurance": [150, 160], "stats": {"max_hp": [42, 50], "melee_skill": [68, 74], "ranged_skill": [0, 0], "melee_defense": [0, 4],
+			"ranged_defense": [14, 18], "initiative": [70, 80], "resolve": [100, 100]},
+		"natural_armor": 30, "loot": 0, "skills": ["on_a_neck", "puts_heads_back"],
+		"art": ["chudo_hand"],
 		"look": {},
 	},
 	# Step 41j: the master of a mill-pond (the vodyanoy) and the drowned he keeps. "traits": besides the race's own: the drowned are dead.
@@ -3303,7 +3320,7 @@ const BEAST_LOOK_NAMES := {
 	"bronze_bird_soot": "Copper-winged bird", "bronze_bird_salt": "Verdigris bird", "bronze_bird_steel": "Iron-quilled bird",
 	"old_bronze_green": "Old verdigris", "old_bronze_black": "Old copper", "old_bronze_gold": "Old brass",
 	"chudo_biter": "Biting head", "chudo_biter_horned": "Horned biting head", "chudo_biter_scarred": "Scarred biting head",  # step 46a
-	"chudo_burner": "Burning head", "chudo_burner_crested": "Crested burning head", "chudo_burner_cracked": "Cracked burning head", "chudo_old_head": "The old head",
+	"chudo_burner": "Burning head", "chudo_burner_crested": "Crested burning head", "chudo_burner_cracked": "Cracked burning head", "chudo_old_head": "The old head", "chudo_hand": "The hand with the fiery finger",
 	"bronze_shrike": "Bronze shrike", "bronze_shrike_masked": "Masked shrike", "bronze_shrike_rust": "Rust shrike",
 	"rusalka": "Rusalka", "rusalka_bride": "Rusalka, the bride", "rusalka_black": "Rusalka of the black water",
 	"drowned_man": "Drowned man", "drowned_woman": "Drowned woman", "drowned_soldier": "Drowned soldier", "drowned_carter": "Drowned carter", "drowned_monk": "Drowned monk",  # step 41j
@@ -4589,6 +4606,10 @@ const SKILLS := {
 	"bloodlust": {"branch": "beast", "tier": 1, "name": "Bloodlust", "desc": "Each kill on its own turn gives it 4 AP at once: it goes straight on to the next. Leave nobody near it who will fall to one more bite."},
 	"hide_like_iron": {"branch": "beast", "tier": 1, "name": "Hide like iron", "desc": "Its wounds do not bleed: a cleaver opens nothing in it. Heavy blows and blunt weapons do as well as ever."},
 	# Step 46a: the Chudo-Yudo's heads'.
+	"full_jaws": {"branch": "beast", "tier": 1, "name": "Full jaws", "desc": "It cannot bite with its mouth full, nor hold on when it hurts: whoever wounds it by hand makes it let go of whom it has."},
+	"fire_in_the_throat": {"branch": "beast", "tier": 1, "name": "Fire in the throat", "desc": "Any wound while it swallows its fire down sends it the wrong way: the head burns itself, and the head nearest to it, and the breath is lost."},
+	"thinks_for_the_others": {"branch": "beast", "tier": 1, "name": "Thinks for the others", "desc": "When it falls, every other head loses 2 AP on its next turn: they have to work out for themselves what to do."},
+	"puts_heads_back": {"branch": "beast", "tier": 1, "name": "Puts heads back", "desc": "While this hand lives, every stump that is not burned grows a head again two rounds later, or at once where it strokes it. Cut it off, and what falls stays down. It is only a hand: it has little Health, and it does not go anywhere."},
 	"on_a_neck": {"branch": "beast", "tier": 1, "name": "On a neck", "desc": "One head of many: it goes over people and over the burning river, but never more than 3 tiles from the body. It cannot be pushed or dragged, and it does not run: where would it go?"},
 	# Step 41j: the pond master's, his rusalki's and his drowned's.
 	"wet_hair": {"branch": "beast", "tier": 1, "name": "Wet hair", "desc": "As long as her hair is wet: with no water beside her, no pool and no flooded ground, blows and shots do her half as much harm again. Drive her onto dry land, or wait for her there."},
@@ -4789,6 +4810,21 @@ const ACTIONS := {
 	"web": {"name": "Web", "short": "Web", "kind": "attack", "reach": "adjacent", "ap": 3, "no_damage": true, "on_hit": "net", "cooldown": 3, "fatigue": 6, "motion": "web", "icon": "web"},
 	"blinding_spit": {"name": "Blinding spit", "short": "Blind", "kind": "attack", "reach": "weapon", "hit": -5, "damage": 0.5, "on_hit": "dirt", "cooldown": 2, "fatigue_extra": 4, "motion": "blinding_spit", "icon": "blinding_spit"},
 	# Step 26: the boars' (their tusks' "actions").
+	# Step 46b: the Chudo-Yudo's ("needs" "in_line": in a row or a column with it, within its breath), and what whoever fights it can do about the stumps.
+	"snap_up": {"name": "Snap up", "short": "Snap", "kind": "attack", "reach": "weapon", "damage": 0.6, "on_hit": "grip", "cooldown": 2, "fatigue_extra": 2, "motion": "snap_up", "icon": "lock_jaws"},
+	"shake_him": {"name": "Shake and throw", "short": "Shake", "kind": "attack", "reach": "adjacent", "needs": "my_hold", "ap": 5, "damage": 0.6, "on_hit": "fling", "throws_back": true, "cooldown": 1, "fatigue": 6, "motion": "shake_him", "icon": "shake_and_fling"},
+	"from_above": {"name": "From above", "short": "Above", "kind": "attack", "reach": "weapon", "ap_extra": 1, "ignores_shield": true, "head_hit": 40, "cooldown": 2, "fatigue_extra": 3, "motion": "from_above", "icon": "skull_splitter"},
+	"breathe_fire": {"name": "Breathe fire", "short": "Fire", "kind": "attack", "reach": "sight", "range": 4, "needs": "in_line", "ap": 5, "hit": 10, "damage": 0.9, "cooldown": 2, "fatigue": 8, "motion": "breathe_fire", "icon": "throw_fire"},
+	"hot_breath": {"name": "Hot breath", "short": "Breath", "kind": "attack", "reach": "adjacent", "ap": 3, "damage": 0.3, "on_hit": "crush", "cooldown": 2, "fatigue": 4, "motion": "hot_breath", "icon": "formic_spray"},
+	"swallow_it_down": {"name": "Swallow it down", "short": "Swallow", "kind": "guard", "ap": 4, "cooldown": 3, "fatigue": 4, "motion": "swallow_it_down", "icon": "catch_breath"},
+	"call_by_name": {"name": "Call them by name", "short": "Name", "kind": "attack", "reach": "sight", "range": 8, "needs": "frightenable", "ap": 3, "no_damage": true, "sure": true, "cooldown": 1, "fatigue": 2, "motion": "call_by_name", "icon": "call_them_out"},
+	"all_at_one": {"name": "All at one", "short": "All", "kind": "attack", "reach": "sight", "range": 8, "ap": 3, "no_damage": true, "sure": true, "cooldown": 2, "fatigue": 2, "motion": "all_at_one", "icon": "hunt_the_chief"},
+	"laugh": {"name": "Laugh", "short": "Laugh", "kind": "shout", "ap": 4, "cooldown": 3, "fatigue": 4, "motion": "laugh", "icon": "dread_howl"},
+	"stroke_it_on": {"name": "Stroke it on", "short": "Stroke", "kind": "shout", "ap": 5, "cooldown": 2, "fatigue": 4, "motion": "stroke_it_on", "icon": "raise_the_fallen"},
+	"point_at": {"name": "Point", "short": "Point", "kind": "attack", "reach": "sight", "range": 5, "ap": 4, "damage": 0.7, "ignores_armor": true, "on_hit": "crush", "cooldown": 2, "fatigue": 4, "motion": "point_at", "icon": "champions_challenge"},
+	"sweep_them_back": {"name": "Sweep them back", "short": "Brush", "kind": "around", "ap": 4, "damage": 0.5, "on_hit": "push", "throws_back": true, "cooldown": 2, "fatigue": 6, "motion": "sweep_them_back", "icon": "drive_them_off"},
+	"take_a_brand": {"name": "Take a brand", "short": "Brand", "kind": "guard", "ap": 2, "fatigue": 0, "icon": "throw_fire"},
+	"burn_the_stump": {"name": "Burn the stump", "short": "Burn", "kind": "guard", "ap": 4, "fatigue": 4, "icon": "throw_fire"},
 	# Step 41j: the pond's. "needs" "by_water": beside a pool or flooded ground, and one who can drown; "my_walk": held by it, with a way to the water.
 	"clout": {"name": "Clout", "short": "Clout", "kind": "attack", "plain": true, "reach": "weapon", "icon": "bash"},
 	"drag_under": {"name": "Drag under", "short": "Under", "kind": "attack", "reach": "adjacent", "needs": "by_water", "ap": 5, "hit": -5, "no_damage": true, "on_hit": "drown", "cooldown": 3, "fatigue": 8, "motion": "drag_under", "icon": "haul_away"},
@@ -5250,6 +5286,7 @@ const BONDS := {
 	"heart_of_the_hill": {"kin": "ants", "test": -30},
 	"pack_leader": {"kin": "wolves", "test": 0},
 	"mother_of_the_brood": {"kin": "spiders", "test": 0},
+	"thinks_for_the_others": {"kin": "chudo", "ap": 2, "turns": 1},  # step 46b
 	"keeper_of_the_drowned": {"kin": "drowned", "ap": 2, "turns": 2},  # step 41j
 	"first_of_the_flock": {"kin": "birds", "test": -20},  # step 41i
 	"bound_to_him": {"kin": "undead", "race": "skeleton", "ap": 2, "turns": 2},

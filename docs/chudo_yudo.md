@@ -36,10 +36,10 @@ A later giant, a bear or a troll of two tiles by two, would still need fighters 
 | **The biters** | 4, 5, 7 | the front: snap, hold, throw | *Snap up* (holds a man in its jaws), *Shake* (whom it holds: off balance, flung), *From above* (over a shield) | being cut at while the jaws are full: it lets go |
 | **The burning heads** | 2, 3, 4 | fire along the bridge | *Breathe fire* (a line of four tiles; the planks burn two rounds), *Hot breath* (armor loses a condition), *Swallow it down* (gathers itself: the next breath is twice as long, and everybody sees it coming) | a blow while it gathers: the fire goes down the wrong way, and the neck beside it burns |
 | **The old head** | 0, 1, 1 | thinks for the others | *Call them by name* (it knows somebody: a Resolve roll or a step of morale), *All at one* (every head goes for one man this round), *Laugh* (the heads shake off daze, dirt and hooks) | it dies first if one gets to it, and the rest then strike at whoever is nearest |
-| **The hand with the fiery finger** (besides the heads) | none, 1, 1 | behind the heads, beside the body | *Stroke it on* (a severed head is back, with half its Health), *Point* (somebody burns for two turns), *Sweep* (all before it a tile back) | it is only a hand: little Health, and hard to reach |
+| **The hand with the fiery finger** (besides the heads) | none, 1, 1 | over the river beside the bridge, a tile before the first heads (two tiles of the bridge touch it) | *Stroke it on* (a severed head is back, with half its Health), *Point* (somebody burns for two turns), *Sweep* (all before it a tile back) | it is only a hand: little Health, and hard to reach |
 
 **The stump.** A head brought to nothing is cut off and lies there; the neck draws back and leaves a stump on its tile. Two rounds later it grows a new head with half its Health, by itself on the first night, sooner if the hand strokes it on. A stump is **burned** by anybody beside it with fire: the fire pot (`Flasks`), a torch lit at one of the two braziers on the bank
-(a new action, *Take a brand*, 2 AP, carried in the off hand), or its own fire, if a burning head breathes over it. A burned stump stays one.
+(a new action, *Take a brand*, 2 AP, carried in the off hand), or lit at the brand of a friend beside them; whoever carries one strikes 10% less surely). It is burned from before the breast, in the stump's row or the next, for 4 AP. Its own fire does not do it. A burned stump stays one.
 
 **Won** when every neck is a burned stump, or when the finger is off and no head is left. **Lost** as any battle, or when it has crossed.
 
@@ -81,7 +81,7 @@ The owner: "almost everything should be able to be fought again, for the loot, f
 | Part | What |
 |---|---|
 | ~~**46a**~~ (done 2026-12-25) | The bridge battlefield: the burning river, the bridge, braziers, the hut; the body as ground; heads bound to it by their necks; the heave forward |
-| **46b** | The heads' kits, the stump, brands and burning, the finger; the AI for all of them; tooltips for each |
+| ~~**46b**~~ (done 2026-12-25) | The heads' kits, the stump, brands and burning, the finger; the AI for all of them; tooltips for each |
 | **46c** | The third night: sleepers, the boot; what a lost night does |
 | **46d** | On the map: the rumour, the village, the three nights and the day between them, the rewards (a new save version) |
 | **46e** | The three widows |

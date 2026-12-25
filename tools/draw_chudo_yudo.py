@@ -103,7 +103,20 @@ def old():
     finish(img, "chudo_old_head")
 
 
+def hand():
+    """Palm down, four fingers like roots, and one that burns, held out."""
+    img = Image.new("RGBA", (58, 44)); d = ImageDraw.Draw(img)
+    d.polygon([(56, 14), (40, 12), (26, 18), (22, 30), (34, 38), (56, 34)], fill=MID); d.polygon([(54, 15), (40, 13), (27, 19), (30, 22), (54, 21)], fill=LIT)
+    for i, (x, y) in enumerate(((10, 34), (16, 40), (26, 42), (36, 42))):
+        d.line([(28 + i * 3, 30 + i), ((28 + x) // 2, y - 5), (x, y)], fill=SHADE if i % 2 else MID, width=5); d.polygon([(x + 1, y - 2), (x + 1, y + 2), (x - 5, y + 2)], fill=BONE)
+    d.line([(28, 22), (17, 17), (6, 18)], fill=(196, 74, 24), width=6); d.line([(26, 21), (16, 16), (7, 17)], fill=(255, 170, 60), width=3)
+    for x, y, r in ((5, 13, 4), (9, 8, 3), (3, 7, 2), (13, 11, 3)):
+        d.polygon([(x - r, y + r), (x, y - r - 2), (x + r, y + r)], fill=(240, 120, 36)); d.polygon([(x - r // 2, y + r), (x, y), (x + r // 2, y + r)], fill=(255, 226, 130))
+    finish(img, "chudo_hand")
+
+
 body()
+hand()
 biter("chudo_biter")
 biter("chudo_biter_horned", 4)
 biter("chudo_biter_scarred", 1, True)

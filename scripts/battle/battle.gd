@@ -300,7 +300,7 @@ func _ready() -> void:
 		else:
 			_spawn_army(_enemy_roster, GameData.TEAM_ENEMY)
 		if bridge != null:
-			hud.log_message("[color=#e0b060]%s[/color]" % tr("Something with %d heads is coming over the Kalinov bridge. If it reaches this bank, the night is lost.") % _enemy_roster.size())
+			hud.log_message("[color=#e0b060]%s[/color]" % tr("Something with %d heads is coming over the Kalinov bridge. If it reaches this bank, the night is lost.") % bridge.head_count())
 		elif ambush == null and camp == null:
 			hud.log_message("[color=#e0b060]%s[/color]" % tr("Ambush on the road! %s block the company's path.") % foes)
 		if not _ally_roster.is_empty():
@@ -635,7 +635,7 @@ func _build_scene(terrain_kind: String, fighters := 0) -> void:
 	overlay.draw.connect(_draw_overlay)
 
 	for c in grid.obstacles:
-		if ["pool", "flames", "body"].has(grid.obstacles[c]):
+		if ["pool", "flames", "body", "brazier"].has(grid.obstacles[c]):
 			continue  # (step 41d: it is in the ground; 46a: the bridge's, drawn by it)
 		var cell: Vector2i = c
 		var s := Sprite2D.new()
@@ -1541,6 +1541,7 @@ func _start_round() -> void:
 			_retreating = true
 			_check_battle_end()
 			return
+		bridge.grow_back()  # step 46b
 	if not mech.ready_bones().is_empty():
 		state = State.BUSY
 		mech.raise_bones()
@@ -2878,10 +2879,18 @@ func pack_line(u: BattleUnit) -> String:
 func tile_tip(cell: Vector2i, team: int) -> String:
 	var lines: Array = []
 	var what := str(grid.obstacles.get(cell, ""))
+	if what == "brazier":
+		return tr("A brazier. Whoever stands beside it can take a brand, and whoever stands beside a friend with one can light theirs at it.")
 	if what == "flames":  # step 46a
 		return tr("The burning river. Nobody walks into it; whoever is pushed in loses %d to %d Health, whatever the armor, and their armor drops a condition. The heads hang over it.") % [BattleBridge.SCORCH.x, BattleBridge.SCORCH.y]
 	if what == "body":
-		return tr("The Chudo-Yudo's body: no blade does it any harm that matters. Its heads reach %d tiles from it. Every other round it heaves itself a tile nearer and shoves back whoever stands before it, and all those behind them. Somebody who cannot be moved, with their heels in the mud or on spiked shoes, holds it for %d fatigue. %d tiles more, and it is over the bridge.") % [BattleBridge.NECK, BattleBridge.HOLD_BREATH, bridge.front - BattleBridge.RIVER.x + 1]
+		lines.append(tr("The Chudo-Yudo's body: no blade does it any harm that matters. Its heads reach %d tiles from it. Every other round it heaves itself a tile nearer and shoves back whoever stands before it, and all those behind them. Somebody who cannot be moved, with their heels in the mud or on spiked shoes, holds it for %d fatigue. %d tiles more, and it is over the bridge.") % [BattleBridge.NECK, BattleBridge.HOLD_BREATH, bridge.front - BattleBridge.RIVER.x + 1])
+		var open := bridge.open_stumps().size()
+		if open > 0 and bridge.regrows():  # step 46b
+			lines.append(tr("Open stumps: %d. Each grows a head again when its number runs out. Somebody with a brand, before the breast in the stump's row or the next, burns it for 4 AP and it stays a stump; a fire pot broken on it does the same.") % open)
+		elif open > 0:
+			lines.append(tr("Open stumps: %d. With the fiery finger gone, no head comes out of them again.") % open)
+		return "\n".join(lines)
 	if what == "pool":  # step 41d
 		lines.append(tr("Deep water: nobody can stand here, but everybody sees, shoots and reaches over it, and flyers cross it."))
 	elif what != "":
@@ -5750,6 +5759,15 @@ func _resolve_attack(attacker: BattleUnit, target: BattleUnit, free := false, bo
 	attacker.bristled = false  # step 38e: that was its next blow
 	if target.data.knows("nobody_strikes_her_first") and not target.dared.has(attacker):  # step 41j
 		target.dared.append(attacker)
+	if hit and target.data.hp < health_before and target.is_alive():  # step 46b
+		if target.gathered and bridge != null:
+			bridge.choke(target)
+		if not w["ranged"] and target.data.knows("full_jaws"):
+			for o in units.filter(func(v): return v.held_by == target):
+				o.held_by = null
+				o.rooted = o.netted
+				o.queue_redraw()
+				_float_text(o, tr("Let go!"), Color(0.6, 0.9, 0.55), 26.0)
 	if hit and w["ranged"] and target.data.knows("arrows_bring_it_down") and target.data.hp < health_before and target.is_alive() and not target.brought_down:
 		target.brought_down = true
 		_float_text(target, tr("Brought down!"), Color(0.75, 0.88, 1.0), 26.0)
@@ -6235,6 +6253,8 @@ func _kill_unit(u: BattleUnit, killer: BattleUnit = null, kind := "") -> void:
 	mech.oath(u, killer)  # step 38f
 	mech.orc_kill(u, killer)  # step 38g
 	mech.goblin_kill(u, killer)  # step 38h
+	if bridge != null and BattleBridge.is_head(u):
+		bridge.fell(u)  # step 46b
 	if u.vip:
 		_vip_fallen = true
 		if u.data.is_object():
@@ -6325,6 +6345,11 @@ func actions_of(u: BattleUnit) -> Array:
 		ids.append("shake_awake")  # step 36d
 	if can_hide_here(u):
 		ids.append("lie_low")  # step 36a
+	if bridge != null and not BattleBridge.is_head(u) and GameData.kit_race(u.data.kit_id) != "beast":  # step 46b
+		if bridge.brand_here(u):
+			ids.append("take_a_brand")
+		if u.brand and not bridge.stumps_beside(u.cell).is_empty():
+			ids.append("burn_the_stump")
 	if GameData.kit_race(u.data.kit_id) != "beast" and not mech.din_hears(u).is_empty():
 		ids.append("make_a_din")  # step 41i
 	if u.leashed != null:
@@ -6525,6 +6550,34 @@ func action_desc(u: BattleUnit, id: String) -> String:
 			text = tr("Drags someone in a web or a net, up to %d tiles away, a tile nearer, with no roll: no damage, and they are still caught.") % mech.act_range(u, id)
 		"acid_spatter":
 			text = tr("Spatters a tile and those next to it with acid, with no roll: every enemy there loses %d to %d Health and a condition of their body armor. The acid stays to the end of the next round, for whoever ends a turn in it.") % [GameData.ACID_DAMAGE.x, GameData.ACID_DAMAGE.y]
+		"snap_up":  # step 46b
+			text = tr("Closes on somebody and holds them in its jaws, for %d%% of the damage: they cannot move until a wound by hand makes it let go.") % roundi(action_damage_share(u, id) * 100.0)
+		"shake_him":
+			text = tr("Whoever is in its jaws, shaken and thrown a tile away, for %d%% of the damage: off balance, and whoever they are thrown into too.") % roundi(action_damage_share(u, id) * 100.0)
+		"from_above":
+			text = tr("Down over the shield's rim: the shield counts for nothing, and it goes for the head.")
+		"breathe_fire":
+			text = tr("Fire along a straight line of %d tiles: everybody in it is struck at %d%% of the damage, and the planks burn for a round. Twice as far once it has swallowed its fire down. Do not stand in a file.") % [mech.act_range(u, id), roundi(action_damage_share(u, id) * 100.0)]
+		"hot_breath":
+			text = tr("A breath from close by, for %d%% of the damage: the armor drops a condition.") % roundi(action_damage_share(u, id) * 100.0)
+		"swallow_it_down":
+			text = tr("Its next breath goes twice as far. Any wound before that sends the fire the wrong way: %d to %d Health to it and to the head nearest to it.") % [BattleBridge.CHOKE.x, BattleBridge.CHOKE.y]
+		"call_by_name":
+			text = tr("It knows somebody within %d tiles: a Resolve roll, or a step of morale.") % mech.act_range(u, id)
+		"all_at_one":
+			text = tr("Every head is %d%% surer to hit this one until the end of the next round. Get them behind a shield, or behind you.") % BattleBridge.NAMED_HIT
+		"laugh":
+			text = tr("Every head shakes off what it has been dealt: daze, dirt, nets, and the AP lost for its next turn.")
+		"stroke_it_on":
+			text = tr("A stump that is not burned has its head again at once, with half its Health.")
+		"point_at":
+			text = tr("The burning finger, at somebody within %d tiles: %d%% of the damage, all of it past the armor, which drops a condition.") % [mech.act_range(u, id), roundi(action_damage_share(u, id) * 100.0)]
+		"sweep_them_back":
+			text = tr("Everybody beside it is struck for %d%% of the damage and thrown a tile back.") % roundi(action_damage_share(u, id) * 100.0)
+		"take_a_brand":
+			text = tr("A burning brand, from a brazier or lit at a friend's: with it a stump can be burned. It takes the off hand's attention: %d%% less sure to hit for the rest of the battle.") % BattleBridge.BRAND_LESS
+		"burn_the_stump":
+			text = tr("Holds the brand to a stump before the breast, in this row or the next: no head comes out of it again.")
 		"dive":  # step 41i
 			text = tr("Falls on somebody up to %d tiles away, over whoever is between, at %d%% more to hit, with no free attack: a hit leaves them with no defense against the next blow. Brought down by an arrow, it cannot.") % [mech.act_range(u, id), action_hit(u, id)]
 		"snatch_up":
@@ -6912,6 +6965,10 @@ func ability_targets(u: BattleUnit, id: String) -> Array:
 			found = found.filter(func(e): return not e.data.can_fly() and not e.rooted)
 		"armed":
 			found = found.filter(func(e): return mech.armed(e))
+		"in_line":  # step 46b
+			found = found.filter(func(e): return e.cell.x == u.cell.x or e.cell.y == u.cell.y)
+		"frightenable":
+			found = found.filter(func(e): return not feels_no_fear(e))
 		"by_water":  # step 41j
 			found = found.filter(func(e): return mech.can_drown(e))
 		"dry":
@@ -7129,6 +7186,8 @@ func ability_block_reason(u: BattleUnit, id: String) -> String:
 				return tr("No enemy near enough to frighten.")
 			if id == "rally_scent" and mech.rally(u).is_empty():
 				return tr("No ant near enough.")
+			if id == "stroke_it_on" and (bridge == null or bridge.open_stumps().is_empty()):
+				return tr("No stump to stroke.")  # step 46b
 			if id == "clatter" and mech.flock_of(u).is_empty():
 				return tr("No bronze bird near enough.")  # step 41i
 		"guard":  # step 38b
@@ -7653,6 +7712,50 @@ func use_ability(u: BattleUnit, id: String, target: BattleUnit = null, cell := N
 			mech.acid_spatter(u, cell)
 		"scuttle_back":
 			await mech.scuttle(u, cell)
+		"breathe_fire":  # step 46b
+			_float_text(u, tr("Fire!"), Color(1.0, 0.62, 0.25), 26.0)
+			hud.log_message(tr("%s breathes fire down the bridge.") % _name_bb(u))
+			var tiles := bridge.breath_tiles(u, target) if bridge != null else [target.cell]
+			for e in (bridge.in_breath(u, target) if bridge != null else [target]):
+				if units.has(e) and e.is_alive() and u.is_alive():
+					await _resolve_attack(u, e, false, 0, id)
+			u.gathered = false
+			mech.lay_ground(tiles, "fire", GameData.TEAM_ENEMY)
+		"swallow_it_down":
+			u.gathered = true
+			u.queue_redraw()
+			_float_text(u, tr("Swallows its fire!"), Color(1.0, 0.62, 0.25), 26.0)
+			hud.log_message(tr("%s swallows its fire down: the next breath will be twice as long. Wound it before that!") % _name_bb(u))
+		"call_by_name":
+			_float_text(u, tr("I know you..."), Color(0.8, 0.85, 1.0), 26.0)
+			hud.log_message(tr("%s says %s's name, and what they did, and where.") % [_name_bb(u), _name_bb(target)])
+			morale_check(target, GameData.NERVE_BONUS)
+		"all_at_one":
+			target.named_until = round_number + 1
+			_float_text(target, tr("All at one!"), Color(1.0, 0.5, 0.35), 26.0)
+			hud.log_message(tr("%s looks at %s, and all the others look too.") % [_name_bb(u), _name_bb(target)])
+		"laugh":
+			_float_text(u, tr("Laughs!"), Color(1.0, 0.85, 0.4), 26.0)
+			hud.log_message(tr("%s laughs, and the others shake off whatever ailed them.") % _name_bb(u))
+			for o in units.filter(func(v): return BattleBridge.is_head(v)):
+				o.ap_penalty = 0
+				o.blinded = false
+				o.opened = false
+				o.netted = false
+				o.rooted = false
+				o.queue_redraw()
+		"stroke_it_on":
+			var open := bridge.open_stumps()
+			open.sort_custom(func(x, y): return int(bridge.stumps[x]["grows"]) > int(bridge.stumps[y]["grows"]) or (int(bridge.stumps[x]["grows"]) == int(bridge.stumps[y]["grows"]) and x < y))
+			hud.log_message(tr("%s strokes the stump with its burning finger.") % _name_bb(u))
+			bridge.grow(open[0])
+		"take_a_brand":
+			u.brand = true
+			u.queue_redraw()
+			_float_text(u, tr("A brand!"), Color(1.0, 0.72, 0.35), 26.0)
+			hud.log_message(tr("%s takes a burning brand in the off hand.") % _name_bb(u))
+		"burn_the_stump":
+			bridge.burn(bridge.stumps_beside(u.cell)[0], u)
 		"through_the_water":  # step 41j
 			await mech.swim(u, cell)
 		"pull_to_the_water":
@@ -8112,7 +8215,7 @@ func allies_fighting() -> int:
 
 func is_over() -> bool:
 	return state == State.ENDED or _retreating \
-		or company_fighting() == 0 or fighting_count(GameData.TEAM_ENEMY) == 0
+		or company_fighting() == 0 or (fighting_count(GameData.TEAM_ENEMY) == 0 and (bridge == null or not bridge.lives()))
 
 
 ## How the battle ends, once it is over (is_over): a victory when the company still has someone
@@ -8173,6 +8276,8 @@ func _check_battle_end() -> bool:
 		return true
 	var players := company_fighting()
 	var enemies := fighting_count(GameData.TEAM_ENEMY)
+	if enemies == 0 and bridge != null and bridge.lives():
+		enemies = 1  # step 46b: a stump that will be a head again
 	if not _retreating and players > 0 and enemies > 0:
 		return false
 

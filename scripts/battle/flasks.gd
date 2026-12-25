@@ -55,6 +55,8 @@ static func fire(b: Battle, u: BattleUnit, cell: Vector2i) -> void:
 		if cells.has(o.cell) and o.is_alive() and not o.buried and not o.data.is_object():
 			burn(b, o, GameData.FIRE_DAMAGE, u)
 	b.mech.lay_ground(cells, "fire", -1)
+	if b.bridge != null:
+		b.bridge.pot(cells, u)  # step 46b
 
 
 ## Burnt: Health whatever the armor, never the last; a beast tests its nerve.

@@ -250,6 +250,10 @@ var clattered := false
 var flutter_round := -1
 ## A shrike an arrow has brought down, to the end of its next turn; a rusalka's: who has struck at her already.
 var brought_down := false
+## Step 46b: a brand in the off hand; a burning head's fire swallowed down, for its next breath; until which round the old head has set the others on them.
+var brand := false
+var gathered := false
+var named_until := 0
 var dared: Array = []
 ## Step 43a: a dog at the heels (the next step costs GameData.WORRY_AP more), and brought to the knees by a mastiff (the next blow lands on the head).
 var worried := false
@@ -869,6 +873,12 @@ func _draw() -> void:
 		var full := clampf(float(fatigue) / float(maxi(1, max_fatigue)), 0.0, 1.0)
 		draw_rect(Rect2(-bar_w / 2.0, fy, bar_w * full, 2.0), FATIGUE_EXHAUSTED if is_exhausted() else FATIGUE_COLOR)
 
+	if brand or gathered:  # step 46b: a burning brand held up beside them; a swallowed fire, over the head
+		var at := Vector2(-22.0, top * 0.62) if brand else Vector2(0.0, top - 12.0)
+		if brand:
+			draw_line(at + Vector2(3, 20), at, Color(0.32, 0.2, 0.12), 4.0)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-7, 2), at + Vector2(-4, -8), at + Vector2(0, -16), at + Vector2(4, -7), at + Vector2(7, 2)]), Color(0.93, 0.45, 0.14))
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-3, 2), at + Vector2(0, -8), at + Vector2(3, 2)]), Color(1.0, 0.88, 0.5))
 	# Morale: yellow "!" = shaken; white flag = fleeing.
 	if morale != GameData.Morale.STEADY:
 		var badge := Vector2(-bar_w / 2.0 - 11.0, top + 2.0)

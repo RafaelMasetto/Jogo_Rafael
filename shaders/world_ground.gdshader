@@ -5,7 +5,7 @@ render_mode unshaded;
 
 uniform sampler2D fields : filter_linear, repeat_disable;   // how many tiles inside: r the mountains, g the woods, b the lakes, a the hills
 uniform sampler2D fens : filter_linear, repeat_disable;     // the same: the swamps
-uniform sampler2D ways : filter_linear, repeat_disable;     // the same: r the rivers, g the roads and tracks
+uniform sampler2D ways : filter_linear, repeat_disable;     // the same: r the rivers, g the roads and tracks, b the tracks alone
 uniform sampler2D grounds : filter_nearest, repeat_disable; // tools/cut_world_map.py, GROUNDS
 uniform bool river_ice;                                     // the North's rivers, in winter
 
@@ -14,6 +14,7 @@ const int ROCK = 6;
 const int FLOOR = 7;
 const int LEAF = 8;
 const int WATER = 10;
+const int CRACKED = 9;
 const int ICE = 11;
 const int MUD = 12;
 const int BOG = 13;
@@ -33,7 +34,7 @@ void fragment() {
 	vec2 uv = p / map_size;
 	float g = grain(p);
 	vec4 f = texture(fields, uv);
-	vec2 way = texture(ways, uv).rg;
+	vec3 way = texture(ways, uv).rgb;
 	int land = land_at(p, 1.0);
 	bool white = snow_on(p) > 0.5 && land != 1 && land != 5;
 	bool cold = white || land == 1;
@@ -102,14 +103,25 @@ void fragment() {
 
 	// Water: a wet bank, a dark lip, then the water, darker where it is deep; ice in the snow.
 	vec3 bank = cold ? mix(mud, vec3(0.55, 0.60, 0.66), 0.55) : (land == 5 ? mix(mud, vec3(0.62, 0.50, 0.34), 0.5) : mud);
+	// Here and there a lake's shore opens into a beach: shingle, or sand in the dry lands.
+	float beach = clamp(swell(p, 3.4, 8.0) * 1.7 - 0.25, 0.0, 1.0) * step(f.g, 0.0) * step(fen, -0.1);
+	if (beach > 0.0 && lies(lake + 0.10 + 0.34 * beach, 0.12, p, g)) {
+		vec3 strand = land == 5 || land == 3 ? soil(5, p) * 0.94 : (land == 4 ? soil(5, p) * vec3(1.02, 0.96, 0.90) : mix(mud * 1.25, vec3(0.50, 0.49, 0.45), 0.55));
+		strand *= g < 0.10 ? 0.82 : (g > 0.93 ? 1.12 : 1.0);
+		c = cold ? mix(strand, vec3(0.70, 0.74, 0.78), 0.7) : strand;
+	}
 	if (lies(water + 0.13, 0.10, p, g)) {
-		c = bank * 0.82;
+		c = beach > 0.35 && lake > river ? c * 0.80 : bank * 0.82;
 	}
 	bool frozen = lake >= river ? cold : (river_ice && land == 1);
 	if (water > -0.03) {
 		float deep = steps(clamp(water * 0.75, 0.0, 1.0), 4.0, g);
 		vec3 w = frozen ? soil(ICE, p) * 1.35 + vec3(0.10, 0.12, 0.13) : soil(WATER, p) * (1.28 - 0.42 * deep);
 		c = water > 0.0 ? w : w * 0.6;
+		// The water's edge catches the light: broken strokes of it a little way out.
+		if (!frozen && water > 0.05 && water < 0.13 && mod(p.y, 3.0) < 1.0 && swell(vec2(p.x, p.y * 3.0), 0.7, 6.0) > 0.05) {
+			c += 0.10;
+		}
 	} else {
 		// Roads and tracks: ruts at their edges, trodden earth between.
 		float road = way.g + swell(p, 0.5, 4.0) * 0.05;
@@ -119,6 +131,20 @@ void fragment() {
 		}
 		if (lies(road, 0.03, p, g)) {
 			c = trod * 1.14;
+			float worn = swell(p, 1.2, 9.0);
+			if (way.b > way.g - 0.02) {
+				// A village track: two thin ruts, and grass left between them where fewer carts go.
+				if (road > 0.115 && worn > -0.25 && !cold) {
+					c = mix(open, trod, 0.35);
+				}
+			} else if (land == 4 && !white && worn > -0.45) {
+				// The South's roads are the old empire's: worn flagstones, gone where the carts have broken them.
+				c = soil(CRACKED, p * 1.4) * vec3(0.78, 0.72, 0.62);
+			} else if (road > 0.085 && road < 0.145 && worn > -0.5) {
+				c = trod * (g < 0.75 ? 0.80 : 0.95);  // the wheels' two ruts
+			} else if (g > 0.965) {
+				c = trod * 1.4;  // a pebble
+			}
 			if (cold && g < 0.16) {
 				c = vec3(0.62, 0.66, 0.70);
 			}

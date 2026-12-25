@@ -52,6 +52,7 @@ var rise := PackedFloat32Array()
 ## WAY_FINE samples to a tile: above 0 on the river, or on the road.
 var river := PackedFloat32Array()
 var road := PackedFloat32Array()
+var track := PackedFloat32Array()   # the village tracks alone (the road's field has them too)
 var lands := PackedByteArray()      # a tile's index in LANDS
 
 ## The pieces, back to front: where the foot stands (pixels), which piece, how dark its shadow, how light it is, whether mirrored.
@@ -198,6 +199,8 @@ func _lay_out() -> void:
 	_lay_hills()
 	_grow_woods()
 	_fill_fens()
+	_dress_shores()
+	_line_roads()
 	_dress_open_land()
 	_put_in_order()
 
@@ -347,6 +350,7 @@ func _find_ways() -> void:
 	river.resize(width * height * WAY_FINE * WAY_FINE)
 	river.fill(-WAY_REACH)
 	road = river.duplicate()
+	track = river.duplicate()
 	for line in world.river_lines:
 		var curve := smooth_line(line)
 		for i in curve.size() - 1:
@@ -356,6 +360,7 @@ func _find_ways() -> void:
 		var curve := smooth_line(line)
 		for i in curve.size() - 1:
 			_draw_way(road, curve[i] / T, curve[i + 1] / T, TRACK_HALF)
+			_draw_way(track, curve[i] / T, curve[i + 1] / T, TRACK_HALF)
 	for line in world.road_lines:
 		var curve := smooth_line(line)
 		for i in curve.size() - 1:
@@ -575,13 +580,7 @@ func _climb(tiles: PackedVector2Array, tries: int, what: String, gap: float, squ
 func _open(x: float, y: float, gap: float) -> bool:
 	if _at(lake, x, y) > -gap or _way(river, x, y) > -gap or _way(road, x, y) > -gap:
 		return false
-	for c in _clear:
-		if Vector2(x - c.x, (y - c.y - 0.2) * 1.3).length() < 1.25:
-			return false
-	for c in _yards:
-		if Vector2(x - c.x, (y - c.y - 0.2) * 1.3).length() < 0.9:
-			return false
-	return true
+	return _off_places(x, y)
 
 
 func _hides_way(place: Rect2, x: float, y: float) -> bool:
@@ -663,6 +662,94 @@ func _fill_fens() -> void:
 				continue
 			_take(taken, 2.0, x, y, r)
 			_put(what, place, x, y, 0.2, 1.06 if land != WorldState.Region.NORTH else 1.0, rng.randf() < 0.5)
+
+
+## Along lakes and rivers: reeds and rushes in drifts, boulders and shingle where the shore is bare, lilies and stones in the shallows, and now
+## and then a leaning alder, a boat drawn up, a torn net. Never at a ford or a bridge, nor where a settlement meets its water.
+func _dress_shores() -> void:
+	var taken := {}
+	var crossings: Array = world.fords.keys() + world.bridges.keys()
+	var near := {}  # tiles where nothing may hide the crossing
+	for c: Vector2i in crossings:
+		for y in range(-1, 2):
+			for x in range(-1, 2):
+				near[c + Vector2i(x, y)] = true
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			var edge := _at(lake, x + 0.5, y + 0.5)
+			var wet := world.river.has(c)
+			if near.has(c) or not (wet or (edge > -1.0 and edge < 1.3)):
+				continue
+			for k in 7:
+				var px := _px(x + rng.randf())
+				var py := _px(y + rng.randf())
+				var l := _at(lake, px, py)
+				var r := _way(river, px, py)
+				var drift := _at(blend, px * 2.3 + 3.0, py * 2.3)  # reedy shores and bare ones
+				var what := ""
+				if l > 0.10 and l < 0.55:
+					what = "shallow" if drift > -0.05 and rng.randf() < 0.5 else ""
+				elif r < -0.04 and ((l > -0.24 and l < -0.03) or (l <= -0.24 and r > -0.20)):
+					what = "bank" if rng.randf() < (0.75 if drift > -0.1 else 0.28) else ("shore_mark" if l > -0.24 and rng.randf() < 0.05 else "")
+				if what == "" or _way(road, px, py) > -0.2 or _way(road, px, py - 0.5) > -0.05 or _at(mount, px, py) > -0.3 or not _off_places(px, py):
+					continue
+				# What stands before a river must not hide it.
+				if r > -0.4 and what != "shallow" and _way(river, px, py - 0.35) > 0.0:
+					continue
+				var place := _pick(_land(px, py), what)
+				var room := place.size.x / T * (0.85 if drift > 0.1 else 1.5)
+				if place.size.x <= 0.0 or not _free(taken, 2.0, px, py, room, 0.55):
+					continue
+				_take(taken, 2.0, px, py, room)
+				_put(what, place, px, py, 0.0 if what == "shallow" else 0.16, 1.05, rng.randf() < 0.5)
+
+
+## Clear of the settlements and of what stands round them.
+func _off_places(x: float, y: float) -> bool:
+	for c in _clear:
+		if Vector2(x - c.x, (y - c.y - 0.2) * 1.3).length() < 1.25:
+			return false
+	for c in _yards:
+		if Vector2(x - c.x, (y - c.y - 0.2) * 1.3).length() < 0.9:
+			return false
+	return true
+
+
+## The roads' verges: every so often a milestone, a shrine, a cairn or whatever the land puts up for those who pass, just off the road; between
+## them stones and tufts.
+const VERGE_EVERY := Vector2(7.0, 12.0)  # tiles from one to the next
+
+
+func _line_roads() -> void:
+	var taken := {}
+	for line in world.road_lines:
+		var curve := smooth_line(line)
+		var next := rng.randf_range(2.0, VERGE_EVERY.y)
+		var walked := 0.0
+		for i in curve.size() - 1:
+			var a := curve[i] / T
+			var b := curve[i + 1] / T
+			walked += a.distance_to(b)
+			var side := (b - a).orthogonal().normalized() * (1.0 if rng.randf() < 0.5 else -1.0)
+			var big := walked >= next
+			if not big and rng.randf() > 0.10:
+				continue
+			var off := rng.randf_range(0.50, 0.62) if big else rng.randf_range(0.36, 0.5)
+			var at := Vector2(_px(a.x + side.x * off), _px(a.y + side.y * off + (0.12 if side.y > 0.0 else 0.0)))
+			if at.x < 0.3 or at.y < 0.6 or at.x > width - 0.3 or at.y > height - 0.1 or not _off_places(at.x, at.y) or _at(lake, at.x, at.y) > -0.2 \
+					or _way(river, at.x, at.y) > -0.25 or _way(road, at.x, at.y) > -0.06 or _at(wood, at.x, at.y) > -0.05 or _at(hill, at.x, at.y) > 0.1 or _at(fen, at.x, at.y) > -0.1:
+				continue
+			var what := "verge" if big else ("stone" if rng.randf() < 0.35 else "small")
+			var place := _pick(_land(at.x, at.y), what)
+			# Nothing tall stands on the near side with the road behind it.
+			if place.size.x <= 0.0 or not _free(taken, 3.0, at.x, at.y, 1.6 if big else 0.6, 0.9) or (what != "verge" and _way(road, at.x, at.y - place.size.y / T) > 0.05):
+				continue
+			_take(taken, 3.0, at.x, at.y, 1.6 if big else 0.6)
+			_put(what, place, at.x, at.y, 0.24 if big else 0.14, 1.0)
+			if big:
+				walked = 0.0
+				next = rng.randf_range(VERGE_EVERY.x, VERGE_EVERY.y)
 
 
 ## The open land has things on it, a few to a screen: trees by themselves, tufts and boulders, now and then what somebody left; and the
@@ -783,10 +870,11 @@ func _draw_maps() -> Dictionary:
 		light[j + 2] = rise[i]
 		light[j + 3] = blend[i]
 	var paths := PackedFloat32Array()
-	paths.resize(river.size() * 2)
+	paths.resize(river.size() * 3)
 	for i in river.size():
-		paths[i * 2] = river[i]
-		paths[i * 2 + 1] = road[i]
+		paths[i * 3] = river[i]
+		paths[i * 3 + 1] = road[i]
+		paths[i * 3 + 2] = track[i]
 	var noise := FastNoiseLite.new()
 	noise.seed = 11
 	noise.frequency = 0.03
@@ -796,7 +884,7 @@ func _draw_maps() -> Dictionary:
 		"fields": _texture(w, h, Image.FORMAT_RGBAF, four.to_byte_array()),
 		"relief": _texture(w, h, Image.FORMAT_RGBAF, light.to_byte_array()),
 		"fens": _texture(w, h, Image.FORMAT_RF, fen.to_byte_array()),
-		"ways": _texture(width * WAY_FINE, height * WAY_FINE, Image.FORMAT_RGF, paths.to_byte_array()),
+		"ways": _texture(width * WAY_FINE, height * WAY_FINE, Image.FORMAT_RGBF, paths.to_byte_array()),
 		"lands": _texture(width, height, Image.FORMAT_R8, lands),
 		"cloud": ImageTexture.create_from_image(noise.get_seamless_image(256, 256)),
 		"grounds": load(DIR + "grounds.png"),
@@ -829,6 +917,8 @@ func _draw_pieces(on: Node2D) -> void:
 		var foot := feet[i]
 		if not trampled.is_empty() and trampled.has(Vector2i(foot / T)) and in_clearing(i):
 			continue
+		if kinds[i] == "shallow" and world.snowed(Vector2i(foot / T)):
+			continue  # under the ice
 		var place := places[i]
 		var size := place.size
 		var left := foot.x - floorf(size.x / 2.0)

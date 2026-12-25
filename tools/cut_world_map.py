@@ -25,7 +25,7 @@ OUT = "assets/world/map/"
 CELL = 200
 SHEET_W = 1024
 
-# Each sheet: how many of its own pixels it is wide, its columns and rows, how many colours are kept.
+# Each sheet: how many of its own pixels it is wide, its columns and rows, how many colours each piece keeps.
 SHEETS = {
     "giants_a": (256, 2, 2, 64), "giants_b": (256, 2, 2, 64), "ranges_a": (256, 1, 3, 64), "mountains_a": (240, 3, 2, 48), "mountains_b": (256, 4, 3, 48),
     "mountains_c": (256, 4, 4, 48), "peaks_c": (256, 3, 3, 48), "slopes_a": (256, 3, 3, 48), "hills_a": (256, 4, 3, 40), "hills_b": (256, 3, 3, 40),
@@ -41,18 +41,22 @@ SHEETS = {
 }
 
 # How much of a part's foot breaks up into the ground.
-MELT = {"giant": 0.34, "range": 0.34, "peak": 0.34, "furred": 0.22, "low": 0.34, "slope": 0.5, "stone": 0.2, "hill": 0.75, "mark": 0.05, "small": 0.05, "field": 0.12, "shore": 0.05, "fen": 0.08, "fen_tree": 0.0, "fen_mark": 0.05}
+MELT = {"giant": 0.34, "range": 0.34, "peak": 0.34, "furred": 0.22, "low": 0.34, "slope": 0.5, "stone": 0.2, "hill": 0.75, "mark": 0.05, "small": 0.05, "field": 0.12, "shore": 0.05, "bank": 0.05, "shallow": 0.0, "shore_mark": 0.0, "verge": 0.05, "fen": 0.08, "fen_tree": 0.0, "fen_mark": 0.05}
 
 # What each land is made of. "sheet indices"; /2 after the sheet's name: at half its size, /4 at a quarter (always whole steps, so the pixels stay true).
 TREES = {"fir": ["trees_a 0 0 1 1 2 4 4 5 5 6 7 8 9 10 11 11"], "fir_small": ["trees_a 0 1 12 13 12 13 14 10"],
          "broad": ["trees_b 0 0 1 6 6 6 14 15 8 4", "broad_a/2 0 1 2 3 4 6 7 8 15 16 17 18"], "broad_small": ["trees_b 12 12 13 9 10 0 1", "broad_a/2 10 11 12 13 20 22 24"]}
+# (The tall reed, shore_a 0, is left out: at half its size it looks like a hand reaching out of the water.)
+# Along the water (step 41f): what stands on the bank, what stands in the shallows (gone from sight under winter's ice), and what somebody left there.
+SHORES = dict(bank=["shore_a/2 1 1 1 2 3 5 10", "swamp_a/2 1 5", "small_a/2 17 2 0"], shallow=["shore_a/2 1 1 7 7 11 11 11", "shore_a*shoal/2 12"], shore_mark=["shore_a/2 4 4 6 8 9 13 13 14"])
+FROZEN_SHORES = dict(bank=["north_swamp/2 0 0 0 1 10", "north_crags/2 0 6", "north_crags/4 0 8"], shallow=["north_swamp/2 0 0 1", "north_crags/2 6", "north_crags/4 13"], shore_mark=["north_swamp/2 5 11 7", "north_marks/2 6"])
 # Swamps (step 41d): what grows in them, their trees, and what somebody left there.
 FENS = dict(fen=["swamp_a/2 0 0 0 1 1 5 5 5 13 14", "swamp_trees/2 15 19 22 22 23 23 23 24"], fen_tree=["swamp_trees/2 0 1 2 3 4 5 6 7 8 9 11 12 14 16 18", "swamp_a/2 2 3 4 4"],
             fen_mark=["swamp_a/2 6 7 8 9 10 11 12 15", "swamp_trees/2 17 20 21"])
 FROZEN_FENS = dict(fen=["north_swamp/2 0 0 0 0 1 1 1 10"], fen_tree=["north_swamp/2 2 2 3 3 6 6", "north_trees/2 10 11 12"], fen_mark=["north_swamp/2 4 5 7 8 9 11 12 14 15"])
 STONES = ["mountains_c/4 0 4 4 7 9 12", "open_land_a/2 0", "small_a/2 15 16 17 19"]
 LANDS = {
-    "heartlands": dict(TREES, **FENS,
+    "heartlands": dict(TREES, **FENS, **SHORES, verge=["open_land_a/2 1 6 7 7 12 10"],
         giant=["giants_a 0 1 2 3", "giants_b 0 2 3"], range=["ranges_a 0 1 2"],
         peak=["mountains_a 0 3", "mountains_b 0 0 1 1 3 5 6 10 10 11 7"], furred=["peaks_c 0 1 2 3 4 6 7 8"],
         low=["mountains_a/2 3 0", "mountains_b/2 0 1 1 3 10", "mountains_c/2 2 7 7 8"], slope=["slopes_a/2 0 1 4 6 8", "slopes_a 0 4 8"], stone=STONES,
@@ -60,7 +64,7 @@ LANDS = {
         lone=["trees_a 0 1 12 13", "trees_b 0 12 4", "broad_a/2 0 1 5 6 8 9"],
         mark=["open_land_a/2 1 2 5 6 7 10 12 13 14 15", "open_land_a/2 1 4 4"], small=["open_land_a/2 3 8 8 9 9 0", "small_a/2 0 1 2 4 10 11 12 13 14 15 17 19 22"],
         field=["fields_a/2 0 1 2 3 4 5 6 8"]),
-    "north": dict(FROZEN_FENS,
+    "north": dict(FROZEN_FENS, **FROZEN_SHORES, verge=["north_marks/2 1 4 8 11 14 14"],
         giant=["north_giants 0 1 2 3"], range=["north_ranges 0 1 2"], peak=["north_peaks 0 0 1 1 2 4 5 5 6 8"], furred=["north_slopes 0 3 5"],
         low=["north_peaks/2 0 1 5 6", "north_crags 3 6", "north_slopes/2 0 5 8"], slope=["north_slopes 0 5 8", "north_slopes/2 0 5 6 8", "north_crags 2"],
         stone=["north_crags/2 0 0 3 8 7", "north_crags/4 0 1 8"],
@@ -68,28 +72,29 @@ LANDS = {
         fir=["north_trees/2 0 1 2 3 4 5 6 8 9", "north_trees/2 15 16 17 18 19 15 16 17", "trees_a 6"], fir_small=["north_trees/2 5 6 8 9 20 22 10"],
         broad=["north_trees/2 10 11 12 13 21 23 24", "north_trees/2 0 2 4 5 9"], broad_small=["north_trees/2 20 21 22 23 24 14"],
         lone=["north_trees/2 0 1 3 5 8 21 23"], mark=["north_marks/2 0 1 2 4 5 6 7 8 10 11 13 14"], small=["north_crags/2 0 0 2 14 12", "north_trees/2 20 22 14 7", "north_crags/4 0 8"], field=[]),
-    "west": dict(FENS,
+    "west": dict(FENS, **SHORES, verge=["west_marks/2 1 3 6 6 13", "open_land_a/2 7"],
         giant=["giants_a 0 2", "giants_b 0 2"], range=["ranges_a 1 2"], peak=["mountains_b 1 1 3 5 10", "mountains_a 0 3"], furred=["peaks_c 3 7 8"],
         low=["mountains_c/2 2 7 8", "mountains_b/2 1 3 10", "west_hills/2 0 7"], slope=["slopes_a 0 8", "west_hills 0 7", "slopes_a/2 0 1 8"], stone=STONES,
         hill=["west_hills 0 1 1 2 3 4 5 6 8", "hills_a 6 10 3 0"],
         fir=["west_trees/2 5 6 7 8 9 5 7 9", "west_trees/2 15 16 17 18 19"], fir_small=["west_trees/2 20 21 8 20 5"],
         broad=["west_trees/2 0 1 2 3 4", "west_trees/2 15 16 17 18 19 15 16 17 18", "trees_b 1"], broad_small=["west_trees/2 10 12 14 24 10 12 21", "west_trees*fern/2 22 23"],
         lone=["west_trees/2 0 2 3 10 11 12 13 14 24"], mark=["west_marks/2 0 1 2 3 4 5 6 8 10 11 12 13 14 15"], small=["west_trees*fern/2 22 23", "open_land_a/2 0 8 8 9", "small_a/2 2 10 11 15 16 17 23"], field=["fields_a/2 3 4 6"]),
-    "east": dict(FENS,
+    "east": dict(FENS, **SHORES, verge=["east_marks/2 3 4 4 7 11 12"],
         giant=[], range=["east_ranges 0 2 1"], peak=["east_mountains 0 0 2 3 4 5 6 7 8"], furred=["east_mountains 0 2 3 4"],
         low=["east_mountains/2 0 2 3 4 5 8"], slope=["east_mountains/2 0 2 7 8"], stone=STONES,
         hill=["hills_b*steppe 0 1 1 2 3 4 7 7", "hills_a*steppe 0 2 8"],
         fir=["east_trees/2 15 16 17 18 19", "east_trees/2 5 6 7 9", "trees_a 4 8 11"], fir_small=["east_trees/2 5 8 6", "trees_a 12 13 1"],
         broad=["east_trees/2 0 1 2 3 0 1 2 3", "east_trees/2 10 11 13 14 5 6", "trees_b 4 4"], broad_small=["east_trees/2 1 3 8 20 22 24", "trees_b 12"],
         lone=["east_trees/2 0 1 2 3 5 10 11 20 24"], mark=["east_marks/2 0 1 3 4 5 6 7 8 10 11 12 14 15"], small=["east_trees/2 21 23 23", "small_a/2 0 0 1 4 4 7 17", "open_land_a/2 9 9"], field=["fields_a/2 0 1 5 1 4"]),
-    "south": dict(FENS,
+    "south": dict(FENS, **dict(SHORES, bank=["shore_a/2 1 1 3 3 5", "small_a/2 0", "south_mountains/4 8 4", "south_trees/2 21"]), verge=["south_marks/2 1 4 7 7 7 12"],
         giant=["south_giants 0 1 2 3"], range=["south_ranges 0 1 2"], peak=["south_mountains 0 0 2 2 3 5", "south_giants/2 2 3"], furred=["south_mountains 1 4"],
         low=["south_mountains/2 0 2 3 5", "south_giants/2 2"], slope=["south_mountains 8 4", "south_mountains/2 8 4 2"], stone=["south_mountains/4 8 4 2 0", "small_a/2 17 19"],
         hill=["hills_b*dry 0 1 1 2 4 5 7", "hills_a*dry 0 6 10"],
         fir=["south_trees/2 0 1 2 15 15 0 1", "south_trees/2 10 12 13 14 17 17"], fir_small=["south_trees/2 2 3 4 19 20 21"],
         broad=["south_trees/2 5 6 7 8 9 16 16 18 18", "south_trees/2 10 11 12 13 14 17"], broad_small=["south_trees/2 19 20 21 22 24 3"],
         lone=["south_trees/2 0 1 2 5 6 7 9 10 11 14"], mark=["south_marks/2 0 1 2 3 4 5 6 7 8 9 11 12 13 14 15"], small=["south_trees/2 20 21 24 22", "small_a/2 1 4 6 9 13 17 19"], field=["south_marks 11", "fields_a/2 0 1 3 5"]),
-    "desert": dict(
+    "desert": dict(bank=["shore_a/2 1 3", "small_a/2 0 1", "desert_trees/2 15 16 17 19 1", "desert_crags*red/4 1 8"], shallow=["shore_a/2 1 7", "shore_a*shoal/2 12"], shore_mark=["desert_trees/2 15 17 19", "shore_a/2 13"],
+        verge=["desert_marks/2 8 9 11 15 15"],
         giant=["desert_giants*red 0 1 3"], range=["desert_ranges*red 0 1 2"], peak=["desert_peaks*red 0 1 2 4 8 0", "desert_giants*red/2 0 1"], furred=["desert_slopes*red 1 3 6"],
         low=["desert_peaks*red/2 0 2 4 8", "desert_crags*red 13 14 15"], slope=["desert_slopes*red 1 3 6 7", "desert_peaks*red 7", "desert_slopes*red/2 1 3 6"], stone=["desert_crags*red/2 1 3 8 12 14", "desert_crags*red/4 3 8 14"],
         hill=["dunes_a*sand 0 0 1 2 3 3 4 6 7 7"],
@@ -99,7 +104,7 @@ LANDS = {
 }
 
 # A sheet's name with *WORD: laid in another light, so it lies on another land's ground. (Red, green and blue times these; then this much of its own grey.)
-TINTS = {"moor": ((0.90, 0.93, 0.92), 0.12), "dry": ((1.0, 0.84, 0.74), 0.10), "steppe": ((0.98, 0.88, 0.80), 0.08), "sand": ((0.93, 0.85, 0.68), 0.0), "red": ((0.92, 0.94, 0.94), 0.22), "fern": ((0.86, 0.92, 0.95), 0.30)}
+TINTS = {"moor": ((0.90, 0.93, 0.92), 0.12), "dry": ((1.0, 0.84, 0.74), 0.10), "steppe": ((0.98, 0.88, 0.80), 0.08), "sand": ((0.93, 0.85, 0.68), 0.0), "red": ((0.92, 0.94, 0.94), 0.22), "shoal": ((0.88, 0.94, 0.90), 0.35), "fern": ((0.86, 0.92, 0.95), 0.30)}
 
 # The grounds from top to bottom on their sheet: the file, its own width in pixels, how light it is laid.
 GROUNDS = [(P + "ground_moor", 256, 1.0), (M + "ground_snow", 256, 0.95), (M + "ground_heath", 256, 1.08), (M + "ground_steppe", 256, 0.92), (M + "ground_dry", 256, 0.98), (M + "ground_sand", 256, 0.98),
@@ -130,7 +135,7 @@ def native(path, n):
 
 
 def few(rgb, mask, n):
-    """At most n colours (of the sheet's own), no dither."""
+    """At most n colours (of its own), no dither."""
     pix = Image.fromarray(rgb[mask].astype(np.uint8).reshape(1, -1, 3))
     out = rgb.copy()
     out[mask] = np.asarray(pix.quantize(n, Image.MEDIANCUT, dither=Image.NONE).convert("RGB")).reshape(-1, 3)
@@ -168,7 +173,6 @@ def cells(name):
     mag |= ~mag & (np.minimum(a[:, :, 0], a[:, :, 2]) - a[:, :, 1] > 22)  # what is tinted by it, round a piece
     # The magenta's last breath on trunks and shadows: no pixel is left pinker than it is green.
     a[..., 1] = np.where(~mag, np.maximum(a[..., 1], np.minimum(a[..., 0], a[..., 2]) - 3), a[..., 1])
-    a = few(a, ~mag, colours)
     ch, cw = a.shape[0] / rows, a.shape[1] / cols
     out = []
     for k in range(cols * rows):
@@ -176,7 +180,8 @@ def cells(name):
         c, m = a[y0:int(y0 + ch), x0:int(x0 + cw)], main_part(~mag[y0:int(y0 + ch), x0:int(x0 + cw)])
         ys, xs = np.where(m)
         c, m = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1], m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-        out.append(np.dstack([c, m * 255]).astype(np.uint8))
+        # Each piece keeps colours of its own. (Until 2026-12-24 the whole sheet shared them, and what was green on a brown sheet turned brown.)
+        out.append(np.dstack([few(c, m, colours), m * 255]).astype(np.uint8))
     return out
 
 

@@ -43,7 +43,8 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
   their blows and shots. **Their deaths are painted and cut** (2026-12-24, `centaur/frames/<sex>_death.png`; the man's seventh frame, where he rose again, is left out), **not in the game yet**: `import_centaurs.gd` has to learn the move and lay the gear along it. **Worth a look in play**: their size on the board (they reach over the tiles beside them), whether the gallop suits a single step, how they lie down.
 - **Step 41, the world map: the new drawing is in the game** (41b, 2026-12-24, no new save version, see *Done*), **and with it 41c and 41e**: all six regions have their own mountains, hills, woods, grounds and landmarks at once, since all their sheets were painted.
   **41d, the swamps, is done too** (2026-12-24, save version 81, see *Done*). **Worth a look in play**: whether 2.4 times is slow enough to go round, whether a quarter of the ground in mud makes a fight or only slows it, whether anybody hunts from the reeds.
-  **Left of step 41**: **41f** shores, reeds, banks, bridges by region (`shore_a` is painted and not used yet), **41g** settlements, lairs and attachments in the new hand (`world_map_3_prompts.md`, still being painted): **the old icons now look small and hard beside the land, so 41g is worth most**.
+  **41f, shores and roads, is done too** (2026-12-24, see *Done*). **To paint: two sheets of bridges** (`world_map_4_prompts.md`, in the queue): each land's own, in the four ways a road can run, so none is turned any more. When they are in: cut them, and `WorldMap._draw_bridge` picks by land and way.
+  **Left of step 41**: those bridges, and **41g** settlements, lairs and attachments in the new hand (`world_map_3_prompts.md`, still being painted): **the old icons now look small and hard beside the land, so 41g is worth most**.
   **To check**: how long the map takes to open on the work PC (here 0.4 to 1.6 seconds the first time, by its size, and nothing after a battle). **Worth a look in play**: whether a forest road reads well enough, whether the old ruins and huts strewn on open land are taken for places one can visit, how the snow comes on day by day.
   The three notes below are how the look was found.
 - **Step 41, the world map: the look is found, and the big set is written** (2026-12-23; the owner on the first layout: "we can do better, much better... also in variety... almost no limit at all, we can go to perfection").
@@ -633,6 +634,10 @@ Longer-term milestones are in the README (*Next steps*). How to work on it (from
 
 ## Done
 
+- **Step 41f: shores, beaches, ruts and milestones** (2026-12-24, no new save version). The README's *World map art*, *Along the water* and *Roads and tracks*. `LandPainter._dress_shores` and `_line_roads`, and the ground's shader.
+  - **Each piece keeps its own colours now** (`tools/cut_world_map.py`): a whole sheet used to share 48, and what was green among brown things turned brown or pink: lilies, rushes, moss, the southern woods. The whole map is truer for it.
+  - **A lesson for the sheets**: the tall pale reed (`shore_a` 1) looks like a skeleton's hand reaching out of the water at half its size, and is left out.
+  - Tests: all nine pass (save_roundtrip 59, progression 13400, combat 3727, world 6478, factions 8428, translation 21052, contracts 3107, battle_input 581, coop 637).
 - **Step 41d: swamps** (2026-12-24, save version 81: a new terrain value and *Swamps %* in a world's settings; older worlds have none). The README's *Swamps*.
   - **On the map**: `WorldState._generate_swamps`, after the rivers: from its wettest spot each swamp grows as one body, by water, drowning a little wood; it takes no dice. The slowest land (2.4), causeways under roads, its own ambush chance (40%), hunting, lairs (spiders, boars, the undead) and the three attachments of the bog, which now stand by one.
   - **In battle**: the ground "bog": pools (`BattleGrid.solid`: in nobody's line, behind nobody's back), mud on the web's own rule (`Mechanics.slow_cells`), drowned trees from the map's painted sheets. The lines begin on dry ground, and as many lanes cross it as any field.
@@ -4776,7 +4781,7 @@ enemies, weapons and armor), and an interface of our own (the current one is too
     same line by line at two speeds.
 41. **The world map, made rich** (the owner, 2026-12-22: "We need to actually improve our map A LOT... loads of new tiles for everything... we need swamps, we need forest tiles
     to work well and seamless"). **A plan, its first prompts written**: `docs/world_map_overhaul.md`. Parts: **41a** the first try, five pictures; ~~**41b** the new drawing (a ground under each
-    terrain, pieces of many sizes that overlap)~~ (done 2026-12-24); ~~**41c** the temperate lands~~ (done 2026-12-24); ~~**41d** swamps, a new terrain~~ (done 2026-12-24); ~~**41e** the snow and the desert~~ (done 2026-12-24); **41f** water and ways;
+    terrain, pieces of many sizes that overlap)~~ (done 2026-12-24); ~~**41c** the temperate lands~~ (done 2026-12-24); ~~**41d** swamps, a new terrain~~ (done 2026-12-24); ~~**41e** the snow and the desert~~ (done 2026-12-24); ~~**41f** water and ways~~ (done 2026-12-24, the bridges to paint);
     **41g** settlements, lairs, attachments and tokens.
 42. **What a settlement has: its houses** (the owner, 2026-12-23: "settlements facilities must be randomized... bigger settlements having more facilities and a settlement wealth even
     allowing it to gain more facility slots"). **Drafted** in `docs/facilities.md`: the basics everywhere, fifteen kinds of houses drawn by land, people and wealth, a front page with a tile for each. Parts (a draft):

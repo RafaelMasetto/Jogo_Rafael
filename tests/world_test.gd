@@ -78,7 +78,7 @@ func _ready() -> void:
 func _test_land_painter() -> void:
 	var sheet_size := LandPainter.sheet().get_size()
 	for land in LandPainter.LANDS.size():
-		for name in ["range", "peak", "low", "slope", "stone", "hill", "fir", "fir_small", "broad", "broad_small", "lone", "mark", "small"] + (["fen", "fen_tree", "fen_mark"] if land != WorldState.Region.DESERT else []):
+		for name in ["range", "peak", "low", "slope", "stone", "hill", "fir", "fir_small", "broad", "broad_small", "lone", "mark", "small", "bank", "shallow", "shore_mark", "verge"] + (["fen", "fen_tree", "fen_mark"] if land != WorldState.Region.DESERT else []):
 			var places := LandPainter.part(land, name)
 			_check(not places.is_empty(), "%s has pieces for %s" % [LandPainter.LANDS[land], name])
 			_check(places.all(func(r): return r.size.x > 0 and r.size.y > 0 and r.end.x <= sheet_size.x and r.end.y <= sheet_size.y), "%s: %s lies on the sheet" % [LandPainter.LANDS[land], name])
@@ -103,7 +103,11 @@ func _test_land_painter() -> void:
 			var at := land.feet[i] / LandPainter.T
 			var kind := land.kinds[i]
 			var tile := Vector2i(clampi(int(at.x), 0, w.width - 1), clampi(int(at.y), 0, w.height - 1))
-			if land._way(land.road, at.x, at.y) > 0.05 or land._way(land.river, at.x, at.y) > 0.05 or land._at(land.lake, at.x, at.y) > 0.05:
+			if kind == "shallow":  # step 41f: these stand in the lake, near its shore
+				var deep := land._at(land.lake, at.x, at.y)
+				if deep < 0.05 or deep > 0.6:
+					in_the_way.append(kind)
+			elif land._way(land.road, at.x, at.y) > 0.05 or land._way(land.river, at.x, at.y) > 0.05 or land._at(land.lake, at.x, at.y) > 0.05:
 				in_the_way.append(kind)
 			var high := kind in ["giant", "range", "peak", "furred", "low"]
 			if high or kind == "tree":
@@ -128,6 +132,15 @@ func _test_land_painter() -> void:
 		_check(astray == 0, "%s: %d mountains and trees far from their terrain" % [preset, astray])
 		_check(upon == 0, "%s: %d pieces stand upon a settlement" % [preset, upon])
 		_check(back_to_front, "%s: drawn from the back to the front" % preset)
+		# Step 41f: shores and verges are dressed, and every crossing is left open to the eye.
+		var hidden := 0
+		for i in land.feet.size():
+			if land.kinds[i] in ["bank", "shallow", "shore_mark"]:
+				var c := Vector2i(land.feet[i] / LandPainter.T)
+				hidden += 1 if w.fords.has(c) or w.bridges.has(c) else 0
+		_check(hidden == 0, "%s: %d things of the shore upon a ford or a bridge" % [preset, hidden])
+		for kind in ["bank", "shallow", "verge"]:
+			_check(land.kinds.count(kind) > 5, "%s: %d of %s" % [preset, land.kinds.count(kind), kind])
 		var bare := 0
 		var mountains := 0
 		for y in w.height:

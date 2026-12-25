@@ -2943,6 +2943,10 @@ and the battlefield's ground are PixelLab's, in `assets/world/`.
     and ruins on the open land (only to look at: they are no places). Each region, and the snow and the desert, has its own set.
   - **What must be read stays readable**: no mountain covers a road, a river or a lake, no tree a river or a ford, and settlements, what
     stands around them and lairs have clearings. A road through the woods runs between the trees, half under the crowns before it.
+  - **Along the water** (step 41f): reeds, rushes and boulders on the banks, lilies and stones in the shallows (gone under winter's ice), beaches here and there, now and
+    then a boat drawn up or a torn net; nothing at a ford or a bridge.
+  - **Roads and tracks** (step 41f): a road has two ruts, a village track grass between its own; the South's roads are the old empire's flagstones, where they are not
+    broken. Along them stand milestones, shrines, cairns and wayside crosses, each land's own (only to look at).
   - **Winter** lies on the same pieces: white on whatever faces the sky, the lakes frozen (rivers only in the North, where they can be crossed).
   - **It is drawn once**, off screen, into one picture, and kept while the game is open; again only when the snow line moves or a lair comes or goes. The
     same map always looks the same, and nothing is saved.

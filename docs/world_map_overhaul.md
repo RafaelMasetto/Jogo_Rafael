@@ -65,6 +65,6 @@ Suggested, for the owner to change:
   hills, landmarks, grounds; the Heartlands first. With it the map picks its pieces by **region**, not only by climate.
 - ~~**41d. Swamps**~~ Done 2026-12-24: the terrain, its travel, its battlefield, its pictures.
 - ~~**41e. The snow and the desert** in the game~~ Done 2026-12-24, with 41b. Winter's snow lies on the temperate lands' own pieces (a shader), not on pieces of the North.
-- **41f. Water and ways**: shores with reeds, rocks and beaches, rivers with banks, roads with ruts, milestones and verges, bridges by region.
+- ~~**41f. Water and ways**~~ Done 2026-12-24, but for the bridges, which wait for their two sheets (`world_map_4_prompts.md`): shores with reeds, rocks and beaches, rivers with banks, roads with ruts, milestones and verges, bridges by region.
 - **41g. Every settlement its own** (the owner, 2026-12-24: "each settlement might even feel rather unique"): a base picture of its region or people and round it a handful of parts, picked by its place, the seed, the water, its people, its places and its wealth; four looks of each lair, by its land; a picture for each of the 56 attachments. To paint: `art_source/gemini/world_map_3_prompts.md`, 21 sheets, whose head says how they are composed.
 - **41g. Settlements, lairs, attachments and tokens** in the new hand, each with more than one look; with the attachments' pilot (`map_pilot_prompts.md`).

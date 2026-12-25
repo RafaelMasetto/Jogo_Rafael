@@ -1,6 +1,6 @@
 extends SceneTree
-## Puts the centaurs into the paper dolls (2026-12-23): their bodies and their three moves come from Gemini
-## (art_source/gemini/centaur/frames/<sex>_<idle|gallop|hit>.png, tools/cut_centaur_sheets.py: twelve frames of 120 by 88,
+## Puts the centaurs into the paper dolls (2026-12-23): their bodies and their four moves come from Gemini
+## (art_source/gemini/centaur/frames/<sex>_<idle|gallop|hit|death>.png, tools/cut_centaur_sheets.py: twelve frames of 120 by 88,
 ## the feet on row 80), and **their human half is the human man's or woman's own top half, pixel for pixel**, so what was
 ## painted on the humans from the waist up sits on them as it is: helmets and hoods, hair, and the chest pieces down to
 ## the waist (their skirts would have to fall over a horse's shoulders: stand-ins, "lent" in the manifest, until they are
@@ -12,12 +12,13 @@ extends SceneTree
 ##
 ## It writes, like tools/import_paperdoll.gd and tools/import_animations.gd together:
 ##   assets/units/paperdoll/centaur_<sex>/bare.png and the lent layers, still
-##   assets/units/paperdoll/centaur_<sex>/anim/<idle|walk|hit>/<layer>.png, strips of twelve, and anim/anims.json ("walk"
+##   assets/units/paperdoll/centaur_<sex>/anim/<idle|walk|hit|death>/<layer>.png, strips of twelve, and anim/anims.json ("walk"
 ##     is the gallop)
 ##   their entries in assets/units/paperdoll/manifest.json
 ## What is on the head goes with the head, whole (it is found on each frame). The chest pieces are pulled along with the body
 ## (tools/anim_fit.gd) while the arms hang as they did; where the arms leave the body (POSES: a blow taken, the woman's
-## gallop) the piece's body leans with the back, from the waist to the neck, and each sleeve is laid along its own arm. Run after either of those, then import the new pictures:
+## gallop) the piece's body leans with the back, from the waist to the neck, and each sleeve is laid along its own arm. In the death
+## the whole human half turns over (FALLS, _fall): the trunk lies along its spine, what is on the head turns with it. Run after either of those, then import the new pictures:
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/import_centaurs.gd
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import
 
@@ -32,7 +33,7 @@ const FEET := 80
 ## The middle of what stands on the ground: between the fore and the hind hooves, not under the man.
 const CENTRE := 59
 ## The game's names for their moves, and the seconds a frame.
-const MOVES := {"idle": ["idle", 0.11], "walk": ["gallop", 0.045], "hit": ["hit", 0.035]}
+const MOVES := {"idle": ["idle", 0.11], "walk": ["gallop", 0.045], "hit": ["hit", 0.035], "death": ["death", 0.09]}
 ## Where the human's canvas lies on theirs, the row his waist is on (his canvas), and the columns between which his chest
 ## piece stops there: outside them hang the arms, whose sleeves and gloves go on down.
 const HUMAN := {
@@ -62,6 +63,40 @@ const POSES := {
 		"shield": [[77, 50], [77, 49], [79, 47], [80, 46], [80, 46], [79, 46], [78, 46], [77, 47], [76, 47], [76, 48], [76, 49], [76, 50]],
 	},
 }
+## The fall (2026-12-25), in which the human half turns right over: read off every frame by eye, where the waist and the neck are, the middle of the head and how far
+## it has turned (degrees, clockwise), the shoulder, elbow and hand of each arm. "drop": rows the painted frame is let down, for its folded legs to stay on the ground
+## (the rest is told as painted). "skirt": how far a chest piece's skirt has turned. "withers": where the horse's back ends, by frame, once
+## the waist has sunk beside it: the barding hangs from there.
+const FALLS := {
+	"male": {
+		"drop": [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2],
+		"waist": [[74, 47], [75, 48], [75, 48], [76, 55], [76, 56], [76, 57], [76, 57], [75, 57], [74, 60], [73, 61], [75, 58], [75, 58]],
+		"neck": [[73.5, 35], [71, 34], [77, 38], [78, 44], [80, 46], [79, 48], [84, 50], [84, 51], [85, 55], [85, 57], [86, 57], [86, 57]],
+		"head": [[73, 28, 0], [67, 27, -20], [80.5, 33, 0], [81, 38, 0], [84, 40, 10], [82.5, 42, 5], [88, 45, 15], [88.5, 46.5, 20], [91, 53, 45], [91, 56, 60], [92, 57.5, 80], [92, 57.5, 80]],
+		"skirt": [0, 0, 0, 0, 0, 0, 5, 5, 15, 20, 30, 30],
+		"withers": {6: [76, 54], 7: [75, 54], 8: [74, 53], 9: [73, 53], 10: [75, 52], 11: [75, 52]},
+		"near": [[[67, 36], [64.5, 44], [66, 52]], [[67, 36], [59, 41], [54, 33]], [[70, 38], [68, 45], [78, 42]], [[71, 43], [63, 48], [62, 56]], [[73, 45], [72, 55], [74, 64]],
+			[[72, 46], [72, 56], [74, 65]], [[76, 45], [69, 46], [73, 55]], [[78, 45], [69, 46], [67, 55]], [[80, 50], [72, 47], [65, 54]], [[80, 52], [71, 49], [65, 55]],
+			[[80, 53], [74, 58], [77, 68]], [[80, 53], [74, 58], [77, 68]]],
+		"far": [[[79, 36], [81, 43], [82.5, 50]], [[78, 35], [82, 38], [89, 31]], [[82, 40], [84, 47], [89, 53]], [[84, 46], [86, 52], [92, 58]], [[84, 48], [84, 55], [85, 63]],
+			[[83, 50], [84, 56], [87, 63]], [[86, 53], [88, 59], [95, 65]], [[87, 55], [91, 60], [99, 63]], [[86, 60], [92, 63], [99, 66]], [[84, 62], [90, 65], [98, 68]],
+			[[84, 60], [84, 67], [96, 67]], [[84, 60], [84, 67], [96, 67]]],
+	},
+	"female": {
+		"drop": [0, 0, 0, 0, 0, 0, 0, 5, 6, 6, 6, 6],
+		"waist": [[74, 47], [74, 47], [73, 46], [73, 46], [74, 46], [73, 51], [74, 56], [74, 50], [75, 50], [74, 51], [71, 53], [71, 54]],
+		"neck": [[73, 36], [71, 37], [69, 35], [68, 36], [69, 35], [72, 39], [76, 42], [75, 38], [78, 39], [80, 43], [82, 54], [81, 55]],
+		"head": [[72.5, 28.5, 0], [63.5, 31, -10], [62, 29, -10], [59.5, 31, -10], [62.5, 28.5, -20], [70.5, 32, 0], [76, 36, 0], [76, 31, 0], [82, 35, 10], [85, 41, 15], [89, 54, 60], [88, 58, 70]],
+		"skirt": [0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 15, 15],
+		"withers": {10: [73, 47], 11: [73, 47]},
+		"near": [[[67, 37], [65, 45], [66.5, 52.5]], [[67, 39], [58, 44], [60, 52]], [[65, 38], [57, 41], [46, 40]], [[64, 38], [55, 40], [44, 42]], [[64, 37], [58, 43], [58, 52]],
+			[[67, 41], [62, 48], [67, 56]], [[71, 43], [63, 49], [61, 58]], [[69, 40], [64, 46], [64, 53]], [[71, 40], [64, 46], [64, 53]], [[73, 43], [67, 49], [67, 58]],
+			[[78, 52], [78, 61], [87, 67]], [[77, 54], [77, 64], [89, 67]]],
+		"far": [[[78, 38], [79.5, 44.5], [80.5, 50.5]], [[77, 35], [83, 38], [88, 42]], [[76, 35], [79, 36], [87, 29]], [[75, 34], [81, 35], [89, 37]], [[77, 36], [82, 39], [87, 41]],
+			[[77, 46], [80, 49], [85, 52]], [[80, 50], [83, 54], [88, 58]], [[79, 46], [81, 49], [84, 53]], [[80, 48], [81, 51], [84, 56]], [[84, 47], [85, 55], [92, 63]],
+			[[84, 59], [88, 62], [97, 64]], [[84, 60], [93, 62], [101, 64]]],
+	},
+}
 ## The arms at rest, on the centaur's canvas: shoulder, elbow, hand.
 const ARMS := {
 	"male": {"near": [Vector2(67, 36), Vector2(64.5, 44), Vector2(66, 52)], "far": [Vector2(79, 36), Vector2(81, 43), Vector2(82.5, 50)]},
@@ -75,6 +110,9 @@ const HEAD := Rect2i(33, 14, 13, 13)
 
 ## With `-- --only=top-chainmail,top-gambeson`: just these layers are fitted and written again, in seconds.
 var _only: PackedStringArray = []
+## With `-- --sex=male --moves=death`: just that one's moves are written again, and nothing but their strips and their lines in anims.json: the two can run side by side.
+var _sex := ""
+var _moves: PackedStringArray = []
 
 
 func _init() -> void:
@@ -83,12 +121,21 @@ func _init() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--only="):
 			_only = arg.trim_prefix("--only=").split(",")
+		elif arg.begins_with("--sex="):
+			_sex = arg.trim_prefix("--sex=")
+		elif arg.begins_with("--moves="):
+			_moves = arg.trim_prefix("--moves=").split(",")
 	for sex in HUMAN:
+		if _sex != "" and sex != _sex:
+			continue
 		var info := _import(str(sex), manifest["sets"]["human_" + sex])
 		if info.is_empty():
 			quit(1)
 			return
 		manifest["sets"]["centaur_" + sex] = info
+	if not _moves.is_empty():
+		quit(0)
+		return
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(_whole(manifest), "\t", false) + "\n")
 	quit(0)
@@ -121,7 +168,12 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 			return {}
 		var list: Array = []
 		for i in strip.get_width() / CANVAS.x:
-			list.append(strip.get_region(Rect2i(i * CANVAS.x, 0, CANVAS.x, CANVAS.y)))
+			var img := strip.get_region(Rect2i(i * CANVAS.x, 0, CANVAS.x, CANVAS.y))
+			if move == "death" and int(FALLS[sex]["drop"][i]) > 0:
+				var low := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+				low.blit_rect(img, Rect2i(Vector2i.ZERO, CANVAS), Vector2i(0, int(FALLS[sex]["drop"][i])))
+				img = low
+			list.append(img)
 		moves[move] = list
 	var rest: Image = moves["idle"][0]
 	rest.save_png(dir.path_join("bare.png"))
@@ -163,8 +215,17 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 	var fit = AnimFit.new(rest)
 	var head := Rect2i(HEAD.position + at, HEAD.size)
 	var anims := {}
+	var list_path := dir.path_join("anim/anims.json")
+	if not _moves.is_empty() and FileAccess.file_exists(list_path):
+		anims = _whole(JSON.parse_string(FileAccess.get_file_as_string(list_path)))
 	for move in moves:
+		if not _moves.is_empty() and not _moves.has(move):
+			continue
 		var frames: Array = moves[move]
+		if move == "death":
+			anims[move] = _fall(sex, frames, layers, skirts, bardings, horse, dir.path_join("anim/death"))
+			print("%s death: %d frames, %d layers" % [set_id, frames.size(), layers.size() + bardings.size()])
+			continue
 		var out := dir.path_join("anim").path_join(move)
 		DirAccess.make_dir_recursive_absolute(out)
 		var fields: Array = []
@@ -213,10 +274,123 @@ func _import(sex: String, human: Dictionary) -> Dictionary:
 			_strip(moved).save_png(out.path_join(layer + ".png"))
 		anims[move] = {"frames": frames.size(), "time": MOVES[move][1], "hands": frame_hands}
 		print("%s %s: %d frames, %d layers, the head moves %s" % [set_id, move, frames.size(), layers.size() + bardings.size(), heads])
-	var file := FileAccess.open(dir.path_join("anim/anims.json"), FileAccess.WRITE)
+	var file := FileAccess.open(list_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(anims, "\t", false) + "\n")
 	return {"canvas": [CANVAS.x, CANVAS.y], "center_x": CENTRE, "top": rest.get_used_rect().position.y, "feet": FEET, "bust_x": 66,
 		"hands": [[hands[0].x, hands[0].y], [hands[1].x, hands[1].y]], "hair": human["hair"], "items": {}, "lent": lent}
+
+
+## The fall: every layer on every frame of it, as FALLS tells them. What they held is dropped, as with everybody who falls ("drops").
+func _fall(sex: String, frames: Array, layers: Dictionary, skirts: Dictionary, bardings: Dictionary, horse, out: String) -> Dictionary:
+	DirAccess.make_dir_recursive_absolute(out)
+	var at: Vector2i = HUMAN[sex]["at"]
+	var rest_waist := Vector2(FALLS[sex]["waist"][0][0], int(HUMAN[sex]["waist"]) + at.y)
+	var poses: Array = range(frames.size()).map(func(i): return _pose(sex, i))
+	_strip(frames).save_png(out.path_join("bare.png"))
+	var rumps: Array = horse.rumps(frames, false)
+	for layer in bardings:
+		_strip(range(frames.size()).map(func(i): return horse.lay(bardings[layer], frames[i], Vector2i((poses[i]["withers"] - rest_waist).round()), rumps[i]))).save_png(out.path_join(layer + ".png"))
+	for layer in layers:
+		var laid: Array = []
+		for i in frames.size():
+			var pose: Dictionary = poses[i]
+			if not str(layer).begins_with("top"):
+				laid.append(_turned(layers[layer], poses[0]["head"], pose["head"], pose["turn"]))
+				continue
+			var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+			if skirts.has(layer):
+				img = _skirt(_turned(skirts[layer], rest_waist, rest_waist, pose["skirt"]), frames[i], sex, Vector2i.ZERO, Vector2i((pose["waist"] - rest_waist).round()), pose["near"][2], pose["near"][1], pose["near"][0])
+			_dress_fallen(img, _above_waist(layers[layer], sex) if skirts.has(layer) else layers[layer], frames[i], sex, pose, rest_waist)
+			laid.append(img)
+		_strip(laid).save_png(out.path_join(layer + ".png"))
+	return {"frames": frames.size(), "time": MOVES["death"][1], "drops": true,
+		"hands": poses.map(func(p): return [[roundi(p["near"][2].x), roundi(p["near"][2].y)], [roundi(p["far"][2].x), roundi(p["far"][2].y)]])}
+
+
+## A frame of FALLS in points, let down with the frame.
+func _pose(sex: String, i: int) -> Dictionary:
+	var told: Dictionary = FALLS[sex]
+	var down := Vector2(0, told["drop"][i])
+	var point := func(p): return Vector2(p[0], p[1]) + down
+	return {"withers": point.call(told["withers"].get(i, told["waist"][i])), "waist": point.call(told["waist"][i]), "neck": point.call(told["neck"][i]), "head": point.call(told["head"][i]), "turn": float(told["head"][i][2]),
+		"skirt": float(told["skirt"][i]), "near": told["near"][i].map(point), "far": told["far"][i].map(point)}
+
+
+## A layer moved so that "from" lands on "to", and turned about it by "degrees": nine points of each pixel vote for its colour. A small turn is none: its pixels stay whole.
+func _turned(layer: Image, from: Vector2, to: Vector2, degrees: float) -> Image:
+	var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+	if absf(degrees) <= 10.0:
+		img.blend_rect(layer, Rect2i(Vector2i.ZERO, CANVAS), Vector2i((to - from).round()))
+		return img
+	for y in CANVAS.y:
+		for x in CANVAS.x:
+			var votes := {}
+			for k in 9:
+				var p := Vector2(x + (k % 3 - 1) / 3.0, y + (k / 3 - 1) / 3.0) - to
+				var q := Vector2i((p.rotated(-deg_to_rad(degrees)) + from).round())
+				var c := layer.get_pixelv(q) if Rect2i(Vector2i.ZERO, CANVAS).has_point(q) else Color(0, 0, 0, 0)
+				c = c if c.a > 0.5 else Color(0, 0, 0, 0)
+				votes[c] = int(votes.get(c, 0)) + 1
+			var best := Color(0, 0, 0, 0)
+			for c in votes:
+				if votes[c] > int(votes.get(best, 0)):
+					best = c
+			img.set_pixel(x, y, best)
+	return img
+
+
+## A chest piece (to the waist, sleeves and all) on a body that has turned: its trunk lies along the line from the waist to the neck, what is left bare of the body there
+## takes the nearest of its colours, and each sleeve goes along its arm.
+func _dress_fallen(img: Image, piece: Image, frame: Image, sex: String, pose: Dictionary, rest_waist: Vector2) -> void:
+	var info: Dictionary = HUMAN[sex]
+	var at: Vector2i = info["at"]
+	var tall: float = rest_waist.y - (NECK + at.y)
+	var waist: Vector2 = pose["waist"]
+	var spine: Vector2 = pose["neck"] - waist
+	var up := spine.normalized()
+	var across := Vector2(-up.y, up.x)
+	var left := int(info["torso"][0]) + at.x - 1
+	var right := int(info["torso"][1]) + at.x + 1
+	var bare: Array = []
+	for y in CANVAS.y:
+		for x in CANVAS.x:
+			var p := Vector2(x, y)
+			var along := (p - waist).dot(up) / spine.length()
+			var side := (p - waist).dot(across)
+			if along < -0.6 or along > 1.3 or absf(side) > 9.0 or p.distance_to(pose["head"]) < 5.6 or not _near_body(frame, x, y):
+				continue
+			var q := Vector2i(roundi(rest_waist.x + side), roundi(rest_waist.y - along * tall))
+			var c := piece.get_pixelv(q) if along >= 0.0 and q.x >= left and q.x <= right else Color(0, 0, 0, 0)
+			if c.a > 0.5:
+				img.set_pixel(x, y, c)
+			elif along < 1.0 and frame.get_pixel(x, y).a > 0.5 and img.get_pixel(x, y).a < 0.5:
+				bare.append(Vector2i(x, y))
+	var from := img.duplicate() as Image
+	for p in bare:
+		var here := frame.get_pixelv(p)
+		var shirt := here.r > 0.25 and maxf(here.r, maxf(here.g, here.b)) - minf(here.r, minf(here.g, here.b)) < 0.05
+		if not (shirt or _is_skin(frame, p)) or _down(Vector2(p), pose["near"], 3.2) >= 0.0 or _down(Vector2(p), pose["far"], 3.2) >= 0.0:
+			continue
+		var c := _nearest(from, p)
+		if c.a > 0.5:
+			img.set_pixelv(p, c)
+	var face := Rect2i(Vector2i((pose["head"] - Vector2(5, 5)).round()), Vector2i(11, 11))
+	for side in ["far", "near"]:
+		_sleeve(img, piece, frame, ARMS[sex][side], pose[side], side == "near", at, face, true)
+
+
+## The nearest colour of a piece within five pixels, its dark lines left out.
+func _nearest(img: Image, p: Vector2i) -> Color:
+	var least := INF
+	var best := Color(0, 0, 0, 0)
+	for y in range(maxi(0, p.y - 5), mini(CANVAS.y, p.y + 6)):
+		for x in range(maxi(0, p.x - 5), mini(CANVAS.x, p.x + 6)):
+			var c := img.get_pixel(x, y)
+			var gap := Vector2(p).distance_squared_to(Vector2(x, y))
+			if c.a > 0.5 and c.get_luminance() > 0.24 and gap < least:
+				least = gap
+				best = c
+	return best
 
 
 ## A chest piece without what hangs below the waist: between the arms it ends in a short ragged hem.
@@ -337,15 +511,7 @@ func _cover_shirt(img: Image, frame: Image, waist: int) -> void:
 				bare.append(Vector2i(x, y))
 	var from := img.duplicate() as Image
 	for p in bare:
-		var least := INF
-		var best := Color(0, 0, 0, 0)
-		for y in range(maxi(0, p.y - 5), mini(CANVAS.y, p.y + 6)):
-			for x in range(maxi(0, p.x - 5), mini(CANVAS.x, p.x + 6)):
-				var c := from.get_pixel(x, y)
-				var gap := Vector2(p).distance_squared_to(Vector2(x, y))
-				if c.a > 0.5 and c.get_luminance() > 0.24 and gap < least:
-					least = gap
-					best = c
+		var best := _nearest(from, p)
 		if best.a > 0.5:
 			img.set_pixelv(p, best)
 
@@ -368,9 +534,9 @@ func _waist_move(fld: Array, sex: String) -> Vector2i:
 
 ## A painted skirt on a frame: moved with the waist, whole, no farther out than a pixel from the body, and behind the near arm, whose
 ## skin and outline stay as the frame has them.
-func _skirt(skirt: Image, frame: Image, sex: String, head: Vector2i, waist: Vector2i, hand: Vector2, elbow: Vector2) -> Image:
+func _skirt(skirt: Image, frame: Image, sex: String, head: Vector2i, waist: Vector2i, hand: Vector2, elbow: Vector2, fallen := Vector2.INF) -> Image:
 	var rest: Array = ARMS[sex]["near"]
-	var shoulder: Vector2 = rest[0] + Vector2(head)
+	var shoulder: Vector2 = rest[0] + Vector2(head) if fallen == Vector2.INF else fallen
 	var arm := [shoulder, elbow if elbow != Vector2.INF else _elbow(frame, shoulder, hand), hand]
 	var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
 	for y in CANVAS.y:

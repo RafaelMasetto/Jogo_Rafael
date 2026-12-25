@@ -92,7 +92,7 @@ buys the spiked ones, they should hold a push once a turn.
   the spiked shoes (then they should hold one push a turn), whether plate is ever worth a tile, whether a company without a centaur minds a trapper in the stock one time in five.
 - ~~**45b, the prompts**: the six pictures and the icons' sheet, into the paint queue~~ (done 2026-12-24).
 - ~~**45c, on the figure**: cut, fitted to the moves, drawn under the chest~~ (done 2026-12-24). All six pictures came right at the first try, on the grid. As built (`tools/lay_barding.gd`): on each frame the line of the horse's back is held against the one at rest, and the piece goes with it, stretched from the rump to the waist; the near arm passes before it, and
-  the hole it left in the painting is filled with the piece's own stuff. **Not yet**: the death, which the centaurs have painted but the game does not play yet; when `import_centaurs.gd` learns it, the barding has to be laid along it too, and there the horse goes down, so the line of the back may not be enough.
+  the hole it left in the painting is filled with the piece's own stuff. **The death too** (2026-12-25): the line of the back was enough, but for where it ends: the waist sinks beside the horse once he lies down, and the barding hangs from the withers instead (`FALLS`, `"withers"`).
 
 ## Notes for 45a
 

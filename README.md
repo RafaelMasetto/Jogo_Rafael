@@ -2560,8 +2560,9 @@ tools/coop_check.ps1          whether battles come out the same on two PCs (step
 tools/net_try.ps1             two games on this PC playing one company together (step 40d), and all that can go wrong; -Shots for pictures
 tools/window_shots.ps1        screenshots every window at every screen shape, in both languages
 tools/clean_centaur_still.py  reads a centaur's still from Gemini back onto its 72 by 72 grid and lays the human half back (Python)
-tools/import_centaurs.gd      puts the centaurs' bodies, their three moves and their gear (helmets and hair lent by the humans, chest pieces and bardings painted for them) into the paper dolls;
-                              -- --only=top-chainmail,top-gambeson fits just those layers again
+tools/import_centaurs.gd      puts the centaurs' bodies, their four moves and their gear (helmets and hair lent by the humans, chest pieces and bardings painted for them) into the paper dolls;
+                              -- --only=top-chainmail,top-gambeson fits just those layers again; --sex=male --moves=death just that one's
+                              move, every layer of it (the two can run side by side)
 tools/lay_barding.gd         how a barding lies on the horse in every frame of its moves (step 45c); used by import_centaurs.gd
 tools/cut_centaur_gear.py     cuts the gear painted over the centaurs' two mannequins into a layer for the man and one for the woman (Python)
 tools/cut_centaur_sheets.py  cuts the centaurs' sheets (4 by 3, twelve frames of one move) into frames of true pixels, with a moving preview (Python)
@@ -2773,8 +2774,8 @@ for every unit animated or not: a blow winds up (a step back, leaning away), lun
 follows through a little past and settles back; the fallen stagger, topple ever faster onto their back, bounce once
 and stay where they fell for the rest of the battle, darkened, under the living, with a pool of blood (not the
 undead, nor the wagon), and no ring or bars. Every paper-doll set
-is animated (idle 4 frames, walk 8, hit 7; **the centaurs** 12 each: they breathe, gallop and flinch, and until their own death is painted
-their legs give and they lie on their bellies, as they do asleep); a code-drawn figure (a people with no art yet) is not,
+is animated (idle 4 frames, walk 8, hit 7; **the centaurs** 12 each: they breathe, gallop, flinch and fall (2026-12-25): the man goes down over his
+knees onto his side, the woman folds her legs and sinks forward; asleep they lie on their bellies); a code-drawn figure (a people with no art yet) is not,
 and every beast look (idle 6, a run for the walk 6, hit 6, a bite 6 and a death 4: painted in Gemini as sheets of 30 frames (the gold ant in 12-frame clips at half the time a frame, from two sheets),
 the look's still being the sheet's first frame, cut by `tools/cut_beast_sheet.gd`; PixelLab's first animations of the grey
 and black wolves and the warg are replaced). A figure with an **attack** clip plays it instead of the lunge (the blow lands on its middle

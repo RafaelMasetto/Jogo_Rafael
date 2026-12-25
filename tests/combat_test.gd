@@ -4074,6 +4074,18 @@ func _test_attack_and_fall() -> void:
 	_check(dire.anim == "death" and is_zero_approx(dire.sprite.rotation), "a dire wolf dies with its own clip, not toppled over")
 	dire._process(5.0)
 	_check(dire.anim == "death" and dire.sprite.frame == dire.sprite.hframes - 1, "... and lies on its last frame")
+	# 2026-12-25: so do the centaurs, killed in their sleep too: nothing of the picture stays folded away.
+	var runner := BattleUnit.new()
+	b.add_child(runner)
+	runner.setup(Combatant.create("spearman", RandomNumberGenerator.new(), true, "centaur"), GameData.TEAM_ENEMY, Vector2i(7, 5), Vector2.ZERO)
+	runner.set_asleep(true)
+	_check(runner.horse_bodied() and runner.sprite.region_enabled, "a centaur asleep lies on his belly")
+	runner.data.hp = 0
+	runner.play_death()
+	_check(runner.anim == "death" and is_zero_approx(runner.sprite.rotation) and not runner.sprite.region_enabled, "killed in his sleep he falls with his own clip, the whole picture of it")
+	runner._process(5.0)
+	_check(runner.sprite.hframes == 12 and runner.sprite.frame == 11, "... and lies on its last frame")
+	runner.free()
 	var spitter := _add_unit(b, "spitting_spider", GameData.TEAM_ENEMY, Vector2i(7, 3))
 	spitter.play_shot()
 	_check(spitter.anim == "attack", "a spitting spider rears up to spit before the glob flies")

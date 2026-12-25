@@ -720,11 +720,9 @@ func play_anim(anim_name: String) -> bool:
 	return true
 
 
-## A centaur does not topple like a man: his horse's legs give, and he lies on his belly where he stood (2026-12-23, until his
-## own death is painted). How far down he is, 0 to 1: the legs fold away from the foot of the picture.
+## A centaur asleep does not lie as a man does: he is on his belly where he stood. How far down he is, 0 to 1: the legs fold away
+## from the foot of the picture. (His death is painted, 2026-12-25: play_death().)
 const FOLDED_LEGS := 20
-## The frame of the blow taken in which he is bent the lowest: he lies dead like that.
-const SLUMPED := 8
 var _down := 0.0
 
 
@@ -1231,7 +1229,8 @@ func play_death() -> void:
 	_blood = 0.0
 	queue_redraw()
 	pose = ""  # step 27: the dead hold no stance
-	# Step 23d: a figure with a death of its own (the dire wolf) plays it and lies on its last frame, not toppled.
+	_down = 0.0  # a centaur killed in his sleep: the fall is painted whole
+	# Step 23d: a figure with a death of its own (the dire wolf, the centaurs) plays it and lies on its last frame, not toppled.
 	if play_anim("death"):
 		sprite.position = _rest()
 		sprite.rotation = 0.0
@@ -1242,17 +1241,6 @@ func play_death() -> void:
 		if bleeds():
 			lie.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
 		await lie.finished
-		return
-	if horse_bodied():
-		play_anim("hit")
-		sprite.position = _rest()
-		var sink := create_tween()
-		sink.tween_property(sprite, "frame", mini(SLUMPED, sprite.hframes - 1), FALL_TIME)
-		sink.parallel().tween_method(_set_down, _down, 1.0, FALL_TIME * 0.6).set_delay(FALL_TIME * 0.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-		sink.tween_property(sprite, "modulate", CORPSE_TINT, 0.5)
-		if bleeds():
-			sink.parallel().tween_method(_set_blood, 0.0, 1.0, 0.9)
-		await sink.finished
 		return
 	if anim != "":
 		play_anim("idle")  # falls from the standing pose, not from the middle of a recoil

@@ -263,8 +263,9 @@ static func animations(c: Combatant) -> Dictionary:
 			var img := _figure(c, set_id, info, anim, i)
 			var h: Array = anims[anim]["hands"][i]
 			var hands := [Vector2i(int(h[0][0]), int(h[0][1])), Vector2i(int(h[1][0]), int(h[1][1]))]
-			var held_here := _held(c, set_id, info, hands)
-			img.blend_rect(held_here, Rect2i(Vector2i.ZERO, held_here.get_size()), Vector2i.ZERO)
+			if not bool(anims[anim].get("drops", false)):  # (a centaur's death: the fallen let go of what they held, as in _action_frames())
+				var held_here := _held(c, set_id, info, hands)
+				img.blend_rect(held_here, Rect2i(Vector2i.ZERO, held_here.get_size()), Vector2i.ZERO)
 			used = used.merge(img.get_used_rect())
 			frames.append(img)
 		anim_images[anim] = frames

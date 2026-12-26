@@ -1328,28 +1328,39 @@ func _draw_bridges() -> void:
 			_draw_bridge(center - Vector2(16, 0), center + Vector2(16, 0))
 
 
-## A bridge from bank point "from" to bank point "to".
+## The bridges' sheets (step 41f, painted 2026-12-26): a row a land, a column for each way its deck runs.
+const BRIDGES := {"heartlands": ["bridges_a", 0], "west": ["bridges_a", 1], "east": ["bridges_a", 2], "north": ["bridges_b", 0], "south": ["bridges_b", 1], "desert": ["bridges_b", 2]}
+## Those four ways, as the pictures lie: level, rising, straight up, falling; and how far along it the next one is laid where the crossing is long.
+const BRIDGE_WAYS := [Vector2(1, 0), Vector2(0.894, -0.447), Vector2(0, 1), Vector2(0.894, 0.447)]
+const BRIDGE_STEPS := [50.0, 46.0, 44.0, 46.0]
+
+
+## Which of the four ways is nearest to a road's.
+static func bridge_way(dir: Vector2) -> int:
+	var best := 0
+	for k in BRIDGE_WAYS.size():
+		if absf(dir.normalized().dot(BRIDGE_WAYS[k])) > absf(dir.normalized().dot(BRIDGE_WAYS[best])):
+			best = k
+	return best
+
+
+static func bridge_place(land: String, way: int) -> Rect2:
+	var row: Array = BRIDGES[land]
+	return LandPainter.places(row[0])[int(row[1]) * 4 + way]
+
+
+## A bridge from bank point "from" to bank point "to": the land's own, the one that lies nearest the road's way, never turned; end to end where one is too short.
 func _draw_bridge(from: Vector2, to: Vector2) -> void:
-	var dir := _upright((to - from).normalized() if from != to else Vector2.RIGHT)
 	var center := (from + to) / 2.0
-	var picture := WorldArt.icon("bridge")
-	terrain_layer.draw_set_transform(center, dir.angle(), Vector2.ONE)
-	if picture == null:
-		terrain_layer.draw_rect(Rect2(-14, -7, 28, 14), Color("45372b"))
-		for k in 6:  # planks
-			terrain_layer.draw_rect(Rect2(-12 + k * 4, -5, 3, 10), Color("765f45"))
-		terrain_layer.draw_rect(Rect2(-14, -8, 28, 2), Color("2f261f"))  # rails
-		terrain_layer.draw_rect(Rect2(-14, 6, 28, 2), Color("2f261f"))
-	else:
-		var size := picture.get_size()
-		# Bank to bank, less a little on each bank; at least one span.
-		var length := maxf(from.distance_to(to) - 16.0, size.x)
-		var spans := ceili(length / size.x)
-		var step := (length - size.x) / maxf(spans - 1, 1)
-		for k in spans:
-			var x := -length / 2.0 + k * step
-			terrain_layer.draw_texture(picture, Vector2(roundf(x), -size.y / 2.0))
-	terrain_layer.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var way := bridge_way(to - from if from != to else Vector2.RIGHT)
+	var at := bridge_place(SettlementArt.land_of(world, world.world_to_cell(center)), way)
+	var spans := maxi(1, roundi((from.distance_to(to) - 16.0) / BRIDGE_STEPS[way]))
+	var along: Vector2 = BRIDGE_WAYS[way]
+	if along.y < 0.0:
+		along = -along  # the farther one first, so that the nearer lies over it
+	for k in spans:
+		var middle: Vector2 = center + along * BRIDGE_STEPS[way] * (k - (spans - 1) / 2.0)
+		terrain_layer.draw_texture_rect_region(LandPainter.sheet(), Rect2((middle - at.size / 2.0).round(), at.size), at)
 
 
 ## The angle of the stones in ford.png: they run from its lower left to its upper right.

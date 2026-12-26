@@ -45,7 +45,7 @@ SHEETS = {
 STANDING = {"settle_heartlands": (3, 3, 1), "settle_north": (3, 3, 1), "settle_west": (3, 3, 1), "settle_east": (3, 3, 1), "settle_south": (3, 3, 1), "settle_desert": (3, 3, 1),
             "settle_peoples": (4, 4, 1), "cities_a": (2, 2, 1), "cities_b": (2, 2, 1), "cities_c": (2, 2, 1),
             "parts_heartlands": (5, 5, 2), "parts_north": (5, 5, 2), "parts_west": (5, 5, 2), "parts_east": (5, 5, 2), "parts_south": (5, 5, 2), "parts_desert": (5, 5, 2),
-            "lairs_a": (4, 4, 1), "lairs_b": (4, 4, 1), "attachments_a": (3, 3, 2), "attach_regions": (4, 4, 2), "attach_dwarf_elf": (4, 4, 2), "attach_winged_centaur": (4, 4, 2)}
+            "lairs_a": (4, 4, 1), "lairs_b": (4, 4, 1), "lairs_c": (2, 2, 1), "bridges_a": (4, 3, 1), "bridges_b": (4, 3, 1), "attachments_a": (3, 3, 2), "attach_regions": (4, 4, 2), "attach_dwarf_elf": (4, 4, 2), "attach_winged_centaur": (4, 4, 2)}
 
 # How much of a part's foot breaks up into the ground.
 MELT = {"giant": 0.34, "range": 0.34, "peak": 0.34, "furred": 0.22, "low": 0.34, "slope": 0.5, "stone": 0.2, "hill": 0.75, "mark": 0.05, "small": 0.05, "field": 0.12, "shore": 0.05, "bank": 0.05, "shallow": 0.0, "shore_mark": 0.0, "verge": 0.05, "fen": 0.08, "fen_tree": 0.0, "fen_mark": 0.05}

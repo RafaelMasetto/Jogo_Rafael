@@ -42,8 +42,10 @@ const WITH := {"smith": ["weaponsmith", "armourer"], "church": ["church"], "hall
 const LAIR_ROWS := ["bandit_camp", "orc_warcamp", "goblin_den", "undead_barrow", "wolf_den", "spider_nest", "boar_wallow", "ant_hill"]
 ## Which of a kind's two stands in a swamp: the sunken chapel, the web in the dead tree, the wallow.
 const LAIR_IN_BOG := {"undead_barrow": 1, "spider_nest": 0, "boar_wallow": 0}
-## Step 41i: a kind with no pictures of its own yet stands in another's (the bronze birds roost on the sunken chapel, until lairs_c is painted).
-const LAIR_BORROWS := {"bronze_roost": "undead_barrow", "mill_pond": "boar_wallow"}
+## Step 41i: a kind with no pictures of its own yet stands in another's (the mill-pond in the wallow).
+const LAIR_BORROWS := {"mill_pond": "boar_wallow"}
+## A kind with a sheet of its own, one row: two in temperate land, one in the snow, one in the desert.
+const LAIR_SHEETS := {"bronze_roost": "lairs_c"}
 
 ## The attachments' sheets, in the order they are painted. One with no picture of its own yet shows its ware's ordinary one (attachments_a).
 const ATTACHMENTS := {
@@ -155,6 +157,8 @@ static func lair_place(w: WorldState, lair: Lair) -> Rect2:
 		_:
 			if w.terrain_at(lair.cell) == WorldState.Terrain.SWAMP and LAIR_IN_BOG.has(kind):
 				col = LAIR_IN_BOG[kind]
+	if LAIR_SHEETS.has(kind):
+		return LandPainter.places(LAIR_SHEETS[kind])[col]
 	return LandPainter.places("lairs_a" if row < 4 else "lairs_b")[row % 4 * 4 + col]
 
 
@@ -162,7 +166,8 @@ static func lair_place(w: WorldState, lair: Lair) -> Rect2:
 static func lair_picture(w: WorldState, kind: String, lair: Lair = null) -> Texture2D:
 	kind = LAIR_BORROWS.get(kind, kind)
 	var row := maxi(0, LAIR_ROWS.find(kind))
-	var at := lair_place(w, lair) if lair != null else LandPainter.places("lairs_a" if row < 4 else "lairs_b")[row % 4 * 4] as Rect2
+	var first: Rect2 = LandPainter.places(LAIR_SHEETS[kind])[0] if LAIR_SHEETS.has(kind) else LandPainter.places("lairs_a" if row < 4 else "lairs_b")[row % 4 * 4]
+	var at := lair_place(w, lair) if lair != null else first
 	return ImageTexture.create_from_image(piece(at))
 
 

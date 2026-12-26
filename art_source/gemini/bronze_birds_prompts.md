@@ -266,6 +266,20 @@ The owner: three kinds at least in every group, and looks as well. **The bronze 
 >
 > It must not look like: one bird painted three times; ostriches or turkeys; statues on a plinth; dragons; a treasure; anything about to fly.
 
+### Old brass again, by herself
+
+(Painted 2026-12-26 with the other two, who are right and in the game; she came out with four legs and a lizard's tail, so she could not fight as they do.)
+
+<!-- paint: art_source/gemini/beasts/old_bronze_gold_design.png | attach: art_source/gemini/beasts/old_bronze_design.jpeg | prefix: Create an image, 16:9. | note: the golden old one again: a BIRD on two legs, with a fan of tail feathers. Count the legs: two -->
+> One single picture of the creature described below, big, in the middle of a flat pure white background (#FFFFFF) and nothing else: no ground, no shadow, no text. Crisp pixel art exactly as in the attached picture: the same big square pixels, the same thick near-black outline unbroken all round, the same few flat shades with hard edges, the light from the upper left; seen exactly from the side, facing right.
+>
+> The attached picture shows **the old bronze: a huge bird, a hunched mound of metal scales on two thick legs, two wings like slabs folded at its sides, a neck like a python, and behind a short broad fan of stiff metal tail feathers**. Paint another of the same kind, **built exactly so: standing upright on its TWO bird's legs, both seen whole, the feet flat on the ground a stride apart, with three thick toes in front and one behind; two folded wings; the same fan of straight, blade-shaped tail feathers reaching down to the ground behind it**. The same size, the same stance, so that the two fight alike; but nobody may take one for the other.
+>
+> This is **old brass, the one people brought gifts to**, the broadest of them all and the best fed: the breast thrust out like a mayor's, the neck held high and straight. Its scales are **rubbed smooth and bright yellow on the breast and the shoulders by a hundred years of hands**, and everywhere else a warm dull brown, dark in the seams. On the head **a double crown of long quills, all of them whole, spread like the rays of a rising sun**; the beak long, heavy, unbroken, polished pale at the tip; both eyes clear, brown and quite pleased with what they see.
+> **Round the foot of its neck hangs a tangle of old offerings: three strings of red, green and blue beads, two cow bells, a horseshoe and a child's shoe** on a lace. One tail feather has a ribbon tied to it, faded pink, in a bow.
+>
+> It must not look like: a dragon, a griffin, a lizard or anything on four legs; anything with a tail that bends, curls or tapers; an ostrich, a turkey or a peacock; a statue on a plinth; a heap of treasure; the attached bird painted yellow; anything sitting, or about to fly.
+
 ## 11. The shrike's other looks
 
 <!-- paint: art_source/gemini/beasts/bronze_shrike_looks.png | attach: art_source/gemini/beasts/bronze_shrike_design.jpeg | prefix: Create an image, 16:9. | note: two more shrikes, side by side, in a dive -->

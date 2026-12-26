@@ -2387,7 +2387,7 @@ assets/units/weapons/         the weapons the figures hold (one PNG each, from P
 assets/units/beasts/          wolves, wargs, dire wolves, giant and spitting spiders, boars and the cargo wagon (one PNG per look,
                               from PixelLab; tools/import_beasts.gd); the animated
                               looks' strips of frames in anim/<look>/; the five breeds (43b) are stills until painted: a design picture is
-                              shrunk to one by tools/still_from_design.py; tools/clean_specks.py tidies cut frames
+                              shrunk to one by tools/still_from_design.py (a row of looks: tools/split_looks.py); tools/clean_specks.py tidies cut frames
 assets/world/map/             the world map's land (step 41b): pieces.png and .json, grounds.png, all from tools/cut_world_map.py
 shaders/                      the world map's ground, what stands on it, and the light they share (step 41b)
 assets/world/                 art from PixelLab: the battle's ground tilesets, icons;
@@ -2990,10 +2990,10 @@ and the battlefield's ground are PixelLab's, in `assets/world/`.
     lands, one in snow, one in the desert; a sunken chapel, a webbed tree or a wallow in a swamp.
   - **Not painted yet**: the West's, the East's and the Desert's parts, the cities of the West and the East (a town of theirs stands in), the attachments of the peoples. Once
     a sheet is in: `python tools/cut_world_map.py`, then `--import`; nothing else.
-- **Bridges and fords**: `bridge.png` and `ford.png` (Pixel Engine, 2026-12-13, snapped to the palette; the code drawing
-  without them). A bridge is laid once for each place a road or track crosses the river, from the bank cell before
-  it to the bank cell after it, turned along the road and never upside down; a long crossing gets several spans in
-  a line, with their posts between them. A track sharing a crossing with a road adds no second bridge. A ford's
+- **Bridges and fords**: each land has a bridge of its own (`world_map/bridges_a` and `_b`, painted 2026-12-26), drawn for the four ways a road can run;
+  `WorldMap._draw_bridge` takes the one nearest the road's way (`bridge_way`) and never turns it. `bridge.png`, the one plank bridge there was, is no longer drawn; `ford.png` is Pixel Engine's.
+  A bridge is laid once for each place a road or track crosses the river, from the bank cell before
+  it to the bank cell after it; a long crossing gets several, end to end. A track sharing a crossing with a road adds no second bridge. A ford's
   stepping stones lie square across the river's flow.
 - **Tokens**: `token_company.png` and `token_<faction>.png` (`bandits`, `orcs`, `goblins`, `undead`, `wolves`,
   `spiders`, `boars`; the gold ants' is not painted yet): the company and each warband shown as a small group, facing right, trimmed to their drawn pixels so

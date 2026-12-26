@@ -1063,8 +1063,7 @@ func _test_icons_and_missing_art() -> void:
 	# The owner, 2026-12-19: a picture for every skill (art_source/gemini/skill_pictures_*_prompts.md, 16 sheets).
 	# Step 38b: the monsters' new passives wait for the owner to paint them (monster_icons_prompts.md): take each out once it is in.
 	var no_own: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) == null)
-	no_own = no_own.filter(func(s): return not ["bronze_wings", "startled_by_din", "feathers_of_bronze", "first_of_the_flock",
-		"waterlogged", "does_not_let_go", "never_dry", "keeper_of_the_drowned", "wet_hair", "nobody_strikes_her_first", "deaf_as_bronze", "arrows_bring_it_down", "on_a_neck", "full_jaws", "fire_in_the_throat", "thinks_for_the_others", "puts_heads_back"].has(s))  # step 41i: waiting for bronze_birds_prompts.md
+	no_own = no_own.filter(func(s): return not ["waterlogged", "does_not_let_go", "never_dry", "keeper_of_the_drowned", "wet_hair", "nobody_strikes_her_first", "on_a_neck", "full_jaws", "fire_in_the_throat", "thinks_for_the_others", "puts_heads_back"].has(s))  # waiting for pond_folk_prompts.md and the Chudo-Yudo's
 	_check(no_own.is_empty(), "every skill has its own picture (missing: %s)" % ", ".join(no_own))
 	var bad_size: Array = GameData.SKILLS.keys().filter(func(s): return SkillIcons.picture(s) != null and SkillIcons.picture(s).get_width() != SkillIcons.SIZE)
 	_check(bad_size.is_empty(), "every skill's picture is %d px (not: %s)" % [SkillIcons.SIZE, ", ".join(bad_size)])

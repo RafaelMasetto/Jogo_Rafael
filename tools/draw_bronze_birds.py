@@ -153,12 +153,7 @@ def shrike(look, mark):
     finish(img, "art_source/pixellab/beasts/%s/east.png" % look)
 
 
-for look, colours, mark in (("bird_3_shrike", FIRST, ""), ("bird_3_masked", STEEL, "mask"), ("bird_3_rust", SOOT, "thorns")):
-    coat(colours)
-    shrike(look, mark)
-for look, colours, mark in (("bird_1_bronze", FIRST, ""), ("bird_1_soot", SOOT, "torn"), ("bird_1_salt", SALT, "crest"), ("bird_1_steel", STEEL, "ruff")):
-    coat(colours)
-    bird(look, mark)
-for look, colours, mark in (("bird_2_old", FIRST, ""), ("bird_2_green", SALT, "weed"), ("bird_2_black", SOOT, "spears"), ("bird_2_gold", GOLD, "")):
+# (All the others are painted since 2026-12-26: not drawn again, or the paintings would be overwritten.)
+for look, colours, mark in (("bird_2_gold", GOLD, ""),):
     coat(colours)
     old(look, mark)

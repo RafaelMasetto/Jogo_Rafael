@@ -131,14 +131,6 @@ def rusalka(look, dress, hair, mark):
     finish(img, look)
 
 
-rusalka("pond_3_rusalka", ((58, 92, 84), (102, 142, 124), (170, 200, 176)), ((68, 112, 62), (118, 164, 92)), "wreath")
-rusalka("pond_3_bride", ((128, 132, 142), (186, 190, 194), (232, 234, 230)), ((150, 116, 60), (206, 176, 104)), "veil")
-rusalka("pond_3_black", ((34, 26, 44), (62, 48, 78), (108, 88, 128)), ((20, 20, 28), (58, 60, 78)), "reeds")
-drowned("pond_1_man", ((58, 52, 44), (98, 88, 70), (140, 128, 100)), (44, 38, 30))
-drowned("pond_1_woman", ((44, 56, 76), (74, 92, 116), (118, 138, 156)), (112, 74, 38), skirt=True, long_hair=True)
-drowned("pond_1_soldier", ((70, 40, 36), (116, 62, 50), (158, 98, 76)), (30, 30, 30), hat="helmet")
-drowned("pond_1_carter", ((60, 66, 38), (98, 106, 60), (142, 148, 92)), (92, 88, 80), belly=5, hat="cap")
-drowned("pond_1_monk", ((40, 34, 32), (68, 58, 54), (104, 92, 84)), (120, 116, 108), hat="hood", skirt=True)
-master("pond_2_master", ((58, 82, 36), (98, 128, 56), (154, 178, 92)), ((52, 34, 40), (92, 56, 62), (136, 92, 92)), "frog")
+# (All the others are painted since 2026-12-26: not drawn again, or the paintings would be overwritten.)
 master("pond_2_catfish", ((52, 56, 66), (88, 94, 104), (142, 146, 148)), ((36, 52, 48), (58, 82, 74), (96, 124, 110)), "catfish")
 master("pond_2_pike", ((60, 74, 40), (112, 124, 60), (190, 190, 120)), ((40, 42, 58), (66, 70, 94), (108, 112, 134)), "pike")

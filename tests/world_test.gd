@@ -2170,7 +2170,7 @@ func _test_place_pictures() -> void:
 		_check(tex != null and is_equal_approx(float(tex.get_width()) / tex.get_height(), PlacePictures.ASPECT),
 			"the place picture %s loads, a 3:1 strip" % file)
 	# Step 29: the gold ants' two are prompted (places_prompts.md), not painted yet; their windows show no picture meanwhile.
-	var unpainted := (["encounter_ants", "lair_ant_hill", "encounter_birds", "lair_bronze_roost", "encounter_drowned", "lair_mill_pond"]).filter(func(p): return PlacePictures.path(p) == "")
+	var unpainted := (["encounter_ants", "lair_ant_hill", "encounter_drowned", "lair_mill_pond"]).filter(func(p): return PlacePictures.path(p) == "")
 	_check(painted + unpainted.size() == names.size(), "every place has its painted picture (%d of %d; waiting: %s)" % [painted, names.size(), unpainted])
 	# The events' pictures (15f): each named after an event, a 3:1 strip.
 	var event_pictures := 0
@@ -2444,6 +2444,14 @@ func _test_world(preset: String, seed_value: int) -> void:
 			rivers_ok = false
 	_check(rivers_ok, "rivers are crossed only at bridges and fords (%s)" % tag)
 	# 2026-12-13: the map draws them with Pixel Engine pictures, laid along the crossing road or track.
+	# 2026-12-26: each land's own bridge, for the four ways a road can run, never turned.
+	var land_bridges := 0
+	for of_land in SettlementArt.LANDS:
+		for way in 4:
+			land_bridges += int(WorldMap.bridge_place(of_land, way).size.x > 20.0)
+	_check(land_bridges == SettlementArt.LANDS.size() * 4, "every land has a bridge for each of the four ways (%d) (%s)" % [land_bridges, tag])
+	_check([Vector2(1, 0.1), Vector2(2, -1), Vector2(0.1, 1), Vector2(2, 1)].map(WorldMap.bridge_way) == [0, 1, 2, 3], "a road takes the bridge that lies its way (%s)" % tag)
+	_check(SettlementArt.lair_picture(w, Lair.ROOST) != null and not SettlementArt.LAIR_BORROWS.has(Lair.ROOST), "the bronze roost has pictures of its own (%s)" % tag)
 	var bridge := WorldArt.icon("bridge")
 	var ford := WorldArt.icon("ford")
 	_check(bridge != null and bridge.get_width() > bridge.get_height() and ford != null,

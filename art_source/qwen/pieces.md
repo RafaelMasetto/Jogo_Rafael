@@ -7,7 +7,7 @@ the mail brown stockings (2026-12-25). Say what is there instead. Short beats lo
 
 ## top-gambeson
 name: the gambeson, a padded coat of cream linen from the neck to the middle of the thighs
-Thick solid cream linen covers the whole trunk, front and back, both arms down to the wrists, the hips and both thighs to their middle. It is quilted all over with thin beige lines, one block thick, a shade darker than the linen, evenly spaced, all slanting the same way, from the lower left up to the upper right, on the chest, the sleeves and the skirt alike. One straight upright seam of grey-brown, right of the middle, from the neck to the waist. The waist is a thin line of olive-brown, one block high. The skirt is as long as on the pattern, with a narrow slit in front, its hem a shade darker.
+Thick solid cream linen covers the whole trunk, front and back, both arms down to the wrists, and the hips. It is quilted all over, on the chest, the sleeves and the skirt alike, with thin DIAGONAL beige lines, one block thick, a shade darker than the linen, evenly spaced, all slanting the same way, from the lower left up to the upper right. One straight upright seam of grey-brown, right of the middle, from the neck to the waist. The waist is a thin line of olive-brown, one block high. Below it hangs a SHORT skirt, only ten blocks high, that ends in the middle of the thighs, with a narrow slit in front and a hem a shade darker. Below the hem the thighs, the knees, the shins and the feet are plain flat green card, down to the toes.
 
 ## top-chainmail
 name: the chainmail shirt over a pale linen shirt, from the neck to the middle of the thighs

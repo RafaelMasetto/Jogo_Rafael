@@ -20,6 +20,8 @@ Gear painted by an open model on the home PC, without anybody at the keyboard (t
 - **The pattern goes on the sheet itself**, as its first figure, at the size of the others. On a second picture, the model painted that picture again in the middle of the sheet.
 - **Three poses a sheet, not seven** (8 minutes; the pattern makes four): of seven, one came undressed and two with an arm raised that hung. Never speak of a blow or a moment: the figures are stiff cut-outs, and each is told by its place on the sheet and its pose.
 - "Red-brown" came out red: say what the brown is like (old saddles, wet earth) and "never red". A buckle needs its size in blocks.
+- **Never name what is not wanted**: "it is no linen breeches" gave the mail brown stockings. Say what is there, and that the rest stays green.
+- A frame whose body is the standing one needs no painting: the game's still layer fits it. In the free cell the pattern stands a second time.
 - The mannequin's dark green line stays round the piece: the prompt asks for black, and `cut.py` blackens what is left of it.
 - Several poses on one sheet keep one outfit; one pose a picture does not.
 - The colours are brought to the piece's own palette by code (`cut.py`); the drawing is never touched by code.

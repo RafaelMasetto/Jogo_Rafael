@@ -16,7 +16,7 @@ def grow(m, n):
     for dy in range(2*n+1):
         for dx in range(2*n+1): out |= p[dy:dy+h, dx:dx+w]
     return out
-def cut(a, figure):
+def cut(a, figure, slot=""):
     """The piece's mask: not green, not the white around, on the body or within two pixels of it, and no crumbs of one or two pixels away from it."""
     r, g, b = a[..., 0], a[..., 1], a[..., 2]; key = (g > r+30) & (g > b+25); pale = a.min(axis=2) > 232; h, w = pale.shape
     seen, todo = np.zeros((h, w), bool), [(y, x) for y in range(h) for x in range(w) if (y in (0, h-1) or x in (0, w-1)) and pale[y, x]]
@@ -30,6 +30,8 @@ def cut(a, figure):
             y, x = todo.pop()
             if 0 <= y < h and 0 <= x < w and left[y, x]: left[y, x] = False; group.append((y, x)); todo += [(y+i, x+j) for i in (-1, 0, 1) for j in (-1, 0, 1)]
         on = sum(figure[p] for p in group)
+        rows = np.where(figure.any(axis=1))[0]; at = (np.mean([p[0] for p in group])-rows[0])/(rows[-1]-rows[0]+1)   # 0 the crown, 1 the soles
+        if slot == "shoes" and at < .55 or slot == "head" and at > .6: continue       # a boot's brown on the head is no boot
         if len(group) >= 3 and on*2 >= len(group):
             for p in group: keep[p] = True
     return keep
@@ -47,7 +49,9 @@ def snap(a, mask, colours):
     return out
 KINDS = {"iron or black": lambda c: (c.max(axis=1)-c.min(axis=1) < 26) & (c.mean(axis=1) < 170), "linen": lambda c: (c.mean(axis=1) >= 140) & (c.max(axis=1)-c.min(axis=1) >= 12) | (c.mean(axis=1) >= 170),
          "brown": lambda c: (c[:, 0]-c[:, 2] >= 26) & (c.mean(axis=1) < 140)}
-def shares(c): return {k: float(f(c).mean()) if len(c) else 0. for k, f in KINDS.items()}
+def shares(c):
+    c = c[c.mean(axis=1) > 32]                   # the outline is nobody's material
+    return {k: float(f(c).mean()) if len(c) else 0. for k, f in KINDS.items()}
 def on_ground(im): b = Image.new("RGBA", im.size, GROUND); b.alpha_composite(im); return b.convert("RGB")
 
 def work(ident):
@@ -60,7 +64,7 @@ def work(ident):
         a = native(sheet, 10); cells = [(a[4:4+CH, 12:12+CW], DOLLS/people/"bare.png")]
     row, top = [cell(own)], [cell(worn(people, item)).convert("RGB")]
     for k, (c, path) in enumerate(cells, 1):
-        g = np.asarray(cell(green(path))).astype(int); figure = g[..., :3].min(axis=2) < 215; m = cut(c, figure); line = outline(c, m); s = snap(c, m, colours) if job["kind"] == "sheet" else c.copy(); s[line] = (8, 4, 3); has = shares(c[m]); m = m | line
+        g = np.asarray(cell(green(path))).astype(int); figure = g[..., :3].min(axis=2) < 215; m = cut(c, figure, item.split("-")[0]); line = outline(c, m); s = snap(c, m, colours) if job["kind"] == "sheet" else c.copy(); s[line] = (8, 4, 3); has = shares(c[m]); m = m | line
         lay = np.zeros((76, 76, 4), "uint8"); lay[Y0:Y0+CH, X0:X0+CW, :3][m] = s[m]; lay[Y0:Y0+CH, X0:X0+CW, 3][m] = 255; Image.fromarray(lay).save(to/f"layer_{k}.png")
         man = Image.open(path).convert("RGBA"); man.alpha_composite(Image.fromarray(lay)); row.append(cell(man)); top.append(Image.fromarray(c.astype("uint8")))
         got = (c.min(axis=2) < 215) & grow(figure, 2); miss = [n for n, v in want.items() if v > .04 and has[n] < v*.4]

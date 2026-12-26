@@ -33,17 +33,16 @@ def pieces():
     return out
 
 PIXELS = ("True pixel art: every block is one square of one flat colour, all blocks are the size of the mannequin's own and lie on its grid; a black outline one block thick round the piece; "
-  "no blur, no gradient, no smooth line, no half blocks. Plain pure white background: no shadow, no text, no frames, no lines between the figures, and no other figure anywhere, large or small.")
-COUNT = {3: "three", 5: "five", 7: "seven"}; PLACE = {2: ["above at the left", "above at the right", "below at the left", "below at the right"], 4: [f"{r}, {c}" for r in ("above", "below") for c in ("first from the left", "second", "third", "last")]}
-def sheet_prompt(name, text, cols, poses):
-    n = COUNT[len(poses)]; at = PLACE[cols]
-    return ("Edit this pixel art sheet: paint clothing on it, and change nothing else. It shows " + {3: "four", 7: "eight"}[len(poses)] + " figures cut out of flat green card, bright green with a dark green outline. They are stiff cut-outs, not living men: none of them moves an arm, a leg or the head. "
-  f"The figure {at[0]} is finished: it wears {name}. Leave it exactly as it is: it is the pattern. The other {n} are bare. Put that very same piece on each of the {n}, whole, copied from the pattern part by part and colour by colour: "
-  + "; ".join(f"the one {at[k]}, {w}" for k, w in enumerate(poses, 1)) + f". Each of the {n} ends up fully dressed in it, none left bare or half done. "
-  f"What the piece is made of, from the pattern, all of which must be seen on every one of them: {text} "
-  "The same colours, the same materials, the same parts at the same places on the body and of the same small size as on the pattern; where the body bends or an arm is raised, the piece follows it. "
-  "The piece has its own BLACK outline: wherever it reaches the edge of the figure, the card's dark green line there is painted over in black, and so are the dark green lines inside it, between arm and chest. "
-  "The green card stays as it was wherever the piece does not cover it, block for block: every head, both arms, both fists, both legs and feet exactly where they are now, no arm raised that hangs, none added; no skin, no face, no other clothes, no weapon. " + PIXELS)
+  "crisp and hard-edged. Plain pure white background, empty but for the figures.")
+COUNT = {2: "two", 3: "three"}; PLACE = ["above at the left", "above at the right", "below at the left", "below at the right"]
+def sheet_prompt(name, text, poses):
+    n = COUNT[len(poses)]; two = len(poses) == 2            # two poses: the pattern stands in the last place too
+    return ("Edit this pixel art sheet: paint clothing on it and change nothing else. It shows four figures cut out of flat green card, bright green with a dark green outline, stiff and still. "
+  + (f"The figures {PLACE[0]} and {PLACE[3]} are finished: they wear {name}. Leave them exactly as they are: they are the pattern. " if two else f"The figure {PLACE[0]} is finished: it wears {name}. Leave it exactly as it is: it is the pattern. ")
+  + f"The other {n} are bare. Put that very same piece on each of the {n}, whole, copied from the pattern part by part, colour by colour, at the same places on the body and of the same size: "
+  + "; ".join(f"the one {PLACE[k]}, {w}" for k, w in enumerate(poses, 1)) + f". What must be seen on every one of the {n}: {text} "
+  "Where the body bends or an arm is raised, the piece follows it. Its outline is BLACK, one block thick: where it covers the edge of the figure, the card's dark green line is painted over in black. "
+  "All the rest of the card stays flat green, block for block: heads, arms, fists, legs and feet exactly where they are now. " + PIXELS)
 def still_prompt(name, text): return (
   "Edit this picture. It is a flat green pixel art mannequin of a man, standing, bright green with a dark green outline. Dress him in one piece of medieval gear and nothing else, the gear of a poor sellsword, worn and real: "
   f"{name}. {text} Light falls from the upper left. Everything the piece does not cover stays flat bare green: no skin, no face, no other clothes, no weapon. The mannequin keeps his pose, his place and his size. " + PIXELS)
@@ -53,18 +52,21 @@ SLASH = [("slash/frame_000.png", UP), ("slash/frame_001.png", UP), ("slash/frame
   ("slash/frame_004.png", "hunched forward, its rounded back and the stump of its far shoulder at the left, its near arm slanting across the body to the fist at the right"), ("slash/frame_005.png", "standing upright, both arms hanging at its sides"), ("walk/frame_003.png", "standing narrow, one leg before the other, both arms hanging at its sides")]
 def big(im, k): return im.convert("RGB").resize((im.width*k, im.height*k), Image.NEAREST)
 def sheet_job(people, item, tag, poses, cols, seed, z=Z):
-    name, text = pieces()[item]; rows = (len(poses)+1)//cols; s = Image.new("RGB", (CW*cols, CH*rows), "white"); s.paste(cell(worn(people, item)).convert("RGB"), (0, 0)); files = [CUT/people/f for f, w in poses]
+    name, text = pieces()[item]; rows = 2; s = Image.new("RGB", (CW*cols, CH*rows), "white"); pattern = cell(worn(people, item)).convert("RGB"); s.paste(pattern, (0, 0)); files = [CUT/people/f for f, w in poses]
     for k, p in enumerate(files, 1): s.paste(cell(green(p)).convert("RGB"), (k % cols*CW, k//cols*CH))
+    if len(poses) == 2: s.paste(pattern, (CW, CH))
     (QUEUE/"refs").mkdir(parents=True, exist_ok=True); ref = QUEUE/"refs"/f"{people}_{item}_{tag}.png"; big(s, z).save(ref)
-    return dict(id=f"{people}_{item}_{tag}_{seed}", people=people, item=item, kind="sheet", tag=tag, cols=cols, z=z, poses=[str(p.relative_to(REPO)) for p in files], prompt=sheet_prompt(name, text, cols, [w for f, w in poses]), refs=[ref.name], size=[CW*cols*z, CH*rows*z], seed=seed)
+    return dict(id=f"{people}_{item}_{tag}_{seed}", people=people, item=item, kind="sheet", tag=tag, cols=cols, z=z, poses=[str(p.relative_to(REPO)) for p in files], prompt=sheet_prompt(name, text, [w for f, w in poses]), refs=[ref.name], size=[CW*cols*z, CH*rows*z], seed=seed)
 def still_job(people, item, seed):
     name, text = pieces()[item]; box = Image.new("RGB", (64, 64), "white"); box.paste(cell(green(DOLLS/people/"bare.png")).convert("RGB"), (12, 4)); big(box, 10).save(QUEUE/"refs"/f"{people}_still.png")
     return dict(id=f"{people}_{item}_still_{seed}", people=people, item=item, kind="still", tag="still", prompt=still_prompt(name, text), refs=[f"{people}_still.png"], size=[640, 640], seed=seed)
-def night(rounds=8):
-    m = "human_male"; items = ("top-chainmail", "top-gambeson", "head-helmet", "shoes-leather-boots"); out = []
-    for seed in range(1, rounds+1):          # one draw of everything before the second of anything
-        for i in items: out += [sheet_job(m, i, "slashA", SLASH[:3], 2, seed), sheet_job(m, i, "slashB", SLASH[3:6], 2, seed)]
-        if seed <= 3: out += [still_job(m, i, seed) for i in items]
+def night(first=2, last=9):
+    """One draw of everything before the second of anything. The slash's last frame is the standing pose, whose layer the game has."""
+    m = "human_male"; items = ("shoes-leather-boots", "top-chainmail", "head-helmet", "top-gambeson"); old = QUEUE/"jobs.json"; out = []
+    if old.exists(): out = [j for j in json.loads(old.read_text(encoding="utf-8")) if (QUEUE/"out"/f"{j['id']}.png").exists()]     # painted ones stay to be judged
+    for seed in range(first, last+1):
+        for i in items: out += [sheet_job(m, i, "slashA", SLASH[:3], 2, seed), sheet_job(m, i, "slashB", SLASH[3:5], 2, seed)]
+        if seed in (3, 5, 7): out += [still_job(m, i, seed) for i in items]
     return out
 if __name__ == "__main__":
     jobs = globals()[sys.argv[1]](); QUEUE.mkdir(parents=True, exist_ok=True); (QUEUE/"jobs.json").write_text(json.dumps(jobs, indent=1, ensure_ascii=False), encoding="utf-8"); print(len(jobs), "jobs written to", QUEUE/"jobs.json")

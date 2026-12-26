@@ -1,4 +1,4 @@
-"""A trial in the game, on this PC only: python tools/qwen_queue/trial.py in human_male g1 [top-gambeson=g2 ...]   |   out
+"""A trial in the game, on this PC only: python tools/qwen_queue/trial.py in human_male g1 [top-gambeson=g2 top-chainmail=g1,g2 ...]   |   out     (two draws: of its first and its second sheet)
 "in" writes the body's slash strips (assets/units/paperdoll/BODY/anim/attack_slash/PIECE.png) from the painted layers of that draw; the first and
 the last frame, the standing body, take the game's own still layer. The strips it replaces are kept in queue/trial_kept, and "out" puts them back.
 Then let Godot import them (--import). Nothing of a trial is committed."""
@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cut
-from jobs import DOLLS, ITEMS, QUEUE, SLASH, body
+from jobs import DOLLS, ITEMS, QUEUE, body, parts
 KEPT = QUEUE/"trial_kept"
 
 def strip(people, item, draw):
@@ -16,8 +16,9 @@ def strip(people, item, draw):
     for k in (0, 5):
         s.paste(still, (k*n, 0)); a, b = (np.asarray(im)[..., 3] > 127 for im in (body(people), body(f"{people}/attack_slash#{k}")))
         print(f"  {item} frame {k}: the standing layer on it, the body {(a & b).sum()/(a | b).sum():.0%} the same")
-    for tag, poses in SLASH:
-        i = f"{people}_{item}_{tag}_{draw}"; f = cut.work(i)
+    draws = draw.split(",")*2
+    for d, (tag, poses) in zip(draws, parts(item)):
+        i = f"{people}_{item}_{tag}_{d}"; f = cut.work(i)
         for k, (where, _) in enumerate(poses, 1): s.paste(Image.open(QUEUE/"cut"/i/f"layer_{k}.png"), (int(where.split("#")[1])*n, 0))
         print(f"  {item} {tag}: pose {[x['pose'] for x in f['frames']]} missing {f['missing']}")
     return s

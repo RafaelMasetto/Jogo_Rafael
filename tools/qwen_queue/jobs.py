@@ -60,6 +60,10 @@ LOW = "leaning in a long step to the right, the stump of its far shoulder at the
 OUT = "standing upright, the arm at the picture's LEFT hanging, the fist at the picture's RIGHT held a little out from the waist"
 # The game's slash (anim/attack_slash): frames 0 and 5 are the standing body, whose layer the game has.
 SLASH = [("slashA", [("attack_slash#1", RAISED), ("attack_slash#4", OUT)]), ("slashB", [("attack_slash#2", REACH), ("attack_slash#3", LOW)])]
+# Boots are told by the feet: told by its arms, the straddle was left barefoot twice (2026-12-26). It stands in the other place too.
+FEET = [("slashE", [("attack_slash#4", "standing, its two feet close together, a boot on each"), ("attack_slash#1", "in a wide straddle, one foot far out at the lower left, the other far out at the lower right, a boot on each of these two feet")]),
+  ("slashB", [("attack_slash#2", "in a long step, the hind foot far out at the lower left on its toes, the fore foot flat at the right, a boot on each"), ("attack_slash#3", "in a long step, the hind foot far out at the lower left on its toes, the fore foot flat at the right, a boot on each")])]
+def parts(item): return FEET if item.startswith("shoes-") else SLASH
 def big(im, k): return im.convert("RGB").resize((im.width*k, im.height*k), Image.NEAREST)
 def told(people, item): p = pieces(); return p.get(f"{item} @{people}") or p[item]
 def sheet_job(people, item, tag, poses, seed, draw=None):
@@ -72,7 +76,7 @@ def still_job(people, item, seed):
     name, text = told(people, item); w = BODY[people][2]; box = Image.new("RGB", (64, 64), "white"); box.paste(cell(green(people), people).convert("RGB"), ((64-w)//2, 4)); big(box, 10).save(QUEUE/"refs"/f"{people}_still.png")
     return dict(id=f"{people}_{item}_still_g{seed}", people=people, item=item, kind="still", tag="still", prompt=still_prompt(name, text), refs=[f"{people}_still.png"], size=[640, 640], seed=seed)
 ITEMS = ("top-chainmail", "top-gambeson", "head-helmet", "shoes-leather-boots")
-def slash(people, item, seed): return [sheet_job(people, item, tag, poses, seed) for tag, poses in SLASH]
+def slash(people, item, seed): return [sheet_job(people, item, tag, poses, seed) for tag, poses in parts(item)]
 def bodies(draws=3):
     """The slash of the man (for the trial in the game), the woman and the dwarf, one draw of everything before the second of anything."""
     return [j for seed in range(1, draws+1) for people in ("human_male", "human_female", "dwarf_male") for item in ITEMS for j in slash(people, item, seed)]

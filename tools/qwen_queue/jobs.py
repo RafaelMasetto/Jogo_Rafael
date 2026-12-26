@@ -46,7 +46,7 @@ def sheet_prompt(name, text, poses):
     return ("Edit this pixel art sheet: paint clothing on it, and change nothing else. It shows four figures cut out of flat green card, bright green with a dark green outline. They are stiff cut-outs, not living men: none of them moves an arm, a leg or the head. "
   + (f"The figures {PLACE[0]} and {PLACE[3]} are finished: they wear {name}. Leave them exactly as they are: they are the pattern. " if two else f"The figure {PLACE[0]} is finished: it wears {name}. Leave it exactly as it is: it is the pattern. ")
   + f"The other {n} are bare. Put that very same piece on each of the {n}, whole, copied from the pattern part by part and colour by colour: "
-  + "; ".join(f"the one {PLACE[k]}, {w}" for k, w in enumerate(poses, 1)) + f". Each of the {n} ends up fully dressed in it. "
+  + "; ".join(f"the one {PLACE[k]}, {w}" for k, w in enumerate(poses, 1)) + f". Each of the {n} ends up fully dressed in it: in the finished sheet all FOUR figures wear {name}, the two above and the two below. "
   f"What the piece is made of, from the pattern, all of which must be seen on each of the {n}: {text} "
   "The same colours, the same materials, the same parts at the same places on the body and of the same size as on the pattern; where the body bends or an arm is raised, the piece follows it. "
   "The green card stays as it was wherever the piece does not cover it, block for block, with its dark green outline: every head, both arms, both fists, both legs and feet exactly where they are now, each raised fist on the side where it is raised now, each hanging arm hanging. " + PIXELS)

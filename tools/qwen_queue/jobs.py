@@ -69,7 +69,7 @@ THRUST = {0: ("standing upright, both forearms bent forward at the waist, the fi
   2: ("leaning in a step to the right, the stump of its far shoulder at the left, its near arm stretched out level to the right, as high as the shoulder", STEP), 3: ("leaning in a step to the right, the stump of its far shoulder at the left, its near arm stretched out level to the right, as high as the shoulder", STEP)}
 FOLDED = ("standing upright, both forearms across the belly, the two fists together out at the picture's RIGHT, as high as the waist", STAND)
 BACK = ("feet apart, both forearms across the belly toward the picture's LEFT, the two fists together at the left of the waist", APART)
-LIFTED = ("feet apart, both arms lifted across the chest, the two fists together high beside the head at the picture's LEFT", APART)
+LIFTED = ("feet apart, both arms reaching over to the SAME side, across the chest and up to the picture's LEFT, the two fists one above the other close beside the left side of the head, only the bent elbow at the picture's right", APART)
 DOWN = ("leaning in a step to the right, both arms stretched down side by side to the two fists at the lower right", STEP)
 # Clip: how its cells begin on each body's canvas (and their width), and its poses, two a sheet. The frames left out are the standing body's.
 BOXES = {"attack_thrust": {"human_male": (20, 8, 48), "human_female": (20, 8, 48), "dwarf_male": (15, 4, 50)}}

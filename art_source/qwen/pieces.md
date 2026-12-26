@@ -36,7 +36,7 @@ A tall iron cap that rises to a small blunt point; mid grey iron, a pale shine o
 
 ## top-gambeson @dwarf_male
 name: the gambeson, a thick padded coat of pale cream linen from the neck to the upper thighs
-Thick pale cream linen, padded and broad, covers the shoulders, the chest, the belly, the back and both arms down to the wrists. It is quilted in soft squares by thin lines of a slightly darker beige, one block wide, four or five blocks apart. One upright seam of darker beige in the middle of the front. The full round sleeves end in a dark edge, one block, at each wrist. The coat falls straight over the belly without a belt, and ends high on the thighs with a hem of darker beige and a small slit in front. Below the hem the legs and the feet are plain flat green card.
+Thick pale cream linen, padded and broad, covers the shoulders, the chest, the belly, the back and both arms down to the wrists. It is quilted in soft squares by thin lines of a slightly darker beige, one block wide, four or five blocks apart. One upright seam of darker beige in the middle of the front. The full round sleeves end at each wrist in the same cream linen. The coat falls wide and straight over the big belly in one piece, cream from the neck to the hem, and ends high on the thighs, with a hem of the same cream only a shade darker and a small slit in front. Below the hem the legs and the feet are plain flat green card.
 
 ## top-chainmail @dwarf_male
 name: the chainmail shirt with brass edges, from the neck to the upper thighs, with short sleeves

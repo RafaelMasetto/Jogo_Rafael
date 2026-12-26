@@ -22,6 +22,9 @@ Gear painted by an open model on the home PC, without anybody at the keyboard (t
 - "Red-brown" came out red: say what the brown is like (old saddles, wet earth) and "never red". A buckle needs its size in blocks.
 - **Never name what is not wanted**: "it is no linen breeches" gave the mail brown stockings. Say what is there, and that the rest stays green.
 - A frame whose body is the standing one needs no painting: the game's still layer fits it. In the free cell the pattern stands a second time.
-- The mannequin's dark green line stays round the piece: the prompt asks for black, and `cut.py` blackens what is left of it.
+- The mannequin's dark green line stays round the piece, and `cut.py` blackens it. Asked for a black outline, the model drew one round the whole figure and spoilt the cut.
+- Say firmly that the figures do not move, and on which side of the picture each arm is: with that cut short, the raised arm changed sides on all four pieces.
+- **To know whether a prompt is better, paint the same draw (seed) again under it.**
+- A piece that comes half painted on a sheet of three poses (the gambeson) goes on sheets of two, the pattern first and last.
 - Several poses on one sheet keep one outfit; one pose a picture does not.
 - The colours are brought to the piece's own palette by code (`cut.py`); the drawing is never touched by code.

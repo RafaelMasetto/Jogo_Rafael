@@ -38,7 +38,7 @@ class Window:
         try: return json.loads((self.Q/name).read_text(encoding="utf-8"))
         except (OSError, ValueError): return other
     def save(self, name, what): t = self.Q/(name+".tmp"); t.write_text(json.dumps(what, ensure_ascii=False, indent=1), encoding="utf-8"); t.replace(self.Q/name)
-    def label(self, j): return f"{NAMES.get(j['item'], j['item'])}, {KINDS[j['kind']]}, {j['seed']}"
+    def label(self, j): return f"{NAMES.get(j['item'], j['item'])}, {KINDS[j['kind']]}{j.get('tag', '')[5:]}, {j['id'].rsplit('_', 1)[1]}"
     # --- the painter
     def start(self):
         if worker.running(): worker.CONTROL.write_text("run")

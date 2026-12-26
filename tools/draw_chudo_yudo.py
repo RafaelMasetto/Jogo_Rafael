@@ -115,9 +115,8 @@ def hand():
     finish(img, "chudo_hand")
 
 
-body()
+# (the body and "chudo_biter" are painted since 2026-12-26, chudo_yudo_prompts.md: not drawn again, or the paintings would be overwritten)
 hand()
-biter("chudo_biter")
 biter("chudo_biter_horned", 4)
 biter("chudo_biter_scarred", 1, True)
 burner("chudo_burner")

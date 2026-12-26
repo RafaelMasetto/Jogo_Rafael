@@ -34,11 +34,14 @@ const CHOKE := Vector2i(12, 20)
 const NAMED_HIT := 15
 ## The two braziers on the near bank, where a brand is taken.
 const BRAZIERS := [Vector2i(8, 5), Vector2i(8, 12)]
-## Where the necks leave the body, as shares of its picture (which faces left): the first six are the lower row's, for the first night's.
-const COLLARS := [Vector2(0.14, 0.46), Vector2(0.20, 0.33), Vector2(0.12, 0.60), Vector2(0.28, 0.22), Vector2(0.15, 0.73), Vector2(0.38, 0.15),
-	Vector2(0.24, 0.42), Vector2(0.22, 0.56), Vector2(0.33, 0.31), Vector2(0.25, 0.68), Vector2(0.44, 0.22), Vector2(0.34, 0.47)]
+## Where the necks leave the body, as shares of its picture (which faces left): the first six, spread over the whole breast, are the first night's.
+## Read off the painted body (chudo_body_design, 2026-12-26), which has eleven: the twelfth comes out between two of them, behind.
+const COLLARS := [Vector2(0.23, 0.30), Vector2(0.145, 0.21), Vector2(0.15, 0.30), Vector2(0.265, 0.14), Vector2(0.185, 0.48), Vector2(0.33, 0.315),
+	Vector2(0.105, 0.35), Vector2(0.21, 0.14), Vector2(0.275, 0.475), Vector2(0.365, 0.18), Vector2(0.12, 0.48), Vector2(0.30, 0.22)]
+## How far its far forefoot reaches out before the front, in the picture's own pixels.
+const FOREFOOT := 18.0
 ## Where the arm with the fiery finger comes out: low, at the breast's near side.
-const SHOULDER := Vector2(0.36, 0.80)
+const SHOULDER := Vector2(0.40, 0.58)
 ## A head hangs this high over its tile, in the figures' own pixels.
 const HANGS := 13
 
@@ -540,7 +543,7 @@ func draw_in() -> void:
 	_body.texture = load("res://assets/units/beasts/chudo_body.png")
 	_body.centered = false
 	_body.scale = Vector2(2, 2)
-	_body.offset = Vector2(-_body.texture.get_width() / 2.0, -_body.texture.get_height())
+	_body.offset = Vector2(-BODY.x * 16.0 - FOREFOOT, -_body.texture.get_height())  # its breast at the front, its haunches and tail out behind
 	_body.position = body_place()
 	battle.entities.add_child(_body)
 	_necks = NeckLayer.new()
@@ -584,7 +587,7 @@ func body_place() -> Vector2:
 func collar(i: int) -> Vector2:
 	var size := _body.texture.get_size() * 2.0
 	var at: Vector2 = SHOULDER if i >= COLLARS.size() or _collar_of[i] == null else COLLARS[_collar_of[i]]
-	return _body.position + Vector2(-size.x / 2.0, -size.y) + at * size
+	return _body.position + _body.offset * 2.0 + at * size
 
 
 ## The necks: each a picture of its own (NeckArt), drawn anew only when its head or the body has moved; sorted with the people by where its head stands.

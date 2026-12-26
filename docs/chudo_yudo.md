@@ -88,7 +88,7 @@ The owner: "almost everything should be able to be fought again, for the loot, f
 | **46f** | Balance, by many runs at three sizes of company; co-op checked, since a new kind of order comes in (`docs/coop.md`) |
 
 **Pictures**: the body (one large one), the three kinds of heads and the hand (a design each, two or three looks for the heads so that nine are not one nine times, then their animation sheets), the stump, the bridge and the river, icons, the two windows, the village's and the widows' events: about thirty-five. The body and one biter first, as a pilot (`art_source/gemini/chudo_yudo_prompts.md`): **a neck that joins a painted body to
-a painted head, and bends as the head moves, is the one thing here that has not been tried.** It is drawn by code between the two, in the hide's own pixels; if that does not look right, the design has to change, so it comes before everything else.
+a painted head, and bends as the head moves, is the one thing here that has not been tried.** It is drawn by code between the two, in the hide's own pixels; if that does not look right, the design has to change, so it comes before everything else. **It looks right** (2026-12-26, the painted body and biter in the battle): the rest can be written.
 
 ## Settled with the owner (2026-12-25)
 

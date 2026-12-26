@@ -6,7 +6,7 @@ extends RefCounted
 ## the side that hangs. So it bends any way without a seam. A neck is drawn again only when its head has moved: some thirty small stamps, about a millisecond.
 
 ## The hide: outline, deep shade, shade, middle, lit, the belly's two. A body's own colours take their place once it is painted.
-const HIDE := [Color8(14, 12, 12), Color8(36, 48, 38), Color8(58, 78, 54), Color8(88, 112, 70), Color8(132, 152, 94), Color8(150, 128, 84), Color8(196, 172, 118)]
+const HIDE := [Color8(14, 12, 12), Color8(20, 32, 20), Color8(37, 52, 32), Color8(60, 81, 52), Color8(98, 117, 76), Color8(113, 81, 31), Color8(172, 131, 52)]
 ## How thick it is at the shoulders and behind the head (radii), and how far apart the scales lie.
 const THICK := Vector2(11.0, 6.5)
 const STEP := 4.0

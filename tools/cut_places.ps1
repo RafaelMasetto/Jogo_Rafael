@@ -27,6 +27,7 @@ $Centers = @{
     place_fighting_pit = 0.54  # step 42f: every head whole in the window's slimmer band, the hawk-headed man's above all
     place_kennel = 0.49; place_inn = 0.55; place_smith = 0.55; place_surgeon = 0.56  # steps 42a, 43a: every head whole, in the windows' slimmer band too
     # events
+    kalinov_rumour = 0.43; kalinov_elder = 0.5; kalinov_night_one = 0.56; kalinov_morning = 0.54  # step 46d: the map in beer and the hawk's head; all six heads and the company's feet; the hawk on the hill whole
     tavern_bully = 0.42; battle_dying_enemy = 0.6; battle_trophy_banner = 0.46; battle_widow_son = 0.38
     road_gallows_crow = 0.39; town_plague_gates = 0.43; battle_banshee = 0.37; road_leshy = 0.38
     road_nokk = 0.52; camp_alp = 0.455; camp_wild_hunt = 0.455

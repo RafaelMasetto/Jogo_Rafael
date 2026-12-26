@@ -5,7 +5,7 @@ extends SceneTree
 ## Usage (from the project folder):
 ##   tools\godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/figure_clips_sheet.gd -- OUT.png RACE:SEX:WEAPON[:LEFT[:CLIP]] ...
 ## e.g. dwarf:male:greatsword dwarf:male:spear:buckler human:female:war_axe; RACE:SEX:* for every weapon art once;
-## CLIP is "attack" unless given: an action's own (elf:female:war_axe::roundhouse) or "guard"
+## CLIP is "attack" unless given: an action's own (elf:female:war_axe::roundhouse) or "guard"; chest=chainmail head=helmet (legs=, feet=) dress them all otherwise than in the gambeson, bareheaded
 
 const SCALE := 3
 const GAP := 4
@@ -21,7 +21,11 @@ func _init() -> void:
 	var width := 0
 	var height := 0
 	var specs: Array = []
+	var worn := {"chest": "gambeson", "legs": "wool_trousers", "feet": "leather_boots", "head": ""}
 	for spec in args.slice(1):
+		if "=" in str(spec):
+			worn[str(spec).get_slice("=", 0)] = str(spec).get_slice("=", 1)
+			continue
 		var q := str(spec).split(":")
 		if q.size() > 2 and q[2] == "*":  # every weapon art once (the first weapon drawn with it), no shield
 			var seen := {}
@@ -37,10 +41,8 @@ func _init() -> void:
 		var c := Combatant.create("swordsman", RandomNumberGenerator.new(), false, p[0])
 		c.sex = p[1]
 		c.hair_look = 0
-		c.set_gear("chest", "gambeson")
-		c.set_gear("legs", "wool_trousers")
-		c.set_gear("feet", "leather_boots")
-		c.set_gear("head", "")
+		for slot in worn:
+			c.set_gear(slot, worn[slot])
 		c.set_gear("right_hand", p[2])
 		c.set_gear("left_hand", p[3] if p.size() > 3 else "")
 		var anims := Paperdoll.animations(c)

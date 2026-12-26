@@ -1,4 +1,4 @@
-"""A trial in the game, on this PC only: python tools/qwen_queue/trial.py in human_male g1 [top-gambeson=g2 top-chainmail=g1,g2 ...]   |   out     (two draws: of its first and its second sheet)
+"""A trial in the game, on this PC only: python tools/qwen_queue/trial.py in human_male g1 [top-gambeson=g2 top-chainmail=g1,g2 shoes-leather-boots=- ...]   |   out     (two draws: of its first and its second sheet; -: the game's own stays)
 "in" writes the body's slash strips (assets/units/paperdoll/BODY/anim/attack_slash/PIECE.png) from the painted layers of that draw; the first and
 the last frame, the standing body, take the game's own still layer. The strips it replaces are kept in queue/trial_kept, and "out" puts them back.
 Then let Godot import them (--import). Nothing of a trial is committed."""
@@ -24,6 +24,7 @@ def strip(people, item, draw):
     return s
 def put_in(people, draw, other):
     for item in ITEMS:
+        if other.get(item) == "-": continue          # the game's own stays
         to = DOLLS/people/"anim/attack_slash"/f"{item}.png"; keep = KEPT/people/f"{item}.png"; s = strip(people, item, other.get(item, draw)); keep.parent.mkdir(parents=True, exist_ok=True)
         if not keep.exists() and not (KEPT/people/f"{item}.none").exists(): shutil.copy2(to, keep) if to.exists() else (KEPT/people/f"{item}.none").write_text("")
         s.save(to); print("in:", to.relative_to(DOLLS))

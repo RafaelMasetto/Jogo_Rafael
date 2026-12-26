@@ -61,8 +61,8 @@ OUT = "standing upright, the arm at the picture's LEFT hanging, the fist at the 
 # The game's slash (anim/attack_slash): frames 0 and 5 are the standing body, whose layer the game has.
 SLASH = [("slashA", [("attack_slash#1", RAISED), ("attack_slash#4", OUT)]), ("slashB", [("attack_slash#2", REACH), ("attack_slash#3", LOW)])]
 # Boots are told by the feet: told by its arms, the straddle was left barefoot twice (2026-12-26). It stands in the other place too.
-FEET = [("slashE", [("attack_slash#4", "standing, its two feet close together, a boot on each"), ("attack_slash#1", "in a wide straddle, one foot far out at the lower left, the other far out at the lower right, a boot on each of these two feet")]),
-  ("slashB", [("attack_slash#2", "in a long step, the hind foot far out at the lower left on its toes, the fore foot flat at the right, a boot on each"), ("attack_slash#3", "in a long step, the hind foot far out at the lower left on its toes, the fore foot flat at the right, a boot on each")])]
+FEET = [("slashE", [("attack_slash#4", "standing, its two feet close together, a boot on each"), ("attack_slash#1", "standing with its feet a little apart, one foot at the lower left, the other at the lower right, both exactly where they are now, a boot on each")]),
+  ("slashB", [("attack_slash#2", "in a step, the hind foot at the lower left, the fore foot flat at the lower right, both exactly where they are now, a boot on each"), ("attack_slash#3", "in a step, the hind foot at the lower left, the fore foot flat at the lower right, both exactly where they are now, a boot on each")])]
 def parts(item): return FEET if item.startswith("shoes-") else SLASH
 def big(im, k): return im.convert("RGB").resize((im.width*k, im.height*k), Image.NEAREST)
 def told(people, item): p = pieces(); return p.get(f"{item} @{people}") or p[item]

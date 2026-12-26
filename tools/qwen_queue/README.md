@@ -11,7 +11,7 @@ Gear painted by an open model on the home PC, without anybody at the keyboard (t
   *Aprovar*, *Refazer* (another draw, next in line) or *Recusar*, with a word on what is wrong. The painter stops by itself while the card is over 84 degrees.
 - **The files**, all in `LocalImageAI\queue` and not in git: `jobs.json` (the queue), `out/` (the sheets), `cut/` (the layers cut from them), `verdicts.json`
   (the owner's word on each), `approved/`, `log.txt`. **Nothing goes into the game by itself.**
-- `jobs.py night` writes the queue; `worker.py` paints it; `cut.py ID` cuts one sheet and checks it; `window.pyw --selftest` presses the window's buttons on made-up files.
+- `jobs.py bodies` writes the queue; `worker.py` paints it; `cut.py ID` cuts one sheet and checks it; `window.pyw --selftest` presses the window's buttons on made-up files.
 - **The prompts** are made from `art_source/qwen/pieces.md`, one description a piece. Correcting a fault means correcting that text, or the shared text in `jobs.py`.
 
 ## What the sheets have taught (keep adding)
@@ -21,6 +21,9 @@ Gear painted by an open model on the home PC, without anybody at the keyboard (t
 - **Three poses a sheet, not seven** (8 minutes; the pattern makes four): of seven, one came undressed and two with an arm raised that hung. Never speak of a blow or a moment: the figures are stiff cut-outs, and each is told by its place on the sheet and its pose.
 - "Red-brown" came out red: say what the brown is like (old saddles, wet earth) and "never red". A buckle needs its size in blocks.
 - **Never name what is not wanted**: "it is no linen breeches" gave the mail brown stockings. Say what is there, and that the rest stays green.
+- **The poses come from the game's own strips** (`assets/units/paperdoll/<body>/anim/<clip>/bare.png`, `attack_slash#1`), never from `art_source/.../cut`: the pilot's first night was painted
+  over the paper-doll experiment's frames of 2026-12-14, which the game no longer plays, and could not go into it.
+- The same piece looks different on another body (her mail has no linen sleeves, his has brass edges): a paragraph of its own, `## id @body`, in `pieces.md`.
 - A frame whose body is the standing one needs no painting: the game's still layer fits it. In the free cell the pattern stands a second time.
 - The mannequin's dark green line stays round the piece, and `cut.py` blackens it. Asked for a black outline, the model drew one round the whole figure and spoilt the cut.
 - Say firmly that the figures do not move, and on which side of the picture each arm is: with that cut short, the raised arm changed sides on all four pieces.

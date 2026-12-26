@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cut, jobs, worker
 from PIL import Image, ImageTk
 NAMES = {"top-gambeson": "Gambeson", "top-chainmail": "Cota de malha", "head-helmet": "Elmo de ferro", "shoes-leather-boots": "Botas de couro"}
+BODIES = {"human_male": "Homem", "human_female": "Mulher", "dwarf_male": "Anão"}
 KINDS = {"sheet": "golpe", "still": "parado"}; SAID = {"approved": "aprovada", "again": "refazer", "refused": "recusada"}
 BG, FG, DIM, RED, GOOD = "#1e1c1a", "#e8e2d8", "#9a9288", "#e0705a", "#8fbf6a"
 
@@ -21,7 +22,7 @@ class Window:
         for key, text, do in (("start", "Começar", self.start), ("pause", "Pausar depois desta", lambda: self.tell("pause")), ("stop", "Parar agora", lambda: self.tell("stop"))): self.b[key] = self.button(top, text, do)
         self.now = tk.Label(top, bg=BG, fg=FG, font=("Segoe UI", 11), anchor="w", justify="left"); self.now.pack(side="left", padx=16, fill="x", expand=True)
         body = tk.Frame(root, bg=BG); body.pack(fill="both", expand=True, padx=12)
-        self.list = ttk.Treeview(body, columns=("state",), height=20); self.list.heading("#0", text="Folha"); self.list.heading("state", text="Situação"); self.list.column("#0", width=230); self.list.column("state", width=120)
+        self.list = ttk.Treeview(body, columns=("state",), height=20); self.list.heading("#0", text="Folha"); self.list.heading("state", text="Situação"); self.list.column("#0", width=290); self.list.column("state", width=120)
         self.list.pack(side="left", fill="y"); self.list.bind("<<TreeviewSelect>>", lambda e: self.show()); self.list.tag_configure("new", foreground="#f0c060"); self.list.tag_configure("approved", foreground=GOOD); self.list.tag_configure("refused", foreground=DIM); self.list.tag_configure("again", foreground=DIM)
         right = tk.Frame(body, bg=BG); right.pack(side="left", fill="both", expand=True, padx=(12, 0))
         self.title = tk.Label(right, bg=BG, fg=FG, font=("Segoe UI", 14, "bold"), anchor="w"); self.title.pack(fill="x")
@@ -38,7 +39,7 @@ class Window:
         try: return json.loads((self.Q/name).read_text(encoding="utf-8"))
         except (OSError, ValueError): return other
     def save(self, name, what): t = self.Q/(name+".tmp"); t.write_text(json.dumps(what, ensure_ascii=False, indent=1), encoding="utf-8"); t.replace(self.Q/name)
-    def label(self, j): return f"{NAMES.get(j['item'], j['item'])}, {KINDS[j['kind']]}{j.get('tag', '')[5:]}, {j['id'].rsplit('_', 1)[1]}"
+    def label(self, j): return f"{BODIES.get(j['people'], j['people'])}: {NAMES.get(j['item'], j['item'])}, {KINDS[j['kind']]}{j.get('tag', '')[5:]}, {j['id'].rsplit('_', 1)[1]}"
     # --- the painter
     def start(self):
         if worker.running(): worker.CONTROL.write_text("run")

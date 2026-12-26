@@ -9,21 +9,27 @@ import numpy as np
 from PIL import Image
 REPO = Path(__file__).resolve().parents[2]
 HOME = Path(os.environ.get("LOCAL_IMAGE_AI", r"C:\Users\Mazetto\LocalImageAI")); QUEUE = HOME/"queue"
-CUT = REPO/"art_source/gemini/figures/cut"; DOLLS = REPO/"assets/units/paperdoll"
-G, D = (0, 214, 59), (0, 92, 30); CW, CH, Z = 40, 56, 8; X0, Y0 = 19, 8      # a cell of the 76x76 canvas
+DOLLS = REPO/"assets/units/paperdoll"
+G, D = (0, 214, 59), (0, 92, 30); CH, Z = 56, 8
+BODY = {"human_male": (23, 8, 40), "human_female": (23, 8, 40), "dwarf_male": (16, 4, 44)}                    # where a cell begins on the body's own canvas, and its width
 
-def green(path):
-    """A bare figure as the flat mannequin: bright green, dark green for outline and inner lines, the briefs gone."""
-    a = np.asarray(Image.open(path).convert("RGBA")).astype(int); on = a[..., 3] > 127; s = np.pad(on, 1)
+def body(where):
+    """A bare figure of the game: "people" (standing) or "people/clip#frame", from its strip as the game plays it."""
+    people, _, rest = where.partition("/")
+    if not rest: return Image.open(DOLLS/people/"bare.png").convert("RGBA")
+    clip, k = rest.split("#"); s = Image.open(DOLLS/people/"anim"/clip/"bare.png").convert("RGBA"); n = s.height; return s.crop((int(k)*n, 0, int(k)*n+n, n))
+def green(where):
+    """A bare figure as the flat mannequin: bright green, dark green for outline and inner lines, the underclothes gone."""
+    a = np.asarray(body(where)).astype(int); on = a[..., 3] > 127; s = np.pad(on, 1)
     edge = on & ~(s[:-2, 1:-1] & s[2:, 1:-1] & s[1:-1, :-2] & s[1:-1, 2:]); lum = a[..., :3] @ np.array([.3, .59, .11])
     grey = on & (abs(a[..., 0]-a[..., 2]) < 22) & (lum > 40) & (lum < 130) & ~edge; near = np.zeros_like(on); p = np.pad(grey, 2); h, w = on.shape
     for dy in range(5):
         for dx in range(5): near |= p[dy:dy+h, dx:dx+w]
     out = np.full((h, w, 4), 255, "uint8"); out[on, :3] = G; out[on & ((lum < 62) | edge) & ~(near & ~edge), :3] = D
     return Image.fromarray(out)
-def cell(im): return im.crop((X0, Y0, X0+CW, Y0+CH))
+def cell(im, people): x, y, w = BODY[people]; return im.crop((x, y, x+w, y+CH))
 def worn(people, item):
-    b = green(DOLLS/people/"bare.png"); p = Image.open(DOLLS/people/f"{item}.png").convert("RGBA")
+    b = green(people); p = Image.open(DOLLS/people/f"{item}.png").convert("RGBA")
     a = np.array(p); r, g, bl = (a[..., i].astype(int) for i in range(3)); fringe = (a[..., 3] > 0) & (bl > r+25) & (g > r+20)  # teal left over from the cutting
     a[fringe, :3] = a[fringe, :3].min(axis=1, keepdims=True); b.alpha_composite(Image.fromarray(a)); return b
 def pieces():
@@ -48,31 +54,27 @@ def still_prompt(name, text): return (
   "Edit this picture. It is a flat green pixel art mannequin of a man, standing, bright green with a dark green outline. Dress him in one piece of medieval gear and nothing else, the gear of a poor sellsword, worn and real: "
   f"{name}. {text} Light falls from the upper left. Everything the piece does not cover stays flat bare green: no skin, no face, no other clothes, no weapon. The mannequin keeps his pose, his place and his size. " + PIXELS)
 
-UP = "with the fist at the picture's LEFT raised beside the head, and the arm at the picture's RIGHT slanting down and out"
-SLASH = [("slash/frame_000.png", "with the fist at the picture's LEFT only as high as the chin, well below the top of the head, its elbow bent, and the arm at the picture's RIGHT slanting down and out"), ("slash/frame_001.png", UP), ("slash/frame_002.png", "with the fist at the picture's LEFT raised high over the head, and the arm at the picture's RIGHT hanging low"), ("slash/frame_003.png", "hunched forward, its rounded back and the stump of its far shoulder at the left, its near arm slanting down across the body to the fist at the lower right"),
-  ("slash/frame_004.png", "hunched forward, its rounded back and the stump of its far shoulder at the left, its near arm slanting across the body to the fist at the right"), ("slash/frame_005.png", "standing upright, both arms hanging at its sides"), ("walk/frame_003.png", "standing narrow, one leg before the other, both arms hanging at its sides")]
+RAISED = "legs apart, the fist at the picture's LEFT raised high beside the head, the arm at the picture's RIGHT slanting down and out"
+REACH = "leaning in a long step to the right, the stump of its far shoulder at the left, its near arm stretched across the body and out to the right"
+LOW = "leaning in a long step to the right, the stump of its far shoulder at the left, its near arm slanting steeply down to the lower right"
+OUT = "standing upright, the arm at the picture's LEFT hanging, the fist at the picture's RIGHT held a little out from the waist"
+# The game's slash (anim/attack_slash): frames 0 and 5 are the standing body, whose layer the game has.
+SLASH = [("slashA", [("attack_slash#1", RAISED), ("attack_slash#4", OUT)]), ("slashB", [("attack_slash#2", REACH), ("attack_slash#3", LOW)])]
 def big(im, k): return im.convert("RGB").resize((im.width*k, im.height*k), Image.NEAREST)
-def sheet_job(people, item, tag, poses, cols, seed, z=Z, draw=None):
-    name, text = pieces()[item]; rows = 2; s = Image.new("RGB", (CW*cols, CH*rows), "white"); pattern = cell(worn(people, item)).convert("RGB"); s.paste(pattern, (0, 0)); files = [CUT/people/f for f, w in poses]
-    for k, p in enumerate(files, 1): s.paste(cell(green(p)).convert("RGB"), (k % cols*CW, k//cols*CH))
-    if len(poses) == 2: s.paste(pattern, (CW, CH))
-    (QUEUE/"refs").mkdir(parents=True, exist_ok=True); ref = QUEUE/"refs"/f"{people}_{item}_{tag}.png"; big(s, z).save(ref)
-    return dict(id=f"{people}_{item}_{tag}_{draw or seed}", people=people, item=item, kind="sheet", tag=tag, cols=cols, z=z, poses=[str(p.relative_to(REPO)) for p in files], prompt=sheet_prompt(name, text, [w for f, w in poses]), refs=[ref.name], size=[CW*cols*z, CH*rows*z], seed=seed)
+def told(people, item): p = pieces(); return p.get(f"{item} @{people}") or p[item]
+def sheet_job(people, item, tag, poses, seed, draw=None):
+    """Four cells: the pattern first and last, two poses between."""
+    name, text = told(people, item); w = BODY[people][2]; pattern = cell(worn(people, item), people).convert("RGB"); s = Image.new("RGB", (w*2, CH*2), "white"); wheres = [f"{people}/{f}" for f, _ in poses]
+    for k, im in enumerate([pattern]+[cell(green(p), people).convert("RGB") for p in wheres]+[pattern]): s.paste(im, (k % 2*w, k//2*CH))
+    (QUEUE/"refs").mkdir(parents=True, exist_ok=True); ref = QUEUE/"refs"/f"{people}_{item}_{tag}_game.png"; big(s, Z).save(ref)
+    return dict(id=f"{people}_{item}_{tag}_g{draw or seed}", people=people, item=item, kind="sheet", tag=tag, poses=wheres, prompt=sheet_prompt(name, text, [w for f, w in poses]), refs=[ref.name], size=[w*2*Z, CH*2*Z], seed=seed)
 def still_job(people, item, seed):
-    name, text = pieces()[item]; box = Image.new("RGB", (64, 64), "white"); box.paste(cell(green(DOLLS/people/"bare.png")).convert("RGB"), (12, 4)); big(box, 10).save(QUEUE/"refs"/f"{people}_still.png")
-    return dict(id=f"{people}_{item}_still_{seed}", people=people, item=item, kind="still", tag="still", prompt=still_prompt(name, text), refs=[f"{people}_still.png"], size=[640, 640], seed=seed)
-def slash(people, item, seed, draw=None):
-    """The five poses of the slash that need painting (its last frame is the standing one, whose layer the game has)."""
-    parts = [("slashA", SLASH[:3]), ("slashB", SLASH[3:5])]
-    if item == "top-gambeson": parts = [("slashC", SLASH[:2]), ("slashD", SLASH[2:4]), ("slashB", SLASH[3:5])]    # three poses a sheet left it half undressed, twice
-    return [sheet_job(people, item, tag, poses, 2, seed, draw=draw) for tag, poses in parts]
-def night(first=3, last=9):
-    """One draw of everything before the second of anything."""
-    m = "human_male"; items = ("top-gambeson", "top-chainmail", "head-helmet", "shoes-leather-boots"); old = QUEUE/"jobs.json"; out = []
-    if old.exists(): out = [j for j in json.loads(old.read_text(encoding="utf-8")) if (QUEUE/"out"/f"{j['id']}.png").exists()]     # painted ones stay to be judged
-    for seed in range(first, last+1):
-        for i in items: out += slash(m, i, seed)
-        if seed in (3, 5, 7): out += [still_job(m, i, seed) for i in items]
-    return out
+    name, text = told(people, item); w = BODY[people][2]; box = Image.new("RGB", (64, 64), "white"); box.paste(cell(green(people), people).convert("RGB"), ((64-w)//2, 4)); big(box, 10).save(QUEUE/"refs"/f"{people}_still.png")
+    return dict(id=f"{people}_{item}_still_g{seed}", people=people, item=item, kind="still", tag="still", prompt=still_prompt(name, text), refs=[f"{people}_still.png"], size=[640, 640], seed=seed)
+ITEMS = ("top-chainmail", "top-gambeson", "head-helmet", "shoes-leather-boots")
+def slash(people, item, seed): return [sheet_job(people, item, tag, poses, seed) for tag, poses in SLASH]
+def bodies(draws=3):
+    """The slash of the man (for the trial in the game), the woman and the dwarf, one draw of everything before the second of anything."""
+    return [j for seed in range(1, draws+1) for people in ("human_male", "human_female", "dwarf_male") for item in ITEMS for j in slash(people, item, seed)]
 if __name__ == "__main__":
     jobs = globals()[sys.argv[1]](**json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}); QUEUE.mkdir(parents=True, exist_ok=True); (QUEUE/"jobs.json").write_text(json.dumps(jobs, indent=1, ensure_ascii=False), encoding="utf-8"); print(len(jobs), "jobs written to", QUEUE/"jobs.json")

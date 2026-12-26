@@ -1,11 +1,11 @@
 """Cuts a painted sheet off the green, puts each layer on the bare figure and measures it: python tools/qwen_queue/cut.py ID
-Writes queue/cut/ID/ : layer_N.png (76x76, as the game's canvas), review.png (the piece in the game, then the poses), moving.gif, facts.json."""
+Writes queue/cut/ID/ : layer_N.png (on the game's canvas), review.png (the piece in the game, then the poses), moving.gif, facts.json."""
 import json, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from jobs import CH, CW, DOLLS, QUEUE, REPO, X0, Y0, Z, cell, green, worn
+from jobs import BODY, CH, DOLLS, QUEUE, Z, body, cell, green, worn
 GROUND = (120, 128, 112, 255)
 
 def native(im, z):
@@ -56,25 +56,25 @@ def on_ground(im): b = Image.new("RGBA", im.size, GROUND); b.alpha_composite(im)
 
 def work(ident):
     job = json.loads((QUEUE/"out"/f"{ident}.json").read_text(encoding="utf-8")); sheet = Image.open(QUEUE/"out"/f"{ident}.png"); to = QUEUE/"cut"/ident; to.mkdir(parents=True, exist_ok=True)
-    people, item = job["people"], job["item"]; colours, counts = palette(people, item); bare = Image.open(DOLLS/people/"bare.png").convert("RGBA"); own = bare.copy(); own.alpha_composite(Image.open(DOLLS/people/f"{item}.png").convert("RGBA"))
+    people, item = job["people"], job["item"]; X0, Y0, CW = BODY[people]; colours, counts = palette(people, item); own = body(people); full = own.width; own.alpha_composite(Image.open(DOLLS/people/f"{item}.png").convert("RGBA"))
     want = shares(np.repeat(colours, counts, axis=0)); K = 6; facts = dict(id=ident, frames=[])
     if job["kind"] == "sheet":
-        a = native(sheet, job.get("z", Z)); n = job.get("cols", 4); bodies = [REPO/p for p in job["poses"]]; cells = [(a[(k//n)*CH:(k//n)*CH+CH, (k % n)*CW:(k % n)*CW+CW], p) for k, p in enumerate(bodies, 1)]
+        a = native(sheet, Z); cells = [(a[(k//2)*CH:(k//2)*CH+CH, (k % 2)*CW:(k % 2)*CW+CW], p) for k, p in enumerate(job["poses"], 1)]
     else:
-        a = native(sheet, 10); cells = [(a[4:4+CH, 12:12+CW], DOLLS/people/"bare.png")]
-    row, top = [cell(own)], [cell(worn(people, item)).convert("RGB")]
+        a = native(sheet, 10); x = (64-CW)//2; cells = [(a[4:4+CH, x:x+CW], people)]
+    row, top = [cell(own, people)], [cell(worn(people, item), people).convert("RGB")]
     for k, (c, path) in enumerate(cells, 1):
-        g = np.asarray(cell(green(path))).astype(int); figure = g[..., :3].min(axis=2) < 215; m = cut(c, figure, item.split("-")[0]); line = outline(c, m); s = snap(c, m, colours) if job["kind"] == "sheet" else c.copy(); s[line] = (8, 4, 3); has = shares(c[m]); m = m | line
-        lay = np.zeros((76, 76, 4), "uint8"); lay[Y0:Y0+CH, X0:X0+CW, :3][m] = s[m]; lay[Y0:Y0+CH, X0:X0+CW, 3][m] = 255; Image.fromarray(lay).save(to/f"layer_{k}.png")
-        man = Image.open(path).convert("RGBA"); man.alpha_composite(Image.fromarray(lay)); row.append(cell(man)); top.append(Image.fromarray(c.astype("uint8")))
+        g = np.asarray(cell(green(path), people)).astype(int); figure = g[..., :3].min(axis=2) < 215; m = cut(c, figure, item.split("-")[0]); line = outline(c, m); s = snap(c, m, colours) if job["kind"] == "sheet" else c.copy(); s[line] = (8, 4, 3); has = shares(c[m]); m = m | line
+        lay = np.zeros((full, full, 4), "uint8"); lay[Y0:Y0+CH, X0:X0+CW, :3][m] = s[m]; lay[Y0:Y0+CH, X0:X0+CW, 3][m] = 255; Image.fromarray(lay).save(to/f"layer_{k}.png")
+        man = body(path); man.alpha_composite(Image.fromarray(lay)); row.append(cell(man, people)); top.append(Image.fromarray(c.astype("uint8")))
         got = (c.min(axis=2) < 215) & grow(figure, 2); miss = [n for n, v in want.items() if v > .04 and has[n] < v*.4]
         facts["frames"].append(dict(pose=round(float((got & figure).sum()/(got | figure).sum()), 3), pixels=int(m.sum()), missing=miss, shares={n: round(v, 2) for n, v in has.items()}))
-    extra = sum(int(((c.min(axis=2) < 215) & ~grow(np.asarray(cell(green(p))).astype(int)[..., :3].min(axis=2) < 215, 3)).sum()) for c, p in cells)
+    extra = sum(int(((c.min(axis=2) < 215) & ~grow(np.asarray(cell(green(p), people)).astype(int)[..., :3].min(axis=2) < 215, 3)).sum()) for c, p in cells)
     facts.update(pose=round(min(f["pose"] for f in facts["frames"]), 3), stray=extra, missing=sorted({n for f in facts["frames"] for n in f["missing"]}), wanted={n: round(v, 2) for n, v in want.items()}, minutes=job["minutes"])
     n = len(row); s = Image.new("RGB", (n*CW*K, 2*CH*K), "white")
     for k in range(n): s.paste(top[k].resize((CW*K, CH*K), 0), (k*CW*K, 0)); s.paste(on_ground(row[k]).resize((CW*K, CH*K), 0), (k*CW*K, CH*K))
     s.save(to/"review.png")
     if n > 2:
-        f = [on_ground(r).resize((CW*4, CH*4), 0) for r in row[1:7]]; f[0].save(to/"moving.gif", save_all=True, append_images=f[1:], duration=[160, 120, 160, 160, 140, 380], loop=0)
+        f = [on_ground(r).resize((CW*4, CH*4), 0) for r in row]; f[0].save(to/"moving.gif", save_all=True, append_images=f[1:], duration=[300]+[200]*(n-1), loop=0)
     (to/"facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=1), encoding="utf-8"); return facts
 if __name__ == "__main__": print(json.dumps(work(sys.argv[1]), ensure_ascii=False))

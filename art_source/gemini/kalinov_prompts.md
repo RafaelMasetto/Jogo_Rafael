@@ -19,7 +19,14 @@ The six must differ at a glance: a table, a street at noon, then three nights of
 > than it is, not even in the foreground.
 
 **`kalinov_rumour`** (The bridge nobody crosses)
-<!-- paint: art_source/gemini/event_pictures/kalinov_rumour.png | attach: art_source/gemini/event_pictures/tavern_bully.jpeg; art_source/gemini/peoples/winged.png | prefix: Create an image, 16:9, in exactly the same painting style and palette as the first attached picture. -->
+(Painted 2026-12-26, all right but the winged man, who came out as a giant hawk in a shirt, without arms: the repair stands first, over that painting.)
+
+<!-- paint: art_source/gemini/event_pictures/kalinov_rumour.png | attach: art_source/gemini/event_pictures/first/kalinov_rumour.jpeg; art_source/gemini/peoples/winged.png | prefix: Create an image, 16:9. | note: a repair: only the winged man at the back changes, everything else stays -->
+> The first attached picture redrawn exactly as it is, the same people, the same faces, the same table, candle, light and colours, in the same painting style, with ONE change: the figure standing at the back on the right, behind the red-bearded dwarf. In the first picture it is a giant bird in a shirt, and that is wrong. He is one of the winged people of the second attached picture (take from it only how such a man is built): **a tall, broad-shouldered MAN with a man's chest and shoulders, two human arms and two human hands with five fingers, and on a feathered neck the head of a brown hawk**.
+> He wears the same pale linen shirt, open at the throat, its sleeves rolled to the elbows, the forearms bare, brown and sinewy. He leans forward under the low beam with **one hand flat on the wooden post beside him and the other on the back of the old woman's bench**, both hands seen whole. His two slate-brown wings are folded close behind his shoulders, their bend rising a little above them, and go down behind his back into the shadow. His round yellow eyes look down past the dwarf at the wet ring on the table, not at the viewer. His head stays where it is now, no higher and no larger, under the beam.
+> Nothing else in the picture changes: not the drawing finger, not the river of spilt beer, not the boy, the old woman, the dwarf, the stove or the men in the background. No text, no letters, no borders.
+
+**Its first prompt**, for the record (it asked for "a hawk-headed man of the winged people" and said nothing of his arms):
 > [the style above]
 >
 > A long tavern table in the East, late, seen from close by and a little from above, so that **the table top fills the middle of the picture**: dark oak, scarred with knives, wet. On it somebody has just **drawn a map in spilt beer with one finger**: a wide wavering band for a river, one straight line across it, and beside the line a small wet ring left by the foot of a mug. The candle stands so near that the wet lines shine like gold wire, **and where the river is drawn, the light has caught it all along, as if it burned**.

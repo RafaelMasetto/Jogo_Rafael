@@ -27,7 +27,7 @@ def green(where):
         for dx in range(5): near |= p[dy:dy+h, dx:dx+w]
     out = np.full((h, w, 4), 255, "uint8"); out[on, :3] = G; out[on & ((lum < 62) | edge) & ~(near & ~edge), :3] = D
     return Image.fromarray(out)
-def cell(im, people): x, y, w = BODY[people]; return im.crop((x, y, x+w, y+CH))
+def cell(im, people, box=None): x, y, w = box or BODY[people]; return im.crop((x, y, x+w, y+CH))
 def worn(people, item):
     b = green(people); p = Image.open(DOLLS/people/f"{item}.png").convert("RGBA")
     a = np.array(p); r, g, bl = (a[..., i].astype(int) for i in range(3)); fringe = (a[..., 3] > 0) & (bl > r+25) & (g > r+20)  # teal left over from the cutting
@@ -63,22 +63,38 @@ SLASH = [("slashA", [("attack_slash#1", RAISED), ("attack_slash#4", OUT)]), ("sl
 # Boots are told by the feet: told by its arms, the straddle was left barefoot twice (2026-12-26). It stands in the other place too.
 FEET = [("slashE", [("attack_slash#4", "standing, its two feet close together, a boot on each"), ("attack_slash#1", "standing with its feet a little apart, one foot at the lower left, the other at the lower right, both exactly where they are now, a boot on each")]),
   ("slashB", [("attack_slash#2", "in a step, the hind foot at the lower left, the fore foot flat at the lower right, both exactly where they are now, a boot on each"), ("attack_slash#3", "in a step, the hind foot at the lower left, the fore foot flat at the lower right, both exactly where they are now, a boot on each")])]
-def parts(item): return FEET if item.startswith("shoes-") else SLASH
+# The other blows of one body. A pose is told by its arms, and for boots by its feet.
+STAND, APART, STEP = ("standing, its two feet close together, a boot on each", FEET[0][1][1][1], FEET[1][1][0][1])
+THRUST = {0: ("standing upright, both forearms bent forward at the waist, the fist at the picture's RIGHT a little out", STAND), 1: ("feet apart, the elbow at the picture's LEFT drawn back, both fists as high as the waist", APART),
+  2: ("leaning in a step to the right, the stump of its far shoulder at the left, its near arm stretched out level to the right, as high as the shoulder", STEP), 3: ("leaning in a step to the right, the stump of its far shoulder at the left, its near arm stretched out level to the right, as high as the shoulder", STEP)}
+FOLDED = ("standing upright, both forearms across the belly, the two fists together out at the picture's RIGHT, as high as the waist", STAND)
+BACK = ("feet apart, both forearms across the belly toward the picture's LEFT, the two fists together at the left of the waist", APART)
+LIFTED = ("feet apart, both arms lifted across the chest, the two fists together high beside the head at the picture's LEFT", APART)
+DOWN = ("leaning in a step to the right, both arms stretched down side by side to the two fists at the lower right", STEP)
+# Clip: how its cells begin on each body's canvas (and their width), and its poses, two a sheet. The frames left out are the standing body's.
+BOXES = {"attack_thrust": {"human_male": (20, 8, 48), "human_female": (20, 8, 48), "dwarf_male": (15, 4, 50)}}
+def poses_of(people, clip):
+    if clip == "attack_thrust": return [("thrustA", [(1, THRUST[1]), (0, THRUST[0])]), ("thrustB", [(2, THRUST[2]), (3, THRUST[3])])]
+    if people == "human_male": return [("heavyA", [(1, BACK), (2, LIFTED)]), ("heavyB", [(3, DOWN), (0, FOLDED)]), ("heavyC", [(4, FOLDED), (0, FOLDED)])]
+    return [("heavyA", [(1, LIFTED), (2, DOWN)]), ("heavyB", [(0, FOLDED), (3, FOLDED)])]
+def parts(item, people="human_male", clip="attack_slash"):
+    if clip == "attack_slash": return FEET if item.startswith("shoes-") else SLASH
+    return [(tag, [(f"{clip}#{k}", words[item.startswith("shoes-")]) for k, words in poses]) for tag, poses in poses_of(people, clip)]
 def big(im, k): return im.convert("RGB").resize((im.width*k, im.height*k), Image.NEAREST)
 def told(people, item): p = pieces(); return p.get(f"{item} @{people}") or p[item]
-def sheet_job(people, item, tag, poses, seed, draw=None):
+def sheet_job(people, item, tag, poses, seed, draw=None, box=None):
     """Four cells: the pattern first and last, two poses between."""
-    name, text = told(people, item); w = BODY[people][2]; pattern = cell(worn(people, item), people).convert("RGB"); s = Image.new("RGB", (w*2, CH*2), "white"); wheres = [f"{people}/{f}" for f, _ in poses]
-    for k, im in enumerate([pattern]+[cell(green(p), people).convert("RGB") for p in wheres]+[pattern]): s.paste(im, (k % 2*w, k//2*CH))
+    name, text = told(people, item); box = box or BODY[people]; w = box[2]; pattern = cell(worn(people, item), people, box).convert("RGB"); s = Image.new("RGB", (w*2, CH*2), "white"); wheres = [f"{people}/{f}" for f, _ in poses]
+    for k, im in enumerate([pattern]+[cell(green(p), people, box).convert("RGB") for p in wheres]+[pattern]): s.paste(im, (k % 2*w, k//2*CH))
     (QUEUE/"refs").mkdir(parents=True, exist_ok=True); ref = QUEUE/"refs"/f"{people}_{item}_{tag}_game.png"; big(s, Z).save(ref)
-    return dict(id=f"{people}_{item}_{tag}_g{draw or seed}", people=people, item=item, kind="sheet", tag=tag, poses=wheres, prompt=sheet_prompt(name, text, [w for f, w in poses]), refs=[ref.name], size=[w*2*Z, CH*2*Z], seed=seed)
+    return dict(id=f"{people}_{item}_{tag}_g{draw or seed}", people=people, item=item, kind="sheet", tag=tag, box=box, poses=wheres, prompt=sheet_prompt(name, text, [w for f, w in poses]), refs=[ref.name], size=[w*2*Z, CH*2*Z], seed=seed)
 def still_job(people, item, seed):
     name, text = told(people, item); w = BODY[people][2]; box = Image.new("RGB", (64, 64), "white"); box.paste(cell(green(people), people).convert("RGB"), ((64-w)//2, 4)); big(box, 10).save(QUEUE/"refs"/f"{people}_still.png")
     return dict(id=f"{people}_{item}_still_g{seed}", people=people, item=item, kind="still", tag="still", prompt=still_prompt(name, text), refs=[f"{people}_still.png"], size=[640, 640], seed=seed)
 ITEMS = ("top-chainmail", "top-gambeson", "head-helmet", "shoes-leather-boots")
-def slash(people, item, seed): return [sheet_job(people, item, tag, poses, seed) for tag, poses in parts(item)]
-def bodies(draws=3):
-    """The slash of the man (for the trial in the game), the woman and the dwarf, one draw of everything before the second of anything."""
-    return [j for seed in range(1, draws+1) for people in ("human_male", "human_female", "dwarf_male") for item in ITEMS for j in slash(people, item, seed)]
+def blow(people, item, seed, clip="attack_slash"): return [sheet_job(people, item, tag, poses, seed, box=BOXES.get(clip, {}).get(people)) for tag, poses in parts(item, people, clip)]
+def bodies(draws=3, clips=("attack_slash",)):
+    """These blows on the man, the woman and the dwarf, one draw of everything before the second of anything."""
+    return [j for seed in range(1, draws+1) for people in ("human_male", "human_female", "dwarf_male") for item in ITEMS for clip in clips for j in blow(people, item, seed, clip)]
 if __name__ == "__main__":
     jobs = globals()[sys.argv[1]](**json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}); QUEUE.mkdir(parents=True, exist_ok=True); (QUEUE/"jobs.json").write_text(json.dumps(jobs, indent=1, ensure_ascii=False), encoding="utf-8"); print(len(jobs), "jobs written to", QUEUE/"jobs.json")

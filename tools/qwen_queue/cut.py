@@ -23,7 +23,10 @@ def cut(a, figure, slot=""):
     while todo:
         y, x = todo.pop()
         if 0 <= y < h and 0 <= x < w and pale[y, x] and not seen[y, x]: seen[y, x] = True; todo += [(y+1, x), (y-1, x), (y, x+1), (y, x-1)]
-    piece = ~key & ~seen & grow(figure, 2); left, keep = piece.copy(), np.zeros((h, w), bool)
+    near = grow(figure, 2)
+    if slot == "head":                             # a helmet's point stands clear of the head
+        for up in range(1, 7): near[:-up] |= figure[up:]
+    piece = ~key & ~seen & near; left, keep = piece.copy(), np.zeros((h, w), bool)
     while left.any():
         group, todo = [], [tuple(np.argwhere(left)[0])]
         while todo:
@@ -56,20 +59,20 @@ def on_ground(im): b = Image.new("RGBA", im.size, GROUND); b.alpha_composite(im)
 
 def work(ident):
     job = json.loads((QUEUE/"out"/f"{ident}.json").read_text(encoding="utf-8")); sheet = Image.open(QUEUE/"out"/f"{ident}.png"); to = QUEUE/"cut"/ident; to.mkdir(parents=True, exist_ok=True)
-    people, item = job["people"], job["item"]; X0, Y0, CW = BODY[people]; colours, counts = palette(people, item); own = body(people); full = own.width; own.alpha_composite(Image.open(DOLLS/people/f"{item}.png").convert("RGBA"))
+    people, item = job["people"], job["item"]; box = tuple(job.get("box") or BODY[people]); X0, Y0, CW = box; colours, counts = palette(people, item); own = body(people); full = own.width; own.alpha_composite(Image.open(DOLLS/people/f"{item}.png").convert("RGBA"))
     want = shares(np.repeat(colours, counts, axis=0)); K = 6; facts = dict(id=ident, frames=[])
     if job["kind"] == "sheet":
         a = native(sheet, Z); cells = [(a[(k//2)*CH:(k//2)*CH+CH, (k % 2)*CW:(k % 2)*CW+CW], p) for k, p in enumerate(job["poses"], 1)]
     else:
         a = native(sheet, 10); x = (64-CW)//2; cells = [(a[4:4+CH, x:x+CW], people)]
-    row, top = [cell(own, people)], [cell(worn(people, item), people).convert("RGB")]
+    row, top = [cell(own, people, box)], [cell(worn(people, item), people, box).convert("RGB")]
     for k, (c, path) in enumerate(cells, 1):
-        g = np.asarray(cell(green(path), people)).astype(int); figure = g[..., :3].min(axis=2) < 215; m = cut(c, figure, item.split("-")[0]); line = outline(c, m); s = snap(c, m, colours) if job["kind"] == "sheet" else c.copy(); s[line] = (8, 4, 3); has = shares(c[m]); m = m | line
+        g = np.asarray(cell(green(path), people, box)).astype(int); figure = g[..., :3].min(axis=2) < 215; m = cut(c, figure, item.split("-")[0]); line = outline(c, m); s = snap(c, m, colours) if job["kind"] == "sheet" else c.copy(); s[line] = (8, 4, 3); has = shares(c[m]); m = m | line
         lay = np.zeros((full, full, 4), "uint8"); lay[Y0:Y0+CH, X0:X0+CW, :3][m] = s[m]; lay[Y0:Y0+CH, X0:X0+CW, 3][m] = 255; Image.fromarray(lay).save(to/f"layer_{k}.png")
-        man = body(path); man.alpha_composite(Image.fromarray(lay)); row.append(cell(man, people)); top.append(Image.fromarray(c.astype("uint8")))
+        man = body(path); man.alpha_composite(Image.fromarray(lay)); row.append(cell(man, people, box)); top.append(Image.fromarray(c.astype("uint8")))
         got = (c.min(axis=2) < 215) & grow(figure, 2); miss = [n for n, v in want.items() if v > .04 and has[n] < v*.4]
         facts["frames"].append(dict(pose=round(float((got & figure).sum()/(got | figure).sum()), 3), pixels=int(m.sum()), missing=miss, shares={n: round(v, 2) for n, v in has.items()}))
-    extra = sum(int(((c.min(axis=2) < 215) & ~grow(np.asarray(cell(green(p), people)).astype(int)[..., :3].min(axis=2) < 215, 3)).sum()) for c, p in cells)
+    extra = sum(int(((c.min(axis=2) < 215) & ~grow(np.asarray(cell(green(p), people, box)).astype(int)[..., :3].min(axis=2) < 215, 3)).sum()) for c, p in cells)
     facts.update(pose=round(min(f["pose"] for f in facts["frames"]), 3), stray=extra, missing=sorted({n for f in facts["frames"] for n in f["missing"]}), wanted={n: round(v, 2) for n, v in want.items()}, minutes=job["minutes"])
     n = len(row); s = Image.new("RGB", (n*CW*K, 2*CH*K), "white")
     for k in range(n): s.paste(top[k].resize((CW*K, CH*K), 0), (k*CW*K, 0)); s.paste(on_ground(row[k]).resize((CW*K, CH*K), 0), (k*CW*K, CH*K))
